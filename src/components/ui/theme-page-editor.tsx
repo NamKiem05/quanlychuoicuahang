@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useEffectEvent, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { createElement, useEffect, useEffectEvent, useRef, useState, type DragEvent, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { readBlockClipboard, writeBlockClipboard } from "@/lib/theme-block-clipboard";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   blockCompatible, componentFields, componentGroups, componentStatus, componentStatuses, createThemeBlock, fieldsForComponent,
-  blockAppearanceStyle, builderDefinition, cartAppearanceLabels, cartColumnRange, cartProductsPercent, createBuilderBlock, pageBuilderRegistry, pageColumnLayouts, type BuilderTemplate, type BuilderType, type CartAppearance,
-  canBeThemeHome, contentPageTemplates, findThemeHome, themeBlocks, themePageKinds, themePageTemplate, type ContentPageTemplate, type BlockKind, type PageKind, type ThemeBlock, type ThemePage,
+  blockAppearanceStyle, blockChoices, builderDefinition, cartAppearanceLabels, cartColumnRange, cartProductsPercent, createBuilderBlock, pageBuilderRegistry, pageColumnLayouts, type BuilderTemplate, type BuilderType, type CartAppearance,
+  canBeThemeHome, contentPageTemplates, type InlineTextTag, findThemeHome, themeBlocks, themePageKinds, themePageTemplate, type ContentPageTemplate, type BlockKind, type PageKind, type ThemeBlock, type ThemePage,
 } from "@/lib/theme-pages";
 import ThemeSections, { ThemeBlockContent, ThemeBlockImage, ThemePageColumns, type BlockData } from "@/components/storefront/theme-sections";
 import { maxThemeImageBytes } from "@/lib/theme-studio-image";
@@ -152,6 +152,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
   const [uploadMessage, setUploadMessage] = useState("");
   const [dropPosition, setDropPosition] = useState<string>();
   const [notice, setNotice] = useState("");
+  const [inlineEditing, setInlineEditing] = useState<string>();
   const page = pages.find(p => p.id === pageId) ?? pages[0];
   const isHome = Boolean(page && findThemeHome(pages)?.id === page.id);
   const selected = page?.blocks.find(block => block.id === blockId);
@@ -337,6 +338,33 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
     if (origin < 0 || end < 0 || origin === end) return;
     order.splice(end, 0, ...order.splice(origin, 1));
     edit({ blocks: order });
+  }
+  function setBuilderText(id: string, key: string, value: string) {
+    edit({ blocks: page.blocks.map(block => block.id === id && block.builder
+      ? { ...block, builder: { ...block.builder, props: { ...block.builder.props, [key]: value } } } : block) });
+  }
+  /** Inline text editor for the selected builder block: Enter saves, Esc cancels. */
+  function inlineEditor(block: ThemeBlock) {
+    if (!block.builder) return undefined;
+    const fields: Readonly<Record<string, { label: string; max: number }>> = builderDefinition(block.builder.type).fields;
+    return function inlineText(key: string, value: string, tag: InlineTextTag) {
+      return createElement(tag, {
+      key: `${key}:${value}`, className: "theme-inline-edit", contentEditable: "plaintext-only", suppressContentEditableWarning: true,
+      role: "textbox", spellCheck: true, "aria-label": `Sửa ${fields[key]?.label ?? key}`, "data-placeholder": fields[key]?.label ?? "",
+      onFocus: () => setInlineEditing(block.id),
+      onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => {
+        if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); }
+        else if (event.key === "Escape") { event.preventDefault(); event.currentTarget.textContent = value; event.currentTarget.blur(); }
+      },
+      onBlur: (event: FocusEvent<HTMLElement>) => {
+        setInlineEditing(undefined);
+        const max = fields[key]?.max ?? 500;
+        const next = Array.from((event.currentTarget.textContent ?? "").replace(/s+/g, " ").trim()).slice(0, max).join("");
+        if (next === value) { event.currentTarget.textContent = value; return; }
+        setBuilderText(block.id, key, next);
+      },
+    }, value);
+    };
   }
   /** Reason a block cannot be added to this page, or "" when it can. */
   function blockedReason(block: ThemeBlock) {
@@ -692,8 +720,8 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
           sidebarPlaceholder={columns && !readOnly ? <div className="theme-sidebar-drop" data-active={dropPosition === "sidebar-end" || undefined}
             onDragOver={event => acceptDrop(event, undefined, true)} onDrop={event => acceptDrop(event, undefined, true)}>Thả component vào cột phụ</div> : undefined}
           renderBlock={block => renderPreview
-        ? <section key={block.id} className="published-theme-block studio-preview-block" style={blockAppearanceStyle(block.appearance)} data-block-appearance={Boolean(block.appearance) || undefined} data-block-text={Boolean(block.appearance?.text) || undefined} data-builder-block={Boolean(block.builder) || undefined} data-selected={selected?.id === block.id} data-drop-before={dropPosition === block.id || undefined} data-hidden={(visualEditor && block.hidden) || undefined} data-editor-block={block.id}
-          draggable={Boolean((studio || storePreview) && !readOnly && !block.builder?.freeLayout)}
+        ? <section key={block.id} className="published-theme-block studio-preview-block" style={blockAppearanceStyle(block.appearance)} data-block-appearance={Boolean(block.appearance) || undefined} data-block-text={Boolean(block.appearance?.text) || undefined} data-builder-block={Boolean(block.builder) || undefined} data-selected={selected?.id === block.id} data-drop-before={dropPosition === block.id || undefined} data-hidden={(visualEditor && (block.hidden || block.appearance?.hideOn === bannerDevice)) || undefined} data-editor-block={block.id}
+          draggable={Boolean((studio || storePreview) && !readOnly && !block.builder?.freeLayout && inlineEditing !== block.id)}
           onDragStart={event => event.dataTransfer.setData(rearrangeType, block.id)} onDragEnd={() => setDropPosition(undefined)}
           onDragOver={event => acceptDrop(event, block.id)}
           onDrop={event => acceptDrop(event, block.id)}
@@ -704,7 +732,8 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
             setBlockId(block.id);
           } : undefined}>
           {visualEditor && selected?.id === block.id && <span className="theme-editor-active-block">{blockLabel(block)}</span>}
-          {visualEditor && block.hidden && <span className="theme-editor-hidden-badge"><SidebarIcon name="eyeOff" /> Đang ẩn</span>}
+          {visualEditor && (block.hidden || block.appearance?.hideOn === bannerDevice) && <span className="theme-editor-hidden-badge"><SidebarIcon name="eyeOff" />
+            {block.hidden ? "Đang ẩn" : bannerDevice === "mobile" ? "Ẩn trên điện thoại" : "Ẩn trên máy tính"}</span>}
           {!readOnly && visualEditor && <div className="builder-block-tools theme-editor-block-tools" role="toolbar" aria-label={`Thao tác với ${blockLabel(block)}`}>
             {block.builder?.type === "hero" && <button type="button" className="is-text" title="Chỉnh vùng nội dung Banner"
               onClick={event => { event.stopPropagation(); selectBanner(block.id, ["content"]); }}>Nội dung</button>}
@@ -735,6 +764,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
             <button type="button" title="Xóa khối" aria-label="Xóa khối" onClick={() => deleteBlock(block)}>×</button>
           </div>}
           <ThemeBlockContent block={block} data={storePreview ?? themeComponentPreviewData} hideBrand={showingRetailMenu} bannerDevice={bannerDevice}
+            editText={visualEditor && !readOnly && selected?.id === block.id ? inlineEditor(block) : undefined}
             decorateProduct={studio && !readOnly && block.builder?.type === "products" ? (part, content) => <>
               <div inert>{content || <span className="builder-banner-placeholder">{productCardLabels[part]}</span>}</div>
               <button type="button" className="builder-banner-select" aria-label={`Chỉnh ${productCardLabels[part]} trên thẻ mẫu`}
@@ -897,6 +927,14 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
         </>)}
         {(!visualEditor || inspectorView === "advanced") && <>
         <label><input type="checkbox" checked={selected.hidden} onChange={event => editBlock({ hidden: event.target.checked })} /> Ẩn</label>
+        {studio && <label>{blockChoices.hideOn.label}<select value={selected.appearance?.hideOn ?? ""} onChange={event => {
+          const appearance = { ...selected.appearance };
+          if (event.target.value === "mobile" || event.target.value === "desktop") appearance.hideOn = event.target.value;
+          else delete appearance.hideOn;
+          editBlock({ appearance: Object.keys(appearance).length ? appearance : undefined });
+        }}><option value="">Mọi thiết bị</option>
+          {Object.entries(blockChoices.hideOn.options).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>}
         {columns && <label>Vị trí component<select value={selected.region ?? ""} onChange={event =>
           editBlock({ region: event.target.value === "sidebar" ? "sidebar" : undefined })}>
           <option value="">Nội dung chính</option><option value="sidebar">Cột phụ</option>

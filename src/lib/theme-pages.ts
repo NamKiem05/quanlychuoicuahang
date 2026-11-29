@@ -51,6 +51,8 @@ export const blockChoices = {
   textSize: { label: "Cỡ chữ", options: { sm: "Nhỏ", md: "Vừa", lg: "Lớn" } },
   shadow: { label: "Đổ bóng", options: { none: "Không", sm: "Nhẹ", md: "Vừa", lg: "Đậm" } },
   backgroundFit: { label: "Cách hiển thị ảnh nền", options: { cover: "Phủ kín khối", contain: "Vừa khung" } },
+  // The value is the device the block is hidden on (storefront breakpoint: 768px).
+  hideOn: { label: "Hiển thị trên", options: { mobile: "Chỉ máy tính (ẩn trên điện thoại)", desktop: "Chỉ điện thoại (ẩn trên máy tính)" } },
 } as const;
 type BlockChoiceValues = { [K in keyof typeof blockChoices]: keyof (typeof blockChoices)[K]["options"] };
 const blockNumbers = { ...blockDimensions, ...blockSpacing, ...blockBorderWidth, ...blockOverlay } as const;
@@ -211,7 +213,16 @@ type BuilderContext = {
   bannerFreeLayout?: BannerFreeLayout;
   bannerDevice?: BannerDevice;
   decorateBanner?: (part: BannerPart, content: ReactNode) => ReactNode;
+  /** Theme Studio only: renders a text prop as an inline editor instead of plain text. */
+  editText?: (key: string, value: string, tag: InlineTextTag) => ReactNode;
 };
+export type InlineTextTag = "h2" | "p" | "li";
+
+/** Text prop as its element, or the inline editor when the Studio asks for one. */
+function editable(props: BuilderProps, context: BuilderContext, key: string, tag: InlineTextTag) {
+  const value = String(props[key] ?? "");
+  return context.editText ? context.editText(key, value, tag) : h(tag, { key }, value);
+}
 type BuilderDefinition = {
   label: string;
   fields: Record<string, BuilderField>;
@@ -283,24 +294,24 @@ export const pageBuilderRegistry = {
   },
   text: {
     label: "Văn bản", fields: { title: titleField, body: bodyField }, defaultProps: { title: "Tiêu đề", body: "" },
-    render: (props, { image }) => h("div", null, h("h2", null, props.title), h("p", null, props.body), image),
+    render: (props, context) => h("div", null, editable(props, context, "title", "h2"), editable(props, context, "body", "p"), context.image),
   },
   highlights: {
     label: "Điểm nổi bật", fields: { title: titleField, first: { ...bodyField, label: "Mục 1" },
       second: { ...bodyField, label: "Mục 2" }, third: { ...bodyField, label: "Mục 3" } },
     defaultProps: { title: "Điểm nổi bật", first: "", second: "", third: "" },
-    render: props => h("div", null, h("h2", null, props.title), h("ul", { className: "builder-block-highlights" },
-      ["first", "second", "third"].filter(key => props[key]).map(key => h("li", { key }, props[key])))),
+    render: (props, context) => h("div", null, editable(props, context, "title", "h2"), h("ul", { className: "builder-block-highlights" },
+      ["first", "second", "third"].filter(key => props[key] || context.editText).map(key => editable(props, context, key, "li")))),
   },
   products: {
     label: "Danh sách sản phẩm", fields: { title: titleField, limit: { label: "Số lượng", type: "number", max: 12 } },
     defaultProps: { title: "Sản phẩm", limit: 6 },
-    render: (props, { products }) => h("div", null, h("h2", null, props.title), products(Number(props.limit))),
+    render: (props, context) => h("div", null, editable(props, context, "title", "h2"), context.products(Number(props.limit))),
   },
   cta: {
     label: "Kêu gọi hành động", fields: { title: titleField, button: buttonField, href: linkField },
     defaultProps: { title: "Khám phá ngay", button: "", href: "" },
-    render: props => h("div", { className: "builder-block-banner" }, h("h2", null, props.title), builderButton(props)),
+    render: (props, context) => h("div", { className: "builder-block-banner" }, editable(props, context, "title", "h2"), builderButton(props)),
   },
   footer: {
     label: "Chân trang", fields: { body: bodyField }, defaultProps: { body: "" },
@@ -309,20 +320,20 @@ export const pageBuilderRegistry = {
   sidebar: {
     label: "Điều hướng cột phụ", fields: { title: titleField, button: { ...buttonField, label: "Tên liên kết bổ sung" }, href: linkField },
     defaultProps: { title: "Khám phá", button: "", href: "" },
-    render: (props, { navigation }) => h("nav", { className: "builder-sidebar-nav", "aria-label": String(props.title || "Điều hướng cột phụ") },
-      props.title ? h("h2", null, props.title) : null,
-      h("ul", null, navigation.map(({ label, href }) => h("li", { key: href }, h("a", { href }, label)))),
+    render: (props, context) => h("nav", { className: "builder-sidebar-nav", "aria-label": String(props.title || "Điều hướng cột phụ") },
+      props.title || context.editText ? editable(props, context, "title", "h2") : null,
+      h("ul", null, context.navigation.map(({ label, href }) => h("li", { key: href }, h("a", { href }, label)))),
       builderButton(props)),
   },
   custom: {
     label: "Khối tùy chỉnh", fields: { title: titleField, body: bodyField,
       imageUrl: { label: "Ảnh (HTTPS)", type: "imageUrl", max: 500 }, button: buttonField, href: linkField },
     defaultProps: { title: "", body: "", imageUrl: "", button: "", href: "" },
-    render: (props, { image }) => h("div", { className: "builder-block-custom" }, props.title ? h("h2", null, props.title) : null,
-      props.body ? h("p", null, props.body) : null,
+    render: (props, context) => h("div", { className: "builder-block-custom" }, props.title || context.editText ? editable(props, context, "title", "h2") : null,
+      props.body || context.editText ? editable(props, context, "body", "p") : null,
       typeof props.imageUrl === "string" && validPageOgImage(props.imageUrl)
         ? h("img", { className: "theme-content-image", src: props.imageUrl, alt: "", loading: "lazy", referrerPolicy: "no-referrer" })
-        : image,
+        : context.image,
       builderButton(props)),
   },
 } satisfies Record<string, BuilderDefinition>;

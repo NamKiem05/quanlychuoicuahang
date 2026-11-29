@@ -2772,3 +2772,12 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
  [data-hover="lift"] .theme-product-grid li:hover{transform:translateY(-2px)}
  @supports(animation-timeline:view()){[data-scroll="fade"] .published-theme-block{animation:modal-fade-in linear both;animation-timeline:view();animation-range:entry 0% entry 75%}}
 }
+
+/* Per-device block visibility (appearance.hideOn). The Theme Studio canvas previews
+   devices by width, not by viewport, so it handles this itself and is excluded here. */
+@media (max-width: 767px) {
+  .published-theme-block[data-hide-on="mobile"]:not(.studio-preview-block) { display:none; }
+}
+@media (min-width: 768px) {
+  .published-theme-block[data-hide-on="desktop"]:not(.studio-preview-block) { display:none; }
+}

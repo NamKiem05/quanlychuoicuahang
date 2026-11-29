@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import type { BannerDevice, BannerPart, ProductCardPart } from "@/lib/theme-pages";
+import type { BannerDevice, BannerPart, InlineTextTag, ProductCardPart } from "@/lib/theme-pages";
 import { blockAppearanceStyle, blockCompatible, builderDefinition, findThemeHome, themeBlocks, themeImagePublicUrl, themePageInNavigation, themePageTemplate, type ThemeBlock, type ThemePage } from "@/lib/theme-pages";
 import type { StorefrontData } from "./storefront-client";
 
@@ -35,7 +35,7 @@ export function ThemeBlockImage({ image }: { image?: string }) {
   return url ? <Image className="theme-content-image" src={url} alt="" width={1200} height={720} unoptimized /> : null;
 }
 
-export function ThemeBlockContent({ block, data, productHref, categoryHref, navigation = [], decorateBanner, decorateProduct, hideBrand, bannerDevice }: {
+export function ThemeBlockContent({ block, data, productHref, categoryHref, navigation = [], decorateBanner, decorateProduct, hideBrand, bannerDevice, editText }: {
   block: ThemeBlock;
   data: BlockData;
   productHref?: (id: string) => string;
@@ -45,6 +45,8 @@ export function ThemeBlockContent({ block, data, productHref, categoryHref, navi
   bannerDevice?: BannerDevice;
   decorateBanner?: (part: BannerPart, content: ReactNode) => ReactNode;
   decorateProduct?: (part: ProductCardPart, content: ReactNode) => ReactNode;
+  /** Theme Studio only: inline editor for builder text props. */
+  editText?: (key: string, value: string, tag: InlineTextTag) => ReactNode;
 }) {
   const { store, products, categories, reviews } = data;
   const source = themeBlocks[block.kind].source;
@@ -88,6 +90,7 @@ export function ThemeBlockContent({ block, data, productHref, categoryHref, navi
     return grid ? <div className="builder-product-grid-container">{list}</div> : list;
   }
   if (block.builder) return builderDefinition(block.builder.type).render(block.builder.props, {
+    editText,
     brand: store.name,
     hideBrand,
     navigation,
@@ -133,7 +136,7 @@ export default function ThemeSections({ store, products, categories, reviews, pa
     {retailNavigation ?? (nav.length > 0 && !visibleBlocks?.some(block => block.builder?.type === "header" || block.builder?.type === "sidebar") && <nav aria-label="Trang cửa hàng">{navigation.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}</nav>)}
     {page && page.kind !== "home" && <h1>{page.title}</h1>}
     <ThemePageColumns columns={page?.meta?.columns} blocks={visibleBlocks ?? []} renderBlock={block =>
-      <section key={block.id} className="published-theme-block" data-builder-block={Boolean(block.builder) || undefined} data-block-appearance={Boolean(block.appearance) || undefined} data-block-text={Boolean(block.appearance?.text) || undefined} style={blockAppearanceStyle(block.appearance)}>
+      <section key={block.id} className="published-theme-block" data-builder-block={Boolean(block.builder) || undefined} data-block-appearance={Boolean(block.appearance) || undefined} data-block-text={Boolean(block.appearance?.text) || undefined} data-hide-on={block.appearance?.hideOn} style={blockAppearanceStyle(block.appearance)}>
         <ThemeBlockContent block={block} data={{ store, products, categories, reviews }} hideBrand={Boolean(retailBrand || brandInHeader)}
           navigation={retailNavigation && block.builder?.type === "header" ? [] : navigation}
           productHref={preview ? undefined : id => href("product", new URLSearchParams({ product: id }).toString())}

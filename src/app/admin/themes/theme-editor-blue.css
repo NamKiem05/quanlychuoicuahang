@@ -289,3 +289,9 @@
 .theme-editor-blue .theme-editor-shortcuts dd { margin:0; color:var(--theme-muted); text-align:end; }
 .theme-editor-blue kbd { padding:1px 6px; border:1px solid var(--theme-edge); border-bottom-width:2px; border-radius:5px; background:#f7f9fc; font:600 11px/1.6 ui-monospace,monospace; white-space:nowrap; }
 @media (prefers-reduced-motion: reduce) { .theme-editor-blue .theme-editor-notice { transition:none; } }
+
+/* ---------- Inline text editing on the selected block ---------- */
+.theme-editor-blue .theme-inline-edit { outline:1px dashed transparent; outline-offset:3px; border-radius:3px; cursor:text; min-width:2ch; }
+.theme-editor-blue .theme-inline-edit:hover { outline-color:#7aa8ec; }
+.theme-editor-blue .theme-inline-edit:focus { outline:2px solid #2878ed; background:#ffffffd9; color:#142646; }
+.theme-editor-blue .theme-inline-edit:empty::before { content:attr(data-placeholder); color:#8a99b0; font-style:italic; font-weight:400; }

@@ -159,7 +159,7 @@ const banner: ComponentPropertySchema = {
   type: "hero", version: 1, metadata: { label: hero.label, source: "system" },
   root: {
     id: "hero", label: hero.label, kind: "component",
-    groups: [...designGroups, { id: "layout", label: "Bố cục và hiển thị", tab: "advanced", fields: [layout, visibility] }],
+    groups: [...designGroups, { id: "layout", label: "Bố cục và hiển thị", tab: "advanced", fields: [layout, visibility, choice(blockStyle, "hideOn")] }],
     children: [
       { id: "content", label: "Nội dung Banner", kind: "container",
         groups: [{ id: "copy", label: "Văn bản và nút", tab: "content", fields: [content("title"), content("body"), content("button"), content("href")] }],
@@ -186,7 +186,7 @@ const announcement: ComponentPropertySchema = {
   type: "announcement", version: 1, metadata: { label: "Thông báo", source: "system" },
   root: { id: "announcement", kind: "component", label: "Thông báo", groups: [
     { id: "copy", label: "Nội dung", tab: "content", fields: [legacyCopy("title"), legacyCopy("copy"), image] },
-    ...designGroups, { id: "visibility", label: "Hiển thị", tab: "advanced", fields: [visibility] },
+    ...designGroups, { id: "visibility", label: "Hiển thị", tab: "advanced", fields: [visibility, choice(blockStyle, "hideOn")] },
   ] },
 };
 
