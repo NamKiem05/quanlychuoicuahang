@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import SidebarIcon from "./sidebar-icon";
 import { storefrontSections, storefrontStyles, storeThemes, type StorefrontSection } from "@/lib/store-appearance";
@@ -83,6 +83,28 @@ export default function ThemeBuilder({ workspaceMode, initial, fieldName = "mani
     setHistory(current => stepThemeHistory(current, offset));
   }
 
+  // Visual editor: canvas blocks are not focusable, so shortcuts listen on window.
+  const visualEditor = Boolean(studio?.visualEditor) && !readOnly;
+  const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    const key = event.key.toLowerCase();
+    if (key === "s") { // Save works even while typing.
+      event.preventDefault();
+      if (autosave && dirty && status !== "saving" && status !== "conflict") void persist();
+      return;
+    }
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest("input,textarea,select,[contenteditable],dialog[open]") || (key !== "z" && key !== "y")) return;
+    event.preventDefault();
+    stepHistory(key === "y" || event.shiftKey ? 1 : -1);
+  });
+  useEffect(() => {
+    if (!visualEditor) return;
+    const listener = (event: KeyboardEvent) => handleShortcut(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, [visualEditor]);
+
   function updatePages(next: ThemePage[] | ((pages: ThemePage[]) => ThemePage[]), separateHistory = false) {
     const now = new Date().toISOString();
     change(current => {
@@ -119,7 +141,7 @@ export default function ThemeBuilder({ workspaceMode, initial, fieldName = "mani
     }}
     onBlurCapture={() => { typingGroup.current = undefined; }}
     onKeyDown={event => {
-      if (readOnly || event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)
+      if (readOnly || visualEditor || event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)
         || !(event.target instanceof HTMLElement) || event.target.closest("input,textarea,select,[contenteditable]")) return;
       const key = event.key.toLowerCase();
       if (key !== "z" && key !== "y") return;

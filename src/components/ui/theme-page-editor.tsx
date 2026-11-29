@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { readBlockClipboard, writeBlockClipboard } from "@/lib/theme-block-clipboard";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
@@ -150,6 +151,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
   const [dropPosition, setDropPosition] = useState<string>();
+  const [notice, setNotice] = useState("");
   const page = pages.find(p => p.id === pageId) ?? pages[0];
   const isHome = Boolean(page && findThemeHome(pages)?.id === page.id);
   const selected = page?.blocks.find(block => block.id === blockId);
@@ -336,6 +338,77 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
     order.splice(end, 0, ...order.splice(origin, 1));
     edit({ blocks: order });
   }
+  /** Reason a block cannot be added to this page, or "" when it can. */
+  function blockedReason(block: ThemeBlock) {
+    if (page.blocks.length >= 16) return "Trang đã đủ 16 khối.";
+    if (!allowedKinds.includes(block.kind)) return "Khối này không dùng được cho ngành hàng của giao diện hoặc đang bị tắt trong Thư viện Component.";
+    return "";
+  }
+  function copyBlock(block: ThemeBlock) {
+    setNotice(writeBlockClipboard(block) ? `Đã sao chép “${blockLabel(block)}”. Nhấn Ctrl+V để dán, kể cả ở trang khác.` : "Trình duyệt không cho lưu bộ nhớ tạm.");
+  }
+  function pasteBlock() {
+    const block = readBlockClipboard(crypto.randomUUID());
+    if (!block) { setNotice("Chưa có khối nào được sao chép."); return; }
+    const reason = blockedReason(block);
+    if (reason) { setNotice(`Không dán được: ${reason}`); return; }
+    // Paste right after the selected block (same column), otherwise at the end of the page.
+    const after = selected ? page.blocks[page.blocks.indexOf(selected) + 1]?.id : undefined;
+    insertBlock(placeInRegion(block, columns ? selected?.region : undefined), after);
+    setNotice(`Đã dán “${blockLabel(block)}”.`);
+  }
+  /** Blocks in canvas order, as the visual editor shows them (hidden ones included). */
+  const canvasBlocks = page ? page.blocks.filter(block => (visualEditor || !block.hidden) && blockCompatible(block.kind, family)) : [];
+  function selectSibling(offset: -1 | 1) {
+    const index = selected ? canvasBlocks.indexOf(selected) : -1;
+    const next = canvasBlocks[index < 0 ? (offset > 0 ? 0 : canvasBlocks.length - 1) : index + offset];
+    if (!next) return;
+    setPropertySelection(undefined); setProductSelection(undefined); setBlockId(next.id);
+    document.querySelector(`[data-editor-block="${next.id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (event.defaultPrevented || !page || target?.closest("input,textarea,select,[contenteditable],dialog[open]")) return;
+    const command = event.ctrlKey || event.metaKey;
+    const key = event.key.toLowerCase();
+    const run = (action: () => void) => { event.preventDefault(); action(); };
+    if (command && !event.altKey && key === "v") return run(pasteBlock);
+    if (!selected) {
+      if (!command && !event.altKey && (key === "arrowdown" || key === "arrowup")) run(() => selectSibling(key === "arrowdown" ? 1 : -1));
+      return;
+    }
+    // Leave Ctrl+C alone while the user has text selected, so normal copying still works.
+    if (command && (key === "c" || key === "x") && !window.getSelection()?.isCollapsed) return;
+    if (command && key === "c") return run(() => copyBlock(selected));
+    if (command && key === "x") return run(() => { copyBlock(selected); deleteBlock(selected); });
+    if (command && key === "d") return run(() => {
+      const reason = blockedReason(selected);
+      if (reason) setNotice(`Không nhân bản được: ${reason}`);
+      else duplicateBlock(selected, page.blocks.indexOf(selected));
+    });
+    if (command) return;
+    if (key === "delete" || key === "backspace") return run(() => deleteBlock(selected));
+    if (key === "escape") return run(() => { setBlockId(""); setPropertySelection(undefined); setProductSelection(undefined); });
+    if (key === "arrowup" || key === "arrowdown") {
+      const offset = key === "arrowdown" ? 1 : -1;
+      return run(() => {
+        if (!event.altKey) { selectSibling(offset); return; }
+        const neighbor = neighborOf(selected, offset);
+        if (neighbor) move(selected.id, neighbor.id);
+      });
+    }
+  });
+  useEffect(() => {
+    if (!visualEditor || readOnly) return;
+    const listener = (event: KeyboardEvent) => handleShortcut(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, [visualEditor, readOnly]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 3500);
+    return () => clearTimeout(timer);
+  }, [notice]);
   async function upload(file: File) {
     if (!studio?.upload || !selected || selected.kind !== "announcement" || uploading) return;
     if (!file.size || file.size > maxThemeImageBytes) { setUploadMessage("Chọn ảnh có dung lượng tối đa 2 MB."); return; }
@@ -587,7 +660,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
         {!visualEditor && <>{themeSettings}{pageLayoutControls}</>}
         </>}
       </div>
-      <div className="theme-studio-canvas" key={previewRevision} ref={canvasRef}>{renderPreview && <p className="theme-studio-fixture">{storePreview ? storePreview.store.name : "Dữ liệu minh họa"} · {width} px</p>}
+      <div className="theme-studio-canvas" key={previewRevision} ref={canvasRef}>{visualEditor && <p className="theme-editor-notice" role="status" aria-live="polite" data-visible={Boolean(notice) || undefined}>{notice}</p>}{renderPreview && <p className="theme-studio-fixture">{storePreview ? storePreview.store.name : "Dữ liệu minh họa"} · {width} px</p>}
       <div className={renderPreview ? "theme-page-canvas appearance-preview" : "theme-page-canvas"} data-theme={preset}
         onDragOver={event => acceptDrop(event)} onDrop={event => acceptDrop(event)}
         onDragLeave={event => {
@@ -619,7 +692,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
           sidebarPlaceholder={columns && !readOnly ? <div className="theme-sidebar-drop" data-active={dropPosition === "sidebar-end" || undefined}
             onDragOver={event => acceptDrop(event, undefined, true)} onDrop={event => acceptDrop(event, undefined, true)}>Thả component vào cột phụ</div> : undefined}
           renderBlock={block => renderPreview
-        ? <section key={block.id} className="published-theme-block studio-preview-block" style={blockAppearanceStyle(block.appearance)} data-block-appearance={Boolean(block.appearance) || undefined} data-block-text={Boolean(block.appearance?.text) || undefined} data-builder-block={Boolean(block.builder) || undefined} data-selected={selected?.id === block.id} data-drop-before={dropPosition === block.id || undefined} data-hidden={(visualEditor && block.hidden) || undefined}
+        ? <section key={block.id} className="published-theme-block studio-preview-block" style={blockAppearanceStyle(block.appearance)} data-block-appearance={Boolean(block.appearance) || undefined} data-block-text={Boolean(block.appearance?.text) || undefined} data-builder-block={Boolean(block.builder) || undefined} data-selected={selected?.id === block.id} data-drop-before={dropPosition === block.id || undefined} data-hidden={(visualEditor && block.hidden) || undefined} data-editor-block={block.id}
           draggable={Boolean((studio || storePreview) && !readOnly && !block.builder?.freeLayout)}
           onDragStart={event => event.dataTransfer.setData(rearrangeType, block.id)} onDragEnd={() => setDropPosition(undefined)}
           onDragOver={event => acceptDrop(event, block.id)}
@@ -638,14 +711,14 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
             {([-1, 1] as const).map(offset => {
               const neighbor = neighborOf(block, offset);
               const label = offset < 0 ? "Đưa khối lên" : "Đưa khối xuống";
-              return <button key={offset} type="button" title={label} aria-label={label} disabled={!neighbor}
+              return <button key={offset} type="button" title={`${label} (Alt+${offset < 0 ? "↑" : "↓"})`} aria-label={label} disabled={!neighbor}
                 onClick={() => neighbor && move(block.id, neighbor.id)}><SidebarIcon name={offset < 0 ? "arrowUp" : "arrowDown"} /></button>;
             })}
-            <button type="button" title="Nhân bản" aria-label="Nhân bản" disabled={page.blocks.length >= 16 || !allowedKinds.includes(block.kind)}
+            <button type="button" title="Nhân bản (Ctrl+D)" aria-label="Nhân bản" disabled={page.blocks.length >= 16 || !allowedKinds.includes(block.kind)}
               onClick={() => duplicateBlock(block, page.blocks.indexOf(block))}><SidebarIcon name="copy" /></button>
             <button type="button" title={block.hidden ? "Hiện khối trên website" : "Ẩn khối khỏi website"} aria-label={block.hidden ? "Hiện khối" : "Ẩn khối"}
               aria-pressed={block.hidden} onClick={() => toggleHidden(block)}><SidebarIcon name={block.hidden ? "eyeOff" : "eye"} /></button>
-            <button type="button" className="is-danger" title="Xóa khối" aria-label="Xóa khối"
+            <button type="button" className="is-danger" title="Xóa khối (Delete)" aria-label="Xóa khối"
               onClick={event => { event.stopPropagation(); deleteBlock(block); }}><SidebarIcon name="trash" /></button>
           </div>}
           {!readOnly && !visualEditor && (studio || storePreview) && <div className="builder-block-tools" role="group" aria-label={`Thao tác với ${blockLabel(block)}`}>
@@ -763,6 +836,17 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
           <div><dt>Số khối</dt><dd>{page.blocks.length} / 16</dd></div>
           <div><dt>Đang ẩn</dt><dd>{page.blocks.filter(block => block.hidden).length}</dd></div>
         </dl>}
+        {visualEditor && !readOnly && !showingDetail && page.kind !== "cart" && <>
+          <button type="button" className="theme-editor-paste" onClick={pasteBlock}><SidebarIcon name="copy" /> Dán khối đã sao chép</button>
+          <details className="theme-editor-shortcuts">
+            <summary>Phím tắt</summary>
+            <dl>{([
+              ["↑ / ↓", "Chọn khối trước / sau"], ["Alt + ↑ / ↓", "Di chuyển khối"], ["Ctrl + D", "Nhân bản"],
+              ["Ctrl + C / X / V", "Sao chép / cắt / dán khối"], ["Delete", "Xóa khối"], ["Esc", "Bỏ chọn"],
+              ["Ctrl + Z / Y", "Hoàn tác / làm lại"], ["Ctrl + S", "Lưu nháp"],
+            ] as const).map(([keys, action]) => <div key={keys}><dt><kbd>{keys}</kbd></dt><dd>{action}</dd></div>)}</dl>
+          </details>
+        </>}
       </aside>}
       {!readOnly && selected && inspectorSelection && inspectorPath && !showingCheckout && !showingDetail &&
         <ThemePropertiesInspector key={JSON.stringify(inspectorPath)} node={inspectorSelection.node}

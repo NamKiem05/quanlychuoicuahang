@@ -271,3 +271,21 @@
 .theme-editor-blue .theme-properties-inspector details > summary { margin-bottom:6px; font-size:13px; }
 .theme-editor-blue .theme-property-field > button,
 .theme-editor-blue .theme-studio-grid > aside .theme-property-field > button { justify-self:start; margin-top:4px; padding:3px 8px; font-size:12px; }
+
+/* ---------- Keyboard shortcuts ---------- */
+/* Transient feedback for shortcuts (copy, paste, refusals), pinned above the canvas. */
+.themes-page.theme-editor-blue .theme-studio-canvas { position:relative; }
+.theme-editor-blue .theme-editor-notice {
+  position:sticky; top:8px; z-index:5; width:fit-content; max-width:min(560px, 90%); margin:0 auto 8px; padding:8px 14px;
+  border-radius:99px; background:#142646; color:#fff; font-size:13px; box-shadow:0 8px 24px #14264640;
+  opacity:0; transform:translateY(-6px); transition:opacity .15s, transform .15s; pointer-events:none;
+}
+.theme-editor-blue .theme-editor-notice[data-visible] { opacity:1; transform:none; }
+.theme-editor-blue .theme-editor-notice:empty { padding:0; margin:0; }
+.theme-editor-blue .theme-editor-paste { display:inline-flex; align-items:center; gap:6px; justify-self:start; }
+.theme-editor-blue .theme-editor-paste svg { width:16px; height:16px; }
+.theme-editor-blue .theme-editor-shortcuts dl { display:grid; gap:4px; margin:8px 0 0; }
+.theme-editor-blue .theme-editor-shortcuts dl > div { display:flex; justify-content:space-between; gap:8px; }
+.theme-editor-blue .theme-editor-shortcuts dd { margin:0; color:var(--theme-muted); text-align:end; }
+.theme-editor-blue kbd { padding:1px 6px; border:1px solid var(--theme-edge); border-bottom-width:2px; border-radius:5px; background:#f7f9fc; font:600 11px/1.6 ui-monospace,monospace; white-space:nowrap; }
+@media (prefers-reduced-motion: reduce) { .theme-editor-blue .theme-editor-notice { transition:none; } }

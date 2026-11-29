@@ -694,6 +694,13 @@ export function readThemePages(input: unknown): ThemePage[] | null {
   return input as ThemePage[];
 }
 
+/** Validates one block with the same rules as a page (used for clipboard paste). */
+export function readThemeBlock(value: unknown): ThemeBlock | null {
+  const page = { id: "00000000-0000-4000-8000-000000000000", kind: "custom", slug: "clipboard",
+    title: "", description: "", visible: true, blocks: [value] };
+  return readThemePages([page])?.[0].blocks[0] ?? null;
+}
+
 // Public rendering recovers valid pages and blocks from malformed legacy data.
 // Editors still require the entire document to pass readThemePages.
 export function readablePublicThemePages(input: unknown): ThemePage[] {
