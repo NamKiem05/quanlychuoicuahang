@@ -6,9 +6,11 @@ import ThemeBuilder from "@/components/ui/theme-builder";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
 import { defaultThemeManifest, readThemeManifest, themeFamilies, themeIdPattern } from "@/lib/theme-studio";
+import { readBuilderBlock, type BuilderTemplate } from "@/lib/theme-pages";
 import { autosaveThemeDraft, manageTheme, updateThemeAdmin } from "./actions";
 import { uploadStudioImage } from "./studio-image-action";
 import "./themes.css";
+import "./theme-editor-blue.css";
 
 const messages: Record<string, string> = {
   saved: "Đã lưu bản nháp.", published: "Đã phát hành phiên bản.", archived: "Đã ngừng phân phối mẫu.",
@@ -17,7 +19,7 @@ const messages: Record<string, string> = {
 };
 const money = (amount: number) => amount ? `${amount.toLocaleString("vi-VN")} ₫` : "Miễn phí";
 
-export default async function ThemesCatalog({ searchParams, mode = "catalog" }: { searchParams: Promise<Record<string, string | undefined>>; mode?: "catalog" | "studio" | "pages" | "marketplace" }) {
+export default async function ThemesCatalog({ searchParams, mode = "catalog", editorOnly = false }: { searchParams: Promise<Record<string, string | undefined>>; mode?: "catalog" | "studio" | "pages" | "marketplace"; editorOnly?: boolean }) {
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
   await requirePlatformAdminAccess(supabase);
   const base = mode === "catalog" ? "/admin/themes" : "/admin/themes/" + mode;
@@ -38,18 +40,24 @@ export default async function ThemesCatalog({ searchParams, mode = "catalog" }: 
   if (price === "free") list.eq("price_vnd", 0);
   if (price === "paid") list.gt("price_vnd", 0);
   const selected = id ?? copy;
-  const [catalog, draft, releases, policy, orders] = await Promise.all([
-    list.order("created_at", { ascending: query.order === "oldest" }).order("id").range((page - 1) * 20, page * 20 - 1),
+  const [catalog, draft, releases, policy, orders, templateResult] = await Promise.all([
+    editorOnly ? null : list.order("created_at", { ascending: query.order === "oldest" }).order("id").range((page - 1) * 20, page * 20 - 1),
     selected ? supabase.from("storefront_template_catalog").select("id,name,theme_slug,description,primary_family,compatible_families,price_vnd,preview_url,draft,draft_revision,lifecycle").eq("id", selected).maybeSingle() : null,
     id ? supabase.from("storefront_theme_versions").select("id,version,published_at").eq("theme_id", id).order("release_no", { ascending: false }).limit(20) : null,
     supabase.from("storefront_theme_policy").select("disabled_components,deprecated_components,max_custom_pages").maybeSingle(),
     mode === "marketplace" ? supabase.from("storefront_theme_purchases").select("id,transfer_code,amount_vnd,confirmed_at").order("created_at", { ascending: false }).limit(8) : null,
+    mode === "studio" && id ? supabase.from("storefront_component_templates").select("id,name,builder").order("created_at", { ascending: false }).limit(100) : null,
   ]);
+  const templates: BuilderTemplate[] = [];
+  for (const item of templateResult?.data ?? []) {
+    const builder = readBuilderBlock(item.builder);
+    if (builder) templates.push({ id: item.id, name: item.name, builder });
+  }
   const row = draft?.data;
-  const overview = catalog.data?.length ? await supabase.rpc("admin_theme_overview", { themes: catalog.data.map(item => item.id) }) : null;
+  const overview = catalog?.data?.length ? await supabase.rpc("admin_theme_overview", { themes: catalog.data.map(item => item.id) }) : null;
   const statistics = new Map<string, { version: string | null; purchases: number; active_stores: number }>();
   for (const item of overview?.data ?? []) statistics.set(item.id, item);
-  const distribution = mode === "marketplace" && catalog.data?.length ? await supabase.rpc("admin_theme_distribution_stats", { themes: catalog.data.map(item => item.id) }) : null;
+  const distribution = mode === "marketplace" && catalog?.data?.length ? await supabase.rpc("admin_theme_distribution_stats", { themes: catalog.data.map(item => item.id) }) : null;
   const claims = new Map<string, number>((distribution?.data ?? []).map((item: {id:string;claims:number}) => [item.id,item.claims]));
   const showStudio = query.create === "1" || Boolean(selected);
   const pagination = new URLSearchParams();
@@ -60,11 +68,11 @@ export default async function ThemesCatalog({ searchParams, mode = "catalog" }: 
   if (marketplaceTheme) pagination.set("theme", marketplaceTheme);
   if (query.order === "oldest") pagination.set("order", "oldest");
   function pageHref(next: number) { const params = new URLSearchParams(pagination); params.set("page", String(next)); return base + "?" + params; }
-  return <main className="admin-content themes-page">
-    <header className="themes-heading"><span className="theme-heading-icon"><SidebarIcon name="appearance" /></span><div><h1 className="admin-page-title">{{catalog:"Kho giao diện",studio:"Theme Studio",pages:"Quản lý trang",marketplace:"Marketplace"}[mode]}</h1><p>Quản lý bản nháp và phiên bản giao diện cửa hàng.</p></div><Link className="theme-primary" href="/admin/themes/studio?create=1"><span aria-hidden="true">+</span> Tạo giao diện</Link></header>
+  return <main className={`admin-content themes-page${editorOnly ? " theme-editor-blue" : ""}`}>
+    {!editorOnly && <header className="themes-heading"><span className="theme-heading-icon"><SidebarIcon name="appearance" /></span><div><h1 className="admin-page-title">{{catalog:"Kho giao diện",studio:"Theme Studio",pages:"Quản lý trang",marketplace:"Marketplace"}[mode]}</h1></div><Link className="theme-primary" href="/admin/themes/studio?create=1"><span aria-hidden="true">+</span> Tạo giao diện</Link></header>}
     {typeof query.message === "string" && Object.hasOwn(messages, query.message) && <Toast message={messages[query.message]} variant={["failed", "invalid", "conflict"].includes(query.message) ? "error" : "success"} />}
     {showStudio && mode !== "marketplace" && <section className="themes-create theme-workspace">
-      <header className="theme-section-heading"><h2>{id ? row?.name ?? "Giao diện" : copy ? "Nhân bản giao diện" : "Tạo giao diện"}</h2><Link href="/admin/themes">Về danh sách</Link></header>
+      {(!editorOnly || !row) && <header className="theme-section-heading"><h2>{id ? row?.name ?? "Giao diện" : copy ? "Nhân bản giao diện" : "Tạo giao diện"}</h2><Link href="/admin/themes">Về danh sách</Link></header>}
       {selected && !row ? <p role="alert">Không tìm thấy giao diện hoặc chưa cài migration.</p> : <>
         <form action={manageTheme} className="theme-form" key={`${selected ?? "new"}:${row?.draft_revision ?? 0}`}>
           <input type="hidden" name="view" value={mode} /><input type="hidden" name="theme" value={id ?? ""} /><input type="hidden" name="revision" data-theme-revision defaultValue={id ? row?.draft_revision : 0} />
@@ -81,11 +89,12 @@ export default async function ThemesCatalog({ searchParams, mode = "catalog" }: 
             maxCustomPages={policy.data?.max_custom_pages} autosave={id && row ? { id, revision: row.draft_revision, save: autosaveThemeDraft } : undefined}
             studio={mode === "studio" && id ? { pages: `/admin/themes/pages?edit=${id}`,
               components: `/admin/themes/components?family=${row?.primary_family ?? "general"}`, upload: uploadStudioImage.bind(null, id),
-              initialPage: query.page && themeIdPattern.test(query.page) ? query.page : undefined } : undefined} />
+              templates, initialPage: query.page && themeIdPattern.test(query.page) ? query.page : undefined,
+              visualEditor: editorOnly && row ? { title: row.name, publishHref: `/admin/themes/versions?theme=${id}&publish=1#version-publish` } : undefined } : undefined} />
           <button className="theme-primary" name="operation" value="save">{mode === "studio" && id ? "Lưu thông tin và bản nháp" : "Lưu bản nháp"}</button>
         </form>
         {id && row && <div className="theme-release-tools">
-          {mode === "studio" ? <p>Phát hành tạo snapshot mới từ bản nháp đã lưu. <Link href={`/admin/themes/versions?theme=${id}&publish=1#version-publish`}>Kiểm tra và phát hành</Link></p> :
+          {mode === "studio" ? (!editorOnly && <p>Phát hành tạo snapshot mới từ bản nháp đã lưu. <Link href={`/admin/themes/versions?theme=${id}&publish=1#version-publish`}>Kiểm tra và phát hành</Link></p>) :
           <form action={manageTheme} className="theme-form"><input type="hidden" name="theme" value={id} /><input type="hidden" name="revision" data-theme-revision defaultValue={row.draft_revision} />
             <label>Phiên bản bản nháp đã lưu<input name="version" placeholder="1.0.0" required pattern="[0-9]{1,4}[.][0-9]{1,4}[.][0-9]{1,4}" /></label>
             <button className="theme-primary" name="operation" value="publish">Phát hành</button>
@@ -98,7 +107,7 @@ export default async function ThemesCatalog({ searchParams, mode = "catalog" }: 
         {releases?.data?.length ? <p>Phiên bản đã phát hành · {releases.data.map(release => release.version).join(", ")}</p> : null}
       </>}
     </section>}
-    <section className="theme-catalog" aria-label="Danh mục giao diện">
+    {catalog && <section className="theme-catalog" aria-label="Danh mục giao diện">
     <header className="theme-section-heading"><h2>Danh mục giao diện</h2>{catalog.count != null && <span>{catalog.count.toLocaleString("vi-VN")} giao diện</span>}</header>
     <form method="get" className="themes-filters">
       {marketplaceTheme && <input type="hidden" name="theme" value={marketplaceTheme} />}
@@ -119,7 +128,7 @@ export default async function ThemesCatalog({ searchParams, mode = "catalog" }: 
             {stats && <p>{stats.purchases} lượt mua · {stats.active_stores} cửa hàng đang dùng</p>}
             {mode === "marketplace" && <p>{item.is_enabled ? "Hiển thị trên Marketplace" : "Đã gỡ khỏi Marketplace"}{claims.has(item.id) ? ` · ${claims.get(item.id)} lượt nhận miễn phí` : ""}</p>}
             <small>Cập nhật {new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(item.updated_at))}</small>
-            <div className="theme-card-actions"><Link className="theme-primary" href={(mode === "pages" ? "/admin/themes/pages" : "/admin/themes/studio") + "?edit=" + item.id}>{mode === "pages" ? "Quản lý trang" : "Chỉnh sửa"}</Link><Link className="theme-secondary" href={"/admin/themes/studio?copy=" + item.id}>Nhân bản</Link></div>
+            <div className="theme-card-actions"><Link className="theme-primary" href={mode === "pages" ? `/admin/themes/pages?edit=${item.id}` : `/admin/themes/studio/${item.id}`}>{mode === "pages" ? "Quản lý trang" : "Chỉnh sửa giao diện"}</Link><Link className="theme-secondary" href={"/admin/themes/studio?copy=" + item.id}>Nhân bản</Link></div>
             <Link href={"/admin/themes/versions?theme=" + item.id}>Chi tiết phiên bản</Link>
             {item.lifecycle === "published" && <form action={updateThemeAdmin} className="theme-form"><input type="hidden" name="theme" value={item.id} /><input type="hidden" name="view" value={mode} /><button className="theme-secondary" name="command" value={item.is_enabled ? "hide" : "show"}>{item.is_enabled ? "Gỡ khỏi Marketplace" : "Đưa lên Marketplace"}</button></form>}
             {item.lifecycle === "draft" && <details className="theme-delete"><summary>Xóa bản nháp</summary><form action={updateThemeAdmin}><input type="hidden" name="theme" value={item.id} /><label><input type="checkbox" name="confirm" value="yes" required /> Xác nhận xóa</label><button name="command" value="delete">Xóa bản nháp</button></form></details>}
@@ -129,7 +138,7 @@ export default async function ThemesCatalog({ searchParams, mode = "catalog" }: 
       {!catalog.data?.length && <p>Chưa có giao diện phù hợp.</p>}
       <nav className="theme-studio-tools" aria-label="Phân trang">{page > 1 && <Link href={pageHref(page-1)}>Trang trước</Link>}{page*20 < (catalog.count ?? 0) && <Link href={pageHref(page+1)}>Trang sau</Link>}</nav>
     </>}
-    </section>
+    </section>}
     {mode === "marketplace" && <section className="themes-create">
       <header className="theme-section-heading"><h2>Đơn mua gần đây</h2><Link href="/admin/themes/licenses">Mở đối soát</Link></header>
       {orders?.error ? <p role="alert">Chưa tải được đơn mua.</p> : orders?.data?.length ? <ul>{orders.data.map(order => <li key={order.id}>{order.transfer_code} · {money(order.amount_vnd)} · {order.confirmed_at ? "Đã xác nhận" : "Chờ đối soát"}</li>)}</ul> : <p>Chưa có đơn mua.</p>}

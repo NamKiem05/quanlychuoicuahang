@@ -1,3 +1,4 @@
+import { createElement as h, type CSSProperties, type ReactNode } from "react";
 import type { themeFamilies } from "./theme-studio";
 
 export const themePageKinds = {
@@ -7,12 +8,350 @@ export const themePageKinds = {
 } as const;
 export type PageKind = keyof typeof themePageKinds;
 type Family = keyof typeof themeFamilies;
-export type ThemeBlock = { id: string; kind: BlockKind; title: string; copy: string; limit: number; hidden: boolean; image?: string };
+export type ThemeBlock = { id: string; kind: BlockKind; title: string; copy: string; limit: number; hidden: boolean; image?: string; builder?: BuilderBlock; appearance?: BlockAppearance; region?: "sidebar" };
+export const pageColumnLayouts = { "sidebar-left": "Cột phụ bên trái", "sidebar-right": "Cột phụ bên phải" } as const;
+export const retailMenuColors = { text: "Màu chữ", hover: "Màu khi rê chuột", active: "Màu mục đang mở" } as const;
+export type RetailMenuItem = { id: string; label: string; kind: "page" | "category" | "external"; target: string; hidden?: boolean };
+export type RetailMenu = {
+  mode: "auto" | "custom"; links: RetailMenuItem[]; align?: "start" | "center" | "end";
+  colors?: Partial<Record<keyof typeof retailMenuColors, string>>;
+};
+export type RetailMenuLink = { label: string; href: string; active?: boolean };
+export type RetailBrandPart = "logo" | "name";
+export const retailBrandLimits = { logoWidth: { min: 24, max: 96 }, gap: { min: 0, max: 32 }, nameSize: { min: 12, max: 40 } } as const;
+export type RetailBrandAppearance = Partial<Record<keyof typeof retailBrandLimits, number>> & {
+  align?: "start" | "center" | "end"; nameColor?: string; showName?: boolean;
+};
+export type RetailCartIconAppearance = {
+  iconSize?: number; iconColor?: string; badgeColor?: string; badgeText?: string; badgeStyle?: "round" | "pill" | "square"; showLabel?: boolean;
+};
+export const retailCartIconLimits = { min: 16, max: 36 } as const;
+export const retailCartIconColors = { iconColor: "Màu biểu tượng", badgeColor: "Màu nền huy hiệu", badgeText: "Màu số lượng" } as const;
+
+export const blockColors = { background: "Màu nền", text: "Màu chữ", button: "Màu nút" } as const;
+export const blockDimensions = {
+  maxWidth: { label: "Chiều rộng tối đa", min: 240, max: 1440, step: 1 },
+  minHeight: { label: "Chiều cao tối thiểu", min: 0, max: 720, step: 1 },
+  padding: { label: "Khoảng đệm", min: 0, max: 96, step: 1 },
+  radius: { label: "Bo góc", min: 0, max: 64, step: 1 },
+} as const;
+export type BlockAppearance = Partial<Record<keyof typeof blockColors, string> & Record<keyof typeof blockDimensions, number>>;
+export const cartColumnLayouts = { "60-40": "60 / 40", "65-35": "65 / 35", "70-30": "70 / 30" } as const;
+export const cartColumnRange = { min: 50, max: 75, initial: 65 } as const;
+export const cartAppearanceLabels = {
+  title: "Tiêu đề giỏ hàng",
+  summary: "Tiêu đề tóm tắt",
+  checkout: "Nhãn nút thanh toán",
+} as const;
+export const checkoutPanels = {
+  contact: "Thông tin nhận hàng",
+  delivery: "Phương thức nhận hàng",
+  payment: "Phương thức thanh toán",
+  summary: "Đơn hàng của bạn",
+} as const;
+export type CheckoutPanel = keyof typeof checkoutPanels;
+export type CheckoutAppearance = Partial<Record<CheckoutPanel, { title?: string; appearance?: BlockAppearance }>>;
+export type CartAppearance = {
+  columns?: keyof typeof cartColumnLayouts | number;
+  list?: BlockAppearance;
+  summary?: BlockAppearance;
+  labels?: Partial<Record<keyof typeof cartAppearanceLabels, string>>;
+  checkout?: CheckoutAppearance;
+};
+
+export function cartProductsPercent(columns?: CartAppearance["columns"]): number | undefined {
+  if (typeof columns === "number") {
+    return Number.isInteger(columns) && columns >= cartColumnRange.min && columns <= cartColumnRange.max ? columns : undefined;
+  }
+  if (columns && Object.hasOwn(cartColumnLayouts, columns)) return Number(columns.split("-")[0]);
+}
+
+function validBlockAppearance(value: unknown): value is BlockAppearance {
+  return plain(value) && Object.entries(value).every(([key, field]) => {
+    if (Object.hasOwn(blockColors, key)) return typeof field === "string" && /^#[0-9a-f]{6}$/i.test(field);
+    if (!Object.hasOwn(blockDimensions, key)) return false;
+    const bounds = blockDimensions[key as keyof typeof blockDimensions];
+    return typeof field === "number" && Number.isInteger(field) && field >= bounds.min && field <= bounds.max;
+  });
+}
+
+function validCheckoutAppearance(value: unknown): value is CheckoutAppearance {
+  return plain(value) && Object.entries(value).every(([panel, options]) => Object.hasOwn(checkoutPanels, panel)
+    && plain(options) && Object.entries(options).every(([key, field]) =>
+      key === "appearance" ? validBlockAppearance(field)
+        : key === "title" && typeof field === "string" && Boolean(field.trim()) && Array.from(field).length <= 60));
+}
+
+export function blockAppearanceStyle(appearance?: BlockAppearance): CSSProperties | undefined {
+  if (!appearance || !validBlockAppearance(appearance)) return;
+  return Object.fromEntries(Object.entries(appearance).map(([key, value]) => [
+    `--builder-${key}`, typeof value === "number" ? `${value}px` : value,
+  ])) as CSSProperties;
+}
+
+type BuilderField = { label: string; type: "text" | "textarea" | "url" | "imageUrl" | "number"; max: number };
+type BuilderProps = Record<string, string | number>;
+export const bannerPartLabels = { title: "Tiêu đề", body: "Mô tả", image: "Ảnh", button: "Nút" } as const;
+export const bannerAlignments = { start: "Trái", center: "Giữa", end: "Phải" } as const;
+export const bannerImageRatios = { "16/9": "16:9", "4/3": "4:3", "1/1": "1:1" } as const;
+export type BannerPart = keyof typeof bannerPartLabels;
+export type BannerPartStyle = {
+  align?: keyof typeof bannerAlignments;
+  fontSize?: number;
+  ratio?: keyof typeof bannerImageRatios;
+  appearance?: BlockAppearance;
+};
+export type BannerParts = Partial<Record<BannerPart, BannerPartStyle>>;
+export type BannerDevice = "desktop" | "mobile";
+export type BannerPoint = { x: number; y: number };
+export type BannerFreeLayout = Partial<Record<BannerDevice, Partial<Record<BannerPart, BannerPoint>>>>;
+const bannerDefaultPositions: Record<BannerDevice, Record<BannerPart, BannerPoint>> = {
+  desktop: { image: { x: 94, y: 48 }, title: { x: 8, y: 18 }, body: { x: 8, y: 46 }, button: { x: 6, y: 82 } },
+  mobile: { image: { x: 50, y: 0 }, title: { x: 50, y: 54 }, body: { x: 50, y: 73 }, button: { x: 50, y: 93 } },
+};
+export function bannerPosition(layout: BannerFreeLayout, part: BannerPart, device: BannerDevice): BannerPoint {
+  return layout[device]?.[part] ?? bannerDefaultPositions[device][part];
+}
+export function clampBannerCoordinate(value: number) {
+  return Math.min(100, Math.max(0, Math.round(value)));
+}
+export const productCardLabels = { image: "Ảnh", name: "Tên sản phẩm", price: "Giá", badge: "Nhãn sản phẩm", button: "Nút xem sản phẩm" } as const;
+export type ProductCardPart = keyof typeof productCardLabels;
+export type ProductCardStyle = BannerPartStyle & { hidden?: boolean };
+export type ProductCardAppearance = Partial<Record<ProductCardPart, ProductCardStyle>>;
+export const productGridLimits = {
+  desktop: { min: 1, max: 6 },
+  mobile: { min: 1, max: 3 },
+  gap: { min: 0, max: 40 },
+} as const;
+export type ProductGridAppearance = Partial<Record<keyof typeof productGridLimits, number>>;
+export const productDetailPanels = {
+  gallery: "Ảnh sản phẩm", purchase: "Khung thông tin mua hàng", title: "Tên sản phẩm", price: "Giá",
+  options: "Lựa chọn sản phẩm", buttons: "Nút mua hàng",
+  description: "Mô tả sản phẩm", reviews: "Đánh giá",
+} as const;
+export type ProductDetailPanel = keyof typeof productDetailPanels;
+export type ProductDetailAppearance = {
+  gallery?: { ratio?: keyof typeof bannerImageRatios; position?: "left" | "right"; fit?: "cover" | "contain" };
+  purchase?: { titleSize?: number; priceSize?: number; options?: "wrap" | "stack"; appearance?: BlockAppearance; buttons?: BlockAppearance };
+  content?: {
+    reviewsFirst?: boolean;
+    description?: { title?: string; fontSize?: number; appearance?: BlockAppearance };
+    reviews?: { title?: string; limit?: number; rating?: "stars" | "score"; appearance?: BlockAppearance };
+  };
+};
+type BuilderContext = {
+  brand: string;
+  hideBrand?: boolean;
+  navigation: { label: string; href: string }[];
+  products: (limit: number) => ReactNode;
+  image?: ReactNode;
+  bannerParts?: BannerParts;
+  bannerFreeLayout?: BannerFreeLayout;
+  bannerDevice?: BannerDevice;
+  decorateBanner?: (part: BannerPart, content: ReactNode) => ReactNode;
+};
+type BuilderDefinition = {
+  label: string;
+  fields: Record<string, BuilderField>;
+  defaultProps: BuilderProps;
+  render: (props: BuilderProps, context: BuilderContext) => ReactNode;
+};
+const titleField = { label: "Tiêu đề", type: "text", max: 100 } as const;
+const bodyField = { label: "Nội dung", type: "textarea", max: 500 } as const;
+const buttonField = { label: "Nhãn nút", type: "text", max: 80 } as const;
+const linkField = { label: "Đường dẫn nút", type: "url", max: 500 } as const;
+
+export function validBuilderHref(href: string) {
+  if (!href || /[\s\\\u0000-\u001f\u007f]/.test(href)) return false;
+  if (href.startsWith("#") || /^\/(?!\/)/.test(href)) return true;
+  try {
+    const url = new URL(href);
+    return url.protocol === "https:" && Boolean(url.hostname) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+function builderButton(props: BuilderProps) {
+  const url = String(props.href);
+  return props.button && validBuilderHref(url) ? h("a", { className: "builder-block-button", href: url }, props.button) : null;
+}
+
+function renderBannerPart(part: BannerPart, content: ReactNode, context: BuilderContext) {
+  if (!content && !context.decorateBanner) return null;
+  const { align, fontSize, ratio, appearance } = context.bannerParts?.[part] ?? {};
+  const layout = context.bannerFreeLayout;
+  const desktop = layout ? bannerPosition(layout, part, "desktop") : undefined;
+  const mobile = layout ? bannerPosition(layout, part, "mobile") : undefined;
+  const style = {
+    ...blockAppearanceStyle(appearance),
+    "--banner-align": align,
+    "--banner-font": fontSize === undefined ? undefined : `${fontSize}px`,
+    "--banner-ratio": ratio,
+    "--banner-desktop-x": desktop ? `${desktop.x}%` : undefined,
+    "--banner-desktop-y": desktop ? `${desktop.y}%` : undefined,
+    "--banner-mobile-x": mobile ? `${mobile.x}%` : undefined,
+    "--banner-mobile-y": mobile ? `${mobile.y}%` : undefined,
+  } as CSSProperties;
+  return h("div", { className: "builder-banner-part", "data-banner-part": part,
+    "data-banner-font": fontSize === undefined ? undefined : true, "data-banner-ratio": ratio, style },
+    context.decorateBanner ? context.decorateBanner(part, content) : content);
+}
+
+export const pageBuilderRegistry = {
+  header: {
+    label: "Đầu trang", fields: { title: { ...titleField, label: "Tên thương hiệu" } }, defaultProps: { title: "" },
+    render: (props, { brand, navigation, hideBrand }) => hideBrand && !navigation.length ? null : h("header", { className: "builder-block-header" },
+      hideBrand ? null : h("strong", null, props.title || brand),
+      navigation.length ? h("nav", { "aria-label": "Menu cửa hàng" },
+        navigation.map(({ label, href }) => h("a", { key: href, href }, label))) : null),
+  },
+  hero: {
+    label: "Banner", fields: { title: titleField, body: bodyField, button: buttonField, href: linkField },
+    defaultProps: { title: "Chào mừng đến cửa hàng", body: "", button: "", href: "" },
+    render: (props, context) => {
+      const banner = h("div", { className: "builder-block-banner", "data-banner-free": context.bannerFreeLayout ? true : undefined,
+        "data-banner-device": context.bannerDevice },
+      renderBannerPart("image", context.image, context),
+      renderBannerPart("title", props.title ? h("h2", null, props.title) : null, context),
+      renderBannerPart("body", props.body ? h("p", null, props.body) : null, context),
+      renderBannerPart("button", builderButton(props), context));
+      return context.bannerFreeLayout ? h("div", { className: "builder-banner-position-frame" }, banner) : banner;
+    },
+  },
+  text: {
+    label: "Văn bản", fields: { title: titleField, body: bodyField }, defaultProps: { title: "Tiêu đề", body: "" },
+    render: (props, { image }) => h("div", null, h("h2", null, props.title), h("p", null, props.body), image),
+  },
+  highlights: {
+    label: "Điểm nổi bật", fields: { title: titleField, first: { ...bodyField, label: "Mục 1" },
+      second: { ...bodyField, label: "Mục 2" }, third: { ...bodyField, label: "Mục 3" } },
+    defaultProps: { title: "Điểm nổi bật", first: "", second: "", third: "" },
+    render: props => h("div", null, h("h2", null, props.title), h("ul", { className: "builder-block-highlights" },
+      ["first", "second", "third"].filter(key => props[key]).map(key => h("li", { key }, props[key])))),
+  },
+  products: {
+    label: "Danh sách sản phẩm", fields: { title: titleField, limit: { label: "Số lượng", type: "number", max: 12 } },
+    defaultProps: { title: "Sản phẩm", limit: 6 },
+    render: (props, { products }) => h("div", null, h("h2", null, props.title), products(Number(props.limit))),
+  },
+  cta: {
+    label: "Kêu gọi hành động", fields: { title: titleField, button: buttonField, href: linkField },
+    defaultProps: { title: "Khám phá ngay", button: "", href: "" },
+    render: props => h("div", { className: "builder-block-banner" }, h("h2", null, props.title), builderButton(props)),
+  },
+  footer: {
+    label: "Chân trang", fields: { body: bodyField }, defaultProps: { body: "" },
+    render: (props, { brand }) => h("footer", null, props.body || brand),
+  },
+  sidebar: {
+    label: "Điều hướng cột phụ", fields: { title: titleField, button: { ...buttonField, label: "Tên liên kết bổ sung" }, href: linkField },
+    defaultProps: { title: "Khám phá", button: "", href: "" },
+    render: (props, { navigation }) => h("nav", { className: "builder-sidebar-nav", "aria-label": String(props.title || "Điều hướng cột phụ") },
+      props.title ? h("h2", null, props.title) : null,
+      h("ul", null, navigation.map(({ label, href }) => h("li", { key: href }, h("a", { href }, label)))),
+      builderButton(props)),
+  },
+  custom: {
+    label: "Khối tùy chỉnh", fields: { title: titleField, body: bodyField,
+      imageUrl: { label: "Ảnh (HTTPS)", type: "imageUrl", max: 500 }, button: buttonField, href: linkField },
+    defaultProps: { title: "", body: "", imageUrl: "", button: "", href: "" },
+    render: (props, { image }) => h("div", { className: "builder-block-custom" }, props.title ? h("h2", null, props.title) : null,
+      props.body ? h("p", null, props.body) : null,
+      typeof props.imageUrl === "string" && validPageOgImage(props.imageUrl)
+        ? h("img", { className: "theme-content-image", src: props.imageUrl, alt: "", loading: "lazy", referrerPolicy: "no-referrer" })
+        : image,
+      builderButton(props)),
+  },
+} satisfies Record<string, BuilderDefinition>;
+
+export type BuilderType = keyof typeof pageBuilderRegistry;
+export type BuilderBlock = { type: BuilderType; props: BuilderProps; parts?: BannerParts; card?: ProductCardAppearance; grid?: ProductGridAppearance; freeLayout?: BannerFreeLayout };
+export type BuilderTemplate = { id: string; name: string; builder: BuilderBlock };
+
+export function builderDefinition(type: BuilderType): BuilderDefinition {
+  return pageBuilderRegistry[type];
+}
+
+export function createBuilderBlock(type: BuilderType, id: string): ThemeBlock {
+  return { ...createThemeBlock("announcement", id), builder: { type, props: { ...builderDefinition(type).defaultProps } } };
+}
+
+export function readBuilderBlock(value: unknown): BuilderBlock | null {
+  if (!plain(value) || Object.keys(value).length !== 2 + Number(Object.hasOwn(value, "parts")) + Number(Object.hasOwn(value, "card")) + Number(Object.hasOwn(value, "grid")) + Number(Object.hasOwn(value, "freeLayout")) || typeof value.type !== "string"
+    || !Object.hasOwn(pageBuilderRegistry, value.type) || !plain(value.props)) return null;
+  const type = value.type as BuilderType;
+  const parts = value.parts;
+  if (Object.hasOwn(value, "parts") && (type !== "hero" || !validBannerParts(parts))) return null;
+  const card = value.card;
+  if (Object.hasOwn(value, "card") && (type !== "products" || !validProductCard(card))) return null;
+  const grid = value.grid;
+  if (Object.hasOwn(value, "grid") && (type !== "products" || !validProductGrid(grid))) return null;
+  const freeLayout = value.freeLayout;
+  if (Object.hasOwn(value, "freeLayout") && (type !== "hero" || !validBannerFreeLayout(freeLayout))) return null;
+  const fields = Object.entries(builderDefinition(type).fields);
+  const props = value.props;
+  if (Object.keys(props).length !== fields.length) return null;
+  for (const [key, field] of fields) {
+    const prop = props[key];
+    if (field.type === "number") {
+      if (typeof prop !== "number" || !Number.isInteger(prop) || prop < 1 || prop > field.max) return null;
+    } else if (typeof prop !== "string" || Array.from(prop).length > field.max
+      || (field.type === "url" && prop && !validBuilderHref(prop))
+      || (field.type === "imageUrl" && prop && !validPageOgImage(prop))) return null;
+  }
+  return { type, props: props as BuilderProps, ...(validBannerParts(parts) ? { parts } : {}),
+    ...(validProductCard(card) ? { card } : {}), ...(validProductGrid(grid) ? { grid } : {}),
+    ...(validBannerFreeLayout(freeLayout) ? { freeLayout } : {}) };
+}
+
+function validBannerFreeLayout(value: unknown): value is BannerFreeLayout {
+  return plain(value) && Object.entries(value).every(([device, parts]) => (device === "desktop" || device === "mobile")
+    && plain(parts) && Object.entries(parts).every(([part, point]) => Object.hasOwn(bannerPartLabels, part)
+      && plain(point) && Object.keys(point).length === 2 && [point.x, point.y].every(coordinate =>
+        typeof coordinate === "number" && Number.isInteger(coordinate) && coordinate >= 0 && coordinate <= 100)));
+}
+
+function validProductGrid(value: unknown): value is ProductGridAppearance {
+  return plain(value) && Object.entries(value).every(([key, field]) => {
+    if (!Object.hasOwn(productGridLimits, key) || typeof field !== "number" || !Number.isInteger(field)) return false;
+    const { min, max } = productGridLimits[key as keyof typeof productGridLimits];
+    return field >= min && field <= max;
+  });
+}
+
+function validProductCard(value: unknown): value is ProductCardAppearance {
+  return plain(value) && Object.entries(value).every(([part, style]) => Object.hasOwn(productCardLabels, part)
+    && plain(style) && Object.entries(style).every(([key, field]) => {
+      if (key === "hidden") return ["image", "badge", "button"].includes(part) && typeof field === "boolean";
+      if (key === "align") return part !== "image" && typeof field === "string" && Object.hasOwn(bannerAlignments, field);
+      if (key === "fontSize") return part !== "image" && typeof field === "number" && Number.isInteger(field) && field >= 12 && field <= 72;
+      if (key === "ratio") return part === "image" && typeof field === "string" && Object.hasOwn(bannerImageRatios, field);
+      return key === "appearance" && part === "button" && validBlockAppearance(field);
+    }));
+}
+
+function validBannerParts(value: unknown): value is BannerParts {
+  return plain(value) && Object.entries(value).every(([part, style]) => Object.hasOwn(bannerPartLabels, part)
+    && plain(style) && Object.entries(style).every(([key, field]) => {
+      if (key === "align") return part !== "image" && typeof field === "string" && Object.hasOwn(bannerAlignments, field);
+      if (key === "fontSize") return part !== "image" && typeof field === "number" && Number.isInteger(field) && field >= 12 && field <= 72;
+      if (key === "ratio") return part === "image" && typeof field === "string" && Object.hasOwn(bannerImageRatios, field);
+      return key === "appearance" && part === "button" && validBlockAppearance(field);
+    }));
+}
 export const contentPageTemplates = {
   content: "Nội dung", contact: "Liên hệ", faq: "Câu hỏi thường gặp", policy: "Chính sách",
 } as const;
 export type ContentPageTemplate = keyof typeof contentPageTemplates;
 export type ThemePageMeta = {
+  retailCartIcon?: RetailCartIconAppearance;
+  retailMenu?: RetailMenu;
+  retailBrand?: RetailBrandAppearance;
+  detail?: ProductDetailAppearance;
+  cart?: CartAppearance;
+  columns?: keyof typeof pageColumnLayouts;
   template?: ContentPageTemplate; homepage?: boolean; navigation?: boolean; createdAt?: string; updatedAt?: string;
   seoTitle?: string; seoDescription?: string; ogTitle?: string; ogDescription?: string; ogImage?: string; noindex?: boolean;
 };
@@ -33,6 +372,35 @@ export function resolveThemePage(pages: ThemePage[], slug?: string) {
 
 export function themePageInNavigation(page: Pick<ThemePage, "visible" | "meta" | "kind">) {
   return page.visible && (page.meta?.navigation ?? ["contact", "about", "custom", "products", "search", "cart"].includes(page.kind));
+}
+
+export function resolveRetailMenu(menu: RetailMenu, pages: ThemePage[], categories: { id: string; name: string }[],
+  base: string, current?: { pageId?: string; categoryId?: string; secondaryView?: boolean }): RetailMenuLink[] {
+  const home = findThemeHome(pages);
+  const pageLink = (page: ThemePage, label: string): RetailMenuLink => ({
+    label,
+    href: page.id === home?.id ? base || "/" : `${base}/pages/${page.slug}`,
+    active: !current?.secondaryView && !current?.categoryId && page.id === current?.pageId,
+  });
+  if (menu.mode === "auto") {
+    return [
+      { label: "Trang chủ", href: base || "/", active: !current?.secondaryView && !current?.categoryId && (!current?.pageId || current.pageId === home?.id) },
+      ...pages.filter(page => page.id !== home?.id && page.kind !== "product" && themePageInNavigation(page))
+        .map(page => pageLink(page, page.title || themePageKinds[page.kind])),
+    ];
+  }
+  return menu.links.flatMap<RetailMenuLink>(item => {
+    if (item.hidden) return [];
+    if (item.kind === "page") {
+      const page = pages.find(page => page.id.toLowerCase() === item.target.toLowerCase() && page.visible && page.kind !== "product");
+      return page ? [pageLink(page, item.label)] : [];
+    }
+    if (item.kind === "category") {
+      const category = categories.find(category => category.name.localeCompare(item.target.trim(), "vi", { sensitivity: "accent" }) === 0);
+      return category ? [{ label: item.label, href: `${base || "/"}?${new URLSearchParams({ category: category.id })}`, active: category.id === current?.categoryId }] : [];
+    }
+    return validPageOgImage(item.target) ? [{ label: item.label, href: item.target }] : [];
+  });
 }
 
 export function themePageTemplate(page: ThemePage) {
@@ -138,10 +506,83 @@ function plain(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
 
+function validRetailMenu(value: unknown): value is RetailMenu {
+  if (!plain(value) || Object.keys(value).some(key => !["mode", "links", "align", "colors"].includes(key))
+    || (value.mode !== "auto" && value.mode !== "custom") || !Array.isArray(value.links) || value.links.length > 16) return false;
+  if (Object.hasOwn(value, "align") && value.align !== "start" && value.align !== "center" && value.align !== "end") return false;
+  if (Object.hasOwn(value, "colors") && (!plain(value.colors) || !Object.entries(value.colors).every(([key, color]) =>
+    Object.hasOwn(retailMenuColors, key) && typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color)))) return false;
+  const ids = new Set<string>();
+  return value.links.every(item => {
+    if (!plain(item) || Object.keys(item).some(key => !["id", "label", "kind", "target", "hidden"].includes(key))
+      || typeof item.id !== "string" || !nodeId.test(item.id) || ids.has(item.id.toLowerCase())
+      || typeof item.label !== "string" || !item.label.trim() || Array.from(item.label).length > 60
+      || typeof item.target !== "string" || (Object.hasOwn(item, "hidden") && typeof item.hidden !== "boolean")) return false;
+    ids.add(item.id.toLowerCase());
+    if (item.kind === "page") return nodeId.test(item.target);
+    if (item.kind === "category") return Boolean(item.target.trim()) && Array.from(item.target).length <= 100;
+    return item.kind === "external" && validPageOgImage(item.target);
+  });
+}
+
+function validRetailBrand(value: unknown): value is RetailBrandAppearance {
+  return plain(value) && Object.entries(value).every(([key, field]) => {
+    if (key === "align") return field === "start" || field === "center" || field === "end";
+    if (key === "nameColor") return typeof field === "string" && /^#[0-9a-f]{6}$/i.test(field);
+    if (key === "showName") return typeof field === "boolean";
+    if (!Object.hasOwn(retailBrandLimits, key) || typeof field !== "number" || !Number.isInteger(field)) return false;
+    const { min, max } = retailBrandLimits[key as keyof typeof retailBrandLimits];
+    return field >= min && field <= max;
+  });
+}
+
+function validRetailCartIcon(value: unknown): value is RetailCartIconAppearance {
+  return plain(value) && Object.entries(value).every(([key, field]) => {
+    if (key === "iconSize") return typeof field === "number" && Number.isInteger(field) && field >= retailCartIconLimits.min && field <= retailCartIconLimits.max;
+    if (key === "badgeStyle") return field === "round" || field === "pill" || field === "square";
+    if (key === "showLabel") return typeof field === "boolean";
+    return Object.hasOwn(retailCartIconColors, key) && typeof field === "string" && /^#[0-9a-f]{6}$/i.test(field);
+  });
+}
+
+function validProductDetailContent(value: unknown): boolean {
+  return plain(value) && Object.entries(value).every(([key, settings]) => {
+    if (key === "reviewsFirst") return typeof settings === "boolean";
+    if ((key !== "description" && key !== "reviews") || !plain(settings)) return false;
+    return Object.entries(settings).every(([field, setting]) => {
+      if (field === "title") return typeof setting === "string" && Boolean(setting.trim()) && Array.from(setting).length <= 60;
+      if (field === "appearance") return validBlockAppearance(setting);
+      if (key === "description") return field === "fontSize" && typeof setting === "number"
+        && Number.isInteger(setting) && setting >= 12 && setting <= 32;
+      if (field === "rating") return setting === "stars" || setting === "score";
+      return field === "limit" && typeof setting === "number" && Number.isInteger(setting) && setting >= 1 && setting <= 10;
+    });
+  });
+}
+
 function validPageMeta(value: unknown, kind: PageKind, visible: boolean): value is ThemePageMeta {
   if (!plain(value)) return false;
   return Object.entries(value).every(([key, entry]) => {
     switch (key) {
+      case "retailMenu": return kind === "home" && validRetailMenu(entry);
+      case "retailBrand": return kind === "home" && validRetailBrand(entry);
+      case "retailCartIcon": return kind === "home" && validRetailCartIcon(entry);
+      case "detail": return kind === "product" && plain(entry) && Object.entries(entry).every(([panel, settings]) =>
+        panel === "content" ? validProductDetailContent(settings)
+        : plain(settings) && (panel === "gallery" ? Object.entries(settings).every(([field, value]) =>
+          field === "ratio" ? typeof value === "string" && Object.hasOwn(bannerImageRatios, value)
+            : field === "position" ? value === "left" || value === "right" : field === "fit" && (value === "cover" || value === "contain"))
+          : panel === "purchase" && Object.entries(settings).every(([field, value]) =>
+            field === "appearance" || field === "buttons" ? validBlockAppearance(value)
+              : field === "options" ? value === "wrap" || value === "stack"
+              : (field === "titleSize" || field === "priceSize") && typeof value === "number" && Number.isInteger(value) && value >= 12 && value <= 72)));
+      case "columns": return kind !== "cart" && typeof entry === "string" && Object.hasOwn(pageColumnLayouts, entry);
+      case "cart": return kind === "cart" && plain(entry) && Object.entries(entry).every(([setting, field]) =>
+        setting === "columns" ? (typeof field === "string" || typeof field === "number") && cartProductsPercent(field as CartAppearance["columns"]) !== undefined
+          : setting === "checkout" ? validCheckoutAppearance(field)
+          : setting === "labels" ? plain(field) && Object.entries(field).every(([label, text]) =>
+            Object.hasOwn(cartAppearanceLabels, label) && typeof text === "string" && Boolean(text.trim()) && Array.from(text).length <= 60)
+          : (setting === "summary" || setting === "list") && validBlockAppearance(field));
       case "template": return kind === "custom" && typeof entry === "string" && Object.hasOwn(contentPageTemplates, entry);
       case "homepage": return typeof entry === "boolean" && (!entry || visible && canBeThemeHome(kind));
       case "navigation": case "noindex": return typeof entry === "boolean";
@@ -176,12 +617,15 @@ export function readThemePages(input: unknown): ThemePage[] | null {
     }
     ids.add(page.id.toLowerCase()); slugs.add(page.slug); kinds.add(page.kind);
     for (const block of page.blocks) {
-      if (!plain(block) || Object.keys(block).length !== (Object.hasOwn(block, "image") ? 7 : 6) || typeof block.id !== "string" || !nodeId.test(block.id)
+      if (!plain(block) || Object.keys(block).length !== 6 + Number(Object.hasOwn(block, "image")) + Number(Object.hasOwn(block, "builder")) + Number(Object.hasOwn(block, "appearance")) + Number(Object.hasOwn(block, "region")) || typeof block.id !== "string" || !nodeId.test(block.id)
         || ids.has(block.id.toLowerCase()) || typeof block.kind !== "string" || !Object.hasOwn(themeBlocks, block.kind)
         || typeof block.title !== "string" || Array.from(block.title).length > componentFields.title.max
         || typeof block.copy !== "string" || Array.from(block.copy).length > componentFields.copy.max
         || typeof block.limit !== "number" || !Number.isInteger(block.limit) || block.limit < componentFields.limit.min || block.limit > componentFields.limit.max
         || typeof block.hidden !== "boolean"
+        || (Object.hasOwn(block, "region") && (block.region !== "sidebar" || page.kind === "cart"))
+        || (Object.hasOwn(block, "appearance") && !validBlockAppearance(block.appearance))
+        || (Object.hasOwn(block, "builder") && (block.kind !== "announcement" || !readBuilderBlock(block.builder)))
         || (Object.hasOwn(block, "image") && (block.kind !== "announcement" || typeof block.image !== "string" || !themeStudioImageKey.test(block.image)))) return null;
       ids.add(block.id.toLowerCase());
     }

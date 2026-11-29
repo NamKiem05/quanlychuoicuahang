@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-type Health = { checkedAt: string; database: { ok: boolean; elapsedMs: number } };
+type Health = { services?: {name:string; state:string; duration:number}[]; checkedAt: string; database: { ok: boolean; elapsedMs: number } };
 type Snapshot = { health: Health; responseMs: number };
 const clock = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" });
 
@@ -62,13 +62,6 @@ export default function MonitoringDashboard() {
       <article className="monitor-card"><span className="monitor-icon is-violet">◷</span><div><small>LẦN KIỂM TRA</small><strong className="monitor-date">{snapshot ? clock.format(new Date(snapshot.health.checkedAt)) : "Chưa có dữ liệu"}</strong><p>Giờ Việt Nam</p></div></article>
       <article className="monitor-card"><span className="monitor-icon is-orange">!</span><div><small>LỖI TRONG PHIÊN</small><strong className="monitor-date">{lastFailure ? clock.format(new Date(lastFailure)) : "Chưa ghi nhận"}</strong><p>Chỉ tính các lần kiểm tra trang này</p></div></article>
     </section>
-    <section className="monitoring-panel"><div className="monitoring-panel-heading"><div><h2>Phạm vi kiểm tra</h2><p>Chỉ số và kết nối đã có hoặc cần cấu hình thêm.</p></div></div><div className="monitoring-list">
-      <div><span>API kiểm tra sức khỏe</span><b className={`monitor-label is-${state}`}>{state === "ok" ? "Đã kiểm tra" : state === "error" ? "Không phản hồi" : "Chưa kiểm tra"}</b><small>Đo thời gian từ trình duyệt đến API giám sát.</small></div>
-      <div><span>Database</span><b className={`monitor-label is-${error ? "unknown" : db}`}>{error ? "Chưa xác định" : db === "ok" ? "Đã kiểm tra" : db === "error" ? "Có lỗi" : "Chưa kiểm tra"}</b><small>Kiểm tra một truy vấn đọc, không đo toàn bộ hiệu năng database.</small></div>
-      <div><span>API nghiệp vụ & webhook</span><b className="monitor-label">Chưa giám sát</b><small>Chưa kiểm tra luồng đơn hàng, email hoặc webhook thanh toán.</small></div>
-      <div><span>CPU, RAM, ổ cứng và băng thông</span><b className="monitor-label">Chưa kết nối</b><small>Cần dữ liệu từ dịch vụ hosting hoặc máy chủ.</small></div>
-      <div><span>Redis, Queue và Cron Job</span><b className="monitor-label">Chưa cấu hình</b><small>Chưa có nguồn dữ liệu giám sát cho các thành phần này.</small></div>
-      <div><span>Nhật ký lỗi & cảnh báo</span><b className="monitor-label">Chưa kết nối</b><small>Chưa có lưu trữ lịch sử lỗi hoặc cảnh báo tự động.</small></div>
-    </div></section>
+    <div className="monitoring-list">{snapshot?.health.services?.map(s=><div key={s.name}><span>{s.name}</span><b>{error ? "Unknown" : s.state}</b><small>{s.duration} ms · Health API</small></div>)}</div>
   </main>;
 }

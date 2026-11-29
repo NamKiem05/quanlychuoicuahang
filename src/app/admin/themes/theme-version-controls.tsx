@@ -22,7 +22,6 @@ export function ThemeReleaseForm({ theme, revision, latest, eligible, changes }:
     <input type="hidden" name="theme" value={theme} /><input type="hidden" name="revision" value={revision} />
     <input type="hidden" name="operation" value="publish" />
     {review && <input type="hidden" name="confirm" value="yes" />}
-    {error && <p role="alert" className="theme-feedback is-error">{error}</p>}
     <div className="theme-form-grid">
       <label>Số phiên bản <input name="version" required placeholder="1.0.0" maxLength={14}
         pattern="(0|[1-9][0-9]{0,3})[.](0|[1-9][0-9]{0,3})[.](0|[1-9][0-9]{0,3})" value={fields.version} onChange={change} readOnly={review} /></label>
@@ -36,16 +35,19 @@ export function ThemeReleaseForm({ theme, revision, latest, eligible, changes }:
     <label>Ghi chú phát hành <textarea name="notes" maxLength={4000} value={fields.notes} onChange={change} readOnly={review} /></label>
     <label>Ghi chú tương thích <textarea name="compatibility" maxLength={2000} value={fields.compatibility} onChange={change} readOnly={review} /></label>
     {review && <section className="version-review" aria-label="Xác nhận phát hành">
-      <h3>Xem lại phiên bản {fields.version}</h3>
-      <p>Phiên bản trước {latest ?? "Chưa có"} · {eligible} cửa hàng phù hợp ngành hàng. Cửa hàng tự chọn thời điểm cập nhật.</p>
+      <h3>Chờ xác nhận phát hành phiên bản {fields.version}</h3>
+      {latest && <p>Phiên bản trước: {latest}</p>}
+      <p>{eligible === 0 ? "Hiện chưa có cửa hàng phù hợp ngành hàng. Anh vẫn có thể phát hành phiên bản này." : `${eligible} cửa hàng phù hợp ngành hàng. Cửa hàng tự chọn thời điểm cập nhật.`}</p>
       {changes.length ? <ul>{changes.slice(0, 12).map((item, index) => <li key={index}>{item.area} · {item.label}{item.warning && ` · ${item.warning}`}</li>)}</ul> :
         <p>{latest ? "Không phát hiện thay đổi nội dung so với snapshot mới nhất." : "Đây là bản phát hành đầu tiên."}</p>}
       {changes.length > 12 && <p>Còn {changes.length - 12} thay đổi. Xem đầy đủ trong phần kiểm tra bản nháp.</p>}
+      {error && <p role="alert" className="theme-feedback is-error">{error}</p>}
+      <div className="theme-studio-tools">
+        <button type="submit" className="theme-primary" disabled={pending}>{pending ? "Đang phát hành…" : `Xác nhận phát hành ${fields.version}`}</button>
+        <button type="button" className="theme-secondary" onClick={() => setReview(false)} disabled={pending}>Sửa thông tin</button>
+      </div>
     </section>}
-    <div className="theme-studio-tools">
-      {review && <button type="button" className="theme-secondary" onClick={() => setReview(false)} disabled={pending}>Sửa thông tin</button>}
-      <button type="submit" className="theme-primary" disabled={pending}>{pending ? "Đang phát hành…" : review ? "Xác nhận phát hành" : "Xem lại trước khi phát hành"}</button>
-    </div>
+    {!review && <button type="submit" className="theme-primary">Xem lại trước khi phát hành</button>}
   </form>;
 }
 

@@ -34,3 +34,221 @@
 .platform-notice-toplink > span:first-child { font-size: 17px; }
 .platform-notice-toplink b { display: grid; min-width: 19px; height: 19px; place-items: center; padding: 0 4px; border-radius: 20px; background: #dc354e; color: #fff; font-size: 9px; }
 @media (max-width: 600px) { .platform-notice-grid { grid-template-columns: 1fr; } .platform-notice-item-header { flex-direction: column; } .platform-notice-card { padding: 17px; } .platform-notice-toplink > span:nth-child(2) { display: none; } }
+
+/* Merchant inbox presentation. Keep these overrides scoped because this
+   stylesheet is also used by the platform admin notification screens. */
+.platform-notices {
+  max-width: 1040px;
+  padding-bottom: 32px;
+}
+.platform-notices .platform-notice-heading {
+  position: relative;
+  overflow: hidden;
+  gap: 17px;
+  padding: 23px 25px;
+  border: 1px solid #dce8f6;
+  border-radius: 17px;
+  background: linear-gradient(118deg, #f1f7ff 0%, #fff 72%);
+  box-shadow: 0 7px 22px #254a740a;
+}
+.platform-notices .platform-notice-heading::after {
+  position: absolute;
+  right: -34px;
+  bottom: -72px;
+  width: 190px;
+  height: 190px;
+  border: 1px solid #dce9fa;
+  border-radius: 50%;
+  box-shadow: 0 0 0 24px #eaf2fc70, 0 0 0 48px #edf4fc55;
+  content: "";
+  pointer-events: none;
+}
+.platform-notices .platform-notice-heading > span {
+  z-index: 1;
+  width: 54px;
+  height: 54px;
+  border: 1px solid #d6e6fb;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fff, #e8f2ff);
+  box-shadow: 0 5px 12px #276ac01a;
+  font-size: 25px;
+}
+.platform-notices .platform-notice-heading > div { z-index: 1; }
+.platform-notices .platform-notice-heading .dashboard-kicker {
+  margin-bottom: 5px;
+  color: #5380b4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.platform-notices .platform-notice-heading .admin-page-title {
+  margin: 0;
+  color: #1f3857;
+  font-size: clamp(22px, 3vw, 28px);
+  letter-spacing: -.035em;
+}
+.platform-notices .platform-notice-heading p {
+  margin-top: 6px;
+  color: #74879e;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.platform-notices .platform-notice-card {
+  margin-top: 18px;
+  padding: 0 22px 18px;
+  border-color: #e1e9f3;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px #253f600a;
+}
+.platform-notices .platform-notice-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 70px;
+  border-bottom: 1px solid #edf1f6;
+}
+.platform-notices .platform-notice-card-heading h2 {
+  color: #263e5d;
+  font-size: 15px;
+  letter-spacing: -.01em;
+}
+.platform-notices .platform-notice-card-heading p {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 9px;
+  border: 1px solid #e3ebf5;
+  border-radius: 20px;
+  background: #f7f9fc;
+  color: #6f8299;
+  font-size: 10px;
+  font-weight: 700;
+}
+.platform-notices .platform-notice-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 13px;
+}
+.platform-notices .platform-notice-item,
+.platform-notices .platform-notice-item.is-unread {
+  position: relative;
+  margin: 0;
+  padding: 17px 18px;
+  border: 1px solid #e8edf4;
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.platform-notices .platform-notice-item:hover {
+  transform: translateY(-1px);
+  border-color: #d5e3f5;
+  box-shadow: 0 6px 16px #274e780d;
+}
+.platform-notices .platform-notice-item.is-unread {
+  border-color: #d6e6fb;
+  background: linear-gradient(105deg, #f3f8ff, #fff 78%);
+}
+.platform-notices .platform-notice-item.is-unread::before {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: #4686dc;
+  content: "";
+}
+.platform-notices .platform-notice-item-header { align-items: center; }
+.platform-notices .platform-notice-item-header h3 {
+  margin-top: 9px;
+  color: #253b59;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.platform-notices .platform-notice-item.is-unread .platform-notice-item-header h3 { color: #1f3c61; }
+.platform-notices .platform-notice-kind,
+.platform-notices .platform-notice-new {
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+}
+.platform-notices .platform-notice-new {
+  border: 1px solid #cfe2ff;
+  background: #e5f0ff;
+  color: #2868b9;
+}
+.platform-notices .platform-notice-item-header time {
+  padding: 6px 9px;
+  border: 1px solid #edf1f5;
+  border-radius: 8px;
+  background: #fafbfd;
+  color: #8292a5;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.platform-notices .platform-notice-item > p {
+  margin: 11px 0 0;
+  color: #63768d;
+  font-size: 12px;
+  line-height: 1.75;
+}
+.platform-notices .platform-notice-read {
+  margin-top: 13px;
+  padding: 8px 12px;
+  border-color: #d4e3f6;
+  border-radius: 8px;
+  color: #2e69b3;
+  font-size: 11px;
+  font-weight: 700;
+  transition: background .16s ease, border-color .16s ease;
+}
+.platform-notices .platform-notice-read:hover { border-color: #b9d2f2; background: #f1f7ff; }
+.platform-notices .platform-notice-read:focus-visible,
+.platform-notices .platform-notice-pagination a:focus-visible {
+  outline: 3px solid #8bb9f2;
+  outline-offset: 2px;
+}
+.platform-notices .platform-notice-empty {
+  margin: 14px 0 0;
+  padding: 46px 20px;
+  border: 1px dashed #dbe5f0;
+  border-radius: 12px;
+  background: #fbfcfe;
+  color: #8091a5;
+  line-height: 1.6;
+}
+.platform-notices .platform-notice-pagination {
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #edf1f6;
+  font-size: 11px;
+}
+.platform-notices .platform-notice-pagination a {
+  padding: 8px 11px;
+  border: 1px solid #dce7f4;
+  border-radius: 8px;
+  background: #fff;
+  color: #2868b8;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .16s ease, border-color .16s ease;
+}
+.platform-notices .platform-notice-pagination a:hover { border-color: #c8dbf3; background: #f3f8ff; }
+@media (max-width: 600px) {
+  .platform-notices { padding-bottom: 20px; }
+  .platform-notices .platform-notice-heading { gap: 12px; padding: 18px 16px; border-radius: 14px; }
+  .platform-notices .platform-notice-heading > span { width: 44px; height: 44px; border-radius: 13px; font-size: 21px; }
+  .platform-notices .platform-notice-heading p { max-width: 240px; font-size: 11px; }
+  .platform-notices .platform-notice-card { padding: 0 14px 14px; border-radius: 14px; }
+  .platform-notices .platform-notice-card-heading { min-height: 64px; }
+  .platform-notices .platform-notice-card-heading h2 { font-size: 14px; }
+  .platform-notices .platform-notice-item,
+  .platform-notices .platform-notice-item.is-unread { padding: 14px; }
+  .platform-notices .platform-notice-item-header { flex-direction: row; align-items: flex-start; }
+  .platform-notices .platform-notice-item-header > div { min-width: 0; }
+  .platform-notices .platform-notice-item-header time { flex: 0 0 auto; max-width: 42%; text-align: right; }
+  .platform-notices .platform-notice-pagination { gap: 8px; }
+  .platform-notices .platform-notice-pagination a { padding: 8px; }
+}

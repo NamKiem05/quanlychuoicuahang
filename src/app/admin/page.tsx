@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import OverviewRevenue, { type RevenueSearchParams } from "@/components/dashboard/overview-revenue";
 import { createClient } from "@/lib/supabase/server";
@@ -16,6 +17,7 @@ const statusLabels: Record<string, string> = {
 };
 
 export default async function AdminOverviewPage({ searchParams }: { searchParams: Promise<RevenueSearchParams> }) {
+  await connection();
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
   const { data: isAdmin } = await supabase.rpc("is_platform_admin");
   if (isAdmin !== true) {

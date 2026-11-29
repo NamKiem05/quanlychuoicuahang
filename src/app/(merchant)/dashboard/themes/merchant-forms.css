@@ -1,0 +1,87 @@
+[data-merchant-theme-workspace].themes-page {
+  --field-edge: #b9c7d4;
+  --field-focus: #2469aa;
+}
+
+[data-merchant-theme-workspace].themes-page .themes-filters {
+  grid-template-columns: minmax(12rem, 2fr) repeat(3, minmax(7rem, 1fr)) auto;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  gap: 1rem;
+  align-items: end;
+}
+
+[data-merchant-theme-workspace].themes-page .theme-form {
+  gap: 1rem;
+  min-width: 0;
+}
+
+[data-merchant-theme-workspace] .theme-form + .theme-form {
+  border-top: 1px solid var(--theme-edge);
+  padding-top: 1.25rem;
+}
+
+[data-merchant-theme-workspace] .theme-form > label {
+  width: min(100%, 42rem);
+}
+
+[data-merchant-theme-workspace].themes-page form label {
+  line-height: 1.45;
+}
+
+[data-merchant-theme-workspace].themes-page form :is(input:not([type]), input[type=text], input[type=search], input[type=url], input[type=number], select, textarea) {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  max-width: 100%;
+  border: 1px solid var(--field-edge);
+  border-radius: .625rem;
+  padding: .625rem .75rem;
+  background-color: white;
+  color: #21364b;
+  font: inherit;
+  font-size: .9375rem;
+  font-weight: 400;
+}
+
+[data-merchant-theme-workspace] .theme-form textarea {
+  resize: vertical;
+}
+
+[data-merchant-theme-workspace] .theme-form > button {
+  justify-self: start;
+}
+
+[data-merchant-theme-workspace] form :is(input, textarea, select, button):focus-visible {
+  outline: 3px solid var(--field-focus);
+  outline-offset: 2px;
+}
+
+[data-merchant-theme-workspace] .version-dialog[open] {
+  width: min(27rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  padding: 1.5rem;
+  border: 1px solid var(--theme-edge);
+  border-radius: 1rem;
+  box-shadow: 0 20px 70px #16283d33;
+}
+
+[data-merchant-theme-workspace] .version-dialog .theme-studio-tools {
+  justify-content: flex-end;
+  border-top: 1px solid var(--theme-edge);
+  padding-top: 1rem;
+}
+
+@media (max-width: 1100px) {
+  [data-merchant-theme-workspace].themes-page .themes-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  [data-merchant-theme-workspace].themes-page .themes-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-merchant-theme-workspace] .theme-form > button {
+    justify-self: stretch;
+  }
+}

@@ -426,7 +426,7 @@ export async function updateStorePaymentSettings(formData: FormData) {
   const activeMembership = await getActiveMembership(supabase, userId);
   const membership = activeMembership?.role === "owner" ? activeMembership : null;
 
-  if (!membership) redirect("/dashboard/store?message=owner-required");
+  if (!membership) redirect("/dashboard/payment?message=payment-owner-required");
 
   const bankCode = formText(formData, "bank_code").toUpperCase();
   const accountNumber = formText(formData, "account_number");
@@ -435,7 +435,7 @@ export async function updateStorePaymentSettings(formData: FormData) {
   const bank = getBankByCode(bankCode);
 
   if (!bank || !/^[0-9]{6,30}$/.test(accountNumber) || accountName.length < 2 || accountName.length > 100 || !["true", "false"].includes(enabledText)) {
-    redirect("/dashboard/store?message=invalid-payment-settings");
+    redirect("/dashboard/payment?message=invalid-payment-settings");
   }
 
   const { data: previousSettings } = await supabase
@@ -463,7 +463,7 @@ export async function updateStorePaymentSettings(formData: FormData) {
     });
   }
 
-  redirect(error ? "/dashboard/store?message=payment-settings-failed" : "/dashboard/store?message=payment-settings-updated");
+  redirect(error ? "/dashboard/payment?message=payment-settings-failed" : "/dashboard/payment?message=payment-settings-updated");
 }
 
 export async function createSePayWebhookKey(expectedStoreId: string) {
@@ -499,7 +499,7 @@ export async function updateStoreDeliverySettings(formData: FormData) {
   const activeMembership = await getActiveMembership(supabase, userId);
   const membership = activeMembership?.role === "owner" ? activeMembership : null;
 
-  if (!membership) redirect("/dashboard/store?message=owner-required");
+  if (!membership) redirect("/dashboard/shipping?message=owner-required");
 
   const enabledText = formText(formData, "delivery_enabled");
   const radiusKm = Number(formText(formData, "delivery_radius_km"));
@@ -509,7 +509,7 @@ export async function updateStoreDeliverySettings(formData: FormData) {
     !Number.isFinite(radiusKm) || radiusKm < 0.5 || radiusKm > 20 ||
     !Number.isSafeInteger(feeVnd) || feeVnd < 0
   ) {
-    redirect("/dashboard/store?message=invalid-delivery-settings");
+    redirect("/dashboard/shipping?message=invalid-delivery-settings");
   }
 
   const enabled = enabledText === "true";
@@ -519,7 +519,7 @@ export async function updateStoreDeliverySettings(formData: FormData) {
       .select("id, location")
       .eq("id", membership.store_id)
       .maybeSingle();
-    if (!store?.location) redirect("/dashboard/store?message=delivery-location-required");
+    if (!store?.location) redirect("/dashboard/shipping?message=delivery-location-required");
   }
 
   const { error } = await supabase
@@ -531,7 +531,7 @@ export async function updateStoreDeliverySettings(formData: FormData) {
     })
     .eq("id", membership.store_id);
 
-  redirect(error ? "/dashboard/store?message=delivery-settings-failed" : "/dashboard/store?message=delivery-settings-updated");
+  redirect(error ? "/dashboard/shipping?message=delivery-settings-failed" : "/dashboard/shipping?message=delivery-settings-updated");
 }
 
 function getCategoryImagePath(url: string | null, storeId: string) {
@@ -667,6 +667,20 @@ export async function updatePromotionActive(formData: FormData) {
     : "/dashboard/promotions?message=promotion-updated");
 }
 
+function parseOptionLines(text: string) {
+  const optionLines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  return optionLines.map((line) => {
+    const separatorIndex = line.lastIndexOf("|");
+    if (separatorIndex < 1) return null;
+    const optionName = line.slice(0, separatorIndex).trim();
+    const priceText = line.slice(separatorIndex + 1).trim();
+    if (!optionName || optionName.length > 80 || !/^\d{1,10}$/.test(priceText)) return null;
+    const priceAdjustment = Number(priceText);
+    if (!Number.isSafeInteger(priceAdjustment) || priceAdjustment > 1_000_000_000) return null;
+    return { name: optionName, price_adjustment_vnd: priceAdjustment };
+  });
+}
+
 export async function createProduct(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
@@ -709,7 +723,9 @@ export async function createProduct(formData: FormData) {
     if (result.error) { await removeOwnedProductImage(supabase, imageUrl, storeId); redirect("/dashboard/menu?message=variant-create-failed"); }
     redirect("/dashboard/menu?message=variant-product-created");
   }
-  const { error } = await supabase.from("products").insert({
+  const openDishOptions = formText(formData, "open_dish_options") === "yes";
+  const requestedStatus = formText(formData, "status");
+  const dish = {
     store_id: storeId,
     category_id: categoryId || null,
     brand_id: brandId || null,
@@ -721,12 +737,34 @@ export async function createProduct(formData: FormData) {
     ...(shipping || formData.has("weight_g") ? { shipping_dimensions: shipping } : {}),
     ...(lowStockThreshold === null ? {} : { low_stock_threshold: lowStockThreshold }),
     image_url: imageUrl || null,
-    status: "active",
-  });
+    status: openDishOptions && ["draft","archived"].includes(requestedStatus) ? requestedStatus : "active",
+  };
+  const groupIds = formData.getAll("dish_group");
+  if (openDishOptions && groupIds.length) {
+    const groups = groupIds.map(id => ({
+      name: formText(formData, "group_name_"+id),
+      mode: formText(formData, "mode_"+id),
+      required: formData.has("required_"+id),
+      options: parseOptionLines(formText(formData, "options_"+id)),
+    }));
+    if (groups.length > 40 || groups.some(g => !g.name || g.options.length < 2 || g.options.length > 20 || g.options.includes(null))) {
+      await removeOwnedProductImage(supabase, imageUrl, storeId);
+      redirect("/dashboard/menu?message=invalid-product-options");
+    }
+    const result = await supabase.rpc("create_dish_with_options", { target_store: storeId, dish, groups });
+    if (result.error) {
+      await removeOwnedProductImage(supabase, imageUrl, storeId);
+      redirect("/dashboard/menu?message=product-options-save-failed");
+    }
+    redirect("/dashboard/menu?message=product-created&edit="+result.data);
+  }
+  const insert = supabase.from("products").insert(dish);
+  const { data: created, error } = openDishOptions ? await insert.select("id").single() : await insert;
   if (error) {
     await removeOwnedProductImage(supabase, imageUrl, storeId);
     redirect("/dashboard/menu?message=product-create-failed");
   }
+  if (created?.id) redirect(`/dashboard/menu?message=product-created&edit=${created.id}`);
   redirect("/dashboard/menu?message=product-created");
 }
 
@@ -804,24 +842,14 @@ export async function saveProductOptionGroup(formData: FormData) {
   const name = formText(formData, "group_name");
   const selectionMode = formText(formData, "selection_mode");
   const required = formText(formData, "required") === "true";
-  const optionLines = formText(formData, "options").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const options = optionLines.map((line) => {
-    const separatorIndex = line.lastIndexOf("|");
-    if (separatorIndex < 1) return null;
-    const optionName = line.slice(0, separatorIndex).trim();
-    const priceText = line.slice(separatorIndex + 1).trim();
-    if (!optionName || optionName.length > 80 || !/^\d{1,10}$/.test(priceText)) return null;
-    const priceAdjustment = Number(priceText);
-    if (!Number.isSafeInteger(priceAdjustment) || priceAdjustment > 1_000_000_000) return null;
-    return { name: optionName, price_adjustment_vnd: priceAdjustment };
-  });
+  const options = parseOptionLines(formText(formData, "options"));
 
   if (
     !/^[0-9a-f-]{36}$/i.test(productId) ||
     (groupId && !/^[0-9a-f-]{36}$/i.test(groupId)) ||
     name.length < 1 || name.length > 80 ||
     !["single", "multiple"].includes(selectionMode) ||
-    optionLines.length < 2 || optionLines.length > 20 ||
+    options.length < 2 || options.length > 20 ||
     options.some((option) => option === null)
   ) {
     redirect("/dashboard/menu?message=invalid-product-options");

@@ -50,7 +50,7 @@ function ProductActions({ product, mode, onManage }: { product: ManagedProduct; 
     document.addEventListener("pointerdown", outside); document.addEventListener("keydown", escape);
     return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
   }, [open]);
-  return <div className="product-actions" ref={root}><button ref={trigger} type="button" className="product-actions-trigger" aria-label={`Thao tác cho ${product.name}`} aria-expanded={open} onClick={() => setOpen(!open)}>⋯</button>{open && <div className="product-actions-menu"><button type="button" onClick={() => { setOpen(false); onManage(trigger.current); }}>Quản lý sản phẩm</button>{mode !== "food" && <Link href={`/dashboard/menu/${product.id}/variants`} onClick={() => setOpen(false)}>Quản lý biến thể</Link>}<form action={setProductVisibility}><input type="hidden" name="product_id" value={product.id} /><input type="hidden" name="status" value={product.status === "active" ? "archived" : "active"} /><ProductVisibilityButton name={product.name} active={product.status === "active"} /></form></div>}</div>;
+  return <div className="product-actions" ref={root}><button ref={trigger} type="button" className="product-actions-trigger" aria-label={`Thao tác cho ${product.name}`} aria-expanded={open} onClick={() => setOpen(!open)}>⋯</button>{open && <div className="product-actions-menu"><button type="button" onClick={() => { setOpen(false); onManage(trigger.current); }}>{mode === "food" ? "Chỉnh sửa món và tùy chọn" : "Quản lý sản phẩm"}</button>{mode !== "food" && <Link href={`/dashboard/menu/${product.id}/variants`} onClick={() => setOpen(false)}>Quản lý biến thể</Link>}<form action={setProductVisibility}><input type="hidden" name="product_id" value={product.id} /><input type="hidden" name="status" value={product.status === "active" ? "archived" : "active"} /><ProductVisibilityButton name={product.name} active={product.status === "active"} /></form></div>}</div>;
 }
 
 export default function ProductAdminList({
@@ -68,7 +68,8 @@ export default function ProductAdminList({
   showLowStockThreshold: boolean;
   mode: MerchandiseMode;
 }) {
-  const [selectedProduct, setSelectedProduct] = useState<ManagedProduct | null>(() => products.find((product) => product.id === initialProductId) ?? null);
+  const [selectedId, setSelectedId] = useState(initialProductId);
+  const selectedProduct = products.find(product => product.id === selectedId);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const modalRef = useRef<HTMLElement | null>(null);
@@ -81,7 +82,7 @@ export default function ProductAdminList({
     closeButtonRef.current?.focus();
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setSelectedProduct(null);
+        setSelectedId(undefined);
         window.requestAnimationFrame(() => triggerRef.current?.focus());
         return;
       }
@@ -109,7 +110,7 @@ export default function ProductAdminList({
   }, [selectedProduct]);
 
   function closeModal() {
-    setSelectedProduct(null);
+    setSelectedId(undefined);
     window.requestAnimationFrame(() => triggerRef.current?.focus());
   }
 
@@ -125,7 +126,7 @@ export default function ProductAdminList({
               aria-expanded={selectedProduct?.id === product.id}
               onClick={(event) => {
                 triggerRef.current = event.currentTarget;
-                setSelectedProduct(product);
+                setSelectedId(product.id);
               }}
             >
               <span className="product-admin-thumbnail" aria-hidden="true">
@@ -137,15 +138,15 @@ export default function ProductAdminList({
                 <span>
                   <b>{product.name}</b>
                   <span>{formatPrice(product.price_vnd)}</span>
-                  <span className="field-hint">{product.stock_quantity == null ? "Không giới hạn" : product.stock_quantity === 0 ? "Hết hàng" : `Còn ${product.stock_quantity} sản phẩm`}</span>
+                  <span className="field-hint">{product.stock_quantity == null ? "Không giới hạn" : product.stock_quantity === 0 ? (mode === "food" ? "Hết món" : "Hết hàng") : `Còn ${product.stock_quantity} ${mode === "food" ? "phần" : "sản phẩm"}`}</span>
                 </span>
                 <span className={`status-badge status-${product.status}`}>{product.status === "active" ? "Đang bán" : product.status === "draft" ? "Bản nháp" : "Đã ẩn"}</span>
               </span>
             </button>
-            <ProductActions product={product} mode={mode} onManage={(trigger) => { triggerRef.current = trigger; setSelectedProduct(product); }} />
+            <ProductActions product={product} mode={mode} onManage={(trigger) => { triggerRef.current = trigger; setSelectedId(product.id); }} />
           </article>
         ))}
-        {!products.length && <div className="empty-row">Chưa có sản phẩm nào. Thêm sản phẩm đầu tiên ở biểu mẫu bên trên.</div>}
+        {!products.length && <div className="empty-row">{mode === "food" ? "Thực đơn chưa có món. Chọn Thêm món để bắt đầu." : "Chưa có sản phẩm nào. Thêm sản phẩm đầu tiên ở biểu mẫu bên trên."}</div>}
       </div>
 
       {selectedProduct && (
@@ -155,7 +156,7 @@ export default function ProductAdminList({
           <section ref={modalRef} className="manage-product-modal" role="dialog" aria-modal="true" aria-labelledby="manage-product-title">
             <header className="manage-product-modal-header">
               <div>
-                <span className="dashboard-kicker">QUẢN LÝ SẢN PHẨM</span>
+                <span className="dashboard-kicker">{mode === "food" ? "QUẢN LÝ THỰC ĐƠN" : "QUẢN LÝ SẢN PHẨM"}</span>
                 <h2 id="manage-product-title">{selectedProduct.name}</h2>
                 <p>{formatPrice(selectedProduct.price_vnd)} · {selectedProduct.optionGroups.length} nhóm tùy chọn</p>
               </div>
@@ -164,8 +165,8 @@ export default function ProductAdminList({
             <div className="manage-product-modal-content">
               <section className="dashboard-card manage-product-edit-card">
                 <div className="dashboard-card-heading">
-                  <div><span className="card-number">01</span><h3>Thông tin sản phẩm</h3></div>
-                  <p>Cập nhật tên, giá, tồn kho và trạng thái.</p>
+                  <div><span className="card-number">01</span><h3>{mode === "food" ? "Thông tin món" : "Thông tin sản phẩm"}</h3></div>
+                  <p>{mode === "food" ? "Cập nhật giá, số phần và trạng thái phục vụ." : "Cập nhật tên, giá, tồn kho và trạng thái."}</p>
                 </div>
                 <ProductForm
                   mode={mode}

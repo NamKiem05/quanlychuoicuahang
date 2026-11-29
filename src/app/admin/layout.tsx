@@ -1,7 +1,6 @@
 import SessionTimeout from "@/components/ui/session-timeout";
 import { Suspense, type ReactNode } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import AccessDenied from "./access-denied";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -9,7 +8,6 @@ import AdminHeader from "./admin-header";
 import AdminNavigation from "./admin-navigation";
 import LoadingScreen from "@/components/ui/loading-screen";
 import AdminChatNotificationsProvider from "./admin-chat-notifications";
-import { signOut } from "@/app/(merchant)/dashboard/actions";
 import "./admin-navigation.css";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 
@@ -34,21 +32,10 @@ async function AdminRequestLayout({ children }: { children: ReactNode }) {
   if (!isAdmin && !supportOnly) {
     const { data: access } = await supabase.rpc("platform_account_access");
     const inactive = access === "admin_inactive";
-    return (
-      <main className="dashboard-page">
-        <header className="dashboard-header">
-          <Link className="brand" href="/" aria-label={`${branding.platform_name} - trang giới thiệu`}>{branding.logo_url && <Image src={branding.logo_url} width={180} height={72} alt="" unoptimized style={{ objectFit: "contain" }} />}</Link>
-          <Link className="signout-button" href={inactive ? "/" : "/dashboard"}>{inactive ? "Trang chủ" : "Khu vực cửa hàng"}</Link>
-          <form action={signOut}><button className="signout-button" type="submit">Đăng xuất</button></form>
-        </header>
-        <section className="admin-locked">
-          <span>⌑</span>
-          <h1>Khu vực dành cho quản trị viên</h1>
-          <p>{inactive ? "Tài khoản admin này chưa có quyền truy cập. Hãy liên hệ quản trị viên nền tảng." : "Khu vực này dành cho tài khoản quản trị riêng."}</p>
-          <Link className="primary-button" href={inactive ? "/" : "/dashboard"}>{inactive ? "Về trang chủ" : "Quay lại khu vực cửa hàng"} <span>→</span></Link>
-        </section>
-      </main>
-    );
+    const supportHref = branding.contact_email ? `mailto:${branding.contact_email}`
+      : branding.support_phone ? `tel:${branding.support_phone}` : inactive ? undefined : "/dashboard/tickets";
+    return <AccessDenied brand={branding.platform_name} account={authData.claims.email || "Tài khoản"}
+      inactive={inactive} supportHref={supportHref} />;
   }
 
   const [storeResult, { data: profile }] = await Promise.all([

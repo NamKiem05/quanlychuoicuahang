@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { findMerchantPlan } from "@/lib/merchant-plans";
 import { loginDestination, resolveLoginDestination } from "@/lib/auth/login-destination";
@@ -27,7 +27,6 @@ export default function LoginFormFromUrl() {
 
 function LoginForm({ destination, initialMode, plan, callbackError, accessError, invitationNext, customerOrdersNext, customerAccountNext, returnStore }: { destination: ReturnType<typeof loginDestination>; initialMode: "signin" | "signup"; plan: ReturnType<typeof findMerchantPlan>; callbackError: string | null; accessError: boolean; invitationNext: boolean; customerOrdersNext: boolean; customerAccountNext: boolean; returnStore: string | null }) {
   const supabase = useMemo(() => createClient(), []);
-  const router = useRouter();
   const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -114,7 +113,6 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
 
     inFlight.current = true;
     setIsSubmitting(true);
-    let navigating = false;
     try {
       let userId: string;
       if (mode === "signup") {
@@ -168,16 +166,12 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
         setErrorMessage("Chưa xác định được quyền truy cập. Hãy thử lại hoặc liên hệ hỗ trợ.");
         return;
       }
-      router.replace(path);
-      router.refresh();
-      navigating = true;
+      window.location.replace(path);
     } catch {
       setErrorMessage("Không thể hoàn tất yêu cầu. Anh hãy kiểm tra kết nối và thử lại.");
     } finally {
-      if (!navigating) {
-        inFlight.current = false;
-        setIsSubmitting(false);
-      }
+      inFlight.current = false;
+      setIsSubmitting(false);
     }
   }
 
@@ -200,7 +194,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
 
   return (
     <main className="store-auth" data-theme={theme}>
-      <div className="store-auth-panel">
+      <div className="store-auth-panel store-auth-login-panel">
         <aside className="store-auth-brand-panel">
           <Link className="store-auth-brand" href="/" aria-label={`Trở về trang giới thiệu ${branding.platform_name}`}>
             {branding.logo_url
@@ -247,7 +241,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
             <h1 id="store-auth-title">{!signingUp ? "Chào mừng bạn trở lại" : returnStore || customerOrdersNext || customerAccountNext ? "Tạo tài khoản mua hàng" : "Tạo tài khoản chủ cửa hàng"}</h1>
             <p className="store-auth-intro">{returnStore ? "Đăng nhập hoặc đăng ký để tiếp tục đặt hàng." : customerOrdersNext ? "Đăng nhập để xem đơn hàng của bạn." : customerAccountNext ? "Đăng nhập để xem thông tin tài khoản." : !signingUp ? "Đăng nhập để vào khu vực quản lý cửa hàng." : plan ? `Tạo tài khoản để đăng ký ${plan.name.toLocaleLowerCase("vi-VN")}.` : "Tạo tài khoản để thiết lập gian hàng."}</p>
 
-            <form className="store-auth-form" method="post" onSubmit={handleSubmit} aria-busy={isBusy}>
+            <form key={mode} className="store-auth-form" method="post" onSubmit={handleSubmit} aria-busy={isBusy}>
               {signingUp && <>
                 <label>Họ và tên
                   <span className="store-auth-field"><AuthIcon name="person" />

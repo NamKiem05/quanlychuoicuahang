@@ -53,3 +53,172 @@
 .merchant-order-item-product { display: flex; align-items: center; min-width: 0; gap: 10px; overflow-wrap: anywhere; }
 .merchant-order-item-image { display: grid; place-items: center; flex: 0 0 48px; height: 48px; overflow: hidden; border: 1px solid #e2eaf5; border-radius: 8px; background: #f3f7fc; color: #6983a2; }
 .merchant-order-item-image img { width: 100%; height: 100%; object-fit: cover; }
+
+.food-order-queue { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+.food-order-queue a, .merchant-order-row-actions .is-status-next { border:1px solid #c3d6ef; border-radius:8px; background:#f3f7ff; color:#214f87; padding:7px 11px; font:inherit; cursor:pointer; }
+.food-order-queue a[aria-current=page] { background:#214f87; color:white; }
+
+.food-order-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr)); align-items:start; gap:12px; padding:12px; }
+.food-order-card { display:grid; gap:8px; min-width:0; padding:14px; font-size:.9rem; line-height:1.45; border:1px solid #d4e1ef; border-radius:14px; background:white; color:#23415e; overflow-wrap:anywhere; }
+.food-order-card > header,.food-order-meta,.food-order-payment { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.food-order-card > header > strong { font-size:1rem; font-variant-numeric:tabular-nums; }
+.food-order-meta time,.food-order-payment span { font-size:.83rem; color:#52677f; }
+.food-order-card > ul { display:grid; gap:4px; margin:0; padding:8px 10px; background:#f3f7fc; border-radius:8px; list-style:none; }
+.food-order-card .food-order-note { margin:0; padding:6px 10px; background:#fff6dd; border-radius:8px; }
+.food-order-payment { border-top:1px solid #dce6ef; padding-top:8px; }
+.food-order-card .merchant-order-row-actions { display:flex; flex-wrap:wrap; gap:8px; }
+
+.food-table-tabs,.food-table-search { display:flex; align-items:center; gap:8px; padding:0 14px; border-bottom:1px solid #dfe7f6; }
+.food-table-tabs { overflow-x:auto; }
+.food-table-tabs a { padding:13px 9px; white-space:nowrap; color:#556985; border-bottom:2px solid transparent; }
+.food-table-tabs a[aria-current] { color:#175add; border-color:#377dff; }
+.food-table-tabs span { background:#ecf2ff; padding:2px 6px; border-radius:10px; font-size:.8em; }
+.food-table-search { padding-block:12px; flex-wrap:wrap; }
+.food-table-search :is(input:not([type=hidden]),select,button) { min-height:38px; padding:6px 10px; background:#f4f7fc; border:1px solid #d4e0f4; border-radius:8px; }
+.food-table-search input[type=search] { flex:1 1 220px; min-width:0; }
+.food-order-table td > small { display:block; color:#536982; margin-top:3px; }
+.food-order-table .merchant-order-row-actions .is-status-next { background:#2563eb; color:white; border:none; }
+
+@media (max-width: 767px) {
+  .merchant-order-results .admin-data-table.food-order-table { display: block; width: 100%; min-width: 0; }
+  .food-order-table > tbody {
+    display: grid;
+    gap: 12px;
+    padding: 10px;
+    background: #edf2f8;
+  }
+  .food-order-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .food-order-table tbody > .food-order-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+    grid-template-areas: "code status" "customer fulfillment" "total total" "items items" "actions actions";
+    gap: 5px 10px;
+    padding: 13px 14px;
+    border: 1px solid #c7d5e6;
+    border-radius: 12px;
+    background: white;
+  }
+  .food-order-table tbody > .food-order-row.is-order-inactive { opacity: .55; }
+  .food-order-table .food-order-row > td {
+    display: block; min-width: 0; width: auto; padding: 0; border: 0;
+    white-space: normal; overflow-wrap: anywhere; line-height: 1.4;
+  }
+  .food-cell-code { grid-area: code; color: #185ac8; }
+  .food-order-table .food-order-row > :is(.food-cell-code, .food-cell-status) {
+    padding-bottom: 7px;
+    border-bottom: 1px solid #e4ebf3;
+  }
+  .food-cell-status { grid-area: status; text-align: right; }
+  .food-cell-customer { grid-area: customer; }
+  .food-cell-fulfillment { grid-area: fulfillment; text-align: right; color: #516881; }
+  .food-order-table .food-order-row > .food-cell-items {
+    grid-area: items;
+    max-width: none;
+    justify-self: stretch;
+    color: #435c79;
+  }
+  .food-cell-total {
+    display: grid !important;
+    grid-area: total;
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: baseline;
+    padding-top: 8px !important;
+  }
+  .merchant-dashboard-shell .merchant-order-results .food-order-table .food-order-row > .food-cell-total {
+    max-width: none;
+    justify-self: stretch;
+  }
+  .food-cell-total .food-total-label { display: block; }
+  .food-cell-total > strong { justify-self: end; color: #c62828; text-align: right; }
+  .food-cell-total > small { grid-column: 1 / -1; }
+  .food-cell-actions { grid-area: actions; }
+  .merchant-dashboard-shell .merchant-order-results .food-order-table .food-order-row > .food-cell-actions {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    justify-self: stretch;
+  }
+  .food-cell-actions .merchant-order-row-actions { display: grid; width: min(100%, 220px); margin-left: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .food-cell-actions .merchant-order-row-actions > :is(form, .order-details-trigger) { min-width: 0; width: 100%; }
+  .food-cell-actions .merchant-order-row-actions > form > button,
+  .food-cell-actions .merchant-order-row-actions > .order-details-trigger {
+    display: inline-flex;
+    width: 100%;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    text-align: center;
+    white-space: normal;
+  }
+  .merchant-dashboard-shell .merchant-order-results .food-order-table .food-order-row > td {
+    font-size: .9375rem;
+    line-height: 1.5;
+  }
+  .merchant-order-results .food-order-table .food-order-row .admin-order-code {
+    font-size: 1rem;
+  }
+  .merchant-dashboard-shell .merchant-order-results .food-order-table .food-order-row :is(td > small, .status-badge, .order-details-trigger) {
+    font-size: .8125rem;
+  }
+}
+
+.food-order-lines { display:grid; gap:5px; list-style:none; margin:0; padding:0; }
+.food-order-lines li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:2px 12px; }
+.food-order-lines li > span { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.food-total-label { display:none; }
+@media (max-width: 767px) {
+  .food-order-row .food-cell-customer > strong { font-size:1.0625rem; }
+  .food-order-lines li { display:grid; grid-template-columns:minmax(0,1fr) max-content; }
+  .food-order-lines li > strong { font-size:.875rem; font-weight:500; overflow-wrap:anywhere; }
+  .food-order-lines li > span { justify-self:end; font-size:1rem; font-weight:600; }
+  .food-order-row .food-cell-total > strong { font-size:1.1875rem; }
+}
+.merchant-order-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin: 0 0 20px;
+}
+.merchant-order-stat {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 105px;
+  padding: 16px;
+  border: 1px solid #e3ebf5;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 4px 14px #263f6008;
+}
+.merchant-order-stat > span {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #e9f1ff;
+  color: #2474e4;
+  font-size: 20px;
+  font-weight: 750;
+}
+.merchant-order-stat > div { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
+.merchant-order-stat small { color: #738098; font-size: 8px; font-weight: 750; letter-spacing: .07em; }
+.merchant-order-stat b { overflow-wrap: anywhere; color: #17243a; font-size: clamp(18px, 2vw, 24px); font-weight: 740; line-height: 1.15; }
+.merchant-order-stat em { color: #8b96a8; font-size: 10px; font-style: normal; line-height: 1.35; }
+.merchant-order-stat-green > span { background: #e1f7ef; color: #17a572; }
+.merchant-order-stat-purple > span { background: #eee8ff; color: #8258db; }
+.merchant-order-stat-orange > span { background: #fff0e2; color: #ec8018; }
+.merchant-order-stats-error { margin: -7px 0 18px; color: #8b6a37; font-size: 12px; }
+@media (max-width: 900px) { .merchant-order-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } }
+@media (max-width: 420px) {
+  .merchant-order-stat { grid-template-columns: 34px minmax(0, 1fr); gap: 9px; min-height: 94px; padding: 11px 9px; }
+  .merchant-order-stat > span { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; }
+  .merchant-order-stat b { font-size: 18px; }
+  .merchant-order-stat em { font-size: 9px; }
+}

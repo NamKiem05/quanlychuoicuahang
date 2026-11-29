@@ -4,7 +4,27 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
-import { componentStatuses, themeBlocks } from "@/lib/theme-pages";
+import { componentStatuses, readBuilderBlock, themeBlocks } from "@/lib/theme-pages";
+
+export async function createComponentTemplate(_: string, form: FormData) {
+  const supabase = await createClient();
+  await requirePlatformAdminAccess(supabase);
+  const name = String(form.get("name") ?? "").trim();
+  if (Array.from(name).length < 2 || Array.from(name).length > 100) return "Tên component cần từ 2 đến 100 ký tự.";
+  let builder;
+  try {
+    builder = readBuilderBlock(JSON.parse(String(form.get("builder") ?? "")));
+  } catch {
+    return "Cấu hình component không hợp lệ.";
+  }
+  if (!builder || builder.type !== "custom" || !Object.values(builder.props).some(value => typeof value === "string" && value.trim())) {
+    return "Nhập nội dung hợp lệ trước khi lưu component.";
+  }
+  const { error } = await supabase.from("storefront_component_templates").insert({ name, builder });
+  if (error) return error.code === "23505" ? "Tên component đã được sử dụng." : "Chưa lưu được component.";
+  revalidatePath("/admin/themes", "layout");
+  redirect("/admin/themes/components?message=created");
+}
 
 export async function updateComponentStatus(_: string, form: FormData) {
   const supabase = await createClient();

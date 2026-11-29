@@ -9,6 +9,9 @@ import BankTransferQr, { type BankTransferDetails } from "@/components/retail/ba
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { getStoreBannerUrls, type StoreThemePreset, type StorefrontLayoutPreset, type StorefrontSection, type StorefrontStyle } from "@/lib/store-appearance";
 import StoreBannerSlideshow from "@/components/storefront/store-banner-slideshow";
+import RetailHeaderCart from "./retail-header-cart";
+import RetailThemeBrand from "./retail-theme-brand";
+import {designStyle} from '@/lib/store-theme-design';
 import RetailStorefront from "@/components/storefront/retail-storefront";
 import RetailCart from "@/components/retail/retail-cart";
 import CheckoutAddressFields, { type CheckoutAddress } from "@/components/retail/checkout-address-fields";
@@ -97,6 +100,12 @@ export type StorefrontData = {
   reviews: StorefrontReview[];
   initialTimestamp: number;
   themeSections?: ReactNode;
+  storefrontHomeHref?: string;
+  retailCartIcon?: import("@/lib/theme-pages").RetailCartIconAppearance;
+  retailBrand?: import("@/lib/theme-pages").RetailBrandAppearance;
+  retailNavigation?: import("./retail-theme-navigation").RetailNavigation;
+  detailAppearance?: import("@/lib/theme-pages").ProductDetailAppearance;
+  cartAppearance?: import("@/lib/theme-pages").CartAppearance;
   themeEntry?: { category?: string; search?: string; productId?: string; cart?: boolean; fullMenu?: boolean };
 };
 
@@ -144,7 +153,7 @@ function StoreClosedNotice({ paused, nextOpening, onDismiss }: {
   );
 }
 
-export default function StorefrontClient({ store, categories, products, reviews, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry }: StorefrontData) {
+export default function StorefrontClient({ store, categories, products, reviews, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry, cartAppearance, detailAppearance, retailNavigation, retailBrand, retailCartIcon, storefrontHomeHref }: StorefrontData) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [timestamp, setTimestamp] = useState(initialTimestamp);
@@ -172,7 +181,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
   const [retailCheckoutError, setRetailCheckoutError] = useState("");
   const retailCheckoutPending = useRef(false);
   useEffect(() => {
-    if (merchandiseMode !== "retail" && !themeSections) return;
+    if (merchandiseMode !== "retail" && !store.managedTheme) return;
     const params = new URLSearchParams(window.location.search);
     const checkout = params.get("checkout") === "1";
     const viewCart = params.get("cart") === "1";
@@ -195,7 +204,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
       window.history.replaceState(window.history.state, "", url);
     } catch { /* A disabled or unavailable localStorage leaves the cart empty. */ } });
     return () => window.cancelAnimationFrame(frame);
-  }, [merchandiseMode, store.id, themeSections]);
+  }, [merchandiseMode, store.id, store.managedTheme]);
   const [activePanel, setActivePanel] = useState<ActivePanel>(merchandiseMode === "retail" ? null : themeEntry?.cart ? "cart" : themeEntry?.productId ? "customize" : null);
   const [orderCode, setOrderCode] = useState("");
   const [orderEmail, setOrderEmail] = useState("");
@@ -796,23 +805,31 @@ export default function StorefrontClient({ store, categories, products, reviews,
   const isRetail = merchandiseMode === "retail";
   const settings = store.managedTheme?.settings;
   const themeColumns = settings ? {
+    ...designStyle(settings.design),
     "--store-theme-cols-desktop": settings.columns[0],
     "--store-theme-cols-tablet": settings.columns[1],
     "--store-theme-cols-mobile": settings.columns[2],
   } as CSSProperties : undefined;
   return (
     <main className={`storefront-page storefront-home${isRetail ? " is-retail" : ""}`} id="top" data-theme={store.theme_preset} data-layout={store.storefront_layout} data-style={store.storefront_style} data-theme-density={store.managedTheme?.density}
-      data-theme-font={settings?.font} data-theme-radius={settings?.radius} data-theme-width={settings?.width} style={themeColumns}>
-      {closedOnEntry && !acceptsOrders && !closedNoticeDismissed && (
-        <StoreClosedNotice paused={!store.accepts_orders} nextOpening={hoursStatus.nextOpening} onDismiss={() => setClosedNoticeDismissed(true)} />
-      )}
-      {themeSections && <div className="published-theme-slot" onClickCapture={(event) => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      data-store-design={settings?.design?"enabled":undefined} data-header={settings?.design?.header} data-entrance={settings?.design?.entrance} data-hover={settings?.design?.hoverEffect} data-scroll={settings?.design?.scrollEffect} data-theme-font={settings?.font} data-theme-radius={settings?.radius} data-theme-width={settings?.width} style={themeColumns}
+      onClickCapture={(event) => {
+        if ((!isRetail && !themeSections) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = event.target instanceof Element ? event.target.closest("a") : null;
         if (!link || link.origin !== window.location.origin || (link.pathname === window.location.pathname && link.search === window.location.search)) return;
         try { sessionStorage.setItem(`growdesk-cart:${store.id}`, JSON.stringify(cart)); } catch { /* Cart remains available on the current page. */ }
-      }}>{themeSections}</div>}
-      {isRetail ? <RetailStorefront initialProductId={themeEntry?.productId} onAccountNavigate={() => { try { sessionStorage.setItem(`growdesk-cart:${store.id}`, JSON.stringify(cart)); document.cookie = `growdesk_customer_store=${encodeURIComponent(store.slug)}; path=/; max-age=2592000; samesite=lax${window.location.protocol === "https:" ? "; secure" : ""}`; } catch {} }} store={store} categories={categories} products={visibleProducts} allProducts={products} reviews={reviews} activeCategory={activeCategory} search={search} cartCount={cartCount} acceptsOrders={acceptsOrders} covers={covers} onCategory={(category) => { setActiveCategory(category); setSearch(""); setShowFullMenu(true); document.getElementById("retail-products")?.scrollIntoView({ behavior: "smooth" }); }} onSearch={setSearch} onSearchSubmit={() => { setShowFullMenu(true); document.getElementById("retail-products")?.scrollIntoView({ behavior: "smooth" }); }} onShowAll={() => resetMenu(true)} onCart={openCart} onAdd={addToCart} onConfirm={(id, optionIds, quantity, buyNow, trigger, variantId) => {
+      }}>
+      {closedOnEntry && !acceptsOrders && !closedNoticeDismissed && (
+        <StoreClosedNotice paused={!store.accepts_orders} nextOpening={hoursStatus.nextOpening} onDismiss={() => setClosedNoticeDismissed(true)} />
+      )}
+      {themeSections && !retailCartView && !retailCheckoutView ? <div className="published-theme-slot">
+        <header className="published-shop-header">
+          {retailBrand ? <RetailThemeBrand name={store.name} logoUrl={store.logo_url} appearance={retailBrand} home={storefrontHomeHref ?? "/"} /> : <strong className="published-shop-brand">{store.logo_url && <Image src={store.logo_url} alt="" width={40} height={40} unoptimized />}{store.name}</strong>}
+          <nav aria-label="Mua hàng"><a href="?catalog=1">Xem tất cả sản phẩm</a>{isRetail ? <RetailHeaderCart count={cartCount} appearance={retailCartIcon} onClick={openCart} /> : <button type="button" onClick={event => openCart(event.currentTarget)}>Giỏ hàng ({cartCount})</button>}</nav>
+        </header>
+        {themeSections}
+      </div>
+      : isRetail ? <RetailStorefront retailCartIcon={retailCartIcon} retailBrand={retailBrand} retailNavigation={retailNavigation} detailAppearance={detailAppearance} initialProductId={themeEntry?.productId} onAccountNavigate={() => { try { sessionStorage.setItem(`growdesk-cart:${store.id}`, JSON.stringify(cart)); document.cookie = `growdesk_customer_store=${encodeURIComponent(store.slug)}; path=/; max-age=2592000; samesite=lax${window.location.protocol === "https:" ? "; secure" : ""}`; } catch {} }} store={store} categories={categories} products={visibleProducts} allProducts={products} reviews={reviews} activeCategory={activeCategory} search={search} cartCount={cartCount} acceptsOrders={acceptsOrders} covers={covers} onCategory={(category) => { setActiveCategory(category); setSearch(""); setShowFullMenu(true); document.getElementById("retail-products")?.scrollIntoView({ behavior: "smooth" }); }} onSearch={setSearch} onSearchSubmit={() => { setShowFullMenu(true); document.getElementById("retail-products")?.scrollIntoView({ behavior: "smooth" }); }} onShowAll={() => resetMenu(true)} onCart={openCart} onAdd={addToCart} onConfirm={(id, optionIds, quantity, buyNow, trigger, variantId) => {
         if (buyNow && retailCheckoutPending.current) return "Đang kiểm tra phiên đăng nhập.";
         const product = products.find((item) => item.id === id);
         if (!product || !acceptsOrders) return "Cửa hàng chưa thể nhận đơn.";
@@ -834,6 +851,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
         } else setRetailCartView(true);
         return null;
       }} cartView={retailCartView} checkoutView={retailCheckoutView} onExitCart={() => { changeCheckoutAddress(null); setRetailCartView(false); setRetailCheckoutView(false); }} renderCheckout={() => <RetailCheckout
+        appearance={cartAppearance?.checkout}
         lines={cartLines} cartCount={cartCount} subtotal={cartTotal} discount={promotionDiscount} total={checkoutTotal}
         storeName={store.name} deliveryEnabled={store.delivery_enabled} deliveryFee={deliveryFee} ghnEnabled={Boolean(store.ghnCheckoutEnabled)} quoteReady={quoteReady} quoteStatus={quoteStatus} deliveryRadius={store.delivery_radius_m} bankTransfer={Boolean(store.bankTransfer)}
         fulfillment={fulfillmentMethod} payment={paymentMethod}
@@ -843,7 +861,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
         onFulfillment={changeFulfillmentMethod} onPayment={setPaymentMethod} onAddressChange={changeCheckoutAddress}
         onPromoInput={(value) => { setPromotionCodeInput(value); setAppliedPromotion(null); setPromotionFeedback(null); }}
         onPromoApply={() => { void applyPromotion(); }} onPromoClear={() => { setAppliedPromotion(null); setPromotionCodeInput(""); setPromotionFeedback(null); }}
-      />} renderCart={(openDetail) => <RetailCart lines={cartLines} cartCount={cartCount} subtotal={cartTotal} discount={promotionDiscount} appliedCode={promotionForCart?.code ?? null} promotionInput={promotionCodeInput} promotionFeedback={promotionFeedback} promotionStale={Boolean(appliedPromotion && !promotionForCart)} applying={isApplyingPromotion} acceptsOrders={acceptsOrders} checkoutError={retailCheckoutError} recommendations={products.filter((product) => !cart.some((line) => line.productId === product.id))} onChange={changeQuantity} onPromotionInput={(value) => { setPromotionCodeInput(value); setAppliedPromotion(null); setPromotionFeedback(null); }} onApply={() => { void applyPromotion(); }} onClear={() => { setAppliedPromotion(null); setPromotionCodeInput(""); setPromotionFeedback(null); }} onContinue={() => { setRetailCartView(false); resetMenu(true); }} onCheckout={(trigger) => { void startRetailCheckout(trigger); }} onDetail={openDetail} />} cartQuantity={(id) => cart.filter((line) => line.productId === id).reduce((sum, line) => sum + line.quantity, 0)} /> : <>
+      />} renderCart={(openDetail) => <RetailCart appearance={cartAppearance} lines={cartLines} cartCount={cartCount} subtotal={cartTotal} discount={promotionDiscount} appliedCode={promotionForCart?.code ?? null} promotionInput={promotionCodeInput} promotionFeedback={promotionFeedback} promotionStale={Boolean(appliedPromotion && !promotionForCart)} applying={isApplyingPromotion} acceptsOrders={acceptsOrders} checkoutError={retailCheckoutError} recommendations={products.filter((product) => !cart.some((line) => line.productId === product.id))} onChange={changeQuantity} onPromotionInput={(value) => { setPromotionCodeInput(value); setAppliedPromotion(null); setPromotionFeedback(null); }} onApply={() => { void applyPromotion(); }} onClear={() => { setAppliedPromotion(null); setPromotionCodeInput(""); setPromotionFeedback(null); }} onContinue={() => { setRetailCartView(false); resetMenu(true); }} onCheckout={(trigger) => { void startRetailCheckout(trigger); }} onDetail={openDetail} />} cartQuantity={(id) => cart.filter((line) => line.productId === id).reduce((sum, line) => sum + line.quantity, 0)} /> : <>
       <header className="site-header">
         <h1 className="storefront-brand-heading">
           <a className="brand" href="#top" onClick={() => resetMenu(false)}>

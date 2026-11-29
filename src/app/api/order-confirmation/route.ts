@@ -1,3 +1,4 @@
+import { monitorRoute } from '@/lib/monitoring/collector';
 import { createClient } from "@/lib/supabase/server";
 import { applicationMailer } from "@/lib/email/smtp";
 
@@ -26,7 +27,7 @@ function formatPrice(value: number) {
   return `${value.toLocaleString("vi-VN")}₫`;
 }
 
-export async function POST(request: Request) {
+async function handle(request: Request) {
   const origin = request.headers.get("origin");
   if (origin) {
     try {
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
   const customerPhone = typeof input.customerPhone === "string" ? input.customerPhone.trim() : "";
   const phoneDigits = customerPhone.replace(/\D/g, "");
 
-  if (!/^MO-[A-F0-9]{24}$/.test(publicCode) || phoneDigits.length < 9 || phoneDigits.length > 16) {
+  if (!/^MO-(?:[A-F0-9]{8}|[A-F0-9]{24})$/.test(publicCode) || phoneDigits.length < 9 || phoneDigits.length > 16) {
     return Response.json({ sent: false, reason: "invalid_request" }, { status: 400 });
   }
 
@@ -120,3 +121,5 @@ export async function POST(request: Request) {
     return Response.json({ sent: false, reason: "send_failed" }, { status: 502 });
   }
 }
+
+export const POST = monitorRoute('/api/order-confirmation', 'POST', handle);

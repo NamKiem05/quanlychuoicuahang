@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>403 – Bạn không có quyền truy cập</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#ffffff;--bg2:#eef4ff;--blob:#dfeaff;--ink:#0b1b4a;--soft:#4b5b86;--line:#dbe6fb;--card:#f1f6ff;--cardline:#d3e2ff;--p1:#3b82f6;--p2:#1d4ed8;--link:#1d4ed8;--surface:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#0a1226;--bg2:#0d1a3a;--blob:#122452;--ink:#eaf1ff;--soft:#9fb2de;--line:#1d2f5c;--card:#0f1d42;--cardline:#223a74;--link:#7db0ff;--surface:#0f1d42;color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#0a1226;--bg2:#0d1a3a;--blob:#122452;--ink:#eaf1ff;--soft:#9fb2de;--line:#1d2f5c;--card:#0f1d42;--cardline:#223a74;--link:#7db0ff;--surface:#0f1d42;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg1),var(--bg2));position:relative;overflow-x:hidden;display:flex;flex-direction:column;min-height:100vh}
+body::before,body::after{content:"";position:fixed;border-radius:50%;background:var(--blob);opacity:.55;z-index:0;pointer-events:none}
+body::before{width:90vmin;height:90vmin;right:-30vmin;top:5vmin}
+body::after{width:70vmin;height:70vmin;left:-35vmin;bottom:-15vmin}
+header,main,footer{position:relative;z-index:1}
+header{display:flex;justify-content:space-between;align-items:center;padding:.9rem clamp(1rem,4vw,2.8rem);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg1) 80%,transparent)}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:600;font-size:1.45rem;letter-spacing:-.01em}
+.brand svg{width:2.4rem;height:2.4rem}
+.user{display:flex;align-items:center;gap:.6rem;font-size:.92rem;font-weight:500}
+.user .av{width:2.1rem;height:2.1rem;border-radius:50%;background:linear-gradient(135deg,#8fb4ff,#3b6ee8);display:grid;place-items:center}
+main{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.5rem 1.2rem 1rem}
+.art{width:min(400px,80vw);height:auto}
+h2{font-weight:800;font-size:clamp(4.2rem,15vw,6.6rem);line-height:1;letter-spacing:-.03em;margin-top:-.4rem}
+h1{font-weight:600;font-size:clamp(1.4rem,4.6vw,2.2rem);margin-top:.6rem;letter-spacing:-.01em}
+.lead{color:var(--soft);font-size:clamp(1rem,2.6vw,1.3rem);line-height:1.6;max-width:44ch;margin-top:1rem}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin-top:1.8rem}
+.btn{display:inline-flex;align-items:center;gap:.7rem;padding:.95rem 1.7rem;border-radius:12px;font:inherit;font-weight:500;font-size:1.02rem;text-decoration:none;cursor:pointer;border:1.5px solid var(--p1);color:var(--link);background:var(--surface)}
+.btn.main{background:linear-gradient(135deg,var(--p1),var(--p2));border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.3)}
+.btn svg{width:1.3rem;height:1.3rem;fill:currentColor}
+.btn:focus-visible,.help a:focus-visible{outline:3px solid var(--p1);outline-offset:3px}
+.help{display:flex;align-items:center;gap:1rem;width:min(1000px,100%);margin-top:2.4rem;padding:1.1rem 1.4rem;text-align:left;background:var(--card);border:1px solid var(--cardline);border-radius:18px}
+.help .i{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;background:#2563eb;color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+.help div{flex:1}
+.help b{font-weight:600;font-size:1.08rem}
+.help p{color:var(--soft);font-size:.95rem;margin-top:.15rem}
+.help a{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.1rem;border:1.5px solid var(--p1);border-radius:10px;color:var(--link);text-decoration:none;font-weight:500;font-size:.92rem;background:var(--surface);white-space:nowrap}
+.help a svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+footer{display:flex;align-items:center;gap:1.2rem;padding:1.6rem clamp(1rem,3vw,2.5rem) 1.8rem;color:var(--soft);font-size:.95rem}
+footer::before,footer::after{content:"";flex:1;height:1px;background:var(--line)}
+footer span{text-align:center}
+@media (max-width:640px){.help{flex-wrap:wrap}.help a{width:100%;justify-content:center}.user span.nm{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><path d="M6 36C4 20 14 6 36 4c1 18-8 30-26 32z" fill="url(#lg)"/><path d="M8 34C16 24 22 18 30 12" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    GrowDesk
+  </div>
+  <div class="user">
+    <div class="av"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></div>
+    <span class="nm">Nam Kiệm</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </div>
+</header>
+
+<main>
+  <svg class="art" viewBox="0 0 400 270" role="img" aria-label="Khiên bảo vệ có ổ khóa và dấu cấm">
+    <defs>
+      <linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fb0ff"/><stop offset="1" stop-color="#2f6bff"/></linearGradient>
+      <linearGradient id="rd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a6b"/><stop offset="1" stop-color="#ef3b3b"/></linearGradient>
+      <linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#93b8ff" stop-opacity="0"/><stop offset=".5" stop-color="#6c9bff"/><stop offset="1" stop-color="#93b8ff" stop-opacity="0"/></linearGradient>
+      <clipPath id="rh"><rect x="200" y="0" width="120" height="270"/></clipPath>
+    </defs>
+    <ellipse cx="200" cy="150" rx="190" ry="105" fill="#dfeaff" opacity=".7"/>
+    <circle cx="70" cy="75" r="6" fill="#8fb4ff"/><circle cx="85" cy="200" r="7" fill="#4f86ff"/><circle cx="335" cy="45" r="4" fill="#a9c4ff"/>
+    <path id="shp" d="M200 24C168 42 130 46 106 48V118C106 168 150 204 200 232C250 204 294 168 294 118V48C270 46 232 42 200 24Z" fill="url(#sh)"/>
+    <use href="#shp" clip-path="url(#rh)" fill="#1d4ed8" opacity=".55"/>
+    <rect x="171" y="112" width="58" height="48" rx="9" fill="#fff"/>
+    <path d="M181 112V100a19 19 0 0 1 38 0v12" fill="none" stroke="#fff" stroke-width="9"/>
+    <circle cx="200" cy="131" r="6.5" fill="#3b6ee8"/><rect x="197" y="133" width="6" height="14" rx="3" fill="#3b6ee8"/>
+    <circle cx="262" cy="172" r="30" fill="url(#rd)"/><rect x="244" y="167" width="36" height="10" rx="5" fill="#fff"/>
+    <path d="M30 238Q200 224 370 238" stroke="url(#gl)" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <h2>403</h2>
+  <h1>Bạn không có quyền truy cập trang này</h1>
+  <p class="lead">Trang bạn đang cố truy cập thuộc khu vực quản trị hệ thống GrowDesk và chỉ dành cho quản trị viên nền tảng.</p>
+
+  <div class="btns">
+    <a class="btn main" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>Quay về trang chủ</a>
+    <a class="btn" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16l1.5 5a3 3 0 0 1-3 3.5 3 3 0 0 1-3-1.5 3 3 0 0 1-3 1.5 3 3 0 0 1-3-1.5 3 3 0 0 1-3 1.5A3 3 0 0 1 2.500 9zM5 14.500V21h14v-6.500a5 5 0 0 1-1 .1 5 5 0 0 1-3-1 5 5 0 0 1-3 1 5 5 0 0 1-3-1 5 5 0 0 1-3 1z"/></svg>Quản lý cửa hàng</a>
+  </div>
+
+  <div class="help">
+    <span class="i" aria-hidden="true">i</span>
+    <div>
+      <b>Bạn cần hỗ trợ?</b>
+      <p>Nếu bạn cho rằng đây là lỗi, vui lòng liên hệ đội ngũ hỗ trợ của GrowDesk.</p>
+    </div>
+    <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.500"/><rect x="17" y="14" width="4" height="6" rx="1.500"/></svg>Liên hệ hỗ trợ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</main>
+
+<footer><span>GrowDesk &nbsp;•&nbsp; Nền tảng thương mại điện tử thế hệ mới</span></footer>
+</body>
+</html>

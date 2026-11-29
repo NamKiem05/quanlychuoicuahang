@@ -286,10 +286,30 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .store-auth-modes::before { transition: transform .25s ease; }
+  .store-auth-login-panel .store-auth-card {
+    transform-origin: 50% 40%;
+    animation: store-auth-pop .75s .1s cubic-bezier(.3,.8,.3,1) both;
+  }
+  .store-auth-login-panel .store-auth-form > * {
+    animation: store-auth-pop .55s cubic-bezier(.3,.8,.3,1) both;
+  }
+  .store-auth-login-panel .store-auth-form > :nth-child(2) { animation-delay: 50ms; }
+  .store-auth-login-panel .store-auth-form > :nth-child(3) { animation-delay: 100ms; }
+  .store-auth-login-panel .store-auth-form > :nth-child(4) { animation-delay: 150ms; }
+  .store-auth-login-panel .store-auth-form > :nth-child(5) { animation-delay: 200ms; }
+  .store-auth-login-panel .store-auth-form > :nth-child(6) { animation-delay: 250ms; }
+  .store-auth-login-panel .store-auth-form > :nth-child(7) { animation-delay: 300ms; }
+  .store-auth-login-panel .store-auth-form > :nth-child(8) { animation-delay: 350ms; }
+  .store-auth-login-panel .store-auth-form > :nth-child(9) { animation-delay: 400ms; }
+  .store-auth-modes::before { transition: transform .5s cubic-bezier(.34,1.4,.64,1); }
   .store-auth-network-links { animation: store-auth-flow 2.4s linear infinite; }
   .store-auth-network-halo { animation: store-auth-pulse 2.8s ease-in-out infinite; }
   .store-auth-spinner { animation: store-auth-spin .7s linear infinite; }
+}
+@keyframes store-auth-pop {
+  0% { opacity: 0; transform: scale(.82) translateY(30px); }
+  60% { opacity: 1; transform: scale(1.035) translateY(-4px); }
+  100% { opacity: 1; transform: none; }
 }
 @keyframes store-auth-flow { to { stroke-dashoffset: -22; } }
 @keyframes store-auth-pulse { 50% { transform: scale(1.5); opacity: .05; } }

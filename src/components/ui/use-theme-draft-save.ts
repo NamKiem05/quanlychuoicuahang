@@ -26,7 +26,7 @@ export function useThemeDraftSave(initial: ThemeManifest, draft: ThemeManifest, 
     setStatus("saving");
     const next = await result;
     if (next === "saved") {
-      const section = editor.current?.closest(".themes-create");
+      const section = editor.current?.closest("[data-merchant-theme-workspace]") ?? editor.current?.closest(".themes-create");
       section?.querySelectorAll<HTMLInputElement>("[data-theme-revision]").forEach(input => { input.value = String(machine.revision()); });
       section?.querySelectorAll<HTMLButtonElement>("[data-theme-publish]").forEach(button => { button.disabled = false; });
     }
@@ -47,11 +47,11 @@ export function useThemeDraftSave(initial: ThemeManifest, draft: ThemeManifest, 
   }, [autosave, dirty, status, persist]);
 
   useEffect(() => {
-    const section = editor.current?.closest(".themes-create");
+    const section = editor.current?.closest("[data-merchant-theme-workspace]") ?? editor.current?.closest(".themes-create");
     function submit(event: Event) {
       const target = (event as SubmitEvent).submitter as HTMLButtonElement | null;
       if (machine.status() === "saving" || machine.status() === "conflict" ||
-        (guard && machine.dirty(snapshot) && (target?.name === "operation" && target.value !== "save" || target?.hasAttribute("data-theme-publish")))) {
+        (guard && machine.dirty(snapshot) && (target?.name === "operation" && target.value !== "save" && target.value !== "draft" || target?.hasAttribute("data-theme-publish")))) {
         event.preventDefault();
         return;
       }

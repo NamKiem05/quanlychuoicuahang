@@ -14,7 +14,9 @@ import ActiveStoreFormGuard from "./active-store-form-guard";
 import { isMerchandiseMode } from "@/lib/merchandise-mode";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  const [{ supabase, store, email, membership }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
+  const [{ supabase, store, email, membership,userId }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
+  const themeGrants=store && membership?.role==="staff" ? await supabase.from("store_theme_staff_permissions").select("permissions").eq("store_id",store.id).eq("user_id",userId).maybeSingle():null;
+  const themePermissions:string[]|null=membership?.role==="owner"?null:themeGrants?.data?.permissions??[];
   const branding = settings ?? defaultPlatformSettings;
   const [modeResult, brandsModule, orderCount, premiumAvailable] = store
     ? await Promise.all([
@@ -30,7 +32,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   return (
     <div className="admin-app-shell admin-platform-shell merchant-dashboard-shell">
       {store && <ActiveStoreFormGuard key={store.id} storeId={store.id} />}
-      <DashboardSidebar mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} logoUrl={branding.logo_url} key={store?.id} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} premiumAvailable={premiumAvailable} />
+      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} logoUrl={branding.logo_url} key={store?.id} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} premiumAvailable={premiumAvailable} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
           <form className="admin-topbar-search merchant-topbar-search" action="/dashboard/orders" role="search">

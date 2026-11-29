@@ -296,6 +296,18 @@
 .themes-page .theme-studio-canvas { min-height:250px; }
 .themes-page .theme-studio-grid > :is(nav,aside,.theme-studio-panel) { min-width:0; }
 .themes-page .theme-release-tools > p { grid-column:1 / -1; margin:0; }
+.theme-studio :is(button,input,select,textarea,summary,a):focus-visible { outline:2px solid #4a83d6; outline-offset:2px; }
+@media (prefers-color-scheme:dark) {
+  .themes-page .theme-studio { color-scheme:dark; color:#e7edf5; --theme-edge:#3a4b63; --theme-ink:#e7edf5; --theme-muted:#adbed3; }
+  .themes-page .theme-studio :is(.theme-studio-panel,.theme-studio-canvas,.theme-page-canvas,.theme-demo) {
+    background:#142032; border-color:#3a4b63; color:#e7edf5;
+  }
+  .themes-page .theme-studio :is(button,input:not([type=checkbox]),select,textarea) {
+    background:#20304a; border-color:#475d7b; color:#e7edf5;
+  }
+  .themes-page .theme-studio :is(label,small,.theme-studio-fixture) { color:#adbed3; }
+  .themes-page .theme-studio a:not(.builder-block-button) { color:#a2c9ff; }
+}
 @container theme-admin (min-width:700px) {
   .themes-page .themes-filters label:has(input[name=q],input[name=themeQuery]) { grid-column:span 2; }
   .themes-page :is(.page-manager-section,.version-selector)[aria-label="Chọn giao diện"] { grid-template-columns:repeat(2,minmax(0,1fr)); }

@@ -16,3 +16,23 @@
 .shipping-selection-fields label { font-size: 13px; font-weight: 700; }
 .shipping-selection-fields select { width: min(100%, 420px); min-height: 42px; padding: 8px; border: 1px solid #dce6f2; border-radius: 8px; background: white; color: #253e59; }
 .shipping-selection-fields p { margin: 0; }
+
+.shipping-store-delivery .shipping-card-heading { align-items: center; }
+.shipping-delivery-form { display: grid; gap: 16px; margin-top: 20px; }
+.shipping-delivery-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.shipping-delivery-fields label { display: grid; align-content: start; gap: 8px; color: #5e7690; font-size: 12px; font-weight: 700; }
+.shipping-delivery-fields :is(input, select) { width: 100%; min-width: 0; min-height: 43px; padding: 10px 12px; border: 1px solid #dce6f2; border-radius: 8px; background: #fff; color: #253e59; font: inherit; font-size: 13px; }
+.shipping-delivery-form .shipping-note { margin: 0; }
+.shipping-delivery-form .shipping-note a { color: #2869b3; font-weight: 700; }
+.shipping-delivery-form .shipping-primary { justify-self: start; }
+.shipping-delivery-summary { margin-top: 14px; }
+.shipping-delivery-summary > p:first-child { margin: 0; }
+.shipping-delivery-summary dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.shipping-delivery-summary dl > div { padding: 13px 15px; border: 1px solid #e6edf5; border-radius: 10px; background: #f9fbfe; }
+.shipping-delivery-summary dt { color: #8192a5; font-size: 11px; }
+.shipping-delivery-summary dd { margin: 5px 0 0; color: #284663; font-size: 15px; font-weight: 750; }
+.shipping-delivery-summary .shipping-note { margin: 0; }
+@media(max-width:650px) {
+  .shipping-delivery-fields,.shipping-delivery-summary dl { grid-template-columns: 1fr; }
+  .shipping-delivery-form .shipping-primary { width: 100%; }
+}

@@ -72,6 +72,7 @@ export const dashboardMessages: Record<string, string> = {
   "invalid-payment-settings": "Thông tin ngân hàng chưa hợp lệ. Hãy kiểm tra ngân hàng, số tài khoản, tên chủ tài khoản và trạng thái.",
   "payment-settings-failed": "Chưa lưu được phương thức thanh toán. Hãy thử lại.",
   "payment-settings-updated": "Đã lưu phương thức thanh toán QR.",
+  "payment-owner-required": "Chỉ chủ cửa hàng mới có thể thay đổi tài khoản nhận tiền.",
   "invalid-delivery-settings": "Bán kính giao hàng phải từ 0,5 đến 20 km và phí giao hàng không được âm.",
   "delivery-location-required": "Hãy lưu tọa độ cửa hàng trước khi bật giao hàng.",
   "delivery-settings-failed": "Chưa lưu được cài đặt giao hàng. Hãy thử lại.",

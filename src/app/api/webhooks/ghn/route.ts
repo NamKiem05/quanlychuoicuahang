@@ -1,3 +1,4 @@
+import { monitorRoute } from '@/lib/monitoring/collector';
 import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { syncGhnStatus } from "@/lib/shipping/sync-ghn-status";
@@ -7,7 +8,7 @@ function hash(value: string) {
   return createHash("sha256").update(value).digest();
 }
 
-export async function POST(request: Request) {
+async function handle(request: Request) {
   const secret = process.env.GHN_WEBHOOK_SECRET?.trim();
   if (!secret) return new Response(null, { status: 503 });
   const supplied = request.headers.get("x-ghn-webhook-secret");
@@ -63,3 +64,5 @@ export async function POST(request: Request) {
     return new Response(null, { status: 503 });
   }
 }
+
+export const POST = monitorRoute('/api/webhooks/ghn', 'POST', handle);

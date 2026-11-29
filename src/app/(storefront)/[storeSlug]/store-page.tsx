@@ -1,3 +1,4 @@
+import {designStyle} from '@/lib/store-theme-design';
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -9,7 +10,10 @@ import StorefrontClient, {
 } from "@/components/storefront/storefront-client";
 import { createClient } from "@/lib/supabase/server";
 import { readPublicThemeManifest } from "@/lib/theme-studio";
-import { resolveThemePage } from "@/lib/theme-pages";
+import { resolveRetailMenu, resolveThemePage } from "@/lib/theme-pages";
+import RetailThemeNavigation from "@/components/storefront/retail-theme-navigation";
+import RetailThemeBrand from "@/components/storefront/retail-theme-brand";
+import RetailHeaderCart from "@/components/storefront/retail-header-cart";
 import ThemeSections from "@/components/storefront/theme-sections";
 import type { OrderHours } from "@/lib/store-order-hours";
 import {
@@ -30,18 +34,20 @@ export async function generateMetadata({ params }: Pick<StorePageProps, "params"
   const supabase = await createClient();
   const { data: store } = await supabase
     .from("stores")
-    .select("id, name, description")
+    .select("id, name, description, logo_url")
     .eq("slug", storeSlug)
     .eq("status", "active")
     .maybeSingle();
 
   if (!store) return { title: "Không tìm thấy cửa hàng" };
   const { data } = await supabase.rpc("get_public_store_theme", { target_store: store.id });
-  const page = resolveThemePage(readPublicThemeManifest(data)?.pages ?? [], themePage);
+  const manifest=readPublicThemeManifest(data);
+  const page = resolveThemePage(manifest?.pages ?? [], themePage);
   if (themePage && !page) return { title: "Không tìm thấy trang", robots: { index: false, follow: false } };
   const title = page?.meta?.seoTitle || (page?.title ? `${page.title} | ${store.name}` : `${store.name} | Cửa hàng trực tuyến`);
   const description = page?.meta?.seoDescription || page?.description || store.description || `Xem sản phẩm và đặt hàng từ ${store.name}.`;
   return {
+    ...(manifest?.settings.design?.favicon==="logo" && store.logo_url?{icons:{icon:store.logo_url}}:{}),
     title, description, openGraph: { title: page?.meta?.ogTitle || title, description: page?.meta?.ogDescription || description,
       ...(page?.meta?.ogImage ? { images: [page.meta.ogImage] } : {}) },
     ...(page?.meta?.noindex ? { robots: { index: false } } : {}),
@@ -182,20 +188,49 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
   const pages = publishedTheme?.pages ?? [];
   const page = resolveThemePage(pages, themePage);
   if (themePage && !page) notFound();
-  const inputs = themePage ? await searchParams : undefined;
-  const category = page?.kind === "category" ? categories.find(item => item.id === inputs?.category)?.name : undefined;
+  const inputs = themePage || publishedTheme ? await searchParams : undefined;
+  const category = page?.kind === "category" || !themePage ? categories.find(item => item.id === inputs?.category)?.name : undefined;
   if (page?.kind === "category" && inputs?.category && !category) notFound();
-  const product = page?.kind === "product" ? products.find(item => item.id === inputs?.product) : undefined;
+  const product = page?.kind === "product" || !themePage ? products.find(item => item.id === inputs?.product) : undefined;
   if (page?.kind === "product" && inputs?.product && !product) notFound();
   const search = page?.kind === "search" && typeof inputs?.search === "string" ? inputs.search.slice(0,120) : undefined;
+  const base = hosted ? "" : `/${storeSlug}`;
+  const retailHome = merchandiseMode === "retail" ? pages.find(item => item.kind === "home")?.meta : undefined;
+  const menu = retailHome?.retailMenu;
+  const retailBrand = retailHome?.retailBrand;
+  const retailCartIcon = retailHome?.retailCartIcon;
+  const standalonePage = Boolean(themePage && page && ["contact", "about", "custom"].includes(page.kind));
+  const retailStore = merchandiseMode === "retail";
+  const retailNavigation = menu ? { align: menu.align, colors: menu.colors,
+    links: resolveRetailMenu(menu, pages, categories, base, {
+      pageId: page?.id, categoryId: category && typeof inputs?.category === "string" ? inputs.category : undefined,
+      secondaryView: Boolean(product || search || inputs?.catalog === "1"),
+    }),
+  } : undefined;
   const sections = pages.length > 0 ? <ThemeSections store={store} products={products} categories={categories} reviews={reviews}
-    pages={pages} page={page} family={typeof themeFamily === "string" ? themeFamily : "general"} base={hosted ? "" : `/${storeSlug}`} /> : null;
-  if (themePage && page && ["contact", "about", "custom"].includes(page.kind)) {
-    return <main className="storefront-page storefront-home" data-theme={publishedTheme?.preset} data-style={publishedTheme?.style}>{sections}</main>;
+    pages={pages} page={page} family={typeof themeFamily === "string" ? themeFamily : "general"} base={base}
+    retailNavigation={retailNavigation ? <RetailThemeNavigation navigation={retailNavigation} /> : undefined}
+    brandInHeader={retailStore && (standalonePage || Boolean(retailBrand))} /> : null;
+  const useThemeLayout = Boolean(page && (!themePage || page.kind === "home" || page.blocks.length > 0)
+    && page.kind !== "cart" && !product && !category && !search && inputs?.catalog !== "1");
+  if (standalonePage) {
+    return <main className="storefront-page storefront-home" style={designStyle(publishedTheme?.settings.design)} data-store-design={publishedTheme?.settings.design?"enabled":undefined} data-entrance={publishedTheme?.settings.design?.entrance} data-hover={publishedTheme?.settings.design?.hoverEffect} data-scroll={publishedTheme?.settings.design?.scrollEffect} data-theme={publishedTheme?.preset} data-style={publishedTheme?.style}>
+      {retailStore && <header className="retail-header-appearance-preview retail-standalone-header">
+        <RetailThemeBrand name={store.name} logoUrl={store.logo_url} appearance={retailBrand} home={base || "/"} />
+        <RetailHeaderCart appearance={retailCartIcon} href={`${base || "/"}?cart=1`} storeId={store.id} />
+      </header>}
+      {sections}
+    </main>;
   }
   return (
     <StorefrontClient
-      key={JSON.stringify([store.id, themePage, category, search, product?.id])}
+      key={JSON.stringify([store.id, themePage, category, search, product?.id, useThemeLayout])}
+      cartAppearance={pages.find(item => item.kind === "cart")?.meta?.cart}
+      detailAppearance={pages.find(item => item.kind === "product")?.meta?.detail}
+      retailNavigation={retailNavigation}
+      retailBrand={retailBrand}
+      retailCartIcon={retailCartIcon}
+      storefrontHomeHref={base || "/"}
       store={{
         ...store,
         banner_urls: getStoreBannerUrls(bannerSettings?.banner_urls, store.banner_url),
@@ -216,8 +251,8 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
       categories={categories}
       products={products}
       reviews={reviews}
-      themeSections={sections}
-      themeEntry={{ category, search, productId: product?.id, cart: page?.kind === "cart", fullMenu: Boolean(themePage) }}
+      themeSections={useThemeLayout ? sections : null}
+      themeEntry={{ category, search, productId: product?.id, cart: page?.kind === "cart", fullMenu: Boolean(themePage || category || inputs?.catalog === "1") }}
       initialTimestamp={new Date().getTime()}
     />
   );

@@ -13,3 +13,34 @@
 .retail-checkout-fields select { width:100%; min-height:42px; padding:10px 12px; border:1px solid #ddd; border-radius:8px; background:#fff; color:#171717; font:inherit; }.retail-saved-address-error { grid-column:1/-1; margin:0; color:#a25b19; font-size:12px; line-height:1.5; }
 .retail-address-hint { grid-column:1/-1; margin:0; padding:11px 13px; border:1px solid #e6e6e6; border-radius:8px; background:#f8f8f8; color:#555; font-size:12px; line-height:1.5; }
 .retail-checkout-options label.unavailable { background:#fafafa; color:#777; cursor:not-allowed; }.retail-checkout-options label.unavailable input { cursor:not-allowed; }
+.retail-checkout-card[data-checkout-appearance] {
+  width:100%;
+  max-width:var(--builder-maxWidth,100%);
+  min-height:var(--builder-minHeight,0);
+  padding:var(--builder-padding,24px);
+  border-radius:var(--builder-radius,14px);
+  background-color:var(--builder-background,#fff);
+  color:var(--builder-text,#171717);
+}
+.retail-checkout-card[data-checkout-appearance] :is(h2,legend) { color:var(--builder-text,inherit); }
+.retail-checkout-card[data-checkout-appearance] input[type=radio] { accent-color:var(--builder-button,#171717); }
+.retail-checkout-card[data-checkout-appearance] .retail-checkout-submit { background-color:var(--builder-button,#171717); }
+.retail-checkout-page [data-checkout-preview-region] { position:relative; }
+.theme-studio .retail-checkout-page button.retail-checkout-preview-select {
+  position:absolute; inset:0; z-index:2;
+  width:100%; height:100%; padding:0;
+  border:2px solid transparent; border-radius:inherit; background:transparent; cursor:pointer;
+}
+.theme-studio .retail-checkout-page button.retail-checkout-preview-select:is(:hover,:focus-visible,[aria-pressed="true"]) {
+  border-color:#3572ce; background:#3572ce0a;
+}
+.theme-studio .retail-checkout-page { container:checkout-preview / inline-size; }
+@container checkout-preview (min-width:720px) {
+  .theme-studio .retail-checkout-page .retail-checkout-grid { grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr); }
+}
+@container checkout-preview (max-width:719px) {
+  .theme-studio .retail-checkout-page .retail-checkout-grid { grid-template-columns:minmax(0,1fr); }
+}
+@container checkout-preview (max-width:440px) {
+  .theme-studio .retail-checkout-page .retail-checkout-fields { grid-template-columns:minmax(0,1fr); }
+}

@@ -1,5 +1,6 @@
 import { isStoreThemePreset, isStorefrontStyle, isStorefrontSection, storefrontSectionIds, type StorefrontSection, type StorefrontStyle, type StoreThemePreset } from "@/lib/store-appearance";
 import { readablePublicThemePages, readThemePages, type ThemePage } from "./theme-pages";
+import {validDesign,type StoreThemeDesign} from "./store-theme-design";
 
 export const themeFamilies = {
   food: "Đồ ăn và đồ uống", fashion: "Thời trang", beauty: "Mỹ phẩm",
@@ -17,6 +18,7 @@ export type ThemeManifest = {
   headline: string;
   density: "compact" | "comfortable";
   settings: {
+    design?: StoreThemeDesign;
     font: "system" | "serif";
     radius: "soft" | "square";
     width: "standard" | "wide";
@@ -43,7 +45,8 @@ export function readThemeManifest(raw: unknown): ThemeManifest | null {
     || value.hidden.includes("menu") || new Set(value.hidden).size !== value.hidden.length
     || typeof value.headline !== "string" || Array.from(value.headline).length > 100
     || (value.density !== "compact" && value.density !== "comfortable")
-    || !settings || typeof settings !== "object" || Array.isArray(settings) || Object.keys(settings).length !== 4
+    || !settings || typeof settings !== "object" || Array.isArray(settings) || Object.keys(settings).length !== (Object.hasOwn(settings,"design")?5:4)
+    || (Object.hasOwn(settings,"design")&&!validDesign(settings.design))
     || (settings.font !== "system" && settings.font !== "serif")
     || (settings.radius !== "soft" && settings.radius !== "square")
     || (settings.width !== "standard" && settings.width !== "wide")
@@ -53,7 +56,7 @@ export function readThemeManifest(raw: unknown): ThemeManifest | null {
     ...(pages ? { schemaVersion: 2 as const, pages } : {}),
     preset: value.preset, style: value.style, order: value.order, hidden: value.hidden,
     headline: value.headline, density: value.density,
-    settings: { font: settings.font, radius: settings.radius, width: settings.width, columns: settings.columns as [number, number, number] },
+    settings: { ...(validDesign(settings.design)?{design:settings.design}:{}), font: settings.font, radius: settings.radius, width: settings.width, columns: settings.columns as [number, number, number] },
   };
 }
 

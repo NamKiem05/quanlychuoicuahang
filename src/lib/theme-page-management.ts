@@ -54,7 +54,8 @@ export function changeThemePages(pages: ThemePage[], command: PageCommand, optio
         meta: { ...meta, ...(kind === "home" ? { homepage: false } : {}), createdAt: options.now, updatedAt: options.now } });
     } else {
       next[index] = stamp({ ...old, title, slug, description, visible, meta: {
-        ...meta, ...(old.meta?.homepage === undefined ? {} : { homepage: old.meta.homepage }),
+        ...meta, ...(old.meta?.retailMenu ? { retailMenu: old.meta.retailMenu } : {}), ...(old.meta?.retailBrand ? { retailBrand: old.meta.retailBrand } : {}),
+        ...(old.meta?.retailCartIcon ? { retailCartIcon: old.meta.retailCartIcon } : {}), ...(old.meta?.cart ? { cart: old.meta.cart } : {}), ...(old.meta?.detail ? { detail: old.meta.detail } : {}), ...(old.meta?.columns ? { columns: old.meta.columns } : {}), ...(old.meta?.homepage === undefined ? {} : { homepage: old.meta.homepage }),
         ...(old.meta?.createdAt ? { createdAt: old.meta.createdAt } : {}),
       } });
     }
@@ -67,9 +68,15 @@ export function changeThemePages(pages: ThemePage[], command: PageCommand, optio
       slug = `${old.slug.slice(0, 50).replace(/-+$/, "")}-ban-sao-${suffix}`;
     }
     selected = options.id();
+    const meta = { ...old.meta };
+    delete meta.cart;
+    delete meta.detail;
+    delete meta.retailMenu;
+    delete meta.retailBrand;
+    delete meta.retailCartIcon;
     next.splice(index + 1, 0, { ...old, id: selected, kind: "custom", slug,
       title: `${Array.from(old.title || themePageKinds[old.kind]).slice(0, 89).join("")} – bản sao`,
-      visible: false, meta: { ...old.meta, template: old.meta?.template ?? (old.kind === "contact" ? "contact" : "content"),
+      visible: false, meta: { ...meta, template: old.meta?.template ?? (old.kind === "contact" ? "contact" : "content"),
         homepage: false, createdAt: options.now, updatedAt: options.now },
       blocks: old.blocks.map(block => ({ ...block, id: options.id() })),
     });

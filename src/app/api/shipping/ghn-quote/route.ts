@@ -1,3 +1,4 @@
+import { monitorRoute } from '@/lib/monitoring/collector';
 import { createHash, randomUUID } from "node:crypto";
 import { readLimitedJson } from "@/lib/http/read-limited-json";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -12,7 +13,7 @@ const maxBodyBytes = 64 * 1024;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype;
 
-export async function POST(request: Request) {
+async function handle(request: Request) {
   const unavailable = (message: string, status = 422) => Response.json({ message }, { status });
   let input: unknown;
   try { input = await readLimitedJson(request, maxBodyBytes); }
@@ -114,3 +115,5 @@ export async function POST(request: Request) {
     return unavailable("Chưa lấy được phí GHN. Vui lòng thử lại.", 503);
   }
 }
+
+export const POST = monitorRoute('/api/shipping/ghn-quote', 'POST', handle);

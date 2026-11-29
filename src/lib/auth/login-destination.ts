@@ -19,17 +19,18 @@ export async function resolveLoginDestination(
   { supportWorkspace = false } = {},
 ) {
   if (destination.path) return destination.path;
-  const { data: access, error } = await supabase.rpc("platform_account_access");
+  const signal = AbortSignal.timeout(20_000);
+  const { data: access, error } = await supabase.rpc("platform_account_access").abortSignal(signal);
   if (error) return null;
   if (access === "admin_inactive" && supportWorkspace) {
-    const support = await supabase.rpc("has_support_ticket_permission");
+    const support = await supabase.rpc("has_support_ticket_permission").abortSignal(signal);
     if (support.error) return null;
     return support.data === true ? "/admin/tickets" : "/admin";
   }
   if (access === "admin" || access === "admin_inactive") return "/admin";
   if (access !== "merchant") return null;
   if (destination.next === "staff-invitations") return "/staff-invitations";
-  const membership = await supabase.from("store_members").select("store_id").eq("user_id", userId).limit(2);
+  const membership = await supabase.from("store_members").select("store_id").eq("user_id", userId).limit(2).abortSignal(signal);
   if (membership.error) return null;
   return (membership.data?.length ?? 0) > 1 ? "/select-store" : "/dashboard";
 }

@@ -1,8 +1,12 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
+import Link from "next/link";
+import SidebarIcon from "./sidebar-icon";
 import { storefrontSections, storefrontStyles, storeThemes, type StorefrontSection } from "@/lib/store-appearance";
+import {designChoices,designColors,designLabels,designStyle,type StoreThemeDesign} from '@/lib/store-theme-design';
 import type { ThemeManifest } from "@/lib/theme-studio";
+import { recordThemeChange, stepThemeHistory } from "@/lib/theme-builder-history";
 import ThemePageEditor, { type StudioPageTools } from "./theme-page-editor";
 import { useThemeDraftSave, type ThemeAutosave } from "./use-theme-draft-save";
 import type { ThemePage } from "@/lib/theme-pages";
@@ -35,13 +39,15 @@ function PreviewSection({ id, headline }: { id: StorefrontSection; headline: str
   return <span className="theme-sample-copy"><strong>{label}</strong></span>;
 }
 
-export default function ThemeBuilder({ initial, fieldName = "manifest", readOnly = false, structureOnly = false, family, autosave, disabledComponents, deprecatedComponents, maxCustomPages, studio, pagePreview = false, storePreview }: { initial: ThemeManifest; fieldName?: string; readOnly?: boolean; structureOnly?: boolean; family?: string; autosave?: ThemeAutosave; disabledComponents?: string[]; deprecatedComponents?: string[]; maxCustomPages?: number; studio?: StudioPageTools; pagePreview?: boolean; storePreview?: BlockData }) {
-  const [history, setHistory] = useState({ entries: [initial], index: 0 });
+export default function ThemeBuilder({ workspaceMode, initial, fieldName = "manifest", readOnly = false, structureOnly = false, family, autosave, disabledComponents, deprecatedComponents, maxCustomPages, studio, pagePreview = false, storePreview }: { workspaceMode?: "pages"|"home"; initial: ThemeManifest; fieldName?: string; readOnly?: boolean; structureOnly?: boolean; family?: string; autosave?: ThemeAutosave; disabledComponents?: string[]; deprecatedComponents?: string[]; maxCustomPages?: number; studio?: StudioPageTools; pagePreview?: boolean; storePreview?: BlockData }) {
+  const [history, setHistory] = useState<{ entries: ThemeManifest[]; index: number; group?: object }>({ entries: [initial], index: 0 });
+  const typingGroup = useRef<object | undefined>(undefined);
   const [selected, setSelected] = useState<StorefrontSection>("hero");
   const [device, setDevice] = useState<keyof typeof widths>("Desktop");
-  const [workspace, setWorkspace] = useState<"pages" | "home">((readOnly || storePreview) && !initial.pages?.length ? "home" : "pages");
+  const [chosenWorkspace, setWorkspace] = useState<"pages" | "home">((readOnly || storePreview) && !initial.pages?.length ? "home" : "pages");
+  const workspace=workspaceMode ?? chosenWorkspace;
   const draft = history.entries[history.index];
-  const { editor, persist, dirty, status } = useThemeDraftSave(initial, draft, autosave, Boolean(studio));
+  const { editor, persist, dirty, status } = useThemeDraftSave(initial, draft, autosave, Boolean(studio || storePreview));
   const [previewRevision, setPreviewRevision] = useState(0);
   const [navigation, setNavigation] = useState(true);
   const [zoom, setZoom] = useState(1);
@@ -53,24 +59,39 @@ export default function ThemeBuilder({ initial, fieldName = "manifest", readOnly
   const accent = storeThemes.find((theme) => theme.id === draft.preset)?.color;
   const deviceIndex = device === "Desktop" ? 0 : device === "Tablet" ? 1 : 2;
 
-  function change(patch: Partial<ThemeManifest> | ((current: ThemeManifest) => Partial<ThemeManifest>)) {
-    setHistory(current => ({
-      entries: [...current.entries.slice(0, current.index + 1), { ...current.entries[current.index], ...(typeof patch === "function" ? patch(current.entries[current.index]) : patch) }].slice(-100),
-      index: Math.min(current.index + 1, 99),
-    }));
+  function setDesign(key:keyof StoreThemeDesign,value:string){
+    const design={...draft.settings.design};
+    if(value)design[key]=value;else delete design[key];
+    const settings={...draft.settings};
+    if(Object.keys(design).length)settings.design=design;else delete settings.design;
+    change({settings});
+  }
+  function change(patch: Partial<ThemeManifest> | ((current: ThemeManifest) => Partial<ThemeManifest>), separateHistory = false) {
+    const group = separateHistory ? undefined : typingGroup.current;
+    setHistory(current => {
+      const active = current.entries[current.index];
+      const changes = typeof patch === "function" ? patch(active) : patch;
+      return recordThemeChange(current, changes, group);
+    });
   }
 
-  function updatePages(next: ThemePage[] | ((pages: ThemePage[]) => ThemePage[])) {
+  function stepHistory(offset: -1 | 1) {
+    typingGroup.current = undefined;
+    setHistory(current => stepThemeHistory(current, offset));
+  }
+
+  function updatePages(next: ThemePage[] | ((pages: ThemePage[]) => ThemePage[]), separateHistory = false) {
     const now = new Date().toISOString();
     change(current => {
       const previous = current.pages ?? [];
       const pages = typeof next === "function" ? next(previous) : next;
+      if (pages === previous) return {};
       return {
         schemaVersion: 2,
         pages: studio ? pages.map(page => previous.includes(page) ? page :
           { ...page, meta: { ...page.meta, updatedAt: now } }) : pages,
       };
-    });
+    }, separateHistory);
   }
 
   function move(section: StorefrontSection, target: StorefrontSection) {
@@ -89,10 +110,49 @@ export default function ThemeBuilder({ initial, fieldName = "manifest", readOnly
 
   const currentIndex = draft.order.indexOf(selected);
   const block = storefrontSections.find((section) => section.id === selected);
-  return <section ref={editor} className="theme-studio" aria-label="Trình chỉnh sửa giao diện">
+  return <section ref={editor} className="theme-studio" data-store-design={draft.settings.design?"enabled":undefined} data-entrance={draft.settings.design?.entrance} data-hover={draft.settings.design?.hoverEffect} data-scroll={draft.settings.design?.scrollEffect} style={designStyle(draft.settings.design)} aria-label="Trình chỉnh sửa giao diện"
+    onFocusCapture={event => {
+      typingGroup.current = event.target.matches("textarea,input[type=text],input:not([type]),.theme-property-field input[type=number]") ? {} : undefined;
+    }}
+    onBlurCapture={() => { typingGroup.current = undefined; }}
+    onKeyDown={event => {
+      if (readOnly || event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)
+        || !(event.target instanceof HTMLElement) || event.target.closest("input,textarea,select,[contenteditable]")) return;
+      const key = event.key.toLowerCase();
+      if (key !== "z" && key !== "y") return;
+      event.preventDefault();
+      stepHistory(key === "y" || event.shiftKey ? 1 : -1);
+    }}>
     {!readOnly && <input name={fieldName} type="hidden" value={JSON.stringify(draft)} />}
-    <header className="theme-editor-toolbar">
-    <div className="theme-editor-switch" role="group" aria-label="Khu vực chỉnh sửa">
+    {studio?.visualEditor ? <>
+      <header className="theme-editor-command-bar">
+        <div className="theme-editor-breadcrumb">
+          <Link href="/admin/themes" aria-label="Về kho giao diện" title="Về kho giao diện">←</Link>
+          <div><span>Quản lý giao diện / Chỉnh sửa</span><h1>{studio.visualEditor.title}</h1></div>
+        </div>
+        <div className="theme-device-switch" role="group" aria-label="Kích thước xem trước">
+          {(Object.keys(widths) as (keyof typeof widths)[]).map(size => <button type="button" key={size} aria-pressed={device === size} onClick={() => setDevice(size)}>{size}</button>)}
+        </div>
+        <div className="theme-editor-command-actions">
+          <button type="button" aria-label="Hoàn tác" title="Hoàn tác" disabled={history.index === 0} onClick={() => stepHistory(-1)}>↶</button>
+          <button type="button" aria-label="Làm lại" title="Làm lại" disabled={history.index === history.entries.length - 1} onClick={() => stepHistory(1)}>↷</button>
+          {autosave && <button type="button" disabled={!dirty || status === "saving" || status === "conflict"} onClick={persist}>Lưu nháp</button>}
+          <Link className="theme-editor-publish" href={studio.visualEditor.publishHref}><SidebarIcon name="appearance" /> Xuất bản</Link>
+          <Link className="theme-editor-exit" href="/admin/themes" aria-label="Đóng trình chỉnh sửa" title="Đóng trình chỉnh sửa">×</Link>
+        </div>
+      </header>
+      <div className="theme-editor-workspace-tools">
+        {!workspaceMode && <div className="theme-editor-switch" role="group" aria-label="Khu vực chỉnh sửa">
+          <button type="button" aria-pressed={workspace === "pages"} onClick={() => setWorkspace("pages")}>Chỉnh sửa trang</button>
+          <button type="button" aria-pressed={workspace === "home"} onClick={() => setWorkspace("home")}>Thiết kế chung</button>
+        </div>}
+        <button type="button" aria-expanded={navigation} onClick={() => setNavigation(open => !open)}>{navigation ? "Thu gọn thư viện" : "Mở thư viện"}</button>
+        <label>Thu phóng <select value={zoom} onChange={event => setZoom(Number(event.target.value))}>
+          <option value={0.5}>50%</option><option value={0.75}>75%</option><option value={1}>Vừa khung</option>
+        </select></label>
+      </div>
+    </> : <header className="theme-editor-toolbar">
+    <div className="theme-editor-switch" role="group" aria-label="Khu vực chỉnh sửa" hidden={Boolean(workspaceMode)}>
       <button type="button" aria-pressed={workspace === "pages"} onClick={() => setWorkspace("pages")}>Trang &amp; component</button>
       <button type="button" aria-pressed={workspace === "home"} onClick={() => setWorkspace("home")}>{studio ? "Trang chủ và thiết kế toàn cục" : "Bố cục trang chủ"}</button>
     </div>
@@ -107,17 +167,29 @@ export default function ThemeBuilder({ initial, fieldName = "manifest", readOnly
           {status === "unavailable" ? "Thử lưu lại" : "Lưu bản nháp"}
         </button>}
       </>}
-      {!readOnly && <><button type="button" disabled={history.index === 0} onClick={() => setHistory({ ...history, index: history.index - 1 })}>Hoàn tác</button>
-      <button type="button" disabled={history.index === history.entries.length - 1} onClick={() => setHistory({ ...history, index: history.index + 1 })}>Làm lại</button></>}
+      {!readOnly && <><button type="button" disabled={history.index === 0} onClick={() => stepHistory(-1)}>Hoàn tác</button>
+      <button type="button" disabled={history.index === history.entries.length - 1} onClick={() => stepHistory(1)}>Làm lại</button></>}
       <div className="theme-device-switch" role="group" aria-label="Kích thước xem trước">{Object.keys(widths).map((size) => <button type="button" key={size} aria-pressed={device === size} onClick={() => setDevice(size as keyof typeof widths)}>{size}</button>)}</div>
     </div>
-    </header>
+    </header>}
     {!readOnly && saveMessage && <p className="theme-editor-save" aria-live="polite">{saveMessage}</p>}
     <div hidden={workspace !== "pages"}>{(!readOnly || draft.pages?.length) ? <ThemePageEditor pages={draft.pages ?? []}
       update={updatePages}
       studio={studio} navigation={navigation} previewRevision={previewRevision} zoom={zoom} pagePreview={pagePreview} storePreview={storePreview}
       preset={studio || pagePreview || storePreview ? draft.preset : undefined} family={family} readOnly={readOnly} width={widths[device]}
-      disabledComponents={disabledComponents} deprecatedComponents={deprecatedComponents} maxCustomPages={maxCustomPages} /> : <p className="themes-empty">Mẫu này chưa có trang bổ sung.</p>}</div>
+      disabledComponents={disabledComponents} deprecatedComponents={deprecatedComponents} maxCustomPages={maxCustomPages}
+      themeSettings={studio && !readOnly ? <details><summary>Thiết kế chung</summary>
+        <label>Màu chủ đạo<input type="color" value={draft.settings.design?.primary ?? accent ?? "#3b5bdb"} onChange={event => setDesign("primary", event.target.value)} /></label>
+        <label>Phông chữ<select value={draft.settings.design?.bodyFont ?? draft.settings.font}
+          onChange={event => {
+            const font = event.target.value as ThemeManifest["settings"]["font"];
+            change({ settings: { ...draft.settings, font, design: { ...draft.settings.design, bodyFont: font, headingFont: font } } });
+          }}><option value="system">Mặc định</option><option value="serif">Có chân</option></select></label>
+        <label>Bo góc<select value={draft.settings.radius} onChange={event => {
+          const radius = event.target.value as ThemeManifest["settings"]["radius"];
+          change({ settings: { ...draft.settings, radius, design: { ...draft.settings.design, buttonRadius: radius === "square" ? "0" : "8" } } });
+        }}><option value="soft">Bo mềm</option><option value="square">Vuông</option></select></label>
+      </details> : undefined} /> : <p className="themes-empty">Mẫu này chưa có trang bổ sung.</p>}</div>
     <div hidden={workspace !== "home"}>
     <div className={readOnly ? undefined : `theme-studio-grid${studio && !navigation ? " is-collapsed" : ""}`}>
       {!readOnly && <nav className="theme-studio-panel" hidden={Boolean(studio && !navigation)} aria-label="Các khối trang chủ">
@@ -157,6 +229,10 @@ export default function ThemeBuilder({ initial, fieldName = "manifest", readOnly
         {selected !== "menu" && <label><input type="checkbox" checked={!draft.hidden.includes(selected)} onChange={event => change({ hidden: event.target.checked ? draft.hidden.filter(id => id !== selected) : [...draft.hidden, selected] })} /> Hiển thị khối</label>}
         {selected === "hero" && <label>Tiêu đề banner<input maxLength={100} value={draft.headline} onChange={event => change({ headline: event.target.value })} /></label>}
         <h3>Thiết kế toàn cục</h3>
+        {storePreview&&<details><summary>Màu sắc, kiểu chữ và hiệu ứng</summary><div className="theme-form-grid">
+          {Object.entries(designColors).map(([name,label])=>{const key=name as keyof typeof designColors;return <label key={key}>{label}<input type="color" value={draft.settings.design?.[key]??"#345d46"} onChange={event=>setDesign(key,event.target.value)}/>{draft.settings.design?.[key]&&<button type="button" onClick={()=>setDesign(key,"")}>Dùng màu của mẫu</button>}</label>})}
+          {Object.entries(designChoices).map(([name,choices])=>{const key=name as keyof typeof designChoices;return <label key={key}>{designLabels[key]}<select value={draft.settings.design?.[key]??""} onChange={event=>setDesign(key,event.target.value)}><option value="">Theo mẫu giao diện</option>{choices.map(v=><option key={v} value={v}>{v}</option>)}</select></label>})}
+        </div></details>}
         <label>Màu chủ đạo<select value={draft.preset} onChange={event => change({ preset: event.target.value as ThemeManifest["preset"] })}>{storeThemes.map(theme => <option key={theme.id} value={theme.id}>{theme.label}</option>)}</select></label>
         <label>Kiểu giao diện<select value={draft.style} onChange={event => change({ style: event.target.value as ThemeManifest["style"] })}>{storefrontStyles.map(style => <option key={style.id} value={style.id}>{style.label}</option>)}</select></label>
         <label>Khoảng cách<select value={draft.density} onChange={event => change({ density: event.target.value as ThemeManifest["density"] })}><option value="comfortable">Thoáng</option><option value="compact">Gọn</option></select></label>

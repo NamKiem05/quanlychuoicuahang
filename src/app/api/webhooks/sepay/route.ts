@@ -1,3 +1,4 @@
+import { monitorRoute } from '@/lib/monitoring/collector';
 import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -31,7 +32,7 @@ async function readPayload(request: Request): Promise<WebhookPayload | null> {
   return null;
 }
 
-export async function POST(request: Request) {
+async function handle(request: Request) {
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > 16_384) return Response.json({ success: false }, { status: 413 });
 
@@ -107,3 +108,5 @@ export async function POST(request: Request) {
   if (error) return Response.json({ success: false }, { status: 500 });
   return sepayResponse(typeof result === "string" ? result : "received");
 }
+
+export const POST = monitorRoute('/api/webhooks/sepay', 'POST', handle);

@@ -1,3 +1,4 @@
+import { monitorRoute } from '@/lib/monitoring/collector';
 import { createClient } from "@/lib/supabase/server";
 import { invoiceCsvChunks, invoiceExportAuthStatus, invoiceExportMaxRows, invoiceExportPageSize } from "@/lib/admin/invoice-export";
 import { filterInvoices, readInvoiceFilters } from "@/lib/admin/invoices";
@@ -7,7 +8,7 @@ export const maxDuration = 60;
 const columns = "invoice_number, store_name, customer_name, plan_name, amount_vnd, paid_vnd, balance_vnd, invoice_status, payment_status, transfer_code, payment_method, transaction_reference, issued_at, due_on, paid_at";
 const databaseError = () => new Response("Không tải được báo cáo.", { status: 500 });
 
-export async function GET(request: Request) {
+async function handle(request: Request) {
   const params = new URL(request.url).searchParams;
   const filters = readInvoiceFilters((key) => params.get(key));
   let supabase;
@@ -88,3 +89,5 @@ export async function GET(request: Request) {
     return databaseError();
   }
 }
+
+export const GET = monitorRoute('/admin/invoices/export', 'GET', handle);

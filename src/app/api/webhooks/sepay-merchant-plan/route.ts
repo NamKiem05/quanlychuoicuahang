@@ -1,3 +1,4 @@
+import { monitorRoute } from '@/lib/monitoring/collector';
 import { createHash, timingSafeEqual } from "node:crypto";
 import { getMerchantPlanWebhookSecret, getPlatformBankAccount } from "@/lib/merchant-billing";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -6,7 +7,7 @@ function textField(value: unknown) {
   return typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
 }
 
-export async function POST(request: Request) {
+async function handle(request: Request) {
   const secret = getMerchantPlanWebhookSecret();
   const bank = getPlatformBankAccount();
   if (!secret || !bank) return Response.json({ success: false }, { status: 503 });
@@ -49,3 +50,5 @@ export async function POST(request: Request) {
   if (error) return Response.json({ success: false }, { status: 500 });
   return Response.json({ success: true, result: data });
 }
+
+export const POST = monitorRoute('/api/webhooks/sepay-merchant-plan', 'POST', handle);

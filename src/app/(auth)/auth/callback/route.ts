@@ -1,3 +1,4 @@
+import { monitorRoute } from '@/lib/monitoring/collector';
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -49,7 +50,7 @@ async function completePasswordRecovery(request: NextRequest) {
   return redirectWithoutCache(destination);
 }
 
-export async function GET(request: NextRequest) {
+async function handle(request: NextRequest) {
   if (request.nextUrl.searchParams.get("next") === "reset-password") return completePasswordRecovery(request);
   const destination = loginDestination(request.nextUrl.searchParams);
   const verificationFailure = new URL("/login", request.url);
@@ -69,3 +70,5 @@ export async function GET(request: NextRequest) {
   verificationFailure.searchParams.set("message", "account-access-failed");
   return redirectWithoutCache(verificationFailure);
 }
+
+export const GET = monitorRoute('/auth/callback', 'GET', handle);

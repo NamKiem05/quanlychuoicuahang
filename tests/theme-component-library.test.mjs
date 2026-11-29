@@ -7,7 +7,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import {
-  componentReleases, componentStatus, createThemeBlock, fieldsForComponent, filterThemeComponents, readablePublicThemePages, readThemePages, themeBlocks,
+  componentReleases, componentStatus, createBuilderBlock, createThemeBlock, fieldsForComponent, filterThemeComponents, readablePublicThemePages, readThemePages, themeBlocks,
 } from "../src/lib/theme-pages.ts";
 
 const uid = n => `81000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -80,6 +80,34 @@ test("the storefront renderer retains an existing disabled instance and skips in
     }));
     assert.match(html, /Thông báo còn hoạt động/);
     assert.doesNotMatch(html, /Sai ngành|Nội dung ẩn/);
+    const withSidebar = {
+      ...blocks[0], meta: { ...blocks[0].meta, columns: "sidebar-left" },
+      blocks: blocks[0].blocks.map(block => block.id === uid(10) ? { ...block, region: "sidebar" } : block),
+    };
+    const sidebarHtml = renderToStaticMarkup(createElement(ThemeSections, {
+      pages: [withSidebar], page: withSidebar, family: "general", base: "/test",
+      store: { name: "Store", description: "", address: null, phone: null },
+      products: [], categories: [], reviews: [],
+    }));
+    assert.match(sidebarHtml, /data-columns="sidebar-left"/);
+    assert.match(sidebarHtml, /<aside[^>]*>.*Thông báo còn hoạt động.*<\/aside>/);
+    const productBlock = createBuilderBlock("products", uid(20));
+    productBlock.builder.card = { image: { ratio: "4/3" }, badge: { hidden: true } };
+    productBlock.builder.grid = { desktop: 4, mobile: 1, gap: 16 };
+    const productPage = { ...page, blocks: [productBlock] };
+    const productHtml = renderToStaticMarkup(createElement(ThemeSections, {
+      pages: [productPage], page: productPage, base: "/test",
+      store: { name: "Store", description: "", address: null, phone: null },
+      products: [
+        { id: "first", name: "Sản phẩm A", price: 31000, image: "", label: "Nhãn ẩn" },
+        { id: "second", name: "Sản phẩm B", price: 42000, image: "", label: "Nhãn ẩn" },
+      ],
+      categories: [], reviews: [],
+    }));
+    assert.equal((productHtml.match(/data-banner-ratio="4\/3"/g) ?? []).length, 2);
+    assert.match(productHtml, /--product-grid-desktop:repeat\(4,minmax\(0,1fr\)\);--product-grid-mobile:1;--product-grid-gap:16px/);
+    assert.match(productHtml, /Sản phẩm A.*31\.000.*Sản phẩm B.*42\.000/);
+    assert.doesNotMatch(productHtml, /Nhãn ẩn/);
   } finally {
     hooks.deregister();
   }

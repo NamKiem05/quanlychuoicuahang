@@ -7,7 +7,7 @@ type Snapshot = { manifest: ThemeManifest; metadata: Record<string, unknown> };
 export type VersionDifference = { area: string; label: string; state: "added" | "modified" | "removed" | "unchanged";
   warning?: string; before?: unknown; after?: unknown };
 
-function canonical(value: unknown): unknown {
+export function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
   return value && typeof value === "object" ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b))
     .map(([key, field]) => [key, canonical(field)])) : value;

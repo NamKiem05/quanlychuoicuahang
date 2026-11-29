@@ -25,7 +25,7 @@ const date = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "
 const dateLabel = (time?: string) => time && !isNaN(Date.parse(time)) ? date.format(new Date(time)) : "Chưa ghi nhận";
 const text = (value: unknown) => typeof value === "string" ? value : "";
 const url = (theme: string, extra: Record<string, string> = {}) => base + "?" + new URLSearchParams({ edit: theme, ...extra });
-const studioUrl = (theme: string, page: string) => "/admin/themes/studio?" + new URLSearchParams({ edit: theme, page });
+const studioUrl = (theme: string, page: string) => `/admin/themes/studio/${theme}?` + new URLSearchParams({ page });
 const pagePath = (page: ThemePage, homeId?: string) => page.id === homeId ? "/" : `/pages/${page.slug}`;
 const templateName = (page: ThemePage) => page.kind === "custom"
   ? contentPageTemplates[themePageTemplate(page) as keyof typeof contentPageTemplates] : themePageKinds[page.kind];

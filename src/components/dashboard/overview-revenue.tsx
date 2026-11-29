@@ -1,6 +1,7 @@
 import type { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
 import Link from "next/link";
+import Form from "next/form";
 import { getPlatformPlanRevenue } from "@/lib/platform-plan-revenue";
 import "./overview-revenue.css";
 
@@ -65,9 +66,11 @@ export default async function OverviewRevenue({
   storeId,
   query,
   path,
+  children,
 }: {
   supabase: Awaited<ReturnType<typeof createClient>>;
   storeId?: string;
+  children?: React.ReactNode;
   query: RevenueSearchParams;
   path: "/admin" | "/dashboard";
 }) {
@@ -150,19 +153,19 @@ export default async function OverviewRevenue({
     y: 92 - day.revenue_vnd / (4 * step) * 84,
   }));
 
-  return (
+  const revenueCard = (
     <section id="overview-revenue" className="overview-revenue-card" aria-labelledby="overview-revenue-title">
       <header className="overview-revenue-heading">
         <div>
           <h2 id="overview-revenue-title">{showMetrics ? "Doanh thu" : "Doanh thu gói dịch vụ"}</h2>
           {!customRange && <span>{period === "day" ? "7 ngày gần nhất" : period === "week" ? "12 tuần gần đây" : period === "month" ? "12 tháng gần đây" : "5 năm gần đây"}</span>}
         </div>
-        <form className="overview-revenue-filter" method="get" action={`${path}#overview-revenue`}>
+        <Form key={`${fromDate}:${toDate}`} className="overview-revenue-filter" action={path} scroll={false}>
           <label>Từ ngày<input type="date" name="revenue_from" defaultValue={fromDate} required /></label>
           <label>Đến ngày<input type="date" name="revenue_to" defaultValue={toDate} required /></label>
           <button type="submit">Áp dụng</button>
-          {customRange && <a href={`${path}#overview-revenue`}>Về 7 ngày gần nhất</a>}
-        </form>
+          {customRange && <Link href={path} scroll={false}>Về 7 ngày gần nhất</Link>}
+        </Form>
       </header>
       {!showMetrics && <nav className="overview-revenue-periods" aria-label="Chu kỳ biểu đồ doanh thu">{([ ["day", "Ngày"], ["week", "Tuần"], ["month", "Tháng"], ["year", "Năm"] ] as const).map(([value, label]) => <Link key={value} href={`/admin?revenue_period=${value}#overview-revenue`} aria-current={!customRange && period === value ? "true" : undefined}>{label}</Link>)}</nav>}
       {rangeError && <p className="overview-revenue-error" role="alert">Chọn khoảng ngày hợp lệ, tối đa 366 ngày. Ngày kết thúc phải từ ngày bắt đầu trở đi.</p>}
@@ -240,4 +243,35 @@ export default async function OverviewRevenue({
       {!showMetrics && <Link className="overview-revenue-payments-link" href="/admin/plan-payments">Xem giao dịch thanh toán gói →</Link>}
     </section>
   );
+  if (!showMetrics || !storeId) return revenueCard;
+
+  const groups = [
+    { label: "Hoàn tất", statuses: ["completed"], color: "#15966b" },
+    { label: "Đang giao", statuses: ["out_for_delivery"], color: "#3978ed" },
+    { label: "Chờ xử lý", statuses: ["pending","confirmed","preparing","ready"], color: "#e19a19" },
+    { label: "Đã hủy", statuses: ["cancelled","rejected"], color: "#e6535c" },
+  ];
+  const counts = await Promise.all(groups.map(group =>
+    supabase.from("orders").select("id", { count: "exact", head: true })
+      .eq("store_id", storeId).in("status", group.statuses)
+  ));
+  const totalInGroups = counts.reduce((sum, result) => sum + (result.count ?? 0), 0);
+  const unavailable = counts.some(result => result.error || result.count === null);
+  return <div className="merchant-revenue-layout">
+    {revenueCard}
+    <div className="merchant-order-side">
+    <section className="merchant-order-distribution" aria-labelledby="order-distribution-title">
+      <h2 id="order-distribution-title">Trạng thái đơn hàng</h2>
+      <small>Toàn bộ thời gian</small>
+      {unavailable ? <p role="alert">Chưa tải được trạng thái đơn hàng.</p> : !totalInGroups ? <p>Cửa hàng chưa có đơn hàng.</p> :
+        <dl>{groups.map((group, index) => {
+          const share = (counts[index].count ?? 0) * 100 / totalInGroups;
+          return <div key={group.label}><dt>{group.label}</dt><dd>{share.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%</dd>
+            <div className="merchant-distribution-track" aria-hidden="true"><span style={{ width: share + "%", backgroundColor: group.color }} /></div>
+          </div>;
+        })}</dl>}
+    </section>
+    {children}
+    </div>
+  </div>;
 }

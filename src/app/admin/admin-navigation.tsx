@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { monitoringMenu } from '@/lib/monitoring/menu';
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { usePathname } from "next/navigation";
 import { useState, type CSSProperties } from "react";
@@ -15,12 +16,13 @@ const groups: { label: string; items: MenuItem[] }[] = [
   { label: "Quản lý kinh doanh", items: [
     { href: "/admin/stores", label: "Quản lý cửa hàng", icon: "store" },
     { href: "/admin/accounts", label: "Quản lý tài khoản", icon: "accounts" },
-    { href: "/admin/plans", label: "Gói dịch vụ", icon: "payment" },
-    { href: "/admin/subscriptions", label: "Đăng ký dịch vụ", icon: "promotions" },
+    { href: "/admin/plans", label: "Gói dịch vụ", icon: "layers" },
+    { href: "/admin/subscriptions", label: "Đăng ký dịch vụ", icon: "calendar" },
     { href: "/admin/plan-payments", label: "Thanh toán & giao dịch", icon: "payment" },
     { href: "/admin/invoices", label: "Hóa đơn", icon: "orders" },
-    { href: "/admin/orders", label: "Đơn hàng", icon: "orders" },
-    { label: "Quản lý vận chuyển", icon: "orders", children: [
+    { href: "/admin/orders", label: "Đơn hàng", icon: "bag" },
+    { label: "Quản lý vận chuyển", icon: "delivery", children: [
+      { href: "/admin/shipping", label: "Tổng quan vận chuyển" },
       { href: "/admin/shipping/providers", label: "Nhà cung cấp" },
       { href: "/admin/shipping/accounts", label: "Tài khoản vận chuyển" },
     ] },
@@ -28,8 +30,8 @@ const groups: { label: string; items: MenuItem[] }[] = [
   { label: "Quản lý nền tảng", items: [
     { href: "/admin/domains", label: "Tên miền & Website", icon: "domains" },
     { label: "Quản lý giao diện", icon: "appearance", children: themeAdminMenu.map(item => ({ ...item, href: themeAdminPath(item.slug) })) },
-    { href: "/admin/business-categories", label: "Danh mục ngành hàng", icon: "menu" },
-    { label: "Quản lý nội dung", icon: "orders", children: [
+    { href: "/admin/business-categories", label: "Danh mục ngành hàng", icon: "folders" },
+    { label: "Quản lý nội dung", icon: "pages", children: [
       { label: "Quản lý trang giới thiệu" },
       { label: "Quản lý bảng giá" },
       { label: "Quản lý bài viết" },
@@ -41,16 +43,16 @@ const groups: { label: string; items: MenuItem[] }[] = [
     ] },
   ] },
   { label: "Chăm sóc khách hàng", items: [
-    { href: "/admin/tickets", label: "Hỗ trợ khách hàng", icon: "support" },
+    { href: "/admin/tickets", label: "Hỗ trợ khách hàng", icon: "headset" },
     { href: "/admin/messages", label: "Live Chat", icon: "support" },
-    { href: "/admin/notifications", label: "Thông báo", icon: "overview" },
+    { href: "/admin/notifications", label: "Thông báo", icon: "bell" },
     { href: "/admin/reviews", label: "Đánh giá", icon: "reviews" },
   ] },
   { label: "Hệ thống", items: [
-    { href: "/admin/reports", label: "Báo cáo & thống kê", icon: "overview" },
-    { href: "/admin/monitoring", label: "Giám sát hệ thống", icon: "overview" },
+    { href: "/admin/reports", label: "Báo cáo & thống kê", icon: "chart" },
+    { label: "Giám sát hệ thống", icon: "pulse", children: monitoringMenu },
     { href: "/admin/security", label: "Bảo mật", icon: "lock" },
-    { href: "/admin/backups", label: "Sao lưu & khôi phục", icon: "settings" },
+    { href: "/admin/backups", label: "Sao lưu & khôi phục", icon: "database" },
     { label: "Nhân viên & phân quyền", icon: "admins", children: [
       { label: "Quản lý nhân viên", href: "/admin/admins" },
       { label: "Vai trò và phân quyền", href: "/admin/roles" },
@@ -95,7 +97,7 @@ export default function AdminNavigation({ supportOnly = false, platformName, log
   );
 
   function isActive(href: string) {
-    return href === "/admin" || href === "/admin/themes" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+    return href === "/admin" || href === "/admin/themes" || href === "/admin/monitoring" || href === "/admin/shipping" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
   }
 
   function renderLink(item: MenuItem) {

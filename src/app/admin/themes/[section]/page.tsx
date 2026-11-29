@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
 import { themeAdminMenu } from "@/lib/theme-admin-menu";
+import { themeIdPattern } from "@/lib/theme-studio";
 import ThemesCatalog from "../theme-catalog";
 import { ThemePolicy, ThemeLicenses, ThemeSupport, type Query } from "../theme-admin-sections";
 import ThemeOverview, { ThemeOverviewSkeleton } from "../theme-overview";
@@ -33,6 +34,12 @@ export default async function Page({params,searchParams}: {params:Promise<{secti
     const query = await searchParams;
     if (section==="studio" && typeof query.copy==="string") redirect("/admin/themes?" + new URLSearchParams({ copy: query.copy }));
     if (section==="studio" && query.create==="1") redirect("/admin/themes?create=1");
+    if (section==="studio" && typeof query.edit==="string" && themeIdPattern.test(query.edit)) {
+      const editorQuery = new URLSearchParams();
+      if (typeof query.page === "string") editorQuery.set("page", query.page);
+      if (typeof query.message === "string") editorQuery.set("message", query.message);
+      redirect(`/admin/themes/studio/${query.edit}${editorQuery.size ? `?${editorQuery}` : ""}`);
+    }
     const normalized = Object.fromEntries(Object.entries(query).map(([key,value]) => [key,typeof value==="string" ? value : undefined]));
     return <ThemesCatalog mode={section} searchParams={Promise.resolve(normalized)} />;
   }

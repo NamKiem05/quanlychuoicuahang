@@ -7,21 +7,95 @@ import { requirePlatformAdminAccess } from "@/lib/platform-account";
 import { readThemeManifest, themeFamilies, themeIdPattern } from "@/lib/theme-studio";
 
 function back(id = "", message = "failed", view = "studio"): never {
+  if (view !== "pages" && themeIdPattern.test(id)) redirect(`/admin/themes/studio/${id}?${new URLSearchParams({ message })}`);
   redirect(`/admin/themes/${view === "pages" ? "pages" : "studio"}?${new URLSearchParams({ ...(id ? { edit: id } : {}), message })}`);
 }
 
+const autosaveRpc = "admin_autosave_theme";
+const knownStatuses = ["Bad Request", "Unauthorized", "Forbidden", "Not Found", "Conflict", "Internal Server Error", "Bad Gateway", "Service Unavailable", "Gateway Timeout"];
+
+function safeAutosaveError(error: unknown, status?: number) {
+  const fields = error && typeof error === "object" ? error as Record<string, unknown> : {};
+  const code = typeof fields.code === "string" ? fields.code : "";
+  const safeErrorCode = /^(?:[A-Z0-9]{5}|PGRST[A-Z0-9]{3}|session_(?:expired|not_found)|bad_jwt|refresh_token_(?:not_found|already_used))$/.test(code)
+    ? code : undefined;
+  const httpStatus = typeof status === "number" && Number.isInteger(status) && status >= 100 && status <= 599 ? status : undefined;
+  const transport = status === 0 || fields.name === "AbortError" ||
+    (typeof fields.message === "string" && /^(?:TypeError: )?fetch failed\b/i.test(fields.message));
+  // PostgREST text can echo SQL arguments or payload. Keep recognized signals, never the raw text.
+  const safeText = (text: unknown) => {
+    if (typeof text !== "string" || !text) return undefined;
+    if (/schema cache/i.test(text)) return "schema_cache";
+    if (/permission denied|not authorized/i.test(text)) return "permission_denied";
+    if (/draft conflict/i.test(text)) return "draft_conflict";
+    if (/invalid manifest/i.test(text)) return "invalid_manifest";
+    if (/does not exist/i.test(text)) return "object_not_found";
+    return "redacted";
+  };
+  return { safeErrorCode, httpStatus, transport, message: safeText(fields.message),
+    details: safeText(fields.details), hint: safeText(fields.hint) };
+}
+
 export async function autosaveThemeDraft(theme: string, revision: number, value: unknown) {
-  const config = readThemeManifest(value);
-  if (!themeIdPattern.test(theme) || !Number.isSafeInteger(revision) || revision < 0 || !config) return { error: "invalid" };
+  const requestId = crypto.randomUUID();
+  const startedAt = performance.now();
+  const themeId = typeof theme === "string" && themeIdPattern.test(theme) ? theme : undefined;
+  let step = "validation";
+  let rpcStarted = false;
+  let accessFailureLogged = false;
+  function trace(event: string, result: string, metadata: Record<string, unknown> = {}) {
+    const entry = { requestId, themeId, timestamp: new Date().toISOString(), step: event,
+      durationMs: Math.round(performance.now() - startedAt), result,
+      ...(rpcStarted ? { rpc: autosaveRpc } : {}), ...metadata };
+    const line = `theme.draft.save ${JSON.stringify(entry)}`;
+    if (result === "failed") console.warn(line);
+    else console.info(line);
+  }
+  function respond(result: { revision: number } | { error: string }) {
+    trace("response_returned", "error" in result ? result.error : "passed");
+    return result;
+  }
+  trace("action_received", "started");
   try {
+    const config = readThemeManifest(value);
+    if (!themeId || !Number.isSafeInteger(revision) || revision < 0 || !config) {
+      trace("validation_failed", "failed", { errorClass: "invalid_input" });
+      return respond({ error: "invalid" });
+    }
+    step = "server_client";
     const supabase = await createClient();
-    await requirePlatformAdminAccess(supabase);
-    const { data, error } = await supabase.rpc("admin_autosave_theme", { theme, expected_revision: revision, config });
-    if (error || typeof data !== "number") return { error: error?.code === "40001" ? "conflict" :
-      error?.code === "22023" || error?.code === "PT409" ? "invalid" : "unavailable" };
-    return { revision: data };
-  } catch {
-    return { error: "unavailable" };
+    trace("server_client_completed", "passed");
+    await requirePlatformAdminAccess(supabase, (check, result, error, status) => {
+      step = check;
+      accessFailureLogged = result === "failed";
+      trace(`${check}_${result}`, result, result === "failed" ? {
+        errorClass: check === "session_check" ? "session_authentication" : "admin_authorization",
+        ...safeAutosaveError(error, status),
+      } : {});
+    });
+    step = "rpc";
+    rpcStarted = true;
+    trace("rpc_started", "started");
+    const { data, error, status, statusText } = await supabase.rpc(autosaveRpc, { theme, expected_revision: revision, config });
+    if (error || typeof data !== "number") {
+      const { transport, ...metadata } = safeAutosaveError(error, status);
+      trace("rpc_failed", "failed", { ...metadata, statusText: knownStatuses.includes(statusText) ? statusText : undefined,
+        errorClass: transport ? "network_transport" : error ? "rpc_error" : "unexpected_rpc_result" });
+      return respond({ error: error?.code === "40001" ? "conflict" :
+        error?.code === "22023" || error?.code === "PT409" ? "invalid" : "unavailable" });
+    }
+    trace("rpc_completed", "passed", { httpStatus: status });
+    return respond({ revision: data });
+  } catch (error) {
+    const { transport, ...metadata } = safeAutosaveError(error);
+    const exceptionClass = error instanceof TypeError ? "TypeError" : error instanceof Error ? "Error" : "NonError";
+    trace(accessFailureLogged ? "exception_caught" : `${step}_failed`, "failed", {
+      ...metadata, failedStep: step, exceptionClass,
+      errorClass: step === "session_check" ? "session_authentication" : step === "admin_check" ? "admin_authorization" :
+        transport ? "network_transport" : "unexpected_exception",
+    });
+    if (step === "validation") throw error;
+    return respond({ error: "unavailable" });
   }
 }
 

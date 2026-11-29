@@ -13,6 +13,7 @@ import { themeFamilies } from "@/lib/theme-studio";
 import OverviewRefresh from "./overview-refresh";
 import { ThemePager, type Query } from "./theme-admin-sections";
 import { ComponentPreview, ComponentStatusDialog } from "./component-library-controls";
+import CreateComponentTemplate from "./create-component-template";
 import "./component-library.css";
 
 const base = "/admin/themes/components";
@@ -35,12 +36,25 @@ export function ComponentLibrary({ supabase, query }: { supabase: Client; query:
   return <section className="component-library">
     <header className="theme-section-heading">
       <p>Quản lý component có renderer trong GrowDesk và xem nơi component đang được tham chiếu.</p>
-      <OverviewRefresh />
+      <div className="theme-studio-tools"><OverviewRefresh /><CreateComponentTemplate /></div>
     </header>
     {query.message === "saved" && <Toast message="Đã cập nhật trạng thái component." />}
+    {query.message === "created" && <Toast message="Đã tạo component. Anh có thể thêm vào trang từ Theme Studio." />}
+    <Suspense fallback={null}><SavedComponentTemplates supabase={supabase} /></Suspense>
     <Suspense key={JSON.stringify(query)} fallback={<div className="component-library-skeleton" role="status" aria-label="Đang tải thư viện" />}>
       <LibraryData supabase={supabase} query={query} />
     </Suspense>
+  </section>;
+}
+
+async function SavedComponentTemplates({ supabase }: { supabase: Client }) {
+  const { data, error } = await supabase.from("storefront_component_templates").select("id,name")
+    .order("created_at", { ascending: false }).limit(100);
+  if (error) return <p role="status">Chưa tải được component đã tạo. Kiểm tra migration page builder.</p>;
+  if (!data?.length) return null;
+  return <section aria-label="Component đã tạo">
+    <h2>Component đã tạo</h2>
+    <ul>{data.map(item => <li key={item.id}>{item.name}</li>)}</ul>
   </section>;
 }
 
