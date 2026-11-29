@@ -13,6 +13,7 @@ import { readPublicThemeManifest } from "@/lib/theme-studio";
 import { resolveRetailMenu, resolveThemePage } from "@/lib/theme-pages";
 import RetailThemeNavigation from "@/components/storefront/retail-theme-navigation";
 import RetailThemeBrand from "@/components/storefront/retail-theme-brand";
+import ThemeHeader, { themeHeaderProps, usesThemeHeaderLayout } from "@/components/storefront/theme-header";
 import RetailHeaderCart from "@/components/storefront/retail-header-cart";
 import ThemeSections from "@/components/storefront/theme-sections";
 import type { OrderHours } from "@/lib/store-order-hours";
@@ -201,6 +202,8 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
   const retailBrand = headerSettings?.retailBrand;
   const retailCartIcon = headerSettings?.retailCartIcon;
   const standalonePage = Boolean(themePage && page && ["contact", "about", "custom"].includes(page.kind));
+  // With a header layout the header renders the menu itself.
+  const headerMenu = usesThemeHeaderLayout(retailBrand) && Boolean(menu);
   const retailNavigation = menu ? { align: menu.align, colors: menu.colors,
     links: resolveRetailMenu(menu, pages, categories, base, {
       pageId: page?.id, categoryId: category && typeof inputs?.category === "string" ? inputs.category : undefined,
@@ -210,16 +213,23 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
   const sections = pages.length > 0 ? <ThemeSections store={store} products={products} categories={categories} reviews={reviews}
     pages={pages} page={page} family={typeof themeFamily === "string" ? themeFamily : "general"} base={base}
     retailNavigation={retailNavigation ? <RetailThemeNavigation navigation={retailNavigation} /> : undefined}
-    brandInHeader={standalonePage || Boolean(retailBrand)} /> : null;
+    brandInHeader={standalonePage || Boolean(retailBrand)} menuInHeader={headerMenu} /> : null;
   const useThemeLayout = Boolean(page && (!themePage || page.kind === "home" || page.blocks.length > 0)
     && page.kind !== "cart" && !product && !category && !search && inputs?.catalog !== "1");
   if (standalonePage) {
     return <main className="storefront-page storefront-home" style={designStyle(publishedTheme?.settings.design)} data-store-design={publishedTheme?.settings.design?"enabled":undefined} data-entrance={publishedTheme?.settings.design?.entrance} data-hover={publishedTheme?.settings.design?.hoverEffect} data-scroll={publishedTheme?.settings.design?.scrollEffect} data-theme={publishedTheme?.preset} data-style={publishedTheme?.style}>
-      <header className="retail-header-appearance-preview retail-standalone-header">
-        <RetailThemeBrand name={store.name} logoUrl={store.logo_url} appearance={retailBrand} home={base || "/"} />
-        <RetailHeaderCart appearance={retailCartIcon} href={`${base || "/"}?cart=1`} storeId={store.id}
-          unit={merchandiseMode === "retail" ? "sản phẩm" : "món"} />
-      </header>
+      {usesThemeHeaderLayout(retailBrand)
+        ? <ThemeHeader settings={retailBrand} className="retail-standalone-header"
+            brand={<RetailThemeBrand name={store.name} logoUrl={store.logo_url} appearance={retailBrand} home={base || "/"} />}
+            navigation={retailNavigation ? <RetailThemeNavigation navigation={retailNavigation} /> : undefined}
+            catalogLink={<a href={`${base || "/"}?catalog=1`}>Xem tất cả sản phẩm</a>}
+            cart={<RetailHeaderCart appearance={retailCartIcon} href={`${base || "/"}?cart=1`} storeId={store.id}
+              unit={merchandiseMode === "retail" ? "sản phẩm" : "món"} />} />
+        : <header className="retail-header-appearance-preview retail-standalone-header" {...themeHeaderProps(retailBrand)}>
+          <RetailThemeBrand name={store.name} logoUrl={store.logo_url} appearance={retailBrand} home={base || "/"} />
+          <RetailHeaderCart appearance={retailCartIcon} href={`${base || "/"}?cart=1`} storeId={store.id}
+            unit={merchandiseMode === "retail" ? "sản phẩm" : "món"} />
+        </header>}
       {sections}
     </main>;
   }

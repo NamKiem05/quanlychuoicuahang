@@ -6,7 +6,7 @@ import Link from "next/link";
 import {
   blockCompatible, componentFields, componentGroups, componentStatus, componentStatuses, createThemeBlock, fieldsForComponent,
   blockAppearanceStyle, blockChoices, builderDefinition, cartAppearanceLabels, cartColumnRange, cartProductsPercent, createBuilderBlock, pageBuilderRegistry, pageColumnLayouts, type BuilderTemplate, type BuilderType, type CartAppearance,
-  canBeThemeHome, contentPageTemplates, type InlineTextTag, findThemeHome, themeBlocks, themePageKinds, themePageTemplate, type ContentPageTemplate, type BlockKind, type PageKind, type ThemeBlock, type ThemePage,
+  canBeThemeHome, contentPageTemplates, themeHeaderLayouts, type InlineTextTag, type RetailBrandAppearance, findThemeHome, themeBlocks, themePageKinds, themePageTemplate, type ContentPageTemplate, type BlockKind, type PageKind, type ThemeBlock, type ThemePage,
 } from "@/lib/theme-pages";
 import ThemeSections, { ThemeBlockContent, ThemeBlockImage, ThemePageColumns, type BlockData } from "@/components/storefront/theme-sections";
 import { maxThemeImageBytes } from "@/lib/theme-studio-image";
@@ -25,6 +25,7 @@ import RetailThemeNavigation from "@/components/storefront/retail-theme-navigati
 import RetailThemeBrand from "@/components/storefront/retail-theme-brand";
 import RetailBrandFields from "./retail-brand-fields";
 import RetailHeaderCart from "@/components/storefront/retail-header-cart";
+import ThemeHeader from "@/components/storefront/theme-header";
 import RetailCartIconFields from "./retail-cart-icon-fields";
 import { bannerPartLabels, bannerPosition, productCardLabels, type BannerDevice, type BannerPart, type BannerPoint, type ProductCardPart } from "@/lib/theme-pages";
 import BlockAppearanceFields from "./block-appearance-fields";
@@ -74,6 +75,21 @@ const editorPanels: { id: Exclude<EditorPanel, "templates">; label: string; icon
   { id: "pages", label: "Trang", icon: "pages" },
   { id: "design", label: "Thiết kế", icon: "brush" },
 ];
+
+function HeaderColor({ label, value, onChange }: { label: string; value?: string; onChange: (value?: string) => void }) {
+  return <label>{label}
+    <span className="theme-color-field" data-unset={value === undefined || undefined}>
+      <input type="color" aria-label={`${label}: chọn màu`} value={value ?? "#ffffff"} onChange={event => onChange(event.target.value)} />
+      <input type="text" aria-label={`${label}: mã màu`} maxLength={7} spellCheck={false} placeholder="Theo giao diện"
+        defaultValue={value ?? ""} key={value ?? "unset"} onBlur={event => {
+          const text = event.target.value.trim().toLowerCase();
+          if (!text) onChange(undefined);
+          else if (/^#?[0-9a-f]{6}$/.test(text)) onChange(text.startsWith("#") ? text : `#${text}`);
+          else event.target.value = value ?? "";
+        }} />
+    </span>
+  </label>;
+}
 
 function ProductDetailPreview({ appearance, selection }: { appearance?: ProductDetailAppearance; selection?: ProductDetailSelection }) {
   return <div inert={!selection} aria-label="Chi tiết sản phẩm minh họa">
@@ -144,6 +160,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
   const [menuSelected, setMenuSelected] = useState(false);
   const [brandSelection, setBrandSelection] = useState<RetailBrandPart>();
   const [cartIconSelected, setCartIconSelected] = useState(false);
+  const [headerSelected, setHeaderSelected] = useState(false);
   const [view, setView] = useState<"pages" | "components" | "layers">("pages");
   const [pageSearch,setPageSearch]=useState("");
   const [kindFilter,setKindFilter]=useState("");
@@ -205,6 +222,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
   const editingMenu = showingRetailMenu && menuSelected && !selected && !readOnly;
   const editingBrand = showingRetailMenu && !editingMenu && !selected && !readOnly ? brandSelection : undefined;
   const editingCartIcon = showingRetailMenu && !selected && !readOnly && cartIconSelected;
+  const editingHeader = showingRetailMenu && !selected && !readOnly && headerSelected && !menuSelected && !brandSelection && !cartIconSelected;
   const brandName = (storePreview ?? themeComponentPreviewData).store.name;
   const detailPanel = showingDetail ? detailSelection : undefined;
   const cartPanel = !showingCheckout && !selected && cartSelection?.pageId === page?.id ? cartSelection?.panel : undefined;
@@ -219,9 +237,21 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
   function edit(patch: Partial<ThemePage>) {
     update(pages.map(item => item.id === page.id ? { ...item, ...patch } : item));
   }
+  /** Merge header options into the home page's retailBrand; undefined removes a key. */
+  function updateHeader(patch: Partial<RetailBrandAppearance>) {
+    const brand: RetailBrandAppearance = { ...page.meta?.retailBrand };
+    for (const [key, value] of Object.entries(patch) as [keyof RetailBrandAppearance, unknown][]) {
+      if (value === undefined) delete brand[key];
+      else Object.assign(brand, { [key]: value });
+    }
+    const meta = { ...page.meta };
+    if (Object.keys(brand).length) meta.retailBrand = brand;
+    else delete meta.retailBrand;
+    edit({ meta });
+  }
   function selectPage(id: string) {
     setPageId(id); setBlockId(""); setCartSelection(undefined); setCartScreen("cart"); setCheckoutSelection(undefined);
-    setDetailSelection(undefined); setMenuSelected(false); setBrandSelection(undefined); setCartIconSelected(false);
+    setDetailSelection(undefined); setMenuSelected(false); setBrandSelection(undefined); setCartIconSelected(false); setHeaderSelected(false);
   }
   function openPanel(panel: EditorPanel) {
     // Clicking the open panel's rail button collapses the sidebar; any other button opens it.
@@ -697,14 +727,18 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
         data-page-template={themePageTemplate(page)} style={renderPreview ? { width, zoom: Math.max(0.2, fitZoom) } : { maxWidth: width }}>
         {!readOnly && !showingDetail && page.kind !== "cart" && !page.blocks.some(block => (visualEditor || !block.hidden) && blockCompatible(block.kind, family)) && <p>Kéo component vào đây để thêm vào trang.</p>}
         {renderPreview && !showingDetail && page.kind !== "home" && !(studio && page.kind === "cart") && <h1>{page.title}</h1>}
-        {showingRetailMenu && <div className="retail-header-appearance-preview">
-          <RetailThemeBrand name={brandName} appearance={page.meta?.retailBrand} home="/" preview selected={editingBrand}
-            onSelect={readOnly ? undefined : part => { setBlockId(""); setMenuSelected(false); setCartIconSelected(false); setBrandSelection(part); }} />
-          <RetailHeaderCart count={3} appearance={page.meta?.retailCartIcon} selected={readOnly ? undefined : editingCartIcon}
-            onClick={readOnly ? undefined : () => { setBlockId(""); setMenuSelected(false); setBrandSelection(undefined); setCartIconSelected(true); }} />
-        </div>}
-        {menuPreview && <RetailThemeNavigation navigation={menuPreview} preview selected={editingMenu}
-          onSelect={readOnly ? undefined : () => { setBlockId(""); setBrandSelection(undefined); setCartIconSelected(false); setMenuSelected(true); }} />}
+        {showingRetailMenu && <ThemeHeader settings={page.meta?.retailBrand} className="theme-header-preview"
+          brand={<RetailThemeBrand name={brandName} appearance={page.meta?.retailBrand} home="/" preview selected={editingBrand}
+            onSelect={readOnly ? undefined : part => { setBlockId(""); setMenuSelected(false); setCartIconSelected(false); setHeaderSelected(false); setBrandSelection(part); }} />}
+          navigation={menuPreview ? <RetailThemeNavigation navigation={menuPreview} preview selected={editingMenu}
+          onSelect={readOnly ? undefined : () => { setBlockId(""); setBrandSelection(undefined); setCartIconSelected(false); setHeaderSelected(false); setMenuSelected(true); }} /> : undefined}
+          catalogLink={<span className="theme-header-preview-link">Xem tất cả sản phẩm</span>}
+          cart={<RetailHeaderCart count={3} appearance={page.meta?.retailCartIcon} selected={readOnly ? undefined : editingCartIcon}
+            onClick={readOnly ? undefined : () => { setBlockId(""); setMenuSelected(false); setBrandSelection(undefined); setHeaderSelected(false); setCartIconSelected(true); }} />}>
+          {!readOnly && <button type="button" className="theme-header-settings" aria-pressed={editingHeader}
+            onClick={() => { setBlockId(""); setMenuSelected(false); setBrandSelection(undefined); setCartIconSelected(false); setHeaderSelected(true); }}>
+            <SidebarIcon name="settings" /> Bố cục header</button>}
+        </ThemeHeader>}
         {showingDetail && <ProductDetailPreview appearance={page.meta?.detail} selection={readOnly ? undefined : {
           active: detailPanel, select: setDetailSelection,
         }} />}
@@ -849,6 +883,23 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
           edit({ meta });
         }} />
       </aside>}
+      {editingHeader && <aside className="theme-studio-panel theme-header-panel">
+        <h3>Bố cục header</h3>
+        <label>Bố cục<select value={page.meta?.retailBrand?.headerLayout ?? ""} onChange={event => updateHeader({
+          headerLayout: Object.hasOwn(themeHeaderLayouts, event.target.value) ? event.target.value as keyof typeof themeHeaderLayouts : undefined })}>
+          <option value="">Mặc định (menu dưới header, như hiện tại)</option>
+          {Object.entries(themeHeaderLayouts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
+        <HeaderColor label="Màu nền header" value={page.meta?.retailBrand?.headerBackground} onChange={headerBackground => updateHeader({ headerBackground })} />
+        <HeaderColor label="Màu chữ header" value={page.meta?.retailBrand?.headerText} onChange={headerText => updateHeader({ headerText })} />
+        <label><input type="checkbox" checked={page.meta?.retailBrand?.headerBorder !== false}
+          onChange={event => updateHeader({ headerBorder: event.target.checked ? undefined : false })} /> Đường kẻ dưới header</label>
+        <label><input type="checkbox" checked={page.meta?.retailBrand?.catalogLink !== false}
+          onChange={event => updateHeader({ catalogLink: event.target.checked ? undefined : false })} /> Hiện liên kết “Xem tất cả sản phẩm”</label>
+        <label><input type="checkbox" checked={page.meta?.retailBrand?.headerSticky === true}
+          onChange={event => updateHeader({ headerSticky: event.target.checked || undefined })} /> Dính ở đầu màn hình khi cuộn</label>
+        <p className="theme-editor-hint">Áp dụng cho mọi trang của website. Trên điện thoại (dưới 768px), mọi bố cục đều đưa menu xuống dưới và thu gọn vào nút “Mở menu”.</p>
+      </aside>}
       {editingCartIcon && <aside className="theme-studio-panel">
         <h3>Biểu tượng Giỏ hàng</h3>
         <RetailCartIconFields value={page.meta?.retailCartIcon} onChange={retailCartIcon => {
@@ -858,7 +909,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
           edit({ meta });
         }} />
       </aside>}
-      {studio && !editingMenu && !editingBrand && !editingCartIcon && (!selected || showingDetail) && !cartPanel && !checkoutPanel && !detailPanel && <aside className="theme-studio-panel theme-editor-inspector-empty"><h3>Thuộc tính</h3>
+      {studio && !editingMenu && !editingBrand && !editingCartIcon && !editingHeader && (!selected || showingDetail) && !cartPanel && !checkoutPanel && !detailPanel && <aside className="theme-studio-panel theme-editor-inspector-empty"><h3>Thuộc tính</h3>
         {visualEditor && <span className="theme-editor-empty-icon" aria-hidden="true"><SidebarIcon name="components" /></span>}
         <p>{showingDetail ? "Chọn vùng cần chỉnh trên canvas hoặc trong danh sách bên trái." : showingCheckout ? "Chọn một vùng thanh toán trên canvas." : page.kind === "cart" ? "Chọn tiêu đề, danh sách sản phẩm hoặc tóm tắt đơn hàng trên canvas." : "Chọn component trên canvas hoặc trong danh sách lớp."}</p>
         {visualEditor && !showingDetail && page.kind !== "cart" && <dl className="theme-editor-page-summary">

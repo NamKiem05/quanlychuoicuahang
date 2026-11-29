@@ -19,8 +19,16 @@ export type RetailMenu = {
 export type RetailMenuLink = { label: string; href: string; active?: boolean };
 export type RetailBrandPart = "logo" | "name";
 export const retailBrandLimits = { logoWidth: { min: 24, max: 96 }, gap: { min: 0, max: 32 }, nameSize: { min: 12, max: 40 } } as const;
+// Header layout lives with the brand settings (mirrors theme_retail_brand_valid, 202611290010).
+export const themeHeaderLayouts = {
+  stacked: "Logo và giỏ hàng trên, menu bên dưới",
+  inline: "Logo, menu và giỏ hàng cùng một hàng",
+  centered: "Logo ở giữa, menu bên dưới",
+} as const;
+export type ThemeHeaderLayout = keyof typeof themeHeaderLayouts;
 export type RetailBrandAppearance = Partial<Record<keyof typeof retailBrandLimits, number>> & {
   align?: "start" | "center" | "end"; nameColor?: string; showName?: boolean;
+  headerLayout?: ThemeHeaderLayout; headerBackground?: string; headerText?: string; headerBorder?: boolean; catalogLink?: boolean; headerSticky?: boolean;
 };
 export type RetailCartIconAppearance = {
   iconSize?: number; iconColor?: string; badgeColor?: string; badgeText?: string; badgeStyle?: "round" | "pill" | "square"; showLabel?: boolean;
@@ -600,8 +608,9 @@ function validRetailMenu(value: unknown): value is RetailMenu {
 function validRetailBrand(value: unknown): value is RetailBrandAppearance {
   return plain(value) && Object.entries(value).every(([key, field]) => {
     if (key === "align") return field === "start" || field === "center" || field === "end";
-    if (key === "nameColor") return typeof field === "string" && /^#[0-9a-f]{6}$/i.test(field);
-    if (key === "showName") return typeof field === "boolean";
+    if (key === "nameColor" || key === "headerBackground" || key === "headerText") return typeof field === "string" && /^#[0-9a-f]{6}$/i.test(field);
+    if (key === "showName" || key === "headerBorder" || key === "catalogLink" || key === "headerSticky") return typeof field === "boolean";
+    if (key === "headerLayout") return typeof field === "string" && Object.hasOwn(themeHeaderLayouts, field);
     if (!Object.hasOwn(retailBrandLimits, key) || typeof field !== "number" || !Number.isInteger(field)) return false;
     const { min, max } = retailBrandLimits[key as keyof typeof retailBrandLimits];
     return field >= min && field <= max;

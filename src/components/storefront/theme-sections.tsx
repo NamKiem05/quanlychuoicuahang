@@ -28,7 +28,9 @@ export type BlockData = {
   categories: Pick<StorefrontData["categories"][number], "id" | "name">[];
   reviews: Pick<StorefrontData["reviews"][number], "id" | "displayName" | "rating" | "body">[];
 };
-type Props = BlockData & { pages: ThemePage[]; page?: ThemePage; family?: string; base: string; preview?: boolean; retailNavigation?: ReactNode; retailBrand?: ReactNode; brandInHeader?: boolean };
+type Props = BlockData & { pages: ThemePage[]; page?: ThemePage; family?: string; base: string; preview?: boolean; retailNavigation?: ReactNode; retailBrand?: ReactNode; brandInHeader?: boolean;
+  /** The header layout already renders the menu, so the page must not repeat it. */
+  menuInHeader?: boolean };
 
 export function ThemeBlockImage({ image }: { image?: string }) {
   const url = themeImagePublicUrl(image);
@@ -114,7 +116,7 @@ export function ThemeBlockContent({ block, data, productHref, categoryHref, navi
   </>;
 }
 
-export default function ThemeSections({ store, products, categories, reviews, pages, page, family, base, preview, retailNavigation, retailBrand, brandInHeader }: Props) {
+export default function ThemeSections({ store, products, categories, reviews, pages, page, family, base, preview, retailNavigation, retailBrand, brandInHeader, menuInHeader }: Props) {
   const home = base || "/";
   const href = (kind: string, query: string) =>
     pages.some(value => value.kind === kind && value.visible) ? `${base}/pages/${kind}?${query}` : `${home}?${query}`;
@@ -124,7 +126,7 @@ export default function ThemeSections({ store, products, categories, reviews, pa
     ...nav.map(item => ({ label: item.title, href: preview ? `#${item.slug}` : `${base}/pages/${item.slug}` }))];
   const visibleBlocks = page?.blocks.filter(block => {
     if (block.hidden || !blockCompatible(block.kind, family)) return false;
-    if ((retailBrand || brandInHeader) && retailNavigation && block.builder?.type === "header") return false;
+    if ((retailBrand || brandInHeader) && (retailNavigation || menuInHeader) && block.builder?.type === "header") return false;
     if (block.builder) return true;
     if (block.copy.trim() || block.image) return true;
     if (block.kind === "announcement") return Boolean(block.title.trim() && block.title.trim() !== themeBlocks.announcement.label);
@@ -133,7 +135,7 @@ export default function ThemeSections({ store, products, categories, reviews, pa
   });
   return <div className="published-theme-sections" data-page-template={page ? themePageTemplate(page) : undefined}>
     {retailBrand}
-    {retailNavigation ?? (nav.length > 0 && !visibleBlocks?.some(block => block.builder?.type === "header" || block.builder?.type === "sidebar") && <nav aria-label="Trang cửa hàng">{navigation.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}</nav>)}
+    {menuInHeader ? null : retailNavigation ?? (nav.length > 0 && !visibleBlocks?.some(block => block.builder?.type === "header" || block.builder?.type === "sidebar") && <nav aria-label="Trang cửa hàng">{navigation.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}</nav>)}
     {page && page.kind !== "home" && <h1>{page.title}</h1>}
     <ThemePageColumns columns={page?.meta?.columns} blocks={visibleBlocks ?? []} renderBlock={block =>
       <section key={block.id} className="published-theme-block" data-builder-block={Boolean(block.builder) || undefined} data-block-appearance={Boolean(block.appearance) || undefined} data-block-text={Boolean(block.appearance?.text) || undefined} data-hide-on={block.appearance?.hideOn} style={blockAppearanceStyle(block.appearance)}>

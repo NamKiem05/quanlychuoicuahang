@@ -1,0 +1,47 @@
+/* Theme header layouts (ThemeHeader) and header options shared with the legacy header. */
+.theme-header {
+  position:relative;
+  display:grid; align-items:center; gap:12px 24px;
+  width:min(100% - 32px, 1200px); margin-inline:auto; padding:14px 0;
+  grid-template-columns:minmax(0, 1fr) auto;
+  grid-template-areas:"brand actions" "menu menu";
+  border-bottom:1px solid #dbe5df;
+}
+.theme-header-brand { grid-area:brand; min-width:0; }
+.theme-header-menu { grid-area:menu; min-width:0; }
+.theme-header-actions { grid-area:actions; display:flex; align-items:center; gap:14px; justify-self:end; }
+.theme-header[data-header-layout="inline"] {
+  grid-template-columns:auto minmax(0, 1fr) auto;
+  grid-template-areas:"brand menu actions";
+}
+.theme-header[data-header-layout="centered"] {
+  grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:". brand actions" "menu menu menu";
+}
+.theme-header[data-header-layout="centered"] .theme-header-brand { justify-self:center; }
+
+/* Shared options (also on the legacy .published-shop-header). The background bleeds to the
+   viewport edges while the content keeps the page width. */
+:is(.theme-header, .published-shop-header, .retail-standalone-header)[data-header-colors] {
+  color:var(--theme-header-text, inherit);
+  background:var(--theme-header-bg, transparent);
+  box-shadow:0 0 0 100vmax var(--theme-header-bg, transparent);
+  clip-path:inset(0 -100vmax);
+}
+:is(.theme-header, .published-shop-header, .retail-standalone-header)[data-header-border="none"] { border-bottom:0; }
+:is(.theme-header, .published-shop-header, .retail-standalone-header)[data-header-sticky] {
+  position:sticky; top:0; z-index:20;
+  background:var(--theme-header-bg, var(--gd-background, #fff));
+  box-shadow:0 0 0 100vmax var(--theme-header-bg, var(--gd-background, #fff));
+  clip-path:inset(0 -100vmax);
+}
+
+@media (max-width: 767px) {
+  .theme-header, .theme-header[data-header-layout] {
+    grid-template-columns:minmax(0, 1fr) auto;
+    grid-template-areas:"brand actions" "menu menu";
+  }
+  .theme-header[data-header-layout] .theme-header-brand { justify-self:start; }
+}
+/* The store-level design option "Đầu trang: sticky" keeps working with the new header. */
+[data-header="sticky"] .theme-header { position:sticky; top:0; z-index:5; background:var(--theme-header-bg, var(--gd-background, #fff)); }

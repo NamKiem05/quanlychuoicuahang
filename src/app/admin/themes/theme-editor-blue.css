@@ -295,3 +295,16 @@
 .theme-editor-blue .theme-inline-edit:hover { outline-color:#7aa8ec; }
 .theme-editor-blue .theme-inline-edit:focus { outline:2px solid #2878ed; background:#ffffffd9; color:#142646; }
 .theme-editor-blue .theme-inline-edit:empty::before { content:attr(data-placeholder); color:#8a99b0; font-style:italic; font-weight:400; }
+
+/* ---------- Header preview on the home page canvas ---------- */
+.theme-editor-blue .theme-header-preview { margin-top:22px; }
+.theme-editor-blue .theme-header-settings {
+  position:absolute; inset-block-start:-22px; inset-inline-start:0; z-index:3; display:inline-flex; align-items:center; gap:5px;
+  padding:3px 9px; border:1px solid var(--theme-edge); border-radius:99px; background:#fff; color:var(--theme-ink); font-size:12px; font-weight:600;
+}
+.theme-editor-blue .theme-header-settings svg { width:14px; height:14px; }
+.theme-editor-blue .theme-header-settings[aria-pressed="true"] { border-color:#2878ed; background:#e8f2ff; color:#144ead; }
+.theme-editor-blue .theme-header-preview:has(.theme-header-settings[aria-pressed="true"]) { outline:2px solid #2878ed; outline-offset:4px; border-radius:4px; }
+.theme-editor-blue .theme-header-preview-link { text-decoration:underline; text-underline-offset:3px; }
+.theme-editor-blue .theme-header-panel { display:grid; align-content:start; gap:12px; }
+.theme-editor-blue .theme-header-panel label:has(> input[type="checkbox"]) { display:flex; align-items:center; gap:8px; font-weight:500; }

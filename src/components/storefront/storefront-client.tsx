@@ -11,6 +11,8 @@ import { getStoreBannerUrls, type StoreThemePreset, type StorefrontLayoutPreset,
 import StoreBannerSlideshow from "@/components/storefront/store-banner-slideshow";
 import RetailHeaderCart from "./retail-header-cart";
 import RetailThemeBrand from "./retail-theme-brand";
+import RetailThemeNavigation from "./retail-theme-navigation";
+import ThemeHeader, { themeHeaderProps, usesThemeHeaderLayout } from "./theme-header";
 import {designStyle} from '@/lib/store-theme-design';
 import RetailStorefront from "@/components/storefront/retail-storefront";
 import RetailCart from "@/components/retail/retail-cart";
@@ -825,10 +827,15 @@ export default function StorefrontClient({ store, categories, products, reviews,
         <StoreClosedNotice paused={!store.accepts_orders} nextOpening={hoursStatus.nextOpening} onDismiss={() => setClosedNoticeDismissed(true)} />
       )}
       {themeSections && !retailCartView && !retailCheckoutView ? <div className="published-theme-slot">
-        <header className="published-shop-header">
+        {/* Theme header: new layout when the theme picked one, otherwise the legacy markup (unchanged). */}
+        {usesThemeHeaderLayout(retailBrand)
+          ? <ThemeHeader settings={retailBrand} brand={retailBrand ? <RetailThemeBrand name={store.name} logoUrl={store.logo_url} appearance={retailBrand} home={storefrontHomeHref ?? "/"} /> : <strong className="published-shop-brand">{store.logo_url && <Image src={store.logo_url} alt="" width={40} height={40} unoptimized />}{store.name}</strong>}
+              navigation={retailNavigation ? <RetailThemeNavigation navigation={retailNavigation} /> : undefined}
+              catalogLink={<a href="?catalog=1">Xem tất cả sản phẩm</a>} cart={isRetail || retailCartIcon ? <RetailHeaderCart count={cartCount} unit={isRetail ? "sản phẩm" : "món"} appearance={retailCartIcon} onClick={openCart} /> : <button type="button" onClick={event => openCart(event.currentTarget)}>Giỏ hàng ({cartCount})</button>} />
+          : <header className="published-shop-header" {...themeHeaderProps(retailBrand)}>
           {retailBrand ? <RetailThemeBrand name={store.name} logoUrl={store.logo_url} appearance={retailBrand} home={storefrontHomeHref ?? "/"} /> : <strong className="published-shop-brand">{store.logo_url && <Image src={store.logo_url} alt="" width={40} height={40} unoptimized />}{store.name}</strong>}
-          <nav aria-label="Mua hàng"><a href="?catalog=1">Xem tất cả sản phẩm</a>{isRetail || retailCartIcon ? <RetailHeaderCart count={cartCount} unit={isRetail ? "sản phẩm" : "món"} appearance={retailCartIcon} onClick={openCart} /> : <button type="button" onClick={event => openCart(event.currentTarget)}>Giỏ hàng ({cartCount})</button>}</nav>
-        </header>
+          <nav aria-label="Mua hàng">{retailBrand?.catalogLink === false ? null : <a href="?catalog=1">Xem tất cả sản phẩm</a>}{isRetail || retailCartIcon ? <RetailHeaderCart count={cartCount} unit={isRetail ? "sản phẩm" : "món"} appearance={retailCartIcon} onClick={openCart} /> : <button type="button" onClick={event => openCart(event.currentTarget)}>Giỏ hàng ({cartCount})</button>}</nav>
+        </header>}
         {themeSections}
       </div>
       : isRetail ? <RetailStorefront retailCartIcon={retailCartIcon} retailBrand={retailBrand} retailNavigation={retailNavigation} detailAppearance={detailAppearance} initialProductId={themeEntry?.productId} onAccountNavigate={() => { try { sessionStorage.setItem(`growdesk-cart:${store.id}`, JSON.stringify(cart)); document.cookie = `growdesk_customer_store=${encodeURIComponent(store.slug)}; path=/; max-age=2592000; samesite=lax${window.location.protocol === "https:" ? "; secure" : ""}`; } catch {} }} store={store} categories={categories} products={visibleProducts} allProducts={products} reviews={reviews} activeCategory={activeCategory} search={search} cartCount={cartCount} acceptsOrders={acceptsOrders} covers={covers} onCategory={(category) => { setActiveCategory(category); setSearch(""); setShowFullMenu(true); document.getElementById("retail-products")?.scrollIntoView({ behavior: "smooth" }); }} onSearch={setSearch} onSearchSubmit={() => { setShowFullMenu(true); document.getElementById("retail-products")?.scrollIntoView({ behavior: "smooth" }); }} onShowAll={() => resetMenu(true)} onCart={openCart} onAdd={addToCart} onConfirm={(id, optionIds, quantity, buyNow, trigger, variantId) => {
