@@ -13,9 +13,9 @@ insert into public.orders (id, store_id, public_code, customer_name, customer_ph
     'SES123456789', 'Session test customer', '0900000000', 10000, 10000);
 insert into auth.sessions (id, user_id, created_at, refreshed_at) values
   ('73000000-0000-4000-8000-000000000001', '71000000-0000-4000-8000-000000000001', now() - interval '10 minutes', now()),
-  ('73000000-0000-4000-8000-000000000002', '71000000-0000-4000-8000-000000000001', now() - interval '31 minutes', now()),
+  ('73000000-0000-4000-8000-000000000002', '71000000-0000-4000-8000-000000000001', now() - interval '60 minutes', now()),
   ('73000000-0000-4000-8000-000000000003', '71000000-0000-4000-8000-000000000001', now() - interval '13 hours', now()),
-  ('73000000-0000-4000-8000-000000000004', '71000000-0000-4000-8000-000000000002', now() - interval '16 minutes', now()),
+  ('73000000-0000-4000-8000-000000000004', '71000000-0000-4000-8000-000000000002', now() - interval '60 minutes', now()),
   ('73000000-0000-4000-8000-000000000005', '71000000-0000-4000-8000-000000000001', now(), now());
 insert into public.growdesk_session_activity (session_id, last_activity_at) values
   ('73000000-0000-4000-8000-000000000003', now());
@@ -32,12 +32,12 @@ begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', owner_id, 'session_id', first_device)::text, true);
   perform public.growdesk_postgrest_session_guard();
   before_activity := (public.growdesk_session_status(false)->>'remainingMs')::bigint;
-  if before_activity not between 1_100_000 and 1_200_000 then raise exception 'incorrect initial idle deadline'; end if;
+  if before_activity not between 2_900_000 and 3_000_000 then raise exception 'incorrect initial idle deadline'; end if;
   if (public.growdesk_session_status(false)->>'remainingMs')::bigint > before_activity then
     raise exception 'read extended the session';
   end if;
   after_activity := (public.growdesk_session_status(true)->>'remainingMs')::bigint;
-  if after_activity is distinct from 1_800_000 then raise exception 'activity did not extend idle deadline'; end if;
+  if after_activity is distinct from 3_600_000 then raise exception 'activity did not extend idle deadline'; end if;
 
   perform set_config('request.jwt.claims', jsonb_build_object('sub', owner_id, 'session_id', idle_device)::text, true);
   if public.growdesk_session_status(true)->>'status' is distinct from 'expired' then raise exception 'idle session was revived'; end if;
@@ -98,5 +98,32 @@ begin
   end if;
 end;
 $$;
+
+-- The pre-request guard runs for every PostgREST role; it must not require
+-- EXECUTE on the session check for roles that have no GrowDesk session.
+set local role anon;
+do $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  perform public.growdesk_postgrest_session_guard();
+  -- Storefront reads must keep working for guests (the fixture store is a draft, so it stays hidden).
+  if exists (select 1 from public.stores where slug = 'session-control-test') then
+    raise exception 'anon can read a draft store';
+  end if;
+end;
+$$;
+reset role;
+
+set local role service_role;
+do $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  perform public.growdesk_postgrest_session_guard();
+  if not exists (select 1 from public.orders where id = '74000000-0000-4000-8000-000000000001') then
+    raise exception 'service role lost server-side access to orders';
+  end if;
+end;
+$$;
+reset role;
 
 rollback;

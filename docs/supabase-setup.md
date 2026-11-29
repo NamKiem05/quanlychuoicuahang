@@ -96,6 +96,12 @@ Nếu bật xác nhận email trong Supabase Auth, thêm `http://localhost:3000/
 
 Đăng nhập quản trị cần các RPC `platform_account_access` và `growdesk_session_status` từ các migration hiện hữu `202611160016_separate_platform_admin_accounts.sql` và `202611240001_session_controls.sql`. Việc các hàm đã tồn tại chưa xác nhận PostgREST đang dùng đúng hook `growdesk_postgrest_session_guard`; kiểm tra cấu hình hiệu lực của PostgREST và thử phiên đã hết hạn hoặc bị thu hồi trước khi nghiệm thu.
 
+Project đã chạy `202611240001_session_controls.sql` phải chạy tiếp `202611290001_fix_session_guard_for_anon_service_role.sql`. Thiếu migration này, mọi request của khách chưa đăng nhập (`anon`) và của máy chủ (`service_role`) bị từ chối với lỗi `permission denied for function growdesk_session_is_active`. Sau khi chạy, thử mở storefront khi chưa đăng nhập và một trang quản trị dùng service role.
+
+Chạy tiếp `202611290002_restore_anon_is_platform_admin.sql`. Các policy đọc công khai của storefront gọi `is_platform_admin()`, nên `anon` cần quyền EXECUTE trên hàm này (hàm trả `false` cho khách). Không thu hồi quyền này theo gợi ý chung của Security Advisor; nếu thiếu, storefront báo `permission denied for function is_platform_admin`.
+
+Chạy tiếp `202611290003_align_schema_drift.sql`. Migration tạo hàm `theme_block_appearance_valid` cho project chưa chạy `202611280003_theme_block_appearance.sql`. Không chạy lại nguyên file `202611280003` trên project đã chạy các migration theme sau nó, vì file đó ghi đè `theme_manifest_valid` bằng phiên bản cũ. Migration cũng thu hồi quyền của `anon` trên hai RPC chỉ dành cho người đã đăng nhập.
+
 Google, Facebook và xác minh email dùng callback PKCE phía máy chủ. Mỗi môi trường cần cho phép các URL callback mà ứng dụng gửi, gồm biến thể cho khách mua hàng và lời mời nhân viên nếu các luồng này được bật. Cookie xác thực Next.js ở production yêu cầu HTTPS.
 
 ### Quên mật khẩu
