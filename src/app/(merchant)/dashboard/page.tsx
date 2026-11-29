@@ -19,7 +19,7 @@ type MerchantOverview = {
   top_customers: { customer_name: string; order_count: number }[];
 };
 
-export const metadata: Metadata = { title: "Tổng quan cửa hàng | Bếp Nhà Mơ" };
+export const metadata: Metadata = { title: "Tổng quan cửa hàng | GrowDesk" };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<RevenueSearchParams & { message?: string }> }) {
   const [{ supabase, store, membership }, query] = await Promise.all([getMerchantContext(), searchParams]);

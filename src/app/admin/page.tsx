@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import OrdersToWatch from "./orders-to-watch";
 import "./overview-metrics.css";
 
-export const metadata: Metadata = { title: "Tổng quan quản trị | Bếp Nhà Mơ" };
+export const metadata: Metadata = { title: "Tổng quan quản trị | GrowDesk" };
 
 const statusLabels: Record<string, string> = {
   draft: "Chờ duyệt",
