@@ -7,6 +7,7 @@ test("autosave traces failure stages without logging payloads or credentials", a
   const stubs = new Map([
     ["@/lib/supabase/server", server],
     ["@/lib/platform-account", new URL("../src/lib/platform-account.ts", import.meta.url).href],
+    ["@/lib/theme-version-management", new URL("../src/lib/theme-version-management.ts", import.meta.url).href],
     ["@/lib/theme-studio", "data:text/javascript,export const readThemeManifest = x => x; export const themeFamilies = {}; export const themeIdPattern = /^[a-f0-9-]{36}$/;"],
     ["next/cache", "data:text/javascript,export function revalidatePath() {}"],
     ["next/navigation", "data:text/javascript,export function redirect() { throw new Error('redirect'); }"],

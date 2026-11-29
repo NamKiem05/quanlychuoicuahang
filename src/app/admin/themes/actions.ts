@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
 import { readThemeManifest, themeFamilies, themeIdPattern } from "@/lib/theme-studio";
+import { semanticThemeVersion } from "@/lib/theme-version-management";
 
 function back(id = "", message = "failed", view = "studio"): never {
   if (view !== "pages" && themeIdPattern.test(id)) redirect(`/admin/themes/studio/${id}?${new URLSearchParams({ message })}`);
@@ -115,7 +116,7 @@ export async function manageTheme(form: FormData) {
   }
   if (operation === "publish" && id) {
     const version = String(form.get("version") ?? "");
-    if (!/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version)) back(id, "invalid");
+    if (!semanticThemeVersion.test(version)) back(id, "invalid");
     const { error } = await supabase.rpc("admin_publish_theme", { theme: id, expected_revision: revision, release_version: version });
     if (error) back(id, error.code === "40001" ? "conflict" : "failed");
     revalidatePath("/dashboard/themes");
@@ -161,11 +162,14 @@ export async function manageThemeLicense(form: FormData) {
     const { error } = await supabase.rpc("admin_confirm_theme_transfer", { purchase, received: Number(number), reference });
     if (error) finish("failed");
   } else {
+    const command = form.get("command");
     const shop = String(form.get("store") ?? "");
     const theme = String(form.get("theme") ?? "");
     const reason = String(form.get("reason") ?? "").trim();
-    if (!themeIdPattern.test(shop) || !themeIdPattern.test(theme) || reason.length < 5 || reason.length > 500) finish("invalid");
-    const { error } = await supabase.rpc(form.get("command") === "grant" ? "admin_grant_free_theme" : "admin_revoke_theme_license", { shop, theme, reason });
+    // Revoking is destructive, so it must be requested explicitly rather than being the fallback.
+    if ((command !== "grant" && command !== "revoke") || !themeIdPattern.test(shop) || !themeIdPattern.test(theme)
+      || reason.length < 5 || reason.length > 500) finish("invalid");
+    const { error } = await supabase.rpc(command === "grant" ? "admin_grant_free_theme" : "admin_revoke_theme_license", { shop, theme, reason });
     if (error) finish("failed");
   }
   revalidatePath("/dashboard/themes");
