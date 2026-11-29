@@ -633,7 +633,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
         {(!visualEditor || paletteView === "layers") && <>
         <h3>Các lớp</h3>{page.blocks.length === 0 && <p>Chưa có component.</p>}
         {showingRetailMenu && !readOnly && <button type="button" aria-pressed={editingMenu}
-          onClick={() => { setBlockId(""); setBrandSelection(undefined); setCartIconSelected(false); setMenuSelected(true); }}>Menu đầu trang bán lẻ</button>}
+          onClick={() => { setBlockId(""); setBrandSelection(undefined); setCartIconSelected(false); setMenuSelected(true); }}>Menu đầu trang</button>}
         {page.blocks.filter(block => !readOnly || !block.hidden).map((block, index) => <div className="theme-layer-row" key={block.id} draggable={!readOnly}
           onDragStart={event => event.dataTransfer.setData(rearrangeType, block.id)} onDragEnd={() => setDropPosition(undefined)} onDragOver={event => acceptDrop(event, block.id)}
           onDrop={event => acceptDrop(event, block.id)}>
@@ -831,7 +831,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
         <ProductDetailFields panel={detailPanel} value={page.meta?.detail} onChange={detail => edit({ meta: { ...page.meta, detail } })} />
       </aside>}
       {editingMenu && <aside className="theme-studio-panel">
-        <h3>Menu đầu trang bán lẻ</h3>
+        <h3>Menu đầu trang</h3>
         {!page.meta?.retailMenu && <button type="button" onClick={() => edit({ meta: { ...page.meta, retailMenu: menu } })}>Áp dụng menu tự động</button>}
         {page.meta?.retailMenu && <button type="button" onClick={() => {
           const meta = { ...page.meta };

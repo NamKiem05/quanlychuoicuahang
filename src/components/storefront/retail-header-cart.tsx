@@ -5,9 +5,9 @@ import SidebarIcon from "@/components/ui/sidebar-icon";
 import type { RetailCartIconAppearance } from "@/lib/theme-pages";
 import "./retail-header-cart.css";
 
-export default function RetailHeaderCart({ count, appearance, onClick, href, storeId, selected }: {
+export default function RetailHeaderCart({ count, appearance, onClick, href, storeId, selected, unit = "sản phẩm" }: {
   count?: number; appearance?: RetailCartIconAppearance; onClick?: (trigger: HTMLButtonElement) => void;
-  href?: string; storeId?: string; selected?: boolean;
+  href?: string; storeId?: string; selected?: boolean; unit?: string;
 }) {
   const [storedCount, setStoredCount] = useState(0);
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function RetailHeaderCart({ count, appearance, onClick, href, sto
   } as CSSProperties;
   const props = { className: "retail-header-cart", style, "data-badge-style": appearance?.badgeStyle,
     "data-cart-show-label": appearance?.showLabel === true ? true : undefined,
-    "aria-label": selected === undefined ? `Giỏ hàng, ${quantity} sản phẩm` : "Chỉnh biểu tượng Giỏ hàng",
+    "aria-label": selected === undefined ? `Giỏ hàng, ${quantity} ${unit}` : "Chỉnh biểu tượng Giỏ hàng",
   };
   const content = <>
     <span className="retail-header-cart-icon"><SidebarIcon name="cart" />

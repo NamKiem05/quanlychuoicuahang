@@ -195,12 +195,12 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
   if (page?.kind === "product" && inputs?.product && !product) notFound();
   const search = page?.kind === "search" && typeof inputs?.search === "string" ? inputs.search.slice(0,120) : undefined;
   const base = hosted ? "" : `/${storeSlug}`;
-  const retailHome = merchandiseMode === "retail" ? pages.find(item => item.kind === "home")?.meta : undefined;
-  const menu = retailHome?.retailMenu;
-  const retailBrand = retailHome?.retailBrand;
-  const retailCartIcon = retailHome?.retailCartIcon;
+  // Header settings (brand, menu, cart icon) live on the theme home page and apply to every store type.
+  const headerSettings = pages.find(item => item.kind === "home")?.meta;
+  const menu = headerSettings?.retailMenu;
+  const retailBrand = headerSettings?.retailBrand;
+  const retailCartIcon = headerSettings?.retailCartIcon;
   const standalonePage = Boolean(themePage && page && ["contact", "about", "custom"].includes(page.kind));
-  const retailStore = merchandiseMode === "retail";
   const retailNavigation = menu ? { align: menu.align, colors: menu.colors,
     links: resolveRetailMenu(menu, pages, categories, base, {
       pageId: page?.id, categoryId: category && typeof inputs?.category === "string" ? inputs.category : undefined,
@@ -210,15 +210,16 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
   const sections = pages.length > 0 ? <ThemeSections store={store} products={products} categories={categories} reviews={reviews}
     pages={pages} page={page} family={typeof themeFamily === "string" ? themeFamily : "general"} base={base}
     retailNavigation={retailNavigation ? <RetailThemeNavigation navigation={retailNavigation} /> : undefined}
-    brandInHeader={retailStore && (standalonePage || Boolean(retailBrand))} /> : null;
+    brandInHeader={standalonePage || Boolean(retailBrand)} /> : null;
   const useThemeLayout = Boolean(page && (!themePage || page.kind === "home" || page.blocks.length > 0)
     && page.kind !== "cart" && !product && !category && !search && inputs?.catalog !== "1");
   if (standalonePage) {
     return <main className="storefront-page storefront-home" style={designStyle(publishedTheme?.settings.design)} data-store-design={publishedTheme?.settings.design?"enabled":undefined} data-entrance={publishedTheme?.settings.design?.entrance} data-hover={publishedTheme?.settings.design?.hoverEffect} data-scroll={publishedTheme?.settings.design?.scrollEffect} data-theme={publishedTheme?.preset} data-style={publishedTheme?.style}>
-      {retailStore && <header className="retail-header-appearance-preview retail-standalone-header">
+      <header className="retail-header-appearance-preview retail-standalone-header">
         <RetailThemeBrand name={store.name} logoUrl={store.logo_url} appearance={retailBrand} home={base || "/"} />
-        <RetailHeaderCart appearance={retailCartIcon} href={`${base || "/"}?cart=1`} storeId={store.id} />
-      </header>}
+        <RetailHeaderCart appearance={retailCartIcon} href={`${base || "/"}?cart=1`} storeId={store.id}
+          unit={merchandiseMode === "retail" ? "sản phẩm" : "món"} />
+      </header>
       {sections}
     </main>;
   }

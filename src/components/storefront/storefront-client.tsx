@@ -180,6 +180,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
   const [retailCheckoutView, setRetailCheckoutView] = useState(false);
   const [retailCheckoutError, setRetailCheckoutError] = useState("");
   const retailCheckoutPending = useRef(false);
+  const [activePanel, setActivePanel] = useState<ActivePanel>(merchandiseMode === "retail" ? null : themeEntry?.cart ? "cart" : themeEntry?.productId ? "customize" : null);
   useEffect(() => {
     if (merchandiseMode !== "retail" && !store.managedTheme) return;
     const params = new URLSearchParams(window.location.search);
@@ -197,6 +198,8 @@ export default function StorefrontClient({ store, categories, products, reviews,
         sessionStorage.removeItem(`growdesk-cart:${store.id}`);
       }
       if (merchandiseMode === "retail" && (checkout || viewCart)) setRetailCartView(true);
+      // The shared header links to ?cart=1 from standalone pages; other store types open the cart panel.
+      else if (viewCart) setActivePanel("cart");
       if (params.get("search")) { setSearch(params.get("search") || ""); setShowFullMenu(true); }
       const url = new URL(window.location.href);
       url.searchParams.delete("checkout");
@@ -205,7 +208,6 @@ export default function StorefrontClient({ store, categories, products, reviews,
     } catch { /* A disabled or unavailable localStorage leaves the cart empty. */ } });
     return () => window.cancelAnimationFrame(frame);
   }, [merchandiseMode, store.id, store.managedTheme]);
-  const [activePanel, setActivePanel] = useState<ActivePanel>(merchandiseMode === "retail" ? null : themeEntry?.cart ? "cart" : themeEntry?.productId ? "customize" : null);
   const [orderCode, setOrderCode] = useState("");
   const [orderEmail, setOrderEmail] = useState("");
   const [orderPhone, setOrderPhone] = useState("");
@@ -825,7 +827,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
       {themeSections && !retailCartView && !retailCheckoutView ? <div className="published-theme-slot">
         <header className="published-shop-header">
           {retailBrand ? <RetailThemeBrand name={store.name} logoUrl={store.logo_url} appearance={retailBrand} home={storefrontHomeHref ?? "/"} /> : <strong className="published-shop-brand">{store.logo_url && <Image src={store.logo_url} alt="" width={40} height={40} unoptimized />}{store.name}</strong>}
-          <nav aria-label="Mua hàng"><a href="?catalog=1">Xem tất cả sản phẩm</a>{isRetail ? <RetailHeaderCart count={cartCount} appearance={retailCartIcon} onClick={openCart} /> : <button type="button" onClick={event => openCart(event.currentTarget)}>Giỏ hàng ({cartCount})</button>}</nav>
+          <nav aria-label="Mua hàng"><a href="?catalog=1">Xem tất cả sản phẩm</a>{isRetail || retailCartIcon ? <RetailHeaderCart count={cartCount} unit={isRetail ? "sản phẩm" : "món"} appearance={retailCartIcon} onClick={openCart} /> : <button type="button" onClick={event => openCart(event.currentTarget)}>Giỏ hàng ({cartCount})</button>}</nav>
         </header>
         {themeSections}
       </div>
