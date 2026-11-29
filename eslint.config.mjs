@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     ".next-test/**",
     ".next-build-check/**",
+    // Temporary build output folders (.next-pb, .next-s, ...), also excluded by .gitignore.
+    ".next-*/**",
   ]),
 ]);
 
