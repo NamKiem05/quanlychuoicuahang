@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 
 export function ShippingHeading({ section, title, description, children }: {
-  section: "providers" | "accounts";
+  section: "overview" | "providers" | "accounts";
   title: string;
   description: string;
   children?: ReactNode;
@@ -20,6 +20,7 @@ export function ShippingHeading({ section, title, description, children }: {
       {children && <div className="shipping-heading-action">{children}</div>}
     </header>
     <nav className="shipping-section-nav" aria-label="Quản lý vận chuyển">
+      <Link href="/admin/shipping" aria-current={section === "overview" ? "page" : undefined}>Tổng quan</Link>
       <Link href="/admin/shipping/providers" aria-current={section === "providers" ? "page" : undefined}>Nhà cung cấp</Link>
       <Link href="/admin/shipping/accounts" aria-current={section === "accounts" ? "page" : undefined}>Tài khoản vận chuyển</Link>
     </nav>

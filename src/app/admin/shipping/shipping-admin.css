@@ -6,6 +6,40 @@
   min-width: 0;
 }
 
+.shipping-overview-stats,
+.shipping-overview-panels {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 0;
+}
+
+.shipping-overview-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+
+.shipping-overview-stats > div {
+  padding: 18px;
+  border: 1px solid var(--shipping-line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.shipping-overview-stats dt { color: var(--shipping-muted); }
+.shipping-overview-stats dd { margin: 4px 0 0; color: var(--shipping-ink); font-size: 28px; font-weight: 700; }
+
+.shipping-overview-panels {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  align-items: start;
+}
+
+.shipping-overview-methods { display: grid; gap: 14px; padding: 0; list-style: none; }
+.shipping-overview-methods li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.shipping-overview-provider-usage { display: grid; gap: 4px; min-width: 64px; }
+.shipping-overview-methods meter { grid-column: 1 / -1; }
+.shipping-overview-panels meter { width: 100%; height: 14px; accent-color: var(--shipping-accent); }
+.shipping-overview-panels meter::-webkit-meter-optimum-value { background: var(--shipping-accent); }
+.shipping-overview-panels meter::-moz-meter-bar { background: var(--shipping-accent); }
+
 .admin-shipping .admin-shipping-fields {
   border: 0;
   padding: 0;
