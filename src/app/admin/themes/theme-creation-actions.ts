@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { themeCreationMethods, validCreationSlug, type ThemeCreationSource } from "@/lib/theme-creation";
 import { themeImageUrl } from "@/lib/theme-library";
 import { themeIdPattern } from "@/lib/theme-studio";
+import { semanticThemeVersion } from "@/lib/theme-version-management";
 
 export async function checkThemeCreationSlug(slug: string) {
   const supabase = await createClient();
@@ -35,7 +36,7 @@ export async function createThemeFromWizard(_: string, form: FormData) {
     || !themeIdPattern.test(category) || !Object.hasOwn(themeCreationMethods,method) || !themeImageUrl(thumbnail) || !themeImageUrl(image)
     || (method!=="blank" && !themeIdPattern.test(source))
     || (method==="clone" && (!/^\d{1,10}$/.test(revision) || Number(revision)>2147483647))
-    || (method==="starter" && !/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version))) return "Kiểm tra thông tin giao diện và nguồn khởi tạo.";
+    || (method==="starter" && !semanticThemeVersion.test(version))) return "Kiểm tra thông tin giao diện và nguồn khởi tạo.";
   let response;
   try {
     response = await supabase.rpc("admin_create_theme_from_source", {
