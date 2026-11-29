@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
-import { readThemeManifest, themeFamilies, themeIdPattern } from "@/lib/theme-studio";
+import { readThemeManifest, themeIdPattern } from "@/lib/theme-studio";
 import { semanticThemeVersion } from "@/lib/theme-version-management";
 
 function back(id = "", message = "failed", view = "studio"): never {
@@ -106,15 +106,16 @@ export async function manageTheme(form: FormData) {
   const id = String(form.get("theme") ?? "");
   const revision = Number(form.get("revision"));
   const operation = form.get("operation");
-  if ((id && !themeIdPattern.test(id)) || !Number.isSafeInteger(revision) || revision < 0) back();
-  if (operation === "archive" && id) {
+  // Only existing themes: creating and copying go through the library wizard (admin_create_theme_from_source).
+  if (!themeIdPattern.test(id) || !Number.isSafeInteger(revision) || revision < 0) back();
+  if (operation === "archive") {
     if (form.get("confirm") !== "yes") back(id, "invalid");
     const { error } = await supabase.rpc("admin_archive_theme", { theme: id });
     if (error) back(id);
     revalidatePath("/dashboard/themes");
     back(id, "archived");
   }
-  if (operation === "publish" && id) {
+  if (operation === "publish") {
     const version = String(form.get("version") ?? "");
     if (!semanticThemeVersion.test(version)) back(id, "invalid");
     const { error } = await supabase.rpc("admin_publish_theme", { theme: id, expected_revision: revision, release_version: version });
@@ -122,32 +123,8 @@ export async function manageTheme(form: FormData) {
     revalidatePath("/dashboard/themes");
     back(id, "published");
   }
-  if (operation !== "save") back(id, "invalid");
-  const title = String(form.get("title") ?? "").trim();
-  const slug = String(form.get("slug") ?? "").trim();
-  const summary = String(form.get("summary") ?? "").trim();
-  const family = String(form.get("family") ?? "");
-  const compatibility = [...new Set(form.getAll("compatibility").map(String))].filter(item => item !== family);
-  const rawPrice = String(form.get("price") ?? "");
-  const image = String(form.get("image") ?? "").trim();
-  let config;
-  try {
-    config = readThemeManifest(JSON.parse(String(form.get("manifest") ?? "")));
-    if (image) {
-      const url = new URL(image);
-      if (url.protocol !== "https:" || url.username || url.password) back(id, "invalid");
-    }
-  } catch { back(id, "invalid"); }
-  if (!config || title.length < 2 || title.length > 100 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 80
-    || summary.length > 1000 || !Object.hasOwn(themeFamilies, family)
-    || compatibility.some(item => !Object.hasOwn(themeFamilies, item)) || !/^\d{1,9}$/.test(rawPrice)
-    || Number(rawPrice) > 100_000_000 || image.length > 2048) back(id, "invalid");
-  const { data, error } = await supabase.rpc("admin_save_theme", {
-    theme: id || null, expected_revision: revision, title, slug, summary, family, compatibility,
-    price: Number(rawPrice), image_url: image || null, config,
-  });
-  if (error || !data) back(id, error?.code === "40001" ? "conflict" : "failed");
-  back(data, "saved", String(form.get("view")));
+  // Details are saved from the library (saveLibraryTheme) and content by autosave.
+  back(id, "invalid");
 }
 
 export async function manageThemeLicense(form: FormData) {

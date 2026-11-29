@@ -39,7 +39,7 @@ type Row = {
   lifecycle: keyof typeof libraryLifecycle; distribution: keyof typeof libraryDistribution; is_enabled: boolean;
   draft_revision: number; thumbnail_url: string | null; preview_url: string | null;
   version: string | null; published_at: string | null; published_price: number | null; published_preview: string | null;
-  installations: number; active_stores: number; compatible_families: string[];
+  installations: number; active_stores: number; compatible_families: string[]; price_vnd: number;
 };
 type Detail = Row & {
   draft: unknown; published_manifest: unknown; published_family: keyof typeof themeFamilies | null;

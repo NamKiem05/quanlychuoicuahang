@@ -1,5 +1,6 @@
 import {
-  bannerAlignments, bannerImageRatios, bannerPosition, blockColors, blockDimensions, componentFields,
+  bannerAlignments, bannerImageRatios, bannerPosition, blockBorderWidth, blockChoices, blockColors, blockDimensions,
+  blockExtraColors, blockOverlay, blockSpacing, componentFields,
   pageBuilderRegistry, themeStudioImageKey, validBuilderHref,
   type BannerDevice, type BannerPart, type BannerPoint, type ThemeBlock,
 } from "./theme-pages";
@@ -116,12 +117,49 @@ const visibility: PropertyField = {
   id: "hidden", label: "Ẩn component", control: { kind: "boolean" }, validate: value => typeof value === "boolean",
   defaultValue: false, storage: { path: ["hidden"] }, reset: "default",
 };
-const designGroup = { id: "style", label: "Giao diện", tab: "design", fields: appearance(["appearance"]) } as const;
+function sizes(path: string[], entries: Readonly<Record<string, { label: string; min: number; max: number }>>, unit = "px"): PropertyField[] {
+  return Object.entries(entries).map(([key, { label, min, max }]): PropertyField => ({
+    id: key, label, control: { kind: "size", min, max, unit },
+    validate: integer(min, max), storage: { path: [...path, key] }, reset: "remove",
+  }));
+}
+function choice(path: string[], key: keyof typeof blockChoices): PropertyField {
+  const { label, options } = blockChoices[key];
+  return {
+    id: key, label, control: { kind: "select", options },
+    validate: value => typeof value === "string" && Object.hasOwn(options, value),
+    storage: { path: [...path, key] }, reset: "remove",
+  };
+}
+const blockStyle = ["appearance"];
+const borderColor: PropertyField = {
+  id: "borderColor", label: blockExtraColors.borderColor, control: { kind: "color" },
+  validate: value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value),
+  storage: { path: [...blockStyle, "borderColor"] }, reset: "remove",
+};
+const backgroundImage: PropertyField = {
+  id: "backgroundImage", label: "Ảnh nền", control: { kind: "image" }, help: "PNG, JPEG hoặc WebP tối đa 2 MB.",
+  validate: value => typeof value === "string" && themeStudioImageKey.test(value),
+  storage: { path: [...blockStyle, "backgroundImage"] }, reset: "remove",
+};
+// Page blocks get the full design set; banner parts and buttons keep the base "Giao diện" fields.
+const designGroups = [
+  { id: "style", label: "Giao diện", tab: "design", fields: appearance(blockStyle) },
+  { id: "spacing", label: "Khoảng cách", tab: "design", fields: sizes(blockStyle, blockSpacing) },
+  { id: "text", label: "Chữ", tab: "design", fields: [choice(blockStyle, "textAlign"), choice(blockStyle, "textSize")] },
+  { id: "border", label: "Viền và đổ bóng", tab: "design", fields: [
+    ...sizes(blockStyle, blockBorderWidth), borderColor, choice(blockStyle, "shadow"),
+  ] },
+  { id: "background", label: "Ảnh nền", tab: "design", fields: [
+    backgroundImage, choice(blockStyle, "backgroundFit"),
+    ...sizes(blockStyle, blockOverlay, "%"),
+  ] },
+] as const;
 const banner: ComponentPropertySchema = {
   type: "hero", version: 1, metadata: { label: hero.label, source: "system" },
   root: {
     id: "hero", label: hero.label, kind: "component",
-    groups: [designGroup, { id: "layout", label: "Bố cục và hiển thị", tab: "advanced", fields: [layout, visibility] }],
+    groups: [...designGroups, { id: "layout", label: "Bố cục và hiển thị", tab: "advanced", fields: [layout, visibility] }],
     children: [
       { id: "content", label: "Nội dung Banner", kind: "container",
         groups: [{ id: "copy", label: "Văn bản và nút", tab: "content", fields: [content("title"), content("body"), content("button"), content("href")] }],
@@ -148,7 +186,7 @@ const announcement: ComponentPropertySchema = {
   type: "announcement", version: 1, metadata: { label: "Thông báo", source: "system" },
   root: { id: "announcement", kind: "component", label: "Thông báo", groups: [
     { id: "copy", label: "Nội dung", tab: "content", fields: [legacyCopy("title"), legacyCopy("copy"), image] },
-    designGroup, { id: "visibility", label: "Hiển thị", tab: "advanced", fields: [visibility] },
+    ...designGroups, { id: "visibility", label: "Hiển thị", tab: "advanced", fields: [visibility] },
   ] },
 };
 

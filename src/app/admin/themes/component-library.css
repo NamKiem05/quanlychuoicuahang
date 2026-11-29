@@ -28,3 +28,16 @@
 .component-preview button[aria-pressed="true"] { outline:2px solid #2563eb; }
 .component-status-dialog { max-width:min(92vw,460px); margin:auto; padding:20px; border:1px solid #cbd5e1; border-radius:12px; background:#fff; }
 .component-status-dialog::backdrop { background:#0f172a99; }
+
+/* Saved component templates: name on the left, edit and delete on the right. */
+.component-template-list ul { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+.component-template-list li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 12px; border:1px solid #dfe6f0; border-radius:10px; background:#fff; }
+.component-template-list li > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+.component-template-list li small { color:#5b6b82; font-weight:500; }
+.component-template-list .theme-studio-tools { flex:none; display:flex; gap:6px; }
+.component-template-dialog { width:min(720px, calc(100vw - 32px)); max-height:calc(100dvh - 48px); overflow:auto; }
+.component-template-dialog .theme-editor-tabs { display:flex; gap:2px; border-block-end:1px solid #dfe6f0; }
+.component-template-dialog .theme-editor-tabs button { flex:1; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; }
+.component-template-dialog .theme-editor-tabs button[aria-pressed="true"] { border-bottom-color:#2265d8; color:#144ead; font-weight:700; }
+.component-template-dialog fieldset { display:grid; gap:8px; margin:0 0 12px; padding:10px 0 0; border:0; border-top:1px solid #dfe6f0; }
+.component-template-dialog .theme-editor-hint { margin:0; color:#5b6b82; font-size:12px; }

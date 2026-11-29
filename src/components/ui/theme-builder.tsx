@@ -14,6 +14,8 @@ import type { ThemePage } from "@/lib/theme-pages";
 import type { BlockData } from "@/components/storefront/theme-sections";
 
 const widths = { Desktop: 1024, Tablet: 768, Mobile: 390 } as const;
+const deviceLabels = { Desktop: "máy tính", Tablet: "máy tính bảng", Mobile: "điện thoại" } as const;
+const deviceIcons = { Desktop: "desktop", Tablet: "tablet", Mobile: "mobile" } as const;
 
 function SampleSection({ id, headline }: { id: StorefrontSection; headline: string }) {
   if (id === "hero") return <span className="theme-sample-hero"><strong>{headline || "Chào mừng đến với cửa hàng"}</strong><small>Khám phá sản phẩm</small></span>;
@@ -51,6 +53,7 @@ export default function ThemeBuilder({ workspaceMode, initial, fieldName = "mani
   const [previewRevision, setPreviewRevision] = useState(0);
   const [navigation, setNavigation] = useState(true);
   const [zoom, setZoom] = useState(1);
+  const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null);
   const saveMessage = status === "saving" ? "Đang lưu bản nháp…" :
     status === "conflict" ? "Bản nháp đã thay đổi ở phiên khác. Hãy tải lại để tiếp tục." :
     dirty && status === "invalid" ? "Bản nháp chưa hợp lệ. Kiểm tra nội dung hoặc đường dẫn trang." :
@@ -124,34 +127,43 @@ export default function ThemeBuilder({ workspaceMode, initial, fieldName = "mani
       stepHistory(key === "y" || event.shiftKey ? 1 : -1);
     }}>
     {!readOnly && <input name={fieldName} type="hidden" value={JSON.stringify(draft)} />}
-    {studio?.visualEditor ? <>
-      <header className="theme-editor-command-bar">
-        <div className="theme-editor-breadcrumb">
-          <Link href="/admin/themes" aria-label="Về kho giao diện" title="Về kho giao diện">←</Link>
-          <div><span>Quản lý giao diện / Chỉnh sửa</span><h1>{studio.visualEditor.title}</h1></div>
+    {studio?.visualEditor ? <header className="theme-editor-command-bar">
+      <div className="theme-editor-breadcrumb">
+        <Link href="/admin/themes" aria-label="Về kho giao diện" title="Về kho giao diện"><SidebarIcon name="arrowLeft" /></Link>
+        <div>
+          <h1 title={studio.visualEditor.title}>{studio.visualEditor.title}</h1>
+          {autosave && <span className="theme-editor-status" aria-live="polite"
+            data-state={status === "conflict" || (dirty && (status === "invalid" || status === "unavailable")) ? "error" : status === "saving" || dirty ? "pending" : "saved"}>
+            {saveMessage || "Đã lưu bản nháp"}
+          </span>}
         </div>
-        <div className="theme-device-switch" role="group" aria-label="Kích thước xem trước">
-          {(Object.keys(widths) as (keyof typeof widths)[]).map(size => <button type="button" key={size} aria-pressed={device === size} onClick={() => setDevice(size)}>{size}</button>)}
-        </div>
-        <div className="theme-editor-command-actions">
-          <button type="button" aria-label="Hoàn tác" title="Hoàn tác" disabled={history.index === 0} onClick={() => stepHistory(-1)}>↶</button>
-          <button type="button" aria-label="Làm lại" title="Làm lại" disabled={history.index === history.entries.length - 1} onClick={() => stepHistory(1)}>↷</button>
-          {autosave && <button type="button" disabled={!dirty || status === "saving" || status === "conflict"} onClick={persist}>Lưu nháp</button>}
-          <Link className="theme-editor-publish" href={studio.visualEditor.publishHref}><SidebarIcon name="appearance" /> Xuất bản</Link>
-          <Link className="theme-editor-exit" href="/admin/themes" aria-label="Đóng trình chỉnh sửa" title="Đóng trình chỉnh sửa">×</Link>
-        </div>
-      </header>
-      <div className="theme-editor-workspace-tools">
-        {!workspaceMode && <div className="theme-editor-switch" role="group" aria-label="Khu vực chỉnh sửa">
-          <button type="button" aria-pressed={workspace === "pages"} onClick={() => setWorkspace("pages")}>Chỉnh sửa trang</button>
-          <button type="button" aria-pressed={workspace === "home"} onClick={() => setWorkspace("home")}>Thiết kế chung</button>
-        </div>}
-        <button type="button" aria-expanded={navigation} onClick={() => setNavigation(open => !open)}>{navigation ? "Thu gọn thư viện" : "Mở thư viện"}</button>
-        <label>Thu phóng <select value={zoom} onChange={event => setZoom(Number(event.target.value))}>
-          <option value={0.5}>50%</option><option value={0.75}>75%</option><option value={1}>Vừa khung</option>
-        </select></label>
       </div>
-    </> : <header className="theme-editor-toolbar">
+      <div className="theme-editor-command-center">
+        {!workspaceMode && <div className="theme-editor-segment" role="group" aria-label="Khu vực chỉnh sửa">
+          <button type="button" aria-pressed={workspace === "pages"} onClick={() => setWorkspace("pages")}>Trang</button>
+          <button type="button" aria-pressed={workspace === "home"} title="Thứ tự khối trang chủ và thiết kế toàn cục" onClick={() => setWorkspace("home")}>Bố cục chung</button>
+        </div>}
+        {/* The page editor portals its page picker and preview button into this slot. */}
+        <div ref={setToolbarSlot} className="theme-editor-page-slot" />
+      </div>
+      <div className="theme-editor-command-actions">
+        <div className="theme-device-switch" role="group" aria-label="Kích thước xem trước">
+          {(Object.keys(widths) as (keyof typeof widths)[]).map(size => <button type="button" key={size} aria-pressed={device === size}
+            aria-label={`Xem trên ${deviceLabels[size]}`} title={`${deviceLabels[size]} · ${widths[size]} px`} onClick={() => setDevice(size)}>
+            <SidebarIcon name={deviceIcons[size]} /></button>)}
+        </div>
+        <select className="theme-editor-zoom" aria-label="Thu phóng" value={zoom} onChange={event => setZoom(Number(event.target.value))}>
+          <option value={0.5}>50%</option><option value={0.75}>75%</option><option value={1}>Vừa khung</option>
+        </select>
+        <span className="theme-editor-divider" aria-hidden="true" />
+        <button type="button" className="theme-editor-icon" aria-label="Hoàn tác" title="Hoàn tác (Ctrl+Z)" disabled={history.index === 0} onClick={() => stepHistory(-1)}><SidebarIcon name="undo" /></button>
+        <button type="button" className="theme-editor-icon" aria-label="Làm lại" title="Làm lại (Ctrl+Y)" disabled={history.index === history.entries.length - 1} onClick={() => stepHistory(1)}><SidebarIcon name="redo" /></button>
+        {autosave && <button type="button" disabled={!dirty || status === "saving" || status === "conflict"} onClick={persist}>{status === "unavailable" ? "Thử lưu lại" : "Lưu nháp"}</button>}
+        {studio.visualEditor.detailsHref && <Link className="theme-editor-bar-link" href={studio.visualEditor.detailsHref} title="Tên, giá bán, ngành hàng và ảnh">Thông tin</Link>}
+        <Link className="theme-editor-publish" href={studio.visualEditor.publishHref}>Xuất bản</Link>
+        <Link className="theme-editor-exit" href="/admin/themes" aria-label="Đóng trình chỉnh sửa" title="Đóng trình chỉnh sửa"><SidebarIcon name="close" /></Link>
+      </div>
+    </header> : <header className="theme-editor-toolbar">
     <div className="theme-editor-switch" role="group" aria-label="Khu vực chỉnh sửa" hidden={Boolean(workspaceMode)}>
       <button type="button" aria-pressed={workspace === "pages"} onClick={() => setWorkspace("pages")}>Trang &amp; component</button>
       <button type="button" aria-pressed={workspace === "home"} onClick={() => setWorkspace("home")}>{studio ? "Trang chủ và thiết kế toàn cục" : "Bố cục trang chủ"}</button>
@@ -172,13 +184,14 @@ export default function ThemeBuilder({ workspaceMode, initial, fieldName = "mani
       <div className="theme-device-switch" role="group" aria-label="Kích thước xem trước">{Object.keys(widths).map((size) => <button type="button" key={size} aria-pressed={device === size} onClick={() => setDevice(size as keyof typeof widths)}>{size}</button>)}</div>
     </div>
     </header>}
-    {!readOnly && saveMessage && <p className="theme-editor-save" aria-live="polite">{saveMessage}</p>}
+    {!readOnly && saveMessage && !studio?.visualEditor && <p className="theme-editor-save" aria-live="polite">{saveMessage}</p>}
     <div hidden={workspace !== "pages"}>{(!readOnly || draft.pages?.length) ? <ThemePageEditor pages={draft.pages ?? []}
-      update={updatePages}
+      update={updatePages} toolbarSlot={studio?.visualEditor && workspace === "pages" ? toolbarSlot : null}
+      onNavigationChange={setNavigation}
       studio={studio} navigation={navigation} previewRevision={previewRevision} zoom={zoom} pagePreview={pagePreview} storePreview={storePreview}
       preset={studio || pagePreview || storePreview ? draft.preset : undefined} family={family} readOnly={readOnly} width={widths[device]}
       disabledComponents={disabledComponents} deprecatedComponents={deprecatedComponents} maxCustomPages={maxCustomPages}
-      themeSettings={studio && !readOnly ? <details><summary>Thiết kế chung</summary>
+      themeSettings={studio && !readOnly ? <details open={Boolean(studio.visualEditor)}><summary>Thiết kế chung</summary>
         <label>Màu chủ đạo<input type="color" value={draft.settings.design?.primary ?? accent ?? "#3b5bdb"} onChange={event => setDesign("primary", event.target.value)} /></label>
         <label>Phông chữ<select value={draft.settings.design?.bodyFont ?? draft.settings.font}
           onChange={event => {

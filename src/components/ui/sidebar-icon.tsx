@@ -34,9 +34,32 @@ const paths = {
   cart: "M2 3h3l2.4 11h10.8L21 6H6 M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z M17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
   delivery: "M2 4h12v13H2z M14 8h4l4 4v5h-8 M8 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0z M20 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0z",
   payment: "M3 5h18v14H3z M3 10h18 M6 15h4",
+  // Theme editor: page sections, canvas actions and devices.
+  layoutTop: "M3 4h18v16H3z M3 9h18",
+  layoutBottom: "M3 4h18v16H3z M3 15h18",
+  columns: "M3 4h18v16H3z M15 4v16",
+  text: "M5 6V4h14v2 M12 4v16 M9 20h6",
+  megaphone: "M3 10v4h4l7 4V6l-7 4z M17 9a4 4 0 0 1 0 6 M7 14l1 6h3l-1-5",
+  plus: "M12 5v14 M5 12h14",
+  copy: "M8 8h12v12H8z M16 8V4H4v12h4",
+  trash: "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6",
+  eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+  eyeOff: "M3 3l18 18 M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.8 M6.4 6.4C3.6 8.2 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.3-1 M9.9 9.9a3 3 0 0 0 4.2 4.2",
+  arrowUp: "M12 19V5 M6 11l6-6 6 6",
+  arrowDown: "M12 5v14 M6 13l6 6 6-6",
+  arrowLeft: "M19 12H5 M11 6l-6 6 6 6",
+  undo: "M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3",
+  redo: "M15 14l5-5-5-5 M20 9H9a5 5 0 0 0 0 10h3",
+  desktop: "M3 4h18v12H3z M8 20h8 M12 16v4",
+  tablet: "M5 3h14v18H5z M11 18h2",
+  mobile: "M7 2h10v20H7z M11 18h2",
+  info: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 11v6 M12 7h.01",
+  close: "M6 6l12 12 M18 6L6 18",
 };
 
-export default function SidebarIcon({ name }: { name: keyof typeof paths }) {
+export type SidebarIconName = keyof typeof paths;
+
+export default function SidebarIcon({ name }: { name: SidebarIconName }) {
   return (
     <svg className="admin-sidebar-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
       <path d={paths[name]} />

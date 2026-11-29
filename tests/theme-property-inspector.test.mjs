@@ -55,6 +55,8 @@ test("the shared Inspector renders selected fields and omits unavailable tabs", 
       return nextResolve(specifier, context);
     },
     load(url, context, nextLoad) {
+      // Stylesheets are handled by the bundler in the app; they have no exports to test.
+      if (url.endsWith(".css")) return { format: "module", source: "", shortCircuit: true };
       if (url !== target.href) return nextLoad(url, context);
       const { outputText } = ts.transpileModule(readFileSync(target, "utf8"), {
         compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext },

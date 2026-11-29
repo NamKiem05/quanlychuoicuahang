@@ -1,0 +1,16 @@
+/* Shared by the admin Theme Studio inspector and the store theme editor. */
+/* Color: square swatch + hex text. A diagonal line marks "follow the theme" (unset). */
+.theme-color-field { display:flex; align-items:center; gap:8px; }
+.theme-color-field input[type="color"] {
+  flex:none; inline-size:34px; block-size:34px; padding:2px; border:1px solid var(--theme-edge,#dce6f5); border-radius:8px;
+  background:#fff; cursor:pointer;
+}
+.theme-color-field input[type="color"]::-webkit-color-swatch-wrapper { padding:0; }
+.theme-color-field input[type="color"]::-webkit-color-swatch { border:0; border-radius:5px; }
+.theme-color-field input[type="color"]::-moz-color-swatch { border:0; border-radius:5px; }
+.theme-color-field[data-unset] input[type="color"] {
+  background:linear-gradient(to top right, transparent calc(50% - 1px), #d14343 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), #fff;
+}
+.theme-color-field[data-unset] input[type="color"]::-webkit-color-swatch { opacity:0; }
+.theme-color-field[data-unset] input[type="color"]::-moz-color-swatch { opacity:0; }
+.theme-color-field input[type="text"] { flex:1; min-width:0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:lowercase; }

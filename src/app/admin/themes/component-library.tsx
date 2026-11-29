@@ -7,13 +7,14 @@ import { themeComponentPreviewData } from "@/components/ui/theme-component-previ
 import type { createClient } from "@/lib/supabase/server";
 import {
   componentFields, componentGroups, componentReleases, componentSources, componentStatus, componentStatuses,
-  createThemeBlock, fieldsForComponent, filterThemeComponents, themeBlocks, type BlockKind, type ComponentStatus,
+  createThemeBlock, fieldsForComponent, filterThemeComponents, readBlockAppearance, readBuilderBlock, themeBlocks,
+  type BlockKind, type BuilderTemplate, type ComponentStatus,
 } from "@/lib/theme-pages";
 import { themeFamilies } from "@/lib/theme-studio";
 import OverviewRefresh from "./overview-refresh";
 import { ThemePager, type Query } from "./theme-admin-sections";
 import { ComponentPreview, ComponentStatusDialog } from "./component-library-controls";
-import CreateComponentTemplate from "./create-component-template";
+import CreateComponentTemplate, { DeleteComponentTemplate } from "./create-component-template";
 import "./component-library.css";
 
 const base = "/admin/themes/components";
@@ -40,6 +41,8 @@ export function ComponentLibrary({ supabase, query }: { supabase: Client; query:
     </header>
     {query.message === "saved" && <Toast message="Đã cập nhật trạng thái component." />}
     {query.message === "created" && <Toast message="Đã tạo component. Bạn có thể thêm vào trang từ Theme Studio." />}
+    {query.message === "updated" && <Toast message="Đã lưu component. Lần chèn sau trong Theme Studio sẽ dùng bản mới." />}
+    {query.message === "deleted" && <Toast message="Đã xóa component khỏi thư viện." />}
     <Suspense fallback={null}><SavedComponentTemplates supabase={supabase} /></Suspense>
     <Suspense key={JSON.stringify(query)} fallback={<div className="component-library-skeleton" role="status" aria-label="Đang tải thư viện" />}>
       <LibraryData supabase={supabase} query={query} />
@@ -48,13 +51,25 @@ export function ComponentLibrary({ supabase, query }: { supabase: Client; query:
 }
 
 async function SavedComponentTemplates({ supabase }: { supabase: Client }) {
-  const { data, error } = await supabase.from("storefront_component_templates").select("id,name")
+  const { data, error } = await supabase.from("storefront_component_templates").select("id,name,builder,appearance,updated_at")
     .order("created_at", { ascending: false }).limit(100);
-  if (error) return <p role="status">Chưa tải được component đã tạo. Kiểm tra migration page builder.</p>;
-  if (!data?.length) return null;
-  return <section aria-label="Component đã tạo">
+  if (error) return <p role="status">{error.code === "42703"
+    ? "Database chưa hỗ trợ sửa component. Hãy chạy migration 202611290008."
+    : "Chưa tải được component đã tạo. Kiểm tra migration page builder."}</p>;
+  const templates = (data ?? []).flatMap((row): BuilderTemplate[] => {
+    const builder = readBuilderBlock(row.builder);
+    return builder ? [{ id: row.id, name: row.name, builder, appearance: readBlockAppearance(row.appearance) ?? undefined, updatedAt: row.updated_at }] : [];
+  });
+  if (!templates.length) return null;
+  return <section className="component-template-list" aria-label="Component đã tạo">
     <h2>Component đã tạo</h2>
-    <ul>{data.map(item => <li key={item.id}>{item.name}</li>)}</ul>
+    <ul>{templates.map(template => <li key={template.id}>
+      <span>{template.name}{template.appearance && <small> · có thiết kế riêng</small>}</span>
+      <span className="theme-studio-tools">
+        <CreateComponentTemplate key={`${template.id}:${template.updatedAt}`} template={template} />
+        <DeleteComponentTemplate template={template} />
+      </span>
+    </li>)}</ul>
   </section>;
 }
 

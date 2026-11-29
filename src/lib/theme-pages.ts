@@ -35,7 +35,31 @@ export const blockDimensions = {
   padding: { label: "Khoảng đệm", min: 0, max: 96, step: 1 },
   radius: { label: "Bo góc", min: 0, max: 64, step: 1 },
 } as const;
-export type BlockAppearance = Partial<Record<keyof typeof blockColors, string> & Record<keyof typeof blockDimensions, number>>;
+// Extended design options for page blocks (Theme Studio "Thiết kế" tab). Mirrors
+// theme_block_appearance_valid in 202611290007_block_appearance_extended.sql.
+export const blockSpacing = {
+  marginTop: { label: "Khoảng cách phía trên", min: 0, max: 160, step: 4 },
+  marginBottom: { label: "Khoảng cách phía dưới", min: 0, max: 160, step: 4 },
+  paddingY: { label: "Đệm trên và dưới", min: 0, max: 96, step: 4 },
+  paddingX: { label: "Đệm trái và phải", min: 0, max: 96, step: 4 },
+} as const;
+export const blockBorderWidth = { borderWidth: { label: "Độ dày viền", min: 0, max: 8, step: 1 } } as const;
+export const blockOverlay = { overlay: { label: "Độ tối lớp phủ", min: 0, max: 80, step: 5 } } as const;
+export const blockExtraColors = { borderColor: "Màu viền" } as const;
+export const blockChoices = {
+  textAlign: { label: "Căn chữ", options: { start: "Trái", center: "Giữa", end: "Phải" } },
+  textSize: { label: "Cỡ chữ", options: { sm: "Nhỏ", md: "Vừa", lg: "Lớn" } },
+  shadow: { label: "Đổ bóng", options: { none: "Không", sm: "Nhẹ", md: "Vừa", lg: "Đậm" } },
+  backgroundFit: { label: "Cách hiển thị ảnh nền", options: { cover: "Phủ kín khối", contain: "Vừa khung" } },
+} as const;
+type BlockChoiceValues = { [K in keyof typeof blockChoices]: keyof (typeof blockChoices)[K]["options"] };
+const blockNumbers = { ...blockDimensions, ...blockSpacing, ...blockBorderWidth, ...blockOverlay } as const;
+export type BlockAppearance = Partial<
+  Record<keyof typeof blockColors | keyof typeof blockExtraColors, string>
+  & Record<keyof typeof blockNumbers, number>
+  & BlockChoiceValues
+  & { backgroundImage: string }
+>;
 export const cartColumnLayouts = { "60-40": "60 / 40", "65-35": "65 / 35", "70-30": "70 / 30" } as const;
 export const cartColumnRange = { min: 50, max: 75, initial: 65 } as const;
 export const cartAppearanceLabels = {
@@ -68,11 +92,46 @@ export function cartProductsPercent(columns?: CartAppearance["columns"]): number
 
 function validBlockAppearance(value: unknown): value is BlockAppearance {
   return plain(value) && Object.entries(value).every(([key, field]) => {
-    if (Object.hasOwn(blockColors, key)) return typeof field === "string" && /^#[0-9a-f]{6}$/i.test(field);
-    if (!Object.hasOwn(blockDimensions, key)) return false;
-    const bounds = blockDimensions[key as keyof typeof blockDimensions];
+    if (Object.hasOwn(blockColors, key) || Object.hasOwn(blockExtraColors, key)) return typeof field === "string" && /^#[0-9a-f]{6}$/i.test(field);
+    if (Object.hasOwn(blockChoices, key)) {
+      return typeof field === "string" && Object.hasOwn(blockChoices[key as keyof typeof blockChoices].options, field);
+    }
+    if (key === "backgroundImage") return typeof field === "string" && themeStudioImageKey.test(field);
+    if (!Object.hasOwn(blockNumbers, key)) return false;
+    const bounds = blockNumbers[key as keyof typeof blockNumbers];
     return typeof field === "number" && Number.isInteger(field) && field >= bounds.min && field <= bounds.max;
   });
+}
+
+/** Validated copy of an appearance object, or null when any key is invalid. */
+export function readBlockAppearance(value: unknown): BlockAppearance | null {
+  return validBlockAppearance(value) ? { ...value } : null;
+}
+
+const blockShadows = { none: "none", sm: "0 1px 3px #0f172a1f", md: "0 6px 18px #0f172a24", lg: "0 16px 40px #0f172a33" } as const;
+const blockTextScale = { sm: "0.875em", lg: "1.2em" } as const;
+
+/** Concrete styles for the extended options. Only keys that are set produce a property,
+ *  so unset options never override theme or template CSS (e.g. the policy page border). */
+function extendedAppearanceStyle(appearance: BlockAppearance): CSSProperties {
+  const style: CSSProperties = {};
+  if (appearance.marginTop !== undefined) style.marginBlockStart = `${appearance.marginTop}px`;
+  if (appearance.marginBottom !== undefined) style.marginBlockEnd = `${appearance.marginBottom}px`;
+  if (appearance.paddingY !== undefined) style.paddingBlock = `${appearance.paddingY}px`;
+  if (appearance.paddingX !== undefined) style.paddingInline = `${appearance.paddingX}px`;
+  if (appearance.textAlign) style.textAlign = appearance.textAlign;
+  if (appearance.textSize && appearance.textSize !== "md") style.fontSize = blockTextScale[appearance.textSize];
+  if (appearance.borderWidth) style.border = `${appearance.borderWidth}px solid ${appearance.borderColor ?? "#d8dee8"}`;
+  if (appearance.shadow) style.boxShadow = blockShadows[appearance.shadow];
+  const image = themeImagePublicUrl(appearance.backgroundImage);
+  if (image) {
+    const shade = (appearance.overlay ?? 0) / 100;
+    style.backgroundImage = `${shade ? `linear-gradient(rgb(0 0 0 / ${shade}), rgb(0 0 0 / ${shade})), ` : ""}url("${image}")`;
+    style.backgroundSize = appearance.backgroundFit ?? "cover";
+    style.backgroundPosition = "center";
+    style.backgroundRepeat = "no-repeat";
+  }
+  return style;
 }
 
 function validCheckoutAppearance(value: unknown): value is CheckoutAppearance {
@@ -84,9 +143,11 @@ function validCheckoutAppearance(value: unknown): value is CheckoutAppearance {
 
 export function blockAppearanceStyle(appearance?: BlockAppearance): CSSProperties | undefined {
   if (!appearance || !validBlockAppearance(appearance)) return;
-  return Object.fromEntries(Object.entries(appearance).map(([key, value]) => [
-    `--builder-${key}`, typeof value === "number" ? `${value}px` : value,
-  ])) as CSSProperties;
+  // Base keys stay CSS variables: each element type (block, button, cart panel) maps them differently.
+  const variables = Object.fromEntries(Object.entries(appearance)
+    .filter(([key]) => Object.hasOwn(blockColors, key) || Object.hasOwn(blockDimensions, key))
+    .map(([key, value]) => [`--builder-${key}`, typeof value === "number" ? `${value}px` : value]));
+  return { ...variables, ...extendedAppearanceStyle(appearance) } as CSSProperties;
 }
 
 type BuilderField = { label: string; type: "text" | "textarea" | "url" | "imageUrl" | "number"; max: number };
@@ -268,7 +329,7 @@ export const pageBuilderRegistry = {
 
 export type BuilderType = keyof typeof pageBuilderRegistry;
 export type BuilderBlock = { type: BuilderType; props: BuilderProps; parts?: BannerParts; card?: ProductCardAppearance; grid?: ProductGridAppearance; freeLayout?: BannerFreeLayout };
-export type BuilderTemplate = { id: string; name: string; builder: BuilderBlock };
+export type BuilderTemplate = { id: string; name: string; builder: BuilderBlock; appearance?: BlockAppearance; updatedAt?: string };
 
 export function builderDefinition(type: BuilderType): BuilderDefinition {
   return pageBuilderRegistry[type];

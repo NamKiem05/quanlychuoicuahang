@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   blockCompatible, componentFields, componentGroups, componentStatus, componentStatuses, createThemeBlock, fieldsForComponent,
@@ -17,7 +18,7 @@ import BannerDragHandle from "./banner-drag-handle";
 import ThemePropertiesInspector from "./theme-properties-inspector";
 import ProductCardPartFields from "./product-card-part-fields";
 import ProductGridFields from "./product-grid-fields";
-import SidebarIcon from "./sidebar-icon";
+import SidebarIcon, { type SidebarIconName } from "./sidebar-icon";
 import RetailMenuFields from "./retail-menu-fields";
 import RetailThemeNavigation from "@/components/storefront/retail-theme-navigation";
 import RetailThemeBrand from "@/components/storefront/retail-theme-brand";
@@ -50,6 +51,28 @@ const detailSampleReviews = Array.from({ length: 10 }, (_, index) => ({
   displayName: `Khách hàng mẫu ${index + 1}`, rating: index % 2 === 0 ? 5 : 4,
   body: "Nội dung đánh giá minh họa.", createdAt: "",
 }));
+
+// One recognisable icon per component in the visual editor palette and layer list.
+const builderIcons: Record<BuilderType, SidebarIconName> = {
+  header: "layoutTop", hero: "image", text: "text", highlights: "reviews", products: "bag",
+  cta: "megaphone", footer: "layoutBottom", sidebar: "columns", custom: "components",
+};
+const blockIcons: Record<BlockKind, SidebarIconName> = {
+  announcement: "bell", story: "store", contact: "headset", testimonials: "reviews", categories: "folders",
+  new_arrivals: "box", food_menu: "menu", fashion_collection: "bag", beauty_collection: "brush",
+  electronics_collection: "box", home_collection: "warehouse",
+};
+const pageIcons: Record<PageKind, SidebarIconName> = Object.fromEntries(
+  Object.keys(themePageKinds).map(kind => [kind, kind === "home" ? "overview" : kind === "product" ? "bag" : kind === "cart" ? "cart" : "pages"]),
+) as Record<PageKind, SidebarIconName>;
+const blockIcon = (block: ThemeBlock): SidebarIconName => block.builder ? builderIcons[block.builder.type] : blockIcons[block.kind];
+type EditorPanel = "components" | "templates" | "layers" | "pages" | "design";
+const editorPanels: { id: Exclude<EditorPanel, "templates">; label: string; icon: SidebarIconName }[] = [
+  { id: "components", label: "Thêm", icon: "plus" },
+  { id: "layers", label: "Lớp", icon: "layers" },
+  { id: "pages", label: "Trang", icon: "pages" },
+  { id: "design", label: "Thiết kế", icon: "brush" },
+];
 
 function ProductDetailPreview({ appearance, selection }: { appearance?: ProductDetailAppearance; selection?: ProductDetailSelection }) {
   return <div inert={!selection} aria-label="Chi tiết sản phẩm minh họa">
@@ -89,21 +112,24 @@ export type StudioPageTools = {
   pages: string; components: string;
   initialPage?: string;
   templates?: BuilderTemplate[];
-  visualEditor?: { title: string; publishHref: string };
+  visualEditor?: { title: string; publishHref: string; detailsHref?: string };
   upload?: (form: FormData) => Promise<{ key?: string; error?: string }>;
 };
 
-export default function ThemePageEditor({ pages, update, family, readOnly, width, disabledComponents = [], deprecatedComponents = [], maxCustomPages = 16, studio, navigation = true, previewRevision = 0, preset, zoom = 1, pagePreview = false, storePreview, themeSettings }: {
+export default function ThemePageEditor({ pages, update, family, readOnly, width, disabledComponents = [], deprecatedComponents = [], maxCustomPages = 16, studio, navigation = true, previewRevision = 0, preset, zoom = 1, pagePreview = false, storePreview, themeSettings, toolbarSlot, onNavigationChange }: {
   pages: ThemePage[]; update: (pages: ThemePage[] | ((current: ThemePage[]) => ThemePage[]), separateHistory?: boolean) => void;
   family?: string; readOnly: boolean; width: number; disabledComponents?: string[]; deprecatedComponents?: string[]; maxCustomPages?: number;
   studio?: StudioPageTools; navigation?: boolean; previewRevision?: number; preset?: string; zoom?: number; pagePreview?: boolean; storePreview?: BlockData;
   themeSettings?: ReactNode;
+  /** Visual editor only: element in the command bar that receives the page picker. */
+  toolbarSlot?: HTMLElement | null;
+  onNavigationChange?: (open: boolean) => void;
 }) {
   const previewDialog = useRef<HTMLDialogElement>(null);
   const productInspector = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [canvasWidth, setCanvasWidth] = useState(0);
-  const [paletteView, setPaletteView] = useState<"components" | "templates" | "layers">("components");
+  const [paletteView, setPaletteView] = useState<EditorPanel>("components");
   const [paletteSearch, setPaletteSearch] = useState("");
   const [inspectorView, setInspectorView] = useState<"content" | "design" | "advanced">("content");
   const [pageId, setPageId] = useState(studio?.initialPage ?? "");
@@ -190,6 +216,17 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
   function edit(patch: Partial<ThemePage>) {
     update(pages.map(item => item.id === page.id ? { ...item, ...patch } : item));
   }
+  function selectPage(id: string) {
+    setPageId(id); setBlockId(""); setCartSelection(undefined); setCartScreen("cart"); setCheckoutSelection(undefined);
+    setDetailSelection(undefined); setMenuSelected(false); setBrandSelection(undefined); setCartIconSelected(false);
+  }
+  function openPanel(panel: EditorPanel) {
+    // Clicking the open panel's rail button collapses the sidebar; any other button opens it.
+    const active = paletteView === panel || (panel === "components" && paletteView === "templates");
+    if (active && navigation) { onNavigationChange?.(false); return; }
+    setPaletteView(panel);
+    if (!navigation) onNavigationChange?.(true);
+  }
   function add(kind: PageKind) {
     if (pages.length >= 16 || (kind === "custom" ? !canAddCustom : pages.some(p => p.kind === kind))) return;
     const id = crypto.randomUUID();
@@ -240,7 +277,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
       if (Object.hasOwn(pageBuilderRegistry, type)) insertBlock(placeInRegion(createBuilderBlock(type as BuilderType, crypto.randomUUID()), region), target);
     } else if (addingTemplate) {
       const template = studio?.templates?.find(item => item.id === event.dataTransfer.getData(templateType));
-      if (template) insertBlock(placeInRegion({ ...createBuilderBlock(template.builder.type, crypto.randomUUID()), builder: template.builder }, region), target);
+      if (template) insertBlock(placeInRegion(templateBlock(template), region), target);
     } else {
       const id = event.dataTransfer.getData(rearrangeType);
       const block = page.blocks.find(item => item.id === id);
@@ -252,14 +289,29 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
       edit({ blocks });
     }
   }
+  /** New block from a library template: content and design are copied, never linked. */
+  function templateBlock(template: BuilderTemplate): ThemeBlock {
+    const block = { ...createBuilderBlock(template.builder.type, crypto.randomUUID()), builder: template.builder };
+    return template.appearance ? { ...block, appearance: { ...template.appearance } } : block;
+  }
   function insertTemplate(template: BuilderTemplate, before?: string) {
-    insertBlock({ ...createBuilderBlock(template.builder.type, crypto.randomUUID()), builder: template.builder }, before);
+    insertBlock(templateBlock(template), before);
   }
   function duplicateBlock(block: ThemeBlock, index: number) {
     insertBlock({ ...block, id: crypto.randomUUID() }, page.blocks[index + 1]?.id);
   }
   function deleteBlock(block: ThemeBlock) {
-    if (window.confirm("Xóa component khỏi bản nháp?")) edit({ blocks: page.blocks.filter(item => item.id !== block.id) });
+    if (!window.confirm("Xóa component khỏi bản nháp?")) return;
+    edit({ blocks: page.blocks.filter(item => item.id !== block.id) });
+    if (blockId === block.id) setBlockId("");
+  }
+  function toggleHidden(block: ThemeBlock) {
+    edit({ blocks: page.blocks.map(item => item.id === block.id ? { ...item, hidden: !item.hidden } : item) });
+  }
+  /** Block next to this one within the same column region (blocks move inside their region only). */
+  function neighborOf(block: ThemeBlock, offset: -1 | 1) {
+    const peers = columns ? page.blocks.filter(item => item.region === block.region) : page.blocks;
+    return peers[peers.indexOf(block) + offset];
   }
   function editBlock(patch: Partial<ThemeBlock>) {
     edit({ blocks: page.blocks.map(block => {
@@ -304,9 +356,74 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
       setUploading(false);
     }
   }
+  const pageLayoutControls = studio && !readOnly && page && <>
+    {page.kind !== "cart" && <label>Bố cục trang
+      <select value={columns ?? ""} onChange={event => {
+        const meta = { ...page.meta };
+        const layout = event.target.value as keyof typeof pageColumnLayouts;
+        if (Object.hasOwn(pageColumnLayouts, layout)) meta.columns = layout;
+        else delete meta.columns;
+        edit({ meta });
+      }}>
+        <option value="">Một cột</option>
+        {Object.entries(pageColumnLayouts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select>
+    </label>}
+    {page.kind === "cart" && !showingCheckout && <details open>
+      <summary>Bố cục giỏ hàng bán lẻ</summary>
+      <label>Tỷ lệ danh sách / tóm tắt · {cartPercent === undefined ? "Mặc định" : `${cartPercent}% / ${100 - cartPercent}%`}
+        <input type="range" min={cartColumnRange.min} max={cartColumnRange.max}
+          value={cartPercent ?? cartColumnRange.initial}
+          aria-valuetext={cartPercent === undefined ? "Mặc định" : `${cartPercent}% danh sách, ${100 - cartPercent}% tóm tắt`}
+          onChange={event => edit({ meta: { ...page.meta, cart: { ...page.meta?.cart, columns: Number(event.target.value) } } })} />
+      </label>
+      <button type="button" disabled={cartPercent === undefined} onClick={() => {
+          const cart = { ...page.meta?.cart };
+          delete cart.columns;
+          edit({ meta: { ...page.meta, cart } });
+      }}>Dùng tỷ lệ mặc định</button>
+      <small>Hai cột xếp dọc khi vùng hiển thị hẹp hơn 720 px.</small>
+    </details>}
+  </>;
+  const homeId = findThemeHome(pages)?.id;
+  const pagesPanel = visualEditor && page && <div className="theme-editor-panel-body">
+    <h3>Trang của giao diện</h3>
+    <ul className="theme-editor-page-list">{pages.map(item => <li key={item.id}>
+      <button type="button" aria-current={item.id === page.id ? "page" : undefined} onClick={() => selectPage(item.id)}>
+        <SidebarIcon name={pageIcons[item.kind]} /><span>{item.title || themePageKinds[item.kind]}</span>
+        {homeId === item.id && <small>Trang chủ</small>}{!item.visible && <small>Ẩn</small>}
+      </button>
+    </li>)}</ul>
+    {!readOnly && <div className="theme-editor-add-pages">
+      {(["home", "product", "cart"] as const).filter(kind => pages.length < 16 && !pages.some(item => item.kind === kind)).map(kind =>
+        <button key={kind} type="button" onClick={() => add(kind)}><SidebarIcon name="plus" /> Thêm trang {themePageKinds[kind]}</button>)}
+    </div>}
+    {studio && <Link className="theme-editor-panel-link" href={studio.pages}>Quản lý trang, SEO và trang tùy chỉnh →</Link>}
+    {pageLayoutControls && <div className="theme-editor-panel-section"><h4>Bố cục trang đang sửa</h4>{pageLayoutControls}</div>}
+  </div>;
+  const designPanel = visualEditor && <div className="theme-editor-panel-body">
+    <h3>Thiết kế chung</h3>
+    {themeSettings ?? <p>Không có thiết lập.</p>}
+    <p className="theme-editor-hint">Thứ tự khối trang chủ, kiểu giao diện và số cột sản phẩm nằm ở mục <b>Bố cục chung</b> trên thanh công cụ.</p>
+  </div>;
+  const cartSteps = studio && page?.kind === "cart" && <div className="theme-studio-tools" role="group" aria-label="Bước mua hàng">
+    <button type="button" aria-pressed={!showingCheckout} onClick={() => setCartScreen("cart")}>Giỏ hàng</button>
+    <button type="button" aria-pressed={showingCheckout} onClick={() => { setBlockId(""); setCartScreen("checkout"); }}>Thanh toán</button>
+  </div>;
   return <section className="theme-studio-panel theme-page-editor">
     <h3>Trang và thư viện component</h3>
-    {studio && <nav className="theme-studio-tools" aria-label="Điều hướng thiết kế">
+    {visualEditor && toolbarSlot && createPortal(<>
+      {pages.length > 0 && <label className="theme-editor-page-picker"><SidebarIcon name={page ? pageIcons[page.kind] : "pages"} />
+        <span className="theme-editor-sr">Trang đang sửa</span>
+        <select value={page?.id} onChange={event => selectPage(event.target.value)}>
+          {pages.map(item => <option key={item.id} value={item.id}>{item.title || themePageKinds[item.kind]}</option>)}
+        </select>
+      </label>}
+      {cartSteps}
+      {page && <button type="button" className="theme-editor-preview-button" title="Xem trước toàn trang" onClick={() => previewDialog.current?.showModal()}>
+        <SidebarIcon name="eye" /> Xem trước</button>}
+    </>, toolbarSlot)}
+    {studio && !visualEditor && <nav className="theme-studio-tools" aria-label="Điều hướng thiết kế">
       <Link href={studio.pages}>Quản lý và tạo trang</Link><Link href={studio.components}>Thư viện Component</Link>
       {!readOnly && pages.length < 16 && !pages.some(item => item.kind === "home") &&
         <button type="button" onClick={() => add("home")}>Thêm trang Trang chủ</button>}
@@ -330,13 +447,10 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
               retailNavigation={menuPreview ? <RetailThemeNavigation navigation={menuPreview} preview /> : undefined} />}
       </div>
     </dialog>}
-    {pages.length > 0 && <label>Trang<select value={page?.id} onChange={event => { setPageId(event.target.value); setBlockId(""); setCartSelection(undefined); setCartScreen("cart"); setCheckoutSelection(undefined); setDetailSelection(undefined); setMenuSelected(false); setBrandSelection(undefined); setCartIconSelected(false); }}>
+    {!visualEditor && pages.length > 0 && <label>Trang<select value={page?.id} onChange={event => selectPage(event.target.value)}>
       {pages.map(item => <option key={item.id} value={item.id}>{item.title || themePageKinds[item.kind]}</option>)}
     </select></label>}
-    {studio && page?.kind === "cart" && <div className="theme-studio-tools" role="group" aria-label="Bước mua hàng">
-      <button type="button" aria-pressed={!showingCheckout} onClick={() => setCartScreen("cart")}>Giỏ hàng</button>
-      <button type="button" aria-pressed={showingCheckout} onClick={() => { setBlockId(""); setCartScreen("checkout"); }}>Thanh toán</button>
-    </div>}
+    {!visualEditor && cartSteps}
     {studio && !page && <p>Chưa có trang. Tạo trang trong Quản lý trang để bắt đầu.</p>}
     {!readOnly && !studio && <div className="theme-editor-switch" role="group" aria-label="Công cụ trang">{(["pages","components","layers"] as const).map((tab, index) =>
       <button type="button" key={tab} aria-pressed={tab === view} onClick={() => setView(tab)}>{["Trang", "Component", "Lớp"][index]}</button>)}</div>}
@@ -384,9 +498,18 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
         <button key={kind} type="button" disabled={page.blocks.length >= 16} draggable={page.blocks.length < 16}
           onDragStart={event => event.dataTransfer.setData(componentType, kind)} onClick={() => addBlock(kind)}>+ {themeBlocks[kind].label}</button>)}
     </div>}
-    {page && (studio || view === "layers" || view === "components" || readOnly) && <div className={`theme-studio-grid${studio && !navigation ? " is-collapsed" : ""}`}>
+    {page && (studio || view === "layers" || view === "components" || readOnly) && <div className={visualEditor
+      ? `theme-studio-grid theme-editor-grid${navigation ? "" : " is-panel-closed"}`
+      : `theme-studio-grid${studio && !navigation ? " is-collapsed" : ""}`}>
+      {visualEditor && <nav className="theme-editor-rail" aria-label="Bảng công cụ">
+        {editorPanels.map(item => {
+          const active = navigation && (paletteView === item.id || (item.id === "components" && paletteView === "templates"));
+          return <button key={item.id} type="button" aria-pressed={active} title={active ? `Thu gọn ${item.label}` : item.label}
+            onClick={() => openPanel(item.id)}><SidebarIcon name={item.icon} /><span>{item.label}</span></button>;
+        })}
+      </nav>}
       <div className="theme-studio-panel theme-layer-list" hidden={Boolean(studio && !navigation)}>
-        {showingDetail ? <>
+        {visualEditor && paletteView === "pages" ? pagesPanel : visualEditor && paletteView === "design" ? designPanel : showingDetail ? <>
           <h3>Các vùng chi tiết sản phẩm</h3>
           {(Object.keys(productDetailPanels) as ProductDetailPanel[]).map(panel => <button key={panel} type="button"
             disabled={readOnly} aria-pressed={detailPanel === panel} onClick={() => setDetailSelection(panel)}>{productDetailPanels[panel]}</button>)}
@@ -395,19 +518,19 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
           {(Object.keys(checkoutPanels) as CheckoutPanel[]).map(panel => <button key={panel} type="button"
             disabled={readOnly} aria-pressed={checkoutPanel === panel} onClick={() => setCheckoutSelection(panel)}>{checkoutPanels[panel]}</button>)}
         </> : <>
-        {visualEditor && <>
+        {visualEditor && paletteView !== "layers" && <>
           <h3>Thêm phần tử</h3>
           <div className="theme-editor-tabs" role="group" aria-label="Thư viện phần tử">
             <button type="button" aria-pressed={paletteView === "components"} onClick={() => setPaletteView("components")}>Component</button>
             <button type="button" aria-pressed={paletteView === "templates"} onClick={() => setPaletteView("templates")}>Khối có sẵn</button>
-            <button type="button" aria-pressed={paletteView === "layers"} onClick={() => setPaletteView("layers")}>Các lớp</button>
           </div>
-          {paletteView !== "layers" && <label className="theme-editor-search"><SidebarIcon name="search" />
+          <label className="theme-editor-search"><SidebarIcon name="search" />
             <input type="search" aria-label="Tìm phần tử" placeholder="Tìm phần tử…" value={paletteSearch} onChange={event => setPaletteSearch(event.target.value)} />
-          </label>}
+          </label>
+          <p className="theme-editor-hint">Bấm để thêm vào cuối trang, hoặc kéo thả vào vị trí trên canvas.</p>
         </>}
         {(!visualEditor || paletteView === "layers") && <>
-        {!visualEditor && <h3>Các lớp</h3>}{page.blocks.length === 0 && <p>Chưa có component.</p>}
+        <h3>Các lớp</h3>{page.blocks.length === 0 && <p>Chưa có component.</p>}
         {showingRetailMenu && !readOnly && <button type="button" aria-pressed={editingMenu}
           onClick={() => { setBlockId(""); setBrandSelection(undefined); setCartIconSelected(false); setMenuSelected(true); }}>Menu đầu trang bán lẻ</button>}
         {page.blocks.filter(block => !readOnly || !block.hidden).map((block, index) => <div className="theme-layer-row" key={block.id} draggable={!readOnly}
@@ -418,20 +541,24 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
               setPropertySelection(undefined);
               setBlockId(block.id);
             }}>
+              {visualEditor && <SidebarIcon name={blockIcon(block)} />}
               {blockLabel(block)}{block.hidden ? " · Ẩn" : ""}
               {statusOf(block.kind) !== "active" && ` · ${componentStatuses[statusOf(block.kind)]}`}
             </button>}
-          {!readOnly && <><button type="button" aria-label="Đưa component lên" disabled={index === 0} onClick={() => move(block.id, page.blocks[index-1].id)}>↑</button><button type="button" aria-label="Đưa component xuống" disabled={index === page.blocks.length-1} onClick={() => move(block.id, page.blocks[index+1].id)}>↓</button></>}
+          {!readOnly && <><button type="button" aria-label="Đưa component lên" title="Đưa lên" disabled={index === 0} onClick={() => move(block.id, page.blocks[index-1].id)}>{visualEditor ? <SidebarIcon name="arrowUp" /> : "↑"}</button><button type="button" aria-label="Đưa component xuống" title="Đưa xuống" disabled={index === page.blocks.length-1} onClick={() => move(block.id, page.blocks[index+1].id)}>{visualEditor ? <SidebarIcon name="arrowDown" /> : "↓"}</button></>}
+          {!readOnly && visualEditor && <button type="button" aria-label={block.hidden ? `Hiện ${blockLabel(block)}` : `Ẩn ${blockLabel(block)}`}
+            title={block.hidden ? "Hiện khối" : "Ẩn khối"} aria-pressed={block.hidden} onClick={() => toggleHidden(block)}>
+            <SidebarIcon name={block.hidden ? "eyeOff" : "eye"} /></button>}
         </div>)}
         </>}
-        {studio && (!visualEditor || paletteView !== "layers") && <details className="theme-editor-palette" open={visualEditor || undefined}><summary>Thêm component</summary>
+        {studio && (!visualEditor || paletteView === "components" || paletteView === "templates") && <details className="theme-editor-palette" open={visualEditor || undefined}><summary>Thêm component</summary>
           {(!visualEditor || paletteView === "components") && <>
           {allowedKinds.includes("announcement") && <fieldset><legend>Dựng trang</legend>
             {(Object.keys(pageBuilderRegistry) as BuilderType[]).filter(type => searchPalette(builderDefinition(type).label)).map(type => <button type="button" key={type}
               disabled={page.blocks.length >= 16} draggable={page.blocks.length < 16}
               onDragStart={event => event.dataTransfer.setData(builderType, type)} onDragEnd={() => setDropPosition(undefined)}
               onClick={() => insertBlock(placeInRegion(createBuilderBlock(type, crypto.randomUUID()), columns && type === "sidebar" ? "sidebar" : undefined))}>
-              {visualEditor && <span className="theme-editor-tile-icon"><SidebarIcon name={type === "hero" ? "image" : type === "products" ? "components" : "pages"} /></span>}
+              {visualEditor && <span className="theme-editor-tile-icon"><SidebarIcon name={builderIcons[type]} /></span>}
               {!visualEditor && "+ "}{builderDefinition(type).label}</button>)}
           </fieldset>}
           {!allowedKinds.length && <p>Không có component được phép thêm.</p>}
@@ -441,7 +568,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
             return <fieldset key={group}><legend>{label}</legend>{kinds.map(kind => {
               return <button type="button" key={kind} disabled={page.blocks.length >= 16} draggable={page.blocks.length < 16}
                 onDragStart={event => event.dataTransfer.setData(componentType, kind)} title={themeBlocks[kind].description} onClick={() => addBlock(kind)}>
-                {visualEditor && <span className="theme-editor-tile-icon"><SidebarIcon name={group === "catalog" ? "bag" : "pages"} /></span>}
+                {visualEditor && <span className="theme-editor-tile-icon"><SidebarIcon name={blockIcons[kind]} /></span>}
                 {!visualEditor && "+ "}{themeBlocks[kind].label}
               </button>;
             })}</fieldset>;
@@ -457,34 +584,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
               {!visualEditor && "+ "}{template.name}</button>)}
           </fieldset>}
         </details>}
-        {themeSettings}
-        {studio && !readOnly && page.kind !== "cart" && <label>Bố cục trang
-          <select value={columns ?? ""} onChange={event => {
-            const meta = { ...page.meta };
-            const layout = event.target.value as keyof typeof pageColumnLayouts;
-            if (Object.hasOwn(pageColumnLayouts, layout)) meta.columns = layout;
-            else delete meta.columns;
-            edit({ meta });
-          }}>
-            <option value="">Một cột</option>
-            {Object.entries(pageColumnLayouts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>}
-        {studio && !readOnly && page.kind === "cart" && !showingCheckout && <details open>
-          <summary>Bố cục giỏ hàng bán lẻ</summary>
-          <label>Tỷ lệ danh sách / tóm tắt · {cartPercent === undefined ? "Mặc định" : `${cartPercent}% / ${100 - cartPercent}%`}
-            <input type="range" min={cartColumnRange.min} max={cartColumnRange.max}
-              value={cartPercent ?? cartColumnRange.initial}
-              aria-valuetext={cartPercent === undefined ? "Mặc định" : `${cartPercent}% danh sách, ${100 - cartPercent}% tóm tắt`}
-              onChange={event => edit({ meta: { ...page.meta, cart: { ...page.meta?.cart, columns: Number(event.target.value) } } })} />
-          </label>
-          <button type="button" disabled={cartPercent === undefined} onClick={() => {
-              const cart = { ...page.meta?.cart };
-              delete cart.columns;
-              edit({ meta: { ...page.meta, cart } });
-          }}>Dùng tỷ lệ mặc định</button>
-          <small>Hai cột xếp dọc khi vùng hiển thị hẹp hơn 720 px.</small>
-        </details>}
+        {!visualEditor && <>{themeSettings}{pageLayoutControls}</>}
         </>}
       </div>
       <div className="theme-studio-canvas" key={previewRevision} ref={canvasRef}>{renderPreview && <p className="theme-studio-fixture">{storePreview ? storePreview.store.name : "Dữ liệu minh họa"} · {width} px</p>}
@@ -494,7 +594,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
           if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDropPosition(undefined);
         }}
         data-page-template={themePageTemplate(page)} style={renderPreview ? { width, zoom: Math.max(0.2, fitZoom) } : { maxWidth: width }}>
-        {!readOnly && !showingDetail && page.kind !== "cart" && !page.blocks.some(block => !block.hidden && blockCompatible(block.kind, family)) && <p>Kéo component vào đây để thêm vào trang.</p>}
+        {!readOnly && !showingDetail && page.kind !== "cart" && !page.blocks.some(block => (visualEditor || !block.hidden) && blockCompatible(block.kind, family)) && <p>Kéo component vào đây để thêm vào trang.</p>}
         {renderPreview && !showingDetail && page.kind !== "home" && !(studio && page.kind === "cart") && <h1>{page.title}</h1>}
         {showingRetailMenu && <div className="retail-header-appearance-preview">
           <RetailThemeBrand name={brandName} appearance={page.meta?.retailBrand} home="/" preview selected={editingBrand}
@@ -514,11 +614,12 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
           active: cartPanel,
           select: panel => { setBlockId(""); setCartSelection({ pageId: page.id, panel }); },
         }} />}
-        {!showingCheckout && !showingDetail && <ThemePageColumns columns={columns} blocks={page.blocks.filter(block => !block.hidden && (!renderPreview || blockCompatible(block.kind, family)))}
+        {/* The visual editor keeps hidden blocks on the canvas (dimmed) so they can be shown again in place. */}
+        {!showingCheckout && !showingDetail && <ThemePageColumns columns={columns} blocks={page.blocks.filter(block => (visualEditor || !block.hidden) && (!renderPreview || blockCompatible(block.kind, family)))}
           sidebarPlaceholder={columns && !readOnly ? <div className="theme-sidebar-drop" data-active={dropPosition === "sidebar-end" || undefined}
             onDragOver={event => acceptDrop(event, undefined, true)} onDrop={event => acceptDrop(event, undefined, true)}>Thả component vào cột phụ</div> : undefined}
           renderBlock={block => renderPreview
-        ? <section key={block.id} className="published-theme-block studio-preview-block" style={blockAppearanceStyle(block.appearance)} data-block-appearance={Boolean(block.appearance) || undefined} data-block-text={Boolean(block.appearance?.text) || undefined} data-builder-block={Boolean(block.builder) || undefined} data-selected={selected?.id === block.id} data-drop-before={dropPosition === block.id || undefined}
+        ? <section key={block.id} className="published-theme-block studio-preview-block" style={blockAppearanceStyle(block.appearance)} data-block-appearance={Boolean(block.appearance) || undefined} data-block-text={Boolean(block.appearance?.text) || undefined} data-builder-block={Boolean(block.builder) || undefined} data-selected={selected?.id === block.id} data-drop-before={dropPosition === block.id || undefined} data-hidden={(visualEditor && block.hidden) || undefined}
           draggable={Boolean((studio || storePreview) && !readOnly && !block.builder?.freeLayout)}
           onDragStart={event => event.dataTransfer.setData(rearrangeType, block.id)} onDragEnd={() => setDropPosition(undefined)}
           onDragOver={event => acceptDrop(event, block.id)}
@@ -530,7 +631,24 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
             setBlockId(block.id);
           } : undefined}>
           {visualEditor && selected?.id === block.id && <span className="theme-editor-active-block">{blockLabel(block)}</span>}
-          {!readOnly && (studio || storePreview) && <div className="builder-block-tools" role="group" aria-label={`Thao tác với ${blockLabel(block)}`}>
+          {visualEditor && block.hidden && <span className="theme-editor-hidden-badge"><SidebarIcon name="eyeOff" /> Đang ẩn</span>}
+          {!readOnly && visualEditor && <div className="builder-block-tools theme-editor-block-tools" role="toolbar" aria-label={`Thao tác với ${blockLabel(block)}`}>
+            {block.builder?.type === "hero" && <button type="button" className="is-text" title="Chỉnh vùng nội dung Banner"
+              onClick={event => { event.stopPropagation(); selectBanner(block.id, ["content"]); }}>Nội dung</button>}
+            {([-1, 1] as const).map(offset => {
+              const neighbor = neighborOf(block, offset);
+              const label = offset < 0 ? "Đưa khối lên" : "Đưa khối xuống";
+              return <button key={offset} type="button" title={label} aria-label={label} disabled={!neighbor}
+                onClick={() => neighbor && move(block.id, neighbor.id)}><SidebarIcon name={offset < 0 ? "arrowUp" : "arrowDown"} /></button>;
+            })}
+            <button type="button" title="Nhân bản" aria-label="Nhân bản" disabled={page.blocks.length >= 16 || !allowedKinds.includes(block.kind)}
+              onClick={() => duplicateBlock(block, page.blocks.indexOf(block))}><SidebarIcon name="copy" /></button>
+            <button type="button" title={block.hidden ? "Hiện khối trên website" : "Ẩn khối khỏi website"} aria-label={block.hidden ? "Hiện khối" : "Ẩn khối"}
+              aria-pressed={block.hidden} onClick={() => toggleHidden(block)}><SidebarIcon name={block.hidden ? "eyeOff" : "eye"} /></button>
+            <button type="button" className="is-danger" title="Xóa khối" aria-label="Xóa khối"
+              onClick={event => { event.stopPropagation(); deleteBlock(block); }}><SidebarIcon name="trash" /></button>
+          </div>}
+          {!readOnly && !visualEditor && (studio || storePreview) && <div className="builder-block-tools" role="group" aria-label={`Thao tác với ${blockLabel(block)}`}>
             {studio && block.builder?.type === "hero" && <button type="button" title="Chỉnh vùng nội dung Banner"
               onClick={event => { event.stopPropagation(); selectBanner(block.id, ["content"]); }}>Nội dung</button>}
             {[-1, 1].map(offset => {
@@ -637,8 +755,14 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
           edit({ meta });
         }} />
       </aside>}
-      {studio && !editingMenu && !editingBrand && !editingCartIcon && (!selected || showingDetail) && !cartPanel && !checkoutPanel && !detailPanel && <aside className="theme-studio-panel"><h3>Thuộc tính</h3>
+      {studio && !editingMenu && !editingBrand && !editingCartIcon && (!selected || showingDetail) && !cartPanel && !checkoutPanel && !detailPanel && <aside className="theme-studio-panel theme-editor-inspector-empty"><h3>Thuộc tính</h3>
+        {visualEditor && <span className="theme-editor-empty-icon" aria-hidden="true"><SidebarIcon name="components" /></span>}
         <p>{showingDetail ? "Chọn vùng cần chỉnh trên canvas hoặc trong danh sách bên trái." : showingCheckout ? "Chọn một vùng thanh toán trên canvas." : page.kind === "cart" ? "Chọn tiêu đề, danh sách sản phẩm hoặc tóm tắt đơn hàng trên canvas." : "Chọn component trên canvas hoặc trong danh sách lớp."}</p>
+        {visualEditor && !showingDetail && page.kind !== "cart" && <dl className="theme-editor-page-summary">
+          <div><dt>Trang</dt><dd>{page.title || themePageKinds[page.kind]}</dd></div>
+          <div><dt>Số khối</dt><dd>{page.blocks.length} / 16</dd></div>
+          <div><dt>Đang ẩn</dt><dd>{page.blocks.filter(block => block.hidden).length}</dd></div>
+        </dl>}
       </aside>}
       {!readOnly && selected && inspectorSelection && inspectorPath && !showingCheckout && !showingDetail &&
         <ThemePropertiesInspector key={JSON.stringify(inspectorPath)} node={inspectorSelection.node}
@@ -694,7 +818,8 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
           <option value="">Nội dung chính</option><option value="sidebar">Cột phụ</option>
         </select></label>}
         </>}
-        {(!visualEditor || inspectorView === "design") && <BlockAppearanceFields value={selected.appearance} onChange={appearance => editBlock({ appearance })} />}
+        {(!visualEditor || inspectorView === "design") && <BlockAppearanceFields value={selected.appearance} onChange={appearance => editBlock({ appearance })}
+          extended={Boolean(studio)} upload={studio?.upload} />}
         </>}
         {studio?.upload && !productPart && selectedFields.includes("image") && (!visualEditor || inspectorView === "content") && <>
           <label>Ảnh nội dung <input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={event => {

@@ -5,13 +5,12 @@ import { redirect } from "next/navigation";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
 import { themeImageUrl } from "@/lib/theme-library";
-import { defaultThemeManifest, themeFamilies, themeIdPattern } from "@/lib/theme-studio";
+import { themeFamilies, themeIdPattern } from "@/lib/theme-studio";
 
 export async function saveLibraryTheme(_: string, form: FormData) {
   const supabase = await createClient();
   await requirePlatformAdminAccess(supabase);
   const theme = String(form.get("theme") ?? "");
-  const source = String(form.get("source") ?? "");
   const revision = String(form.get("revision") ?? "");
   const title = String(form.get("title") ?? "").trim();
   const slug = String(form.get("slug") ?? "").trim();
@@ -20,22 +19,27 @@ export async function saveLibraryTheme(_: string, form: FormData) {
   const category = String(form.get("category") ?? "").trim();
   const image = String(form.get("image") ?? "").trim();
   const thumbnail = String(form.get("thumbnail") ?? "").trim();
-  if ((theme && source) || (theme && !themeIdPattern.test(theme)) || (source && !themeIdPattern.test(source))
+  const rawPrice = String(form.get("price") ?? "").trim();
+  const compatibility = [...new Set(form.getAll("compatibility").map(String))].filter(item => item !== family);
+  // Edits metadata of an existing theme; creating and copying go through the library wizard.
+  if (!themeIdPattern.test(theme)
     || !/^\d{1,10}$/.test(revision) || Number(revision) > 2147483647
     || title.length < 2 || title.length > 100 || slug.length > 80 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
     || summary.length > 1000 || category.length > 80 || !Object.hasOwn(themeFamilies, family)
-    || !themeImageUrl(image) || !themeImageUrl(thumbnail)) return "Kiểm tra tên, mã giao diện, ngành hàng và URL ảnh HTTPS.";
+    || compatibility.some(item => !Object.hasOwn(themeFamilies, item))
+    || !/^d{1,9}$/.test(rawPrice) || Number(rawPrice) > 100_000_000
+    || !themeImageUrl(image) || !themeImageUrl(thumbnail)) return "Kiểm tra tên, mã giao diện, ngành hàng, giá bán và URL ảnh HTTPS.";
 
-  const { data, error } = await supabase.rpc("admin_save_theme_library", {
-    theme: theme || null, copy_from: source || null, expected_revision: Number(revision),
-    title, slug, summary, family, theme_category: category, image_url: image || null, thumbnail: thumbnail || null,
-    initial_config: theme || source ? null : defaultThemeManifest,
+  const { data, error } = await supabase.rpc("admin_save_theme_details", {
+    theme, expected_revision: Number(revision), title, slug, summary, family, compatibility,
+    price: Number(rawPrice), theme_category: category, image_url: image || null, thumbnail: thumbnail || null,
   });
   if (error?.code === "23505") return "Mã giao diện đã được sử dụng. Hãy chọn mã khác.";
-  if (error?.code === "40001") return "Bản nháp vừa thay đổi. Hãy làm mới dữ liệu trước khi lưu lại.";
+  if (error?.code === "40001") return "Giao diện vừa được lưu ở nơi khác (ví dụ Theme Studio). Hãy làm mới trang rồi lưu lại.";
+  if (error?.code === "PGRST202") return "Database chưa có hàm lưu thông tin giao diện. Hãy chạy migration 202611290006.";
   if (error || typeof data !== "string" || !themeIdPattern.test(data)) return "Chưa lưu được giao diện. Hãy thử lại.";
   revalidatePath("/admin/themes", "layout");
-  redirect(`/admin/themes?theme=${data}&message=${source ? "copied" : theme ? "saved" : "created"}`);
+  redirect(`/admin/themes?theme=${data}&message=saved`);
 }
 
 export async function changeLibraryTheme(_: string, form: FormData) {

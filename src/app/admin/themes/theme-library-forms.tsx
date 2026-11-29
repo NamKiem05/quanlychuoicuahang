@@ -8,24 +8,27 @@ import { changeLibraryTheme, saveLibraryTheme } from "./theme-library-actions";
 type Metadata = {
   id: string; name: string; theme_slug: string; description: string; category: string;
   primary_family: string; draft_revision: number; preview_url: string | null; thumbnail_url: string | null;
+  price_vnd: number; compatible_families: string[];
 };
 
-export function LibraryMetadataForm({ item, copy = false, copySlug }: { item?: Metadata; copy?: boolean; copySlug?: string }) {
+export function LibraryMetadataForm({ item }: { item: Metadata }) {
   const [error, action, pending] = useActionState(saveLibraryTheme, "");
-  const title = copy ? "Tạo bản sao" : item ? "Lưu thông tin" : "Tạo bản nháp";
   const [values, setValues] = useState({
-    title: copy && item ? `${item.name.slice(0, 89)} – bản sao` : item?.name ?? "",
-    slug: (copy ? copySlug : item?.theme_slug) ?? "",
-    family: item?.primary_family ?? "general", category: item?.category ?? "",
-    thumbnail: item?.thumbnail_url ?? "", image: item?.preview_url ?? "", summary: item?.description ?? "",
+    title: item.name, slug: item.theme_slug, family: item.primary_family, category: item.category ?? "",
+    thumbnail: item.thumbnail_url ?? "", image: item.preview_url ?? "", summary: item.description ?? "",
+    price: String(item.price_vnd ?? 0),
   });
+  const [compatibility, setCompatibility] = useState<string[]>(item.compatible_families ?? []);
+  function toggleFamily(key: string, checked: boolean) {
+    setCompatibility(current => checked ? [...current, key] : current.filter(item => item !== key));
+  }
   function change({ target: { name, value } }: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     setValues(fields => ({ ...fields, [name]: value }));
   }
   return <form action={action} className="theme-form">
     {error && <Toast key={error} message={error} variant="error" />}
-    <input type="hidden" name={copy ? "source" : "theme"} value={item?.id ?? ""} />
-    <input type="hidden" name="revision" value={item?.draft_revision ?? 0} />
+    <input type="hidden" name="theme" value={item.id} />
+    <input type="hidden" name="revision" value={item.draft_revision} />
     <div className="theme-form-grid">
       <label>Tên <input name="title" required minLength={2} maxLength={100} value={values.title} onChange={change} /></label>
       <label>Mã định danh <input name="slug" required maxLength={80} pattern="[a-z0-9]+(-[a-z0-9]+)*"
@@ -36,12 +39,16 @@ export function LibraryMetadataForm({ item, copy = false, copySlug }: { item?: M
       <label>Danh mục giao diện <input name="category" maxLength={80} value={values.category} onChange={change} /></label>
       <label>URL thumbnail HTTPS <input type="url" name="thumbnail" pattern="https://.+" maxLength={2048} value={values.thumbnail} onChange={change} /></label>
       <label>URL ảnh xem trước HTTPS <input type="url" name="image" pattern="https://.+" maxLength={2048} value={values.image} onChange={change} /></label>
+      <label>Giá bán một lần (VND) <input name="price" type="number" required min={0} max={100000000} step={1000} value={values.price} onChange={change} /></label>
     </div>
+    <fieldset className="theme-checks"><legend>Ngành tương thích thêm</legend>
+      {Object.entries(themeFamilies).filter(([key]) => key !== values.family).map(([key, label]) =>
+        <label key={key}><input type="checkbox" name="compatibility" value={key} checked={compatibility.includes(key)}
+          onChange={event => toggleFamily(key, event.target.checked)} /> {label}</label>)}
+    </fieldset>
     <label>Mô tả <textarea name="summary" maxLength={1000} value={values.summary} onChange={change} /></label>
-    <p>{copy ? "Bản sao dùng nội dung bản nháp và tham chiếu lại các URL ảnh HTTPS. Dùng URL công khai lâu dài." :
-      item ? "Website và Marketplace tiếp tục dùng thông tin của bản phát hành hiện tại cho đến khi có bản phát hành mới." :
-        "Tài khoản đang đăng nhập được ghi nhận là người tạo. Thiết kế và phiên bản phát hành được quản lý trong Theme Studio."}</p>
-    <button className="theme-primary" type="submit" disabled={pending}>{pending ? "Đang lưu…" : title}</button>
+    <p>Website và Marketplace tiếp tục dùng thông tin và giá của bản phát hành hiện tại cho đến khi có bản phát hành mới. Nội dung trang được soạn trong Theme Studio.</p>
+    <button className="theme-primary" type="submit" disabled={pending}>{pending ? "Đang lưu…" : "Lưu thông tin"}</button>
   </form>;
 }
 

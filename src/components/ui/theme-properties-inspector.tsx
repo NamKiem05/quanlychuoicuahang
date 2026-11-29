@@ -1,5 +1,6 @@
 "use client";
 
+import "./theme-color-field.css";
 import { useState } from "react";
 import { readProperty } from "@/lib/theme-property-access";
 import { maxThemeImageBytes } from "@/lib/theme-studio-image";
@@ -63,13 +64,23 @@ function InspectorField({ field, context, change, upload }: {
           <option value="">Mặc định</option>
           {Object.entries(control.options).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
-        : control.kind === "color" ? <input {...inputProps} type="color" value={typeof effective === "string" ? effective : "#000000"}
-          onChange={event => commit(event.target.value)} />
+        : control.kind === "color" ? <span className="theme-color-field" data-unset={source === "default" || undefined}>
+          {/* Swatch picker plus hex text; empty text means "follow the theme". */}
+          <input {...inputProps} type="color" aria-label={`${field.label}: chọn màu`}
+            value={typeof effective === "string" && /^#[0-9a-f]{6}$/i.test(effective) ? effective : "#ffffff"}
+            onChange={event => commit(event.target.value)} />
+          <input {...inputProps} type="text" aria-label={`${field.label}: mã màu`} maxLength={7} spellCheck={false}
+            placeholder="Theo giao diện" value={source === "default" && invalidText === undefined ? "" : text}
+            onChange={event => {
+              const raw = event.target.value.trim();
+              if (!raw) { reset(); return; }
+              commit(raw.startsWith("#") ? raw.toLowerCase() : `#${raw.toLowerCase()}`, raw);
+            }} />
+        </span>
         : <input {...inputProps} type="file" accept="image/png,image/jpeg,image/webp" disabled={disabled || !upload}
           onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void uploadFile(file); }} />}
     </label>
     {control.kind === "image" && <small>{effective ? "Đã chọn ảnh. Xem ảnh trên Canvas." : "Chưa chọn ảnh."}</small>}
-    {control.kind === "color" && <small>{source === "default" ? "Theo giao diện" : text}</small>}
     {field.help && <small>{field.help}</small>}
     {invalidText !== undefined && <small role="alert">Giá trị chưa hợp lệ.</small>}
     {message && <small role="status">{message}</small>}
