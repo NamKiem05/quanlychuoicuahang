@@ -19,7 +19,7 @@ import "./merchant-forms.css";
 const messages: Record<string,string> = {
   invalid: "Thông tin chưa hợp lệ hoặc cửa hàng đã thay đổi.", failed: "Chưa thực hiện được. Hãy kiểm tra trạng thái giao diện và giấy phép.",
   conflict: "Bản nháp hoặc giao diện đang dùng đã thay đổi. Hãy thử lại.", pending: "Đã tạo đơn chờ chuyển khoản.",
-  claimed: "Giao diện đã có trong thư viện. Anh có thể kích hoạt.", saved: "Đã lưu bản nháp riêng của cửa hàng.",
+  claimed: "Giao diện đã có trong thư viện. Bạn có thể kích hoạt.", saved: "Đã lưu bản nháp riêng của cửa hàng.",
   updated: "Đã cập nhật giao diện đang hiển thị.",
   incompatible_version: "Phiên bản đích xung đột với ngành hàng hoặc cấu hình tùy chỉnh. Website vẫn dùng phiên bản trước.",
 };
@@ -87,7 +87,7 @@ export async function MerchantThemes({ section,query }: { section: StoreThemeSec
         {h.note&&<p>{h.note}</p>}<Link href={`/dashboard/themes/preview?theme=${h.theme_id}&snapshot=${h.id}`}> Xem cấu hình </Link>{h.actor&&<small> · Người thực hiện {h.actor}</small>}
         {existing&&existing.theme_id===h.theme_id&&<form action={manageStoreTheme} className="theme-studio-tools">
         <input type="hidden" name="store" value={store.id}/><input type="hidden" name="theme" value={h.theme_id}/><input type="hidden" name="revision" value={existing.revision}/><input type="hidden" name="snapshot" value={h.id}/>
-        <ConfirmThemeChange operation="restore" label="Khôi phục vào bản nháp" description="Thay bản nháp hiện tại bằng cấu hình đã chọn. Anh có thể xem trước rồi xuất bản."/></form>}</li>)}</ul>}
+        <ConfirmThemeChange operation="restore" label="Khôi phục vào bản nháp" description="Thay bản nháp hiện tại bằng cấu hình đã chọn. Bạn có thể xem trước rồi xuất bản."/></form>}</li>)}</ul>}
         <nav>{historyPage>1&&<Link href={'?page='+(historyPage-1)}>Trang trước </Link>}{(history?.data?.length??0)>20&&<Link href={'?page='+(historyPage+1)}>Trang sau</Link>}</nav></section>}
     {section==="licenses" && <section className="themes-create"><h2>Giấy phép của {store.name}</h2>{licenses?.error?<p role="alert">Chưa đọc được giấy phép.</p>:licenseRows.length?<ul>{licenseRows.map(l=><li key={l.theme_id}><strong>{l.theme_name} · v{l.version}</strong> · {l.purchase_id?'Đã mua':'Được cấp'} · {l.revoked_at?'Đã thu hồi':'Có hiệu lực'} · Cấp ngày {formatTime(l.granted_at)}<p>{l.purchased_at&&"Ngày mua "+formatTime(l.purchased_at)+" · "}{l.activated_at&&"Kích hoạt "+formatTime(l.activated_at)+" · "}Quyền sử dụng cho cửa hàng {store.name}.</p><p>Mã tham chiếu {store.id} / {l.theme_id}</p></li>)}</ul>:<p>Cửa hàng chưa có giấy phép.</p>}</section>}
     {section==="marketplace" && <section className="theme-catalog" aria-label="Danh mục giao diện">

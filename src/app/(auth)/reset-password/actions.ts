@@ -97,7 +97,7 @@ export async function updateRecoveryPassword(id: string, password: string, confi
         return { status: "validation", message: "Mật khẩu chưa đáp ứng chính sách bảo mật. Hãy chọn mật khẩu khác." } as const;
       }
       if (error.code === "same_password") {
-        return { status: "validation", message: "Mật khẩu này đã là mật khẩu hiện tại. Nếu lần lưu trước bị gián đoạn, anh có thể thử đăng nhập bằng mật khẩu này." } as const;
+        return { status: "validation", message: "Mật khẩu này đã là mật khẩu hiện tại. Nếu lần lưu trước bị gián đoạn, bạn có thể thử đăng nhập bằng mật khẩu này." } as const;
       }
       if (isAuthRetryableFetchError(error)) return { status: "uncertain" } as const;
       return { status: "unavailable" } as const;

@@ -6,8 +6,8 @@ import { withRecoveryLock } from "@/lib/auth/recovery-lock";
 import { AuthIcon } from "../auth-icon";
 import { requestPasswordReset } from "./actions";
 
-const acceptedMessage = "Yêu cầu đã được tiếp nhận. Nếu email này có tài khoản, anh hãy kiểm tra hộp thư và thư rác để tìm liên kết đặt lại mật khẩu.";
-const unavailableMessage = "Chưa thể gửi yêu cầu lúc này. Anh hãy kiểm tra kết nối và thử lại sau.";
+const acceptedMessage = "Yêu cầu đã được tiếp nhận. Nếu email này có tài khoản, bạn hãy kiểm tra hộp thư và thư rác để tìm liên kết đặt lại mật khẩu.";
+const unavailableMessage = "Chưa thể gửi yêu cầu lúc này. Bạn hãy kiểm tra kết nối và thử lại sau.";
 
 export default function ForgotPasswordForm() {
   const submitting = useRef(false);
@@ -27,8 +27,8 @@ export default function ForgotPasswordForm() {
     try {
       const { status } = await withRecoveryLock("request", () => requestPasswordReset(email));
       if (status === "accepted") setNotice(acceptedMessage);
-      else if (status === "cooldown") setErrorMessage("Anh vừa gửi yêu cầu. Vui lòng chờ một phút trước khi thử lại.");
-      else if (status === "invalid-email") setErrorMessage("Anh hãy nhập một địa chỉ email hợp lệ.");
+      else if (status === "cooldown") setErrorMessage("Bạn vừa gửi yêu cầu. Vui lòng chờ một phút trước khi thử lại.");
+      else if (status === "invalid-email") setErrorMessage("Bạn hãy nhập một địa chỉ email hợp lệ.");
       else setErrorMessage(unavailableMessage);
     } catch {
       setErrorMessage(unavailableMessage);
@@ -41,14 +41,14 @@ export default function ForgotPasswordForm() {
   return <>
     <div className="store-auth-recovery-icon"><AuthIcon name="mail" /></div>
     <h1 className="store-auth-recovery-title">Quên mật khẩu?</h1>
-    <p className="store-auth-recovery-intro">Nhập email đã đăng ký. Khi nhận được liên kết, anh hãy mở bằng trình duyệt đã gửi yêu cầu.</p>
+    <p className="store-auth-recovery-intro">Nhập email đã đăng ký. Khi nhận được liên kết, bạn hãy mở bằng trình duyệt đã gửi yêu cầu.</p>
     <form className="store-auth-recovery-form" method="post" onSubmit={handleSubmit}>
       <label htmlFor="recovery-email">Email đăng ký
         <span className="store-auth-field">
           <AuthIcon name="mail" />
           <input id="recovery-email" name="email" type="email" autoComplete="email" maxLength={254} required placeholder="ban@cuahang.vn" onInvalid={(event) => {
             setNotice("");
-            setErrorMessage(event.currentTarget.validity.valueMissing ? "Anh hãy nhập email đăng ký." : "Anh hãy nhập một địa chỉ email hợp lệ.");
+            setErrorMessage(event.currentTarget.validity.valueMissing ? "Bạn hãy nhập email đăng ký." : "Bạn hãy nhập một địa chỉ email hợp lệ.");
           }} onChange={() => setErrorMessage("")} />
         </span>
       </label>

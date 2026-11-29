@@ -11,12 +11,12 @@ type Failure = "invalid" | "expired" | "unavailable" | "service-unavailable";
 type PageState = Failure | "checking" | "ready" | "updating" | "updated" | "sign-out-pending";
 
 const failureMessages = {
-  invalid: "Liên kết đã được dùng, không hợp lệ hoặc được mở trong trình duyệt khác. Anh hãy gửi yêu cầu mới và mở liên kết trong cùng trình duyệt.",
-  expired: "Liên kết hoặc phiên khôi phục đã hết hạn. Anh hãy gửi yêu cầu mới.",
-  unavailable: "Chưa thể xác minh phiên khôi phục lúc này. Anh hãy thử xác minh lại.",
-  "service-unavailable": "Dịch vụ xác minh phiên của GrowDesk chưa sẵn sàng. Anh hãy thử lại sau hoặc liên hệ hỗ trợ nếu lỗi tiếp diễn.",
+  invalid: "Liên kết đã được dùng, không hợp lệ hoặc được mở trong trình duyệt khác. Bạn hãy gửi yêu cầu mới và mở liên kết trong cùng trình duyệt.",
+  expired: "Liên kết hoặc phiên khôi phục đã hết hạn. Bạn hãy gửi yêu cầu mới.",
+  unavailable: "Chưa thể xác minh phiên khôi phục lúc này. Bạn hãy thử xác minh lại.",
+  "service-unavailable": "Dịch vụ xác minh phiên của GrowDesk chưa sẵn sàng. Bạn hãy thử lại sau hoặc liên hệ hỗ trợ nếu lỗi tiếp diễn.",
 };
-const uncertainMessage = "Chưa xác nhận được kết quả lưu. Anh có thể thử đăng nhập bằng mật khẩu mới. Nếu cần đổi lại, hãy yêu cầu liên kết mới.";
+const uncertainMessage = "Chưa xác nhận được kết quả lưu. Bạn có thể thử đăng nhập bằng mật khẩu mới. Nếu cần đổi lại, hãy yêu cầu liên kết mới.";
 
 export default function ResetPasswordForm({ recoveryId, failure }: { recoveryId: string | null; failure: Failure }) {
   const [id] = useState(recoveryId);
@@ -81,7 +81,7 @@ export default function ResetPasswordForm({ recoveryId, failure }: { recoveryId:
           setPageState("ready");
           setErrorMessage(result.status === "validation" ? result.message : result.status === "uncertain"
             ? uncertainMessage
-            : "Chưa thể cập nhật mật khẩu. Anh hãy thử lại sau.");
+            : "Chưa thể cập nhật mật khẩu. Bạn hãy thử lại sau.");
       }
     } catch {
       setPageState("ready");
@@ -125,8 +125,8 @@ export default function ResetPasswordForm({ recoveryId, failure }: { recoveryId:
     <div className="store-auth-recovery-icon"><AuthIcon name="check" /></div>
     <h1 className="store-auth-recovery-title">Mật khẩu đã được đổi</h1>
     {pageState === "updated"
-      ? <p className="store-auth-recovery-intro" role="status">Supabase đã chấp nhận yêu cầu đăng xuất toàn bộ. Anh có thể đăng nhập bằng mật khẩu mới.</p>
-      : <p className="store-auth-message" role="alert">Mật khẩu đã đổi. GrowDesk chưa xác nhận được yêu cầu đăng xuất toàn bộ. Anh có thể thử lại trong phiên khôi phục này.</p>}
+      ? <p className="store-auth-recovery-intro" role="status">Supabase đã chấp nhận yêu cầu đăng xuất toàn bộ. Bạn có thể đăng nhập bằng mật khẩu mới.</p>
+      : <p className="store-auth-message" role="alert">Mật khẩu đã đổi. GrowDesk chưa xác nhận được yêu cầu đăng xuất toàn bộ. Bạn có thể thử lại trong phiên khôi phục này.</p>}
     <div className="store-auth-recovery-actions">
       {pageState === "sign-out-pending" && <button className="store-auth-submit" type="button" disabled={retryingSignOut} onClick={() => void retrySignOut()}>
         {retryingSignOut && <span className="store-auth-spinner" aria-hidden="true" />}

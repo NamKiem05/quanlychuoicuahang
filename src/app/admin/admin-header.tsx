@@ -72,7 +72,7 @@ function HeaderControls({ path, name, userId, supportOnly, stores, storeError }:
     {panel === "search" && <section className="gd-pop"><input ref={input} aria-label="Từ khóa tìm kiếm" placeholder={supportOnly ? "Tìm trang hỗ trợ…" : "Tìm trang, cửa hàng, đơn hàng…"} value={query} onChange={e => setQuery(e.target.value)} />
       {matches.map(item => <Link key={item.href} href={item.href} onClick={() => setPanel(null)}>{item.label}</Link>)}
       {storeMatches.map(store => <Link key={store.id} href={`/admin/stores/${store.id}`}>{store.name}<small>Cửa hàng</small></Link>)}
-      {storeError && term && <p role="status">Không tải được gợi ý cửa hàng. Anh có thể tải lại trang để thử lại.</p>}
+      {storeError && term && <p role="status">Không tải được gợi ý cửa hàng. Bạn có thể tải lại trang để thử lại.</p>}
       {!matches.length && !storeMatches.length && <p role="status">Không tìm thấy kết quả gợi ý.</p>}
       {!supportOnly && term && <Link href={`/admin/orders?q=${encodeURIComponent(query.trim())}`} onClick={() => setPanel(null)}>Tìm trong đơn hàng →</Link>}
     </section>}</div>

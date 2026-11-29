@@ -37,7 +37,7 @@ export default async function NewInvoice({ searchParams }: { searchParams: Promi
     <Link className="invoice-back" href="/admin/invoices">← Danh sách hóa đơn</Link>
     <section className="invoice-card"><h1>Phát hành hóa đơn dịch vụ</h1>
       <p>Chọn yêu cầu đăng ký, gia hạn hoặc nâng cấp đã có. Giá được lấy từ yêu cầu thanh toán gốc.</p>
-      {query.message && <p className="admin-error" role="alert">Không phát hành được. Anh hãy kiểm tra ngày, dữ liệu nhập và trạng thái giao dịch.</p>}
+      {query.message && <p className="admin-error" role="alert">Không phát hành được. Bạn hãy kiểm tra ngày, dữ liệu nhập và trạng thái giao dịch.</p>}
       {!id && <>
         <form className="invoice-filter-form" action="/admin/invoices/new">
           <label>Cửa hàng hoặc giao dịch<input name="q" defaultValue={term} maxLength={80} placeholder="Tên, slug hoặc mã chuyển khoản" /></label>

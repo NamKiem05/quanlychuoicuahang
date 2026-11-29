@@ -37,7 +37,7 @@ export function ThemeReleaseForm({ theme, revision, latest, eligible, changes }:
     {review && <section className="version-review" aria-label="Xác nhận phát hành">
       <h3>Chờ xác nhận phát hành phiên bản {fields.version}</h3>
       {latest && <p>Phiên bản trước: {latest}</p>}
-      <p>{eligible === 0 ? "Hiện chưa có cửa hàng phù hợp ngành hàng. Anh vẫn có thể phát hành phiên bản này." : `${eligible} cửa hàng phù hợp ngành hàng. Cửa hàng tự chọn thời điểm cập nhật.`}</p>
+      <p>{eligible === 0 ? "Hiện chưa có cửa hàng phù hợp ngành hàng. Bạn vẫn có thể phát hành phiên bản này." : `${eligible} cửa hàng phù hợp ngành hàng. Cửa hàng tự chọn thời điểm cập nhật.`}</p>
       {changes.length ? <ul>{changes.slice(0, 12).map((item, index) => <li key={index}>{item.area} · {item.label}{item.warning && ` · ${item.warning}`}</li>)}</ul> :
         <p>{latest ? "Không phát hiện thay đổi nội dung so với snapshot mới nhất." : "Đây là bản phát hành đầu tiên."}</p>}
       {changes.length > 12 && <p>Còn {changes.length - 12} thay đổi. Xem đầy đủ trong phần kiểm tra bản nháp.</p>}

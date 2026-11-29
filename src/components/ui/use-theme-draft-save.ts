@@ -72,7 +72,7 @@ export function useThemeDraftSave(initial: ThemeManifest, draft: ThemeManifest, 
       if (!(link instanceof HTMLAnchorElement) || event.defaultPrevented || event.button !== 0
         || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target === "_blank"
         || (link.pathname === location.pathname && link.search === location.search && link.hash)) return;
-      if ((machine.dirty(snapshot) || machine.status() === "saving") && !window.confirm("Bản nháp còn thay đổi chưa lưu. Anh muốn rời trang?")) {
+      if ((machine.dirty(snapshot) || machine.status() === "saving") && !window.confirm("Bản nháp còn thay đổi chưa lưu. Bạn muốn rời trang?")) {
         event.preventDefault();
         event.stopPropagation();
       }

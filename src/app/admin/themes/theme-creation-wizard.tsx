@@ -135,7 +135,7 @@ export default function ThemeCreationWizard({ categories, source }: { categories
               </div>
             </article>;
           })}
-        </div> : results && <p className="themes-empty">{method==="starter" ? "Chưa có bản phát hành phù hợp. Anh vẫn có thể tạo từ đầu." : "Chưa tìm thấy giao diện nguồn."}</p>}
+        </div> : results && <p className="themes-empty">{method==="starter" ? "Chưa có bản phát hành phù hợp. Bạn vẫn có thể tạo từ đầu." : "Chưa tìm thấy giao diện nguồn."}</p>}
         {results && (page>1 || page*12<results.count) && <nav className="theme-studio-tools" aria-label="Phân trang nguồn">
           <button type="button" className="theme-secondary" disabled={loading || page===1} onClick={() => load(method,search,page-1)}>Trang trước</button>
           <span>Trang {page}</span><button type="button" className="theme-secondary" disabled={loading || page*12>=results.count} onClick={() => load(method,search,page+1)}>Trang sau</button>

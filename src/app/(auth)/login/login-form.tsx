@@ -35,7 +35,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
   const [confirmation, setConfirmation] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark" | undefined>();
-  const [errorMessage, setErrorMessage] = useState(callbackError === "session-expired" ? "Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại." : callbackError === "oauth-failed" ? "Chưa đăng nhập được bằng Google hoặc Facebook. Hãy thử lại." : callbackError === "verification-failed" ? "Liên kết xác nhận không hợp lệ hoặc đã hết hạn. Hãy thử đăng nhập lại." : callbackError === "signout-failed" ? "Chưa xác nhận được việc đăng xuất. Anh có thể quay lại và thử lại." : accessError ? "Chưa xác định được quyền truy cập. Hãy thử đăng nhập lại hoặc liên hệ hỗ trợ." : "");
+  const [errorMessage, setErrorMessage] = useState(callbackError === "session-expired" ? "Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại." : callbackError === "oauth-failed" ? "Chưa đăng nhập được bằng Google hoặc Facebook. Hãy thử lại." : callbackError === "verification-failed" ? "Liên kết xác nhận không hợp lệ hoặc đã hết hạn. Hãy thử đăng nhập lại." : callbackError === "signout-failed" ? "Chưa xác nhận được việc đăng xuất. Bạn có thể quay lại và thử lại." : accessError ? "Chưa xác định được quyền truy cập. Hãy thử đăng nhập lại hoặc liên hệ hỗ trợ." : "");
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [oauthProvider, setOauthProvider] = useState<"google" | "facebook" | null>(null);
@@ -93,7 +93,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
     try {
       const { error } = await supabase.auth.resend({ type: "signup", email: address, options: { emailRedirectTo: callbackUrl().href } });
       if (error && (error.status === 0 || [502, 503, 504].includes(error.status ?? 0))) {
-        setErrorMessage("Dịch vụ xác minh tạm thời không phản hồi. Anh hãy thử lại sau.");
+        setErrorMessage("Dịch vụ xác minh tạm thời không phản hồi. Bạn hãy thử lại sau.");
       }
       else setNotice("Nếu tài khoản cần xác minh, email hướng dẫn sẽ được gửi đến địa chỉ đã nhập.");
     } catch { setErrorMessage("Chưa gửi được yêu cầu xác minh. Vui lòng thử lại sau."); }
@@ -140,11 +140,11 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
           },
         });
         if (error && error.code !== "user_already_exists" && error.code !== "email_exists") {
-          setErrorMessage(error.code === "weak_password" ? "Mật khẩu chưa đáp ứng chính sách bảo mật." : "Chưa thể hoàn tất đăng ký. Anh hãy thử lại sau.");
+          setErrorMessage(error.code === "weak_password" ? "Mật khẩu chưa đáp ứng chính sách bảo mật." : "Chưa thể hoàn tất đăng ký. Bạn hãy thử lại sau.");
           return;
         }
         if (!data.session) {
-          setNotice("Nếu đăng ký cần xác minh, anh sẽ nhận được hướng dẫn qua email.");
+          setNotice("Nếu đăng ký cần xác minh, bạn sẽ nhận được hướng dẫn qua email.");
           return;
         }
         userId = data.session.user.id;
@@ -152,9 +152,9 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
         const { data, error } = await supabase.auth.signInWithPassword({ email: address, password });
         if (error) {
           setErrorMessage(error.status === 429 || error.code === "over_request_rate_limit"
-            ? "Có quá nhiều yêu cầu đăng nhập. Anh hãy chờ rồi thử lại."
+            ? "Có quá nhiều yêu cầu đăng nhập. Bạn hãy chờ rồi thử lại."
             : error.status === 0 || (error.status ?? 0) >= 500
-              ? "Dịch vụ đăng nhập tạm thời không phản hồi. Anh hãy thử lại."
+              ? "Dịch vụ đăng nhập tạm thời không phản hồi. Bạn hãy thử lại."
               : "Không đăng nhập được. Hãy kiểm tra thông tin hoặc email xác minh.");
           return;
         }
@@ -168,7 +168,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
       }
       window.location.replace(path);
     } catch {
-      setErrorMessage("Không thể hoàn tất yêu cầu. Anh hãy kiểm tra kết nối và thử lại.");
+      setErrorMessage("Không thể hoàn tất yêu cầu. Bạn hãy kiểm tra kết nối và thử lại.");
     } finally {
       inFlight.current = false;
       setIsSubmitting(false);

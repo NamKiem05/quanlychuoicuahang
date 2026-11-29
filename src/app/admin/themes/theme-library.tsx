@@ -125,7 +125,7 @@ async function ThemeLibraryList({ supabase, query }: { supabase: Client; query: 
       </Form>
       {!filters.valid ? <p role="alert" className="theme-feedback is-error">Khoảng ngày chưa hợp lệ. Kiểm tra ngày bắt đầu và kết thúc.</p> : <>
         <p className="theme-library-count">{number(result.count)} kết quả</p>
-        {result.rows.length === 0 ? <p className="themes-empty">{result.stats.total ? "Không có giao diện phù hợp trên trang này." : "Kho chưa có giao diện. Anh có thể tạo bản nháp đầu tiên."}</p> :
+        {result.rows.length === 0 ? <p className="themes-empty">{result.stats.total ? "Không có giao diện phù hợp trên trang này." : "Kho chưa có giao diện. Bạn có thể tạo bản nháp đầu tiên."}</p> :
           <div className="theme-library-scroll" tabIndex={0} aria-label="Danh sách giao diện">
             <table className="theme-library-table">
               <thead><tr>{["Giao diện", "Ngành hàng / Danh mục", "Người tạo", "Phiên bản", "Phát hành", "Marketplace", "Cửa hàng đang dùng", "Ngày tạo / Cập nhật"].map(label =>

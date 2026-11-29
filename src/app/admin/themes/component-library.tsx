@@ -39,7 +39,7 @@ export function ComponentLibrary({ supabase, query }: { supabase: Client; query:
       <div className="theme-studio-tools"><OverviewRefresh /><CreateComponentTemplate /></div>
     </header>
     {query.message === "saved" && <Toast message="Đã cập nhật trạng thái component." />}
-    {query.message === "created" && <Toast message="Đã tạo component. Anh có thể thêm vào trang từ Theme Studio." />}
+    {query.message === "created" && <Toast message="Đã tạo component. Bạn có thể thêm vào trang từ Theme Studio." />}
     <Suspense fallback={null}><SavedComponentTemplates supabase={supabase} /></Suspense>
     <Suspense key={JSON.stringify(query)} fallback={<div className="component-library-skeleton" role="status" aria-label="Đang tải thư viện" />}>
       <LibraryData supabase={supabase} query={query} />

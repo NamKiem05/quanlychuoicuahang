@@ -36,7 +36,7 @@ export async function themePageRequest(request: Request, operation: Operation, t
   }
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims?.sub) return failure("Anh cần đăng nhập.", 401);
+  if (!auth?.claims?.sub) return failure("Bạn cần đăng nhập.", 401);
   const session = await liveSessionStatus(supabase);
   if (session === "expired") return failure("Phiên đăng nhập đã hết hạn.", 401);
   if (session !== "active") return failure("Chưa xác minh được phiên làm việc.", 503);
