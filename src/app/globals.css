@@ -1600,18 +1600,18 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 }
 .admin-platform-shell .admin-primary-stat-grid > article > span { width: 43px; height: 43px; display: grid; flex: none; place-items: center; border-radius: 12px; background: #e9f1ff; color: #2474e4; font-size: 19px; font-weight: 700; }
 .admin-platform-shell .admin-primary-stat-grid > article > div { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.admin-platform-shell .admin-primary-stat-grid small { color: #738098; font-size: 8px; letter-spacing: .07em; }
+.admin-platform-shell .admin-primary-stat-grid small { color: #5b6b82; font-size: 11px; font-weight: 700; letter-spacing: .06em; }
 .admin-platform-shell .admin-primary-stat-grid b { color: #17243a; font-size: 25px; font-weight: 740; line-height: 1; }
-.admin-platform-shell .admin-primary-stat-grid em { color: #8b96a8; font-size: 8px; font-style: normal; }
+.admin-platform-shell .admin-primary-stat-grid em { color: #64748b; font-size: 12px; font-style: normal; line-height: 1.4; }
 .admin-platform-shell .admin-primary-stat-grid .admin-stat-green > span { background: #e1f7ef; color: #17a572; }
 .admin-platform-shell .admin-primary-stat-grid .admin-stat-purple > span { background: #eee8ff; color: #8258db; }
 .admin-platform-shell .admin-primary-stat-grid .admin-stat-orange > span { background: #fff0e2; color: #ec8018; }
 .admin-platform-shell .admin-secondary-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin: 0 0 19px; }
 .admin-platform-shell .admin-secondary-stat-grid > a { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 13px 15px; border: 1px solid #e2e8f0; border-radius: 11px; background: #fff; transition: border-color .15s, transform .15s; }
 .admin-platform-shell .admin-secondary-stat-grid > a:hover { transform: translateY(-1px); border-color: #a9c7f3; }
-.admin-platform-shell .admin-secondary-stat-grid > a > span { color: #78859b; font-size: 8px; font-weight: 700; letter-spacing: .04em; }
+.admin-platform-shell .admin-secondary-stat-grid > a > span { color: #5b6b82; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
 .admin-platform-shell .admin-secondary-stat-grid > a > b { color: #24334b; font-size: 21px; }
-.admin-platform-shell .admin-secondary-stat-grid > a > em { color: #2872d6; font-size: 8px; font-style: normal; }
+.admin-platform-shell .admin-secondary-stat-grid > a > em { color: #1d64c8; font-size: 12px; font-weight: 600; font-style: normal; }
 .admin-platform-shell .admin-overview-panels { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(300px, .88fr); gap: 15px; margin-top: 16px; }
 .admin-platform-shell .admin-store-list,
 .admin-platform-shell .dashboard-card,
@@ -1816,10 +1816,12 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
   .admin-platform-shell .admin-primary-stat-grid > article { min-height: 100px; gap: 9px; padding: 12px 10px; border-radius: 11px; }
   .admin-platform-shell .admin-primary-stat-grid > article > span { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; }
   .admin-platform-shell .admin-primary-stat-grid b { font-size: 22px; }
-  .admin-platform-shell .admin-primary-stat-grid em { font-size: 7px; }
+  .admin-platform-shell .admin-primary-stat-grid small { font-size: 10px; }
+  .admin-platform-shell .admin-primary-stat-grid em { font-size: 11px; }
   .admin-platform-shell .admin-secondary-stat-grid { gap: 8px; }
   .admin-platform-shell .admin-secondary-stat-grid > a { padding: 11px; }
-  .admin-platform-shell .admin-secondary-stat-grid > a > span { font-size: 7px; line-height: 1.35; }
+  .admin-platform-shell .admin-secondary-stat-grid > a > span { font-size: 10px; line-height: 1.35; }
+  .admin-platform-shell .admin-secondary-stat-grid > a > em { font-size: 11px; }
   .admin-platform-shell .admin-secondary-stat-grid > a > b { font-size: 18px; }
   .admin-platform-shell .admin-order-filters { grid-template-columns: 1fr; }
   .admin-platform-shell .admin-order-filters > label:first-child { grid-column: auto; }

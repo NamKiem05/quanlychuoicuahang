@@ -1,11 +1,31 @@
 .admin-overview-extra { margin: 20px 0; padding: 22px; border: 1px solid #e1e8f2; border-radius: 14px; background: #fff; }
 .admin-overview-extra h2 { margin: 0; color: #1b2b43; font-size: 16px; }
 .admin-overview-extra p { margin: 6px 0 0; color: #738198; font-size: 12px; }
-.admin-plan-counts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
-.admin-plan-counts span { display: flex; align-items: center; gap: 18px; padding: 12px 16px; border-radius: 9px; background: #f3f7fd; color: #51637d; font-size: 12px; }
-.admin-plan-counts b { color: #1d5fbd; font-size: 18px; }
 .admin-activity-list { margin: 14px 0 0; padding: 0; list-style: none; }
 .admin-activity-list li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid #edf1f6; font-size: 12px; }
 .admin-activity-list a { color: #274d81; }
 .admin-activity-list time { flex: none; color: #78869a; }
 @media (max-width: 600px) { .admin-activity-list li { flex-direction: column; gap: 4px; } }
+
+/* "Cần xử lý": admin actions first. Amber = waiting work, red = count unavailable, green = all clear. */
+.admin-action-strip { margin: 18px 0 20px; padding: 16px 18px; border: 1px solid #e1e8f2; border-radius: 14px; background: #fff; }
+.admin-action-strip h2 { margin: 0 0 12px; color: #1b2b43; font-size: 15px; }
+.admin-action-strip ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.admin-action-strip a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 2px; height: 100%; padding: 12px 14px; border: 1px solid #f6d7a8; border-left: 4px solid #e88a12; border-radius: 10px; background: #fffaf2; color: #3a2a12; transition: border-color .15s, transform .15s; }
+.admin-action-strip a:hover { transform: translateY(-1px); border-color: #e88a12; }
+.admin-action-strip a:focus-visible { outline: 2px solid #1d64c8; outline-offset: 2px; }
+.admin-action-strip b { grid-row: span 2; color: #b45f06; font-size: 24px; line-height: 1; }
+.admin-action-strip span { color: #3a2a12; font-size: 13px; font-weight: 600; }
+.admin-action-strip em { color: #9a5106; font-size: 12px; font-style: normal; }
+.admin-action-strip a.is-unknown { border-color: #f3c4c4; border-left-color: #d14343; background: #fff6f6; }
+.admin-action-strip a.is-unknown b, .admin-action-strip a.is-unknown em { color: #b42323; }
+.admin-action-clear { display: flex; align-items: center; gap: 10px; margin: 0; padding: 11px 14px; border-radius: 10px; background: #ecfaf3; color: #17663f; font-size: 13px; font-weight: 600; }
+.admin-action-clear span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #17a572; color: #fff; font-size: 12px; }
+
+/* SVG icons in the heading and stat cards take the card's accent colour, not the sidebar grey. */
+.admin-platform-shell .admin-overview-page .admin-page-heading-icon svg.admin-sidebar-icon { width: 28px; height: 28px; color: currentColor; }
+.admin-platform-shell .admin-overview-page .admin-primary-stat-grid > article > span svg.admin-sidebar-icon { width: 22px; height: 22px; color: currentColor; }
+@media (max-width: 760px) {
+  .admin-platform-shell .admin-overview-page .admin-page-heading-icon svg.admin-sidebar-icon { width: 22px; height: 22px; }
+  .admin-platform-shell .admin-overview-page .admin-primary-stat-grid > article > span svg.admin-sidebar-icon { width: 18px; height: 18px; }
+}

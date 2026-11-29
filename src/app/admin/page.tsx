@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import OverviewRevenue, { type RevenueSearchParams } from "@/components/dashboard/overview-revenue";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import { createClient } from "@/lib/supabase/server";
 import OrdersToWatch from "./orders-to-watch";
 import "./overview-metrics.css";
@@ -27,12 +28,12 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
   }
   const [
     { data: stores, error: storesError },
-    { count: pendingReviews },
-    { count: totalOrders },
-    { count: pendingOrders },
-    { count: pendingQrPayments },
+    { count: pendingReviews, error: pendingReviewsError },
+    { count: totalOrders, error: totalOrdersError },
+    { count: pendingOrders, error: pendingOrdersError },
+    { count: pendingQrPayments, error: pendingQrPaymentsError },
     { count: totalDomains },
-    { count: pendingDomains },
+    { count: pendingDomains, error: pendingDomainsError },
     { data: metrics, error: metricsError },
     { data: recentPayments, error: recentPaymentsError },
   ] = await Promise.all([
@@ -57,7 +58,16 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
   const countByStatus = (status: string) => storeRows.filter((store) => store.status === status).length;
   const summary = metrics as { total_users: number; total_revenue: number; month_revenue: number; new_stores: number; basic_count: number; plus_count: number } | null;
   const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
+  const formatCount = (value: number | null | undefined) => (value == null ? "—" : value.toLocaleString("vi-VN"));
   const formatDate = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
+  // null = the count could not be loaded; it must never read as "nothing to do".
+  const actionItems = [
+    { key: "stores", label: "Cửa hàng chờ duyệt", count: storesError ? null : countByStatus("draft"), href: "/admin/stores?status=draft", cta: "Duyệt cửa hàng" },
+    { key: "reviews", label: "Đánh giá chờ duyệt", count: pendingReviewsError ? null : pendingReviews ?? 0, href: "/admin/reviews", cta: "Xem đánh giá" },
+    { key: "qr", label: "Thanh toán QR chờ xác nhận", count: pendingQrPaymentsError ? null : pendingQrPayments ?? 0, href: "/admin/orders?payment_status=awaiting_payment", cta: "Kiểm tra thanh toán" },
+    { key: "domains", label: "Tên miền chờ xác minh", count: pendingDomainsError ? null : pendingDomains ?? 0, href: "/admin/domains", cta: "Xem tên miền" },
+  ];
+  const openActions = actionItems.filter((item) => item.count === null || item.count > 0);
   const activities = [
     ...storeRows.slice(0, 5).map((store) => ({ id: `store-${store.id}`, time: store.created_at, text: `Cửa hàng ${store.name} đã đăng ký`, href: "/admin/stores" })),
     ...(recentPayments ?? []).filter((payment) => payment.paid_at).map((payment) => ({ id: `payment-${payment.id}`, time: payment.paid_at as string, text: `Đã xác nhận thanh toán ${payment.plan === "plus" ? "gói Nâng cao" : "gói Cơ bản"} · ${payment.transfer_code}`, href: "/admin/plan-payments" })),
@@ -66,7 +76,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
   return (
     <div className="admin-content admin-overview-page">
       <div className="admin-page-heading">
-        <span className="admin-page-heading-icon" aria-hidden="true">▦</span>
+        <span className="admin-page-heading-icon"><SidebarIcon name="overview" /></span>
         <div>
           <div className="dashboard-kicker">TỔNG QUAN NỀN TẢNG</div>
           <h1 className="admin-page-title">Tổng quan quản trị</h1>
@@ -76,29 +86,46 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
       {storesError && <p className="admin-error" role="alert">Không đọc được danh sách cửa hàng. Kiểm tra quyền truy cập cơ sở dữ liệu.</p>}
 
       {metricsError && <p className="admin-error" role="alert">Chưa tải được chỉ số nền tảng. Hãy cập nhật migration 202611180002_admin_overview_metrics.sql.</p>}
-      <div className="admin-stat-grid admin-primary-stat-grid">
-        <article className="admin-stat-blue"><span aria-hidden="true">♙</span><div><small>TỔNG NGƯỜI DÙNG</small><b>{summary ? summary.total_users.toLocaleString("vi-VN") : "—"}</b><em>Tài khoản trên nền tảng</em></div></article>
-        <article className="admin-stat-green"><span aria-hidden="true">₫</span><div><small>TỔNG DOANH THU</small><b>{summary ? money.format(summary.total_revenue) : "—"}</b><em>Phí gói đã xác nhận</em></div></article>
-        <article className="admin-stat-purple"><span aria-hidden="true">▤</span><div><small>DOANH THU THÁNG</small><b>{summary ? money.format(summary.month_revenue) : "—"}</b><em>Tháng hiện tại</em></div></article>
-        <article className="admin-stat-orange"><span aria-hidden="true">＋</span><div><small>CỬA HÀNG MỚI</small><b>{summary ? summary.new_stores.toLocaleString("vi-VN") : "—"}</b><em>Đăng ký trong tháng này</em></div></article>
-      </div>
-      <section className="admin-overview-extra" aria-labelledby="popular-plan-title">
-        <div><h2 id="popular-plan-title">Gói dịch vụ phổ biến</h2><p>Số tài khoản có gói đang còn hiệu lực</p></div>
-        {summary ? <div className="admin-plan-counts"><span>Gói Cơ bản <b>{summary.basic_count.toLocaleString("vi-VN")}</b></span><span>Gói Nâng cao <b>{summary.plus_count.toLocaleString("vi-VN")}</b></span></div> : <p>Chưa tải được số liệu gói dịch vụ.</p>}
+
+      <section className="admin-action-strip" aria-labelledby="admin-action-title">
+        <h2 id="admin-action-title">Cần xử lý</h2>
+        {openActions.length === 0 ? (
+          <p className="admin-action-clear"><span aria-hidden="true">✓</span>Không có việc nào đang chờ.</p>
+        ) : (
+          <ul>
+            {openActions.map((item) => (
+              <li key={item.key}>
+                <Link href={item.href} className={item.count === null ? "is-unknown" : undefined}>
+                  <b>{item.count === null ? "—" : item.count.toLocaleString("vi-VN")}</b>
+                  <span>{item.label}</span>
+                  <em>{item.count === null ? "Chưa tải được số liệu" : item.cta} →</em>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
-
       <div className="admin-stat-grid admin-primary-stat-grid">
-        <article className="admin-stat-blue"><span aria-hidden="true">⌂</span><div><small>TỔNG CỬA HÀNG</small><b>{storeRows.length}</b><em>Gian hàng trên nền tảng</em></div></article>
-        <article className="admin-stat-green"><span aria-hidden="true">✓</span><div><small>ĐANG HOẠT ĐỘNG</small><b>{countByStatus("active")}</b><em>Cửa hàng đang nhận đơn</em></div></article>
-        <article className="admin-stat-purple"><span aria-hidden="true">▤</span><div><small>TỔNG ĐƠN HÀNG</small><b>{totalOrders ?? 0}</b><em>Đơn từ tất cả cửa hàng</em></div></article>
-        <article className="admin-stat-orange"><span aria-hidden="true">◷</span><div><small>CHỜ XÁC NHẬN</small><b>{pendingOrders ?? 0}</b><em>Đơn cần cửa hàng xử lý</em></div></article>
-      </div>
-
-      <div className="admin-secondary-stat-grid">
-        <Link href="/admin/stores?status=draft"><span>CHỜ DUYỆT CỬA HÀNG</span><b>{countByStatus("draft")}</b><em>Xem cửa hàng mới →</em></Link>
-        <Link href="/admin/reviews"><span>ĐÁNH GIÁ CHỜ DUYỆT</span><b>{pendingReviews ?? 0}</b><em>Quản lý đánh giá →</em></Link>
-        <Link href="/admin/orders?payment_status=awaiting_payment"><span>QR CHỜ XÁC NHẬN</span><b>{pendingQrPayments ?? 0}</b><em>Kiểm tra thanh toán →</em></Link>
-        <Link href="/admin/domains"><span>TÊN MIỀN CHỜ XÁC MINH</span><b>{pendingDomains ?? 0}</b><em>Quản lý tên miền →</em></Link>
+        <article className="admin-stat-blue">
+          <span><SidebarIcon name="accounts" /></span>
+          <div><small>NGƯỜI DÙNG</small><b>{formatCount(summary?.total_users)}</b>
+            <em>{summary ? `Đang dùng gói: Cơ bản ${formatCount(summary.basic_count)} · Nâng cao ${formatCount(summary.plus_count)}` : "Chưa tải được số liệu"}</em></div>
+        </article>
+        <article className="admin-stat-green">
+          <span><SidebarIcon name="payment" /></span>
+          <div><small>DOANH THU GÓI DỊCH VỤ</small><b>{summary ? money.format(summary.total_revenue) : "—"}</b>
+            <em>{summary ? `Tháng này: ${money.format(summary.month_revenue)}` : "Chưa tải được số liệu"}</em></div>
+        </article>
+        <article className="admin-stat-purple">
+          <span><SidebarIcon name="store" /></span>
+          <div><small>CỬA HÀNG</small><b>{storesError ? "—" : formatCount(storeRows.length)}</b>
+            <em>{storesError ? "Chưa tải được số liệu" : `${formatCount(countByStatus("active"))} đang hoạt động${summary ? ` · +${formatCount(summary.new_stores)} tháng này` : ""}`}</em></div>
+        </article>
+        <article className="admin-stat-orange">
+          <span><SidebarIcon name="orders" /></span>
+          <div><small>ĐƠN HÀNG</small><b>{totalOrdersError ? "—" : formatCount(totalOrders)}</b>
+            <em>{pendingOrdersError ? "Chưa tải được số đơn chờ" : `${formatCount(pendingOrders)} chờ cửa hàng xác nhận`}</em></div>
+        </article>
       </div>
 
       <OverviewRevenue supabase={supabase} query={query} path="/admin" />
