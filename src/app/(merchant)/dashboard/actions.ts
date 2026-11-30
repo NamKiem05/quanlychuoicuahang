@@ -35,6 +35,19 @@ function formText(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
 }
 
+/**
+ * Optional dish sale price. undefined: the form has no such field (keep what is stored);
+ * null: no sale; false: invalid (must be a whole number above 0 and below the base price).
+ * The database enforces the same rule with products_sale_price_below_price.
+ */
+function readSalePrice(formData: FormData, priceVnd: number): number | null | undefined | false {
+  if (!formData.has("sale_price_vnd")) return undefined;
+  const text = formText(formData, "sale_price_vnd");
+  if (!text) return null;
+  const value = Number(text);
+  return Number.isSafeInteger(value) && value > 0 && value < priceVnd ? value : false;
+}
+
 function isValidDateInput(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00.000Z`);
@@ -714,6 +727,11 @@ export async function createProduct(formData: FormData) {
     await removeOwnedProductImage(supabase, imageUrl, storeId);
     redirect("/dashboard/menu?message=invalid-product-image");
   }
+  const salePrice = readSalePrice(formData, priceVnd);
+  if (salePrice === false) {
+    await removeOwnedProductImage(supabase, imageUrl, storeId);
+    redirect("/dashboard/menu?message=invalid-sale-price");
+  }
 
   if (variantsText) {
     let variants: unknown;
@@ -741,6 +759,7 @@ export async function createProduct(formData: FormData) {
     slug,
     description,
     price_vnd: priceVnd,
+    ...(salePrice === undefined ? {} : { sale_price_vnd: salePrice }),
     stock_quantity: stockQuantity,
     ...(shipping || formData.has("weight_g") ? { shipping_dimensions: shipping } : {}),
     ...(lowStockThreshold === null ? {} : { low_stock_threshold: lowStockThreshold }),
@@ -804,6 +823,8 @@ export async function updateProduct(formData: FormData) {
   if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
     redirect("/dashboard/menu?message=invalid-product-image");
   }
+  const salePrice = readSalePrice(formData, priceVnd);
+  if (salePrice === false) redirect("/dashboard/menu?message=invalid-sale-price");
 
   const { data: currentProduct, error: currentProductError } = await supabase
     .from("products")
@@ -821,6 +842,7 @@ export async function updateProduct(formData: FormData) {
       slug,
       description,
       price_vnd: priceVnd,
+      ...(salePrice === undefined ? {} : { sale_price_vnd: salePrice }),
       stock_quantity: stockQuantity,
     ...(shipping || formData.has("weight_g") ? { shipping_dimensions: shipping } : {}),
       ...(lowStockThreshold === null ? {} : { low_stock_threshold: lowStockThreshold }),
@@ -832,7 +854,9 @@ export async function updateProduct(formData: FormData) {
 
   if (error) {
     if (imageUrl !== currentProduct.image_url) await removeOwnedProductImage(supabase, imageUrl, storeId);
-    redirect(error.message.includes("variant_checkout_not_ready") ? "/dashboard/menu?message=variant-not-ready" : "/dashboard/menu?message=product-update-failed");
+    redirect(error.message.includes("variant_checkout_not_ready") ? "/dashboard/menu?message=variant-not-ready"
+      : error.message.includes("products_sale_price_below_price") ? "/dashboard/menu?message=invalid-sale-price"
+      : "/dashboard/menu?message=product-update-failed");
   }
 
   let cleanupFailed = false;

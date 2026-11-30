@@ -17,6 +17,7 @@ type ManagedProduct = {
   id: string;
   name: string;
   price_vnd: number;
+  sale_price_vnd: number | null;
   category_id: string | null;
   status: string;
   image_url: string | null;
@@ -59,6 +60,7 @@ export default function ProductAdminList({
   products,
   initialProductId,
   showLowStockThreshold,
+  showSalePrice,
   mode,
 }: {
   storeId: string;
@@ -66,6 +68,7 @@ export default function ProductAdminList({
   products: ManagedProduct[];
   initialProductId?: string;
   showLowStockThreshold: boolean;
+  showSalePrice: boolean;
   mode: MerchandiseMode;
 }) {
   const [selectedId, setSelectedId] = useState(initialProductId);
@@ -137,7 +140,9 @@ export default function ProductAdminList({
               <span className="product-editor-heading">
                 <span>
                   <b>{product.name}</b>
-                  <span>{formatPrice(product.price_vnd)}</span>
+                  <span>{product.sale_price_vnd != null
+                    ? <><s className="product-original-price">{formatPrice(product.price_vnd)}</s> {formatPrice(product.sale_price_vnd)}</>
+                    : formatPrice(product.price_vnd)}</span>
                   <span className="field-hint">{product.stock_quantity == null ? "Không giới hạn" : product.stock_quantity === 0 ? (mode === "food" ? "Hết món" : "Hết hàng") : `Còn ${product.stock_quantity} ${mode === "food" ? "phần" : "sản phẩm"}`}</span>
                 </span>
                 <span className={`status-badge status-${product.status}`}>{product.status === "active" ? "Đang bán" : product.status === "draft" ? "Bản nháp" : "Đã ẩn"}</span>
@@ -158,7 +163,7 @@ export default function ProductAdminList({
               <div>
                 <span className="dashboard-kicker">{mode === "food" ? "QUẢN LÝ THỰC ĐƠN" : "QUẢN LÝ SẢN PHẨM"}</span>
                 <h2 id="manage-product-title">{selectedProduct.name}</h2>
-                <p>{formatPrice(selectedProduct.price_vnd)} · {selectedProduct.optionGroups.length} nhóm tùy chọn</p>
+                <p>{formatPrice(selectedProduct.sale_price_vnd ?? selectedProduct.price_vnd)}{selectedProduct.sale_price_vnd != null && ` (giá gốc ${formatPrice(selectedProduct.price_vnd)})`} · {selectedProduct.optionGroups.length} nhóm tùy chọn</p>
               </div>
               <button ref={closeButtonRef} className="dialog-close" type="button" onClick={closeModal} aria-label="Đóng cửa sổ quản lý sản phẩm">×</button>
             </header>
@@ -171,12 +176,14 @@ export default function ProductAdminList({
                 <ProductForm
                   mode={mode}
                   showLowStockThreshold={showLowStockThreshold}
+                  showSalePrice={showSalePrice}
                   storeId={storeId}
                   categories={categories}
                   product={{
                     id: selectedProduct.id,
                     name: selectedProduct.name,
                     price_vnd: selectedProduct.price_vnd,
+                    sale_price_vnd: selectedProduct.sale_price_vnd,
                     category_id: selectedProduct.category_id,
                     status: selectedProduct.status,
                     image_url: selectedProduct.image_url,

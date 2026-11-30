@@ -4,3 +4,6 @@
 @media(max-width:1000px){.products-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }.products-page .merchant-menu-forms { grid-template-columns:1fr; }}@media(max-width:600px){.products-hero { align-items:flex-start; flex-direction:column; }.products-stats { gap:9px; }.products-stats > div { padding:13px; gap:9px; }.products-stat-icon { flex-basis:34px; width:34px; height:34px; font-size:16px; }.products-stats strong { font-size:20px; }.products-page .dashboard-card { padding:17px; }}
 .products-content-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(250px,1fr); gap:18px; align-items:start; }.products-page .products-content-grid .product-admin-card { margin-top:0; }.products-category-card { min-width:0; }
 @media(max-width:1000px) { .products-content-grid { grid-template-columns:1fr; } }
+
+/* Menu list: base price struck through while a dish is on sale. */
+.product-original-price { color: #94a3b8; font-weight: 500; }

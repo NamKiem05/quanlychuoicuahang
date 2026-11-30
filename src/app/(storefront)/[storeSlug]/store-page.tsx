@@ -83,6 +83,7 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
     { data: variantRows },
     { data: themeData },
     { data: themeFamily },
+    { data: saleRows },
   ] = await Promise.all([
     supabase
       .from("categories")
@@ -117,6 +118,8 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
     supabase.rpc("get_public_product_variants", { target_store: store.id }),
     supabase.rpc("get_public_store_theme", { target_store: store.id }),
     supabase.rpc("get_public_store_theme_family", { target_store: store.id }),
+    // Separate query: before migration 202611300001 the column is missing, this fails alone and dishes show their base price.
+    supabase.from("products").select("id, sale_price_vnd").eq("store_id", store.id).eq("status", "active").not("sale_price_vnd", "is", null),
   ]);
   const { data: categoryRows } = categoryResult.error?.code === "42703" || categoryResult.error?.code === "PGRST204"
     ? await supabase.from("categories").select("id, name").eq("store_id", store.id).eq("is_active", true).order("sort_order")
@@ -156,13 +159,19 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
     image: "image_url" in category && typeof category.image_url === "string" ? category.image_url : null,
   }));
   const categoryNameById = new Map(categories.map((category) => [category.id, category.name]));
-  const products: StorefrontProduct[] = (productRows ?? []).map((product) => ({
+  // Sale prices apply to products without variants, matching create_guest_order.
+  const salePriceById = new Map((saleRows ?? []).map((row) => [row.id, Number(row.sale_price_vnd)]));
+  const products: StorefrontProduct[] = (productRows ?? []).map((product) => {
+    const hasVariants = (variantRows ?? []).some((variant: { product_id: string }) => variant.product_id === product.id);
+    const salePrice = hasVariants ? undefined : salePriceById.get(product.id);
+    return {
     id: product.id,
     name: product.name,
     description: product.description,
-    price: (variantRows ?? []).some((variant: { product_id: string }) => variant.product_id === product.id)
+    price: hasVariants
       ? Math.min(...(variantRows ?? []).filter((variant: { product_id: string }) => variant.product_id === product.id).map((variant: { price_vnd: number }) => Number(variant.price_vnd)))
-      : Number(product.price_vnd),
+      : salePrice ?? Number(product.price_vnd),
+    ...(salePrice === undefined ? {} : { originalPrice: Number(product.price_vnd) }),
     category: product.category_id
       ? categoryNameById.get(product.category_id) ?? "Chưa phân loại"
       : "Chưa phân loại",
@@ -171,7 +180,8 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
     stock_quantity: product.stock_quantity,
     optionGroups: optionGroupsByProductId.get(product.id) ?? [],
     variants: (variantRows ?? []).filter((variant: { product_id: string }) => variant.product_id === product.id).map((variant: { id: string; attributes: Record<string, string>; price_vnd: number; stock_quantity: number }) => ({ id: variant.id, attributes: variant.attributes, price: Number(variant.price_vnd), stock: variant.stock_quantity })),
-  }));
+    };
+  });
   // MVP: reviews are switched off, so the storefront shows none.
   const reviews: StorefrontReview[] = (featureEnabled("reviews") ? reviewRows ?? [] : []).map((review) => ({
     id: review.id,

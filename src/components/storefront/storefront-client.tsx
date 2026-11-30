@@ -48,7 +48,10 @@ export type StorefrontProduct = {
   id: string;
   name: string;
   description: string;
+  /** Price charged: the sale price while a dish is on sale. */
   price: number;
+  /** Base price, only set while the dish is on sale (shown struck through). */
+  originalPrice?: number;
   category: string;
   label: string;
   image: string;
@@ -113,6 +116,8 @@ export type StorefrontData = {
 };
 
 const formatPrice = (price: number) => `${price.toLocaleString("vi-VN")}₫`;
+/** Discount shown on the sale badge, at least 1%. */
+const salePercent = (price: number, originalPrice: number) => Math.max(1, Math.round((1 - price / originalPrice) * 100));
 const formatDistance = (meters: number) => `${(meters / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} km`;
 
 type CartLine = { id: string; productId: string; optionIds: string[]; variantId?: string; quantity: number };
@@ -967,6 +972,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
                     {product.image ? <Image src={product.image} alt="" fill sizes="(max-width: 640px) 50vw, (max-width: 960px) 33vw, 25vw" unoptimized /> : <SidebarIcon name="menu" />}
                     {product.label && <span className={`product-label${product.label === "Mới" ? " new-label" : ""}`}>{product.label === "Bán chạy" ? "★ " : "✳ "}{product.label}</span>}
                     {product.stock_quantity === 0 && <span className="product-label sold-out-label">Hết hàng</span>}
+                    {product.originalPrice !== undefined && product.stock_quantity !== 0 && <span className="product-sale-badge">−{salePercent(product.price, product.originalPrice)}%</span>}
                   </div>
                   <div className="product-info">
                     <h3>{product.name}</h3>
@@ -974,6 +980,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
                     <div className="product-bottom">
                       <div>
                         <strong>{product.optionGroups.length > 0 ? `Từ ${formatPrice(product.price)}` : formatPrice(product.price)}</strong>
+                        {product.originalPrice !== undefined && <s className="product-original-price">{formatPrice(product.originalPrice)}</s>}
                         {productReviews.length > 0 && <div className="product-rating"><span aria-hidden="true">★</span> {average.toFixed(1)} <small>({productReviews.length} đánh giá)</small></div>}
                         {product.stock_quantity !== null && product.stock_quantity > 0 && <small className="product-stock">Còn {product.stock_quantity} món</small>}
                       </div>
@@ -1099,6 +1106,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
                       <h3>{customizingProduct.name}</h3>
                       {customizingProduct.description && <p>{customizingProduct.description}</p>}
                       <strong>{formatPrice(customizingProduct.price)}</strong>
+                      {customizingProduct.originalPrice !== undefined && <s className="product-original-price">{formatPrice(customizingProduct.originalPrice)}</s>}
                     </div>
                   </div>
                   {customizingProduct.optionGroups.map((group) => {

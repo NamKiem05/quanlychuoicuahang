@@ -13,6 +13,7 @@ type Product = {
   id: string;
   name: string;
   price_vnd: number;
+  sale_price_vnd?: number | null;
   category_id: string | null;
   status: string;
   image_url: string | null;
@@ -28,6 +29,7 @@ export default function ProductForm({
   categories,
   product,
   showLowStockThreshold,
+  showSalePrice = false,
   brands = [],
   mode = "general",
 }: {
@@ -35,6 +37,8 @@ export default function ProductForm({
   categories: CategoryOption[];
   product?: Product;
   showLowStockThreshold: boolean;
+  /** False until migration 202611300001 adds products.sale_price_vnd; the field is then left out so saving still works. */
+  showSalePrice?: boolean;
   brands?: { id: string; name: string }[];
   mode?: MerchandiseMode;
 }) {
@@ -53,6 +57,7 @@ export default function ProductForm({
             <div className="catalog-fields">
               <label>Tên món<input name="name" defaultValue={product?.name} required maxLength={160} placeholder="Ví dụ: Trà đào cam sả" /></label>
               <label>Giá cơ bản (đồng)<input name="price_vnd" defaultValue={product?.price_vnd} type="number" min="0" step="1" required placeholder="35000" /></label>
+              {showSalePrice && <label>Giá khuyến mãi (đồng) <span className="field-hint">Thấp hơn giá cơ bản · để trống nếu không giảm</span><input name="sale_price_vnd" defaultValue={product?.sale_price_vnd ?? ""} type="number" min="1" step="1" placeholder="Không giảm giá" /></label>}
               <label>Nhóm món<select name="category_id" defaultValue={product?.category_id ?? ""}><option value="">Chưa phân loại</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
               <label>Số phần có thể bán<input name="stock_quantity" defaultValue={product?.stock_quantity ?? ""} type="number" min="0" max="2147483647" step="1" placeholder="Không giới hạn" /></label>
               <label>Trạng thái món<select name="status" defaultValue={product?.status ?? "active"}><option value="active">Đang bán</option><option value="draft">Bản nháp</option><option value="archived">Tạm ngừng bán</option></select></label>

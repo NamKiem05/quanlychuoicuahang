@@ -25,7 +25,7 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
   const brands = brandsModule.data === true && !brandsModule.error ? await supabase.from("store_brands").select("id,name").eq("store_id", store.id).order("name") : { data: [] };
   const [categoryResult, productResult] = await Promise.all([
     supabase.from("categories").select(`${categoryFields}, image_url`).eq("store_id", store.id).order("sort_order"),
-    supabase.from("products").select(`${productFields}, low_stock_threshold, shipping_dimensions, variants_enabled, product_variant_drafts(id)`).limit(1, { referencedTable: "product_variant_drafts" }).eq("store_id", store.id).order("created_at", { ascending: false }),
+    supabase.from("products").select(`${productFields}, sale_price_vnd, low_stock_threshold, shipping_dimensions, variants_enabled, product_variant_drafts(id)`).limit(1, { referencedTable: "product_variant_drafts" }).eq("store_id", store.id).order("created_at", { ascending: false }),
   ]);
   const categoryImagesUnavailable = categoryResult.error?.code === "42703" || categoryResult.error?.code === "PGRST204";
   const { data: categories } = categoryImagesUnavailable
@@ -73,7 +73,7 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
 
   return (
     <main className="admin-content products-page">
-      <header className="products-hero"><div><div className="products-kicker">{mode === "food" ? "CỬA HÀNG / THỰC ĐƠN" : "CỬA HÀNG / QUẢN LÝ SẢN PHẨM"}</div><h1>{mode === "food" ? "Quản lý thực đơn" : "Quản lý sản phẩm"}</h1><p>{mode === "food" ? "Quản lý món ăn, đồ uống và các lựa chọn của" : "Quản lý danh mục và sản phẩm của"} {store.name} tại một nơi.</p></div><div className="products-hero-actions"><CreateCatalogDialogs storeId={store.id} mode={mode} categories={categories ?? []} brands={brands.data ?? []} imagesAvailable={!categoryImagesUnavailable} showLowStockThreshold={!thresholdUnavailable} /></div></header>
+      <header className="products-hero"><div><div className="products-kicker">{mode === "food" ? "CỬA HÀNG / THỰC ĐƠN" : "CỬA HÀNG / QUẢN LÝ SẢN PHẨM"}</div><h1>{mode === "food" ? "Quản lý thực đơn" : "Quản lý sản phẩm"}</h1><p>{mode === "food" ? "Quản lý món ăn, đồ uống và các lựa chọn của" : "Quản lý danh mục và sản phẩm của"} {store.name} tại một nơi.</p></div><div className="products-hero-actions"><CreateCatalogDialogs storeId={store.id} mode={mode} categories={categories ?? []} brands={brands.data ?? []} imagesAvailable={!categoryImagesUnavailable} showLowStockThreshold={!thresholdUnavailable} showSalePrice={!thresholdUnavailable} /></div></header>
       <section className="products-stats" aria-label="Thống kê sản phẩm đang hiển thị"><div><span className="products-stat-icon">▦</span><div><small>{mode === "food" ? "Món trong thực đơn" : "Sản phẩm hiển thị"}</small><strong>{productsError ? "—" : products?.length ?? 0}</strong><p>Trong danh sách</p></div></div><div><span className="products-stat-icon is-green">✓</span><div><small>Đang bán</small><strong>{productsError ? "—" : (products ?? []).filter((item) => item.status === "active").length}</strong><p>{mode === "food" ? "Món công khai" : "Sản phẩm công khai"}</p></div></div><div><span className="products-stat-icon is-amber">◷</span><div><small>Bản nháp</small><strong>{productsError ? "—" : (products ?? []).filter((item) => item.status === "draft").length}</strong><p>Chưa mở bán</p></div></div><div><span className="products-stat-icon is-violet">◇</span><div><small>Danh mục hiển thị</small><strong>{categoryResult.error && !categoryImagesUnavailable ? "—" : categories?.length ?? 0}</strong><p>{mode === "food" ? "Nhóm món" : "Nhóm sản phẩm"}</p></div></div></section>
       {modeResult.error && <p className="dashboard-help" role="alert">Chưa tải được loại nghiệp vụ; đang hiển thị giao diện dùng chung. Hãy kiểm tra migration 202611180040.</p>}
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
@@ -90,12 +90,14 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
           mode={mode}
           initialProductId={query.edit}
           showLowStockThreshold={!thresholdUnavailable}
+          showSalePrice={!thresholdUnavailable}
           storeId={store.id}
           categories={(categories ?? []).map((category) => ({ id: category.id, name: category.name }))}
           products={(products ?? []).map((product) => ({
             id: product.id,
             name: product.name,
             price_vnd: product.price_vnd,
+            sale_price_vnd: "sale_price_vnd" in product && product.sale_price_vnd != null ? Number(product.sale_price_vnd) : null,
             category_id: product.category_id,
             status: product.status,
             image_url: product.image_url,

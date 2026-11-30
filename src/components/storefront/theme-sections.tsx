@@ -24,7 +24,7 @@ export function ThemePageColumns({ columns, blocks, renderBlock, sidebarPlacehol
 
 export type BlockData = {
   store: Pick<StorefrontData["store"], "name" | "description" | "phone" | "address">;
-  products: (Pick<StorefrontData["products"][number], "id" | "name" | "price" | "image"> & { label?: string })[];
+  products: (Pick<StorefrontData["products"][number], "id" | "name" | "price" | "originalPrice" | "image"> & { label?: string })[];
   categories: Pick<StorefrontData["categories"][number], "id" | "name">[];
   reviews: Pick<StorefrontData["reviews"][number], "id" | "displayName" | "rating" | "body">[];
 };
@@ -82,11 +82,11 @@ export function ThemeBlockContent({ block, data, productHref, categoryHref, navi
           {part("image", <span className="theme-product-media">{product.image ? <Image src={product.image} alt="" width={400} height={400} unoptimized /> : "Chưa có ảnh"}</span>)}
           {part("badge", product.label ? <span className="builder-product-badge">{product.label}</span> : null)}
           {part("name", target ? <Link href={target}>{product.name}</Link> : <strong>{product.name}</strong>)}
-          {part("price", <span>{product.price.toLocaleString("vi-VN")} ₫</span>)}
+          {part("price", <span>{product.price.toLocaleString("vi-VN")} ₫{product.originalPrice !== undefined && <> <s className="product-original-price">{product.originalPrice.toLocaleString("vi-VN")} ₫</s></>}</span>)}
           {part("button", target ? <Link className="builder-block-button" href={target}>Xem sản phẩm</Link> : <span className="builder-block-button">Xem sản phẩm</span>)}
         </li>;
       }
-      const item = <><span className="theme-product-media">{product.image ? <Image src={product.image} alt="" width={400} height={400} unoptimized /> : "Chưa có ảnh"}</span><strong>{product.name}</strong><span>{product.price.toLocaleString("vi-VN")} ₫</span></>;
+      const item = <><span className="theme-product-media">{product.image ? <Image src={product.image} alt="" width={400} height={400} unoptimized /> : "Chưa có ảnh"}</span><strong>{product.name}</strong><span>{product.price.toLocaleString("vi-VN")} ₫{product.originalPrice !== undefined && <> <s className="product-original-price">{product.originalPrice.toLocaleString("vi-VN")} ₫</s></>}</span></>;
       return <li key={product.id}>{productHref ? <Link href={productHref(product.id)}>{item}</Link> : <div className="theme-preview-product">{item}</div>}</li>;
     })}</ul>;
     return grid ? <div className="builder-product-grid-container">{list}</div> : list;
