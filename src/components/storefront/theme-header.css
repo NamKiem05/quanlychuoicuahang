@@ -45,3 +45,36 @@
 }
 /* The store-level design option "Đầu trang: sticky" keeps working with the new header. */
 [data-header="sticky"] .theme-header { position:sticky; top:0; z-index:5; background:var(--theme-header-bg, var(--gd-background, #fff)); }
+
+/* With a search form (retail catalog, product and cart pages). */
+.theme-header-search { grid-area:search; min-width:0; }
+.theme-header[data-header-search] {
+  grid-template-columns:auto minmax(0, 1fr) auto;
+  grid-template-areas:"brand search actions" "menu menu menu";
+}
+.theme-header[data-header-search][data-header-layout="inline"] {
+  grid-template-columns:auto minmax(0, 1fr) minmax(180px, 280px) auto;
+  grid-template-areas:"brand menu search actions";
+}
+.theme-header[data-header-search][data-header-layout="centered"] {
+  grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:"search brand actions" "menu menu menu";
+}
+.theme-header[data-header-search][data-header-layout="centered"] .theme-header-search { justify-self:start; width:min(100%, 320px); }
+/* The legacy retail topbar takes the shared colors, border and sticky options too. */
+.retail-topbar[data-header-colors] {
+  color:var(--theme-header-text, inherit); background:var(--theme-header-bg, transparent);
+  box-shadow:0 0 0 100vmax var(--theme-header-bg, transparent); clip-path:inset(0 -100vmax);
+}
+.retail-topbar[data-header-border="none"] { border-bottom:0; }
+.retail-topbar[data-header-sticky] {
+  position:sticky; top:0; z-index:20; background:var(--theme-header-bg, #fff);
+  box-shadow:0 0 0 100vmax var(--theme-header-bg, #fff); clip-path:inset(0 -100vmax);
+}
+@media (max-width: 767px) {
+  .theme-header[data-header-search], .theme-header[data-header-search][data-header-layout] {
+    grid-template-columns:minmax(0, 1fr) auto;
+    grid-template-areas:"brand actions" "search search" "menu menu";
+  }
+  .theme-header[data-header-search][data-header-layout="centered"] .theme-header-search { width:auto; }
+}

@@ -62,3 +62,16 @@ test("header options are validated like theme_retail_brand_valid", () => {
     assert.equal(readThemePages(page(bad)), null, JSON.stringify(bad));
   }
 });
+
+test("unset header options add nothing to the legacy header markup", () => {
+  const html = renderToStaticMarkup(createElement("header", { className: "retail-topbar", ...themeHeaderProps(undefined) }, "x"));
+  assert.equal(html, '<header class="retail-topbar">x</header>');
+});
+
+test("the search slot switches the header to its search layout", () => {
+  const html = renderToStaticMarkup(createElement(ThemeHeader, {
+    settings: { headerLayout: "centered" }, brand: "B", search: createElement("form", null, "S"), cart: "C",
+  }));
+  assert.match(html, /data-header-search="true"/);
+  assert.match(html, /<div class="theme-header-search"><form>S<\/form><\/div>/);
+});

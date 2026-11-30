@@ -28,10 +28,12 @@ export function usesThemeHeaderLayout(settings?: RetailBrandAppearance) {
  * stacked (menu below), inline (one row) or centered (brand centered, menu below).
  * Below 768px every layout stacks; the menu keeps its own mobile toggle.
  */
-export default function ThemeHeader({ settings, brand, navigation, catalogLink, cart, className, children }: {
+export default function ThemeHeader({ settings, brand, navigation, search, catalogLink, cart, className, children }: {
   settings?: RetailBrandAppearance;
   brand: ReactNode;
   navigation?: ReactNode;
+  /** Optional search form (retail catalog, product and cart pages). */
+  search?: ReactNode;
   catalogLink?: ReactNode;
   cart: ReactNode;
   className?: string;
@@ -39,9 +41,10 @@ export default function ThemeHeader({ settings, brand, navigation, catalogLink, 
   children?: ReactNode;
 }) {
   return <header className={`theme-header${className ? ` ${className}` : ""}`} data-header-layout={settings?.headerLayout ?? "stacked"}
-    {...themeHeaderProps(settings)}>
+    data-header-search={search ? true : undefined} {...themeHeaderProps(settings)}>
     <div className="theme-header-brand">{brand}</div>
     {navigation && <div className="theme-header-menu">{navigation}</div>}
+    {search && <div className="theme-header-search">{search}</div>}
     <div className="theme-header-actions">{settings?.catalogLink === false ? null : catalogLink}{cart}</div>
     {children}
   </header>;
