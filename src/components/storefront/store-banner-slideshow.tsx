@@ -81,14 +81,8 @@ export default function StoreBannerSlideshow({ urls, storeName, href, onOpenMenu
           </>
         )}
       </div>
-      {multiple && (
-        <div className="store-banner-controls">
-          {urls.map((url, index) => (
-            <button key={url} type="button" className="store-banner-dot" aria-label={`Xem banner ${index + 1}`} aria-pressed={active === index} onClick={() => { setPaused(true); setActive(index); }}><span /></button>
-          ))}
-          {!reducedMotion && <button type="button" className="store-banner-play" onClick={() => setPaused((value) => !value)} aria-label={rotating ? "Dừng tự chuyển banner" : "Bật tự chuyển banner"}>{rotating ? "Ⅱ" : "▷"}</button>}
-        </div>
-      )}
+      {/* No dot row under the banner: arrows and swipe change slides; hover, focus or using them
+          pauses the rotation, and reduced-motion users never get auto-rotation. */}
     </div>
   );
 }

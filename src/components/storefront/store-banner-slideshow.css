@@ -9,12 +9,6 @@
 .store-banner-arrow.is-previous { left: 10px; }
 .store-banner-arrow.is-next { right: 10px; }
 .store-banner-arrow:hover { background: #fff; }
-.store-banner-controls { display: flex; justify-content: center; align-items: center; gap: 3px; margin-top: 5px; color: var(--green); }
-.store-banner-controls button { display: grid; min-width: 32px; min-height: 32px; padding: 0; place-items: center; border-radius: 50%; color: inherit; cursor: pointer; }
-.store-banner-dot > span { display: block; width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; }
-.store-banner-dot[aria-pressed="true"] > span { background: currentColor; }
-.store-banner-controls button:hover { background: var(--theme-soft); }
-.store-banner-play { font-size: 17px; }
 .store-banner-slideshow :is(a, button):focus-visible { outline: 2px solid var(--green); outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) {
   .store-banner-track { transition: none; }
