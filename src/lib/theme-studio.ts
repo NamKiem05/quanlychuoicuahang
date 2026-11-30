@@ -1,4 +1,4 @@
-import { isStoreThemePreset, isStorefrontStyle, isStorefrontSection, storefrontSectionIds, type StorefrontSection, type StorefrontStyle, type StoreThemePreset } from "@/lib/store-appearance";
+import { isThemeStudioPreset, isThemeStudioStyle, isStorefrontSection, storefrontSectionIds, type StorefrontSection, type StorefrontStyle, type StoreThemePreset } from "@/lib/store-appearance";
 import { readablePublicThemePages, readThemePages, type ThemePage } from "./theme-pages";
 import {validDesign,type StoreThemeDesign} from "./store-theme-design";
 
@@ -38,7 +38,7 @@ export function readThemeManifest(raw: unknown): ThemeManifest | null {
   const settings = value.settings as Record<string, unknown> | null | undefined;
   const pages = value.schemaVersion === 2 ? readThemePages(value.pages) : null;
   if ((value.schemaVersion === 2 ? !pages || Object.keys(value).length !== 9 : Object.keys(value).length !== 7)
-    || typeof value.preset !== "string" || !isStoreThemePreset(value.preset) || !isStorefrontStyle(value.style)
+    || typeof value.preset !== "string" || !isThemeStudioPreset(value.preset) || !isThemeStudioStyle(value.style)
     || !Array.isArray(value.order) || value.order.length !== storefrontSectionIds.length
     || !value.order.every(isStorefrontSection) || new Set(value.order).size !== storefrontSectionIds.length
     || !Array.isArray(value.hidden) || !value.hidden.every(isStorefrontSection)

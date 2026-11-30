@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import SidebarIcon from "./sidebar-icon";
-import { storefrontSections, storefrontStyles, storeThemes, type StorefrontSection } from "@/lib/store-appearance";
+import { storefrontSections, storeThemes, themeStudioPresets, themeStudioStyles, type StorefrontSection } from "@/lib/store-appearance";
 import {designChoices,designColors,designLabels,designStyle,type StoreThemeDesign} from '@/lib/store-theme-design';
 import type { ThemeManifest } from "@/lib/theme-studio";
 import { recordThemeChange, stepThemeHistory } from "@/lib/theme-builder-history";
@@ -268,8 +268,8 @@ export default function ThemeBuilder({ workspaceMode, initial, fieldName = "mani
           {Object.entries(designColors).map(([name,label])=>{const key=name as keyof typeof designColors;return <label key={key}>{label}<input type="color" value={draft.settings.design?.[key]??"#345d46"} onChange={event=>setDesign(key,event.target.value)}/>{draft.settings.design?.[key]&&<button type="button" onClick={()=>setDesign(key,"")}>Dùng màu của mẫu</button>}</label>})}
           {Object.entries(designChoices).map(([name,choices])=>{const key=name as keyof typeof designChoices;return <label key={key}>{designLabels[key]}<select value={draft.settings.design?.[key]??""} onChange={event=>setDesign(key,event.target.value)}><option value="">Theo mẫu giao diện</option>{choices.map(v=><option key={v} value={v}>{v}</option>)}</select></label>})}
         </div></details>}
-        <label>Màu chủ đạo<select value={draft.preset} onChange={event => change({ preset: event.target.value as ThemeManifest["preset"] })}>{storeThemes.map(theme => <option key={theme.id} value={theme.id}>{theme.label}</option>)}</select></label>
-        <label>Kiểu giao diện<select value={draft.style} onChange={event => change({ style: event.target.value as ThemeManifest["style"] })}>{storefrontStyles.map(style => <option key={style.id} value={style.id}>{style.label}</option>)}</select></label>
+        <label>Màu chủ đạo<select value={draft.preset} onChange={event => change({ preset: event.target.value as ThemeManifest["preset"] })}>{themeStudioPresets.map(theme => <option key={theme.id} value={theme.id}>{theme.label}</option>)}</select></label>
+        <label>Kiểu giao diện<select value={draft.style} onChange={event => change({ style: event.target.value as ThemeManifest["style"] })}>{themeStudioStyles.map(style => <option key={style.id} value={style.id}>{style.label}</option>)}</select></label>
         <label>Khoảng cách<select value={draft.density} onChange={event => change({ density: event.target.value as ThemeManifest["density"] })}><option value="comfortable">Thoáng</option><option value="compact">Gọn</option></select></label>
         <label>Kiểu chữ<select value={draft.settings.font} onChange={event => change({ settings: { ...draft.settings, font: event.target.value as ThemeManifest["settings"]["font"] } })}><option value="system">Mặc định</option><option value="serif">Có chân</option></select></label>
         <label>Bo góc<select value={draft.settings.radius} onChange={event => change({ settings: { ...draft.settings, radius: event.target.value as ThemeManifest["settings"]["radius"] } })}><option value="soft">Bo mềm</option><option value="square">Vuông</option></select></label>

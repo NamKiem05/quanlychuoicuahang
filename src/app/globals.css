@@ -1231,10 +1231,18 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 
 /* Storefront appearance customization */
 main.storefront-page { display: flex; flex-direction: column; }
-:is(main.storefront-page, .appearance-preview)[data-theme="green"] { --green: #245c37; --accent: #3d874a; --theme-soft: #f2f7f0; }
-:is(main.storefront-page, .appearance-preview)[data-theme="orange"] { --green: #87431f; --accent: #d96b2b; --theme-soft: #fbf1e9; }
-:is(main.storefront-page, .appearance-preview)[data-theme="blue"] { --green: #214f7a; --accent: #367fb5; --theme-soft: #edf5fb; }
-:is(main.storefront-page, .appearance-preview)[data-theme="rose"] { --green: #7d3149; --accent: #c45170; --theme-soft: #fbf0f3; }
+:is(main.storefront-page, .appearance-preview)[data-theme="green"] { --green: #0b3d1d; --accent: #16863f; --theme-soft: #e9fbf0; }
+:is(main.storefront-page, .appearance-preview)[data-theme="orange"] { --green: #643012; --accent: #c74f0a; --theme-soft: #fcf0e8; }
+:is(main.storefront-page, .appearance-preview)[data-theme="blue"] { --green: #19498d; --accent: #156fec; --theme-soft: #e8f1fc; }
+:is(main.storefront-page, .appearance-preview)[data-theme="rose"] { --green: #8d1940; --accent: #df2261; --theme-soft: #fce9ef; }
+/* Brand colours added by migration 202611300005 (--green is the dark text tone, --accent the button colour).
+   Accents are vivid but keep white button text at >= 4.5:1 (WCAG AA). */
+:is(main.storefront-page, .appearance-preview)[data-theme="red"] { --green: #8d1d19; --accent: #e3251e; --theme-soft: #fce9e8; }
+:is(main.storefront-page, .appearance-preview)[data-theme="amber"] { --green: #4e300e; --accent: #b06107; --theme-soft: #fcf3e8; }
+:is(main.storefront-page, .appearance-preview)[data-theme="teal"] { --green: #0b3d3d; --accent: #0b8282; --theme-soft: #e8fcfc; }
+:is(main.storefront-page, .appearance-preview)[data-theme="purple"] { --green: #6620b6; --accent: #9452e0; --theme-soft: #f2e9fb; }
+:is(main.storefront-page, .appearance-preview)[data-theme="brown"] { --green: #63391d; --accent: #aa6231; --theme-soft: #f9f1eb; }
+:is(main.storefront-page, .appearance-preview)[data-theme="charcoal"] { --green: #1c1c1f; --accent: #2f2f33; --theme-soft: #f1f1f2; }
 .storefront-page .brand-mark, .storefront-page .story-mark { background: var(--accent); }
 .storefront-page .brand-logo-image { width: 44px; height: 44px; flex: none; border: 1px solid var(--line); border-radius: 11px; background: white; object-fit: contain; }
 .storefront-page .footer-brand .brand-logo-image { width: 34px; height: 34px; border-radius: 9px; }

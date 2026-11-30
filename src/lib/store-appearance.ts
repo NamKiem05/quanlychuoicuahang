@@ -1,11 +1,24 @@
 export const storeThemes = [
-  { id: "green", label: "Xanh lá", color: "#3d874a", description: "Tươi mát, gần gũi" },
-  { id: "orange", label: "Cam ấm", color: "#d96b2b", description: "Nổi bật, năng động" },
-  { id: "blue", label: "Xanh dương", color: "#367fb5", description: "Sạch sẽ, hiện đại" },
-  { id: "rose", label: "Đỏ hồng", color: "#c45170", description: "Ấm áp, trẻ trung" },
+  { id: "green", label: "Xanh lá", color: "#16863f", description: "Tươi mát, gần gũi" },
+  { id: "orange", label: "Cam ấm", color: "#c74f0a", description: "Nổi bật, năng động" },
+  { id: "blue", label: "Xanh dương", color: "#156fec", description: "Sạch sẽ, hiện đại" },
+  { id: "rose", label: "Đỏ hồng", color: "#df2261", description: "Ấm áp, trẻ trung" },
+  // Added by migration 202611300005. Every accent keeps white button text at >= 4.5:1 (WCAG AA).
+  { id: "red", label: "Đỏ tươi", color: "#e3251e", description: "Kích thích vị giác, đồ nướng, lẩu" },
+  { id: "amber", label: "Vàng nghệ", color: "#b06107", description: "Ấm cúng, bánh mì, cơm gà" },
+  { id: "teal", label: "Xanh ngọc", color: "#0b8282", description: "Mát mẻ, trà, nước ép" },
+  { id: "purple", label: "Tím", color: "#9452e0", description: "Ngọt ngào, chè, trà sữa" },
+  { id: "brown", label: "Nâu cà phê", color: "#aa6231", description: "Mộc mạc, cà phê, bánh ngọt" },
+  { id: "charcoal", label: "Đen sang trọng", color: "#2f2f33", description: "Tinh tế, nhà hàng, bar" },
 ] as const;
 
 export type StoreThemePreset = (typeof storeThemes)[number]["id"];
+
+/**
+ * Colours a Theme Studio manifest may use. The database manifest validators still list only
+ * the original four, so the theme builder offers these and store pages use the full list.
+ */
+export const themeStudioPresets = storeThemes.filter((theme) => ["green", "orange", "blue", "rose"].includes(theme.id));
 
 export function getStoreBannerUrls(value: unknown, legacyUrl: string | null) {
   const urls = Array.isArray(value) ? value.filter((url): url is string => typeof url === "string" && url.length > 0) : [];
@@ -14,15 +27,25 @@ export function getStoreBannerUrls(value: unknown, legacyUrl: string | null) {
 
 export const storefrontStyles = [
   { id: "original", label: "Giao diện hiện tại", description: "Banner ngang và thẻ món bo góc." },
-  { id: "modern", label: "Hiện đại", description: "Ảnh bìa bo góc, tiêu đề đậm và thẻ món nổi bật." },
-  { id: "cozy", label: "Ấm cúng", description: "Kiểu chữ có chân, nền ấm và thẻ bo mềm." },
-  { id: "minimal", label: "Tối giản", description: "Đường nét gọn, nền trắng và viền mảnh." },
+  { id: "modern", label: "Hiện đại", description: "Chữ đậm, thẻ món nổi khối, nút bo tròn." },
+  { id: "cozy", label: "Ấm cúng", description: "Nền kem, chữ có chân, viền nâu nhẹ." },
+  { id: "minimal", label: "Tối giản", description: "Nền trắng, viền mảnh, không đổ bóng." },
+  // Added by migration 202611300006.
+  { id: "bold", label: "Năng động", description: "Viền đen, chữ hoa đậm — ăn vặt, đường phố." },
+  { id: "fresh", label: "Tươi mát", description: "Bo tròn, nền nhạt — trà, nước ép, healthy." },
+  { id: "classic", label: "Truyền thống", description: "Giấy ngà, chữ có chân — phở, cơm nhà, đặc sản." },
 ] as const;
 
 export type StorefrontStyle = (typeof storefrontStyles)[number]["id"];
 
 export function isStorefrontStyle(value: unknown): value is StorefrontStyle {
   return storefrontStyles.some((style) => style.id === value);
+}
+
+/** Styles a Theme Studio manifest may use: the database manifest validators list only these four. */
+export const themeStudioStyles = storefrontStyles.filter((style) => ["original", "modern", "cozy", "minimal"].includes(style.id));
+export function isThemeStudioStyle(value: unknown): value is StorefrontStyle {
+  return themeStudioStyles.some((style) => style.id === value);
 }
 
 export const storefrontSectionIds = ["hero", "menu", "reviews", "story"] as const;
@@ -62,6 +85,11 @@ export const defaultSectionOrder: StorefrontSection[] = ["hero", "menu", "review
 
 export function isStoreThemePreset(value: string): value is StoreThemePreset {
   return storeThemes.some((theme) => theme.id === value);
+}
+
+/** A colour allowed in a Theme Studio manifest (see themeStudioPresets). */
+export function isThemeStudioPreset(value: string): value is StoreThemePreset {
+  return themeStudioPresets.some((theme) => theme.id === value);
 }
 
 export function isStorefrontLayoutPreset(value: string): value is StorefrontLayoutPreset {
