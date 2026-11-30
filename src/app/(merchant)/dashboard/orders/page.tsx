@@ -15,8 +15,11 @@ import "./order-list.css";
 import { foodTabs, filterParams, ordersQuery, readOrderFilters, type OrderParams } from "./order-filters";
 import PrintOrdersButton from "./print-orders-button";
 import OrderDetailActions from "./order-actions-menu";
+import { splitItemOptions } from "@/lib/kitchen-ticket";
 
 export const metadata: Metadata = { title: "Đơn hàng | Quản lý cửa hàng" };
+// Orders are per-request (getMerchantContext awaits connection()), so this page is allowed to block.
+export const instant = false;
 
 const paymentMethodLabels: Record<string, string> = {
   cash_on_pickup: "Tiền mặt khi nhận tại quán",
@@ -137,7 +140,7 @@ export default async function MerchantOrdersPage({ searchParams }: { searchParam
             const actionProps = {food, orderId: order.id, orderCode: order.public_code, status: order.status, fulfillment: order.fulfillment, cancellationPending, canConfirmTransfer, canRefund: Boolean(refund && !refund.refunded_at && !refunds.error), owner: membership?.role === "owner", filters: filterParams(filters), page: currentPage};
             const actions = (<div className="merchant-order-row-actions">
                   {food && !itemsError && <OrderDetailActions {...actionProps} quick />}
-                  <OrderDetailsModal orderCode={order.public_code} subtitle={`${order.customer_name} · ${createdAt}`} variant="admin" triggerLabel="Xem chi tiết" openOnLoad={query.detail === order.id}>
+                  <OrderDetailsModal orderCode={order.public_code} subtitle={`${order.customer_name} · ${createdAt}`} variant="admin" triggerLabel={food ? "Chi tiết" : "Xem chi tiết"} openOnLoad={query.detail === order.id}>
                     <div className="order-modal-overview">
                       <div><small>Khách hàng</small><b>{order.customer_name}</b><a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a></div>
                       <div><small>Trạng thái đơn</small><span className={`status-badge status-${order.status}`}>{statusLabel}</span></div>
@@ -185,16 +188,21 @@ export default async function MerchantOrdersPage({ searchParams }: { searchParam
                     <OrderDetailActions {...actionProps} />
                   </OrderDetailsModal>
                 </div>);
-            if (food) return <tr className={hasWorkRemaining ? "food-order-row" : "food-order-row is-order-inactive"} key={order.id}>
+            if (food) return <tr className={`food-order-row${hasWorkRemaining ? "" : " is-order-inactive"}${order.status === "pending" ? " is-new" : ""}`} key={order.id}>
               <td className="food-cell-code"><strong className="admin-order-code">{order.public_code}</strong><small><time dateTime={order.created_at}>{createdAt}</time></small></td>
               <td className="food-cell-customer"><strong>{order.customer_name}</strong><small><a href={"tel:"+order.customer_phone}>{order.customer_phone}</a></small></td>
               <td className="food-cell-items">
-                {itemsError ? "Chưa tải được món" : <ul className="food-order-lines">{items.map(item =>
-                  <li key={item.id}><strong>{item.quantity} × {item.product_name_snapshot}</strong><span>{formatPrice(Number(item.unit_price_snapshot_vnd))}/phần</span></li>
-                )}</ul>}
-                {order.customer_note && <small>Ghi chú: {order.customer_note}</small>}
+                {itemsError ? "Chưa tải được món" : <ul className="food-order-lines">{items.map(item => {
+                  const { name, options } = splitItemOptions(item.product_name_snapshot);
+                  return <li key={item.id}>
+                    <strong>{item.quantity} × {name}</strong>
+                    <span>{formatPrice(Number(item.unit_price_snapshot_vnd))}/phần</span>
+                    {options.length > 0 && <small className="food-order-line-options">{options.join(" · ")}</small>}
+                  </li>;
+                })}</ul>}
+                {order.customer_note && <small className="food-order-note-chip">Ghi chú: {order.customer_note}</small>}
               </td>
-              <td className="food-cell-fulfillment">{order.fulfillment==="delivery" ? "Giao tận nơi" : "Tại quán"}</td>
+              <td className="food-cell-fulfillment"><span className={`food-fulfillment-tag is-${order.fulfillment}`}>{order.fulfillment==="delivery" ? "Giao tận nơi" : "Tại quán"}</span></td>
               <td className="food-cell-total"><span className="food-total-label">Tổng</span><strong>{formatPrice(Number(order.total_vnd))}</strong><small>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</small></td>
               <td className="food-cell-status"><span className={`status-badge status-${order.status}`}>{order.status==="pending" ? "Mới" : statusLabel}</span>{cancellationPending && <small>Khách yêu cầu hủy</small>}</td>
               <td className="food-cell-actions">{actions}</td>

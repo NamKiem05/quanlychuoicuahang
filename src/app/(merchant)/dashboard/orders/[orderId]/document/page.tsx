@@ -1,18 +1,20 @@
 import { notFound, redirect } from "next/navigation";
 import { getMerchantContext, formatPrice } from "../../../data";
 import PrintButton from "../../print/print-button";
+import KitchenTicket from "./kitchen-ticket";
 import "../../print/print.css";
 
-export default async function OrderDocument({ params, searchParams }: { params: Promise<{ orderId: string }>; searchParams: Promise<{ type?: string }> }) {
+export default async function OrderDocument({ params, searchParams }: { params: Promise<{ orderId: string }>; searchParams: Promise<{ type?: string; autoprint?: string }> }) {
   const [{ orderId }, query, { supabase, store }] = await Promise.all([params, searchParams, getMerchantContext()]);
   if (!store) redirect("/dashboard");
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId) || !["invoice", "packing"].includes(query.type ?? "")) notFound();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId) || !["invoice", "packing", "kitchen"].includes(query.type ?? "")) notFound();
   const [{ data: order, error }, items] = await Promise.all([
-    supabase.from("orders").select("id, public_code, customer_name, customer_phone, customer_note, fulfillment, delivery_address, payment_method, payment_status, subtotal_vnd, discount_vnd, delivery_fee_vnd, total_vnd, created_at").eq("store_id", store.id).eq("id", orderId).maybeSingle(),
+    supabase.from("orders").select("id, public_code, customer_name, customer_phone, customer_note, fulfillment, delivery_address, payment_method, payment_status, subtotal_vnd, discount_vnd, delivery_fee_vnd, total_vnd, estimated_ready_at, created_at").eq("store_id", store.id).eq("id", orderId).maybeSingle(),
     supabase.from("order_items").select("id, product_name_snapshot, quantity, unit_price_snapshot_vnd").eq("store_id", store.id).eq("order_id", orderId).order("id"),
   ]);
   if (error || items.error) return <main className="orders-print"><h1>Không tải được chứng từ</h1><p>Vui lòng thử lại.</p></main>;
   if (!order) notFound();
+  if (query.type === "kitchen") return <KitchenTicket storeName={store.name} order={order} items={items.data ?? []} autoPrint={query.autoprint === "1"} />;
   const invoice = query.type === "invoice";
   const method: Record<string, string> = { cash_on_pickup: "Tiền mặt tại cửa hàng", cash_on_delivery: "Tiền mặt khi nhận hàng", bank_transfer: "Chuyển khoản" };
   const payment: Record<string, string> = { unpaid: "Chưa thanh toán", awaiting_payment: "Chờ xác nhận", paid: "Đã thanh toán" };

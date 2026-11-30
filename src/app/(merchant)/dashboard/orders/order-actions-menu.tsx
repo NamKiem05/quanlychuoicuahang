@@ -17,7 +17,12 @@ export default function OrderDetailActions(props: Props) {
       {props.status === "ready" && (props.fulfillment === "delivery" ? statusAction("out_for_delivery", props.food ? "Đã giao cho tài xế" : "Bàn giao vận chuyển") : statusAction("completed", props.food ? "Khách đã nhận món" : "Hoàn tất đơn"))}
       {props.status === "out_for_delivery" && statusAction("completed", "Xác nhận giao thành công")}
     </>;
-  if (props.quick) return nextAction;
+  // Kitchen ticket opens in a new tab and starts printing right away.
+  const kitchenTicketHref = `/dashboard/orders/${props.orderId}/document?type=kitchen&autoprint=1`;
+  const printableStatus = !["rejected", "cancelled"].includes(props.status);
+  // The quick row button only for orders the kitchen still works on; the detail dialog can reprint any.
+  const kitchenWorkStatus = ["pending", "confirmed", "preparing", "ready"].includes(props.status);
+  if (props.quick) return <>{nextAction}{props.food && kitchenWorkStatus && <a className="kitchen-ticket-quick" href={kitchenTicketHref} target="_blank" rel="noreferrer" title="In phiếu bếp">In phiếu</a>}</>;
   return <section className="order-modal-section"><h3>Thao tác đơn hàng</h3><div className="merchant-order-detail-actions">
     {nextAction}
     {props.canConfirmTransfer && <form action={confirmBankTransfer}>{hidden()}<button type="submit">Xác nhận đã nhận tiền</button></form>}
@@ -25,7 +30,9 @@ export default function OrderDetailActions(props: Props) {
     {props.status === "completed" && <form action={sendCurrentOrderNotice}>{hidden()}<button type="submit">Gửi lại email hoàn tất đơn</button></form>}
     {featureEnabled("ghn") && props.owner && props.fulfillment === "delivery" && !["pending","rejected"].includes(props.status) && <a href={`/dashboard/orders/${props.orderId}/shipping`}>Vận đơn GHN thử nghiệm</a>}
     {featureEnabled("ghn") && !props.food && props.owner && props.fulfillment === "pickup" && ["confirmed","preparing","ready"].includes(props.status) && <p>Đơn nhận tại cửa hàng không có địa chỉ giao hàng, nên chưa thể tạo vận đơn GHN.</p>}
-    <a href={`/dashboard/orders/${props.orderId}/document?type=invoice`} target="_blank" rel="noreferrer">In hóa đơn bán hàng</a><a href={`/dashboard/orders/${props.orderId}/document?type=packing`} target="_blank" rel="noreferrer">In phiếu đóng gói</a>
+    {props.food && printableStatus && <a href={kitchenTicketHref} target="_blank" rel="noreferrer">In phiếu bếp</a>}
+    <a href={`/dashboard/orders/${props.orderId}/document?type=invoice`} target="_blank" rel="noreferrer">In hóa đơn bán hàng</a>
+    {!props.food && <a href={`/dashboard/orders/${props.orderId}/document?type=packing`} target="_blank" rel="noreferrer">In phiếu đóng gói</a>}
     {(props.cancellationPending || canCancel) && (
       <div className="merchant-order-cancellation-actions">
         {props.cancellationPending ? <>

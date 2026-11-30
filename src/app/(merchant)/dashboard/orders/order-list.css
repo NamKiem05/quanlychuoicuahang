@@ -230,3 +230,41 @@
 .merchant-order-unfulfilled-cancel label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
 .merchant-order-unfulfilled-cancel :is(select, input) { min-height: 38px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-weight: 400; }
 .merchant-order-unfulfilled-cancel button { justify-self: start; }
+
+/* Quick kitchen-ticket print in a food order row. */
+.merchant-order-row-actions .kitchen-ticket-quick { display: inline-flex; align-items: center; padding: 7px 11px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.merchant-order-row-actions .kitchen-ticket-quick:hover { border-color: #94a3b8; background: #f8fafc; }
+
+/* ==========================================================================
+   Food order table v2: new orders stand out, readable dishes, roomy actions.
+   ========================================================================== */
+.food-order-lines li > .food-order-line-options { flex-basis: 100%; grid-column: 1 / -1; color: #475569; font-size: 12.5px; }
+.food-order-table td > small.food-order-note-chip { display: inline-block; margin-top: 6px; padding: 3px 8px; border: 1px solid #fcd34d; border-radius: 6px; background: #fffbeb; color: #92400e; font-weight: 600; overflow-wrap: anywhere; }
+.food-fulfillment-tag { display: inline-block; padding: 3px 8px; border-radius: 99px; background: #f1f5f9; color: #334155; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.food-fulfillment-tag.is-delivery { background: #eff6ff; color: #1d4ed8; }
+.merchant-order-row-actions .kitchen-ticket-quick { justify-content: center; }
+
+@media (min-width: 768px) {
+  .merchant-order-results .food-order-table .food-order-row > td { padding-block: 14px; }
+  /* New orders: amber background and an accent bar so they are seen first. */
+  .merchant-order-results .food-order-table .food-order-row.is-new > td { background: #fffbeb; }
+  .merchant-order-results .food-order-table .food-order-row.is-new > td:first-child { box-shadow: inset 4px 0 0 #f59e0b; }
+  /* Finished or cancelled orders step back. */
+  .merchant-order-results .food-order-table .food-order-row.is-order-inactive > td { color: #64748b; }
+  .merchant-order-results .food-order-table .food-order-row.is-order-inactive :is(strong, b) { color: #475569; }
+  .merchant-order-results .food-order-table .food-cell-items { min-width: 240px; }
+  .food-order-lines li > strong { color: #0f172a; font-size: 14px; }
+  .food-order-lines li > span { color: #64748b; font-size: 12.5px; }
+  /* Actions: next step on its own line, then print and details side by side; labels never wrap. */
+  .merchant-order-results .food-order-table .food-cell-actions { width: 220px; min-width: 220px; }
+  .food-cell-actions .merchant-order-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .food-cell-actions .merchant-order-row-actions > form { flex: 1 1 100%; }
+  .food-cell-actions .merchant-order-row-actions > :is(a, .order-details-trigger) { flex: 1 1 0; }
+  .food-cell-actions .merchant-order-row-actions :is(form > button, a, .order-details-trigger) {
+    display: inline-flex; width: 100%; min-height: 36px; align-items: center; justify-content: center;
+    padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap;
+  }
+}
+@media (max-width: 767px) {
+  .food-cell-actions .merchant-order-row-actions > form { grid-column: 1 / -1; }
+}
