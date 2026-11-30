@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Storefront dialogs: dish picker, cart, checkout and order placed.
+   Scoped to .storefront-home so it outranks the shared base rules in globals.css. Colours come
+   from the store theme (--green, --accent, --theme-soft) and shapes from the chosen style.
+   ========================================================================== */
+
+/* ---- Shell ---- */
+.storefront-home .dialog-backdrop { padding: 20px; background: rgb(15 23 20 / 52%); backdrop-filter: blur(4px); animation: sf-fade .18s ease-out; }
+.storefront-home .order-dialog { gap: 0; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 30px 80px rgb(15 23 42 / 28%); color: var(--storefront-text); animation: sf-rise .24s cubic-bezier(.2, .9, .3, 1.1); }
+.storefront-home .checkout-dialog { width: min(100%, 600px); height: auto; min-height: 0; max-height: min(92dvh, 920px); padding: clamp(18px, 4vw, 28px); }
+.storefront-home .dialog-heading { align-items: center; padding-bottom: 16px; border-color: var(--storefront-line); }
+.storefront-home .dialog-heading h2 { margin: 4px 0 0; color: var(--storefront-text); font-family: var(--store-style-heading, inherit); font-size: clamp(20px, 3.6vw, 24px); font-weight: var(--store-style-weight, 750); letter-spacing: -.02em; }
+.storefront-home .order-dialog .eyebrow { color: var(--storefront-muted); font-size: 11.5px; letter-spacing: .12em; }
+.storefront-home .order-dialog .eyebrow > span { font-size: 13px; }
+.storefront-home .dialog-close { width: 40px; height: 40px; border: 0; background: var(--storefront-tint); color: var(--storefront-text); font-size: 24px; transition: background .15s, transform .15s; }
+.storefront-home .dialog-close:hover { background: color-mix(in srgb, var(--green) 14%, white); transform: rotate(90deg); }
+.storefront-home .order-dialog .primary-button { border-radius: var(--store-style-action, 14px); }
+.storefront-home .order-dialog .checkout-button { min-height: 52px; padding-inline: 20px; font-size: 15px; font-weight: 700; box-shadow: 0 10px 22px color-mix(in srgb, var(--green) 26%, transparent); }
+.storefront-home .order-dialog .checkout-button:not(:disabled):hover { filter: brightness(1.06); transform: translateY(-1px); }
+.storefront-home .order-dialog .order-error { padding: 11px 14px; border-radius: 12px; font-size: 13.5px; }
+
+/* Shared option rows (cooking options, fulfillment, payment) */
+.storefront-home .order-dialog .payment-method-options legend { margin-bottom: 10px; color: var(--storefront-text); font-size: 15px; font-weight: 750; }
+.storefront-home .order-dialog .payment-method-option { align-items: center; gap: 12px; padding: 13px 14px; border: 1.5px solid var(--storefront-line); border-radius: 14px; background: #fff; transition: border-color .15s, background .15s; }
+.storefront-home .order-dialog .payment-method-option:hover:not(:has(input:disabled)) { border-color: color-mix(in srgb, var(--green) 45%, white); }
+.storefront-home .order-dialog .payment-method-option.selected { border-color: var(--green); background: var(--storefront-tint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 12%, transparent); }
+.storefront-home .order-dialog .payment-method-option input { width: 19px; height: 19px; margin: 0; accent-color: var(--green); }
+.storefront-home .order-dialog .payment-method-option b { color: var(--storefront-text); font-size: 14.5px; }
+.storefront-home .order-dialog .payment-method-option small { margin-top: 3px; color: var(--storefront-muted); font-size: 12.5px; }
+
+/* Quantity steppers */
+.storefront-home .order-dialog .quantity-control { height: 36px; border: 1px solid var(--storefront-line); border-radius: 999px; background: #fff; }
+.storefront-home .order-dialog .quantity-control button { width: 34px; height: 34px; border-radius: 50%; color: var(--green); font-size: 18px; font-weight: 600; }
+.storefront-home .order-dialog .quantity-control button:not(:disabled):hover { background: var(--storefront-tint); }
+.storefront-home .order-dialog .quantity-control span { min-width: 26px; color: var(--storefront-text); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---- Dish picker ---- */
+.storefront-home .customize-dialog { border-radius: 22px; }
+.storefront-home .customize-product-summary { flex-direction: column; align-items: stretch; gap: 14px; padding: 0; border: 0; background: transparent; }
+.storefront-home .customize-product-photo { width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; }
+.storefront-home .customize-product-summary h3 { font-family: var(--store-style-heading, inherit); font-size: clamp(20px, 4vw, 24px); }
+.storefront-home .customize-product-summary p { font-size: 14px; }
+.storefront-home .customize-product-summary strong { display: inline-block; margin-top: 4px; font-size: 19px; }
+.storefront-home .customize-dialog .payment-method-option { min-height: 50px; padding: 12px 14px; border-width: 1.5px; border-radius: 12px; }
+.storefront-home .customize-option-group legend span { padding: 3px 9px; font-size: 12px; }
+.storefront-home .product-picker-footer { padding-block: 14px max(16px, env(safe-area-inset-bottom)); box-shadow: 0 -8px 20px rgb(15 23 42 / 5%); }
+.storefront-home .product-picker-quantity .quantity-control { height: 48px; border-radius: 999px; }
+.storefront-home .product-picker-quantity .quantity-control button { width: 46px; height: 46px; border-radius: 50%; }
+.storefront-home .product-picker-footer .product-picker-submit { min-height: 52px; padding-inline: 18px; border-radius: var(--store-style-action, 14px); font-size: 15px; box-shadow: 0 10px 22px color-mix(in srgb, var(--green) 26%, transparent); }
+
+/* ---- Cart ---- */
+.storefront-home .cart-dialog { padding: clamp(16px, 4vw, 26px); background: #fff; }
+.storefront-home .storefront-cart-count { font-size: 13.5px; }
+.storefront-home .storefront-cart-layout { gap: 16px; padding-top: 16px; }
+.storefront-home .storefront-cart-layout .cart-lines { border-radius: 16px; background: #fff; }
+.storefront-home .storefront-cart-layout .cart-line { align-items: center; padding: 14px 16px; }
+.storefront-home .storefront-cart-layout .cart-thumb { width: 68px; height: 68px; border-radius: 14px; background-position: center; background-size: cover; }
+.storefront-home .storefront-cart-layout .cart-line-info { gap: 6px; }
+.storefront-home .storefront-cart-layout .cart-line-info > b { font-size: 15px; }
+.storefront-home .cart-option-label { color: var(--storefront-muted); font-size: 12.5px; }
+.storefront-home .storefront-cart-line-price .line-total { color: var(--storefront-text); font-size: 15px; }
+.storefront-home .storefront-cart-line-price small { font-size: 12px; }
+.storefront-home .storefront-cart-line-price button { color: #b42318; font-size: 12.5px; text-decoration: none; }
+.storefront-home .storefront-cart-line-price button:hover { text-decoration: underline; }
+.storefront-home .storefront-cart-layout .storefront-cart-price { padding: 18px; border-radius: 16px; background: var(--storefront-tint); }
+.storefront-home .storefront-cart-price h3 { color: var(--storefront-text); font-size: 16px; }
+.storefront-home .storefront-cart-layout .storefront-cart-price > div { color: var(--storefront-muted); font-size: 14px; }
+.storefront-home .storefront-cart-layout .storefront-cart-price strong { color: var(--storefront-text); font-size: 14px; }
+.storefront-home .storefront-cart-price .promotion-checkout label { font-size: 13px; font-weight: 650; }
+.storefront-home .storefront-cart-price .promotion-checkout-input-row input { min-height: 44px; border-radius: 12px; background: #fff; font-size: 14px; }
+.storefront-home .storefront-cart-price .promotion-checkout-input-row button { min-height: 44px; border-radius: 12px; font-size: 13.5px; }
+.storefront-home .storefront-cart-layout .storefront-cart-price .storefront-cart-discounted { align-items: baseline; margin-top: 14px; padding-top: 14px; font-size: 15px; }
+.storefront-home .storefront-cart-price .storefront-cart-discounted strong { color: var(--green); font-size: 24px; }
+.storefront-home .cart-empty { gap: 6px; padding: 40px 16px; }
+.storefront-home .cart-empty > span { display: grid; width: 72px; height: 72px; place-items: center; border-radius: 50%; background: var(--storefront-tint); color: var(--green); }
+.storefront-home .cart-empty > span svg { width: 32px; height: 32px; }
+.storefront-home .cart-empty b { margin-top: 8px; color: var(--storefront-text); font-size: 19px; }
+.storefront-home .cart-empty p { max-width: 32ch; margin: 0; color: var(--storefront-muted); font-size: 14px; }
+.storefront-home .cart-empty button { margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--store-style-action, 999px); background: var(--green); color: #fff; font-size: 14px; font-weight: 700; }
+
+/* ---- Checkout ---- */
+.storefront-home .checkout-form { gap: 16px; padding-top: 16px; }
+.storefront-home .storefront-return-to-cart { font-size: 13.5px; }
+.storefront-home .pickup-note { gap: 14px; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--storefront-tint); }
+.storefront-home .pickup-note > span { display: grid; flex: none; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: #fff; color: var(--green); }
+.storefront-home .pickup-note > span svg { width: 22px; height: 22px; }
+.storefront-home .pickup-note b { color: var(--storefront-text); font-size: 14.5px; }
+.storefront-home .pickup-note small { color: var(--storefront-muted); font-size: 12.5px; line-height: 1.5; }
+.storefront-home .checkout-form > label { gap: 7px; color: var(--storefront-text); font-size: 13.5px; font-weight: 650; }
+.storefront-home .checkout-form :is(input:not([type="radio"]):not([type="checkbox"]), textarea, select) { min-height: 48px; padding: 12px 14px; border: 1.5px solid var(--storefront-line); border-radius: 12px; background: #fff; color: var(--storefront-text); font-size: 16px; transition: border-color .15s, box-shadow .15s; }
+.storefront-home .checkout-form textarea { min-height: 88px; }
+.storefront-home .checkout-form :is(input, textarea, select):focus { border-color: var(--green); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 14%, transparent); }
+.storefront-home .checkout-form .optional-label { color: var(--storefront-muted); font-size: 12px; font-weight: 500; }
+.storefront-home .delivery-address-fields h3 { margin: 0 0 10px; color: var(--storefront-text); font-size: 15px; }
+.storefront-home .checkout-form .checkout-total { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 0 2px; border: 0; color: var(--storefront-muted); font-size: 14px; }
+.storefront-home .checkout-form .checkout-total.checkout-subtotal { padding-top: 14px; border-top: 1px dashed var(--storefront-line); }
+.storefront-home .checkout-form .checkout-total strong { color: var(--storefront-text); font-size: 14.5px; }
+.storefront-home .checkout-form .checkout-total.promotion-discount-row strong { color: #15803d; }
+.storefront-home .checkout-form .checkout-total.grand-total { align-items: baseline; padding: 14px 16px; border-radius: 14px; background: var(--storefront-tint); color: var(--storefront-text); font-size: 15px; font-weight: 650; }
+.storefront-home .checkout-form .checkout-total.grand-total strong { color: var(--green); font-size: 24px; }
+.storefront-home .checkout-form .checkout-button { margin-top: 0; }
+.storefront-home .payment-note { margin: 0; color: var(--storefront-muted); font-size: 12.5px; }
+
+/* ---- Order placed ---- */
+.storefront-home .order-success { gap: 0; padding: 12px 4px 4px; }
+.storefront-home .success-mark { width: 76px; height: 76px; border: 0; background: #16a34a; color: #fff; box-shadow: 0 0 0 10px #16a34a1f, 0 14px 30px #16a34a40; animation: sf-pop .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.storefront-home .order-success-lead { margin: 22px 0 0; color: var(--storefront-text); font-size: 16px; font-weight: 650; }
+.storefront-home .order-code-box { display: grid; gap: 4px; width: 100%; margin-top: 16px; padding: 16px; border: 2px dashed color-mix(in srgb, var(--green) 35%, white); border-radius: 16px; background: var(--storefront-tint); }
+.storefront-home .order-code-box > span { color: var(--storefront-muted); font-size: 12.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+.storefront-home .order-code-box .order-code { color: var(--green); font-size: clamp(26px, 6vw, 32px); font-weight: 800; letter-spacing: .12em; }
+.storefront-home .order-email-status { width: 100%; margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; font-size: 13px; text-align: left; }
+.storefront-home .order-success .email-resend-button { margin-top: 10px; }
+.storefront-home .order-success > small { max-width: 40ch; margin-top: 14px; color: var(--storefront-muted); font-size: 13px; line-height: 1.6; }
+.storefront-home .order-confirmed-discount { margin-top: 14px; padding: 0 4px; font-size: 13.5px; }
+.storefront-home .order-confirmed-total { margin-top: 10px; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--storefront-line); color: var(--storefront-muted); font-size: 14px; }
+.storefront-home .order-confirmed-total strong { color: var(--green); font-size: 20px; }
+.storefront-home .order-delivery-summary { display: grid; gap: 3px; width: 100%; margin-top: 10px; padding: 12px 16px; border-radius: 14px; background: var(--storefront-tint); font-size: 13.5px; text-align: left; }
+.storefront-home .order-delivery-summary small { color: var(--storefront-muted); }
+.storefront-home :is(.payment-pending-badge, .payment-paid-badge) { margin-top: 16px; padding: 7px 14px; font-size: 13px; }
+.storefront-home .bank-transfer-box { gap: 14px; margin-top: 12px; padding: 18px 16px; border-radius: 16px; border-color: var(--storefront-line); background: #fff; }
+.storefront-home .bank-transfer-qr svg { width: min(240px, 100%); }
+.storefront-home .bank-transfer-details { width: min(100%, 340px); gap: 6px; color: var(--storefront-text); font-size: 13.5px; }
+.storefront-home .bank-transfer-details > b { font-size: 14.5px; }
+.storefront-home .bank-transfer-details > span { color: var(--storefront-muted); }
+.storefront-home .bank-transfer-details code { color: var(--green); font-size: 13.5px; }
+.storefront-home .bank-transfer-details > div { padding-top: 10px; color: var(--storefront-muted); font-size: 13px; }
+.storefront-home .bank-transfer-details > div strong { font-size: 15px; }
+.storefront-home .bank-transfer-hint { color: var(--storefront-muted); font-size: 12.5px; }
+.storefront-home .order-success .checkout-button { margin-top: 22px; }
+.storefront-home .success-return { margin-top: 12px; padding: 8px 12px; color: var(--storefront-muted); font-size: 14px; font-weight: 600; }
+.storefront-home .success-return:hover { color: var(--green); }
+
+/* ---- Motion ---- */
+@keyframes sf-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sf-rise { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes sf-sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sf-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- Phones: dialogs become bottom sheets ---- */
+@media (max-width: 640px) {
+  .storefront-home .dialog-backdrop { place-items: end center; padding: 0; }
+  .storefront-home .order-dialog { width: 100%; max-height: 94dvh; border-radius: 22px 22px 0 0; animation: sf-sheet .26s cubic-bezier(.2, .9, .3, 1); }
+  .storefront-home .order-dialog::before { content: ""; align-self: center; flex: none; width: 42px; height: 5px; margin: -8px 0 10px; border-radius: 99px; background: #d5dbe3; }
+  .storefront-home .customize-dialog::before { margin: 8px auto 0; }
+  .storefront-home .storefront-cart-layout .cart-line { padding: 12px; }
+  .storefront-home .storefront-cart-layout .cart-thumb { width: 56px; height: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storefront-home :is(.dialog-backdrop, .order-dialog, .success-mark) { animation: none; }
+  .storefront-home .dialog-close:hover, .storefront-home .order-dialog .checkout-button:not(:disabled):hover { transform: none; }
+}

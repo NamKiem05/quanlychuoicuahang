@@ -25,6 +25,7 @@ import "./storefront-closed-notice.css";
 import "./storefront-styles.css";
 import "./storefront-home.css";
 import "./storefront-product-picker.css";
+import "./storefront-dialogs.css";
 import { featureEnabled } from "@/lib/mvp-features";
 
 export type StorefrontCategory = { id: string; name: string; image: string | null };
@@ -283,6 +284,13 @@ export default function StorefrontClient({ store, categories, products, reviews,
   const dialogRef = useRef<HTMLElement | null>(null);
   const dialogCloseRef = useRef<HTMLButtonElement | null>(null);
   const dialogTriggerRef = useRef<HTMLElement | null>(null);
+  // Add-to-cart feedback: the dish picture flies to the header cart, the badge bumps and a short
+  // toast confirms what was added (the picker closes, so this is the only visible feedback).
+  const cartButtonRef = useRef<HTMLButtonElement | null>(null);
+  const cartToastTimer = useRef<number | null>(null);
+  const [cartBump, setCartBump] = useState(0);
+  const [cartToast, setCartToast] = useState<{ key: number; text: string } | null>(null);
+  const [headerScrolled, setHeaderScrolled] = useState(false);
 
   useEffect(() => {
     if (!activePanel) return;
@@ -449,6 +457,55 @@ export default function StorefrontClient({ store, categories, products, reviews,
   const featuredMenu = !showFullMenu && activeCategory === null && !search.trim() && products.length > 0;
   const displayedProducts = featuredMenu ? visibleProducts.slice(0, 4) : visibleProducts;
 
+  useEffect(() => {
+    const onScroll = () => setHeaderScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (cartToastTimer.current !== null) window.clearTimeout(cartToastTimer.current);
+    };
+  }, []);
+
+  function animateAddToCart(product: StorefrontProduct, quantity: number) {
+    setCartToast({ key: Date.now(), text: `Đã thêm ${quantity} × ${product.name}` });
+    if (cartToastTimer.current !== null) window.clearTimeout(cartToastTimer.current);
+    cartToastTimer.current = window.setTimeout(() => setCartToast(null), 2600);
+
+    const target = cartButtonRef.current;
+    const trigger = dialogTriggerRef.current;
+    const source = trigger?.closest(".product-card")?.querySelector(".product-image") ?? trigger;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const from = source?.getBoundingClientRect();
+    const to = target?.getBoundingClientRect();
+    if (reduceMotion || !from?.width || !to?.width || typeof document.body.animate !== "function") {
+      setCartBump((count) => count + 1);
+      return;
+    }
+    const size = Math.max(44, Math.min(96, from.width, from.height));
+    const ghost = document.createElement(product.image ? "img" : "div");
+    ghost.className = "cart-fly";
+    if (ghost instanceof HTMLImageElement && product.image) { ghost.src = product.image; ghost.alt = ""; }
+    ghost.setAttribute("aria-hidden", "true");
+    Object.assign(ghost.style, {
+      left: `${from.left + from.width / 2 - size / 2}px`,
+      top: `${from.top + from.height / 2 - size / 2}px`,
+      width: `${size}px`,
+      height: `${size}px`,
+    });
+    document.body.appendChild(ghost);
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const flight = ghost.animate([
+      { transform: "translate(0, 0) scale(1)", opacity: 1 },
+      { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - 90}px) scale(.75)`, opacity: 1, offset: 0.5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(.2)`, opacity: 0.5 },
+    ], { duration: 720, easing: "cubic-bezier(.45, 0, .25, 1)" });
+    const land = () => { ghost.remove(); setCartBump((count) => count + 1); };
+    flight.onfinish = land;
+    flight.oncancel = land;
+  }
+
   function openProductPicker(product: StorefrontProduct, trigger?: HTMLElement) {
     if (trigger) dialogTriggerRef.current = trigger;
     const initialSelections: Record<string, string[]> = {};
@@ -501,6 +558,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
     });
     setAddedProduct(product.id);
     window.setTimeout(() => setAddedProduct(null), 1200);
+    if (merchandiseMode !== "retail") animateAddToCart(product, quantity);
     if (closeDialog) { closeOrderModal(); if (merchandiseMode === "retail") setRetailCartView(true); }
   }
 
@@ -884,7 +942,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
         onPromoInput={(value) => { setPromotionCodeInput(value); setAppliedPromotion(null); setPromotionFeedback(null); }}
         onPromoApply={() => { void applyPromotion(); }} onPromoClear={() => { setAppliedPromotion(null); setPromotionCodeInput(""); setPromotionFeedback(null); }}
       />} renderCart={(openDetail) => <RetailCart appearance={cartAppearance} lines={cartLines} cartCount={cartCount} subtotal={cartTotal} discount={promotionDiscount} appliedCode={promotionForCart?.code ?? null} promotionInput={promotionCodeInput} promotionFeedback={promotionFeedback} promotionStale={Boolean(appliedPromotion && !promotionForCart)} applying={isApplyingPromotion} acceptsOrders={acceptsOrders} checkoutError={retailCheckoutError} recommendations={products.filter((product) => !cart.some((line) => line.productId === product.id))} onChange={changeQuantity} onPromotionInput={(value) => { setPromotionCodeInput(value); setAppliedPromotion(null); setPromotionFeedback(null); }} onApply={() => { void applyPromotion(); }} onClear={() => { setAppliedPromotion(null); setPromotionCodeInput(""); setPromotionFeedback(null); }} onContinue={() => { setRetailCartView(false); resetMenu(true); }} onCheckout={(trigger) => { void startRetailCheckout(trigger); }} onDetail={openDetail} />} cartQuantity={(id) => cart.filter((line) => line.productId === id).reduce((sum, line) => sum + line.quantity, 0)} /> : <>
-      <header className="site-header">
+      <header className={`site-header${headerScrolled ? " is-scrolled" : ""}`}>
         <h1 className="storefront-brand-heading">
           <a className="brand" href="#top" onClick={() => resetMenu(false)}>
             {store.logo_url
@@ -904,7 +962,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
           <button type="submit" aria-label="Xem kết quả tìm món"><SidebarIcon name="search" /></button>
           <input type="search" placeholder="Tìm món ăn…" value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Tìm món ăn" />
         </form>
-        <button className="cart-button" type="button" onClick={(event) => openCart(event.currentTarget)} aria-label={`Giỏ hàng, ${cartCount} món`}>
+        <button ref={cartButtonRef} className={`cart-button${cartBump ? " is-bumped" : ""}`} key={`cart-${cartBump}`} type="button" onClick={(event) => openCart(event.currentTarget)} aria-label={`Giỏ hàng, ${cartCount} món`}>
           <SidebarIcon name="cart" />
           {cartCount > 0 && <span className="cart-count" aria-hidden="true">{cartCount}</span>}
         </button>
@@ -921,8 +979,24 @@ export default function StorefrontClient({ store, categories, products, reviews,
             <StoreBannerSlideshow key={covers.join("|")} urls={covers} storeName={store.name} href="#menu" onOpenMenu={() => resetMenu(true)} />
           ) : (
             <div className="storefront-banner-fallback">
-              <div><h2>{store.managedTheme?.headline || store.name}</h2>{store.description && <p className="store-description">{store.description}</p>}</div>
-              <a className="primary-button" href="#menu" onClick={() => resetMenu(true)}>Xem thực đơn <span aria-hidden="true">→</span></a>
+              <div className="storefront-hero-copy">
+                <span className={`storefront-hero-status${acceptsOrders ? " is-open" : ""}`}><i aria-hidden="true" />{acceptsOrders ? "Đang nhận đơn" : closedMessage}</span>
+                <h2>{store.managedTheme?.headline || store.name}</h2>
+                {store.description && <p className="store-description">{store.description}</p>}
+                <ul className="storefront-hero-facts" aria-label="Thông tin quán">
+                  <li><SidebarIcon name={store.delivery_enabled ? "delivery" : "store"} />{store.delivery_enabled ? `Giao trong ${formatDistance(store.delivery_radius_m)}` : "Nhận tại quán"}</li>
+                  {store.address && <li><SidebarIcon name="store" />{store.address}</li>}
+                </ul>
+                <div className="storefront-hero-actions">
+                  <a className="primary-button" href="#menu" onClick={() => resetMenu(true)}>Xem thực đơn <span aria-hidden="true">→</span></a>
+                  {store.phone && <a className="storefront-ghost-button" href={`tel:${store.phone}`}><SidebarIcon name="support" />Gọi quán</a>}
+                </div>
+              </div>
+              <span className="storefront-hero-art" aria-hidden="true">
+                {store.logo_url
+                  ? <Image src={store.logo_url} alt="" width={180} height={180} unoptimized />
+                  : <b>{store.name.trim().charAt(0).toUpperCase()}</b>}
+              </span>
             </div>
           )}
         </div>
@@ -1047,10 +1121,29 @@ export default function StorefrontClient({ store, categories, products, reviews,
         </section>}
       </div>
 
-      {isSectionVisible("story") && <section className="story-strip" id="story" style={{ order: contentOrder("story") }}>
-        <span className="story-mark" aria-hidden="true">{store.name.trim().charAt(0).toUpperCase()}</span>
-        <div><h2>Về {store.name}</h2>{store.description && <p className="store-description">{store.description}</p>}{store.address && <p>{store.address}</p>}</div>
-        <a href="#menu" onClick={() => resetMenu(true)}>Chọn món yêu thích <span aria-hidden="true">↗</span></a>
+      {isSectionVisible("story") && <section className="story-strip storefront-about" id="story" style={{ order: contentOrder("story") }}>
+        <div className="storefront-about-main">
+          {store.logo_url
+            ? <Image className="storefront-about-logo" src={store.logo_url} alt="" width={64} height={64} unoptimized />
+            : <span className="story-mark" aria-hidden="true">{store.name.trim().charAt(0).toUpperCase()}</span>}
+          <div>
+            <span className="storefront-about-kicker">Về quán</span>
+            <h2>{store.name}</h2>
+            {store.description && <p className="store-description">{store.description}</p>}
+          </div>
+        </div>
+        <div className="storefront-about-side">
+          <ul className="storefront-about-facts">
+            {store.address && <li><SidebarIcon name="store" /><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.address)}`} target="_blank" rel="noopener noreferrer">{store.address}</a></li>}
+            {store.phone && <li><SidebarIcon name="support" /><a href={`tel:${store.phone}`}>{store.phone}</a></li>}
+          </ul>
+          <div className="storefront-about-actions">
+            {store.phone && <a className="storefront-ghost-button" href={`tel:${store.phone}`}>Gọi quán</a>}
+            {store.zalo_url && <a className="storefront-social-link is-zalo" href={store.zalo_url} target="_blank" rel="noopener noreferrer">Zalo</a>}
+            {store.facebook_url && <a className="storefront-social-link is-facebook" href={store.facebook_url} target="_blank" rel="noopener noreferrer">Facebook</a>}
+            {!store.phone && !store.zalo_url && !store.facebook_url && <a className="storefront-ghost-button" href="#menu" onClick={() => resetMenu(true)}>Chọn món yêu thích →</a>}
+          </div>
+        </div>
       </section>}
 
       <ul className="storefront-services" aria-label="Thông tin đặt hàng" style={{ order: 6 }}>
@@ -1058,25 +1151,41 @@ export default function StorefrontClient({ store, categories, products, reviews,
         <li><SidebarIcon name="payment" /><div><b>Thanh toán</b><span>{store.bankTransfer ? "Tiền mặt hoặc chuyển khoản" : "Tiền mặt khi nhận món"}</span></div></li>
         <li><SidebarIcon name="orders" /><div><b><Link href="/track-order">Tra cứu đơn hàng</Link></b><span>Dùng mã đơn và số điện thoại</span></div></li>
         {store.phone && <li><SidebarIcon name="support" /><div><b>Liên hệ cửa hàng</b><a href={`tel:${store.phone}`}>{store.phone}</a></div></li>}
-        {(store.zalo_url || store.facebook_url) && <li className="storefront-social"><SidebarIcon name="mail" /><div><b>Nhắn cho quán</b><span>
-          {store.zalo_url && <a className="storefront-social-link is-zalo" href={store.zalo_url} target="_blank" rel="noopener noreferrer">Zalo</a>}
-          {store.facebook_url && <a className="storefront-social-link is-facebook" href={store.facebook_url} target="_blank" rel="noopener noreferrer">Facebook</a>}
-        </span></div></li>}
       </ul>
 
-      <footer id="footer" style={{ order: 7 }}>
-        <a className="brand footer-brand" href="#top">{store.logo_url
-          ? <Image className="brand-logo-image" src={store.logo_url} alt={`Logo ${store.name}`} width={38} height={38} unoptimized />
-          : <span className="brand-mark">{store.name.trim().charAt(0).toUpperCase()}</span>}<span className="brand-name">{store.name}<span>.</span></span></a>
-        <span>© 2026 {store.name}</span>
-        <Link href="/track-order">Tra cứu đơn hàng</Link>
-        <Link className="owner-footer-link" href="/login">Dành cho chủ quán ↗</Link>
-        {store.address && <span>{store.address}</span>}
-        {store.phone && <a href={`tel:${store.phone}`}>{store.phone}</a>}
-        {store.zalo_url && <a href={store.zalo_url} target="_blank" rel="noopener noreferrer">Zalo</a>}
-        {store.facebook_url && <a href={store.facebook_url} target="_blank" rel="noopener noreferrer">Facebook</a>}
+      <footer id="footer" className="storefront-footer" style={{ order: 7 }}>
+        <div className="storefront-footer-top">
+          <div className="storefront-footer-brand">
+            <a className="brand footer-brand" href="#top">{store.logo_url
+              ? <Image className="brand-logo-image" src={store.logo_url} alt={`Logo ${store.name}`} width={38} height={38} unoptimized />
+              : <span className="brand-mark">{store.name.trim().charAt(0).toUpperCase()}</span>}<span className="brand-name">{store.name}</span></a>
+            {store.address && <p>{store.address}</p>}
+          </div>
+          <nav aria-label="Đặt món">
+            <b>Đặt món</b>
+            <a href="#menu" onClick={() => resetMenu(true)}>Thực đơn</a>
+            <Link href="/track-order">Tra cứu đơn hàng</Link>
+          </nav>
+          {(store.phone || store.zalo_url || store.facebook_url) && <nav aria-label="Liên hệ">
+            <b>Liên hệ</b>
+            {store.phone && <a href={`tel:${store.phone}`}>{store.phone}</a>}
+            {store.zalo_url && <a href={store.zalo_url} target="_blank" rel="noopener noreferrer">Zalo</a>}
+            {store.facebook_url && <a href={store.facebook_url} target="_blank" rel="noopener noreferrer">Facebook</a>}
+          </nav>}
+        </div>
+        <div className="storefront-footer-bottom">
+          <span>© 2026 {store.name}</span>
+          <Link className="owner-footer-link" href="/login">Dành cho chủ quán ↗</Link>
+        </div>
       </footer>
 
+      {cartToast && (
+        <div className="cart-added-toast" key={cartToast.key} role="status">
+          <span aria-hidden="true">✓</span>
+          <b>{cartToast.text}</b>
+          <button type="button" onClick={(event) => { setCartToast(null); openCart(event.currentTarget); }}>Xem giỏ</button>
+        </div>
+      )}
       {cartCount > 0 && <button className="mobile-cart" type="button" style={{ order: 8 }} onClick={(event) => openCart(event.currentTarget)}><span>Giỏ hàng</span><b>{cartCount} món</b></button>}
 
       </>}
@@ -1247,7 +1356,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
                     </aside>
                   </div>
                 ) : (
-                  <div className="cart-empty"><span>▣</span><b>Giỏ hàng đang trống</b><p>{isRetail ? "Chọn sản phẩm bạn yêu thích nhé." : `Chọn vài món ngon để ${store.name} chuẩn bị nhé.`}</p><button type="button" onClick={() => { closeOrderModal(); document.querySelector(isRetail ? "#retail-products" : "#menu")?.scrollIntoView({ behavior: "smooth" }); }}>{isRetail ? "Xem sản phẩm" : "Xem thực đơn"}</button></div>
+                  <div className="cart-empty"><span aria-hidden="true"><SidebarIcon name="cart" /></span><b>Giỏ hàng đang trống</b><p>{isRetail ? "Chọn sản phẩm bạn yêu thích nhé." : `Chọn vài món ngon để ${store.name} chuẩn bị nhé.`}</p><button type="button" onClick={() => { closeOrderModal(); document.querySelector(isRetail ? "#retail-products" : "#menu")?.scrollIntoView({ behavior: "smooth" }); }}>{isRetail ? "Xem sản phẩm" : "Xem thực đơn"}</button></div>
                 )}
               </>
             )}
@@ -1255,7 +1364,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
             {activePanel === "checkout" && (
               <form className="checkout-form" onSubmit={placeOrder}>
                 <button className="storefront-return-to-cart" type="button" onClick={() => { changeCheckoutAddress(null); setOrderError(""); if (isRetail) { setActivePanel(null); setRetailCartView(true); } else setActivePanel("cart"); }}>← Về giỏ hàng</button>
-                <div className="pickup-note"><span>{fulfillmentMethod === "delivery" ? "⌖" : "⌂"}</span><div><b>{fulfillmentMethod === "delivery" ? "Giao tận nơi" : "Nhận tại cửa hàng"}</b><small>{fulfillmentMethod === "delivery" ? (ghnDelivery ? "Phí giao tính theo địa chỉ nhận hàng." : `Cửa hàng giao trong bán kính ${formatDistance(store.delivery_radius_m)}.`) : `${store.name} sẽ xác nhận đơn và thời gian ${isRetail ? "nhận hàng" : "nhận món"}.`}</small></div></div>
+                <div className="pickup-note"><span aria-hidden="true"><SidebarIcon name={fulfillmentMethod === "delivery" ? "delivery" : "store"} /></span><div><b>{fulfillmentMethod === "delivery" ? "Giao tận nơi" : "Nhận tại cửa hàng"}</b><small>{fulfillmentMethod === "delivery" ? (ghnDelivery ? "Phí giao tính theo địa chỉ nhận hàng." : `Cửa hàng giao trong bán kính ${formatDistance(store.delivery_radius_m)}.`) : `${store.name} sẽ xác nhận đơn và thời gian ${isRetail ? "nhận hàng" : "nhận món"}.`}</small></div></div>
                 <label>Họ và tên<input name="customerName" autoComplete="name" placeholder="Tên người nhận" required /></label>
                 <label>Số điện thoại<input name="customerPhone" type="tel" autoComplete="tel" inputMode="tel" pattern="[0-9+() .-]{9,16}" placeholder="Ví dụ: 090 123 4567" required /></label>
                 <label>Email nhận mã đơn<input name="customerEmail" type="email" autoComplete="email" maxLength={254} placeholder="ban@example.com" required /></label>
@@ -1294,7 +1403,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
                   )}
                 </fieldset>
                 {orderError && <p className="order-error" role="alert">{orderError}</p>}
-                <div className="checkout-total"><span>Tạm tính · {cartCount} {isRetail ? "sản phẩm" : "món"}</span><strong>{formatPrice(cartTotal)}</strong></div>
+                <div className="checkout-total checkout-subtotal"><span>Tạm tính · {cartCount} {isRetail ? "sản phẩm" : "món"}</span><strong>{formatPrice(cartTotal)}</strong></div>
                 {fulfillmentMethod === "delivery" && <div className="checkout-total delivery-fee-row"><span>Phí giao hàng</span><strong>{deliveryFeeLabel}</strong></div>}
                 {promotionForCart && <div className="checkout-total promotion-discount-row"><span>Giảm giá · {promotionForCart.code}</span><strong>−{formatPrice(promotionForCart.discountVnd)}</strong></div>}
                 <div className="checkout-total grand-total"><span>Tổng thanh toán</span><strong>{ghnDelivery && !quoteReady ? "Chưa có báo giá" : formatPrice(checkoutTotal)}</strong></div>
@@ -1305,9 +1414,9 @@ export default function StorefrontClient({ store, categories, products, reviews,
 
             {activePanel === "success" && (
               <div className="order-success">
-                <span className="success-mark">✓</span>
-                <p>Mã đơn hàng</p>
-                <strong className="order-code">{orderCode}</strong>
+                <span className="success-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+                <p className="order-success-lead">Cảm ơn bạn! {store.name} đã nhận được đơn.</p>
+                <div className="order-code-box"><span>Mã đơn hàng</span><strong className="order-code">{orderCode}</strong></div>
                 <p className={`order-email-status ${emailNotificationStatus === "sent" ? "is-sent" : emailNotificationStatus === "failed" ? "is-not-sent" : "is-sending"}`} role="status">
                   {emailNotificationStatus === "sent"
                     ? <>Đã gửi mã đơn tới <b>{orderEmail}</b>. Hãy kiểm tra cả mục thư rác nếu chưa thấy email.</>
