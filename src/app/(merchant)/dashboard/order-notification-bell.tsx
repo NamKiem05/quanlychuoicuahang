@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 
 type OrderNotice = {
   id: string;
@@ -41,6 +42,61 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
   const refreshOrderViews = useEffectEvent(() => {
     if (pathname === "/dashboard" || pathname === "/dashboard/orders") router.refresh();
   });
+  const unreadCount = notices.filter((notice) => !notice.read).length;
+
+  /** Turns the order sound on. preview plays it once (a deliberate click); otherwise it only unlocks audio silently. */
+  const enableSound = async (preview: boolean) => {
+    try {
+      const audio = audioRef.current ?? new Audio(ORDER_SOUND_URL);
+      audioRef.current = audio;
+      await (preview ? restartSound(audio) : unlockSound(audio));
+      soundEnabledRef.current = true;
+      setSoundEnabled(true);
+      saveSoundPreference("on");
+    } catch {
+      // The browser refused playback; the reminder stays visible so the merchant can try again.
+    }
+  };
+  const disableSound = () => {
+    soundEnabledRef.current = false;
+    setSoundEnabled(false);
+    saveSoundPreference("off");
+  };
+  const armSound = useEffectEvent(() => {
+    if (!soundEnabledRef.current) void enableSound(false);
+  });
+
+  // Browsers block audio until the page gets a click or key press. A merchant who turned the
+  // sound on before gets it back on their first interaction with any page, without the button.
+  useEffect(() => {
+    if (!storeId || readSoundPreference() !== "on") return;
+    const arm = () => armSound();
+    const options = { capture: true, once: true } as const;
+    document.addEventListener("pointerdown", arm, options);
+    document.addEventListener("keydown", arm, options);
+    return () => {
+      document.removeEventListener("pointerdown", arm, options);
+      document.removeEventListener("keydown", arm, options);
+    };
+  }, [storeId]);
+
+  // New orders show in the tab title, e.g. "(2) Đơn hàng | …", so a merchant on another tab notices them.
+  // Next.js rewrites the title on navigation, so a MutationObserver re-applies the count.
+  useEffect(() => {
+    if (!storeId) return;
+    const apply = () => {
+      const base = document.title.replace(TITLE_COUNT_PREFIX, "");
+      const next = unreadCount ? `(${unreadCount > 99 ? "99+" : unreadCount}) ${base}` : base;
+      if (document.title !== next) document.title = next;
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { subtree: true, childList: true, characterData: true });
+    return () => {
+      observer.disconnect();
+      document.title = document.title.replace(TITLE_COUNT_PREFIX, "");
+    };
+  }, [storeId, unreadCount]);
 
   useEffect(() => {
     if (!storeId) return;
@@ -138,27 +194,12 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
 
   if (!storeId) return null;
 
-  const unreadCount = notices.filter((notice) => !notice.read).length;
   const saveNotices = (next: OrderNotice[]) => {
     noticesRef.current = next;
     setNotices(next);
   };
 
-  const toggleSound = async () => {
-    const nextValue = !soundEnabled;
-    soundEnabledRef.current = nextValue;
-    setSoundEnabled(nextValue);
-    if (!nextValue) return;
-    try {
-      // Browsers only allow audio after a user gesture: this click unlocks it and plays a preview.
-      const audio = audioRef.current ?? new Audio(ORDER_SOUND_URL);
-      audioRef.current = audio;
-      await restartSound(audio);
-    } catch {
-      soundEnabledRef.current = false;
-      setSoundEnabled(false);
-    }
-  };
+  const toggleSound = () => (soundEnabled ? disableSound() : void enableSound(true));
 
   const enableBrowserNotifications = async () => {
     if (!("Notification" in window)) {
@@ -183,6 +224,12 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
           }}>Xem đơn</Link>
           <button type="button" aria-label="Đóng thông báo" onClick={() => setToast(null)}>×</button>
         </div>
+      )}
+      {!soundEnabled && (
+        <button className="order-sound-reminder" type="button" onClick={() => void enableSound(true)}
+          title="Âm báo đang tắt nên đơn mới đến sẽ không có tiếng. Bấm để bật.">
+          <SidebarIcon name="bellOff" /><span>Bật âm báo đơn mới</span>
+        </button>
       )}
       <div className="order-notification-anchor">
         <button
@@ -222,7 +269,7 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
               )) : <p className="order-notification-empty">Chưa có đơn hàng mới.</p>}
             </div>
             <footer>
-              <button type="button" onClick={() => void toggleSound()}>{soundEnabled ? "♪ Âm báo đang bật" : "♩ Bật âm báo"}</button>
+              <button type="button" onClick={toggleSound}>{soundEnabled ? "♪ Âm báo đang bật" : "♩ Bật âm báo"}</button>
               {permission === "default" && <button type="button" onClick={() => void enableBrowserNotifications()}>Bật thông báo trình duyệt</button>}
               {permission === "granted" && <span>Thông báo trình duyệt đã bật</span>}
               {permission === "denied" && <span>Thông báo trình duyệt đang bị chặn</span>}
@@ -236,6 +283,27 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
 }
 
 const ORDER_SOUND_URL = "/sounds/thongbaodonhang.mp3";
+const SOUND_PREFERENCE_KEY = "growdesk-order-sound";
+const TITLE_COUNT_PREFIX = /^\(\d+\+?\) /;
+
+function readSoundPreference() {
+  try { return localStorage.getItem(SOUND_PREFERENCE_KEY); } catch { return null; }
+}
+function saveSoundPreference(value: "on" | "off") {
+  try { localStorage.setItem(SOUND_PREFERENCE_KEY, value); } catch { /* Storage disabled: the choice lasts for this page only. */ }
+}
+
+/** Unlocks audio inside a user gesture without making a sound (needed by Safari before later plays). */
+async function unlockSound(audio: HTMLAudioElement) {
+  audio.muted = true;
+  try {
+    await audio.play();
+    audio.pause();
+    audio.currentTime = 0;
+  } finally {
+    audio.muted = false;
+  }
+}
 
 /** Restart the sound so back-to-back orders each play from the beginning. */
 function restartSound(audio: HTMLAudioElement) {

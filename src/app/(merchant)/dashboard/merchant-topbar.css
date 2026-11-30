@@ -49,3 +49,22 @@
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink > span { display: none; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink b { position: absolute; top: -6px; right: -6px; }
 }
+
+/* Sound-off reminder next to the order bell: missing the order chime means missed orders. */
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-wrap { display: flex; align-items: center; gap: 8px; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
+  border: 1px solid #fcd34d; border-radius: 8px; background: #fffbeb; color: #92400e;
+  font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  animation: order-sound-reminder-pulse 2s ease-in-out infinite;
+}
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder:hover { border-color: #f59e0b; background: #fef3c7; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder .admin-sidebar-icon { width: 17px; height: 17px; color: #b45309; }
+@keyframes order-sound-reminder-pulse { 50% { box-shadow: 0 0 0 4px rgb(245 158 11 / 22%); } }
+@media (prefers-reduced-motion: reduce) {
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder { animation: none; }
+}
+@media (max-width: 760px) {
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder { width: 36px; justify-content: center; padding: 0; }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder > span { display: none; }
+}
