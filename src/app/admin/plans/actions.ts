@@ -80,7 +80,10 @@ export async function changeServicePlanStatus(formData: FormData) {
 
   if (operation === "draft" || operation === "delete") {
     const used = await supabase.from("merchant_plan_payments").select("id", { count: "exact", head: true }).eq("plan", code);
-    if (used.error) redirect(back("failed", code));
+    if (used.error) {
+      console.error("Service plan usage check failed", { code, error: used.error.code, message: used.error.message });
+      redirect(`${back("failed")}&detail=${encodeURIComponent(`usage-${used.error.code ?? "unknown"}`)}#plan-${code}`);
+    }
     if ((used.count ?? 0) > 0) redirect(back("in-use", code));
   }
   if (operation === "delete" && formData.get("confirm_delete") !== "yes") redirect(back("invalid", code));
@@ -92,7 +95,16 @@ export async function changeServicePlanStatus(formData: FormData) {
       .eq("code", code).select("code").maybeSingle();
   if (result.error?.code === "23514") redirect(back("price-too-low", code));
   if (result.error?.code === "23503") redirect(back("in-use", code));
-  if (result.error || !result.data) redirect(back("failed", code));
+  if (result.error) {
+    // Admin-only page: show the database error code so the cause can be found without server logs.
+    console.error("Service plan status change failed", { code, operation, error: result.error.code, message: result.error.message });
+    redirect(`${back("failed")}&detail=${encodeURIComponent(result.error.code ?? "unknown")}#plan-${code}`);
+  }
+  if (!result.data) {
+    // Nothing matched: the plan is gone, or (for delete) it is no longer a draft.
+    const current = await supabase.from("service_plans").select("status").eq("code", code).maybeSingle();
+    redirect(back(!current.data ? "not-found" : operation === "delete" ? "not-draft" : "failed", current.data ? code : undefined));
+  }
   refresh();
   redirect(back(operation === "delete" ? "deleted" : "status-changed", operation === "delete" ? undefined : code));
 }

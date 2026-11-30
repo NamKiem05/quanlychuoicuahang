@@ -13,6 +13,7 @@ export async function respondInvitation(form: FormData) {
   const decision = String(form.get("decision") ?? "");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || !["accept", "decline"].includes(decision)) redirect("/staff-invitations?message=failed");
   const { error } = await supabase.rpc("respond_store_staff_invitation", { invite_id: id, accept_invitation: decision === "accept" });
+  if (error?.message.includes("plan_staff_limit")) redirect("/staff-invitations?message=staff-limit");
   if (error) redirect("/staff-invitations?message=failed");
   revalidatePath("/staff-invitations"); revalidatePath("/dashboard", "layout");
   if (decision === "accept") redirect("/select-store");

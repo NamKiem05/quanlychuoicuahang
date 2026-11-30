@@ -2,7 +2,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
-import { loadServicePlans, monthlyPrice, planByCode } from "@/lib/merchant-plans";
+import { loadServicePlans } from "@/lib/merchant-plans";
+import { loadCurrentPlanMetrics, loadMonthPlanRevenue } from "@/lib/admin/plan-metrics";
 import "./reports.css";
 
 export const metadata = { title: "Báo cáo kinh doanh | Quản trị" };
@@ -20,13 +21,14 @@ export default async function BusinessReports({ searchParams }: { searchParams: 
   await requirePlatformAdminAccess(supabase);
   // Plan prices come from the catalog (service_plans).
   const { plans } = await loadServicePlans(supabase);
-  const monthlyPriceOf = (code: string) => { const plan = planByCode(plans, code); return plan ? monthlyPrice(plan) : 0; };
   const current = currentMonth();
   const valid = typeof query.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(query.month) && query.month >= "2010-01" && query.month <= current;
   const month = valid ? query.month! : current;
   const result = await supabase.rpc("get_admin_business_report", { report_month: `${month}-01` });
   const data = result.data as Report | null;
-  const estimatedMrr = data ? Number(data.active_basic) * monthlyPriceOf("basic") + Number(data.active_plus) * monthlyPriceOf("plus") : 0;
+  // Any number of catalog plans: current accounts and revenue per plan are computed from payments.
+  const [recurring, monthRevenue] = await Promise.all([loadCurrentPlanMetrics(supabase, plans), loadMonthPlanRevenue(supabase, plans, month)]);
+  const estimatedMrr = recurring.totalMrr;
   const activeRatio = data && Number(data.total_stores) > 0 ? Number(data.active_stores) / Number(data.total_stores) : null;
   const series = data?.monthly_revenue ?? [];
   const peak = Math.max(1, ...series.map((item) => Number(item.amount)));
@@ -42,11 +44,11 @@ export default async function BusinessReports({ searchParams }: { searchParams: 
     {result.error || !data ? <p className="admin-error" role="alert">Chưa tải được báo cáo. Cần chạy migration 202611180014_admin_business_report.sql sau các migration gói dịch vụ.</p> : <>
       <section className="reports-cards" aria-label="Chỉ số kinh doanh"><article><span aria-hidden="true">＋</span><div><small>CỬA HÀNG MỚI</small><b>{number.format(data.new_stores)}</b><p>Đăng ký trong tháng {monthLabel(data.month)}</p></div></article><article><span aria-hidden="true">◉</span><div><small>TỶ LỆ HOẠT ĐỘNG</small><b>{activeRatio === null ? "—" : percent.format(activeRatio)}</b><p>{number.format(data.active_stores)} / {number.format(data.total_stores)} cửa hàng hiện có</p></div></article><article><span aria-hidden="true">₫</span><div><small>DOANH THU THÁNG</small><b>{currency.format(data.revenue)}</b><p>{number.format(data.payment_count)} giao dịch đã xác nhận</p></div></article><article><span aria-hidden="true">↗</span><div><small>SỐ LẦN NÂNG CẤP</small><b>{number.format(data.upgrade_count)}</b><p>Thanh toán nâng cấp hợp lệ trong tháng</p></div></article></section>
       <div className="reports-grid"><section className="reports-panel reports-chart"><div className="reports-panel-heading"><div><h2>Doanh thu theo tháng</h2><p>12 tháng đến tháng {monthLabel(data.month)}</p></div><Link href="/admin/plan-payments">Xem giao dịch →</Link></div><div className="reports-chart-scroll"><div className="reports-bars">{series.map((item) => <div className="reports-bar" key={item.month} aria-label={`Tháng ${monthLabel(item.month)}, ${currency.format(item.amount)}`}><div className="reports-bar-column"><span title={currency.format(item.amount)} style={{ height: `${Math.max(Number(item.amount) > 0 ? 2 : 0, Number(item.amount) / peak * 100)}%` }} /></div><small>{monthLabel(item.month)}</small></div>)}</div></div><details className="reports-chart-details"><summary>Xem số tiền từng tháng</summary><ul>{series.map((item) => <li key={item.month}><span>{monthLabel(item.month)}</span><b>{currency.format(item.amount)}</b></li>)}</ul></details></section>
-        <div className="reports-side"><section className="reports-panel"><div className="reports-panel-heading"><div><h2>Doanh thu theo gói</h2><p>Tháng {monthLabel(data.month)}</p></div></div><div className="reports-breakdown"><div><span>Gói Cơ bản</span><b>{currency.format(data.basic_revenue)}</b></div><div><span>Gói Nâng cao</span><b>{currency.format(data.plus_revenue)}</b></div><div><span>Tổng phí đã xác nhận</span><b>{currency.format(data.revenue)}</b></div></div></section>
+        <div className="reports-side"><section className="reports-panel"><div className="reports-panel-heading"><div><h2>Doanh thu theo gói</h2><p>Tháng {monthLabel(data.month)}</p></div></div><div className="reports-breakdown">{monthRevenue.rows.length ? monthRevenue.rows.map((row) => <div key={row.code}><span>{row.name}</span><b>{currency.format(row.amount)}</b></div>) : <div><span>Chưa có doanh thu gói trong tháng</span><b>{currency.format(0)}</b></div>}<div><span>Tổng phí đã xác nhận</span><b>{currency.format(data.revenue)}</b></div></div></section>
           <section className="reports-panel"><div className="reports-panel-heading"><div><h2>Phương thức thanh toán</h2><p>Tháng {monthLabel(data.month)}</p></div></div><div className="reports-breakdown"><div><span>Chuyển khoản QR · SePay</span><b>{currency.format(data.revenue)}</b></div></div><p className="reports-explanation">Luồng thanh toán gói đã xác nhận hiện dùng giao dịch SePay; các khoản cần đối soát không được tính.</p></section>
         </div>
       </div>
-      <section className="reports-panel reports-mrr"><div className="reports-panel-heading"><div><h2>Ước tính doanh thu theo gói còn hạn</h2><p>Tính tại thời điểm xem, không phụ thuộc tháng đang chọn.</p></div></div><div className="reports-recurring"><div><small>MRR THAM KHẢO</small><strong>{currency.format(estimatedMrr)}</strong></div><div><small>ARR THAM KHẢO</small><strong>{currency.format(estimatedMrr * 12)}</strong></div><div><small>GÓI CÒN HIỆU LỰC</small><strong>{number.format(Number(data.active_basic) + Number(data.active_plus))}</strong></div></div><p className="reports-explanation">Ước tính bằng số tài khoản có gói còn hạn nhân giá niêm yết tháng hiện tại; ARR bằng 12 lần số này. Hệ thống gia hạn thủ công, nên đây không phải doanh thu định kỳ thực thu hoặc cam kết gia hạn. Không tính cửa hàng cũ chưa liên kết tài khoản thanh toán.</p></section>
+      <section className="reports-panel reports-mrr"><div className="reports-panel-heading"><div><h2>Ước tính doanh thu theo gói còn hạn</h2><p>Tính tại thời điểm xem, không phụ thuộc tháng đang chọn.</p></div></div><div className="reports-recurring"><div><small>MRR THAM KHẢO</small><strong>{currency.format(estimatedMrr)}</strong></div><div><small>ARR THAM KHẢO</small><strong>{currency.format(estimatedMrr * 12)}</strong></div><div><small>GÓI CÒN HIỆU LỰC</small><strong>{number.format(recurring.paidAccounts)}</strong></div></div><p className="reports-explanation">Ước tính bằng tổng giá mỗi tháng mà các tài khoản đang có gói đã trả (giá lúc mua, chia theo số tháng của kỳ); không tính tài khoản đang dùng thử. ARR bằng 12 lần số này. Hệ thống gia hạn thủ công, nên đây không phải doanh thu định kỳ thực thu hoặc cam kết gia hạn. Không tính cửa hàng cũ chưa liên kết tài khoản thanh toán.</p></section>
       <section className="reports-panel"><div className="reports-panel-heading"><div><h2>Chỉ số chưa đủ dữ liệu</h2><p>Không hiển thị số 0 khi hệ thống chưa ghi nhận được.</p></div></div><div className="reports-unknown">{unknowns.map((item) => <div key={item.label}><div><b>{item.label}</b><p>{item.description}</p></div><span>Chưa có dữ liệu</span></div>)}</div></section>
     </>}
   </main>;

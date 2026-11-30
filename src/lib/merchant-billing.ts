@@ -48,6 +48,27 @@ export async function getMerchantPlanStatus(client: BillingClient) {
   return { status: row ?? null, error };
 }
 
+/** Trial state of the signed-in account (migration 202611300008); null before that migration. */
+export async function getMerchantTrial(client: BillingClient) {
+  const { data, error } = await client.rpc("my_merchant_trial");
+  const row = (Array.isArray(data) ? data[0] : data) as { available: boolean; trial_plan: string | null; trial_until: string | null } | undefined;
+  return error ? null : row ?? null;
+}
+
+export type StorePlanUsage = {
+  plan_code: string;
+  product_limit: number | null; product_count: number;
+  staff_limit: number | null; staff_count: number;
+  monthly_order_limit: number | null; monthly_order_count: number;
+};
+
+/** Usage against the current plan's limits; null when the store has no limits (or before the migration). */
+export async function getStorePlanUsage(client: BillingClient, storeId: string) {
+  const { data, error } = await client.rpc("store_plan_usage", { target_store: storeId });
+  const row = (Array.isArray(data) ? data[0] : data) as StorePlanUsage | undefined;
+  return error || !row ? null : row;
+}
+
 /**
  * Paid features the store may use, from its current plan. Before migration 202611300007 the
  * function is missing: fall back to the old all-or-nothing premium check.

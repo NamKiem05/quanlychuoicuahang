@@ -5,6 +5,8 @@ import { createStore } from "./actions";
 import { allowedStoreCategoryIds } from "@/lib/mvp-store-categories";
 import { featureEnabled } from "@/lib/mvp-features";
 import ReadyChecklist, { type ReadyChecklistState } from "./ready-checklist";
+import PlanUsage from "./plan-usage";
+import { getStorePlanUsage } from "@/lib/merchant-billing";
 import StoreLocationPicker from "./store/location-picker";
 import StoreNameFields from "./store-name-fields";
 import { dashboardMessages, formatPrice, getMerchantContext, orderStatusLabels } from "./data";
@@ -62,6 +64,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     { count: activeDishCount },
     { data: orderHoursRow },
     { data: bankTransferRow },
+    planUsage,
   ] = await Promise.all([
     supabase.from("reviews").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "pending"),
     supabase.from("orders").select("id, public_code, customer_name, status, total_vnd, created_at, order_items(product_name_snapshot)").eq("store_id", store.id).order("created_at", { ascending: false }).limit(6),
@@ -70,12 +73,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     supabase.from("products").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "active"),
     supabase.from("stores").select("order_hours").eq("id", store.id).maybeSingle(),
     supabase.from("store_payment_methods").select("store_id").eq("store_id", store.id).eq("is_enabled", true).maybeSingle(),
+    getStorePlanUsage(supabase, store.id),
   ]);
   const overview = overviewResult.data as MerchantOverview | null;
   const overviewReady = !overviewResult.error && overview !== null;
   const count = (value: number | undefined) => overviewReady && value != null ? Number(value).toLocaleString("vi-VN") : "—";
   const money = (value: number | undefined) => overviewReady && value != null ? formatPrice(Number(value)) : "—";
   const maxDailyOrders = Math.max(1, ...(overview?.daily_orders ?? []).map((item) => Number(item.total)));
+  const planUsageName = planUsage ? (await supabase.from("service_plans").select("name").eq("code", planUsage.plan_code).maybeSingle()).data?.name : null;
   const checklist: ReadyChecklistState = {
     storeSlug: store.slug,
     approved: store.status === "active",
@@ -122,6 +127,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </p>
       )}
       {showChecklist && <ReadyChecklist state={checklist} />}
+      {planUsage && <PlanUsage usage={planUsage} planName={planUsageName ?? planUsage.plan_code} owner={membership?.role === "owner"} />}
 
       {!overviewReady && <p className="dashboard-help approval-note" role="alert">Chưa tải được thống kê tổng quan. Hãy kiểm tra migration 202611180017_merchant_overview.sql và tải lại trang.</p>}
       <section className="merchant-overview-section" aria-labelledby="merchant-business-title">

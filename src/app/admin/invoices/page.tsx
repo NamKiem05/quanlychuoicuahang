@@ -2,7 +2,8 @@ import Link from "next/link";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
-import { filterInvoices, invoiceCode, invoiceDay, invoiceMoney, invoicePlans, invoiceQuery, invoiceStatusLabel, invoiceStatuses, readInvoiceFilters, type InvoiceSearchParams } from "@/lib/admin/invoices";
+import { filterInvoices, invoiceCode, invoiceDay, invoiceMoney, invoiceQuery, invoiceStatusLabel, invoiceStatuses, readInvoiceFilters, type InvoiceSearchParams } from "@/lib/admin/invoices";
+import { loadServicePlans } from "@/lib/merchant-plans";
 import "./invoices.css";
 
 const pageSize = 25;
@@ -22,6 +23,8 @@ type Summary = Record<(typeof metrics)[number]["key"] | (typeof indicators)[numb
 export default async function Invoices({ searchParams }: { searchParams: Promise<InvoiceSearchParams> }) {
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
   await requirePlatformAdminAccess(supabase);
+  // Plan filter options from the catalog (service_plans), drafts included for admins.
+  const { plans } = await loadServicePlans(supabase);
   const filters = readInvoiceFilters((key) => query[key]);
   const page = typeof query.page === "string" && /^[1-9][0-9]{0,5}$/.test(query.page) ? Number(query.page) : 1;
   const start = (page - 1) * pageSize;
@@ -77,7 +80,7 @@ export default async function Invoices({ searchParams }: { searchParams: Promise
         <div className="invoice-list-filter-row">
           <label>Tìm kiếm<span className="invoice-search-input"><SidebarIcon name="search" /><input name="q" defaultValue={filters.q} maxLength={80} placeholder="Mã hóa đơn, cửa hàng hoặc mã chuyển khoản" /></span></label>
           <label>Trạng thái<select name="status" defaultValue={filters.status}><option value="">Tất cả</option>{Object.entries(invoiceStatuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-          <label>Gói dịch vụ<select name="plan" defaultValue={filters.plan}><option value="">Tất cả</option>{Object.entries(invoicePlans).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+          <label>Gói dịch vụ<select name="plan" defaultValue={filters.plan}><option value="">Tất cả</option>{plans.map((plan) => <option key={plan.code} value={plan.code}>{plan.name}</option>)}</select></label>
           <label>Sắp xếp<select name="order" defaultValue={filters.order}><option value="">Mới nhất</option><option value="oldest">Cũ nhất</option></select></label>
         </div>
         <div className="invoice-filter-options">

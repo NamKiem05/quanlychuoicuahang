@@ -4,7 +4,7 @@ import BankTransferQr from "@/components/retail/bank-transfer-qr";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { signOut } from "@/app/(merchant)/dashboard/actions";
 import { getMerchantContext } from "@/app/(merchant)/dashboard/data";
-import { getMerchantPlanPaymentAvailability, getMerchantPlanStatus, getMerchantPlanWebhookSecret, getPlatformBankAccount } from "@/lib/merchant-billing";
+import { getMerchantPlanPaymentAvailability, getMerchantPlanStatus, getMerchantTrial, getMerchantPlanWebhookSecret, getPlatformBankAccount } from "@/lib/merchant-billing";
 import { formatPlanAmount, isPlanFeature, loadServicePlans, monthlyPrice, planByCode, planFeatureLabel, planPeriodLabel, type ServicePlan } from "@/lib/merchant-plans";
 import { invoiceCode, invoiceDay, invoiceMoney, invoiceStatusLabel } from "@/lib/admin/invoices";
 import { requestMerchantPlan } from "./actions";
@@ -34,7 +34,7 @@ const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
 
 export default async function MerchantPlanPage({ searchParams }: { searchParams: Promise<{ message?: string; feature?: string }> }) {
   const [{ supabase, userId, store, requestedPlan }, query] = await Promise.all([getMerchantContext(), searchParams]);
-  const [pending, planStatus, catalog, owner, cancellationSchema, paymentAvailability, invoices] = await Promise.all([
+  const [pending, planStatus, catalog, owner, cancellationSchema, paymentAvailability, invoices, trial] = await Promise.all([
     supabase.from("merchant_plan_payments").select("plan, amount_vnd, period_months, transfer_code, upgrade_amount_vnd, upgrade_expires_at").eq("user_id", userId).eq("status", "pending").maybeSingle(),
     getMerchantPlanStatus(supabase),
     // Plans on sale and retired ones (names of current or pending payments); drafts stay hidden.
@@ -43,6 +43,7 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
     supabase.from("merchant_plan_payments").select("cancelled_at").eq("user_id", userId).limit(0),
     getMerchantPlanPaymentAvailability(supabase),
     supabase.rpc("my_service_invoices"),
+    getMerchantTrial(supabase),
   ]);
   const plans = catalog.plans;
   const onSale = plans.filter((option) => option.status === "active");
@@ -66,10 +67,14 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
     ? `“${planFeatureLabel(query.feature)}” chưa có trong gói hiện tại. Hãy chọn gói có tính năng này.` : undefined;
   const message = featureNote ?? (query.message ? messages[query.message] : undefined);
 
+  // During a trial nothing is prorated: any plan bought starts when the trial ends.
+  const trialActive = Boolean(plan && trial?.trial_until && trial.trial_plan === plan.code);
+  const trialAvailable = trial?.available === true;
   // With a current plan: renew it, upgrade now to a pricier plan, or switch to another plan from the next period.
   const renewal = plan?.status === "active" ? plan : undefined;
-  const upgrades = plan ? onSale.filter((option) => option.code !== plan.code && monthlyPrice(option) > monthlyPrice(plan)) : [];
-  const switches = plan ? onSale.filter((option) => option.code !== plan.code && monthlyPrice(option) <= monthlyPrice(plan)) : [];
+  const upgrades = plan && !trialActive ? onSale.filter((option) => option.code !== plan.code && monthlyPrice(option) > monthlyPrice(plan)) : [];
+  const switches = plan ? onSale.filter((option) => option.code !== plan.code && (trialActive || monthlyPrice(option) <= monthlyPrice(plan))) : [];
+  const trialDays = (option: ServicePlan) => trialAvailable && option.trial_days > 0 ? option.trial_days : 0;
 
   return (
     <main className="merchant-plan-page">
@@ -109,7 +114,7 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
             <section className="merchant-plan-active" aria-label="Gói đang hoạt động">
               <span className="merchant-plan-active-icon" aria-hidden="true">✓</span>
               <div>
-                <h2>{plan.name} đang hoạt động</h2>
+                <h2>{plan.name} {trialActive ? "· đang dùng thử" : "đang hoạt động"}</h2>
                 <p>Có hiệu lực đến <strong>{dateFormatter.format(new Date(status.current_until))}</strong></p>
                 {nextPlan && status.next_from && <p>Kỳ tiếp theo: <strong>{nextPlan.name}</strong> từ {dateFormatter.format(new Date(status.next_from))}{status.access_until ? ` đến ${dateFormatter.format(new Date(status.access_until))}` : ""}</p>}
                 {plan.status === "retired" && <p>Gói này đã ngừng bán: bạn dùng tới hết hạn, sau đó hãy chọn gói khác.</p>}
@@ -144,13 +149,14 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
               {!plan && !onSale.length && <p className="merchant-plan-notice" role="status">Hiện chưa có gói nào đang mở bán. Vui lòng quay lại sau.</p>}
               <div className="merchant-plan-grid">
                 {!plan && onSale.map((option) => (
-                  <PlanCard key={option.code} option={option} preferred={option.code === preferredPlan?.code}>
-                    <PlanButton code={option.code} label={`Chọn ${option.name}`} />
+                  <PlanCard key={option.code} option={option} preferred={option.code === preferredPlan?.code}
+                    note={trialDays(option) ? `Dùng thử miễn phí ${trialDays(option)} ngày, không cần chuyển khoản. Sau đó thanh toán để dùng tiếp.` : undefined}>
+                    <PlanButton code={option.code} label={trialDays(option) ? `Dùng thử miễn phí ${trialDays(option)} ngày` : `Chọn ${option.name}`} />
                   </PlanCard>
                 ))}
                 {renewal && (
-                  <PlanCard option={renewal} preferred={false} note={`Gia hạn thêm ${renewal.billing_months} tháng, tính từ ngày hết hạn hiện tại.`}>
-                    <PlanButton code={renewal.code} label="Tạo mã QR gia hạn" />
+                  <PlanCard option={renewal} preferred={false} note={trialActive ? `Thanh toán ${renewal.billing_months} tháng để dùng tiếp, bắt đầu khi hết thời gian dùng thử.` : `Gia hạn thêm ${renewal.billing_months} tháng, tính từ ngày hết hạn hiện tại.`}>
+                    <PlanButton code={renewal.code} label={trialActive ? "Thanh toán để dùng tiếp" : "Tạo mã QR gia hạn"} />
                   </PlanCard>
                 )}
                 {upgrades.map((option) => (
@@ -159,7 +165,7 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
                   </PlanCard>
                 ))}
                 {switches.map((option) => (
-                  <PlanCard key={option.code} option={option} preferred={false} note="Áp dụng từ kỳ tiếp theo, khi gói hiện tại hết hạn.">
+                  <PlanCard key={option.code} option={option} preferred={false} note={trialActive ? "Bắt đầu khi hết thời gian dùng thử." : "Áp dụng từ kỳ tiếp theo, khi gói hiện tại hết hạn."}>
                     <PlanButton code={option.code} label={`Chuyển sang ${option.name} từ kỳ sau`} />
                   </PlanCard>
                 ))}

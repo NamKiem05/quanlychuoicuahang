@@ -100,7 +100,7 @@ export default async function AdminPlanPayments({ searchParams }: { searchParams
                   return (
                     <tr key={row.id}>
                       <th scope="row" className="plan-payments-owner">{names.get(row.user_id) || <code>{row.user_id}</code>}</th>
-                      <td><strong>{planName(row.plan)}</strong>{row.upgrade_amount_vnd != null && <small>Nâng cấp</small>}</td>
+                      <td><strong>{planName(row.plan)}</strong>{row.upgrade_amount_vnd != null && <small>Nâng cấp</small>}{Number(row.amount_vnd) === 0 && <small>Dùng thử miễn phí</small>}</td>
                       <td className="plan-payments-amount">{formatPlanAmount(row.received_amount_vnd ?? expected)}{row.received_amount_vnd != null && row.received_amount_vnd !== expected && <small>Yêu cầu {formatPlanAmount(expected)}</small>}</td>
                       <td><code className="plan-payments-code">{row.transfer_code}</code>{row.sepay_transaction_id && <small>SePay {row.sepay_transaction_id}</small>}{row.bank_reference && <small>Đối soát ngân hàng · {row.bank_reference}</small>}{["pending", "approved"].includes(row.status) && !late && <small><Link href={`/admin/invoices/new?payment=${row.id}`}>Tạo chứng từ →</Link></small>}</td>
                       <td><span className="plan-payments-status" data-status={late ? "late" : row.status}>{late ? "Cần đối soát" : statuses[row.status]}</span>{late && <small>Nhận tiền sau hạn</small>}{row.status === "needs_review" && <small>Nhận tiền sau khi hủy mã</small>}</td>

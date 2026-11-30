@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import OrdersToWatch from "./orders-to-watch";
 import "./overview-metrics.css";
 import { featureEnabled } from "@/lib/mvp-features";
+import { loadServicePlans } from "@/lib/merchant-plans";
+import { loadCurrentPlanMetrics } from "@/lib/admin/plan-metrics";
 
 export const metadata: Metadata = { title: "Tổng quan quản trị | GrowDesk" };
 
@@ -55,6 +57,8 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
     supabase.from("merchant_plan_payments").select("id, plan, paid_at, transfer_code").eq("status", "approved").not("paid_at", "is", null).order("paid_at", { ascending: false }).limit(5),
   ]);
 
+  // Current accounts per catalog plan (any number of plans), computed from payments.
+  const planMetrics = await loadCurrentPlanMetrics(supabase, (await loadServicePlans(supabase)).plans);
   const storeRows = stores ?? [];
   const countByStatus = (status: string) => storeRows.filter((store) => store.status === status).length;
   const summary = metrics as { total_users: number; total_revenue: number; month_revenue: number; new_stores: number; basic_count: number; plus_count: number } | null;
@@ -110,7 +114,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
         <article className="admin-stat-blue">
           <span><SidebarIcon name="accounts" /></span>
           <div><small>NGƯỜI DÙNG</small><b>{formatCount(summary?.total_users)}</b>
-            <em>{summary ? `Đang dùng gói: Cơ bản ${formatCount(summary.basic_count)} · Nâng cao ${formatCount(summary.plus_count)}` : "Chưa tải được số liệu"}</em></div>
+            <em>{planMetrics.error ? "Chưa tải được số liệu" : planMetrics.metrics.length ? `Đang dùng gói: ${planMetrics.metrics.map((metric) => `${metric.name} ${formatCount(metric.subscribers)}${metric.trials ? ` (+${formatCount(metric.trials)} dùng thử)` : ""}`).join(" · ")}` : "Chưa có tài khoản nào đang dùng gói"}</em></div>
         </article>
         <article className="admin-stat-green">
           <span><SidebarIcon name="payment" /></span>

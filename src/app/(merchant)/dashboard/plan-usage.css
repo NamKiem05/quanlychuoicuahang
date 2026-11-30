@@ -1,0 +1,16 @@
+/* Plan usage card on the store overview. */
+.plan-usage { margin: 0 0 20px; padding: 16px 20px; border: 1px solid #dbe4f0; border-radius: 14px; background: #fff; }
+.plan-usage.is-full { border-color: #fecaca; background: #fffafa; }
+.plan-usage > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.plan-usage h2 { margin: 0; color: #0f172a; font-size: 16px; }
+.plan-usage header p { margin: 2px 0 0; color: #64748b; font-size: 13px; }
+.plan-usage header a { flex: none; color: #1d4ed8; font-size: 13px; font-weight: 600; text-decoration: none; }
+.plan-usage ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.plan-usage li { display: grid; gap: 6px; }
+.plan-usage li > div { display: flex; justify-content: space-between; gap: 8px; color: #334155; font-size: 13px; }
+.plan-usage li b { color: #0f172a; font-variant-numeric: tabular-nums; }
+.plan-usage-bar { display: block; height: 8px; overflow: hidden; border-radius: 99px; background: #e2e8f0; }
+.plan-usage-bar i { display: block; height: 100%; border-radius: inherit; background: #22c55e; }
+.plan-usage li[data-level="warn"] .plan-usage-bar i { background: #f59e0b; }
+.plan-usage li[data-level="full"] .plan-usage-bar i { background: #dc2626; }
+.plan-usage li small { color: #b42318; font-size: 12px; font-weight: 600; }

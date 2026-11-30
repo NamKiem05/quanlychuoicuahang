@@ -2,7 +2,6 @@ export const invoiceStatuses = {
   unpaid: "Chưa thanh toán", overdue: "Quá hạn", paid: "Đã thanh toán",
   cancelled: "Đã hủy", review: "Cần đối soát",
 } as const;
-export const invoicePlans = { basic: "Gói Cơ bản", plus: "Gói Nâng cao" } as const;
 export const invoiceUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const dates = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 const localDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
@@ -36,7 +35,9 @@ export function readInvoiceFilters(get: (key: string) => unknown) {
   return {
     q: typeof query === "string" ? query.slice(0, 80).replace(/[^\p{L}\p{M}\p{N}\s.-]/gu, " ").replace(/\s+/g, " ").trim() : "",
     status: typeof status === "string" && Object.hasOwn(invoiceStatuses, status) ? status : "",
-    plan: typeof plan === "string" && Object.hasOwn(invoicePlans, plan) ? plan : "",
+    // Any catalog plan code (same rule as isPlanCode in merchant-plans.ts, kept inline so this
+    // module has no runtime imports for the node tests); an unknown code matches no invoice.
+    plan: typeof plan === "string" && /^[a-z0-9][a-z0-9-]{1,39}$/.test(plan) ? plan : "",
     issuedFrom: day("issuedFrom"), issuedTo: day("issuedTo"), dueFrom: day("dueFrom"), dueTo: day("dueTo"),
     order: get("order") === "oldest" ? "oldest" : "",
   };

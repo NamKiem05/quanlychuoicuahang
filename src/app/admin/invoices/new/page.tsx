@@ -2,12 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
-import { invoiceDay, invoiceMoney, invoicePlans, invoiceUuid, invoiceVietnamDay, todayInVietnam } from "@/lib/admin/invoices";
+import { invoiceDay, invoiceMoney, invoiceUuid, invoiceVietnamDay, todayInVietnam } from "@/lib/admin/invoices";
+import { isPlanCode, loadServicePlans, planByCode } from "@/lib/merchant-plans";
 import IssueInvoiceForm from "./issue-invoice-form";
 import "../invoices.css";
 
 type Candidate = { id: string; plan: string; transfer_code: string; amount_vnd: number; store_name: string | null; store_slug: string | null; customer_name: string };
-const planName = (key: string) => invoicePlans[key as keyof typeof invoicePlans] ?? key;
 function paymentIsEligible(status: string, paidAt: string | null, expiresAt: string | null) {
   return ["pending", "approved"].includes(status)
     && (!expiresAt || new Date(paidAt ?? Date.now()) < new Date(expiresAt));
@@ -15,9 +15,12 @@ function paymentIsEligible(status: string, paidAt: string | null, expiresAt: str
 export default async function NewInvoice({ searchParams }: { searchParams: Promise<{ payment?: string; q?: string; plan?: string; message?: string }> }) {
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
   await requirePlatformAdminAccess(supabase);
+  // Plan names and filter options from the catalog (service_plans).
+  const { plans } = await loadServicePlans(supabase);
+  const planName = (key: string) => planByCode(plans, key)?.name ?? key;
   const id = typeof query.payment === "string" && invoiceUuid.test(query.payment) ? query.payment : null;
   const term = typeof query.q === "string" ? query.q.trim().slice(0, 80) : "";
-  const plan = typeof query.plan === "string" && Object.hasOwn(invoicePlans, query.plan) ? query.plan : "";
+  const plan = isPlanCode(query.plan) ? query.plan : "";
   if (id) {
     const existing = await supabase.from("service_invoices").select("id").eq("payment_id", id).maybeSingle();
     if (existing.data) redirect(`/admin/invoices/${existing.data.id}`);
@@ -41,7 +44,7 @@ export default async function NewInvoice({ searchParams }: { searchParams: Promi
       {!id && <>
         <form className="invoice-filter-form" action="/admin/invoices/new">
           <label>Cửa hàng hoặc giao dịch<input name="q" defaultValue={term} maxLength={80} placeholder="Tên, slug hoặc mã chuyển khoản" /></label>
-          <label>Gói<select name="plan" defaultValue={plan}><option value="">Tất cả</option>{Object.entries(invoicePlans).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+          <label>Gói<select name="plan" defaultValue={plan}><option value="">Tất cả</option>{plans.map((option) => <option key={option.code} value={option.code}>{option.name}</option>)}</select></label>
           <button className="invoice-primary" type="submit">Tìm yêu cầu thanh toán</button>
         </form>
         {candidates?.error ? <p role="alert">Chưa tải được danh sách yêu cầu thanh toán.</p> : (candidates?.data as Candidate[] | null)?.length

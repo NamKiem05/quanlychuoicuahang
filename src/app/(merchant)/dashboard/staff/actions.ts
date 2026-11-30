@@ -34,6 +34,7 @@ export async function inviteStaff(_previous: Result, form: FormData): Promise<Re
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Hãy nhập địa chỉ email hợp lệ." };
   const { error } = await context.supabase.rpc("owner_invite_store_staff", { target_store: context.store.id, target_email: email });
   if (error?.code === "23505") return { error: "Email đã là thành viên hoặc đang có lời mời còn hiệu lực." };
+  if (error?.message.includes("plan_staff_limit")) return { error: "Gói hiện tại đã đủ số nhân viên tối đa (tính cả lời mời đang chờ). Hãy hủy lời mời cũ hoặc nâng cấp gói." };
   if (error) return { error: "Chưa tạo được lời mời. Hãy kiểm tra cấu hình và thử lại." };
   revalidatePath("/dashboard/staff");
   const sent = await sendInvitationEmail(email, context.store.name);

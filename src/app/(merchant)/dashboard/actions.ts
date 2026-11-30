@@ -31,6 +31,11 @@ import { getActiveMembership, activeStoreCookie, requireExpectedStore } from "@/
 import { cookies } from "next/headers";
 import { MAX_ORDER_WINDOWS, validateDayWindows, type OrderWindow } from "@/lib/store-order-hours";
 
+/** The plan's product limit was reached (trigger enforce_plan_product_limit, migration 202611300008). */
+function productLimitReached(error: { message?: string } | null) {
+  return Boolean(error?.message?.includes("plan_product_limit"));
+}
+
 function formText(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
 }
@@ -757,7 +762,7 @@ export async function createProduct(formData: FormData) {
     }
     const result = await supabase.rpc(configuredVariants.some((variant) => variant.shipping_dimensions)
       ? "create_product_with_variant_shipping" : "create_product_with_variant_drafts", { target_store: storeId, product_name: name, product_slug: slug, product_category: categoryId || null, product_brand: brandId || null, product_description: description, product_image: imageUrl || null, product_price: priceVnd, product_low_stock: lowStockThreshold ?? 5, requested_variants: configuredVariants });
-    if (result.error) { await removeOwnedProductImage(supabase, imageUrl, storeId); redirect("/dashboard/menu?message=variant-create-failed"); }
+    if (result.error) { await removeOwnedProductImage(supabase, imageUrl, storeId); redirect(productLimitReached(result.error) ? "/dashboard/menu?message=plan-product-limit" : "/dashboard/menu?message=variant-create-failed"); }
     redirect("/dashboard/menu?message=variant-product-created");
   }
   const openDishOptions = formText(formData, "open_dish_options") === "yes";
@@ -792,7 +797,7 @@ export async function createProduct(formData: FormData) {
     const result = await supabase.rpc("create_dish_with_options", { target_store: storeId, dish, groups });
     if (result.error) {
       await removeOwnedProductImage(supabase, imageUrl, storeId);
-      redirect("/dashboard/menu?message=product-options-save-failed");
+      redirect(productLimitReached(result.error) ? "/dashboard/menu?message=plan-product-limit" : "/dashboard/menu?message=product-options-save-failed");
     }
     redirect("/dashboard/menu?message=product-created&edit="+result.data);
   }
@@ -800,7 +805,7 @@ export async function createProduct(formData: FormData) {
   const { data: created, error } = openDishOptions ? await insert.select("id").single() : await insert;
   if (error) {
     await removeOwnedProductImage(supabase, imageUrl, storeId);
-    redirect("/dashboard/menu?message=product-create-failed");
+    redirect(productLimitReached(error) ? "/dashboard/menu?message=plan-product-limit" : "/dashboard/menu?message=product-create-failed");
   }
   if (created?.id) redirect(`/dashboard/menu?message=product-created&edit=${created.id}`);
   redirect("/dashboard/menu?message=product-created");

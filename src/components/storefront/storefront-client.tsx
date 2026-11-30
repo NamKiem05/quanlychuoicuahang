@@ -734,6 +734,8 @@ export default function StorefrontClient({ store, categories, products, reviews,
         }
         setOrderError(errorDetail.includes("retail_customer_login_required")
           ? "Phiên đăng nhập đã hết hạn hoặc email chưa được xác minh. Hãy quay lại giỏ hàng và đăng nhập lại."
+          : errorDetail.includes("store_monthly_order_limit")
+          ? "Quán đã nhận đủ số đơn trực tuyến của tháng này. Bạn vui lòng liên hệ trực tiếp với quán để đặt món."
           : errorDetail.includes("outside order hours")
           ? "Quán vừa hết giờ nhận đơn. Bạn vẫn có thể xem thực đơn và đặt lại khi quán mở."
           : errorDetail.includes("promotion")

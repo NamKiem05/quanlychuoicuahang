@@ -15,7 +15,9 @@ const notices: Record<string, { text: string; ok?: boolean }> = {
   "code-taken": { text: "Mã gói này đã được dùng. Hãy chọn mã khác." },
   "price-too-low": { text: "Gói đang bán cần giá từ 1.000₫ để khách chuyển khoản được." },
   "in-use": { text: "Gói đã có người mua nên không thể xóa hay chuyển về bản nháp. Hãy dùng “Ngừng bán”." },
-  failed: { text: "Chưa lưu được. Hãy kiểm tra migration 202611300007 và thử lại." },
+  failed: { text: "Chưa lưu được thay đổi." },
+  "not-draft": { text: "Gói này không còn là bản nháp nên không xóa được. Gói đang bán hãy dùng “Ngừng bán”." },
+  "not-found": { text: "Không tìm thấy gói này nữa (có thể đã bị xóa ở tab khác). Trang đã được tải lại." },
 };
 
 const limitFields = [["product_limit", "Số món tối đa"], ["staff_limit", "Số nhân viên tối đa"], ["monthly_order_limit", "Số đơn mỗi tháng"]] as const;
@@ -31,7 +33,7 @@ function PlanForm({ plan }: { plan?: ServicePlan }) {
       <label>Giá (₫)<input type="number" name="price_vnd" min="0" max="100000000" step="1000" required defaultValue={plan?.price_vnd ?? 99000} /></label>
       <label>Chu kỳ (tháng)<input type="number" name="billing_months" min="1" max="36" required defaultValue={plan?.billing_months ?? 1} /></label>
       <label>Thứ tự hiển thị <small>Nhỏ đứng trước</small><input type="number" name="sort_order" min="-1000" max="1000" required defaultValue={plan?.sort_order ?? 100} /></label>
-      <label>Dùng thử (ngày) <small>Áp dụng ở giai đoạn 2</small><input type="number" name="trial_days" min="0" max="365" required defaultValue={plan?.trial_days ?? 0} /></label>
+      <label>Dùng thử (ngày) <small>Mỗi tài khoản một lần, không cần chuyển khoản</small><input type="number" name="trial_days" min="0" max="365" required defaultValue={plan?.trial_days ?? 0} /></label>
     </div>
     <label>Mô tả ngắn<textarea name="description" maxLength={1000} rows={2} defaultValue={plan?.description} placeholder="Hiện dưới tên gói ở trang chọn gói" /></label>
     <fieldset className="plan-fieldset">
@@ -46,7 +48,7 @@ function PlanForm({ plan }: { plan?: ServicePlan }) {
     </label>
     <fieldset className="plan-fieldset">
       <legend>Giới hạn</legend>
-      <p>Để trống nếu không giới hạn. Được lưu ngay, hệ thống bắt đầu chặn khi vượt giới hạn ở giai đoạn 2.</p>
+      <p>Để trống nếu không giới hạn. Khi đạt giới hạn, quán không thêm được món hay mời thêm nhân viên, và khách không đặt được đơn mới tới hết tháng (đơn bị từ chối hoặc hủy không tính). Đơn và món đã có không bị ảnh hưởng.</p>
       <div className="plan-form-grid plan-form-grid-3">{limitFields.map(([key, label]) => <label key={key}>{label}<input type="number" name={key} min="0" max="10000000" defaultValue={plan?.[key] ?? ""} placeholder="Không giới hạn" /></label>)}</div>
     </fieldset>
     <button className="plan-primary-button" type="submit">{plan ? "Lưu thay đổi" : "Tạo gói (bản nháp)"}</button>
@@ -60,7 +62,7 @@ function StatusButton({ code, operation, label, danger }: { code: string; operat
   </form>;
 }
 
-export default async function AdminPlans({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
+export default async function AdminPlans({ searchParams }: { searchParams: Promise<{ message?: string; detail?: string }> }) {
   // Per request: subscriber counts compare payment periods with the current time.
   await connection();
   const supabase = await createClient();
@@ -82,7 +84,7 @@ export default async function AdminPlans({ searchParams }: { searchParams: Promi
   return <main className="admin-content plans-page">
     <header className="plans-heading"><span aria-hidden="true">◇</span><div><div className="dashboard-kicker">QUẢN LÝ KINH DOANH</div><h1 className="admin-page-title">Gói dịch vụ</h1><p>Tạo, định giá và mở bán gói cho chủ cửa hàng. {onSale} gói đang bán.</p></div><a href="#new-plan" className="plan-primary-button">+ Tạo gói</a></header>
     <div className="plans-notice"><strong>Cách đổi giá an toàn</strong><p>Quán đã trả tiền giữ nguyên thời hạn, thanh toán đang chờ giữ giá lúc tạo. Giá và chu kỳ mới áp dụng từ lần mua hoặc gia hạn tiếp theo. Gói đã có người mua chỉ có thể ngừng bán, không xóa được.</p></div>
-    {notice && <p className={notice.ok ? "plans-success" : "admin-error"} role="status">{notice.text}</p>}
+    {notice && <p className={notice.ok ? "plans-success" : "admin-error"} role="status">{notice.text}{query.message === "failed" && query.detail && <> Mã lỗi cơ sở dữ liệu: <code>{query.detail.slice(0, 40)}</code></>}</p>}
     {error && <p className="admin-error" role="alert">Chưa tải được danh mục gói. Cần chạy migration 202611300007_service_plan_catalog.sql.</p>}
 
     {plans.length ? <div className="plans-grid">{plans.map((plan) => {
