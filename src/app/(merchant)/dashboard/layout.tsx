@@ -1,5 +1,6 @@
 import SessionTimeout from "@/components/ui/session-timeout";
 import { Suspense, type ReactNode } from "react";
+import { connection } from "next/server";
 import LoadingScreen from "@/components/ui/loading-screen";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import DashboardAccountMenu from "./account-menu";
@@ -16,6 +17,8 @@ import SidebarIcon from "@/components/ui/sidebar-icon";
 import "./merchant-topbar.css";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
+  // Per-request: the plan check (hasMerchantPremium) compares against the current time.
+  await connection();
   const [{ supabase, store, email, membership,userId }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
   const themeGrants=store && membership?.role==="staff" ? await supabase.from("store_theme_staff_permissions").select("permissions").eq("store_id",store.id).eq("user_id",userId).maybeSingle():null;
   const themePermissions:string[]|null=membership?.role==="owner"?null:themeGrants?.data?.permissions??[];
@@ -33,8 +36,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   return (
     <div className="admin-app-shell admin-platform-shell merchant-dashboard-shell">
-      {store && <ActiveStoreFormGuard key={store.id} storeId={store.id} />}
-      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={store?.id} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} premiumAvailable={premiumAvailable} />
+      {/* Keys are prefixed: these siblings remount on store switch but must not share one key. */}
+      {store && <ActiveStoreFormGuard key={`guard:${store.id}`} storeId={store.id} />}
+      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} premiumAvailable={premiumAvailable} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
           <form className="admin-topbar-search merchant-topbar-search" action="/dashboard/orders" role="search">
