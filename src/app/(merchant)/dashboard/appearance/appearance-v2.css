@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Appearance page v2: compact image cards (logo beside the banners), readable text,
+   option grids, a save button that stays in reach, and a sticky preview.
+   Selectors start with .appearance-page to outrank the older rules in globals.css.
+   ========================================================================== */
+
+.appearance-page .appearance-layout { grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; }
+.appearance-page .appearance-controls { gap: 16px; }
+.appearance-page .appearance-card { padding: 20px 22px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: none; }
+.appearance-page .appearance-card .dashboard-card-heading { margin-bottom: 14px; }
+.appearance-page .appearance-card .dashboard-card-heading h2 { color: #0f172a; font-size: 16px; }
+.appearance-page .appearance-card .dashboard-card-heading p,
+.appearance-page .appearance-card .dashboard-help { color: #64748b; font-size: 13px; }
+
+/* ---- Brand images: square logo on the left, banners side by side on the right ---- */
+.appearance-page .appearance-images { grid-template-columns: 176px minmax(0, 1fr); gap: 24px; align-items: start; }
+.appearance-page .appearance-image-copy b { color: #0f172a; font-size: 13.5px; }
+.appearance-page .appearance-image-copy span { color: #64748b; font-size: 12px; }
+.appearance-page .appearance-image-preview { border: 1px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; color: #94a3b8; font-size: 12px; }
+.appearance-page .appearance-image-logo .appearance-image-preview { width: 176px; max-width: 176px; aspect-ratio: 1 / 1; }
+.appearance-page .appearance-image-preview img { object-fit: cover; }
+.appearance-page .appearance-image-logo .appearance-image-preview img { object-fit: contain; }
+.appearance-page .appearance-image-actions { gap: 6px; }
+.appearance-page .appearance-file-button,
+.appearance-page .appearance-image-actions .product-image-remove { min-height: 34px; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.appearance-page .appearance-image-field .product-image-status { font-size: 12px; }
+
+.appearance-page .appearance-banner-images { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.appearance-page .appearance-banner-images > :is(.appearance-image-copy, .dashboard-help) { grid-column: 1 / -1; }
+.appearance-page .appearance-banner-images .appearance-image-field { gap: 8px; padding: 10px; border-color: #e2e8f0; border-radius: 12px; background: #fff; }
+.appearance-page .appearance-banner-images .appearance-image-copy b { font-size: 13px; }
+.appearance-page .appearance-banner-images .appearance-image-copy span { font-size: 11.5px; }
+.appearance-page .appearance-banner-images .appearance-image-preview { aspect-ratio: 10 / 3; }
+
+/* ---- Option grids: style, brand colour, layout ---- */
+.appearance-page .appearance-style-options,
+.appearance-page .appearance-theme-options { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.appearance-page .appearance-style-option,
+.appearance-page .appearance-theme-option { min-height: 0; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; cursor: pointer; transition: border-color .12s, background .12s; }
+.appearance-page .appearance-style-option:hover,
+.appearance-page .appearance-theme-option:hover { border-color: #94a3b8; }
+.appearance-page .appearance-style-option:has(input:checked),
+.appearance-page .appearance-theme-option.selected { border-color: #3b82f6; background: #eff6ff; box-shadow: 0 0 0 1px #3b82f6; }
+.appearance-page .appearance-style-option strong,
+.appearance-page .appearance-theme-option b { color: #0f172a; font-size: 13.5px; }
+.appearance-page .appearance-style-option small,
+.appearance-page .appearance-theme-option small { color: #64748b; font-size: 12px; white-space: normal; }
+.appearance-page .appearance-style-option > span { display: grid; gap: 3px; }
+.appearance-page .appearance-theme-swatch { width: 32px; height: 32px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 60%); }
+.appearance-page .appearance-theme-check { color: #1d4ed8; }
+
+.appearance-page .appearance-layout-presets { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.appearance-page .appearance-layout-preset { border-radius: 12px; }
+.appearance-page .appearance-layout-preset.selected { border-color: #3b82f6; box-shadow: 0 0 0 1px #3b82f6; }
+.appearance-page .appearance-layout-preset-copy b { font-size: 13.5px; }
+.appearance-page .appearance-layout-preset-copy small { font-size: 12px; }
+
+/* ---- Section order list ---- */
+.appearance-page .appearance-section-row { padding: 10px 4px; }
+.appearance-page .appearance-section-copy b { color: #0f172a; font-size: 13.5px; }
+.appearance-page .appearance-section-copy small { color: #64748b; font-size: 12px; }
+.appearance-page .appearance-section-visibility,
+.appearance-page .appearance-section-move button { min-height: 32px; border-radius: 8px; font-size: 13px; }
+
+/* ---- Save button stays in reach while scrolling the long form ---- */
+.appearance-page .appearance-save-button {
+  position: sticky; z-index: 5; bottom: 16px; align-self: flex-end;
+  min-height: 44px; padding: 0 22px; border-radius: 10px; font-size: 14px;
+  box-shadow: 0 10px 24px rgb(29 78 216 / 28%);
+}
+
+/* ---- Preview ---- */
+.appearance-page .appearance-preview-panel { top: 76px; border-color: #e2e8f0; border-radius: 14px; box-shadow: none; }
+.appearance-page .appearance-preview-heading span { font-size: 12px; letter-spacing: .06em; }
+.appearance-page .appearance-preview-heading small { font-size: 12px; }
+.appearance-page .appearance-open-store { font-size: 13px; }
+
+@media (max-width: 1100px) {
+  .appearance-page .appearance-layout { grid-template-columns: 1fr; }
+  .appearance-page .appearance-preview-panel { position: static; }
+}
+@media (max-width: 640px) {
+  .appearance-page .appearance-card { padding: 16px; }
+  .appearance-page .appearance-images { grid-template-columns: 1fr; }
+  .appearance-page .appearance-image-logo .appearance-image-preview { width: 140px; max-width: 140px; }
+  .appearance-page .appearance-save-button { align-self: stretch; }
+}

@@ -19,6 +19,7 @@ import { saveStoreAppearance } from "../actions";
 import "@/components/storefront/storefront-styles.css";
 import StoreBannerSlideshow from "@/components/storefront/store-banner-slideshow";
 import "./banner-images.css";
+import "./appearance-v2.css";
 
 const bucketName = "product-images";
 const maxFileSize = 5 * 1024 * 1024;
