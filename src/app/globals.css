@@ -176,11 +176,6 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 .field-hint { color: #a0a195; font-size: 9px; font-weight: 400; }
 .dashboard-help { margin: -5px 0 0; color: #898b80; font-size: 9px; line-height: 1.6; }
 .dashboard-submit { align-self: flex-start; min-width: 170px; justify-content: space-between; margin-top: 4px; border: 0; cursor: pointer; }
-.store-summary-card { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 17px 20px; border: 1px solid #e5e1d6; border-radius: 6px; background: #fffefa; }
-.store-summary-label { color: #949587; font-size: 8px; font-weight: 700; letter-spacing: .12em; }
-.store-summary-card b, .store-summary-card > div > span { display: block; }
-.store-summary-card b { margin-top: 5px; color: var(--green); font-family: inherit; font-size: 17px; }
-.store-summary-card > div > span { margin-top: 4px; color: #898b80; font-size: 9px; }
 .status-badge { flex: none; padding: 6px 8px; border-radius: 3px; background: #efede6; color: #777a6e; font-size: 8px; }
 .status-draft, .status-pending { background: #f8eedf; color: #aa6b36; }
 .status-active, .status-published { background: #eaf0e3; color: #567243; }
@@ -348,7 +343,6 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 .merchant-signout-button:hover { border-color: #cfd6c5; color: var(--green); }
 .admin-page-content { padding: 31px clamp(20px, 4vw, 54px) 55px; }
 .admin-content { max-width: 1120px; }
-.merchant-summary-card { margin-bottom: 18px; }
 .merchant-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 18px 0; }
 .merchant-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin: 18px 0; }
 .merchant-shortcuts > a { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 16px; border: 1px solid #e8e4da; border-radius: 6px; background: #fffefa; transition: border-color .15s, transform .15s; }
@@ -360,9 +354,6 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 .merchant-store-pill { display: flex; align-items: center; gap: 7px; color: #718063; font-size: 8px; font-weight: 700; }
 .merchant-store-pill > span { width: 6px; height: 6px; border-radius: 50%; background: #7f9a62; }
 .merchant-page-card { margin-top: 0; }
-.merchant-order-status-card { margin-top: 18px; }
-.merchant-order-status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.merchant-order-status-row form { margin: 0; }
 .merchant-order-toggle-button { padding: 9px 12px; border: 1px solid #dce1d3; border-radius: 4px; background: #edf1e7; color: var(--green); font-size: 9px; font-weight: 700; cursor: pointer; }
 .merchant-order-toggle-button:hover { border-color: #c7d1bc; background: #e4ebdc; }
 .merchant-order-toggle-button.is-paused { border-color: #ead3cb; background: #f8eeeb; color: #9a5945; }
@@ -375,11 +366,6 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 .merchant-order-filter-actions a:hover { color: var(--green); }
 .merchant-menu-forms { margin-top: 0; }
 .merchant-menu-forms + .merchant-page-card { margin-top: 18px; }
-.merchant-store-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 15px; margin-top: 18px; }
-.merchant-store-details dl { margin: 0; }
-.merchant-store-details dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid #efede6; font-size: 10px; }
-.merchant-store-details dt { color: #898b80; }
-.merchant-store-details dd { margin: 0; color: var(--green); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 .admin-page-title { margin: 9px 0 6px; color: var(--green); font-family: inherit; font-size: 34px; font-weight: 500; letter-spacing: -1px; }
 .admin-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 21px 0; }
 .admin-stat-grid article { display: flex; flex-direction: column; gap: 9px; padding: 16px; border: 1px solid #e8e4da; border-radius: 6px; background: #fffefa; }
@@ -564,7 +550,6 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 .food-footer { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 18px; color: #737373; font-size: 9px; }
 .food-footer > a:not(.food-brand) { color: #6c6c6c; }
 .food-footer > a:not(.food-brand):hover { color: #2f8445; }
-.store-summary-actions { display: flex; align-items: center; gap: 11px; }
 .store-preview-link { color: #5f7652; font-size: 9px; }
 
 .dialog-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 22px; background: #16201872; backdrop-filter: blur(3px); }
@@ -795,8 +780,6 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
   .merchant-shortcuts > a { display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 4px 8px; padding: 12px; }
   .merchant-shortcuts > a > span { grid-row: span 2; }
   .merchant-shortcuts > a > small { grid-column: 2; }
-  .merchant-store-details { grid-template-columns: 1fr; }
-  .merchant-order-status-row { align-items: flex-start; flex-direction: column; }
   .merchant-order-filters { grid-template-columns: 1fr; }
   .review-admin-list { grid-template-columns: 1fr; }
   .admin-review-list { grid-template-columns: 1fr; }
@@ -890,7 +873,6 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
   .dashboard-columns { grid-template-columns: 1fr; }
   .dashboard-card { padding: 18px 16px; }
   .form-row { grid-template-columns: 1fr; }
-  .store-summary-card { align-items: flex-start; flex-direction: column; }
   .admin-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .admin-store-row { align-items: flex-start; flex-direction: column; gap: 13px; }
   .admin-store-actions { justify-content: flex-start; }
@@ -2406,7 +2388,6 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-recent-orders .admin-list-heading a,
 .merchant-dashboard-shell.admin-platform-shell .order-admin-top > div > b,
 .merchant-dashboard-shell.admin-platform-shell .admin-store-title > b,
-.merchant-dashboard-shell.admin-platform-shell .merchant-store-details dd { color: #216bd0; }
 .merchant-dashboard-shell.admin-platform-shell .order-admin-row,
 .merchant-dashboard-shell.admin-platform-shell .review-admin-row,
 .merchant-dashboard-shell.admin-platform-shell .admin-domain-row,
@@ -2769,3 +2750,6 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 @media (min-width: 768px) {
   .published-theme-block[data-hide-on="desktop"]:not(.studio-preview-block) { display:none; }
 }
+
+/* Store introduction keeps the owner's line breaks (dashboard → Cấu hình cửa hàng). */
+.store-description { white-space: pre-line; }

@@ -79,6 +79,9 @@ export type StorefrontData = {
     description: string;
     phone: string | null;
     address: string | null;
+    /** https://zalo.me/… and https://www.facebook.com/… only (checked by the DB); null when unset. */
+    zalo_url?: string | null;
+    facebook_url?: string | null;
     logo_url: string | null;
     banner_url: string | null;
     banner_urls?: string[];
@@ -918,7 +921,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
             <StoreBannerSlideshow key={covers.join("|")} urls={covers} storeName={store.name} href="#menu" onOpenMenu={() => resetMenu(true)} />
           ) : (
             <div className="storefront-banner-fallback">
-              <div><h2>{store.managedTheme?.headline || store.name}</h2>{store.description && <p>{store.description}</p>}</div>
+              <div><h2>{store.managedTheme?.headline || store.name}</h2>{store.description && <p className="store-description">{store.description}</p>}</div>
               <a className="primary-button" href="#menu" onClick={() => resetMenu(true)}>Xem thực đơn <span aria-hidden="true">→</span></a>
             </div>
           )}
@@ -1046,7 +1049,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
 
       {isSectionVisible("story") && <section className="story-strip" id="story" style={{ order: contentOrder("story") }}>
         <span className="story-mark" aria-hidden="true">{store.name.trim().charAt(0).toUpperCase()}</span>
-        <div><h2>Về {store.name}</h2>{store.description && <p>{store.description}</p>}{store.address && <p>{store.address}</p>}</div>
+        <div><h2>Về {store.name}</h2>{store.description && <p className="store-description">{store.description}</p>}{store.address && <p>{store.address}</p>}</div>
         <a href="#menu" onClick={() => resetMenu(true)}>Chọn món yêu thích <span aria-hidden="true">↗</span></a>
       </section>}
 
@@ -1055,6 +1058,10 @@ export default function StorefrontClient({ store, categories, products, reviews,
         <li><SidebarIcon name="payment" /><div><b>Thanh toán</b><span>{store.bankTransfer ? "Tiền mặt hoặc chuyển khoản" : "Tiền mặt khi nhận món"}</span></div></li>
         <li><SidebarIcon name="orders" /><div><b><Link href="/track-order">Tra cứu đơn hàng</Link></b><span>Dùng mã đơn và số điện thoại</span></div></li>
         {store.phone && <li><SidebarIcon name="support" /><div><b>Liên hệ cửa hàng</b><a href={`tel:${store.phone}`}>{store.phone}</a></div></li>}
+        {(store.zalo_url || store.facebook_url) && <li className="storefront-social"><SidebarIcon name="mail" /><div><b>Nhắn cho quán</b><span>
+          {store.zalo_url && <a className="storefront-social-link is-zalo" href={store.zalo_url} target="_blank" rel="noopener noreferrer">Zalo</a>}
+          {store.facebook_url && <a className="storefront-social-link is-facebook" href={store.facebook_url} target="_blank" rel="noopener noreferrer">Facebook</a>}
+        </span></div></li>}
       </ul>
 
       <footer id="footer" style={{ order: 7 }}>
@@ -1066,6 +1073,8 @@ export default function StorefrontClient({ store, categories, products, reviews,
         <Link className="owner-footer-link" href="/login">Dành cho chủ quán ↗</Link>
         {store.address && <span>{store.address}</span>}
         {store.phone && <a href={`tel:${store.phone}`}>{store.phone}</a>}
+        {store.zalo_url && <a href={store.zalo_url} target="_blank" rel="noopener noreferrer">Zalo</a>}
+        {store.facebook_url && <a href={store.facebook_url} target="_blank" rel="noopener noreferrer">Facebook</a>}
       </footer>
 
       {cartCount > 0 && <button className="mobile-cart" type="button" style={{ order: 8 }} onClick={(event) => openCart(event.currentTarget)}><span>Giỏ hàng</span><b>{cartCount} món</b></button>}

@@ -1,0 +1,119 @@
+/* Merchant store settings (/dashboard/store). */
+.shop-page { display: grid; gap: 18px; width: 100%; max-width: 1240px; padding-bottom: 48px; }
+.shop-header { margin: 4px 0 2px; }
+.shop-header .dashboard-kicker { margin-bottom: 9px; color: #6380a6; font-size: 11px; letter-spacing: .1em; }
+.shop-header .admin-page-title { margin: 0; color: #172d4d; font-size: clamp(26px, 3vw, 32px); letter-spacing: -.035em; }
+.shop-header .dashboard-intro { margin: 8px 0 0; color: #71839c; font-size: 14px; }
+
+/* Badges, notes */
+.shop-badge { --c: #475569; --b: #eef2f7; display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 99px; background: var(--b); color: var(--c); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.shop-badge.is-good { --c: #166534; --b: #dcfce7; }
+.shop-badge.is-warn { --c: #92400e; --b: #fef3c7; }
+.shop-badge.is-muted { --c: #64748b; --b: #f1f5f9; }
+.shop-alert { margin: 0; padding: 11px 14px; border: 1px solid #fde68a; border-radius: 12px; background: #fffbeb; color: #92400e; font-size: 13px; line-height: 1.5; }
+.shop-alert a { margin-left: 4px; color: #b45309; font-weight: 700; }
+.shop-muted { margin: 0; color: #7b8da3; font-size: 13px; }
+
+/* Identity */
+.shop-hero { display: flex; align-items: center; gap: 18px; padding: 22px 24px; border: 1px solid #dbe7f7; border-radius: 18px; background: linear-gradient(115deg, #ffffff 0%, #eef5ff 100%); box-shadow: 0 8px 26px #1b41600a; }
+.shop-hero-logo { display: grid; flex: none; width: 64px; height: 64px; place-items: center; overflow: hidden; border: 1px solid #dbe7f7; border-radius: 18px; background: #fff; }
+.shop-hero-logo img { width: 100%; height: 100%; object-fit: cover; }
+.shop-hero-logo > span { color: #1f63d0; font-size: 26px; font-weight: 800; }
+.shop-hero-copy { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.shop-hero-copy h2 { margin: 0; overflow: hidden; color: #172d4d; font-size: 21px; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+.shop-hero-link { margin: 0; overflow: hidden; color: #5b6f88; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.shop-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.shop-hero-actions { display: flex; flex: none; flex-wrap: wrap; gap: 8px; }
+.shop-hero-actions .copy-store-link, .shop-button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid #cfdcef; border-radius: 10px; background: #fff; color: #1f3f6b; font-size: 13px; font-weight: 650; text-decoration: none; cursor: pointer; transition: background .15s, border-color .15s; }
+.shop-hero-actions .copy-store-link:hover, .shop-button:hover { border-color: #a9c5ec; background: #f5f9ff; }
+
+/* Layout: forms on the left, ordering switch and shortcuts in a sticky column on the right. */
+.shop-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+.shop-main, .shop-side { display: grid; gap: 18px; min-width: 0; }
+.shop-side { position: sticky; top: 76px; }
+.shop-main > .shop-card { scroll-margin-top: 80px; }
+
+/* Cards */
+.shop-card { display: grid; gap: 16px; min-width: 0; padding: 22px 24px; border: 1px solid #e3eaf3; border-radius: 18px; background: #fff; box-shadow: 0 8px 26px #1b41600a; }
+.shop-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.shop-card-heading h2 { margin: 0 0 4px; color: #172d4d; font-size: 17px; letter-spacing: -.01em; }
+.shop-card-heading p { margin: 0; color: #71839c; font-size: 13.5px; line-height: 1.55; }
+.shop-card-heading form { margin: 0; }
+
+/* Related settings */
+.shop-links { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.shop-links a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 1px solid #e8eef5; border-radius: 12px; color: inherit; text-decoration: none; transition: border-color .15s, background .15s; }
+.shop-links a:hover { border-color: #bfd4f1; background: #f7faff; }
+.shop-links a > span:nth-child(2) { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.shop-links b { color: #172d4d; font-size: 14px; }
+.shop-links small { color: #7b8da3; font-size: 12.5px; }
+.shop-link-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 4px #fef3c7; }
+.shop-link-dot.is-done { background: #16a34a; box-shadow: 0 0 0 4px #dcfce7; }
+.shop-link-arrow { color: #94a3b8; }
+
+/* Form */
+.shop-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
+.shop-group { display: flex; align-items: center; gap: 12px; margin: 8px 0 -4px; color: #1f63d0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.shop-group::after { content: ""; flex: 1; height: 1px; background: #e8eef5; }
+.shop-form > .shop-group:first-child { margin-top: 0; }
+.shop-wide { grid-column: 1 / -1; }
+.shop-field { position: relative; display: grid; gap: 7px; min-width: 0; }
+.shop-label { color: #334a66; font-size: 13px; font-weight: 650; }
+.shop-label small { margin-left: 6px; color: #94a3b8; font-size: 12px; font-weight: 500; }
+.shop-hint { color: #7b8da3; font-size: 12.5px; line-height: 1.5; }
+.shop-field :is(input, textarea) { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid #d5e0ec; border-radius: 11px; background: #fbfdff; color: #0f172a; font: inherit; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
+.shop-field textarea { min-height: 104px; padding: 11px 13px; line-height: 1.55; resize: vertical; }
+.shop-field :is(input, textarea):focus { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
+.shop-field input[readonly] { background: #f1f5f9; color: #64748b; }
+.shop-field :is(input, textarea)::placeholder { color: #a3b1c2; }
+.shop-counter { position: absolute; right: 12px; bottom: 9px; color: #a3b1c2; font-size: 11.5px; pointer-events: none; }
+.shop-slug { display: flex; overflow: hidden; border: 1px solid #d5e0ec; border-radius: 11px; background: #fbfdff; transition: border-color .15s, box-shadow .15s; }
+.shop-slug:focus-within { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
+.shop-slug > span { display: flex; align-items: center; max-width: 50%; padding: 0 2px 0 13px; overflow: hidden; color: #7b8da3; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.shop-field .shop-slug input { min-height: 44px; padding-left: 2px; border: 0; background: transparent; box-shadow: none; }
+.shop-form-footer { display: flex; justify-content: flex-start; padding-top: 4px; }
+.shop-primary, .shop-location .secondary-submit { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: 11px; background: #216bd4; box-shadow: 0 8px 18px #216bd42e; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .15s, transform .15s; }
+.shop-primary:hover, .shop-location .secondary-submit:hover:not(:disabled) { background: #185bb9; transform: translateY(-1px); }
+
+.shop-readonly { display: grid; gap: 0; margin: 0; }
+.shop-readonly div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #eef2f7; font-size: 14px; }
+.shop-readonly dt { color: #7b8da3; }
+.shop-readonly dd { margin: 0; color: #172d4d; font-weight: 600; text-align: right; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Location picker inside the card: larger text than the shared defaults. */
+.shop-location .store-location-map { height: 320px; border-color: #dbe4f0; border-radius: 14px; }
+.shop-location .store-location-picker > .dashboard-help { color: #71839c; font-size: 13px; line-height: 1.5; }
+.shop-location .store-location-current { border-radius: 9px; font-size: 12.5px; }
+.shop-location .store-location-selected > span { font-size: 13px; }
+.shop-location .store-location-selected code { font-size: 12px; }
+.shop-location .store-location-message, .shop-location .store-location-map-error { font-size: 12.5px; }
+.shop-location .store-location-picker > .secondary-submit { align-self: flex-start; }
+.shop-location .store-location-picker > .secondary-submit:disabled { box-shadow: none; }
+
+/* Page shortcuts in the side column. */
+.shop-toc { gap: 2px; padding: 16px 18px; }
+.shop-toc > span { margin-bottom: 6px; color: #94a3b8; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.shop-toc a { padding: 7px 10px; border-radius: 9px; color: #334a66; font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.shop-toc a:hover { background: #f2f7ff; color: #1f63d0; }
+
+/* Order schedule: keeps the editor's own styles (order-hours.css). */
+.shop-page .merchant-order-hours { margin: 0; }
+.shop-page .merchant-order-hours .dashboard-help { color: #71839c; font-size: 13px; line-height: 1.5; }
+.shop-page .merchant-order-hours .dashboard-form label.merchant-hours-checkbox { font-size: 14px; font-weight: 650; }
+
+@media (max-width: 1100px) {
+  .shop-layout { grid-template-columns: 1fr; }
+  /* Side column first on narrow screens: the ordering switch stays near the top. */
+  .shop-side { position: static; order: -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop-toc { display: none; }
+}
+@media (max-width: 760px) {
+  .shop-side { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .shop-hero { flex-wrap: wrap; padding: 18px; }
+  .shop-hero-actions { width: 100%; }
+  .shop-card { padding: 18px 16px; }
+  .shop-form { grid-template-columns: 1fr; }
+  .shop-card-heading { flex-wrap: wrap; }
+}

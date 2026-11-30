@@ -1,124 +1,220 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import StoreLocationPicker from "./location-picker";
 import { updateStoreOrderAcceptance, updateStoreOrderHours, updateStoreProfile } from "../actions";
 import { dashboardMessages, getMerchantContext } from "../data";
+import CopyStoreLink from "../copy-store-link";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
+import { loadStoreCategoryOptions } from "@/lib/mvp-store-categories";
+import { storeUrlPrefix } from "@/lib/store-url";
 import type { OrderHours } from "@/lib/store-order-hours";
 import OrderHoursEditor from "./order-hours-editor";
+import DescriptionField from "./description-field";
 import "./order-hours.css";
 import "../order-acceptance-switch.css";
+import "./store-settings.css";
 
 export const metadata: Metadata = { title: "Cửa hàng | Quản lý cửa hàng" };
+
+const statusLabels: Record<string, string> = { active: "Đang hoạt động", suspended: "Đã tạm dừng", draft: "Chờ duyệt" };
 
 export default async function MerchantStorePage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
   const [{ supabase, membership, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
   if (!store || !membership) redirect("/dashboard");
-  const [{ data: locationCoordinates }, { data: schedule, error: scheduleError }] = await Promise.all([
+  const owner = membership.role === "owner";
+  const [{ data: locationCoordinates }, { data: details, error: detailsError }, { data: social, error: socialError }, { data: planAllowsOrders }, { data: payment }, categories] = await Promise.all([
     supabase.rpc("get_store_location_coordinates", { requested_store_id: store.id }).maybeSingle(),
-    supabase.from("stores").select("order_hours").eq("id", store.id).maybeSingle(),
+    supabase.from("stores").select("order_hours, description, logo_url, business_category_id").eq("id", store.id).maybeSingle(),
+    // Separate query: before migration 202611300011 the columns are missing and only these fields hide.
+    supabase.from("stores").select("zalo_url, facebook_url").eq("id", store.id).maybeSingle(),
+    supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
+    supabase.from("store_payment_methods").select("is_enabled").eq("store_id", store.id).maybeSingle(),
+    loadStoreCategoryOptions(supabase),
   ]);
-  const orderHours = (schedule?.order_hours ?? null) as OrderHours | null;
+  const orderHours = (details?.order_hours ?? null) as OrderHours | null;
   const savedLocation = locationCoordinates as unknown as { latitude: number | null; longitude: number | null } | null;
+  const hasLocation = savedLocation?.latitude != null && savedLocation?.longitude != null;
+  const categoryName = categories.options?.find((option) => option.id === details?.business_category_id)?.name ?? null;
   const message = query.message ? dashboardMessages[query.message] : undefined;
+  const prefix = storeUrlPrefix();
+  const takingOrders = store.accepts_orders && planAllowsOrders !== false;
+
+  const related = [
+    { href: "/dashboard/payment", title: "Thanh toán", text: payment?.is_enabled ? "Chuyển khoản QR đang bật" : "Chưa bật chuyển khoản QR", done: Boolean(payment?.is_enabled) },
+    { href: "/dashboard/shipping", title: "Giao hàng", text: store.delivery_enabled ? `Giao trong ${(store.delivery_radius_m / 1000).toLocaleString("vi-VN")} km` : "Chỉ nhận tại quán", done: Boolean(store.delivery_enabled) },
+    { href: "/dashboard/appearance", title: "Logo và giao diện", text: details?.logo_url ? "Đã có logo" : "Chưa có logo", done: Boolean(details?.logo_url) },
+  ];
 
   return (
-    <main className="admin-content">
-      <div className="dashboard-kicker">THIẾT LẬP GIAN HÀNG</div>
-      <h1 className="admin-page-title">Cửa hàng</h1>
-      <p className="dashboard-intro">Thông tin website và vị trí bán hàng của {store.name}.</p>
+    <main className="admin-content shop-page">
+      <header className="shop-header">
+        <div className="dashboard-kicker">CỬA HÀNG / CẤU HÌNH</div>
+        <h1 className="admin-page-title">Cấu hình cửa hàng</h1>
+        <p className="dashboard-intro">Thông tin quán, nhận đơn và vị trí của {store.name}.</p>
+      </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
-      <section className="store-summary-card merchant-summary-card">
-        <div>
-          <div className="store-summary-label">WEBSITE CỬA HÀNG</div>
-          <b>{store.name}</b>
-          <span>/{store.slug}</span>
-        </div>
-        <div className="store-summary-actions">
-          <span className={"status-badge status-" + store.status}>{store.status === "active" ? "Đang hoạt động" : store.status === "suspended" ? "Đã tạm dừng" : "Chờ duyệt"}</span>
-          {store.status === "active" && <a className="store-preview-link" href={"/" + store.slug}>Xem website ↗</a>}
-        </div>
-      </section>
-      {store.status !== "active" && <p className="dashboard-help approval-note">Gian hàng đang ở trạng thái bản nháp. Admin nền tảng cần duyệt trước khi cửa hàng hiển thị công khai.</p>}
-
-      <section className="dashboard-card merchant-order-status-card">
-        <div className="dashboard-card-heading">
-          <div><span className="card-number">↗</span><h2>Nhận đơn trực tuyến</h2></div>
-          <p>{store.accepts_orders ? "Khách có thể đặt hàng trong giờ nhận đơn." : "Khách vẫn xem được sản phẩm nhưng chưa thể đặt hàng."}</p>
-        </div>
-        <div className="merchant-order-status-row">
-          <span className={"status-badge " + (store.accepts_orders ? "status-active" : "status-suspended")}>
-            {store.accepts_orders ? "Đang nhận đơn" : "Đang tạm ngưng"}
-          </span>
-          {membership.role === "owner" ? (
-            <form action={updateStoreOrderAcceptance}>
-              <input type="hidden" name="accepts_orders" value={store.accepts_orders ? "false" : "true"} />
-              <button type="submit" role="switch" aria-checked={store.accepts_orders} aria-label="Nhận đơn trực tuyến" className="merchant-order-acceptance-switch">
-                <span aria-hidden="true">{store.accepts_orders ? "ON" : "OFF"}</span>
-              </button>
-            </form>
-          ) : (
-            <span className="dashboard-help">Chỉ chủ cửa hàng mới có thể thay đổi trạng thái này.</span>
-          )}
-        </div>
-      </section>
-
-      <section className="dashboard-card merchant-order-hours" id="order-hours">
-        <div className="dashboard-card-heading">
-          <div><h2>Giờ nhận đơn tự động</h2></div>
-          <p>Giờ Việt Nam. Mỗi ngày tối đa 3 khung giờ; giờ đóng sớm hơn giờ mở nghĩa là nhận đơn qua nửa đêm.</p>
-        </div>
-        {scheduleError ? <p className="dashboard-help" role="alert">Chưa tải được lịch nhận đơn.</p> : membership.role === "owner" ? (
-          <form className="dashboard-form" action={updateStoreOrderHours}>
-            <OrderHoursEditor hours={orderHours} />
-            <button className="secondary-submit" type="submit">Lưu lịch nhận đơn</button>
-          </form>
-        ) : <p className="dashboard-help">Chỉ chủ cửa hàng mới chỉnh được lịch nhận đơn.</p>}
-      </section>
-
-      <div className="merchant-store-details">
-        <section className="dashboard-card">
-          <div className="dashboard-card-heading">
-            <div><span className="card-number">01</span><h2>Thông tin cơ bản</h2></div>
-            <p>Thông tin hiển thị cho khách hàng.</p>
+      {/* Store identity */}
+      <section className="shop-hero">
+        <span className="shop-hero-logo">
+          {details?.logo_url
+            ? <Image src={details.logo_url} width={64} height={64} alt="" unoptimized />
+            : <span aria-hidden="true">{store.name.trim().charAt(0).toLocaleUpperCase("vi-VN")}</span>}
+        </span>
+        <div className="shop-hero-copy">
+          <h2>{store.name}</h2>
+          <p className="shop-hero-link">{prefix || "/"}{store.slug}</p>
+          <div className="shop-badges">
+            <span className={`shop-badge is-${store.status === "active" ? "good" : "warn"}`}>{statusLabels[store.status] ?? store.status}</span>
+            <span className={`shop-badge is-${takingOrders ? "good" : "muted"}`}>{takingOrders ? "Đang nhận đơn" : "Chưa nhận đơn"}</span>
+            {categoryName && <span className="shop-badge">{categoryName}</span>}
           </div>
-          {membership.role === "owner" ? (
-            <form className="dashboard-form merchant-store-form" action={updateStoreProfile}>
-              <label>Tên cửa hàng<input name="name" required minLength={2} maxLength={120} defaultValue={store.name} /></label>
-              <label>Đường dẫn cửa hàng <span className="field-hint">Chỉ dùng chữ thường, số và dấu gạch ngang</span><input name="slug" required maxLength={80} defaultValue={store.slug} /></label>
-              <p className="dashboard-help">Đổi đường dẫn sẽ làm thay đổi địa chỉ website hiện tại: /{store.slug}</p>
-              <label>Số điện thoại<input name="phone" type="tel" maxLength={30} defaultValue={store.phone ?? ""} placeholder="090 123 4567" /></label>
-              <label>Địa chỉ<input name="address" maxLength={255} defaultValue={store.address ?? ""} placeholder="Địa chỉ cửa hàng" /></label>
-              <button className="secondary-submit" type="submit">Lưu thông tin</button>
-            </form>
-          ) : (
-            <dl>
-              <div><dt>Tên cửa hàng</dt><dd>{store.name}</dd></div>
-              <div><dt>Địa chỉ trang</dt><dd>/{store.slug}</dd></div>
-              <div><dt>Số điện thoại</dt><dd>{store.phone || "Chưa thêm"}</dd></div>
-              <div><dt>Địa chỉ</dt><dd>{store.address || "Chưa thêm"}</dd></div>
-              <div><dt>Vai trò của bạn</dt><dd>Nhân viên</dd></div>
-            </dl>
-          )}
-        </section>
+        </div>
+        <div className="shop-hero-actions">
+          <CopyStoreLink path={`/${store.slug}`} />
+          {store.status === "active" && <a className="shop-button" href={`/${store.slug}`} target="_blank" rel="noreferrer">Xem website ↗</a>}
+        </div>
+      </section>
+      {store.status !== "active" && <p className="shop-alert">Cửa hàng đang chờ duyệt. Admin nền tảng cần duyệt trước khi website hiển thị công khai.</p>}
 
-        <section className="dashboard-card location-card">
-          <div className="dashboard-card-heading">
-            <div><span className="card-number">⌖</span><h2>Vị trí cửa hàng</h2></div>
-            <p>Cần tọa độ để cửa hàng xuất hiện trong tìm kiếm bán kính 5 km.</p>
-          </div>
-          {membership.role === "owner" ? (
-            <StoreLocationPicker
-              initialLatitude={savedLocation?.latitude == null ? null : Number(savedLocation.latitude)}
-              initialLongitude={savedLocation?.longitude == null ? null : Number(savedLocation.longitude)}
-            />
-          ) : (
-            <p className="dashboard-help">Chỉ chủ cửa hàng mới có thể thay đổi vị trí.</p>
-          )}
-        </section>
+      <div className="shop-layout">
+        <div className="shop-main">
+          {/* Store information */}
+          <section className="shop-card" id="store-info">
+            <div className="shop-card-heading"><div><h2>Thông tin cửa hàng</h2><p>Khách thấy các thông tin này trên website của quán.</p></div></div>
+            {owner ? (
+              <form className="shop-form" action={updateStoreProfile}>
+                <h3 className="shop-group shop-wide">Nhận diện</h3>
+                <label className="shop-field">
+                  <span className="shop-label">Tên cửa hàng</span>
+                  <input name="name" required minLength={2} maxLength={120} defaultValue={store.name} />
+                </label>
+                <label className="shop-field">
+                  <span className="shop-label">Ngành hàng <small>Liên hệ quản trị viên nếu cần đổi</small></span>
+                  <input value={categoryName ?? "Chưa chọn"} readOnly />
+                </label>
+                <label className="shop-field shop-wide">
+                  <span className="shop-label">Đường dẫn website <small>Chữ thường, số và dấu gạch ngang</small></span>
+                  <span className="shop-slug">{prefix && <span>{prefix}</span>}<input name="slug" required maxLength={80} defaultValue={store.slug} /></span>
+                  <span className="shop-hint">Đổi đường dẫn thì link cũ /{store.slug} sẽ không mở được nữa. Hãy gửi lại link mới cho khách.</span>
+                </label>
 
+                {!detailsError && <>
+                  <h3 className="shop-group shop-wide">Giới thiệu</h3>
+                  <DescriptionField initial={details?.description ?? ""} />
+                </>}
+
+                <h3 className="shop-group shop-wide">Liên hệ</h3>
+                <label className="shop-field">
+                  <span className="shop-label">Số điện thoại</span>
+                  <input name="phone" type="tel" maxLength={30} defaultValue={store.phone ?? ""} placeholder="090 123 4567" autoComplete="tel" />
+                </label>
+                <label className="shop-field">
+                  <span className="shop-label">Địa chỉ</span>
+                  <input name="address" maxLength={255} defaultValue={store.address ?? ""} placeholder="Số nhà, đường, phường, quận" autoComplete="street-address" />
+                </label>
+                {!socialError && <>
+                  <label className="shop-field">
+                    <span className="shop-label">Zalo <small>Số điện thoại hoặc link zalo.me</small></span>
+                    <input name="zalo_url" maxLength={200} defaultValue={social?.zalo_url ?? ""} placeholder="0901234567" />
+                  </label>
+                  <label className="shop-field">
+                    <span className="shop-label">Facebook <small>Link trang của quán</small></span>
+                    <input name="facebook_url" maxLength={300} defaultValue={social?.facebook_url ?? ""} placeholder="facebook.com/tenquan" />
+                  </label>
+                  <span className="shop-hint shop-wide">Khách bấm vào để nhắn Zalo hoặc mở trang Facebook của quán. Để trống nếu không dùng.</span>
+                </>}
+                <div className="shop-form-footer shop-wide"><button className="shop-primary" type="submit">Lưu thông tin</button></div>
+              </form>
+            ) : (
+              <dl className="shop-readonly">
+                <div><dt>Tên cửa hàng</dt><dd>{store.name}</dd></div>
+                <div><dt>Đường dẫn</dt><dd>/{store.slug}</dd></div>
+                <div><dt>Số điện thoại</dt><dd>{store.phone || "Chưa thêm"}</dd></div>
+                <div><dt>Địa chỉ</dt><dd>{store.address || "Chưa thêm"}</dd></div>
+                <div><dt>Giới thiệu</dt><dd>{details?.description || "Chưa thêm"}</dd></div>
+                {!socialError && <div><dt>Zalo</dt><dd>{social?.zalo_url || "Chưa thêm"}</dd></div>}
+                {!socialError && <div><dt>Facebook</dt><dd>{social?.facebook_url || "Chưa thêm"}</dd></div>}
+              </dl>
+            )}
+          </section>
+
+          {/* Order schedule */}
+          <section className="shop-card merchant-order-hours" id="order-hours">
+            <div className="shop-card-heading"><div><h2>Giờ nhận đơn</h2><p>Giờ Việt Nam. Mỗi ngày tối đa 3 khung giờ; giờ đóng sớm hơn giờ mở nghĩa là nhận đơn qua nửa đêm.</p></div></div>
+            {detailsError ? <p className="shop-alert" role="alert">Chưa tải được lịch nhận đơn.</p> : owner ? (
+              <form className="dashboard-form" action={updateStoreOrderHours}>
+                <OrderHoursEditor hours={orderHours} />
+                <div className="shop-form-footer"><button className="shop-primary" type="submit">Lưu giờ nhận đơn</button></div>
+              </form>
+            ) : <p className="shop-muted">Chỉ chủ cửa hàng mới chỉnh được giờ nhận đơn.</p>}
+          </section>
+
+          {/* Location */}
+          <section className="shop-card shop-location" id="store-location">
+            <div className="shop-card-heading">
+              <div><h2>Vị trí trên bản đồ</h2><p>Dùng để khách tìm quán gần họ (bán kính 5 km) và tính khoảng cách giao hàng.</p></div>
+              <span className={`shop-badge is-${hasLocation ? "good" : "warn"}`}>{hasLocation ? "Đã ghim" : "Chưa ghim"}</span>
+            </div>
+            {owner ? (
+              <StoreLocationPicker
+                initialLatitude={savedLocation?.latitude == null ? null : Number(savedLocation.latitude)}
+                initialLongitude={savedLocation?.longitude == null ? null : Number(savedLocation.longitude)}
+              />
+            ) : <p className="shop-muted">Chỉ chủ cửa hàng mới thay đổi được vị trí.</p>}
+          </section>
+        </div>
+
+        <aside className="shop-side">
+          {/* Online ordering */}
+          <section className="shop-card">
+            <div className="shop-card-heading">
+              <div>
+                <h2>Nhận đơn trực tuyến</h2>
+                <p>{store.accepts_orders ? "Khách đặt được món trong giờ nhận đơn." : "Khách vẫn xem được thực đơn nhưng chưa đặt được món."}</p>
+              </div>
+              {owner ? (
+                <form action={updateStoreOrderAcceptance}>
+                  <input type="hidden" name="accepts_orders" value={store.accepts_orders ? "false" : "true"} />
+                  <button type="submit" role="switch" aria-checked={store.accepts_orders} aria-label="Nhận đơn trực tuyến" className="merchant-order-acceptance-switch">
+                    <span aria-hidden="true">{store.accepts_orders ? "ON" : "OFF"}</span>
+                  </button>
+                </form>
+              ) : <span className={`shop-badge is-${store.accepts_orders ? "good" : "muted"}`}>{store.accepts_orders ? "Đang bật" : "Đang tắt"}</span>}
+            </div>
+            {planAllowsOrders === false && (
+              <p className="shop-alert">Cửa hàng chưa có gói dịch vụ còn hiệu lực nên chưa nhận được đơn, kể cả khi công tắc đang bật. {owner && <Link href="/merchant-plan">Chọn gói hoặc dùng thử →</Link>}</p>
+            )}
+            {!owner && <p className="shop-muted">Chỉ chủ cửa hàng mới thay đổi được trạng thái này.</p>}
+          </section>
+
+          {/* Related settings */}
+          <section className="shop-card">
+            <div className="shop-card-heading"><div><h2>Thiết lập liên quan</h2><p>Các phần khách sẽ gặp khi đặt món.</p></div></div>
+            <ul className="shop-links">
+              {related.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href}>
+                    <span className={`shop-link-dot${item.done ? " is-done" : ""}`} aria-hidden="true" />
+                    <span><b>{item.title}</b><small>{item.text}</small></span>
+                    <span aria-hidden="true" className="shop-link-arrow">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* In-page navigation */}
+          <nav className="shop-card shop-toc" aria-label="Đi tới phần">
+            <span>Trên trang này</span>
+            <a href="#store-info">Thông tin cửa hàng</a>
+            <a href="#order-hours">Giờ nhận đơn</a>
+            <a href="#store-location">Vị trí trên bản đồ</a>
+          </nav>
+        </aside>
       </div>
     </main>
   );

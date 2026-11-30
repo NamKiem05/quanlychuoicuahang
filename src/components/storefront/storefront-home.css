@@ -163,3 +163,10 @@
 @media (max-width: 640px) {
   .storefront-home .product-sale-badge { top: 6px; right: 6px; padding: 3px 5px; font-size: 10px; }
 }
+
+/* Zalo / Facebook links in the service strip. */
+.storefront-social span { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+.storefront-social-link { display: inline-flex; align-items: center; min-height: 28px; padding: 0 11px; border-radius: 99px; color: #fff; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+.storefront-social-link.is-zalo { background: #0068ff; }
+.storefront-social-link.is-facebook { background: #1877f2; }
+.storefront-social-link:hover { filter: brightness(1.08); }

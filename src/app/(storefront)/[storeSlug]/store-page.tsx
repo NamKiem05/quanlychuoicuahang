@@ -84,6 +84,7 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
     { data: themeData },
     { data: themeFamily },
     { data: saleRows },
+    { data: socialLinks },
   ] = await Promise.all([
     supabase
       .from("categories")
@@ -120,6 +121,8 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
     supabase.rpc("get_public_store_theme_family", { target_store: store.id }),
     // Separate query: before migration 202611300001 the column is missing, this fails alone and dishes show their base price.
     supabase.from("products").select("id, sale_price_vnd").eq("store_id", store.id).eq("status", "active").not("sale_price_vnd", "is", null),
+    // Separate query: before migration 202611300011 the columns are missing and the links are simply not shown.
+    supabase.from("stores").select("zalo_url, facebook_url").eq("id", store.id).maybeSingle(),
   ]);
   const { data: categoryRows } = categoryResult.error?.code === "42703" || categoryResult.error?.code === "PGRST204"
     ? await supabase.from("categories").select("id, name").eq("store_id", store.id).eq("is_active", true).order("sort_order")
@@ -269,6 +272,8 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
         ghnCheckoutEnabled: ghnCheckoutEnabled === true,
         bankTransfer: paymentSettings ?? null,
         orderHours: (schedule?.order_hours ?? null) as OrderHours | null,
+        zalo_url: socialLinks?.zalo_url ?? null,
+        facebook_url: socialLinks?.facebook_url ?? null,
         storefront_style: publishedTheme?.style ?? (isStorefrontStyle(styleSettings?.storefront_style) ? styleSettings.storefront_style : "original"),
       }}
       merchandiseMode={merchandiseMode === "retail" ? "retail" : "general"}

@@ -16,6 +16,7 @@ import { getSupabaseEnv } from "@/lib/supabase/env";
 import { getMerchantPlanStatus, requireMerchantFeature } from "@/lib/merchant-billing";
 import { requireMerchantAccount } from "@/lib/platform-account";
 import { allowedStoreCategoryIds } from "@/lib/mvp-store-categories";
+import { normalizeFacebook, normalizeZalo } from "@/lib/store-social";
 import { requireFeature } from "@/lib/mvp-features";
 import {
   getStoreBannerUrls,
@@ -274,12 +275,20 @@ export async function updateStoreProfile(formData: FormData) {
   const slug = slugify(formText(formData, "slug"));
   const phone = formText(formData, "phone");
   const address = formText(formData, "address");
+  // Shown on the storefront (hero and "Về quán"); line breaks are kept, blank lines collapsed.
+  const description = formText(formData, "description").replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n");
   if (
     name.length < 2 || name.length > 120 ||
-    !slug || slug.length > 80 || phone.length > 30 || address.length > 255
+    !slug || slug.length > 80 || phone.length > 30 || address.length > 255 || description.length > 500
   ) {
     redirect("/dashboard/store?message=invalid-store-profile");
   }
+  // Zalo / Facebook (migration 202611300011): only when the form showed the fields.
+  const hasSocial = formData.has("zalo_url") && formData.has("facebook_url");
+  const zalo = normalizeZalo(formText(formData, "zalo_url"));
+  const facebook = normalizeFacebook(formText(formData, "facebook_url"));
+  if (hasSocial && !zalo.ok) redirect("/dashboard/store?message=invalid-store-zalo");
+  if (hasSocial && !facebook.ok) redirect("/dashboard/store?message=invalid-store-facebook");
 
   const { data: matchingStore } = await supabase
     .from("stores")
@@ -296,6 +305,9 @@ export async function updateStoreProfile(formData: FormData) {
       slug,
       phone: phone || null,
       address: address || null,
+      // Left unchanged when the form could not show the field (store details failed to load).
+      ...(formData.has("description") ? { description } : {}),
+      ...(hasSocial && zalo.ok && facebook.ok ? { zalo_url: zalo.value, facebook_url: facebook.value } : {}),
     })
     .eq("id", membership.store_id);
 
