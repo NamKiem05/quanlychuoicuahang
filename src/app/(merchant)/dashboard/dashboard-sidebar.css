@@ -15,6 +15,90 @@
 .merchant-dashboard-shell .merchant-sidebar-unavailable { opacity: .55; cursor: default; }
 .merchant-dashboard-shell .merchant-sidebar-unavailable:hover { background: transparent; }
 .merchant-sidebar-unavailable small { margin-left: auto; font-size: 8px; white-space: nowrap; }
+/* ==========================================================================
+   Merchant sidebar v2: same refined dark look as the platform admin sidebar
+   (src/app/admin/admin-navigation.css). Desktop only; mobile keeps its bottom bar.
+   ========================================================================== */
+@media (min-width: 761px) {
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar {
+    --sb-bg: #0f172a;
+    --sb-edge: #1e293b;
+    --sb-text: #cbd5e1;
+    --sb-muted: #64748b;
+    --sb-icon: #94a3b8;
+    --sb-hover: rgb(255 255 255 / 6%);
+    --sb-active: rgb(255 255 255 / 9%);
+    --sb-accent: #3b82f6;
+    width: 252px;
+    padding: 14px 12px 12px;
+    overflow: hidden;
+    border-right: 1px solid var(--sb-edge);
+    background: var(--sb-bg);
+    color: var(--sb-text);
+  }
+
+  /* Text wordmark: the platform name in white. */
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-brand {
+    display: flex; align-items: center;
+    height: 52px; margin: 0 2px 14px; padding: 0 10px;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-wordmark {
+    overflow: hidden; color: #fff;
+    font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .dashboard-sidebar-nav {
+    gap: 0; margin-inline: -4px; padding-inline: 4px; scrollbar-color: #334155 transparent;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-desktop-links { gap: 18px; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-group { display: grid; gap: 2px; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-group + .merchant-sidebar-group { border-top: 0; padding-top: 0; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-group h2 {
+    padding: 0 10px 6px; color: var(--sb-muted);
+    font-size: 11px; font-weight: 600; letter-spacing: .06em;
+  }
+
+  /* Menu items */
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link {
+    gap: 10px; min-height: 36px; padding: 8px 10px;
+    border-radius: 8px; color: var(--sb-text);
+    font-size: 13.5px; font-weight: 500; line-height: 1.25;
+    box-shadow: none;
+    transition: background .12s, color .12s;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link .admin-sidebar-icon {
+    width: 18px; height: 18px; flex: none; color: var(--sb-icon);
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar a.admin-sidebar-link:hover { background: var(--sb-hover); color: #f8fafc; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link.active,
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link.active:hover {
+    background: var(--sb-active); color: #fff; font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--sb-accent);
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link.active .admin-sidebar-icon { color: #60a5fa; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link:focus-visible { outline: 2px solid #60a5fa; outline-offset: -2px; }
+
+  /* "Sắp có" badges and premium lock */
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-unavailable small {
+    padding: 1px 6px; border-radius: 99px; background: #1e293b; color: var(--sb-muted); font-size: 10.5px; font-weight: 500;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-lock { color: var(--sb-muted); }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-lock .admin-sidebar-icon { width: 14px; height: 14px; color: inherit; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-order-badge { width: 22px; height: 22px; border-color: #334155; background: #1e293b; font-size: 10.5px; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-order-badge[data-has-orders="true"] { border: 0; background: #e11d48; box-shadow: none; }
+
+  /* Footer: current store and quick link */
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-bottom {
+    gap: 8px; margin-top: 12px; padding: 12px 10px 2px; border-top: 1px solid var(--sb-edge);
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-store-pill {
+    gap: 8px; color: var(--sb-text); font-size: 12px; font-weight: 600; letter-spacing: .02em;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-store-pill > span { background: #44c27a; box-shadow: 0 0 0 3px rgb(68 194 122 / 18%); }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-bottom > a { color: var(--sb-icon); font-size: 12.5px; text-decoration: none; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-bottom > a:hover { color: #fff; }
+}
 @media (max-width: 760px) {
   .merchant-dashboard-shell .sidebar-mobile-settings-menu { max-height: min(70vh, 550px); overflow-y: auto; }
   .sidebar-mobile-main .merchant-sidebar-lock { position: absolute; top: 3px; left: calc(50% + 8px); margin: 0; }

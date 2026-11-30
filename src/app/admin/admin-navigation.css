@@ -37,3 +37,108 @@
 }
 .admin-theme-sublink { display:flex; align-items:center; gap:7px; }
 .admin-theme-sublink svg { width:14px; height:14px; flex:none; }
+
+/* ==========================================================================
+   Platform admin sidebar v2: refined dark (desktop only).
+   Scoped away from the merchant dashboard, which shares .admin-platform-shell.
+   ========================================================================== */
+@media (min-width: 761px) {
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar {
+    --sb-bg: #0f172a;
+    --sb-edge: #1e293b;
+    --sb-text: #cbd5e1;
+    --sb-muted: #64748b;
+    --sb-icon: #94a3b8;
+    --sb-hover: rgb(255 255 255 / 6%);
+    --sb-active: rgb(255 255 255 / 9%);
+    --sb-accent: #3b82f6;
+    width: 252px;
+    padding: 14px 12px 12px;
+    overflow: hidden;
+    border-right: 1px solid var(--sb-edge);
+    background: var(--sb-bg);
+    color: var(--sb-text);
+  }
+
+  /* Text wordmark: the platform name in white, no logo plate. */
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-brand {
+    display: flex; align-items: center;
+    height: 52px; margin: 0 2px 14px; padding: 0 10px;
+    border-radius: 10px; background: none;
+  }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-wordmark {
+    overflow: hidden; color: #fff;
+    font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* One scroll area (the menu), thin and quiet. */
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-platform-sidebar-nav {
+    margin-inline: -4px; padding-inline: 4px;
+    scrollbar-color: #334155 transparent;
+  }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .sidebar-desktop-links { gap: 18px; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-group + .admin-sidebar-group { border-top: 0; padding-top: 0; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-group { display: grid; gap: 2px; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-group h2 {
+    padding: 0 10px 6px; color: var(--sb-muted);
+    font-size: 11px; font-weight: 600; letter-spacing: .06em;
+  }
+
+  /* Menu items */
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link {
+    gap: 10px; min-height: 36px; padding: 8px 10px;
+    border-radius: 8px; color: var(--sb-text);
+    font-size: 13.5px; font-weight: 500; line-height: 1.25;
+    box-shadow: none;
+    transition: background .12s, color .12s;
+  }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link .admin-sidebar-icon {
+    width: 18px; height: 18px; color: var(--sb-icon);
+  }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link:hover { background: var(--sb-hover); color: #f8fafc; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link.active {
+    background: var(--sb-active); color: #fff; font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--sb-accent);
+  }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link.active .admin-sidebar-icon { color: #60a5fa; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link:focus-visible,
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu-link:focus-visible {
+    outline: 2px solid #60a5fa; outline-offset: -2px;
+  }
+
+  /* Expandable groups */
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu > summary.active {
+    background: transparent; box-shadow: none; color: #fff;
+  }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu-arrow {
+    display: grid; color: var(--sb-muted);
+  }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu-arrow svg { width: 16px; height: 16px; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu-items {
+    gap: 1px; margin: 2px 0 6px 19px; padding-left: 10px; border-left: 1px solid var(--sb-edge);
+  }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu-link {
+    min-height: 32px; padding: 6px 10px; border-radius: 7px;
+    color: var(--sb-icon); font-size: 13px; font-weight: 500;
+  }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar a.admin-sidebar-submenu-link:hover { background: var(--sb-hover); color: #f8fafc; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar a.admin-sidebar-submenu-link.active { background: var(--sb-active); color: #fff; font-weight: 600; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-theme-sublink svg { width: 15px; height: 15px; }
+
+  /* "Sắp có" badges */
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar :is(.admin-sidebar-unavailable, .admin-sidebar-submenu-link) small {
+    padding: 1px 6px; border-radius: 99px; background: #1e293b; color: var(--sb-muted); font-size: 10.5px; font-weight: 500;
+  }
+
+  /* Footer: role and quick links */
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-bottom {
+    gap: 8px; margin-top: 12px; padding: 12px 10px 2px; border-top: 1px solid var(--sb-edge);
+  }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-role-pill {
+    display: flex; align-items: center; gap: 8px; color: var(--sb-text); font-size: 12px; font-weight: 600; letter-spacing: .02em;
+  }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-role-pill > span { width: 7px; height: 7px; box-shadow: 0 0 0 3px rgb(68 194 122 / 18%); }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-bottom > a { color: var(--sb-icon); font-size: 12.5px; text-decoration: none; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-bottom > a:hover { color: #fff; }
+}

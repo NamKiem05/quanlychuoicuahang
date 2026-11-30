@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "./actions";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import "./account-menu.css";
 
 export default function DashboardAccountMenu({ storeName, email, role }: {
@@ -41,19 +42,22 @@ export default function DashboardAccountMenu({ storeName, email, role }: {
       <button className="dashboard-account-trigger" type="button" ref={trigger} aria-label={`Tài khoản · ${name}`} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
         <span className="dashboard-account-avatar" aria-hidden="true">{initial}</span>
         <span className="dashboard-account-trigger-copy"><b>{name}</b><small>{roleLabel}</small></span>
-        <span className="dashboard-account-chevron" aria-hidden="true" />
+        <span className="dashboard-account-chevron" aria-hidden="true"><SidebarIcon name="chevronDown" /></span>
       </button>
       <div className="dashboard-account-panel" id={panelId} hidden={!open}>
         <div className="dashboard-account-info">
-          <strong>{name}</strong>
-          {email && <span>{email}</span>}
-          <small>{roleLabel}</small>
+          <span className="dashboard-account-avatar" aria-hidden="true">{initial}</span>
+          <div><strong>{name}</strong>{email && <span>{email}</span>}<small>{roleLabel}</small></div>
         </div>
-        <Link href="/dashboard/account/profile" onClick={() => setOpen(false)}>Xem thông tin tài khoản <span aria-hidden="true">→</span></Link>
-        {storeName && <Link href="/select-store" onClick={() => setOpen(false)}>Chuyển cửa hàng <span aria-hidden="true">→</span></Link>}
-        <Link href="/staff-invitations" onClick={() => setOpen(false)}>Lời mời cửa hàng <span aria-hidden="true">→</span></Link>
-        <Link href="/dashboard/account" onClick={() => setOpen(false)}>Đổi mật khẩu <span aria-hidden="true">→</span></Link>
-        <form action={signOut}><button type="submit">Đăng xuất <span aria-hidden="true">↗</span></button></form>
+        <div className="dashboard-account-group">
+          <Link href="/dashboard/account/profile" onClick={() => setOpen(false)}><SidebarIcon name="accounts" />Thông tin tài khoản</Link>
+          <Link href="/dashboard/account" onClick={() => setOpen(false)}><SidebarIcon name="key" />Đổi mật khẩu</Link>
+        </div>
+        <div className="dashboard-account-group">
+          {storeName && <Link href="/select-store" onClick={() => setOpen(false)}><SidebarIcon name="swap" />Chuyển cửa hàng</Link>}
+          <Link href="/staff-invitations" onClick={() => setOpen(false)}><SidebarIcon name="mail" />Lời mời cửa hàng</Link>
+        </div>
+        <form action={signOut} className="dashboard-account-group"><button type="submit" className="dashboard-account-signout"><SidebarIcon name="logout" />Đăng xuất</button></form>
       </div>
     </div>
   );

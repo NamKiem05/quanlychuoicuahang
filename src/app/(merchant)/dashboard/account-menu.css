@@ -1,19 +1,31 @@
 .dashboard-account { position: relative; }
-.dashboard-account-trigger { display: flex; align-items: center; gap: 9px; padding: 5px 9px 5px 5px; border: 1px solid #dfe7f3; border-radius: 12px; background: #fff; color: #172b46; text-align: left; cursor: pointer; }
-.dashboard-account-trigger:hover, .dashboard-account-trigger[aria-expanded="true"] { border-color: #b5cff2; background: #f1f7ff; }
-.dashboard-account-avatar { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border-radius: 10px; background: #e3edff; color: #175fce; font-size: 14px; font-weight: 750; }
-.dashboard-account-trigger-copy { display: grid; min-width: 0; max-width: 130px; }
-.dashboard-account-trigger-copy b { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.dashboard-account-trigger-copy small, .dashboard-account-info small { color: #53657d; font-size: 11px; }
-.dashboard-account-chevron { width: 7px; height: 7px; margin: -3px 2px 0 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
-.dashboard-account-panel { position: absolute; z-index: 2; top: calc(100% + 8px); right: 0; width: min(265px, calc(100vw - 32px)); padding: 6px; border: 1px solid #dfe7f3; border-radius: 13px; background: #fff; box-shadow: 0 12px 32px #153c7226; }
-.dashboard-account-info { display: grid; gap: 4px; padding: 10px; border-bottom: 1px solid #e6edf5; overflow-wrap: anywhere; }
-.dashboard-account-info strong { font-size: 14px; }
-.dashboard-account-info > span { color: #44566e; font-size: 12px; }
-.dashboard-account-panel > a, .dashboard-account-panel button { display: flex; width: 100%; min-height: 40px; align-items: center; justify-content: space-between; padding: 0 10px; border-radius: 7px; color: #175fce; font-size: 13px; text-align: left; cursor: pointer; }
-.dashboard-account-panel button { color: #9a2838; }
-.dashboard-account-panel :is(a, button):hover { background: #f1f6ff; }
-.dashboard-account :is(a, button):focus-visible { outline: 2px solid #216cdb; outline-offset: 2px; }
+/* Account button and menu: same look as the platform admin header (admin-header.css v2). */
+.dashboard-account-trigger { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 3px 8px 3px 3px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #0f172a; text-align: left; cursor: pointer; }
+.dashboard-account-trigger:hover, .dashboard-account-trigger[aria-expanded="true"] { border-color: #e2e8f0; background: #f8fafc; }
+.dashboard-account-avatar { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border-radius: 50%; background: #0f172a; color: #fff; font-size: 13px; font-weight: 700; }
+.dashboard-account-trigger-copy { display: grid; min-width: 0; max-width: 150px; }
+.dashboard-account-trigger-copy b { overflow: hidden; color: #0f172a; font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-account-trigger-copy small { margin-top: 1px; color: #64748b; font-size: 12px; }
+.dashboard-account-chevron { display: grid; color: #94a3b8; transition: transform .15s; }
+/* Icons are .admin-sidebar-icon; globals.css paints those white in the merchant shell, so these selectors outrank it. */
+.dashboard-account-trigger .dashboard-account-chevron svg.admin-sidebar-icon { width: 16px; height: 16px; color: inherit; }
+.dashboard-account-trigger[aria-expanded="true"] .dashboard-account-chevron { transform: rotate(180deg); }
+.dashboard-account-panel { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: min(270px, calc(100vw - 32px)); padding: 6px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgb(15 23 42 / 12%); }
+.dashboard-account-info { display: flex; align-items: center; gap: 10px; padding: 8px 8px 10px; }
+.dashboard-account-info .dashboard-account-avatar { width: 36px; height: 36px; font-size: 14px; }
+.dashboard-account-info > div { display: grid; min-width: 0; }
+.dashboard-account-info :is(strong, span, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-account-info strong { color: #0f172a; font-size: 14px; }
+.dashboard-account-info span { color: #475569; font-size: 12px; }
+.dashboard-account-info small { color: #64748b; font-size: 12px; }
+.dashboard-account-group { display: grid; gap: 1px; margin: 0; padding: 4px 0; border-top: 1px solid #f1f5f9; }
+.dashboard-account-group :is(a, button) { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: #334155; font: inherit; font-size: 13.5px; text-align: left; text-decoration: none; cursor: pointer; }
+.dashboard-account .dashboard-account-group .admin-sidebar-icon { width: 17px; height: 17px; flex: none; color: #64748b; }
+.dashboard-account-group :is(a, button):hover { background: #f1f5f9; color: #0f172a; }
+.dashboard-account-group .dashboard-account-signout { color: #b42318; }
+.dashboard-account .dashboard-account-group .dashboard-account-signout .admin-sidebar-icon { color: #d92d20; }
+.dashboard-account-group .dashboard-account-signout:hover { background: #fef3f2; color: #912018; }
+.dashboard-account :is(a, button):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
 .dashboard-account-password { max-width: 510px; }
 .dashboard-account-error { color: #9a2838; font-size: 13px; }
 .dashboard-account-success { color: #14603b; font-size: 13px; }

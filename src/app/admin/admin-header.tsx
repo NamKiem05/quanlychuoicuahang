@@ -14,6 +14,11 @@ const icons = {
   sidebar: "M3 4h18v16H3z M9 4v16", search: "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M15 15l6 6",
   bell: "M4 17h16l-2-3V9a6 6 0 0 0-12 0v5z M10 20q2 3 4 0",
   external: "M14 3h7v7 M21 3l-11 11 M10 5H4v15h15v-6",
+  chevron: "M6 9l6 6 6-6",
+  user: "M15 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2",
+  settings: "M4 7h7m4 0h5 M4 17h3m4 0h9 M15 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0z M11 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0z",
+  store: "M3 10v11h18V10 M2 10l2-6h16l2 6 M9 21v-5h6v5",
+  logout: "M9 21H4V3h5 M16 17l5-5-5-5 M21 12H9",
 };
 function Icon({ name }: { name: keyof typeof icons }) {
   return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]} /></svg>;
@@ -76,13 +81,23 @@ function HeaderControls({ path, name, userId, supportOnly, stores, storeError }:
       {!matches.length && !storeMatches.length && <p role="status">Không tìm thấy kết quả gợi ý.</p>}
       {!supportOnly && term && <Link href={`/admin/orders?q=${encodeURIComponent(query.trim())}`} onClick={() => setPanel(null)}>Tìm trong đơn hàng →</Link>}
     </section>}</div>
-    <Link className="gd-icon gd-quick" aria-label="Trang giới thiệu" title="Trang giới thiệu" href="/"><Icon name="external"/></Link>
     <div className="gd-anchor"><button className="gd-icon" type="button" data-trigger="bell" aria-label={`Thông báo, ${count} chưa đọc`} aria-expanded={panel === "bell"} onClick={() => setPanel(panel === "bell" ? null : "bell")}><Icon name="bell"/>{count > 0 && <sup>{count}</sup>}</button>
     {panel === "bell" && <section className="gd-pop"><strong>Thông báo</strong>{!unread.length && <p>{supportOnly ? "Chưa có nguồn thông báo dành cho nhân viên hỗ trợ." : "Chưa có tin nhắn mới trong phiên này."}</p>}
       {unread.map(([id, n]) => <div key={id}><Link href={`/admin/messages?store=${id}`} onClick={() => markStoreRead(id)}>{stores.find(s => s.id === id)?.name ?? "Cửa hàng"} · {n} tin mới</Link><button onClick={() => markStoreRead(id)}>Đánh dấu đã đọc</button></div>)}
       {!supportOnly && <><Link href="/admin/messages">Xem tất cả tin nhắn →</Link><Link href="/admin/notifications">Thông báo đã gửi →</Link></>}</section>}</div>
-    <div className="gd-anchor"><button className="gd-account" type="button" data-trigger="profile" aria-label="Menu tài khoản" aria-expanded={panel === "profile"} onClick={() => setPanel(panel === "profile" ? null : "profile")}><span>{name.trim().charAt(0).toLocaleUpperCase("vi")}</span><span className="gd-identity"><b>{name}</b><small>{role}</small></span></button>
-    {panel === "profile" && <section className="gd-pop"><strong>{name}</strong><p>{role}</p>{!supportOnly && <><Link href={`/admin/admins/${userId}`}>Hồ sơ cá nhân</Link><Link href={`/admin/admins/${userId}#account-settings`}>Cài đặt tài khoản</Link></>}<form action={signOut}><button type="submit">Đăng xuất</button></form></section>}</div>
+    <div className="gd-anchor"><button className="gd-account" type="button" data-trigger="profile" aria-label="Menu tài khoản" aria-expanded={panel === "profile"} onClick={() => setPanel(panel === "profile" ? null : "profile")}><span>{name.trim().charAt(0).toLocaleUpperCase("vi")}</span><span className="gd-identity"><b>{name}</b><small>{role}</small></span><span className="gd-account-chevron"><Icon name="chevron"/></span></button>
+    {panel === "profile" && <section className="gd-pop gd-account-menu" aria-label="Tài khoản">
+      <div className="gd-account-head"><span aria-hidden="true">{name.trim().charAt(0).toLocaleUpperCase("vi")}</span><div><b>{name}</b><small>{role}</small></div></div>
+      {!supportOnly && <div className="gd-menu-group">
+        <Link href={`/admin/admins/${userId}`} onClick={() => setPanel(null)}><Icon name="user"/>Hồ sơ cá nhân</Link>
+        <Link href={`/admin/admins/${userId}#account-settings`} onClick={() => setPanel(null)}><Icon name="settings"/>Cài đặt tài khoản</Link>
+      </div>}
+      <div className="gd-menu-group">
+        {!supportOnly && <Link href="/dashboard" onClick={() => setPanel(null)}><Icon name="store"/>Khu vực cửa hàng</Link>}
+        <Link href="/" onClick={() => setPanel(null)}><Icon name="external"/>Trang giới thiệu</Link>
+      </div>
+      <form action={signOut} className="gd-menu-group"><button type="submit" className="gd-signout"><Icon name="logout"/>Đăng xuất</button></form>
+    </section>}</div>
   </header>;
 }
 

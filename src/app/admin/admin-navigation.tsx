@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { monitoringMenu } from '@/lib/monitoring/menu';
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { usePathname } from "next/navigation";
@@ -82,7 +81,7 @@ const unreadBadgeStyle: CSSProperties = {
   lineHeight: 1,
 };
 
-export default function AdminNavigation({ supportOnly = false, platformName, logoUrl }: { supportOnly?: boolean; platformName: string; logoUrl: string | null }) {
+export default function AdminNavigation({ supportOnly = false, platformName }: { supportOnly?: boolean; platformName: string }) {
   const pathname = usePathname();
   const { unreadByStore } = useAdminChatNotifications();
   const unreadMessages = Object.values(unreadByStore).reduce((total, count) => total + count, 0);
@@ -104,7 +103,7 @@ export default function AdminNavigation({ supportOnly = false, platformName, log
     if (item.children) {
       const active = item.children.some((child) => child.href && isActive(child.href));
       return <details className="admin-sidebar-submenu" key={`${item.label}:${active}`} open={active || undefined}>
-      <summary className={`admin-sidebar-link${active ? " active" : ""}`}><SidebarIcon name={item.icon} /><span>{item.label}</span><span className="admin-sidebar-submenu-arrow" aria-hidden="true">⌄</span></summary>
+      <summary className={`admin-sidebar-link${active ? " active" : ""}`}><SidebarIcon name={item.icon} /><span>{item.label}</span><span className="admin-sidebar-submenu-arrow" aria-hidden="true"><SidebarIcon name="chevronDown" /></span></summary>
       <div className="admin-sidebar-submenu-items">{item.children.map((child) => child.href
         ? <Link key={child.label} href={child.href} className={`admin-sidebar-submenu-link${isActive(child.href) ? " active" : ""}`} aria-current={isActive(child.href) ? "page" : undefined} onClick={() => setSettingsOpen(false)}>{child.icon ? <span className="admin-theme-sublink"><SidebarIcon name={child.icon} />{child.label}</span> : child.label}</Link>
         : <span key={child.label} className="admin-sidebar-submenu-link is-unavailable" aria-disabled="true" title="Chức năng chưa được triển khai">{child.label}<small>Sắp có</small></span>)}</div>
@@ -124,10 +123,8 @@ export default function AdminNavigation({ supportOnly = false, platformName, log
   return (
     <aside id="platform-sidebar" className="admin-sidebar">
       <Link className="brand admin-sidebar-brand" href="/" aria-label={`${platformName} - trang giới thiệu`}>
-        {logoUrl && <Image src={logoUrl} width={180} height={72} alt="" unoptimized style={{ objectFit: "contain" }} />}
-        
+        <span className="admin-sidebar-wordmark">{platformName}</span>
       </Link>
-      <div className="admin-sidebar-caption">QUẢN TRỊ NỀN TẢNG</div>
       <nav className="admin-sidebar-nav admin-platform-sidebar-nav" aria-label="Menu quản trị">
         <div className="sidebar-desktop-links">{visibleGroups.map((group) => <section className="admin-sidebar-group" key={group.label} aria-label={group.label}><h2>{group.label}</h2>{group.items.map(renderLink)}</section>)}</div>
         <div className="sidebar-mobile-main">{mobileMainItems.map(renderLink)}</div>

@@ -45,7 +45,7 @@ async function AdminRequestLayout({ children }: { children: ReactNode }) {
   return (
     <AdminChatNotificationsProvider stores={storeResult.data ?? []}>
       <div className="admin-app-shell admin-platform-shell">
-        <AdminNavigation supportOnly={supportOnly} platformName={branding.platform_name} logoUrl={branding.logo_url} />
+        <AdminNavigation supportOnly={supportOnly} platformName={branding.platform_name} />
         <div className="admin-workspace">
           <AdminHeader storeError={Boolean(storeResult.error)} supportOnly={supportOnly} userId={authData.claims.sub} name={profile?.display_name || authData.claims.email || "Tài khoản"} stores={storeResult.data ?? []} />
           <div className="admin-page-content"><SessionTimeout /><Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>

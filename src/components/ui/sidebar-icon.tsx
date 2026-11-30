@@ -55,6 +55,11 @@ const paths = {
   mobile: "M7 2h10v20H7z M11 18h2",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 11v6 M12 7h.01",
   close: "M6 6l12 12 M18 6L6 18",
+  chevronDown: "M6 9l6 6 6-6",
+  // Account menus
+  logout: "M9 21H4V3h5 M16 17l5-5-5-5 M21 12H9",
+  mail: "M3 5h18v14H3z M3 6l9 7 9-7",
+  swap: "M4 8h14l-4-4 M20 16H6l4 4",
 };
 
 export type SidebarIconName = keyof typeof paths;

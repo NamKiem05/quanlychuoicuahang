@@ -165,3 +165,93 @@
   .gd-header .gd-pop :is(a, button) { transition: none; }
 }
 
+
+/* ==========================================================================
+   Admin header v2: flat, quiet, aligned with the refined dark sidebar.
+   ========================================================================== */
+.admin-platform-shell .gd-header {
+  height: 60px; gap: 10px; padding-inline: clamp(14px, 2vw, 28px);
+  border-bottom: 1px solid #e2e8f0; background: #fff; box-shadow: none; backdrop-filter: none;
+}
+.admin-platform-shell .gd-header::before { content: none; }
+
+/* Icon buttons (sidebar toggle, landing page, notifications) */
+.admin-platform-shell .gd-header .gd-icon {
+  width: 36px; min-width: 36px; height: 36px; min-height: 36px;
+  border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #475569;
+}
+.admin-platform-shell .gd-header .gd-icon:hover { transform: none; border-color: #cbd5e1; background: #f8fafc; color: #0f172a; }
+.admin-platform-shell .gd-header .gd-quick { border-color: transparent; }
+.admin-platform-shell .gd-header .gd-icon svg { width: 18px; height: 18px; }
+.admin-platform-shell .gd-header .gd-icon sup { top: -5px; right: -5px; min-width: 18px; height: 18px; font-size: 10.5px; }
+
+/* Breadcrumb: parent pages muted, current page strong */
+.admin-platform-shell .gd-header .gd-crumb { font-size: 13.5px; font-weight: 500; color: #64748b; }
+.admin-platform-shell .gd-header .gd-crumb a { color: #64748b; font-weight: 500; }
+.admin-platform-shell .gd-header .gd-crumb a:hover { color: #0f172a; }
+.admin-platform-shell .gd-header .gd-crumb b[aria-current="page"] { color: #0f172a; font-weight: 600; }
+.admin-platform-shell .gd-header .gd-crumb i { margin-inline: 8px; color: #cbd5e1; }
+
+/* Search trigger */
+.admin-platform-shell .gd-header .gd-find > button {
+  width: min(340px, 30vw); height: 36px; min-height: 36px; padding: 0 10px; gap: 8px;
+  border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #64748b; font-size: 13.5px;
+}
+.admin-platform-shell .gd-header .gd-find > button:hover { border-color: #cbd5e1; background: #fff; box-shadow: none; }
+.admin-platform-shell .gd-header .gd-find kbd {
+  padding: 2px 6px; border: 1px solid #e2e8f0; border-radius: 5px; background: #fff; color: #64748b;
+  font: 500 11px/1.4 ui-sans-serif, system-ui, sans-serif; box-shadow: none;
+}
+
+/* Account */
+.admin-platform-shell .gd-header .gd-account { min-height: 40px; padding: 3px 8px 3px 3px; border-radius: 10px; }
+.admin-platform-shell .gd-header .gd-account:hover,
+.admin-platform-shell .gd-header .gd-account[aria-expanded="true"] { border-color: #e2e8f0; background: #f8fafc; }
+.admin-platform-shell .gd-header .gd-account > span:first-child {
+  width: 32px; height: 32px; border: 0; background: #0f172a; color: #fff; font-size: 13px; box-shadow: none;
+}
+.admin-platform-shell .gd-header .gd-account b { color: #0f172a; font-size: 13.5px; font-weight: 600; }
+.admin-platform-shell .gd-header .gd-account small { margin-top: 1px; color: #64748b; font-size: 12px; }
+
+/* Popovers (search, notifications, account) */
+.admin-platform-shell .gd-header .gd-pop {
+  top: calc(100% + 8px); padding: 6px; border: 1px solid #e2e8f0; border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 12%); font-size: 13.5px;
+}
+.admin-platform-shell .gd-header .gd-pop :is(a, button, strong, p) { padding: 8px 10px; border-radius: 7px; }
+.admin-platform-shell .gd-header .gd-pop :is(a, button):hover { background: #f1f5f9; color: #0f172a; }
+.admin-platform-shell .gd-header .gd-pop input { height: 38px; padding: 0 10px; border-color: #cbd5e1; font-size: 13.5px; }
+.admin-platform-shell .gd-header :is(button, a, input):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+
+@media (max-width: 1000px) {
+  .admin-platform-shell .gd-header .gd-find > button { width: 36px; padding: 0; justify-content: center; }
+}
+@media (max-width: 680px) {
+  .admin-platform-shell .gd-header { height: 56px; gap: 6px; padding-inline: 10px; }
+}
+
+/* Account button chevron and account menu */
+.admin-platform-shell .gd-header .gd-account-chevron { display:grid; color:#94a3b8; transition:transform .15s; }
+.admin-platform-shell .gd-header .gd-account-chevron svg { width:16px; height:16px; }
+.admin-platform-shell .gd-header .gd-account[aria-expanded="true"] .gd-account-chevron { transform:rotate(180deg); }
+.admin-platform-shell .gd-header .gd-account-menu { width:min(270px, 90vw); padding:6px; }
+.admin-platform-shell .gd-header .gd-account-head { display:flex; align-items:center; gap:10px; padding:8px 8px 10px; }
+.admin-platform-shell .gd-header .gd-account-head > span {
+  display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%; background:#0f172a; color:#fff; font-weight:700;
+}
+.admin-platform-shell .gd-header .gd-account-head > div { min-width:0; }
+.admin-platform-shell .gd-header .gd-account-head b,
+.admin-platform-shell .gd-header .gd-account-head small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; float:none; }
+.admin-platform-shell .gd-header .gd-account-head b { color:#0f172a; font-size:14px; }
+.admin-platform-shell .gd-header .gd-account-head small { color:#64748b; font-size:12px; }
+.admin-platform-shell .gd-header .gd-menu-group { display:grid; gap:1px; margin:0; padding:4px 0; border-top:1px solid #f1f5f9; }
+.admin-platform-shell .gd-header .gd-menu-group :is(a, button) {
+  display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border:0; border-radius:7px;
+  background:transparent; color:#334155; font-size:13.5px; text-align:left; text-decoration:none;
+}
+.admin-platform-shell .gd-header .gd-menu-group :is(a, button) svg { width:17px; height:17px; color:#64748b; flex:none; }
+.admin-platform-shell .gd-header .gd-menu-group :is(a, button):hover { background:#f1f5f9; color:#0f172a; }
+.admin-platform-shell .gd-header .gd-menu-group .gd-signout { color:#b42318; }
+.admin-platform-shell .gd-header .gd-menu-group .gd-signout svg { color:#d92d20; }
+.admin-platform-shell .gd-header .gd-menu-group .gd-signout:hover { background:#fef3f2; color:#912018; }
+@media (max-width:1000px) { .admin-platform-shell .gd-header .gd-account-chevron { display:none; } }

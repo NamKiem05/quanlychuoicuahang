@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import {storeThemeMenu,hasThemePermission} from '@/lib/store-theme-menu';
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import type { MerchandiseMode } from "@/lib/merchandise-mode";
@@ -54,12 +53,11 @@ const groups: { label: string; items: MenuItem[] }[] = [
 ];
 const items = groups.flatMap((group) => group.items);
 
-export default function DashboardSidebar({ themePermissions,storeName, storeId, initialPendingOrders, premiumAvailable, platformName, logoUrl, brandsEnabled, mode }: {
+export default function DashboardSidebar({ themePermissions,storeName, storeId, initialPendingOrders, premiumAvailable, platformName, brandsEnabled, mode }: {
   themePermissions:string[]|null;
   mode: MerchandiseMode;
   brandsEnabled: boolean;
   platformName: string;
-  logoUrl: string | null;
   storeName: string | null;
   storeId: string | null;
   initialPendingOrders: number | null;
@@ -143,11 +141,10 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
 
   return (
     <aside className="admin-sidebar">
-      <Link className="brand admin-sidebar-brand" href="/" aria-label={`${platformName} - trang giới thiệu`}>
-        {logoUrl && <Image src={logoUrl} width={180} height={72} alt="" unoptimized style={{ objectFit: "contain" }} />}
-        
+      {/* Wordmark is the active store's name; before a store is chosen, fall back to the platform name. */}
+      <Link className="brand admin-sidebar-brand" href={storeName ? "/dashboard" : "/"} aria-label={storeName ? `${storeName} - tổng quan cửa hàng` : `${platformName} - trang giới thiệu`} title={storeName ?? platformName}>
+        <span className="admin-sidebar-wordmark">{storeName ?? platformName}</span>
       </Link>
-      <div className="admin-sidebar-caption">QUẢN LÝ CỬA HÀNG</div>
       <nav className="admin-sidebar-nav dashboard-sidebar-nav" aria-label="Menu cửa hàng">
         <div className="sidebar-desktop-links">{visibleGroups.filter(group=>group.items.length).map((group) => <section className="merchant-sidebar-group" key={group.label} aria-label={group.label}><h2>{group.label}</h2>{group.items.map(renderLink)}</section>)}</div>
         <div className="sidebar-mobile-main">{mobileMainItems.map(renderLink)}</div>

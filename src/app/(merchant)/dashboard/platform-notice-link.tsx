@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 
 export default function PlatformNoticeLink({ storeId }: { storeId: string }) {
   const [unread, setUnread] = useState<number | null>(null);
@@ -18,5 +19,5 @@ export default function PlatformNoticeLink({ storeId }: { storeId: string }) {
     document.addEventListener("visibilitychange", refresh);
     return () => { disposed = true; window.clearInterval(interval); document.removeEventListener("visibilitychange", refresh); };
   }, [storeId]);
-  return <Link className="platform-notice-toplink" href="/dashboard/notifications" aria-label={unread && unread > 0 ? `${unread} thông báo nền tảng chưa đọc` : "Thông báo nền tảng"}><span aria-hidden="true">♧</span><span>Thông báo</span>{unread !== null && unread > 0 && <b>{unread > 99 ? "99+" : unread}</b>}</Link>;
+  return <Link className="platform-notice-toplink" href="/dashboard/notifications" aria-label={unread && unread > 0 ? `${unread} thông báo nền tảng chưa đọc` : "Thông báo nền tảng"}><SidebarIcon name="megaphone" /><span>Thông báo</span>{unread !== null && unread > 0 && <b>{unread > 99 ? "99+" : unread}</b>}</Link>;
 }

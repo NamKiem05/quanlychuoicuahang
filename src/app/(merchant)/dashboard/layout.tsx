@@ -12,6 +12,8 @@ import PlatformNoticeLink from "./platform-notice-link";
 import "@/components/admin/platform-notifications.css";
 import ActiveStoreFormGuard from "./active-store-form-guard";
 import { isMerchandiseMode } from "@/lib/merchandise-mode";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import "./merchant-topbar.css";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const [{ supabase, store, email, membership,userId }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
@@ -32,11 +34,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   return (
     <div className="admin-app-shell admin-platform-shell merchant-dashboard-shell">
       {store && <ActiveStoreFormGuard key={store.id} storeId={store.id} />}
-      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} logoUrl={branding.logo_url} key={store?.id} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} premiumAvailable={premiumAvailable} />
+      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={store?.id} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} premiumAvailable={premiumAvailable} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
           <form className="admin-topbar-search merchant-topbar-search" action="/dashboard/orders" role="search">
-            <span aria-hidden="true">⌕</span>
+            <SidebarIcon name="search" />
             <input aria-label="Tìm kiếm đơn hàng" type="search" name="q" placeholder="Tìm kiếm đơn hàng, khách hàng..." />
             <kbd>Enter</kbd>
           </form>
