@@ -35,7 +35,7 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
   const [connection, setConnection] = useState("connecting");
   const [toast, setToast] = useState<OrderNotice | null>(null);
   const noticesRef = useRef<OrderNotice[]>([]);
-  const audioContextRef = useRef<AudioContext | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const soundEnabledRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
   const refreshOrderViews = useEffectEvent(() => {
@@ -64,7 +64,7 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
       if (toastTimerRef.current != null) window.clearTimeout(toastTimerRef.current);
       toastTimerRef.current = window.setTimeout(() => setToast(null), 7000);
 
-      if (soundEnabledRef.current && audioContextRef.current?.state === "running") playChime(audioContextRef.current);
+      if (soundEnabledRef.current && audioRef.current) playSound(audioRef.current);
       if (document.hidden && "Notification" in window && window.Notification.permission === "granted") {
         const browserNotice = new window.Notification(
           `${notice.kind === "cancellation_request" ? "Yêu cầu hủy đơn" : "Đơn mới"} ${notice.code}`,
@@ -132,7 +132,7 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
       if (orderRefreshTimer !== undefined) window.clearTimeout(orderRefreshTimer);
       void supabase.removeChannel(channel);
       if (toastTimerRef.current != null) window.clearTimeout(toastTimerRef.current);
-      if (audioContextRef.current) void audioContextRef.current.close();
+      audioRef.current?.pause();
     };
   }, [router, storeId, storeName]);
 
@@ -150,10 +150,10 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
     setSoundEnabled(nextValue);
     if (!nextValue) return;
     try {
-      const context = audioContextRef.current ?? new window.AudioContext();
-      audioContextRef.current = context;
-      await context.resume();
-      playChime(context);
+      // Browsers only allow audio after a user gesture: this click unlocks it and plays a preview.
+      const audio = audioRef.current ?? new Audio(ORDER_SOUND_URL);
+      audioRef.current = audio;
+      await restartSound(audio);
     } catch {
       soundEnabledRef.current = false;
       setSoundEnabled(false);
@@ -235,20 +235,15 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
   );
 }
 
-function playChime(context: AudioContext) {
-  const now = context.currentTime;
-  [740, 980].forEach((frequency, index) => {
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    const startAt = now + index * 0.16;
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(frequency, startAt);
-    gain.gain.setValueAtTime(0.0001, startAt);
-    gain.gain.exponentialRampToValueAtTime(0.14, startAt + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.14);
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.start(startAt);
-    oscillator.stop(startAt + 0.15);
-  });
+const ORDER_SOUND_URL = "/sounds/thongbaodonhang.mp3";
+
+/** Restart the sound so back-to-back orders each play from the beginning. */
+function restartSound(audio: HTMLAudioElement) {
+  audio.currentTime = 0;
+  return audio.play();
+}
+
+function playSound(audio: HTMLAudioElement) {
+  // A rejected play (e.g. the browser revoked autoplay) must not break order notifications.
+  void restartSound(audio).catch(() => undefined);
 }
