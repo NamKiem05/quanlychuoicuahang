@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getBankByCode } from "@viet-qr/core";
 import { createClient } from "@/lib/supabase/server";
+import { allPlanFeatures, isPlanFeature, type PlanFeature } from "@/lib/merchant-plans";
 
 type BillingClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -29,19 +30,40 @@ export async function getMerchantPlanPaymentAvailability(client: BillingClient) 
   return { enabled: data?.sepay_enabled === true, migrationMissing: false, error: !data };
 }
 
-export async function getCurrentMerchantPlan(client: BillingClient, userId: string) {
-  return client.from("merchant_plan_payments")
-    .select("plan, valid_until")
-    .eq("user_id", userId).eq("status", "approved").gt("valid_until", new Date().toISOString())
-    .order("valid_until", { ascending: false }).order("plan", { ascending: false }).limit(1).maybeSingle();
+export type MerchantPlanStatus = {
+  current_plan: string | null;
+  /** End of the plan in force now. */
+  current_until: string | null;
+  /** End of all paid time, including a next period bought in advance. */
+  access_until: string | null;
+  /** A plan bought for the next period (e.g. a cheaper plan at renewal) and when it starts. */
+  next_plan: string | null;
+  next_from: string | null;
+};
+
+/** Plan status of the signed-in account (my_merchant_plan_status, migration 202611300007). */
+export async function getMerchantPlanStatus(client: BillingClient) {
+  const { data, error } = await client.rpc("my_merchant_plan_status");
+  const row = (Array.isArray(data) ? data[0] : data) as MerchantPlanStatus | undefined;
+  return { status: row ?? null, error };
 }
 
-export async function hasMerchantPremium(client: BillingClient, storeId: string) {
-  const { data, error } = await client.rpc("has_merchant_premium", { target_store: storeId });
+/**
+ * Paid features the store may use, from its current plan. Before migration 202611300007 the
+ * function is missing: fall back to the old all-or-nothing premium check.
+ */
+export async function getStorePlanFeatures(client: BillingClient, storeId: string): Promise<PlanFeature[]> {
+  const { data, error } = await client.rpc("store_plan_features", { target_store: storeId });
+  if (!error) return ((data ?? []) as unknown[]).filter(isPlanFeature);
+  if (error.code !== "PGRST202") return [];
+  const premium = await client.rpc("has_merchant_premium", { target_store: storeId });
   // Older deployments have only legacy stores until the billing migration is installed.
-  return data === true || error?.code === "PGRST202";
+  return premium.data === true || premium.error?.code === "PGRST202" ? [...allPlanFeatures] : [];
 }
 
-export async function requireMerchantPremium(client: BillingClient, storeId: string) {
-  if (!(await hasMerchantPremium(client, storeId))) redirect("/merchant-plan?message=premium-required");
+/** Server pages and actions: send the merchant to the plan page when the plan lacks the feature. */
+export async function requireMerchantFeature(client: BillingClient, storeId: string, feature: PlanFeature) {
+  if (!(await getStorePlanFeatures(client, storeId)).includes(feature)) {
+    redirect(`/merchant-plan?message=feature-required&feature=${feature}`);
+  }
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { findMerchantPlan } from "@/lib/merchant-plans";
+import { isPlanCode } from "@/lib/merchant-plans";
 import { loginDestination, resolveLoginDestination } from "@/lib/auth/login-destination";
 import { minimumPasswordLength, passwordStrength } from "@/lib/auth/password";
 import { AuthIcon } from "../auth-icon";
@@ -14,7 +14,9 @@ import "./login.css";
 export default function LoginFormFromUrl() {
   const params = useSearchParams();
   const mode = params.get("mode") === "signup" ? "signup" : "signin";
-  const plan = findMerchantPlan(params.get("plan"));
+  // Only the plan code is remembered at sign-up; the plan page checks it against the catalog.
+  const planCode = params.get("plan");
+  const plan = isPlanCode(planCode) ? { id: planCode } : undefined;
   const callbackError = params.get("message");
   const accessError = callbackError === "account-access-failed";
   const destination = loginDestination(params);
@@ -25,7 +27,7 @@ export default function LoginFormFromUrl() {
   return <LoginForm key={`${mode}:${plan?.id ?? ""}:${invitationNext}:${customerOrdersNext}:${customerAccountNext}:${returnStore ?? ""}`} destination={destination} initialMode={mode} plan={plan} callbackError={callbackError} accessError={accessError} invitationNext={invitationNext} customerOrdersNext={customerOrdersNext} customerAccountNext={customerAccountNext} returnStore={returnStore} />;
 }
 
-function LoginForm({ destination, initialMode, plan, callbackError, accessError, invitationNext, customerOrdersNext, customerAccountNext, returnStore }: { destination: ReturnType<typeof loginDestination>; initialMode: "signin" | "signup"; plan: ReturnType<typeof findMerchantPlan>; callbackError: string | null; accessError: boolean; invitationNext: boolean; customerOrdersNext: boolean; customerAccountNext: boolean; returnStore: string | null }) {
+function LoginForm({ destination, initialMode, plan, callbackError, accessError, invitationNext, customerOrdersNext, customerAccountNext, returnStore }: { destination: ReturnType<typeof loginDestination>; initialMode: "signin" | "signup"; plan: { id: string } | undefined; callbackError: string | null; accessError: boolean; invitationNext: boolean; customerOrdersNext: boolean; customerAccountNext: boolean; returnStore: string | null }) {
   const supabase = useMemo(() => createClient(), []);
   const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState("");
@@ -239,7 +241,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
               <button type="button" aria-pressed={signingUp} disabled={isBusy} onClick={() => changeMode("signup")}>Đăng ký</button>
             </div>
             <h1 id="store-auth-title">{!signingUp ? "Chào mừng bạn trở lại" : returnStore || customerOrdersNext || customerAccountNext ? "Tạo tài khoản mua hàng" : "Tạo tài khoản chủ cửa hàng"}</h1>
-            <p className="store-auth-intro">{returnStore ? "Đăng nhập hoặc đăng ký để tiếp tục đặt hàng." : customerOrdersNext ? "Đăng nhập để xem đơn hàng của bạn." : customerAccountNext ? "Đăng nhập để xem thông tin tài khoản." : !signingUp ? "Đăng nhập để vào khu vực quản lý cửa hàng." : plan ? `Tạo tài khoản để đăng ký ${plan.name.toLocaleLowerCase("vi-VN")}.` : "Tạo tài khoản để thiết lập gian hàng."}</p>
+            <p className="store-auth-intro">{returnStore ? "Đăng nhập hoặc đăng ký để tiếp tục đặt hàng." : customerOrdersNext ? "Đăng nhập để xem đơn hàng của bạn." : customerAccountNext ? "Đăng nhập để xem thông tin tài khoản." : !signingUp ? "Đăng nhập để vào khu vực quản lý cửa hàng." : plan ? "Tạo tài khoản để đăng ký gói bạn đã chọn." : "Tạo tài khoản để thiết lập gian hàng."}</p>
 
             <form key={mode} className="store-auth-form" method="post" onSubmit={handleSubmit} aria-busy={isBusy}>
               {signingUp && <>

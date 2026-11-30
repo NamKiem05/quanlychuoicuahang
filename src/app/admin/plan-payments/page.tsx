@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
-import { findMerchantPlan, formatPlanAmount } from "@/lib/merchant-plans";
+import { formatPlanAmount, loadServicePlans, planByCode } from "@/lib/merchant-plans";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import "./plan-payments.css";
 
@@ -20,6 +20,9 @@ function formatDate(value: string | null) {
 export default async function AdminPlanPayments({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
   await requirePlatformAdminAccess(supabase);
+  // Plan names and prices come from the catalog (service_plans); unknown codes show as-is.
+  const { plans } = await loadServicePlans(supabase);
+  const planName = (code: string) => planByCode(plans, code)?.name ?? code;
 
   const search = typeof query.q === "string" ? query.q.trim().replace(/[^a-z0-9-]/gi, "").slice(0, 120) : "";
   const status = typeof query.status === "string" && Object.hasOwn(statuses, query.status) ? query.status : "";
@@ -97,7 +100,7 @@ export default async function AdminPlanPayments({ searchParams }: { searchParams
                   return (
                     <tr key={row.id}>
                       <th scope="row" className="plan-payments-owner">{names.get(row.user_id) || <code>{row.user_id}</code>}</th>
-                      <td><strong>{findMerchantPlan(row.plan)?.name ?? row.plan}</strong>{row.upgrade_amount_vnd != null && <small>Nâng cấp</small>}</td>
+                      <td><strong>{planName(row.plan)}</strong>{row.upgrade_amount_vnd != null && <small>Nâng cấp</small>}</td>
                       <td className="plan-payments-amount">{formatPlanAmount(row.received_amount_vnd ?? expected)}{row.received_amount_vnd != null && row.received_amount_vnd !== expected && <small>Yêu cầu {formatPlanAmount(expected)}</small>}</td>
                       <td><code className="plan-payments-code">{row.transfer_code}</code>{row.sepay_transaction_id && <small>SePay {row.sepay_transaction_id}</small>}{row.bank_reference && <small>Đối soát ngân hàng · {row.bank_reference}</small>}{["pending", "approved"].includes(row.status) && !late && <small><Link href={`/admin/invoices/new?payment=${row.id}`}>Tạo chứng từ →</Link></small>}</td>
                       <td><span className="plan-payments-status" data-status={late ? "late" : row.status}>{late ? "Cần đối soát" : statuses[row.status]}</span>{late && <small>Nhận tiền sau hạn</small>}{row.status === "needs_review" && <small>Nhận tiền sau khi hủy mã</small>}</td>

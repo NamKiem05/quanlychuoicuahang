@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
-import { findMerchantPlan } from "@/lib/merchant-plans";
+import { loadServicePlans, planByCode } from "@/lib/merchant-plans";
 import "./subscriptions.css";
 
 export const metadata = { title: "Đăng ký dịch vụ | Quản trị" };
@@ -16,6 +16,9 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
   await connection();
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
   await requirePlatformAdminAccess(supabase);
+  // Plan names and prices come from the catalog (service_plans); unknown codes show as-is.
+  const { plans } = await loadServicePlans(supabase);
+  const planName = (code: string) => planByCode(plans, code)?.name ?? code;
   const search = typeof query.q === "string" ? query.q.trim().replace(/[^\p{L}\p{N}\s.-]/gu, "").slice(0, 60) : "";
   const page = typeof query.page === "string" && /^[1-9]\d{0,5}$/.test(query.page) ? Number(query.page) : 1;
   const start = (page - 1) * pageSize;
@@ -35,7 +38,7 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
     <section className="subscriptions-panel"><div className="subscriptions-panel-heading"><div><h2>Danh sách cửa hàng</h2><p>Chọn cửa hàng để xem lịch sử gói và giao dịch.</p></div>{!stores.error && <span>{(stores.count ?? 0).toLocaleString("vi-VN")} cửa hàng</span>}</div>
       {stores.error ? <p className="subscriptions-empty" role="alert">Không tải được danh sách. Kiểm tra quyền truy cập và migration gói dịch vụ.</p> : rows.length === 0 ? <p className="subscriptions-empty">Không tìm thấy cửa hàng phù hợp.</p> : <div className="subscriptions-scroll"><table><thead><tr><th>Cửa hàng</th><th>Gói gần nhất</th><th>Trạng thái</th><th>Thanh toán gần nhất</th><th>Ngày hết hạn</th><th /></tr></thead><tbody>{rows.map(({ store, payment, error }) => {
         const state = error ? "Không tải được" : !store.billing_owner_id ? "Chưa liên kết" : !payment ? "Chưa có gói" : isActive(payment.valid_until) ? "Còn hiệu lực" : "Hết hạn";
-        return <tr key={store.id}><td><Link className="subscriptions-store" href={`/admin/stores/${store.id}`}>{store.name}</Link><small>/{store.slug}</small></td><td>{error ? "—" : payment ? findMerchantPlan(payment.plan)?.name ?? payment.plan : "—"}</td><td><span className={`subscriptions-status ${state === "Còn hiệu lực" ? "is-active" : state === "Hết hạn" ? "is-expired" : ""}`}>{state}</span></td><td>{date(payment?.paid_at)}</td><td>{date(payment?.valid_until)}</td><td><Link className="subscriptions-link" href={`/admin/subscriptions/${store.id}`}>Chi tiết →</Link></td></tr>;
+        return <tr key={store.id}><td><Link className="subscriptions-store" href={`/admin/stores/${store.id}`}>{store.name}</Link><small>/{store.slug}</small></td><td>{error ? "—" : payment ? planName(payment.plan) : "—"}</td><td><span className={`subscriptions-status ${state === "Còn hiệu lực" ? "is-active" : state === "Hết hạn" ? "is-expired" : ""}`}>{state}</span></td><td>{date(payment?.paid_at)}</td><td>{date(payment?.valid_until)}</td><td><Link className="subscriptions-link" href={`/admin/subscriptions/${store.id}`}>Chi tiết →</Link></td></tr>;
       })}</tbody></table></div>}
       {!stores.error && (page > 1 || start + pageSize < (stores.count ?? 0)) && <nav className="subscriptions-pagination" aria-label="Phân trang đăng ký">{page > 1 && <Link href={pageHref(page - 1)}>← Trang trước</Link>}<span>Trang {page}</span>{start + pageSize < (stores.count ?? 0) && <Link href={pageHref(page + 1)}>Trang sau →</Link>}</nav>}
     </section>

@@ -5,7 +5,7 @@ import { createPromotion, updatePromotionActive } from "../actions";
 import { dashboardMessages, formatPrice, getMerchantContext } from "../data";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
-import { requireMerchantPremium } from "@/lib/merchant-billing";
+import { requireMerchantFeature } from "@/lib/merchant-billing";
 
 export const metadata: Metadata = { title: "Khuyến mãi | Quản lý cửa hàng" };
 
@@ -28,7 +28,7 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
   requireFeature("promotions");
   const [{ supabase, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
   if (!store) redirect("/dashboard");
-  await requireMerchantPremium(supabase, store.id);
+  await requireMerchantFeature(supabase, store.id, "promotions");
 
   const { data: promotions } = await supabase
     .from("store_promotions")

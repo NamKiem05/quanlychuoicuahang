@@ -13,7 +13,7 @@ import { getBankByCode } from "@viet-qr/core";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseEnv } from "@/lib/supabase/env";
-import { requireMerchantPremium } from "@/lib/merchant-billing";
+import { requireMerchantFeature } from "@/lib/merchant-billing";
 import { requireMerchantAccount } from "@/lib/platform-account";
 import { allowedStoreCategoryIds } from "@/lib/mvp-store-categories";
 import { requireFeature } from "@/lib/mvp-features";
@@ -302,7 +302,7 @@ export async function saveStoreAppearance(formData: FormData) {
   const membership = activeMembership?.role === "owner" ? activeMembership : null;
 
   if (!membership) redirect("/dashboard/store?message=owner-required");
-  await requireMerchantPremium(supabase, membership.store_id);
+  await requireMerchantFeature(supabase, membership.store_id, "appearance");
 
   const rawLogoUrl = formText(formData, "logo_url");
   const rawBannerUrl = formText(formData, "banner_url");
@@ -619,7 +619,7 @@ export async function createPromotion(formData: FormData) {
   requireFeature("promotions");
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
-  await requireMerchantPremium(supabase, storeId);
+  await requireMerchantFeature(supabase, storeId, "promotions");
   const code = formText(formData, "code").toUpperCase();
   const discountType = formText(formData, "discount_type");
   const discountValue = Number(formText(formData, "discount_value"));
@@ -672,7 +672,7 @@ export async function updatePromotionActive(formData: FormData) {
   requireFeature("promotions");
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
-  await requireMerchantPremium(supabase, storeId);
+  await requireMerchantFeature(supabase, storeId, "promotions");
   const promotionId = formText(formData, "promotion_id");
   const nextActive = formText(formData, "next_active");
 
@@ -1172,7 +1172,7 @@ export async function addStoreCustomDomain(formData: FormData) {
   requireFeature("customDomains");
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getOwnedStore(supabase, userId);
-  await requireMerchantPremium(supabase, storeId);
+  await requireMerchantFeature(supabase, storeId, "custom_domains");
   const hostname = normalizeHostname(formText(formData, "hostname"));
   const platformDomain = normalizeHostname(process.env.NEXT_PUBLIC_PLATFORM_DOMAIN ?? "");
   if (!hostname || (platformDomain && (hostname === platformDomain || hostname.endsWith(`.${platformDomain}`)))) {
@@ -1194,7 +1194,7 @@ export async function verifyStoreCustomDomain(formData: FormData) {
   requireFeature("customDomains");
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getOwnedStore(supabase, userId);
-  await requireMerchantPremium(supabase, storeId);
+  await requireMerchantFeature(supabase, storeId, "custom_domains");
   const domainId = formText(formData, "domain_id");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(domainId)) redirect("/dashboard/domains?message=invalid-domain");
 

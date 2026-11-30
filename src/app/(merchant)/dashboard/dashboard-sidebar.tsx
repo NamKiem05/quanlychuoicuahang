@@ -5,12 +5,13 @@ import {storeThemeMenu,hasThemePermission} from '@/lib/store-theme-menu';
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import type { MerchandiseMode } from "@/lib/merchandise-mode";
 import { featureEnabled, type MvpFeature } from "@/lib/mvp-features";
+import type { PlanFeature } from "@/lib/merchant-plans";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import "./dashboard-sidebar.css";
 
-type MenuItem = { href?: string; label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; premium?: boolean; hideForFood?: boolean; feature?: MvpFeature };
+type MenuItem = { href?: string; label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; planFeature?: PlanFeature; hideForFood?: boolean; feature?: MvpFeature };
 /** Items outside the MVP scope are hidden; items without a page are "Sắp có" entries. */
 const inMvpScope = (item: MenuItem) => item.href ? !item.feature || featureEnabled(item.feature) : featureEnabled("comingSoon");
 const groups: { label: string; items: MenuItem[] }[] = [
@@ -26,19 +27,19 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { label: "Đổi trả & khiếu nại", icon: "returns" },
   ] },
   { label: "Marketing", items: [
-    { href: "/dashboard/promotions", label: "Mã giảm giá", icon: "promotions", premium: true, feature: "promotions" },
+    { href: "/dashboard/promotions", label: "Mã giảm giá", icon: "promotions", planFeature: "promotions", feature: "promotions" },
     { label: "Khuyến mãi", icon: "promotions" },
-    { href: "/dashboard/appearance#banner-settings", label: "Banner", icon: "image", premium: true },
+    { href: "/dashboard/appearance#banner-settings", label: "Banner", icon: "image", planFeature: "appearance" },
     { label: "Bài viết & nội dung", hideForFood: true, icon: "pages" },
     { label: "SEO & Marketing", hideForFood: true, icon: "search" },
   ] },
   { label: "Quản lý giao diện", items:storeThemeMenu.map((item):MenuItem=>({href:"/dashboard/themes/"+item.slug,label:item.label,icon:item.icon,feature:"themeStudio"})) },
   { label: "Website", items: [
-    { href: "/dashboard/appearance", label: "Giao diện", icon: "appearance", premium: true },
+    { href: "/dashboard/appearance", label: "Giao diện", icon: "appearance", planFeature: "appearance" },
 
     { label: "Trang nội dung", icon: "pages" },
     { label: "Thư viện media", icon: "image" },
-    { href: "/dashboard/domains", label: "Tên miền", icon: "domains", premium: true, feature: "customDomains" },
+    { href: "/dashboard/domains", label: "Tên miền", icon: "domains", planFeature: "custom_domains", feature: "customDomains" },
   ] },
   { label: "Quản lý", items: [
     { href: "/dashboard/staff", label: "Nhân viên & phân quyền", icon: "admins" },
@@ -56,7 +57,7 @@ const groups: { label: string; items: MenuItem[] }[] = [
 ];
 const items = groups.flatMap((group) => group.items);
 
-export default function DashboardSidebar({ themePermissions,storeName, storeId, initialPendingOrders, premiumAvailable, platformName, brandsEnabled, mode }: {
+export default function DashboardSidebar({ themePermissions,storeName, storeId, initialPendingOrders, planFeatures, platformName, brandsEnabled, mode }: {
   themePermissions:string[]|null;
   mode: MerchandiseMode;
   brandsEnabled: boolean;
@@ -64,7 +65,8 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   storeName: string | null;
   storeId: string | null;
   initialPendingOrders: number | null;
-  premiumAvailable: boolean;
+  /** Paid features of the store's current plan; items needing another feature show a lock. */
+  planFeatures: PlanFeature[];
 }) {
   const pathname = usePathname();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -116,12 +118,12 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
 
   function renderLink(item: MenuItem) {
     if (!item.href) return <span className="admin-sidebar-link merchant-sidebar-unavailable" key={item.label} aria-disabled="true" title="Chức năng chưa được triển khai"><SidebarIcon name={item.icon} />{item.label}<small>Sắp có</small></span>;
-    if (item.premium && !premiumAvailable) {
+    if (item.planFeature && !planFeatures.includes(item.planFeature)) {
       return (
-        <span className="admin-sidebar-link merchant-sidebar-locked" key={item.href} aria-disabled="true" title="Dành cho gói Nâng cao">
+        <span className="admin-sidebar-link merchant-sidebar-locked" key={item.href} aria-disabled="true" title="Gói hiện tại chưa có tính năng này">
           <SidebarIcon name={item.icon} />
           {item.label}
-          <span className="sr-only"> (Dành cho gói Nâng cao)</span>
+          <span className="sr-only"> (Gói hiện tại chưa có tính năng này)</span>
           <span className="merchant-sidebar-lock"><SidebarIcon name="lock" /></span>
         </span>
       );

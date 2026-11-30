@@ -8,7 +8,8 @@ import DashboardSidebar from "./dashboard-sidebar";
 import OrderNotificationBell from "./order-notification-bell";
 import { getMerchantContext } from "./data";
 import StoreAdminChat from "@/components/chat/store-admin-chat";
-import { hasMerchantPremium } from "@/lib/merchant-billing";
+import { getStorePlanFeatures } from "@/lib/merchant-billing";
+import type { PlanFeature } from "@/lib/merchant-plans";
 import PlatformNoticeLink from "./platform-notice-link";
 import "@/components/admin/platform-notifications.css";
 import ActiveStoreFormGuard from "./active-store-form-guard";
@@ -17,20 +18,20 @@ import SidebarIcon from "@/components/ui/sidebar-icon";
 import "./merchant-topbar.css";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  // Per-request: the plan check (hasMerchantPremium) compares against the current time.
+  // Per-request: the plan feature check (getStorePlanFeatures) compares against the current time.
   await connection();
   const [{ supabase, store, email, membership,userId }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
   const themeGrants=store && membership?.role==="staff" ? await supabase.from("store_theme_staff_permissions").select("permissions").eq("store_id",store.id).eq("user_id",userId).maybeSingle():null;
   const themePermissions:string[]|null=membership?.role==="owner"?null:themeGrants?.data?.permissions??[];
   const branding = settings ?? defaultPlatformSettings;
-  const [modeResult, brandsModule, orderCount, premiumAvailable] = store
+  const [modeResult, brandsModule, orderCount, planFeatures] = store
     ? await Promise.all([
       supabase.rpc("get_store_merchandise_mode", { target_store: store.id }),
       supabase.rpc("store_module_enabled", { target_store: store.id, target_module: "brands" }),
       supabase.from("orders").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "pending"),
-      hasMerchantPremium(supabase, store.id),
+      getStorePlanFeatures(supabase, store.id),
     ])
-    : [{ data: "general" }, { data: false, error: null }, { count: null }, false];
+    : [{ data: "general" }, { data: false, error: null }, { count: null }, [] as PlanFeature[]];
   const mode = isMerchandiseMode(modeResult.data) ? modeResult.data : "general";
   const pendingOrderCount = orderCount.count;
 
@@ -38,7 +39,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <div className="admin-app-shell admin-platform-shell merchant-dashboard-shell">
       {/* Keys are prefixed: these siblings remount on store switch but must not share one key. */}
       {store && <ActiveStoreFormGuard key={`guard:${store.id}`} storeId={store.id} />}
-      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} premiumAvailable={premiumAvailable} />
+      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} planFeatures={planFeatures} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
           <form className="admin-topbar-search merchant-topbar-search" action="/dashboard/orders" role="search">

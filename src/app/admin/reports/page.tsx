@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
-import { findMerchantPlan } from "@/lib/merchant-plans";
+import { loadServicePlans, monthlyPrice, planByCode } from "@/lib/merchant-plans";
 import "./reports.css";
 
 export const metadata = { title: "Báo cáo kinh doanh | Quản trị" };
@@ -18,12 +18,15 @@ export default async function BusinessReports({ searchParams }: { searchParams: 
   await connection();
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
   await requirePlatformAdminAccess(supabase);
+  // Plan prices come from the catalog (service_plans).
+  const { plans } = await loadServicePlans(supabase);
+  const monthlyPriceOf = (code: string) => { const plan = planByCode(plans, code); return plan ? monthlyPrice(plan) : 0; };
   const current = currentMonth();
   const valid = typeof query.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(query.month) && query.month >= "2010-01" && query.month <= current;
   const month = valid ? query.month! : current;
   const result = await supabase.rpc("get_admin_business_report", { report_month: `${month}-01` });
   const data = result.data as Report | null;
-  const estimatedMrr = data ? Number(data.active_basic) * (findMerchantPlan("basic")?.amount ?? 0) + Number(data.active_plus) * (findMerchantPlan("plus")?.amount ?? 0) : 0;
+  const estimatedMrr = data ? Number(data.active_basic) * monthlyPriceOf("basic") + Number(data.active_plus) * monthlyPriceOf("plus") : 0;
   const activeRatio = data && Number(data.total_stores) > 0 ? Number(data.active_stores) / Number(data.total_stores) : null;
   const series = data?.monthly_revenue ?? [];
   const peak = Math.max(1, ...series.map((item) => Number(item.amount)));

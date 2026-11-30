@@ -11,7 +11,7 @@ import {
   getStoreBannerUrls,
 } from "@/lib/store-appearance";
 import { getMerchantContext } from "../data";
-import { requireMerchantPremium } from "@/lib/merchant-billing";
+import { requireMerchantFeature } from "@/lib/merchant-billing";
 import AppearanceForm from "./appearance-form";
 
 export const metadata: Metadata = { title: "Giao diện cửa hàng | Quản lý cửa hàng" };
@@ -20,7 +20,7 @@ export default async function StoreAppearancePage({ searchParams }: { searchPara
   const [{ supabase, membership, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   if (membership.role !== "owner") redirect("/dashboard/store?message=owner-required");
-  await requireMerchantPremium(supabase, store.id);
+  await requireMerchantFeature(supabase, store.id, "appearance");
 
   const [{ data: appearance, error }, styleResult, bannerResult, { data: sampleProduct }] = await Promise.all([supabase
     .from("stores")

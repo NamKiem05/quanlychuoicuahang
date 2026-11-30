@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
-import { findMerchantPlan } from "@/lib/merchant-plans";
+import { loadServicePlans, planByCode } from "@/lib/merchant-plans";
 import Toast from "@/components/ui/toast";
 import { setStoreModule, resetStoreModule } from "../module-actions";
 import { featureEnabled } from "@/lib/mvp-features";
@@ -23,6 +23,9 @@ export default async function AdminStoreDetail({ params, searchParams }: { param
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(storeId)) notFound();
   const supabase = await createClient();
   await requirePlatformAdminAccess(supabase);
+  // Plan names and prices come from the catalog (service_plans); unknown codes show as-is.
+  const { plans } = await loadServicePlans(supabase);
+  const planLabel = (code: string) => planByCode(plans, code)?.name ?? code;
   const storeResult = await createAdminClient().from("stores").select("id, name, slug, description, phone, address, status, created_at, created_by, billing_owner_id").eq("id", storeId).maybeSingle();
   if (storeResult.error) return <main className="admin-content"><p className="admin-error" role="alert">Không tải được thông tin cửa hàng. Vui lòng thử lại.</p><Link href="/admin/stores">← Về danh sách cửa hàng</Link></main>;
   const store = storeResult.data;
@@ -53,7 +56,7 @@ export default async function AdminStoreDetail({ params, searchParams }: { param
   } catch { emailUnavailable = true; }
   const planRow = plan.data;
   const planActive = isPlanActive(planRow?.valid_until);
-  const planName = !store.billing_owner_id ? "Cửa hàng chưa liên kết gói" : planRow ? findMerchantPlan(planRow.plan)?.name ?? planRow.plan : "Chưa có gói đã thanh toán";
+  const planName = !store.billing_owner_id ? "Cửa hàng chưa liên kết gói" : planRow ? planLabel(planRow.plan) : "Chưa có gói đã thanh toán";
   const fields = [
     { label: "Mã cửa hàng", value: store.id },
     { label: "Đường dẫn cửa hàng", value: `/${store.slug}` },

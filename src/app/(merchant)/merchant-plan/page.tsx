@@ -4,8 +4,8 @@ import BankTransferQr from "@/components/retail/bank-transfer-qr";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { signOut } from "@/app/(merchant)/dashboard/actions";
 import { getMerchantContext } from "@/app/(merchant)/dashboard/data";
-import { getCurrentMerchantPlan, getMerchantPlanPaymentAvailability, getMerchantPlanWebhookSecret, getPlatformBankAccount } from "@/lib/merchant-billing";
-import { findMerchantPlan, formatPlanAmount, merchantPlans } from "@/lib/merchant-plans";
+import { getMerchantPlanPaymentAvailability, getMerchantPlanStatus, getMerchantPlanWebhookSecret, getPlatformBankAccount } from "@/lib/merchant-billing";
+import { formatPlanAmount, isPlanFeature, loadServicePlans, monthlyPrice, planByCode, planFeatureLabel, planPeriodLabel, type ServicePlan } from "@/lib/merchant-plans";
 import { invoiceCode, invoiceDay, invoiceMoney, invoiceStatusLabel } from "@/lib/admin/invoices";
 import { requestMerchantPlan } from "./actions";
 import PaymentRefresh from "./payment-refresh";
@@ -16,7 +16,8 @@ export const metadata: Metadata = { title: "Gói dịch vụ | Gần Đây" };
 export const instant = false;
 
 const messages: Record<string, string> = {
-  "premium-required": "Tính năng này cần gói Nâng cao còn hiệu lực.",
+  "premium-required": "Tính năng này cần một gói còn hiệu lực có tính năng tương ứng.",
+  "feature-required": "Tính năng này chưa có trong gói hiện tại. Hãy chọn gói có tính năng này.",
   "invalid-plan": "Hãy chọn một gói dịch vụ hợp lệ.",
   "request-failed": "Chưa tạo được yêu cầu thanh toán. Vui lòng tải lại trang và thử lại.",
   unavailable: "Thanh toán gói dịch vụ hiện chưa sẵn sàng.",
@@ -31,36 +32,44 @@ const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Ho_Chi_Minh",
 });
 
-export default async function MerchantPlanPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
+export default async function MerchantPlanPage({ searchParams }: { searchParams: Promise<{ message?: string; feature?: string }> }) {
   const [{ supabase, userId, store, requestedPlan }, query] = await Promise.all([getMerchantContext(), searchParams]);
-  const pendingFields = "plan, amount_vnd, transfer_code";
-  const [upgradePending, active, owner, cancellationSchema, paymentAvailability, invoices] = await Promise.all([
-    supabase.from("merchant_plan_payments").select(`${pendingFields}, upgrade_amount_vnd, upgrade_expires_at`).eq("user_id", userId).eq("status", "pending").maybeSingle(),
-    getCurrentMerchantPlan(supabase, userId),
+  const [pending, planStatus, catalog, owner, cancellationSchema, paymentAvailability, invoices] = await Promise.all([
+    supabase.from("merchant_plan_payments").select("plan, amount_vnd, period_months, transfer_code, upgrade_amount_vnd, upgrade_expires_at").eq("user_id", userId).eq("status", "pending").maybeSingle(),
+    getMerchantPlanStatus(supabase),
+    // Plans on sale and retired ones (names of current or pending payments); drafts stay hidden.
+    loadServicePlans(supabase),
     store ? supabase.rpc("get_store_billing_owner", { requested_store: store.id }).maybeSingle<{ billing_owner_id: string | null }>() : { data: null },
     supabase.from("merchant_plan_payments").select("cancelled_at").eq("user_id", userId).limit(0),
     getMerchantPlanPaymentAvailability(supabase),
     supabase.rpc("my_service_invoices"),
   ]);
-  const upgradeAvailable = !upgradePending.error;
-  const pending = upgradePending.error?.code === "42703"
-    ? await supabase.from("merchant_plan_payments").select(pendingFields).eq("user_id", userId).eq("status", "pending").maybeSingle()
-    : upgradePending;
-  const upgrade = upgradePending.data?.upgrade_expires_at ? upgradePending.data : null;
-  const expiredQuote = Boolean(upgrade && !active.data && !active.error);
-  const plan = findMerchantPlan(active.data?.plan);
-  const pendingPlan = findMerchantPlan(pending.data?.plan);
-  const preferredPlan = findMerchantPlan(requestedPlan);
+  const plans = catalog.plans;
+  const onSale = plans.filter((option) => option.status === "active");
+  const status = planStatus.status;
+  const upgrade = pending.data?.upgrade_expires_at ? pending.data : null;
+  const expiredQuote = Boolean(upgrade && !status?.current_plan && !planStatus.error);
+  const plan = planByCode(plans, status?.current_plan);
+  const nextPlan = planByCode(plans, status?.next_plan);
+  const pendingPlan = planByCode(plans, pending.data?.plan);
+  const preferredPlan = planByCode(onSale, requestedPlan);
   const bank = getPlatformBankAccount();
   const existingPaymentReady = Boolean(bank && getMerchantPlanWebhookSecret());
   const paymentReady = existingPaymentReady && paymentAvailability.enabled;
-  const billingErrors = [pending.error, active.error, "error" in owner ? owner.error : null];
+  const billingErrors = [pending.error, planStatus.error, catalog.error, "error" in owner ? owner.error : null];
   const billingAvailable = !billingErrors.some(Boolean);
   const migrationMissing = billingErrors.some((error) =>
-    error && ["PGRST205", "PGRST204", "42P01", "42703"].includes(error.code)
+    error && ["PGRST205", "PGRST204", "PGRST202", "42P01", "42703", "42883"].includes(error.code)
   );
   const linkedToDifferentAccount = Boolean(store && owner.data?.billing_owner_id !== userId);
-  const message = query.message ? messages[query.message] : undefined;
+  const featureNote = query.message === "feature-required" && isPlanFeature(query.feature)
+    ? `“${planFeatureLabel(query.feature)}” chưa có trong gói hiện tại. Hãy chọn gói có tính năng này.` : undefined;
+  const message = featureNote ?? (query.message ? messages[query.message] : undefined);
+
+  // With a current plan: renew it, upgrade now to a pricier plan, or switch to another plan from the next period.
+  const renewal = plan?.status === "active" ? plan : undefined;
+  const upgrades = plan ? onSale.filter((option) => option.code !== plan.code && monthlyPrice(option) > monthlyPrice(plan)) : [];
+  const switches = plan ? onSale.filter((option) => option.code !== plan.code && monthlyPrice(option) <= monthlyPrice(plan)) : [];
 
   return (
     <main className="merchant-plan-page">
@@ -90,18 +99,20 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
           <p className="merchant-plan-notice" role="alert">{migrationMissing
             ? "Thanh toán chưa mở vì hệ thống đang chờ cập nhật cơ sở dữ liệu."
             : "Chưa tải được trạng thái thanh toán. Vui lòng tải lại trang."}</p>
-          {!store && <PlanOptions preferredId={preferredPlan?.id} />}
+          {!store && <PlanOptions plans={onSale} preferredCode={preferredPlan?.code} />}
         </>
       ) : linkedToDifferentAccount ? (
         <p className="merchant-plan-notice">{owner.data?.billing_owner_id ? "Chủ tài khoản đã đăng ký gói sẽ quản lý thanh toán cho cửa hàng." : "Cửa hàng của bạn đang sử dụng quyền truy cập hiện có."}</p>
       ) : (
         <>
-          {plan && active.data && (
+          {plan && status?.current_until && (
             <section className="merchant-plan-active" aria-label="Gói đang hoạt động">
               <span className="merchant-plan-active-icon" aria-hidden="true">✓</span>
               <div>
                 <h2>{plan.name} đang hoạt động</h2>
-                <p>Có hiệu lực đến <strong>{dateFormatter.format(new Date(active.data.valid_until))}</strong></p>
+                <p>Có hiệu lực đến <strong>{dateFormatter.format(new Date(status.current_until))}</strong></p>
+                {nextPlan && status.next_from && <p>Kỳ tiếp theo: <strong>{nextPlan.name}</strong> từ {dateFormatter.format(new Date(status.next_from))}{status.access_until ? ` đến ${dateFormatter.format(new Date(status.access_until))}` : ""}</p>}
+                {plan.status === "retired" && <p>Gói này đã ngừng bán: bạn dùng tới hết hạn, sau đó hãy chọn gói khác.</p>}
               </div>
               <Link className="merchant-plan-button" href="/dashboard">{store ? "Mở quản lý cửa hàng" : "Tạo gian hàng"} <span aria-hidden="true">→</span></Link>
             </section>
@@ -110,7 +121,7 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
           {pending.data && pendingPlan && !expiredQuote ? (
             <section className="merchant-plan-payment">
               <header className="merchant-plan-payment-header">
-                <h2>{upgrade ? "Nâng cấp lên gói Nâng cao" : `Thanh toán ${pendingPlan.name.toLocaleLowerCase("vi-VN")}`}</h2>
+                <h2>{upgrade ? `Nâng cấp lên ${pendingPlan.name}` : `Thanh toán ${pendingPlan.name} · ${pending.data.period_months} tháng`}</h2>
                 <span className="merchant-plan-pending">Chờ thanh toán</span>
               </header>
               {upgrade && <p>Chuyển khoản trước {dateFormatter.format(new Date(upgrade.upgrade_expires_at))}. Sau khi nâng cấp, ngày hết hạn vẫn giữ nguyên.</p>}
@@ -128,35 +139,36 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
               </div>
             </section>
           ) : paymentReady ? (
-            <section aria-label={plan ? "Gia hạn gói" : "Chọn gói dịch vụ"}>
-              <p className="merchant-plan-intro">{plan ? "Gia hạn thêm một tháng từ ngày hết hạn hiện tại." : store ? "Chọn gói dịch vụ để gia hạn cửa hàng." : "Chọn gói và thanh toán tháng đầu tiên để mở quyền tạo gian hàng."}</p>
+            <section aria-label={plan ? "Gia hạn hoặc đổi gói" : "Chọn gói dịch vụ"}>
+              <p className="merchant-plan-intro">{plan ? "Gia hạn, nâng cấp ngay hoặc chọn gói khác cho kỳ tiếp theo." : store ? "Chọn gói dịch vụ để gia hạn cửa hàng." : "Chọn gói và thanh toán kỳ đầu tiên để mở quyền tạo gian hàng."}</p>
+              {!plan && !onSale.length && <p className="merchant-plan-notice" role="status">Hiện chưa có gói nào đang mở bán. Vui lòng quay lại sau.</p>}
               <div className="merchant-plan-grid">
-                {(plan ? [plan] : merchantPlans).map((option) => (
-                  <PlanCard key={option.id} option={option} preferred={!plan && option.id === preferredPlan?.id}>
-                    <form action={requestMerchantPlan}>
-                      <input type="hidden" name="plan" value={option.id} />
-                      <button className="merchant-plan-button" type="submit">{plan ? "Tạo mã QR gia hạn" : `Chọn ${option.name.toLocaleLowerCase("vi-VN")}`} <span aria-hidden="true">→</span></button>
-                    </form>
+                {!plan && onSale.map((option) => (
+                  <PlanCard key={option.code} option={option} preferred={option.code === preferredPlan?.code}>
+                    <PlanButton code={option.code} label={`Chọn ${option.name}`} />
                   </PlanCard>
                 ))}
-                {plan?.id === "basic" && upgradeAvailable && (
-                  <article className="merchant-plan-card" data-plan="plus">
-                    <span className="merchant-plan-card-icon"><SidebarIcon name="promotions" /></span>
-                    <h2>Nâng cấp lên gói Nâng cao</h2>
-                    <p>Trả phần chênh lệch theo thời gian còn lại và giữ nguyên ngày hết hạn.</p>
-                    <ul><li>Tạo mã khuyến mãi</li><li>Kết nối tên miền riêng</li><li>Chỉnh sửa giao diện</li></ul>
-                    <form action={requestMerchantPlan}>
-                      <input type="hidden" name="plan" value="plus" />
-                      <button className="merchant-plan-button" type="submit">Nâng cấp ngay <span aria-hidden="true">→</span></button>
-                    </form>
-                  </article>
+                {renewal && (
+                  <PlanCard option={renewal} preferred={false} note={`Gia hạn thêm ${renewal.billing_months} tháng, tính từ ngày hết hạn hiện tại.`}>
+                    <PlanButton code={renewal.code} label="Tạo mã QR gia hạn" />
+                  </PlanCard>
                 )}
+                {upgrades.map((option) => (
+                  <PlanCard key={option.code} option={option} preferred={false} note="Nâng cấp ngay: trả phần chênh lệch theo thời gian còn lại, giữ nguyên ngày hết hạn.">
+                    <PlanButton code={option.code} label={`Nâng cấp lên ${option.name}`} />
+                  </PlanCard>
+                ))}
+                {switches.map((option) => (
+                  <PlanCard key={option.code} option={option} preferred={false} note="Áp dụng từ kỳ tiếp theo, khi gói hiện tại hết hạn.">
+                    <PlanButton code={option.code} label={`Chuyển sang ${option.name} từ kỳ sau`} />
+                  </PlanCard>
+                ))}
               </div>
             </section>
           ) : (
             <>
               <p className="merchant-plan-notice" role="status">{paymentAvailability.error ? "Chưa kiểm tra được trạng thái thanh toán. Vui lòng thử lại sau." : !paymentAvailability.enabled ? "Thanh toán mới hiện đang tạm dừng." : "Thanh toán đang chờ cấu hình tài khoản ngân hàng và SePay."}</p>
-              {!plan && <PlanOptions preferredId={preferredPlan?.id} />}
+              {!plan && <PlanOptions plans={onSale} preferredCode={preferredPlan?.code} />}
             </>
           )}
         </>
@@ -165,30 +177,44 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
   );
 }
 
-function PlanOptions({ preferredId }: { preferredId?: string }) {
+function PlanOptions({ plans, preferredCode }: { plans: ServicePlan[]; preferredCode?: string }) {
   return (
     <div className="merchant-plan-grid">
-      {merchantPlans.map((option) => (
-        <PlanCard option={option} preferred={option.id === preferredId} key={option.id} />
+      {plans.map((option) => (
+        <PlanCard option={option} preferred={option.code === preferredCode} key={option.code} />
       ))}
     </div>
   );
 }
 
-function PlanCard({ option, preferred, children }: {
-  option: (typeof merchantPlans)[number];
+function PlanButton({ code, label }: { code: string; label: string }) {
+  return (
+    <form action={requestMerchantPlan}>
+      <input type="hidden" name="plan" value={code} />
+      <button className="merchant-plan-button" type="submit">{label} <span aria-hidden="true">→</span></button>
+    </form>
+  );
+}
+
+function PlanCard({ option, preferred, note, children }: {
+  option: ServicePlan;
   preferred: boolean;
+  note?: string;
   children?: React.ReactNode;
 }) {
+  // Highlights written by the admin; without them, list the paid features the plan unlocks.
+  const lines = option.highlights.length ? option.highlights : option.features.map(planFeatureLabel);
   return (
-    <article className="merchant-plan-card" data-plan={option.id} data-preferred={preferred}>
+    <article className="merchant-plan-card" data-plan={option.code} data-tone={option.features.length ? "premium" : "standard"} data-preferred={preferred}>
       <div className="merchant-plan-card-top">
-        <span className="merchant-plan-card-icon"><SidebarIcon name={option.id === "basic" ? "store" : "promotions"} /></span>
+        <span className="merchant-plan-card-icon"><SidebarIcon name={option.features.length ? "promotions" : "store"} /></span>
         {preferred && <span className="merchant-plan-preferred">Đã chọn khi đăng ký</span>}
       </div>
       <h2>{option.name}</h2>
-      <p className="merchant-plan-price"><strong>{formatPlanAmount(option.amount)}</strong><span>/ tháng</span></p>
-      <ul>{option.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+      <p className="merchant-plan-price"><strong>{formatPlanAmount(option.price_vnd)}</strong><span>{planPeriodLabel(option.billing_months)}</span></p>
+      {option.description && <p>{option.description}</p>}
+      {note && <p>{note}</p>}
+      {lines.length > 0 && <ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul>}
       {children}
     </article>
   );
