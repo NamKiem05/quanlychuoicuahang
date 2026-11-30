@@ -7,6 +7,7 @@ import SidebarIcon from "@/components/ui/sidebar-icon";
 import { createClient } from "@/lib/supabase/server";
 import OrdersToWatch from "./orders-to-watch";
 import "./overview-metrics.css";
+import { featureEnabled } from "@/lib/mvp-features";
 
 export const metadata: Metadata = { title: "Tổng quan quản trị | GrowDesk" };
 
@@ -166,7 +167,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
               <div className="admin-store-status-track"><span className={color} style={{ width: `${width}%` }} /></div>
             </div>;
           })}
-          <div className="admin-health-footer"><span>{totalDomains ?? 0} tên miền đã đăng ký</span><Link href="/admin/domains">Quản lý tên miền →</Link></div>
+          {featureEnabled("customDomains") && <div className="admin-health-footer"><span>{totalDomains ?? 0} tên miền đã đăng ký</span><Link href="/admin/domains">Quản lý tên miền →</Link></div>}
         </section>
       </div>
     </div>

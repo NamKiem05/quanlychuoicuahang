@@ -1,4 +1,5 @@
 "use server";
+import { requireFeature } from "@/lib/mvp-features";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -21,6 +22,7 @@ function validLogo(url: string, storeId: string) {
 }
 
 export async function saveBrand(id: string | null, _previous: string | null, formData: FormData): Promise<string | null> {
+  requireFeature("retail");
   const context = await ownerContext(formData);
   if (!context) return "Không thể quản lý thương hiệu: chức năng chưa được bật hoặc bạn không có quyền.";
   const name = String(formData.get("name") ?? "").trim();
@@ -38,6 +40,7 @@ export async function saveBrand(id: string | null, _previous: string | null, for
 }
 
 export async function deleteBrand(id: string, _previous: string | null, formData: FormData): Promise<string | null> {
+  requireFeature("retail");
   void _previous;
   const context = await ownerContext(formData);
   if (!context) return "Không thể xóa thương hiệu: chức năng chưa được bật hoặc bạn không có quyền.";
@@ -49,6 +52,7 @@ export async function deleteBrand(id: string, _previous: string | null, formData
 }
 
 export async function assignBrand(_previous: string | null, formData: FormData): Promise<string | null> {
+  requireFeature("retail");
   const context = await ownerContext(formData);
   if (!context) return "Không thể cập nhật thương hiệu: chức năng chưa được bật hoặc bạn không có quyền.";
   const productId = String(formData.get("product_id") ?? "");

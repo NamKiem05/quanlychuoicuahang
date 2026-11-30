@@ -1,3 +1,4 @@
+import { requireFeature } from "@/lib/mvp-features";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
@@ -20,6 +21,7 @@ const statusLabels: Record<string, string> = {
 };
 
 export default async function AdminReviewsPage({ searchParams }: PageProps<"/admin/reviews">) {
+  requireFeature("reviews");
   const query = await searchParams;
   const supabase = await createClient();
   await requirePlatformAdminAccess(supabase);

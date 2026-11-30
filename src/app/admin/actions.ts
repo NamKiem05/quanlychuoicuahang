@@ -1,4 +1,5 @@
 "use server";
+import { requireFeature } from "@/lib/mvp-features";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -75,6 +76,7 @@ export async function deleteAdminStore(formData: FormData) {
 }
 
 export async function updateAdminReviewStatus(formData: FormData) {
+  requireFeature("reviews");
   const supabase = await createClient();
   const { data: authData } = await supabase.auth.getClaims();
   if (!authData?.claims?.sub) redirect("/login");
@@ -103,6 +105,7 @@ export async function updateAdminReviewStatus(formData: FormData) {
 }
 
 export async function removeAdminStoreDomain(formData: FormData) {
+  requireFeature("customDomains");
   const supabase = await createClient();
   const { data: authData } = await supabase.auth.getClaims();
   if (!authData?.claims?.sub) redirect("/login");
@@ -131,6 +134,7 @@ export async function removeAdminStoreDomain(formData: FormData) {
 export type AdminDomainCheck = { txt?: string; cname?: string; message?: string; success?: boolean };
 
 export async function checkAdminDomain(domainId: string, _previous: AdminDomainCheck): Promise<AdminDomainCheck> {
+  requireFeature("customDomains");
   void _previous;
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();

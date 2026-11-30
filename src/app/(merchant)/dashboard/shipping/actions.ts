@@ -1,4 +1,5 @@
 "use server";
+import { requireFeature } from "@/lib/mvp-features";
 import { revalidatePath } from "next/cache";
 import { getMerchantContext } from "../data";
 import { requireExpectedStore } from "@/lib/active-store";
@@ -9,6 +10,7 @@ import { readDimensions } from "@/lib/shipping/packaging";
 type Result = { ok:boolean; message:string };
 
 export async function saveShippingAccountSelection(_previous: Result, form: FormData): Promise<Result> {
+  requireFeature("ghn");
   const { store, membership, userId } = await getMerchantContext();
   if (!store || membership?.role !== "owner") return { ok: false, message: "Chỉ chủ cửa hàng được chọn tài khoản vận chuyển." };
   requireExpectedStore(form, store.id);
@@ -43,6 +45,7 @@ export async function saveShippingAccountSelection(_previous: Result, form: Form
 }
 
 export async function saveGhnPackaging(_previous: Result, form: FormData): Promise<Result> {
+  requireFeature("ghn");
   const store = await authorized(form);
   if (!store) return { ok: false, message: "Chỉ chủ cửa hàng được cấu hình đóng gói." };
   const id = String(form.get("packaging_id") ?? "");
@@ -98,6 +101,7 @@ function failure(error:unknown):Result {
   return {ok:false,message:"Không kết nối được GHN hoặc chưa lưu được cấu hình. Hãy kiểm tra token thử nghiệm, Shop ID và cấu hình máy chủ."};
 }
 export async function saveGhnConnection(form:FormData):Promise<Result> {
+  requireFeature("ghn");
   const store=await authorized(form); if(!store) return {ok:false,message:"Chỉ chủ cửa hàng được kết nối GHN."};
   const token=String(form.get("token") || "").trim(), rawShop=String(form.get("shop_id") || "").trim();
   if (/^[•●.*…]+$/u.test(token)) return {ok:false,message:"Bạn đã nhập ký tự che token. Hãy hiện token bằng OTP rồi dùng nút sao chép trong GHN."};
@@ -111,6 +115,7 @@ export async function saveGhnConnection(form:FormData):Promise<Result> {
   } catch(error) { return failure(error); }
 }
 export async function checkGhnConnection(form:FormData):Promise<Result> {
+  requireFeature("ghn");
   const store=await authorized(form); if(!store) return {ok:false,message:"Chỉ chủ cửa hàng được kiểm tra kết nối GHN."};
   try {
     const admin=createAdminClient(); const {data,error}=await admin.from("store_ghn_connections").select("shop_id,token_ciphertext").eq("store_id",store.id).maybeSingle();
@@ -122,6 +127,7 @@ export async function checkGhnConnection(form:FormData):Promise<Result> {
   } catch(error) { return failure(error); }
 }
 export async function disconnectGhn(form:FormData):Promise<Result> {
+  requireFeature("ghn");
   const store=await authorized(form); if(!store) return {ok:false,message:"Chỉ chủ cửa hàng được ngắt kết nối GHN."};
   try { const {error}=await createAdminClient().from("store_ghn_connections").delete().eq("store_id",store.id); if(error) throw error; revalidatePath("/dashboard/shipping"); return {ok:true,message:"Đã ngắt kết nối GHN thử nghiệm."}; } catch(error) { return failure(error); }
 }

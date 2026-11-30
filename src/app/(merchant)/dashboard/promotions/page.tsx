@@ -1,3 +1,4 @@
+import { requireFeature } from "@/lib/mvp-features";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createPromotion, updatePromotionActive } from "../actions";
@@ -24,6 +25,7 @@ function formatDate(value: string | null) {
 }
 
 export default async function MerchantPromotionsPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
+  requireFeature("promotions");
   const [{ supabase, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
   if (!store) redirect("/dashboard");
   await requireMerchantPremium(supabase, store.id);

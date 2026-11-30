@@ -1,3 +1,4 @@
+import { requireFeature } from "@/lib/mvp-features";
 import Link from "next/link";
 import { connection } from "next/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
@@ -127,6 +128,7 @@ async function History({ id, page }: { id: string; page: number }) {
 }
 
 export default async function AccountsPage({ searchParams }: { searchParams: Promise<ShippingQuery> }) {
+  requireFeature("ghn");
   await connection();
   const supabase = await createClient();
   await requirePlatformAdminAccess(supabase);

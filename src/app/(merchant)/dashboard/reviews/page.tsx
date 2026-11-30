@@ -1,3 +1,4 @@
+import { requireFeature } from "@/lib/mvp-features";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { updateReviewStatus } from "../actions";
@@ -8,6 +9,7 @@ import { toastVariantForMessage } from "@/lib/toast";
 export const metadata: Metadata = { title: "Đánh giá | Quản lý cửa hàng" };
 
 export default async function MerchantReviewsPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
+  requireFeature("reviews");
   const [{ supabase, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
   if (!store) redirect("/dashboard");
 

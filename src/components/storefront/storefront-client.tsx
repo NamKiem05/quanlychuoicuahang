@@ -25,6 +25,7 @@ import "./storefront-closed-notice.css";
 import "./storefront-styles.css";
 import "./storefront-home.css";
 import "./storefront-product-picker.css";
+import { featureEnabled } from "@/lib/mvp-features";
 
 export type StorefrontCategory = { id: string; name: string; image: string | null };
 
@@ -171,7 +172,9 @@ export default function StorefrontClient({ store, categories, products, reviews,
   const [closedNoticeDismissed, setClosedNoticeDismissed] = useState(false);
   const closedOnEntry = !store.accepts_orders || !getOrderHoursStatus(store.orderHours, initialTimestamp).open;
   const contentOrder = (section: StorefrontSection) => 2 + store.storefront_section_order.indexOf(section);
-  const isSectionVisible = (section: StorefrontSection) => !store.storefront_hidden_sections.includes(section);
+  // MVP: reviews and promotion codes are switched off platform-wide.
+  const promotionsEnabled = featureEnabled("promotions");
+  const isSectionVisible = (section: StorefrontSection) => !store.storefront_hidden_sections.includes(section) && (section !== "reviews" || featureEnabled("reviews"));
   const [activeCategory, setActiveCategory] = useState<string | null>(themeEntry?.category ?? null);
   const [search, setSearch] = useState(themeEntry?.search ?? "");
   const [showFullMenu, setShowFullMenu] = useState(themeEntry?.fullMenu ?? false);
@@ -883,7 +886,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
         <nav className="main-nav" aria-label="Điều hướng chính">
           <a className={showFullMenu ? undefined : "nav-active"} href="#top" onClick={() => resetMenu(false)}>Trang chủ</a>
           <a className={showFullMenu ? "nav-active" : undefined} href="#menu" onClick={() => resetMenu(true)}>Thực đơn</a>
-          <a href="#promotions">Khuyến mãi</a>
+          {promotionsEnabled && <a href="#promotions">Khuyến mãi</a>}
           {isSectionVisible("reviews") && <a href="#reviews">Đánh giá</a>}
           <a href="#footer">Liên hệ</a>
         </nav>
@@ -992,7 +995,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
       </section>
 
       <div className="storefront-extras" style={{ order: contentOrder("reviews") }}>
-        <section className="storefront-promotions" id="promotions">
+        {promotionsEnabled && <section className="storefront-promotions" id="promotions">
           <SidebarIcon name="promotions" />
           <div>
             <h2>Khuyến mãi</h2>
@@ -1003,7 +1006,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
               <a className="storefront-promo-action" href="#menu" onClick={() => resetMenu(true)}>Chọn món <span aria-hidden="true">→</span></a>
             )}
           </div>
-        </section>
+        </section>}
         {isSectionVisible("reviews") && <section className="reviews-section" id="reviews">
           <div className="reviews-heading">
             <h2>Đánh giá khách hàng</h2>
@@ -1190,9 +1193,9 @@ export default function StorefrontClient({ store, categories, products, reviews,
                     <aside className="cart-summary storefront-cart-price" aria-label="Tổng tiền giỏ hàng">
                       <h3>Tóm tắt đơn hàng</h3>
                       <div><span>Tạm tính</span><strong>{formatPrice(cartTotal)}</strong></div>
-                      <div className="promotion-discount-row"><span>Giảm giá{promotionForCart ? ` · ${promotionForCart.code}` : ""}</span><strong>{promotionDiscount > 0 ? "−" : ""}{formatPrice(promotionDiscount)}</strong></div>
+                      {promotionsEnabled && <div className="promotion-discount-row"><span>Giảm giá{promotionForCart ? ` · ${promotionForCart.code}` : ""}</span><strong>{promotionDiscount > 0 ? "−" : ""}{formatPrice(promotionDiscount)}</strong></div>}
                       {store.delivery_enabled && <div><span>Phí giao hàng</span><small>Tính ở bước thanh toán</small></div>}
-                      <section className="promotion-checkout" aria-label="Mã khuyến mãi">
+                      {promotionsEnabled && <section className="promotion-checkout" aria-label="Mã khuyến mãi">
                         <label htmlFor="promotion-code">Mã khuyến mãi</label>
                         <div className="promotion-checkout-input-row">
                           <input
@@ -1219,7 +1222,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
                         </div>
                         {appliedPromotion && !promotionForCart && <p className="promotion-feedback is-error" role="status">Giỏ hàng đã thay đổi. Hãy áp dụng lại mã.</p>}
                         {promotionFeedback && !(appliedPromotion && !promotionForCart) && <p className={`promotion-feedback${promotionFeedback.isError ? " is-error" : ""}`} role={promotionFeedback.isError ? "alert" : "status"}>{promotionFeedback.message}</p>}
-                      </section>
+                      </section>}
                       <div className="storefront-cart-discounted"><span>Tổng cộng</span><strong>{formatPrice(cartTotal - promotionDiscount)}</strong></div>
                       <button className="primary-button checkout-button" type="button" disabled={!acceptsOrders || isApplyingPromotion} onClick={() => setActivePanel("checkout")}>Thanh toán</button>
                     </aside>

@@ -4,38 +4,41 @@ import Link from "next/link";
 import {storeThemeMenu,hasThemePermission} from '@/lib/store-theme-menu';
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import type { MerchandiseMode } from "@/lib/merchandise-mode";
+import { featureEnabled, type MvpFeature } from "@/lib/mvp-features";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import "./dashboard-sidebar.css";
 
-type MenuItem = { href?: string; label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; premium?: boolean; hideForFood?: boolean };
+type MenuItem = { href?: string; label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; premium?: boolean; hideForFood?: boolean; feature?: MvpFeature };
+/** Items outside the MVP scope are hidden; items without a page are "Sắp có" entries. */
+const inMvpScope = (item: MenuItem) => item.href ? !item.feature || featureEnabled(item.feature) : featureEnabled("comingSoon");
 const groups: { label: string; items: MenuItem[] }[] = [
   { label: "Tổng quan", items: [{ href: "/dashboard", label: "Dashboard", icon: "overview" }] },
   { label: "Kinh doanh", items: [
     { href: "/dashboard/menu", label: "Quản lý sản phẩm", icon: "box" },
-    { href: "/dashboard/brands", label: "Thương hiệu", hideForFood: true, icon: "promotions" },
+    { href: "/dashboard/brands", label: "Thương hiệu", hideForFood: true, icon: "promotions", feature: "retail" },
     { href: "/dashboard/orders", label: "Đơn hàng", icon: "bag" },
     { label: "Khách hàng", icon: "accounts" },
-    { href: "/dashboard/inventory", label: "Kho hàng", hideForFood: true, icon: "warehouse" },
+    { href: "/dashboard/inventory", label: "Kho hàng", hideForFood: true, icon: "warehouse", feature: "retail" },
     { href: "/dashboard/shipping", label: "Vận chuyển", icon: "delivery" },
     { href: "/dashboard/payment", label: "Thanh toán", icon: "payment" },
     { label: "Đổi trả & khiếu nại", icon: "returns" },
   ] },
   { label: "Marketing", items: [
-    { href: "/dashboard/promotions", label: "Mã giảm giá", icon: "promotions", premium: true },
+    { href: "/dashboard/promotions", label: "Mã giảm giá", icon: "promotions", premium: true, feature: "promotions" },
     { label: "Khuyến mãi", icon: "promotions" },
     { href: "/dashboard/appearance#banner-settings", label: "Banner", icon: "image", premium: true },
     { label: "Bài viết & nội dung", hideForFood: true, icon: "pages" },
     { label: "SEO & Marketing", hideForFood: true, icon: "search" },
   ] },
-  { label: "Quản lý giao diện", items:storeThemeMenu.map(item=>({href:"/dashboard/themes/"+item.slug,label:item.label,icon:item.icon})) },
+  { label: "Quản lý giao diện", items:storeThemeMenu.map((item):MenuItem=>({href:"/dashboard/themes/"+item.slug,label:item.label,icon:item.icon,feature:"themeStudio"})) },
   { label: "Website", items: [
     { href: "/dashboard/appearance", label: "Giao diện", icon: "appearance", premium: true },
 
     { label: "Trang nội dung", icon: "pages" },
     { label: "Thư viện media", icon: "image" },
-    { href: "/dashboard/domains", label: "Tên miền", icon: "domains", premium: true },
+    { href: "/dashboard/domains", label: "Tên miền", icon: "domains", premium: true, feature: "customDomains" },
   ] },
   { label: "Quản lý", items: [
     { href: "/dashboard/staff", label: "Nhân viên & phân quyền", icon: "admins" },
@@ -43,7 +46,7 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { label: "Chat khách hàng", icon: "support" },
     { href: "/dashboard/notifications", label: "Thông báo", icon: "bell" },
     { label: "Báo cáo & thống kê", icon: "chart" },
-    { href: "/dashboard/reviews", label: "Đánh giá", icon: "reviews" },
+    { href: "/dashboard/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },
   ] },
   { label: "Hệ thống", items: [
     { href: "/dashboard/store", label: "Cấu hình cửa hàng", icon: "settings" },
@@ -101,9 +104,9 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     };
   }, [storeId]);
   const visibleGroups = (storeName ? groups : groups.slice(0, 1)).map((group) => ({ ...group, items: group.items.filter(item=>{
-    if (mode === "food" && item.hideForFood) return false;
+    if (!inMvpScope(item) || (mode === "food" && item.hideForFood)) return false;
     const entry=storeThemeMenu.find(v=>item.href==="/dashboard/themes/"+v.slug);return (!entry||hasThemePermission(themePermissions,entry.permission))&&(brandsEnabled||item.href!=="/dashboard/brands")}).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Quản lý thực đơn" } : item) }));
-  const mobileMainItems = storeName ? ["/dashboard", "/dashboard/orders", "/dashboard/menu", "/dashboard/promotions"].map((href) => items.find((item) => item.href === href)!).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn" } : item) : items.slice(0, 1);
+  const mobileMainItems = storeName ? ["/dashboard", "/dashboard/orders", "/dashboard/menu", "/dashboard/promotions"].map((href) => items.find((item) => item.href === href)!).filter(inMvpScope).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn" } : item) : items.slice(0, 1);
   const mobileSettingsItems = storeName ? visibleGroups.flatMap(g=>g.items).filter((item) => !mobileMainItems.some((main) => main.href === item.href && Boolean(item.href)) && (brandsEnabled || item.href !== "/dashboard/brands")) : [];
   const settingsIsActive = mobileSettingsItems.some((item) => item.href && !item.href.includes("#") && (pathname === item.href || pathname.startsWith(`${item.href}/`)));
 

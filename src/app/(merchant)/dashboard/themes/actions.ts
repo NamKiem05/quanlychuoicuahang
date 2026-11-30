@@ -1,4 +1,5 @@
 "use server";
+import { requireFeature } from "@/lib/mvp-features";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -7,6 +8,7 @@ import { getMerchantContext } from "../data";
 import { themePermissionLabels } from "@/lib/store-theme-menu";
 
 export async function saveThemeStaffPermissions(form:FormData){
+  requireFeature("themeStudio");
  const {supabase,store,membership}=await getMerchantContext();
  if(!store||membership?.role!=="owner"||form.get("store")!==store.id)redirect("/dashboard");
  const member_id=String(form.get("member"));
@@ -22,6 +24,7 @@ export async function saveThemeStaffPermissions(form:FormData){
 function back(message: string, section="overview"): never { redirect(`/dashboard/themes/${section}?message=${message}`); }
 
 export async function autosaveStoreTheme(shop: string, theme: string, revision: number, value: unknown) {
+  requireFeature("themeStudio");
   const config = readThemeManifest(value);
   if (!config || !themeIdPattern.test(theme) || !Number.isSafeInteger(revision) || revision < 0) return { error: "invalid" };
   const { supabase, store, membership } = await getMerchantContext();
@@ -32,6 +35,7 @@ export async function autosaveStoreTheme(shop: string, theme: string, revision: 
 }
 
 export async function manageStoreTheme(form: FormData) {
+  requireFeature("themeStudio");
   const { supabase, store, membership } = await getMerchantContext();
   if (!store || !membership) redirect("/dashboard");
   const shop = store.id;

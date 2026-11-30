@@ -1,3 +1,4 @@
+import { requireFeature } from "@/lib/mvp-features";
 import Link from "next/link";
 import { connection } from "next/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
@@ -8,6 +9,7 @@ import { ShippingHeading, ShippingStatus } from "./presentation";
 export const instant = false;
 
 export default async function ShippingOverviewPage() {
+  requireFeature("ghn");
   await connection();
   await requirePlatformAdminAccess(await createClient());
   const { data: overview, error } = await loadShippingOverview();

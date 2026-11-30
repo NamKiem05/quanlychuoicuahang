@@ -8,9 +8,10 @@ import { useState, type CSSProperties } from "react";
 import { useAdminChatNotifications } from "./admin-chat-notifications";
 import styles from "@/components/chat/chat-notifications.module.css";
 import { themeAdminMenu, themeAdminPath } from "@/lib/theme-admin-menu";
+import { featureEnabled, type MvpFeature } from "@/lib/mvp-features";
 
-type MenuItem = { label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; href?: string; children?: { label: string; href?: string; icon?: Parameters<typeof SidebarIcon>[0]["name"] }[] };
-const groups: { label: string; items: MenuItem[] }[] = [
+type MenuItem = { label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; href?: string; feature?: MvpFeature; children?: { label: string; href?: string; icon?: Parameters<typeof SidebarIcon>[0]["name"] }[] };
+const allGroups: { label: string; items: MenuItem[] }[] = [
   { label: "Tổng quan", items: [{ href: "/admin", label: "Dashboard", icon: "overview" }] },
   { label: "Quản lý kinh doanh", items: [
     { href: "/admin/stores", label: "Quản lý cửa hàng", icon: "store" },
@@ -20,14 +21,14 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/admin/plan-payments", label: "Thanh toán & giao dịch", icon: "payment" },
     { href: "/admin/invoices", label: "Hóa đơn", icon: "orders" },
     { href: "/admin/orders", label: "Đơn hàng", icon: "bag" },
-    { label: "Quản lý vận chuyển", icon: "delivery", children: [
+    { label: "Quản lý vận chuyển", icon: "delivery", feature: "ghn", children: [
       { href: "/admin/shipping", label: "Tổng quan vận chuyển" },
       { href: "/admin/shipping/providers", label: "Nhà cung cấp" },
       { href: "/admin/shipping/accounts", label: "Tài khoản vận chuyển" },
     ] },
   ] },
   { label: "Quản lý nền tảng", items: [
-    { href: "/admin/domains", label: "Tên miền & Website", icon: "domains" },
+    { href: "/admin/domains", label: "Tên miền & Website", icon: "domains", feature: "customDomains" },
     { label: "Quản lý giao diện", icon: "appearance", children: themeAdminMenu.map(item => ({ ...item, href: themeAdminPath(item.slug) })) },
     { href: "/admin/business-categories", label: "Danh mục ngành hàng", icon: "folders" },
     { label: "Quản lý nội dung", icon: "pages", children: [
@@ -45,7 +46,7 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/admin/tickets", label: "Hỗ trợ khách hàng", icon: "headset" },
     { href: "/admin/messages", label: "Live Chat", icon: "support" },
     { href: "/admin/notifications", label: "Thông báo", icon: "bell" },
-    { href: "/admin/reviews", label: "Đánh giá", icon: "reviews" },
+    { href: "/admin/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },
   ] },
   { label: "Hệ thống", items: [
     { href: "/admin/reports", label: "Báo cáo & thống kê", icon: "chart" },
@@ -59,6 +60,13 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/admin/settings", label: "Cấu hình hệ thống", icon: "settings" },
   ] },
 ];
+/** MVP scope: drop features that are switched off, "Sắp có" entries, and menus left empty. */
+const groups = allGroups.map((group) => ({ ...group, items: group.items.flatMap((item): MenuItem[] => {
+  if (item.feature && !featureEnabled(item.feature)) return [];
+  if (!item.children) return item.href || featureEnabled("comingSoon") ? [item] : [];
+  const children = item.children.filter((child) => child.href || featureEnabled("comingSoon"));
+  return children.length ? [{ ...item, children }] : [];
+}) }));
 export const adminHeaderRoutes = groups.flatMap(group => group.items.flatMap(item => item.children ?? [item])).flatMap(item => item.href ? [{ href: item.href, label: item.label }] : []);
 const items = groups.flatMap((group) => group.items);
 

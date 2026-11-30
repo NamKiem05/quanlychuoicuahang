@@ -1,3 +1,4 @@
+import { requireFeature } from "@/lib/mvp-features";
 import Link from "next/link";
 import { notFound,redirect } from "next/navigation";
 import { getMerchantContext,formatPrice } from "@/app/(merchant)/dashboard/data";
@@ -41,6 +42,7 @@ const checkedAtFormat = new Intl.DateTimeFormat("vi-VN", {
 });
 
 export default async function ShipmentPage({params}:{params:Promise<{orderId:string}>}) {
+  requireFeature("ghn");
   const {orderId}=await params;if(!uuid.test(orderId))notFound();
   const {store,membership,supabase}=await getMerchantContext();if(!store)redirect("/dashboard");if(membership?.role!=="owner")redirect("/dashboard/orders");
   const {data:order,error}=await supabase.from("orders").select("id,public_code,customer_name,customer_phone,delivery_address,fulfillment,status,payment_method,payment_status,total_vnd,delivery_fee_vnd,cancellation_request_status").eq("id",orderId).eq("store_id",store.id).maybeSingle();if(error || !order)notFound();

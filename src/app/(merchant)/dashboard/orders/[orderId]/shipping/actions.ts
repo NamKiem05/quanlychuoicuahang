@@ -1,4 +1,5 @@
 "use server";
+import { requireFeature } from "@/lib/mvp-features";
 import { getMerchantContext } from "@/app/(merchant)/dashboard/data";
 import { requireExpectedStore } from "@/lib/active-store";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -17,6 +18,7 @@ function matchesSavedRequest(saved: GhnShipmentPayload & { parcel_confirmation?:
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function syncShipmentStatus(_previous: Result, form: FormData): Promise<Result> {
+  requireFeature("ghn");
   try {
     const { store, membership } = await getMerchantContext();
     if (!store || membership?.role !== "owner") throw new Error("UNAUTHORIZED");
@@ -83,6 +85,7 @@ function payload(form:FormData,order:{id:string;customer_name:string;customer_ph
 }
 function friendly(error:unknown):Result {const code=error instanceof Error?error.message:"";if(code==="PAYMENT_UNCONFIRMED")return {ok:false,message:"Đơn chuyển khoản phải được xác nhận thanh toán trước khi tạo vận đơn."};if(code==="INVALID_PACKAGE")return {ok:false,message:"Kiểm tra kích thước và khối lượng (dưới 20 kg)."};if(code==="INVALID_ADDRESS")return {ok:false,message:"Hãy nhập tỉnh, phường/xã và kiểm tra địa chỉ nhận hàng của đơn."};if(code==="INVALID_COD")return {ok:false,message:"Số tiền thu hộ không hợp lệ hoặc vượt giới hạn GHN."};if(code==="ORDER_NOT_ELIGIBLE")return {ok:false,message:"Đơn phải là đơn giao hàng đã xác nhận, đang chuẩn bị hoặc sẵn sàng và không có yêu cầu hủy."};if(code==="NO_CONNECTION")return {ok:false,message:"Hãy kết nối GHN thử nghiệm trước."};return err(error);}
 export async function previewShipment(form: FormData): Promise<Result> {
+  requireFeature("ghn");
   try {
     const x = await context(form);
     const request = payload(form, x.order, x.quote);
@@ -94,6 +97,7 @@ export async function previewShipment(form: FormData): Promise<Result> {
   } catch (error) { return friendly(error); }
 }
 export async function createShipment(form:FormData):Promise<Result> {
+  requireFeature("ghn");
   try {
     const x=await context(form);const request=payload(form,x.order,x.quote);const shop=Number(x.connection.shop_id);
     const {data:existing,error:readError}=await x.admin.from("store_ghn_shipments").select("order_id,shop_id,request_payload,state,order_code,total_fee").eq("order_id",x.order.id).eq("store_id",x.store.id).maybeSingle();if(readError)throw readError;

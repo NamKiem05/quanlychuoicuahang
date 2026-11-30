@@ -1,3 +1,4 @@
+import { requireFeature } from "@/lib/mvp-features";
 import { redirect } from "next/navigation";
 import { getMerchantContext } from "../data";
 import InventoryView, { type InventoryRow, type InventoryEvent } from "./inventory-view";
@@ -5,6 +6,7 @@ import "./inventory.css";
 export const metadata = { title:"Kho hàng | Quản lý cửa hàng" };
 export const instant = false;
 export default async function InventoryPage() {
+  requireFeature("retail");
   const { supabase, store } = await getMerchantContext();
   if (!store) redirect("/dashboard");
   const [products, variants, history] = await Promise.all([

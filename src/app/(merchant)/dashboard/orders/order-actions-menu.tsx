@@ -1,6 +1,7 @@
 "use client";
 
 import { confirmBankTransfer, decideOrderCancellation, recordOrderRefund, sendCurrentOrderNotice, updateOrderStatus } from "../actions";
+import { featureEnabled } from "@/lib/mvp-features";
 
 type Props = { food?: boolean; quick?: boolean; orderId: string; orderCode: string; status: string; fulfillment: string; cancellationPending: boolean; canConfirmTransfer: boolean; canRefund: boolean; owner: boolean; filters: Record<string, string>; page: number };
 export default function OrderDetailActions(props: Props) {
@@ -20,8 +21,8 @@ export default function OrderDetailActions(props: Props) {
     {props.canConfirmTransfer && <form action={confirmBankTransfer}>{hidden()}<button type="submit">Xác nhận đã nhận tiền</button></form>}
     {props.canRefund && props.owner && <form action={recordOrderRefund} onSubmit={(e) => { if (!window.confirm("Chỉ ghi nhận sau khi đã hoàn tiền cho khách. Xác nhận đã hoàn tiền?")) e.preventDefault(); }}>{hidden()}<button type="submit">Ghi nhận đã hoàn tiền</button></form>}
     {props.status === "completed" && <form action={sendCurrentOrderNotice}>{hidden()}<button type="submit">Gửi lại email hoàn tất đơn</button></form>}
-    {props.owner && props.fulfillment === "delivery" && !["pending","rejected"].includes(props.status) && <a href={`/dashboard/orders/${props.orderId}/shipping`}>Vận đơn GHN thử nghiệm</a>}
-    {!props.food && props.owner && props.fulfillment === "pickup" && ["confirmed","preparing","ready"].includes(props.status) && <p>Đơn nhận tại cửa hàng không có địa chỉ giao hàng, nên chưa thể tạo vận đơn GHN.</p>}
+    {featureEnabled("ghn") && props.owner && props.fulfillment === "delivery" && !["pending","rejected"].includes(props.status) && <a href={`/dashboard/orders/${props.orderId}/shipping`}>Vận đơn GHN thử nghiệm</a>}
+    {featureEnabled("ghn") && !props.food && props.owner && props.fulfillment === "pickup" && ["confirmed","preparing","ready"].includes(props.status) && <p>Đơn nhận tại cửa hàng không có địa chỉ giao hàng, nên chưa thể tạo vận đơn GHN.</p>}
     <a href={`/dashboard/orders/${props.orderId}/document?type=invoice`} target="_blank" rel="noreferrer">In hóa đơn bán hàng</a><a href={`/dashboard/orders/${props.orderId}/document?type=packing`} target="_blank" rel="noreferrer">In phiếu đóng gói</a>
     {(props.cancellationPending || canCancel) && (
       <div className="merchant-order-cancellation-actions">

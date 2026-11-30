@@ -1,3 +1,4 @@
+import { requireFeature } from "@/lib/mvp-features";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "Thương hiệu | Quản lý cửa h
 type Product = { id: string; name: string; brand_id: string | null; status: string };
 
 export default async function BrandsPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
+  requireFeature("retail");
   const [{ supabase, store, membership }, query] = await Promise.all([getMerchantContext(), searchParams]);
   if (!store) redirect("/dashboard");
   const moduleStatus = await supabase.rpc("store_module_enabled", { target_store: store.id, target_module: "brands" });

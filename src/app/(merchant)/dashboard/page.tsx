@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import OverviewRevenue, { type RevenueSearchParams } from "@/components/dashboard/overview-revenue";
 import { createStore } from "./actions";
+import { allowedStoreCategoryIds } from "@/lib/mvp-store-categories";
+import { featureEnabled } from "@/lib/mvp-features";
 import StoreLocationPicker from "./store/location-picker";
 import StoreNameFields from "./store-name-fields";
 import { dashboardMessages, formatPrice, getMerchantContext, orderStatusLabels } from "./data";
@@ -26,7 +28,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const message = query.message ? dashboardMessages[query.message] : undefined;
 
   if (!store) {
-    const categories = await supabase.rpc("get_business_category_options");
+    // MVP: only food & drink categories are offered; a failed lookup shows the load error instead of all categories.
+    const [options, allowed] = await Promise.all([
+      supabase.rpc("get_business_category_options"),
+      allowedStoreCategoryIds().catch(() => undefined),
+    ]);
+    const categories = allowed === undefined
+      ? { data: null, error: true }
+      : { data: allowed ? (options.data ?? []).filter((category: { id: string }) => allowed.has(category.id)) : options.data, error: options.error };
     return (
       <main className="admin-content store-setup-page">
         <header className="store-setup-hero"><div><span className="store-setup-eyebrow">BẮT ĐẦU CÙNG GROWDESK</span><h1>Tạo cửa hàng của bạn</h1><p>Chỉ vài thông tin cơ bản để bắt đầu xây dựng không gian bán hàng của riêng bạn.</p></div><span className="store-setup-hero-icon" aria-hidden="true">✦</span></header>
@@ -117,7 +126,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <div className="merchant-overview-panels">
         <section className="merchant-overview-panel"><div className="merchant-overview-panel-heading"><div><span>CẦN CHÚ Ý</span><h2>Thông báo cần xử lý</h2></div></div>
-          <div className="merchant-overview-alerts"><Link href="/dashboard/orders"><span>Đơn chờ xác nhận</span><b>{count(overview?.new_orders)} →</b></Link><Link href="/dashboard/menu"><span>Sản phẩm sắp hết hàng</span><b>{count(overview?.low_stock)} →</b></Link><Link href="/dashboard/reviews"><span>Đánh giá chờ duyệt</span><b>{reviewCountError ? "—" : pendingReviewCount ?? 0} →</b></Link></div>
+          <div className="merchant-overview-alerts"><Link href="/dashboard/orders"><span>Đơn chờ xác nhận</span><b>{count(overview?.new_orders)} →</b></Link><Link href="/dashboard/menu"><span>Sản phẩm sắp hết hàng</span><b>{count(overview?.low_stock)} →</b></Link>{featureEnabled("reviews") && <Link href="/dashboard/reviews"><span>Đánh giá chờ duyệt</span><b>{reviewCountError ? "—" : pendingReviewCount ?? 0} →</b></Link>}</div>
         </section>
         <section className="merchant-overview-panel"><div className="merchant-overview-panel-heading"><div><span>KHÁCH HÀNG</span><h2>Khách mua nhiều</h2></div></div>
           {!overviewReady ? <p className="merchant-overview-empty">Chưa tải được dữ liệu.</p> : !overview?.top_customers.length ? <p className="merchant-overview-empty">Chưa có khách hàng đặt đơn.</p> : <ol className="merchant-overview-ranking">{overview.top_customers.map((customer, index) => <li key={index}><span>{index + 1}</span><div><b>{customer.customer_name}</b><small>Khách đã đặt hàng</small></div><strong>{count(customer.order_count)} đơn</strong></li>)}</ol>}

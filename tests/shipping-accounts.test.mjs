@@ -10,6 +10,8 @@ const mocks = new Map([
   ["next/navigation", 'export const redirect = (path) => { throw new Error("redirect:" + path); };'],
   ["@/lib/supabase/server", "export const createClient = () => globalThis.shippingTestSession;"],
   ["@/lib/supabase/admin", "export const createAdminClient = () => globalThis.shippingTestAdmin();"],
+  // These tests cover GHN account logic, so the MVP feature switch is treated as on.
+  ["@/lib/mvp-features", "export const featureEnabled = () => true; export const requireFeature = () => {};"],
 ]);
 
 const hooks = registerHooks({

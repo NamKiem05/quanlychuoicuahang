@@ -15,6 +15,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { requireMerchantPremium } from "@/lib/merchant-billing";
 import { requireMerchantAccount } from "@/lib/platform-account";
+import { allowedStoreCategoryIds } from "@/lib/mvp-store-categories";
+import { requireFeature } from "@/lib/mvp-features";
 import {
   getStoreBannerUrls,
   isStoreThemePreset,
@@ -172,6 +174,10 @@ export async function createStore(formData: FormData) {
   const { supabase } = await getSessionUser();
   const categoryId = formText(formData, "business_category_id");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(categoryId)) redirect("/dashboard?message=invalid-business-category");
+  // MVP: the server re-checks the category is food & drink; the filtered select is only a convenience.
+  let allowedCategories: Set<string> | null;
+  try { allowedCategories = await allowedStoreCategoryIds(); } catch { redirect("/dashboard?message=store-create-failed"); }
+  if (allowedCategories && !allowedCategories.has(categoryId)) redirect("/dashboard?message=invalid-business-category");
   const name = formText(formData, "name");
   const phone = formText(formData, "phone");
   const address = formText(formData, "address");
@@ -592,6 +598,7 @@ export async function deleteCategory(categoryId: string, _previous: string | nul
 }
 
 export async function createPromotion(formData: FormData) {
+  requireFeature("promotions");
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
   await requireMerchantPremium(supabase, storeId);
@@ -644,6 +651,7 @@ export async function createPromotion(formData: FormData) {
 }
 
 export async function updatePromotionActive(formData: FormData) {
+  requireFeature("promotions");
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
   await requireMerchantPremium(supabase, storeId);
@@ -1062,6 +1070,7 @@ export async function confirmBankTransfer(formData: FormData) {
 }
 
 export async function updateReviewStatus(formData: FormData) {
+  requireFeature("reviews");
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
   const reviewId = formText(formData, "review_id");
@@ -1101,6 +1110,7 @@ async function getOwnedStore(supabase: Awaited<ReturnType<typeof createClient>>,
 }
 
 export async function addStoreCustomDomain(formData: FormData) {
+  requireFeature("customDomains");
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getOwnedStore(supabase, userId);
   await requireMerchantPremium(supabase, storeId);
@@ -1122,6 +1132,7 @@ export async function addStoreCustomDomain(formData: FormData) {
 }
 
 export async function verifyStoreCustomDomain(formData: FormData) {
+  requireFeature("customDomains");
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getOwnedStore(supabase, userId);
   await requireMerchantPremium(supabase, storeId);
@@ -1174,6 +1185,7 @@ export async function verifyStoreCustomDomain(formData: FormData) {
 }
 
 export async function removeStoreCustomDomain(formData: FormData) {
+  requireFeature("customDomains");
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getOwnedStore(supabase, userId);
   const domainId = formText(formData, "domain_id");

@@ -1,10 +1,12 @@
 "use server";
+import { requireFeature } from "@/lib/mvp-features";
 import { revalidatePath } from "next/cache";
 import { getMerchantContext } from "../data";
 import { requireExpectedStore } from "@/lib/active-store";
 
 type Result = { ok: boolean; message: string };
 export async function adjustStock(form: FormData): Promise<Result> {
+  requireFeature("retail");
   const ctx = await getMerchantContext();
   if (!ctx.store) return { ok:false, message:"Không tìm thấy cửa hàng." };
   requireExpectedStore(form, ctx.store.id);

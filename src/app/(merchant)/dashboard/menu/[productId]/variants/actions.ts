@@ -1,4 +1,5 @@
 "use server";
+import { requireFeature } from "@/lib/mvp-features";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMerchantContext } from "@/app/(merchant)/dashboard/data";
@@ -22,6 +23,7 @@ function number(form: FormData, name: string, max: number) {
 }
 function finish(product: string, message: string): never { revalidatePath(`/dashboard/menu/${product}/variants`); redirect(`/dashboard/menu/${product}/variants?message=${message}`); }
 export async function createVariants(form: FormData) {
+  requireFeature("retail");
   const ctx = await context(form);
   const raw = String(form.get("attributes") ?? "").trim();
   const price = number(form, "price", 1000000000), stock = number(form, "stock", 10000000);
@@ -47,6 +49,7 @@ export async function createVariants(form: FormData) {
   finish(ctx.product, "created");
 }
 export async function updateVariant(form: FormData) {
+  requireFeature("retail");
   const ctx = await context(form), id = String(form.get("variant_id") ?? ""), sku = String(form.get("sku") ?? "").trim();
   const price = number(form, "price", 1000000000), stock = number(form, "stock", 10000000);
   const dimensions = readDimensions(form);
@@ -59,6 +62,7 @@ export async function updateVariant(form: FormData) {
   finish(ctx.product, "updated");
 }
 export async function deleteVariant(form: FormData) {
+  requireFeature("retail");
   const ctx = await context(form), id = String(form.get("variant_id") ?? "");
   if (!uuid.test(id)) finish(ctx.product, "invalid");
   const result = await ctx.supabase.from("product_variant_drafts").delete().eq("id", id).eq("product_id", ctx.product).eq("store_id", ctx.store.id).select("id").maybeSingle();

@@ -1,3 +1,4 @@
+import { requireFeature } from "@/lib/mvp-features";
 import { connection } from "next/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +23,7 @@ function ProviderForm({ provider }: { provider?: Provider }) {
 }
 
 export default async function ProvidersPage({ searchParams }: { searchParams: Promise<ShippingQuery> }) {
+  requireFeature("ghn");
   await connection();
   const supabase = await createClient();
   await requirePlatformAdminAccess(supabase);

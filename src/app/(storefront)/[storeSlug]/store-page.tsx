@@ -17,6 +17,7 @@ import ThemeHeader, { themeHeaderProps, usesThemeHeaderLayout } from "@/componen
 import RetailHeaderCart from "@/components/storefront/retail-header-cart";
 import ThemeSections from "@/components/storefront/theme-sections";
 import type { OrderHours } from "@/lib/store-order-hours";
+import { featureEnabled } from "@/lib/mvp-features";
 import {
   isStoreThemePreset,
   isStorefrontLayoutPreset,
@@ -171,7 +172,8 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
     optionGroups: optionGroupsByProductId.get(product.id) ?? [],
     variants: (variantRows ?? []).filter((variant: { product_id: string }) => variant.product_id === product.id).map((variant: { id: string; attributes: Record<string, string>; price_vnd: number; stock_quantity: number }) => ({ id: variant.id, attributes: variant.attributes, price: Number(variant.price_vnd), stock: variant.stock_quantity })),
   }));
-  const reviews: StorefrontReview[] = (reviewRows ?? []).map((review) => ({
+  // MVP: reviews are switched off, so the storefront shows none.
+  const reviews: StorefrontReview[] = (featureEnabled("reviews") ? reviewRows ?? [] : []).map((review) => ({
     id: review.id,
     productId: review.product_id,
     productName: review.product_name_snapshot,
@@ -181,7 +183,8 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
     createdAt: review.created_at,
   }));
 
-  const { data: ghnCheckoutEnabled } = store.delivery_enabled
+  // MVP: food stores deliver themselves for a flat fee, never through GHN.
+  const { data: ghnCheckoutEnabled } = store.delivery_enabled && featureEnabled("ghn")
     ? await supabase.rpc("store_ghn_checkout_enabled", { target_store: store.id })
     : { data: false };
 

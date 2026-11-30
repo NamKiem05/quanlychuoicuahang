@@ -1,3 +1,4 @@
+import { requireFeature } from "@/lib/mvp-features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -23,6 +24,7 @@ const messages: Record<string, string> = {
 };
 
 export default async function AdminDomainsPage({ searchParams }: PageProps<"/admin/domains">) {
+  requireFeature("customDomains");
   const query = await searchParams;
   const search = (typeof query.q === "string" ? query.q : "")
     .trim()

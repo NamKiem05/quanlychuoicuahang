@@ -1,4 +1,5 @@
 "use server";
+import { requireFeature } from "@/lib/mvp-features";
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -24,6 +25,7 @@ async function authorize() {
 }
 
 export async function saveProvider(_previous: ActionResult, form: FormData): Promise<ActionResult> {
+  requireFeature("ghn");
   await authorize();
   const code = field(form, "code").toLowerCase();
   const name = field(form, "name");
@@ -55,6 +57,7 @@ export async function saveProvider(_previous: ActionResult, form: FormData): Pro
 }
 
 export async function toggleProvider(_previous: ActionResult, form: FormData): Promise<ActionResult> {
+  requireFeature("ghn");
   await authorize();
   const code = field(form, "code");
   const enabled = field(form, "enabled");
@@ -70,6 +73,7 @@ export async function toggleProvider(_previous: ActionResult, form: FormData): P
 }
 
 export async function saveAccount(_previous: ActionResult, form: FormData): Promise<ActionResult> {
+  requireFeature("ghn");
   await authorize();
   const requestedId = field(form, "id");
   const name = field(form, "name");
@@ -119,6 +123,7 @@ export async function saveAccount(_previous: ActionResult, form: FormData): Prom
 }
 
 export async function toggleAccount(_previous: ActionResult, form: FormData): Promise<ActionResult> {
+  requireFeature("ghn");
   await authorize();
   const id = field(form, "id");
   const enabled = field(form, "enabled");
@@ -143,6 +148,7 @@ export async function toggleAccount(_previous: ActionResult, form: FormData): Pr
 }
 
 export async function checkAccount(_previous: ActionResult, form: FormData): Promise<ActionResult> {
+  requireFeature("ghn");
   const actor = await authorize();
   const id = field(form, "id");
   if (!uuid.test(id)) return fail("Mã tài khoản chưa hợp lệ.");

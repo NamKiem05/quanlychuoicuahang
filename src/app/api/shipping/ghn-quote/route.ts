@@ -1,6 +1,7 @@
 import { monitorRoute } from '@/lib/monitoring/collector';
 import { createHash, randomUUID } from "node:crypto";
 import { readLimitedJson } from "@/lib/http/read-limited-json";
+import { featureEnabled } from "@/lib/mvp-features";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptGhnToken, ghnLocations, ghnShipmentRequest } from "@/lib/shipping/ghn";
 import { consumeGhnQuoteRateLimit, getGhnQuoteIpHash } from "@/lib/shipping/ghn-quote-rate-limit";
@@ -15,6 +16,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => value !==
 
 async function handle(request: Request) {
   const unavailable = (message: string, status = 422) => Response.json({ message }, { status });
+  if (!featureEnabled("ghn")) return unavailable("Giao hàng qua GHN chưa được mở.", 404);
   let input: unknown;
   try { input = await readLimitedJson(request, maxBodyBytes); }
   catch (error) { return unavailable("Nội dung yêu cầu không hợp lệ hoặc quá lớn.", error instanceof Error && error.message === "BODY_TOO_LARGE" ? 413 : 400); }

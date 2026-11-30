@@ -1,3 +1,4 @@
+import { requireFeature } from "@/lib/mvp-features";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Toast from "@/components/ui/toast";
@@ -36,6 +37,7 @@ function statusLabel(status: string) {
 }
 
 export default async function StoreDomainsPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
+  requireFeature("customDomains");
   const [{ supabase, membership, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   if (membership.role !== "owner") redirect("/dashboard/store?message=owner-required");
