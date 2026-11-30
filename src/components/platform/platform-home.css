@@ -268,3 +268,7 @@
 @media (prefers-reduced-motion: reduce) {
   #platform-home .landing-preview-tilt { transition: none; }
 }
+
+/* Pricing from the plan catalog (service_plans). */
+#platform-home .landing-plan-trial { margin: 0; color: #15803d; font-weight: 600; }
+#platform-home .landing-plan-empty { margin: 0; padding: 24px; border: 1px dashed currentColor; border-radius: 14px; opacity: .75; text-align: center; }

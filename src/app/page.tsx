@@ -4,6 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { connection } from "next/server";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
+import { createClient } from "@/lib/supabase/server";
+import { formatPlanAmount, loadServicePlans, monthlyPrice, planFeatureLabel, planPeriodLabel, type ServicePlan } from "@/lib/merchant-plans";
 import { LandingPreviewTilt, LandingTheme, LandingThemeButton } from "@/components/platform/landing-interactions";
 
 const signupHref = "/login?mode=signup";
@@ -14,7 +16,7 @@ const features = [
   { title: "Thống kê doanh thu", description: "Theo dõi doanh thu và tình hình bán hàng trong khu vực quản lý cửa hàng.", icon: "M4 20V10m6 10V4m6 16v-7m6 7H2" },
   { title: "Quản lý sản phẩm và tồn kho", description: "Cập nhật danh mục, giá, hình ảnh và số lượng tồn cho các sản phẩm cần theo dõi.", icon: "m3 8 9-5 9 5v8l-9 5-9-5zm0 0 9 5 9-5m-9 5v8" },
   { title: "Thanh toán và giao nhận", description: "Thiết lập chuyển khoản QR và phương thức giao hoặc nhận tại cửa hàng.", icon: "M2 5h20v14H2zm0 5h20" },
-  { title: "Khuyến mãi và đánh giá", description: "Xem phản hồi của khách và tạo mã khuyến mãi với Gói Nâng cao.", icon: "M3 4h18v13H8l-5 4zM7 9h10m-10 4h6" },
+  { title: "Khuyến mãi và đánh giá", description: "Xem phản hồi của khách và tạo mã khuyến mãi với các gói có tính năng khuyến mãi.", icon: "M3 4h18v13H8l-5 4zM7 9h10m-10 4h6" },
 ];
 
 const steps = [
@@ -30,11 +32,14 @@ const sampleStats = [
   { label: "Mẫu giao diện có sẵn", text: "150+", value: 150, decimals: 0, suffix: "+" },
 ];
 
-const samplePlans = [
-  { name: "Khởi đầu", price: "[GIÁ]", monthly: true, description: "Dành cho cá nhân và doanh nghiệp nhỏ mới bắt đầu.", features: ["1 website", "Mẫu giao diện cơ bản", "Tên miền phụ miễn phí"], action: "Bắt đầu" },
-  { name: "Doanh nghiệp", price: "[GIÁ]", monthly: true, featured: true, description: "Dành cho doanh nghiệp cần tên miền riêng và bán hàng.", features: ["Nhiều website", "Tên miền riêng và SSL", "Cửa hàng và thanh toán", "Làm việc nhóm"], action: "Dùng thử miễn phí" },
-  { name: "Tập đoàn", price: "Liên hệ", monthly: false, description: "Dành cho tổ chức lớn cần hỗ trợ và tích hợp riêng.", features: ["Phân quyền nâng cao", "Hỗ trợ ưu tiên", "Tích hợp theo yêu cầu"], action: "Nói chuyện với chúng tôi" },
-];
+/** Lines on a pricing card: the admin's highlights (or unlocked features), then any limits. */
+function planLines(plan: ServicePlan) {
+  const lines = plan.highlights.length ? [...plan.highlights] : plan.features.map(planFeatureLabel);
+  if (plan.product_limit !== null) lines.push(`Tối đa ${plan.product_limit.toLocaleString("vi-VN")} món`);
+  if (plan.staff_limit !== null) lines.push(plan.staff_limit === 0 ? "Chỉ chủ quán quản lý" : `Tối đa ${plan.staff_limit.toLocaleString("vi-VN")} nhân viên`);
+  if (plan.monthly_order_limit !== null) lines.push(`Tối đa ${plan.monthly_order_limit.toLocaleString("vi-VN")} đơn mỗi tháng`);
+  return lines;
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
@@ -71,8 +76,18 @@ function WebsitePreview() {
 
 export default async function HomePage() {
   await connection();
-  const { settings } = await getPlatformSettings();
+  const [{ settings }, catalog] = await Promise.all([
+    getPlatformSettings(),
+    // Plans on sale, as admins set them in /admin/plans (public read, no sign-in needed).
+    createClient().then((supabase) => loadServicePlans(supabase, { onSale: true })),
+  ]);
   const current = settings ?? defaultPlatformSettings;
+  const plans = catalog.plans;
+  // Highlight the plan that unlocks the most (ties: the pricier one).
+  const featuredCode = plans.length > 1
+    ? [...plans].sort((a, b) => b.features.length - a.features.length || monthlyPrice(b) - monthlyPrice(a))[0].code
+    : undefined;
+  const anyTrial = plans.some((plan) => plan.trial_days > 0);
 
   return (
     <LandingTheme>
@@ -164,19 +179,31 @@ export default async function HomePage() {
           <div className="landing-container landing-section">
             <div className="landing-heading">
               <h2 data-landing-reveal>Bảng giá linh hoạt</h2>
-              <p>Bắt đầu miễn phí, nâng cấp khi doanh nghiệp lớn lên.</p>
+              <p>{anyTrial ? "Dùng thử miễn phí, nâng cấp khi quán của bạn lớn lên." : "Chọn gói phù hợp, nâng cấp bất cứ lúc nào."}</p>
             </div>
-            <div className="landing-grid landing-price-grid">
-              {samplePlans.map((plan) => (
-                <article className={`landing-card landing-plan${plan.featured ? " landing-plan-highlight" : ""}`} data-landing-reveal key={plan.name}>
-                  <h3>{plan.name}</h3>
-                  <p className="landing-price"><strong>{plan.price}</strong>{plan.monthly && " / tháng"}</p>
-                  <p>{plan.description}</p>
-                  <ul>{plan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
-                  <a className={`landing-button${plan.featured ? " landing-primary" : ""}`} href={plan.monthly ? "#bat-dau" : "#lien-he"}>{plan.action}</a>
-                </article>
-              ))}
-            </div>
+            {plans.length ? (
+              <div className="landing-grid landing-price-grid">
+                {plans.map((plan) => {
+                  const featured = plan.code === featuredCode;
+                  const lines = planLines(plan);
+                  return (
+                    <article className={`landing-card landing-plan${featured ? " landing-plan-highlight" : ""}`} data-landing-reveal key={plan.code}>
+                      <h3>{plan.name}</h3>
+                      <p className="landing-price"><strong>{formatPlanAmount(plan.price_vnd)}</strong> {planPeriodLabel(plan.billing_months)}</p>
+                      {plan.description && <p>{plan.description}</p>}
+                      {plan.trial_days > 0 && <p className="landing-plan-trial">Dùng thử miễn phí {plan.trial_days} ngày</p>}
+                      {lines.length > 0 && <ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul>}
+                      {/* The sign-up form remembers the chosen plan (requested_plan) for the plan page. */}
+                      <Link className={`landing-button${featured ? " landing-primary" : ""}`} href={`${signupHref}&plan=${encodeURIComponent(plan.code)}`}>
+                        {plan.trial_days > 0 ? `Dùng thử ${plan.trial_days} ngày` : "Chọn gói"}
+                      </Link>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="landing-plan-empty">Bảng giá đang được cập nhật. Bạn vẫn có thể tạo tài khoản và chọn gói sau.</p>
+            )}
           </div>
         </section>
 
