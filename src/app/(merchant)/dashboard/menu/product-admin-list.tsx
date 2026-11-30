@@ -207,7 +207,8 @@ export default function ProductAdminList({
                   }}
                 />
               </section>
-              <ProductOptionsManager mode={mode} productId={selectedProduct.id} groups={selectedProduct.optionGroups} />
+              {/* Keyed by the group list so a saved new group clears the "add" form instead of keeping its fields. */}
+              <ProductOptionsManager key={selectedProduct.optionGroups.map((group) => group.id).join()} mode={mode} productId={selectedProduct.id} groups={selectedProduct.optionGroups} />
               {mode !== "food" && <Link className="secondary-submit" href={`/dashboard/menu/${selectedProduct.id}/variants`}>Quản lý biến thể sản phẩm →</Link>}
             </div>
           </section>

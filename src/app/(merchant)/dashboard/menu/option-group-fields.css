@@ -1,0 +1,39 @@
+/* Option group editor (size, topping…): one row per choice instead of "name|price" lines. */
+.option-group-fields { display: grid; gap: 12px; }
+.option-group-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #64748b; font-size: 12.5px; }
+.option-group-presets button { padding: 5px 10px; border: 1px dashed #93c5fd; border-radius: 99px; background: #eff6ff; color: #1d4ed8; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.option-group-presets button:hover { border-style: solid; background: #dbeafe; }
+.option-group-name { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.option-group-fields input:not([type="radio"], [type="checkbox"]) { min-height: 38px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; font-weight: 400; }
+.option-group-fields input:focus-visible { border-color: #3b82f6; outline: 2px solid rgb(59 130 246 / 25%); }
+.option-group-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.option-group-mode { display: inline-flex; padding: 3px; border-radius: 9px; background: #f1f5f9; }
+.option-group-mode label { position: relative; padding: 6px 12px; border-radius: 7px; color: #475569; font-size: 13px; font-weight: 600; cursor: pointer; }
+.option-group-mode label.is-active { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgb(15 23 42 / 15%); }
+.option-group-fields .option-group-mode input[type="radio"] { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
+.option-group-mode label:has(input:focus-visible) { outline: 2px solid #3b82f6; }
+.option-group-required { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+/* Outranks the generic ".dashboard-form input { width: 100% }" of the create form. */
+.option-group-fields .option-group-required input[type="checkbox"] { flex: none; width: 16px; height: 16px; margin: 0; padding: 0; accent-color: #1d4ed8; }
+.option-group-rows { display: grid; gap: 6px; }
+.option-group-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 34px; gap: 6px; align-items: center; }
+.option-group-row-head { color: #64748b; font-size: 12px; font-weight: 600; }
+.option-group-row-remove { width: 34px; height: 34px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #64748b; font-size: 18px; line-height: 1; cursor: pointer; }
+.option-group-row-remove:hover:not(:disabled) { border-color: #fecaca; background: #fef2f2; color: #b42318; }
+.option-group-row-remove:disabled { opacity: .35; cursor: not-allowed; }
+.option-group-add-row { justify-self: start; padding: 6px 2px; border: 0; background: none; color: #1d4ed8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.option-group-add-row:disabled { color: #94a3b8; cursor: not-allowed; }
+.option-group-hint { margin: 0; color: #64748b; font-size: 12px; }
+
+/* Group cards in the create and edit forms. */
+.option-group-card { display: grid; gap: 12px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+.option-group-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.option-group-card-head b { color: #0f172a; font-size: 14px; }
+.option-group-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.option-group-new-button { justify-self: start; padding: 9px 14px; border: 1px dashed #94a3b8; border-radius: 10px; background: #fff; color: #0f172a; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.option-group-new-button:hover:not(:disabled) { border-color: #3b82f6; color: #1d4ed8; }
+.option-group-text-button { padding: 6px 10px; border: 0; border-radius: 7px; background: none; color: #b42318; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.option-group-text-button:hover { background: #fef2f2; }
+@media (max-width: 520px) {
+  .option-group-row { grid-template-columns: minmax(0, 1fr) 92px 34px; }
+}

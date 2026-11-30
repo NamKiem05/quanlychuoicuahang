@@ -1,21 +1,26 @@
 "use client";
 import { useRef, useState } from "react";
+import OptionGroupFields from "./option-group-fields";
 
+/** Option groups typed while creating a dish; sent with the dish and saved by create_dish_with_options. */
 export default function DishOptionDrafts() {
   const [groups, setGroups] = useState<number[]>([]);
   const nextId = useRef(0);
   return <section className="product-options-manager" aria-label="Tùy chọn món">
-    {groups.map(id => <fieldset key={id}>
-      <legend>Nhóm tùy chọn món</legend>
-      <input type="hidden" name="dish_group" value={id}/>
-      <label>Tên nhóm<input name={`group_name_${id}`} required maxLength={80} placeholder="Kích cỡ, topping…"/></label>
-      <label>Cách chọn<select name={`mode_${id}`}><option value="single">Chọn một</option><option value="multiple">Chọn nhiều</option></select></label>
-      <label><input type="checkbox" name={`required_${id}`}/> Bắt buộc chọn</label>
-      <label>Các lựa chọn (2–20 dòng, mỗi dòng gồm tên | phụ thu bằng đồng)
-        <textarea name={`options_${id}`} required rows={3} maxLength={3000} placeholder={"Nhỏ|0\nLớn|5000"}/>
-      </label>
-      <button type="button" onClick={()=>setGroups(groups.filter(value=>value!==id))}>Bỏ nhóm</button>
+    <div className="product-options-heading">
+      <div><b>Size, topping và lựa chọn món</b><small>Không bắt buộc. Có thể thêm sau khi tạo món.</small></div>
+      {groups.length > 0 && <span>{groups.length} nhóm</span>}
+    </div>
+    {groups.map((id, index) => <fieldset className="option-group-card" key={id} aria-label={`Nhóm tùy chọn ${index + 1}`}>
+      <div className="option-group-card-head">
+        <b>Nhóm tùy chọn {index + 1}</b>
+        <button type="button" className="option-group-text-button" onClick={() => setGroups(groups.filter(value => value !== id))}>Bỏ nhóm</button>
+      </div>
+      <input type="hidden" name="dish_group" value={id} />
+      <OptionGroupFields showPresets names={{ name: `group_name_${id}`, mode: `mode_${id}`, required: `required_${id}`, options: `options_${id}` }} />
     </fieldset>)}
-    <button type="button" disabled={groups.length>=40} onClick={()=>setGroups([...groups,nextId.current++])}>+ Thêm nhóm kích cỡ, topping</button>
+    <button type="button" className="option-group-new-button" disabled={groups.length >= 40} onClick={() => setGroups([...groups, nextId.current++])}>
+      + Thêm nhóm (kích cỡ, topping…)
+    </button>
   </section>;
 }

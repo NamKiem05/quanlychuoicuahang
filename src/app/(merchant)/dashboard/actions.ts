@@ -688,6 +688,12 @@ export async function updatePromotionActive(formData: FormData) {
     : "/dashboard/promotions?message=promotion-updated");
 }
 
+/** Menu page URL with a toast message, reopening the dish editor when productId is a valid id. */
+function menuRedirect(message: string, productId?: string) {
+  const edit = productId && /^[0-9a-f-]{36}$/i.test(productId) ? `&edit=${productId}` : "";
+  return `/dashboard/menu?message=${message}${edit}`;
+}
+
 function parseOptionLines(text: string) {
   const optionLines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   return optionLines.map((line) => {
@@ -884,7 +890,7 @@ export async function saveProductOptionGroup(formData: FormData) {
     options.length < 2 || options.length > 20 ||
     options.some((option) => option === null)
   ) {
-    redirect("/dashboard/menu?message=invalid-product-options");
+    redirect(menuRedirect("invalid-product-options", productId));
   }
 
   const { error } = await supabase.rpc("store_save_product_option_group", {
@@ -895,21 +901,23 @@ export async function saveProductOptionGroup(formData: FormData) {
     requested_required: required,
     requested_options: options,
   });
-  redirect(error?.message.includes("too many product option groups")
-    ? "/dashboard/menu?message=product-options-limit"
-    : error ? "/dashboard/menu?message=product-options-save-failed" : "/dashboard/menu?message=product-options-saved");
+  // Reopen the dish being edited so the merchant can keep adding groups.
+  redirect(menuRedirect(error?.message.includes("too many product option groups")
+    ? "product-options-limit"
+    : error ? "product-options-save-failed" : "product-options-saved", productId));
 }
 
 export async function deleteProductOptionGroup(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   await getManagedStoreId(supabase, userId);
   const groupId = formText(formData, "group_id");
-  if (!/^[0-9a-f-]{36}$/i.test(groupId)) redirect("/dashboard/menu?message=product-options-delete-failed");
+  const productId = formText(formData, "product_id");
+  if (!/^[0-9a-f-]{36}$/i.test(groupId)) redirect(menuRedirect("product-options-delete-failed", productId));
 
   const { error } = await supabase.rpc("store_delete_product_option_group", {
     requested_group_id: groupId,
   });
-  redirect(error ? "/dashboard/menu?message=product-options-delete-failed" : "/dashboard/menu?message=product-options-deleted");
+  redirect(menuRedirect(error ? "product-options-delete-failed" : "product-options-deleted", productId));
 }
 
 export async function setProductVisibility(formData: FormData) {
