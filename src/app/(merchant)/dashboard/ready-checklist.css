@@ -1,0 +1,26 @@
+/* "Sẵn sàng bán hàng" checklist on the store overview. */
+.ready-checklist { margin: 0 0 20px; padding: 18px 20px; border: 1px solid #dbe4f0; border-radius: 14px; background: #fff; }
+.ready-checklist > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.ready-checklist h2 { margin: 0 0 4px; color: #0f172a; font-size: 17px; }
+.ready-checklist header p { margin: 0; color: #475569; font-size: 13.5px; }
+.ready-checklist-progress { flex: none; padding: 4px 10px; border-radius: 99px; background: #eff6ff; color: #1d4ed8; font-size: 13px; font-weight: 700; }
+.ready-checklist ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ready-checklist li { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-top: 1px solid #f1f5f9; }
+.ready-checklist li > div { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.ready-checklist li b { color: #0f172a; font-size: 14px; }
+.ready-checklist li b small { color: #64748b; font-size: 12px; font-weight: 500; }
+.ready-checklist li > div > span { color: #64748b; font-size: 12.5px; }
+.ready-checklist li > a { flex: none; padding: 7px 12px; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; }
+.ready-checklist li > a:hover { background: #1e40af; }
+.ready-checklist-mark { display: grid; flex: none; width: 22px; height: 22px; place-items: center; border: 2px solid #cbd5e1; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 800; }
+.ready-checklist li.is-done .ready-checklist-mark { border-color: #16a34a; background: #16a34a; }
+.ready-checklist li.is-done b { color: #64748b; text-decoration: line-through; }
+.ready-checklist > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 12px; border-radius: 10px; background: #f8fafc; color: #334155; font-size: 13px; }
+.copy-store-link { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.copy-store-link:hover { border-color: #94a3b8; }
+.ready-checklist :is(a, button):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .ready-checklist { padding: 14px; }
+  .ready-checklist li { flex-wrap: wrap; }
+  .ready-checklist li > a { margin-left: 34px; }
+}

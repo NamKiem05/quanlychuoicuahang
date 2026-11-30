@@ -4,6 +4,7 @@ import OverviewRevenue, { type RevenueSearchParams } from "@/components/dashboar
 import { createStore } from "./actions";
 import { allowedStoreCategoryIds } from "@/lib/mvp-store-categories";
 import { featureEnabled } from "@/lib/mvp-features";
+import ReadyChecklist, { type ReadyChecklistState } from "./ready-checklist";
 import StoreLocationPicker from "./store/location-picker";
 import StoreNameFields from "./store-name-fields";
 import { dashboardMessages, formatPrice, getMerchantContext, orderStatusLabels } from "./data";
@@ -58,16 +59,35 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     { count: pendingReviewCount, error: reviewCountError },
     { data: latestOrders, error: latestOrdersError },
     overviewResult,
+    { count: activeDishCount },
+    { data: orderHoursRow },
+    { data: bankTransferRow },
   ] = await Promise.all([
     supabase.from("reviews").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "pending"),
     supabase.from("orders").select("id, public_code, customer_name, status, total_vnd, created_at, order_items(product_name_snapshot)").eq("store_id", store.id).order("created_at", { ascending: false }).limit(6),
     supabase.rpc("get_merchant_overview", { p_store_id: store.id }),
+    // "Sẵn sàng bán hàng" checklist inputs.
+    supabase.from("products").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "active"),
+    supabase.from("stores").select("order_hours").eq("id", store.id).maybeSingle(),
+    supabase.from("store_payment_methods").select("store_id").eq("store_id", store.id).eq("is_enabled", true).maybeSingle(),
   ]);
   const overview = overviewResult.data as MerchantOverview | null;
   const overviewReady = !overviewResult.error && overview !== null;
   const count = (value: number | undefined) => overviewReady && value != null ? Number(value).toLocaleString("vi-VN") : "—";
   const money = (value: number | undefined) => overviewReady && value != null ? formatPrice(Number(value)) : "—";
   const maxDailyOrders = Math.max(1, ...(overview?.daily_orders ?? []).map((item) => Number(item.total)));
+  const checklist: ReadyChecklistState = {
+    storeSlug: store.slug,
+    approved: store.status === "active",
+    hasDishes: (activeDishCount ?? 0) > 0,
+    acceptingOrders: store.accepts_orders && planAllowsOrders === true,
+    hasOrderHours: orderHoursRow?.order_hours != null,
+    hasBankTransfer: Boolean(bankTransferRow),
+    deliveryEnabled: store.delivery_enabled,
+  };
+  // Owners see the checklist until the store can sell and has received its first order.
+  const readyToSell = checklist.approved && checklist.hasDishes && checklist.acceptingOrders;
+  const showChecklist = membership?.role === "owner" && (!readyToSell || (overviewReady && Number(overview.total_orders) === 0));
 
   return (
     <main className="admin-content merchant-dashboard">
@@ -101,6 +121,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           Gói dịch vụ đã hết hạn. Cửa hàng tạm dừng nhận đơn mới. {membership?.role === "owner" && <Link className="store-preview-link" href="/merchant-plan">Gia hạn gói →</Link>}
         </p>
       )}
+      {showChecklist && <ReadyChecklist state={checklist} />}
 
       {!overviewReady && <p className="dashboard-help approval-note" role="alert">Chưa tải được thống kê tổng quan. Hãy kiểm tra migration 202611180017_merchant_overview.sql và tải lại trang.</p>}
       <section className="merchant-overview-section" aria-labelledby="merchant-business-title">
