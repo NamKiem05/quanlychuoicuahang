@@ -5,7 +5,8 @@ import { loadStoreCategoryOptions, storeCategoryChoices } from "@/lib/mvp-store-
 import { featureEnabled } from "@/lib/mvp-features";
 import ReadyChecklist, { type ReadyChecklistState } from "./ready-checklist";
 import PlanUsage from "./plan-usage";
-import { getStorePlanUsage } from "@/lib/merchant-billing";
+import { getMerchantPlanStatus, getMerchantTrial, getStorePlanUsage } from "@/lib/merchant-billing";
+import PlanExpiryBanner, { planEndsWithin } from "./plan-expiry-banner";
 import StoreOnboarding from "./store-onboarding";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { dashboardMessages, formatPrice, getMerchantContext, orderStatusLabels } from "./data";
@@ -49,6 +50,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     { data: orderHoursRow },
     { data: bankTransferRow },
     planUsage,
+    ownerPlan,
+    ownerTrial,
   ] = await Promise.all([
     supabase.from("reviews").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "pending"),
     supabase.from("orders").select("id, public_code, customer_name, status, total_vnd, created_at, order_items(product_name_snapshot)").eq("store_id", store.id).order("created_at", { ascending: false }).limit(6),
@@ -58,7 +61,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     supabase.from("stores").select("order_hours").eq("id", store.id).maybeSingle(),
     supabase.from("store_payment_methods").select("store_id").eq("store_id", store.id).eq("is_enabled", true).maybeSingle(),
     getStorePlanUsage(supabase, store.id),
+    // Plan end for the expiry banner; only the owner pays, and legacy stores have no plan rows.
+    membership?.role === "owner" ? getMerchantPlanStatus(supabase) : null,
+    membership?.role === "owner" ? getMerchantTrial(supabase) : null,
   ]);
+  const accessUntil = ownerPlan?.status?.access_until ?? null;
+  const planMsLeft = planEndsWithin(accessUntil);
+  // The paid time ends with the trial when no paid period was bought after it.
+  const planIsTrial = Boolean(accessUntil && ownerTrial?.trial_until && Math.abs(new Date(ownerTrial.trial_until).getTime() - new Date(accessUntil).getTime()) < 1000);
   const overview = overviewResult.data as MerchantOverview | null;
   const overviewReady = !overviewResult.error && overview !== null;
   const count = (value: number | undefined) => overviewReady && value != null ? Number(value).toLocaleString("vi-VN") : "—";
@@ -105,6 +115,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </section>
       {store.status !== "active" && <p className="dashboard-help approval-note">{store.status === "suspended" ? "Gian hàng đang tạm dừng. Vui lòng liên hệ quản trị nền tảng để được hỗ trợ." : "Gian hàng đang chờ admin nền tảng duyệt trước khi hiển thị công khai."}</p>}
       {(planStatusError || planAllowsOrders == null) && <p className="dashboard-help approval-note" role="alert">Chưa kiểm tra được trạng thái gói dịch vụ. Vui lòng tải lại trang.</p>}
+      {planAllowsOrders !== false && accessUntil && planMsLeft !== null && <PlanExpiryBanner accessUntil={accessUntil} msLeft={planMsLeft} isTrial={planIsTrial} />}
       {planAllowsOrders === false && (
         <p className="dashboard-help approval-note">
           Cửa hàng chưa có gói dịch vụ còn hiệu lực nên chưa nhận được đơn mới. Bạn vẫn có thể thiết lập thực đơn và thông tin cửa hàng. {membership?.role === "owner" && <Link className="store-preview-link" href="/merchant-plan">Chọn gói hoặc dùng thử →</Link>}
