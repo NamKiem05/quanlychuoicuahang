@@ -6,6 +6,10 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { isRefundableOrder } from "@/lib/order-refunds";
 import BankTransferQr, { type BankTransferDetails } from "@/components/retail/bank-transfer-qr";
+import { featureEnabled } from "@/lib/mvp-features";
+
+// MVP: reviews are switched off, so completed orders show no review form.
+const reviewsEnabled = featureEnabled("reviews");
 
 type OrderItem = {
   order_item_id: string;
@@ -281,7 +285,7 @@ export default function TrackOrderForm() {
             {order.items.map((item) => (
               <li className="tracked-item" key={item.order_item_id}>
                 <div className="tracked-item-row"><span>{item.name} × {item.quantity}</span><b>{formatPrice(item.unit_price_vnd * item.quantity)}</b></div>
-                {order.status === "completed" && item.review_status === null && (
+                {reviewsEnabled && order.status === "completed" && item.review_status === null && (
                   <form className="review-form" onSubmit={(event) => submitReview(event, item)}>
                     <label>Đánh giá món<select name="rating" defaultValue="5"><option value="5">★★★★★ · Rất ngon</option><option value="4">★★★★☆ · Ngon</option><option value="3">★★★☆☆ · Bình thường</option><option value="2">★★☆☆☆ · Chưa hài lòng</option><option value="1">★☆☆☆☆ · Không hài lòng</option></select></label>
                     <label>Chia sẻ trải nghiệm <span className="optional-label">Không bắt buộc</span><textarea name="body" rows={2} maxLength={1000} placeholder="Món ăn có hợp khẩu vị của bạn không?" /></label>
@@ -290,7 +294,7 @@ export default function TrackOrderForm() {
                     <button className="secondary-submit review-submit" type="submit" disabled={submittingReviewId === item.order_item_id}>{submittingReviewId === item.order_item_id ? "Đang gửi..." : "Gửi đánh giá"}</button>
                   </form>
                 )}
-                {item.review_status && <p className="review-state">{reviewMessages[item.order_item_id] || (item.review_status === "published" ? "Đánh giá đã được đăng." : item.review_status === "pending" ? "Đánh giá đang chờ cửa hàng duyệt." : "Đánh giá đã gửi tới cửa hàng.")}</p>}
+                {reviewsEnabled && item.review_status && <p className="review-state">{reviewMessages[item.order_item_id] || (item.review_status === "published" ? "Đánh giá đã được đăng." : item.review_status === "pending" ? "Đánh giá đang chờ cửa hàng duyệt." : "Đánh giá đã gửi tới cửa hàng.")}</p>}
               </li>
             ))}
           </ul>
