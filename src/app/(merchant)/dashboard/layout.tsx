@@ -1,5 +1,6 @@
 import SessionTimeout from "@/components/ui/session-timeout";
 import { Suspense, type ReactNode } from "react";
+import Image from "next/image";
 import { connection } from "next/server";
 import LoadingScreen from "@/components/ui/loading-screen";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
@@ -16,6 +17,7 @@ import ActiveStoreFormGuard from "./active-store-form-guard";
 import { isMerchandiseMode } from "@/lib/merchandise-mode";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import "./merchant-topbar.css";
+import "./store-setup.css";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   // Per-request: the plan feature check (getStorePlanFeatures) compares against the current time.
@@ -34,6 +36,24 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     : [{ data: "general" }, { data: false, error: null }, { count: null }, [] as PlanFeature[]];
   const mode = isMerchandiseMode(modeResult.data) ? modeResult.data : "general";
   const pendingOrderCount = orderCount.count;
+
+  // No store yet: a focused first-run screen (welcome + create-store form) without sidebar or search.
+  if (!store) {
+    return (
+      <div className="merchant-onboarding-shell">
+        <header className="merchant-onboarding-top">
+          {/* Platform favicon (admin settings, same fallback as the root layout) as the brand mark. */}
+          <span className="merchant-onboarding-brand">
+            <Image src={branding.favicon_url || "/default-favicon.ico"} width={32} height={32} alt="" unoptimized />
+            {branding.platform_name}
+          </span>
+          <DashboardAccountMenu storeName={null} email={email} role={membership?.role ?? null} />
+        </header>
+        <SessionTimeout />
+        <Suspense fallback={<LoadingScreen contained />}>{children}</Suspense>
+      </div>
+    );
+  }
 
   return (
     <div className="admin-app-shell admin-platform-shell merchant-dashboard-shell">

@@ -12,7 +12,7 @@ export async function assignStoreCategory(form: FormData) {
   if (!uuid.test(categoryId)) redirect(`/admin/stores/${storeId}/edit?message=category-invalid`);
   // MVP: stores may only move to a food & drink category.
   let allowed: Set<string> | null;
-  try { allowed = await allowedStoreCategoryIds(); } catch { redirect(`/admin/stores/${storeId}/edit?message=category-failed`); }
+  try { allowed = await allowedStoreCategoryIds(supabase); } catch { redirect(`/admin/stores/${storeId}/edit?message=category-failed`); }
   if (allowed && !allowed.has(categoryId)) redirect(`/admin/stores/${storeId}/edit?message=category-invalid`);
   const result = await supabase.rpc("admin_set_store_business_category", { target_store: storeId, target_category: categoryId });
   revalidatePath(`/admin/stores/${storeId}`); revalidatePath(`/admin/stores/${storeId}/edit`); revalidatePath("/dashboard", "layout");

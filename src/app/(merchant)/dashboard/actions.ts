@@ -13,7 +13,7 @@ import { getBankByCode } from "@viet-qr/core";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseEnv } from "@/lib/supabase/env";
-import { requireMerchantFeature } from "@/lib/merchant-billing";
+import { getMerchantPlanStatus, requireMerchantFeature } from "@/lib/merchant-billing";
 import { requireMerchantAccount } from "@/lib/platform-account";
 import { allowedStoreCategoryIds } from "@/lib/mvp-store-categories";
 import { requireFeature } from "@/lib/mvp-features";
@@ -194,7 +194,7 @@ export async function createStore(formData: FormData) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(categoryId)) redirect("/dashboard?message=invalid-business-category");
   // MVP: the server re-checks the category is food & drink; the filtered select is only a convenience.
   let allowedCategories: Set<string> | null;
-  try { allowedCategories = await allowedStoreCategoryIds(); } catch { redirect("/dashboard?message=store-create-failed"); }
+  try { allowedCategories = await allowedStoreCategoryIds(supabase); } catch { redirect("/dashboard?message=store-create-failed"); }
   if (allowedCategories && !allowedCategories.has(categoryId)) redirect("/dashboard?message=invalid-business-category");
   const name = formText(formData, "name");
   const phone = formText(formData, "phone");
@@ -228,11 +228,13 @@ export async function createStore(formData: FormData) {
     store_location: location,
   });
   if (error?.message === "invalid_business_category") redirect("/dashboard?message=invalid-business-category");
-  if (error?.message === "active_plan_required") redirect("/merchant-plan");
   if (error?.message === "reserved_store_slug") redirect("/dashboard?message=invalid-reserved-store-slug");
   if (error) redirect("/dashboard?message=store-create-failed");
   revalidatePath("/dashboard");
-  redirect("/dashboard?message=store-created");
+  // The creator is the billing owner (migration 202611300010): without a plan or trial in force
+  // the store cannot take orders yet, so send the owner to choose one first.
+  const { status: plan, error: planError } = await getMerchantPlanStatus(supabase);
+  redirect(planError || plan?.current_plan ? "/dashboard?message=store-created" : "/merchant-plan?message=store-created");
 }
 
 export async function updateStoreLocation(formData: FormData) {

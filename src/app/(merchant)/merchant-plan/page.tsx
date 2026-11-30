@@ -16,6 +16,7 @@ export const metadata: Metadata = { title: "Gói dịch vụ | Gần Đây" };
 export const instant = false;
 
 const messages: Record<string, string> = {
+  "store-created": "Đã tạo cửa hàng. Hãy chọn gói hoặc bắt đầu dùng thử để cửa hàng nhận được đơn. Bạn vẫn có thể thiết lập thực đơn trước.",
   "premium-required": "Tính năng này cần một gói còn hiệu lực có tính năng tương ứng.",
   "feature-required": "Tính năng này chưa có trong gói hiện tại. Hãy chọn gói có tính năng này.",
   "invalid-plan": "Hãy chọn một gói dịch vụ hợp lệ.",
