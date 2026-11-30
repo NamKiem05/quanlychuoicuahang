@@ -5,6 +5,9 @@ import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 import notificationStyles from "./chat-notifications.module.css";
 import { ChatAttachment, ChatFileUpload } from "./chat-attachment";
+import { chatClock, chatDayLabel, chatLayout } from "./chat-format";
+import { armChatSound, playChatSound } from "@/lib/chat-sound";
+import "./store-admin-chat.css";
 
 type ChatStore = { id: string; name: string };
 type ChatMessage = {
@@ -95,6 +98,9 @@ export default function StoreAdminChat({
     return () => query.removeEventListener("change", updateViewport);
   }, []);
 
+  // Unlock the message sound on the first click or key press anywhere on the page.
+  useEffect(() => armChatSound(), []);
+
   useEffect(() => {
     if (mode !== "merchant" || !storeId) return;
     const heartbeat = () => { if (!document.hidden) void supabase.rpc("heartbeat_store_chat", { target_store: storeId }); };
@@ -176,7 +182,10 @@ export default function StoreAdminChat({
         if (disposed) return;
         const message = payload.new as ChatMessage;
         setMessages((current) => mergeMessages(current, [message]));
-        if (message.sender_role === ownRoleRef.current || isOpenRef.current) return;
+        if (message.sender_role === ownRoleRef.current) return;
+        // Sound for a message the user is not looking at: chat closed, or the tab is in the background.
+        if (!isOpenRef.current || document.hidden) playChatSound();
+        if (isOpenRef.current) return;
         setUnreadCount((current) => current + 1);
         setIncomingNotice(message);
         if (document.hidden && "Notification" in window && window.Notification.permission === "granted") {
@@ -332,59 +341,74 @@ export default function StoreAdminChat({
         <button className={notificationStyles.toastLink} style={{ minHeight: 30, padding: "0 10px", border: "1px solid #d5eadd", borderRadius: 8, background: "#eff8f1", color: "#087647", fontSize: 10, fontWeight: 700, cursor: "pointer" }} type="button" onClick={() => { setIsOpen(true); setUnreadCount(0); setIncomingNotice(null); }}>Xem</button>
         <button className={notificationStyles.toastClose} style={{ width: 26, height: 26, border: 0, borderRadius: "50%", background: "#f3f6f4", color: "#718078", fontSize: 18, cursor: "pointer" }} type="button" aria-label="Đóng thông báo tin nhắn" onClick={() => setIncomingNotice(null)}>×</button>
       </div>}
-      {isOpen && <section className="store-admin-chat-panel" role="dialog" aria-label={mode === "admin" ? "Tin nhắn với cửa hàng" : "Nhắn tin với quản trị viên"}>
-        <header className="store-admin-chat-header">
-          <div className="store-admin-chat-avatar" aria-hidden="true">✦</div>
-          <div className="store-admin-chat-heading">
-            <b>{mode === "admin" ? "Tin nhắn cửa hàng" : "Hỗ trợ cửa hàng"}</b>
-            <small><span className={`chat-connection-dot is-${connection}`} />{connection === "connected" ? "Đã kết nối trực tiếp" : connection === "error" ? "Mất kết nối trực tiếp" : "Đang kết nối…"}</small>
+      {isOpen && <section className="store-admin-chat-panel chat-widget" role="dialog" aria-label={mode === "admin" ? "Tin nhắn với cửa hàng" : "Nhắn tin với quản trị viên"}>
+        <header className="chat-widget-head">
+          <span className="chat-widget-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3 M4 13h3v6H4z M17 13h3v6h-3z M20 19q0 2-4 2h-3" /></svg>
+            <i className={`chat-widget-dot is-${connection}`} />
+          </span>
+          <div className="chat-widget-title">
+            <b>{mode === "admin" ? (activeStore?.name ?? "Tin nhắn cửa hàng") : "Hỗ trợ từ quản trị viên"}</b>
+            <small>{connection === "connected" ? "Đang kết nối · tin nhắn được gửi ngay" : connection === "error" ? "Mất kết nối, đang thử lại…" : "Đang kết nối…"}</small>
           </div>
-          <button className="store-admin-chat-close" type="button" onClick={() => setIsOpen(false)} aria-label="Đóng khung chat">×</button>
+          <button className="chat-widget-close" type="button" onClick={() => setIsOpen(false)} aria-label="Thu nhỏ khung chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
         </header>
 
-        {mode === "admin" && <label className="store-admin-chat-store-select">Cửa hàng
+        {mode === "admin" && <label className="chat-widget-store">Cửa hàng
           <select value={selectedStoreId} onChange={(event) => setSelectedStoreId(event.target.value)} aria-label="Chọn cửa hàng cần nhắn tin">
             {stores.map((store) => <option key={store.id} value={store.id}>{store.name}</option>)}
           </select>
         </label>}
 
-        <div className="store-admin-chat-thread" ref={messageListRef} aria-live="polite" aria-relevant="additions text">
-          {hasOlder && visibleMessages.length > 0 && <button className="chat-load-older" type="button" disabled={loadingOlder} onClick={() => void loadOlder()}>{loadingOlder ? "Đang tải…" : "Xem tin nhắn trước"}</button>}
-          {isLoading && <p className="store-admin-chat-state">Đang tải tin nhắn…</p>}
-          {!isLoading && visibleMessages.length === 0 && <div className="store-admin-chat-empty">
-            <span aria-hidden="true">✦</span>
-            <b>{mode === "admin" ? `Bắt đầu trao đổi với ${activeStore.name}` : "Cần hỗ trợ từ admin?"}</b>
-            <p>Gửi tin nhắn tại đây để trao đổi trực tiếp về hoạt động cửa hàng.</p>
+        <div className="chat-widget-thread" ref={messageListRef} aria-live="polite" aria-relevant="additions text">
+          {hasOlder && visibleMessages.length > 0 && <button className="chat-widget-older" type="button" disabled={loadingOlder} onClick={() => void loadOlder()}>{loadingOlder ? "Đang tải…" : "Xem tin nhắn trước"}</button>}
+          {isLoading && <p className="chat-widget-state">Đang tải tin nhắn…</p>}
+          {!isLoading && visibleMessages.length === 0 && <div className="chat-widget-empty">
+            <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 5.75h15a1.75 1.75 0 0 1 1.75 1.75v9a1.75 1.75 0 0 1-1.75 1.75h-8.7l-4.8 2.7v-2.7H4.5a1.75 1.75 0 0 1-1.75-1.75v-9A1.75 1.75 0 0 1 4.5 5.75Z" /></svg></span>
+            <b>{mode === "admin" ? `Bắt đầu trao đổi với ${activeStore.name}` : "Bạn cần hỗ trợ?"}</b>
+            <p>{mode === "admin" ? "Tin nhắn sẽ hiện ngay ở trang quản lý của cửa hàng." : "Nhắn cho quản trị viên về đơn hàng, thanh toán hay cách dùng trang quản lý."}</p>
           </div>}
-          {visibleMessages.map((message) => {
+          {visibleMessages.map((message, index) => {
             const ownMessage = message.sender_role === ownRole;
-            return <article className={`store-admin-chat-message${ownMessage ? " is-own" : ""}`} key={message.id}>
-              {!ownMessage && <small>{message.sender_role === "admin" ? "Quản trị viên" : activeStore.name}</small>}
-              {message.attachment_path && message.attachment_name ? <ChatAttachment path={message.attachment_path} name={message.attachment_name} /> : <p>{message.body}</p>}
-              <time dateTime={message.created_at}>{messageTime(message.created_at)}</time>
-            </article>;
+            const { newDay, grouped } = chatLayout(message, visibleMessages[index - 1]);
+            return <div className="chat-widget-item" key={message.id}>
+              {newDay && <div className="chat-widget-day"><span>{chatDayLabel(message.created_at)}</span></div>}
+              <article className={`chat-widget-message${ownMessage ? " is-own" : ""}${grouped ? " is-grouped" : ""}`}>
+                {!ownMessage && !grouped && <small>{message.sender_role === "admin" ? "Quản trị viên" : activeStore.name}</small>}
+                <div className="chat-widget-bubble">
+                  {message.attachment_path && message.attachment_name ? <ChatAttachment path={message.attachment_path} name={message.attachment_name} /> : <p>{message.body}</p>}
+                  <time dateTime={message.created_at} title={messageTime(message.created_at)}>{chatClock(message.created_at)}</time>
+                </div>
+              </article>
+            </div>;
           })}
           <div ref={messageEndRef} />
         </div>
 
-        {errorMessage && <p className="store-admin-chat-error" role="alert">{errorMessage}</p>}
-        <ChatFileUpload key={selectedStoreId} storeId={selectedStoreId} onSent={(sent) => { if (selectedStoreRef.current === sent.store_id) setMessages((current) => mergeMessages(current, [sent])); }} />
-        <form className="store-admin-chat-compose" onSubmit={sendMessage}>
-          <textarea
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={submitOnEnter}
-            maxLength={2000}
-            rows={2}
-            placeholder="Viết tin nhắn…"
-            aria-label="Nội dung tin nhắn"
-            disabled={!selectedStoreId || isSending}
-          />
-          <button type="submit" disabled={!draft.trim() || isSending || !selectedStoreId} aria-label="Gửi tin nhắn">
-            {isSending ? "…" : "Gửi"}
-          </button>
-        </form>
-        <p className="store-admin-chat-hint">Enter để gửi · Shift + Enter để xuống dòng</p>
+        {errorMessage && <p className="chat-widget-error" role="alert">{errorMessage}</p>}
+        <div className="chat-widget-composer">
+          <form className="chat-widget-compose" onSubmit={sendMessage}>
+            <textarea
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={submitOnEnter}
+              maxLength={2000}
+              rows={1}
+              placeholder="Nhập tin nhắn…"
+              aria-label="Nội dung tin nhắn (Enter để gửi, Shift + Enter để xuống dòng)"
+              disabled={!selectedStoreId || isSending}
+            />
+            <button type="submit" disabled={!draft.trim() || isSending || !selectedStoreId} aria-label={isSending ? "Đang gửi" : "Gửi tin nhắn"} title="Gửi (Enter)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5L4 12z" /></svg>
+            </button>
+          </form>
+          <div className="chat-widget-toolbar">
+            <ChatFileUpload key={selectedStoreId} storeId={selectedStoreId} onSent={(sent) => { if (selectedStoreRef.current === sent.store_id) setMessages((current) => mergeMessages(current, [sent])); }} />
+            <span>Enter để gửi · Shift + Enter xuống dòng</span>
+          </div>
+        </div>
       </section>}
 
       <button className={`store-admin-chat-launcher ${notificationStyles.launcher}`} style={{ position: "relative" }} type="button" onClick={toggleChat} aria-expanded={isOpen} aria-label={isOpen ? "Đóng chat hỗ trợ" : unreadCount ? `${unreadCount} tin nhắn mới, mở chat hỗ trợ` : "Mở chat hỗ trợ"}>

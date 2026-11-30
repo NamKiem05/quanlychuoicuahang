@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import styles from "@/components/chat/chat-notifications.module.css";
+import { armChatSound, playChatSound } from "@/lib/chat-sound";
 
 type ChatStore = { id: string; name: string };
 type ChatMessage = {
@@ -46,6 +47,9 @@ export default function AdminChatNotificationsProvider({ stores, children }: { s
     activeStoreRef.current = storeId;
   }, []);
 
+  // Unlock the message sound on the first click or key press anywhere in the admin.
+  useEffect(() => armChatSound(), []);
+
   useEffect(() => {
     if (!stores.length) return;
     const channel = supabase
@@ -60,6 +64,7 @@ export default function AdminChatNotificationsProvider({ stores, children }: { s
         const storeName = storeNames.get(message.store_id) ?? "Cửa hàng";
         const focusedConversation = activeStoreRef.current === message.store_id && !document.hidden;
         if (focusedConversation) return;
+        playChatSound();
 
         setUnreadByStore((current) => ({ ...current, [message.store_id]: (current[message.store_id] ?? 0) + 1 }));
         setNotice({ message, storeName });

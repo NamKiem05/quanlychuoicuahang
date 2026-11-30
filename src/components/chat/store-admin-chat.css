@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Chat widget v2 (store ↔ platform admin): same look as the admin chat page.
+   Selectors start with .store-admin-chat to outrank the older rules in globals.css.
+   ========================================================================== */
+.store-admin-chat {
+  --cw-blue: #0068ff;
+  --cw-line: #e5e7eb;
+  --cw-muted: #6b7280;
+}
+
+/* Panel */
+.store-admin-chat .chat-widget {
+  width: min(380px, calc(100vw - 24px)); height: min(560px, calc(100dvh - 110px)); min-height: 320px;
+  border: 1px solid var(--cw-line); border-radius: 16px; background: #fff;
+  box-shadow: 0 20px 50px rgb(15 23 42 / 18%), 0 2px 6px rgb(15 23 42 / 6%);
+}
+
+/* Header */
+.store-admin-chat .chat-widget-head { display: flex; flex: none; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-bottom: 1px solid var(--cw-line); background: #fff; color: #111827; }
+.store-admin-chat .chat-widget-avatar { position: relative; display: grid; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 50%; background: var(--cw-blue); color: #fff; }
+.store-admin-chat .chat-widget-avatar svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.store-admin-chat .chat-widget-dot { position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #f59e0b; }
+.store-admin-chat .chat-widget-dot.is-connected { background: #22c55e; }
+.store-admin-chat .chat-widget-dot.is-error { background: #ef4444; }
+.store-admin-chat .chat-widget-title { display: grid; flex: 1; min-width: 0; gap: 1px; }
+.store-admin-chat .chat-widget-title b { overflow: hidden; font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.store-admin-chat .chat-widget-title small { overflow: hidden; color: var(--cw-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.store-admin-chat .chat-widget-close { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border: 0; border-radius: 50%; background: none; color: #4b5563; cursor: pointer; }
+.store-admin-chat .chat-widget-close:hover { background: #f3f4f6; }
+.store-admin-chat .chat-widget-close svg, .store-admin-chat .chat-widget-compose button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.store-admin-chat .chat-widget-store { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--cw-line); color: var(--cw-muted); font-size: 12.5px; }
+.store-admin-chat .chat-widget-store select { flex: 1; min-height: 32px; padding: 0 8px; border: 1px solid var(--cw-line); border-radius: 8px; background: #fff; font: inherit; font-size: 13px; }
+
+/* Thread */
+.store-admin-chat .chat-widget-thread { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 2px; overflow-y: auto; padding: 12px 14px; background: #eef0f1; }
+.store-admin-chat .chat-widget-older { align-self: center; margin-bottom: 6px; padding: 5px 12px; border: 0; border-radius: 99px; background: #fff; color: var(--cw-blue); font: inherit; font-size: 12px; cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+.store-admin-chat .chat-widget-state { margin: auto; color: var(--cw-muted); font-size: 13px; }
+.store-admin-chat .chat-widget-day { display: flex; justify-content: center; margin: 10px 0 6px; }
+.store-admin-chat .chat-widget-day span { padding: 2px 10px; border-radius: 99px; background: rgb(0 0 0 / 22%); color: #fff; font-size: 11px; }
+.store-admin-chat .chat-widget-message { display: grid; justify-items: start; gap: 2px; margin-top: 8px; }
+.store-admin-chat .chat-widget-message.is-grouped { margin-top: 2px; }
+.store-admin-chat .chat-widget-message.is-own { justify-items: end; }
+.store-admin-chat .chat-widget-message > small { padding-left: 4px; color: var(--cw-muted); font-size: 11.5px; }
+.store-admin-chat .chat-widget-bubble { max-width: 82%; padding: 7px 11px 5px; border-radius: 12px; background: #fff; color: #111827; box-shadow: 0 1px 1px rgb(0 0 0 / 6%); overflow-wrap: anywhere; }
+.store-admin-chat .chat-widget-message.is-own .chat-widget-bubble { background: #e5efff; }
+.store-admin-chat .chat-widget-bubble p { margin: 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
+.store-admin-chat .chat-widget-bubble time { display: block; margin-top: 2px; color: #9ca3af; font-size: 10.5px; }
+.store-admin-chat .chat-widget-message.is-own .chat-widget-bubble time { text-align: right; }
+.store-admin-chat .chat-widget-bubble .chat-file-link button { font-size: 13px; }
+.store-admin-chat .chat-widget-empty { display: grid; justify-items: center; gap: 6px; margin: auto; padding: 16px; color: var(--cw-muted); text-align: center; }
+.store-admin-chat .chat-widget-empty > span { display: grid; width: 56px; height: 56px; place-items: center; border-radius: 50%; background: #e5efff; color: var(--cw-blue); }
+.store-admin-chat .chat-widget-empty svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.store-admin-chat .chat-widget-empty b { color: #111827; font-size: 15px; }
+.store-admin-chat .chat-widget-empty p { max-width: 260px; margin: 0; font-size: 13px; line-height: 1.5; }
+.store-admin-chat .chat-widget-error { margin: 0; padding: 8px 14px; background: #fef2f2; color: #b91c1c; font-size: 12.5px; }
+
+/* Composer */
+.store-admin-chat .chat-widget-compose textarea:focus-visible { outline: 0; }
+.store-admin-chat .chat-widget-compose:focus-within { box-shadow: inset 0 2px 0 var(--cw-blue); }
+.store-admin-chat .chat-widget-composer { flex: none; border-top: 1px solid var(--cw-line); background: #fff; }
+.store-admin-chat .chat-widget-compose { display: flex; align-items: flex-end; gap: 6px; padding: 8px 8px 2px 14px; }
+.store-admin-chat .chat-widget-compose textarea { flex: 1; min-height: 38px; max-height: 120px; padding: 9px 0; border: 0; outline: 0; resize: none; field-sizing: content; background: none; font: inherit; font-size: 14px; line-height: 1.4; box-shadow: none; }
+.store-admin-chat .chat-widget-compose button { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--cw-blue); cursor: pointer; }
+.store-admin-chat .chat-widget-compose button:hover:not(:disabled) { background: #e5efff; }
+.store-admin-chat .chat-widget-compose button:disabled { color: #c3c8d0; cursor: default; }
+.store-admin-chat .chat-widget-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px 8px; color: #9ca3af; font-size: 11px; }
+.store-admin-chat .chat-widget-toolbar .chat-file-upload { position: relative; padding: 0; background: none; font-size: 12.5px; }
+.store-admin-chat .chat-widget-toolbar .chat-file-upload label { display: inline-flex; align-items: center; padding: 5px 8px; border-radius: 6px; color: #374151; cursor: pointer; }
+.store-admin-chat .chat-widget-toolbar .chat-file-upload label:hover { background: #f3f4f6; }
+.store-admin-chat .chat-widget-toolbar .chat-file-upload label:focus-within { outline: 2px solid var(--cw-blue); }
+/* The native file input stays inside the label (click and keyboard still work) but is not shown. */
+.store-admin-chat .chat-widget-toolbar .chat-file-upload input { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; opacity: 0; }
+.store-admin-chat .chat-widget-toolbar .chat-file-upload small { position: absolute; bottom: 100%; left: 0; width: max-content; max-width: 300px; padding: 4px 8px; border-radius: 6px; background: #fef2f2; font-size: 11.5px; }
+.store-admin-chat :is(.chat-widget-close, .chat-widget-compose button, .chat-widget-older):focus-visible { outline: 2px solid var(--cw-blue); outline-offset: 2px; }
+
+/* Launcher: one blue for store and admin. */
+.store-admin-chat .store-admin-chat-launcher { min-height: 48px; gap: 8px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--cw-blue); color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 10px 24px rgb(0 104 255 / 30%); }
+.store-admin-chat .store-admin-chat-launcher:hover { box-shadow: 0 12px 28px rgb(0 104 255 / 38%); }
+.store-admin-chat .store-admin-chat-launcher svg { width: 21px; height: 21px; }
+
+@media (max-width: 760px) {
+  .store-admin-chat .chat-widget { height: min(520px, calc(100dvh - 170px - env(safe-area-inset-bottom))); }
+  .store-admin-chat .chat-widget-toolbar > span { display: none; }
+}
