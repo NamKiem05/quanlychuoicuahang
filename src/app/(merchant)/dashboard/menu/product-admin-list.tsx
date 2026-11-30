@@ -73,6 +73,7 @@ export default function ProductAdminList({
 }) {
   const [selectedId, setSelectedId] = useState(initialProductId);
   const selectedProduct = products.find(product => product.id === selectedId);
+  const categoryNameById = new Map(categories.map((category) => [category.id, category.name]));
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const modalRef = useRef<HTMLElement | null>(null);
@@ -119,38 +120,49 @@ export default function ProductAdminList({
 
   return (
     <>
-      <div className="product-admin-list">
-        {products.map((product) => (
-          <article className="product-editor product-admin-row" key={product.id}>
-            <button
-              className="product-editor-summary product-manage-trigger"
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={selectedProduct?.id === product.id}
-              onClick={(event) => {
-                triggerRef.current = event.currentTarget;
-                setSelectedId(product.id);
-              }}
-            >
-              <span className="product-admin-thumbnail" aria-hidden="true">
-                {product.image_url
-                  ? <Image src={product.image_url} alt="" width={56} height={56} unoptimized onError={(event) => { event.currentTarget.hidden = true; }} />
-                  : null}
-              </span>
-              <span className="product-editor-heading">
-                <span>
-                  <b>{product.name}</b>
-                  <span>{product.sale_price_vnd != null
-                    ? <><s className="product-original-price">{formatPrice(product.price_vnd)}</s> {formatPrice(product.sale_price_vnd)}</>
-                    : formatPrice(product.price_vnd)}</span>
-                  <span className="field-hint">{product.stock_quantity == null ? "Không giới hạn" : product.stock_quantity === 0 ? (mode === "food" ? "Hết món" : "Hết hàng") : `Còn ${product.stock_quantity} ${mode === "food" ? "phần" : "sản phẩm"}`}</span>
+      <div className="product-card-grid">
+        {products.map((product) => {
+          const salePrice = product.sale_price_vnd;
+          const onSale = salePrice != null;
+          const unit = mode === "food" ? "phần" : "sản phẩm";
+          const stockLabel = product.stock_quantity == null ? "Không giới hạn"
+            : product.stock_quantity === 0 ? (mode === "food" ? "Hết món" : "Hết hàng") : `Còn ${product.stock_quantity} ${unit}`;
+          return (
+            <article className="product-admin-card" data-status={product.status} key={product.id}>
+              <button
+                className="product-admin-card-open"
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={selectedProduct?.id === product.id}
+                aria-label={`Chỉnh sửa ${product.name}`}
+                onClick={(event) => {
+                  triggerRef.current = event.currentTarget;
+                  setSelectedId(product.id);
+                }}
+              >
+                <span className="product-admin-card-media" aria-hidden="true">
+                  {product.image_url
+                    ? <Image src={product.image_url} alt="" width={320} height={240} unoptimized onError={(event) => { event.currentTarget.hidden = true; }} />
+                    : <span className="product-admin-card-placeholder">{mode === "food" ? "Chưa có ảnh món" : "Chưa có ảnh"}</span>}
+                  <span className={`status-badge status-${product.status}`}>{product.status === "active" ? "Đang bán" : product.status === "draft" ? "Bản nháp" : "Đã ẩn"}</span>
+                  {salePrice != null && <span className="product-admin-card-sale">−{Math.max(1, Math.round((1 - salePrice / product.price_vnd) * 100))}%</span>}
                 </span>
-                <span className={`status-badge status-${product.status}`}>{product.status === "active" ? "Đang bán" : product.status === "draft" ? "Bản nháp" : "Đã ẩn"}</span>
-              </span>
-            </button>
-            <ProductActions product={product} mode={mode} onManage={(trigger) => { triggerRef.current = trigger; setSelectedId(product.id); }} />
-          </article>
-        ))}
+                <span className="product-admin-card-body">
+                  <small>{categoryNameById.get(product.category_id ?? "") ?? "Chưa phân loại"}</small>
+                  <b>{product.name}</b>
+                  <span className="product-admin-card-price">
+                    <strong>{formatPrice(salePrice ?? product.price_vnd)}</strong>
+                    {onSale && <s>{formatPrice(product.price_vnd)}</s>}
+                  </span>
+                  <span className={`product-admin-card-meta${product.stock_quantity === 0 ? " is-sold-out" : ""}`}>
+                    {stockLabel}{product.optionGroups.length > 0 && ` · ${product.optionGroups.length} nhóm tùy chọn`}
+                  </span>
+                </span>
+              </button>
+              <ProductActions product={product} mode={mode} onManage={(trigger) => { triggerRef.current = trigger; setSelectedId(product.id); }} />
+            </article>
+          );
+        })}
         {!products.length && <div className="empty-row">{mode === "food" ? "Thực đơn chưa có món. Chọn Thêm món để bắt đầu." : "Chưa có sản phẩm nào. Thêm sản phẩm đầu tiên ở biểu mẫu bên trên."}</div>}
       </div>
 
