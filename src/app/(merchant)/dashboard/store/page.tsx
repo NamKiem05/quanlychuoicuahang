@@ -5,7 +5,8 @@ import { updateStoreOrderAcceptance, updateStoreOrderHours, updateStoreProfile }
 import { dashboardMessages, getMerchantContext } from "../data";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
-import { formatOrderHour, type OrderHours } from "@/lib/store-order-hours";
+import type { OrderHours } from "@/lib/store-order-hours";
+import OrderHoursEditor from "./order-hours-editor";
 import "./order-hours.css";
 import "../order-acceptance-switch.css";
 
@@ -67,24 +68,11 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
       <section className="dashboard-card merchant-order-hours" id="order-hours">
         <div className="dashboard-card-heading">
           <div><h2>Giờ nhận đơn tự động</h2></div>
-          <p>Giờ Việt Nam. Nếu giờ đóng sớm hơn giờ mở, quán nhận đơn qua nửa đêm.</p>
+          <p>Giờ Việt Nam. Mỗi ngày tối đa 3 khung giờ; giờ đóng sớm hơn giờ mở nghĩa là nhận đơn qua nửa đêm.</p>
         </div>
         {scheduleError ? <p className="dashboard-help" role="alert">Chưa tải được lịch nhận đơn.</p> : membership.role === "owner" ? (
           <form className="dashboard-form" action={updateStoreOrderHours}>
-            <label className="merchant-hours-checkbox"><input type="checkbox" name="schedule_enabled" defaultChecked={orderHours !== null} /> Áp dụng lịch nhận đơn</label>
-            <p className="dashboard-help">Bỏ chọn ngày quán nghỉ. Công tắc nhận đơn vẫn có thể tạm ngưng nhận đơn trong giờ mở cửa.</p>
-            {["Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy", "Chủ nhật"].map((label, index) => {
-              const day = (index + 1) % 7;
-              const window = orderHours?.[day];
-              return (
-                <fieldset className="merchant-hours-day" key={day}>
-                  <legend>{label}</legend>
-                  <label className="merchant-hours-checkbox"><input type="checkbox" name={`day_${day}`} defaultChecked={!orderHours || Boolean(window)} /> Nhận đơn</label>
-                  <label>Mở lúc<input type="time" name={`opens_${day}`} defaultValue={formatOrderHour(window?.[0] ?? 480)} /></label>
-                  <label>Đóng lúc<input type="time" name={`closes_${day}`} defaultValue={formatOrderHour(window?.[1] ?? 1260)} /></label>
-                </fieldset>
-              );
-            })}
+            <OrderHoursEditor hours={orderHours} />
             <button className="secondary-submit" type="submit">Lưu lịch nhận đơn</button>
           </form>
         ) : <p className="dashboard-help">Chỉ chủ cửa hàng mới chỉnh được lịch nhận đơn.</p>}

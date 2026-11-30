@@ -29,7 +29,7 @@ import { sendOrderCompletionNotice } from "@/lib/email/order-status";
 import { getMerchantContext } from "./data";
 import { getActiveMembership, activeStoreCookie, requireExpectedStore } from "@/lib/active-store";
 import { cookies } from "next/headers";
-import type { OrderHours } from "@/lib/store-order-hours";
+import { MAX_ORDER_WINDOWS, validateDayWindows, type OrderWindow } from "@/lib/store-order-hours";
 
 function formText(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
@@ -416,22 +416,27 @@ export async function updateStoreOrderHours(formData: FormData) {
   if (!store || membership?.role !== "owner") redirect("/dashboard/store?message=owner-required");
   requireExpectedStore(formData, store.id);
 
-  let hours: OrderHours | null = null;
+  // Each open day posts up to MAX_ORDER_WINDOWS windows as opens_<day>_<n> / closes_<day>_<n>.
+  let hours: (OrderWindow[] | null)[] | null = null;
   if (formData.has("schedule_enabled")) {
     hours = [];
+    const timeFormat = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+    const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
     for (let day = 0; day < 7; day++) {
       if (!formData.has(`day_${day}`)) {
         hours.push(null);
         continue;
       }
-      const opens = formText(formData, `opens_${day}`);
-      const closes = formText(formData, `closes_${day}`);
-      const timeFormat = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
-      if (!timeFormat.test(opens) || !timeFormat.test(closes) || opens === closes) {
-        redirect("/dashboard/store?message=invalid-store-order-hours#order-hours");
+      const windows: OrderWindow[] = [];
+      for (let index = 0; index < MAX_ORDER_WINDOWS; index++) {
+        if (!formData.has(`opens_${day}_${index}`)) continue;
+        const opens = formText(formData, `opens_${day}_${index}`);
+        const closes = formText(formData, `closes_${day}_${index}`);
+        if (!timeFormat.test(opens) || !timeFormat.test(closes)) redirect("/dashboard/store?message=invalid-store-order-hours#order-hours");
+        windows.push([minutes(opens), minutes(closes)]);
       }
-      const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-      hours.push([minutes(opens), minutes(closes)]);
+      if (!windows.length || validateDayWindows(windows)) redirect("/dashboard/store?message=invalid-store-order-hours#order-hours");
+      hours.push(windows.sort((a, b) => a[0] - b[0]));
     }
   }
 
