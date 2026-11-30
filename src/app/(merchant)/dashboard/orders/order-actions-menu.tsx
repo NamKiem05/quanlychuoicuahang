@@ -1,11 +1,13 @@
 "use client";
 
-import { confirmBankTransfer, decideOrderCancellation, recordOrderRefund, sendCurrentOrderNotice, updateOrderStatus } from "../actions";
+import { useState, type ReactNode } from "react";
+import { cancelUnfulfilledOrder, confirmBankTransfer, decideOrderCancellation, recordOrderRefund, sendCurrentOrderNotice, updateOrderStatus } from "../actions";
 import { featureEnabled } from "@/lib/mvp-features";
 
 type Props = { food?: boolean; quick?: boolean; orderId: string; orderCode: string; status: string; fulfillment: string; cancellationPending: boolean; canConfirmTransfer: boolean; canRefund: boolean; owner: boolean; filters: Record<string, string>; page: number };
 export default function OrderDetailActions(props: Props) {
   const canCancel = ["pending", "confirmed", "preparing"].includes(props.status);
+  const canCancelUnfulfilled = props.status === "ready" || (props.status === "out_for_delivery" && props.fulfillment === "delivery");
   function hidden() { return <><input type="hidden" name="order_id" value={props.orderId} />{!props.quick && <input type="hidden" name="reopen_order_detail" value="yes" />}<input type="hidden" name="filter_query" value={props.filters.q ?? ""} /><input type="hidden" name="filter_status" value={props.filters.filter_status ?? ""} /><input type="hidden" name="filter_page" value={props.page} />{(["payment", "from", "to", "min", "max", "sort"] as const).map((key) => <input key={key} type="hidden" name={`filter_${key}`} value={props.filters[key] ?? ""} />)}</>; }
   function statusAction(status: string, label: string, danger = false) { return <form action={updateOrderStatus} key={status} onSubmit={(e) => { if (danger && !window.confirm(`${label} ${props.orderCode}?`)) e.preventDefault(); }}>{hidden()}<button name="status" value={status} type="submit" className={danger ? "is-danger" : "is-status-next"}>{label}</button></form>; }
   const nextAction = !props.cancellationPending && <>
@@ -37,5 +39,30 @@ export default function OrderDetailActions(props: Props) {
         </>}
       </div>
     )}
+    {!props.cancellationPending && canCancelUnfulfilled && <UnfulfilledCancelForm orderCode={props.orderCode} delivery={props.fulfillment === "delivery"} hidden={hidden()} />}
   </div></section>;
+}
+
+/** Closing an order whose food is ready but could not be handed over: a reason is required. */
+function UnfulfilledCancelForm({ orderCode, delivery, hidden }: { orderCode: string; delivery: boolean; hidden: ReactNode }) {
+  const [reason, setReason] = useState("");
+  const presets = delivery
+    ? ["Giao hàng không thành công", "Khách từ chối nhận món", "Không liên lạc được khách"]
+    : ["Khách không đến lấy món", "Không liên lạc được khách"];
+  return <details className="merchant-order-unfulfilled-cancel">
+    <summary>{delivery ? "Không giao được món? Hủy đơn" : "Khách không đến lấy? Hủy đơn"}</summary>
+    <form action={cancelUnfulfilledOrder} onSubmit={(e) => { if (!window.confirm(`Hủy đơn ${orderCode}? Món đã làm sẽ không được hoàn lại số phần.`)) e.preventDefault(); }}>
+      {hidden}
+      <label>Lý do hủy
+        <select name="reason" required value={reason} onChange={(e) => setReason(e.target.value)}>
+          <option value="" disabled>Chọn lý do</option>
+          {presets.map((label) => <option key={label} value={label}>{label}</option>)}
+          <option value="other">Lý do khác</option>
+        </select>
+      </label>
+      {reason === "other" && <label>Nhập lý do<input name="reason_other" required minLength={2} maxLength={200} placeholder="Ví dụ: Quán hết nguyên liệu" /></label>}
+      <p className="dashboard-help">Món đã làm xong nên số phần không được hoàn lại. Nếu khách đã chuyển khoản, hãy hoàn tiền rồi bấm “Ghi nhận đã hoàn tiền”.</p>
+      <button type="submit" className="is-danger">Hủy đơn</button>
+    </form>
+  </details>;
 }

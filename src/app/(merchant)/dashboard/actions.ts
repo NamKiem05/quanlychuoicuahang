@@ -1039,6 +1039,28 @@ export async function sendCurrentOrderNotice(formData: FormData) {
   redirect(orderListRedirect(formData, sent ? "order-notice-sent" : "order-notice-failed"));
 }
 
+/**
+ * Cancels an order the store could not hand over after the food was ready: the customer did not
+ * collect it, or the delivery failed. A reason is required; portions are not restocked (see
+ * migration 202611300002). The database re-checks role, status and reason.
+ */
+export async function cancelUnfulfilledOrder(formData: FormData) {
+  const { supabase, userId } = await getSessionUser(formData);
+  const storeId = await getManagedStoreId(supabase, userId);
+  const orderId = formText(formData, "order_id");
+  const preset = formText(formData, "reason");
+  const reason = preset === "other" ? formText(formData, "reason_other") : preset;
+  if (!orderId || reason.length < 2 || reason.length > 200) redirect(orderListRedirect(formData, "invalid-cancel-reason"));
+
+  const { error } = await supabase.rpc("store_cancel_unfulfilled_order", {
+    requested_store_id: storeId,
+    requested_order_id: orderId,
+    requested_reason: reason,
+  });
+  if (error) redirect(orderListRedirect(formData, "order-status-failed"));
+  redirect(orderListRedirect(formData, "unfulfilled-order-cancelled"));
+}
+
 export async function decideOrderCancellation(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);

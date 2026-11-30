@@ -222,3 +222,11 @@
   .merchant-order-stat b { font-size: 18px; }
   .merchant-order-stat em { font-size: 9px; }
 }
+
+/* Cancelling an order whose food was ready but not handed over (no-show, failed delivery). */
+.merchant-order-unfulfilled-cancel { flex-basis: 100%; margin-top: 4px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+.merchant-order-unfulfilled-cancel > summary { width: fit-content; color: #b42318; font-size: 13px; font-weight: 600; cursor: pointer; }
+.merchant-order-unfulfilled-cancel form { display: grid; gap: 8px; max-width: 420px; margin-top: 10px; }
+.merchant-order-unfulfilled-cancel label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.merchant-order-unfulfilled-cancel :is(select, input) { min-height: 38px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-weight: 400; }
+.merchant-order-unfulfilled-cancel button { justify-self: start; }

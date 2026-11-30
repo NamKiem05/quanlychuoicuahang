@@ -105,6 +105,12 @@ export default async function MerchantOrdersPage({ searchParams }: { searchParam
     }
   }
   const refundsByOrder = new Map((refunds.data ?? []).map((order) => [order.id, order]));
+  // Separate query: before migration 202611300002 the column is missing and no reason is shown.
+  const cancelledOrderIds = orders?.filter((order) => order.status === "cancelled").map((order) => order.id) ?? [];
+  const { data: cancelReasonRows } = cancelledOrderIds.length
+    ? await supabase.from("orders").select("id, store_cancel_reason").eq("store_id", storeId).in("id", cancelledOrderIds).not("store_cancel_reason", "is", null)
+    : { data: [] };
+  const cancelReasonByOrder = new Map((cancelReasonRows ?? []).map((row) => [row.id, String(row.store_cancel_reason)]));
   const message = query.message ? dashboardMessages[query.message] : undefined;
 
 
@@ -173,6 +179,7 @@ export default async function MerchantOrdersPage({ searchParams }: { searchParam
                     {(cancellationPending || order.cancellation_request_status === "declined" || refund) && <section className="order-modal-section"><h3>Thông tin xử lý</h3>
                       {cancellationPending && <p className="order-modal-note">Khách yêu cầu hủy{order.cancellation_requested_at ? ` · ${new Date(order.cancellation_requested_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}` : ""}: {order.cancellation_request_reason || "Không có lý do."}</p>}
                       {order.cancellation_request_status === "declined" && <p className="order-modal-note">Yêu cầu hủy gần nhất đã bị từ chối.</p>}
+                      {cancelReasonByOrder.has(order.id) && <p className="order-modal-note">Quán hủy đơn: {cancelReasonByOrder.get(order.id)}</p>}
                       {refund && <p className="order-modal-note">{refund.refunded_at ? `Đã ghi nhận hoàn ${formatPrice(Number(refund.refund_amount_vnd))} lúc ${new Date(refund.refunded_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}.` : `Chờ hoàn ${formatPrice(Number(order.total_vnd))}.`}</p>}
                     </section>}
                     <OrderDetailActions {...actionProps} />
