@@ -4,10 +4,16 @@ import { redirect } from "next/navigation";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import SePayAutoConfirmSetup from "../store/sepay-auto-confirm-setup";
-import { updateStorePaymentSettings } from "../actions";
 import { dashboardMessages, getMerchantContext } from "../data";
+import PaymentAccountForm from "./payment-account-form";
+import "./payment.css";
 
 export const metadata: Metadata = { title: "Thanh toán | Quản lý cửa hàng" };
+
+/** Last four digits only, for the status strip. */
+function maskAccount(accountNumber: string) {
+  return accountNumber.length > 4 ? `•••• ${accountNumber.slice(-4)}` : accountNumber;
+}
 
 export default async function MerchantPaymentPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
   const [{ supabase, membership, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
@@ -23,53 +29,84 @@ export default async function MerchantPaymentPage({ searchParams }: { searchPara
   ]);
   const sepayConnection = sepayStatus as unknown as { has_key?: boolean; enabled?: boolean } | null;
   const message = query.message ? dashboardMessages[query.message] : undefined;
+  const owner = membership.role === "owner";
+  const qrEnabled = Boolean(paymentSettings?.is_enabled);
+  const bankShortName = banks.find((bank) => bank.code === paymentSettings?.bank_code)?.name ?? paymentSettings?.bank_name;
+  const autoConfirm = sepayConnection?.enabled ? "on" : sepayConnection?.has_key ? "waiting" : "off";
 
   return (
-    <main className="admin-content merchant-payment-page">
-      <div className="dashboard-kicker">THIẾT LẬP THANH TOÁN</div>
-      <h1 className="admin-page-title">Thanh toán</h1>
-      <p className="dashboard-intro">Cấu hình tài khoản nhận tiền và xác nhận chuyển khoản cho {store.name}.</p>
+    <main className="admin-content pay-page">
+      <header className="pay-header">
+        <div className="dashboard-kicker">CỬA HÀNG / THANH TOÁN</div>
+        <h1 className="admin-page-title">Thanh toán</h1>
+        <p className="dashboard-intro">Tài khoản nhận tiền và cách xác nhận chuyển khoản cho {store.name}.</p>
+      </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
-      <section className="dashboard-card payment-settings-card" id="payment-settings">
-        <div className="dashboard-card-heading">
-          <div><span className="card-number">₫</span><h2>Thanh toán QR</h2></div>
-          <p>Khoản chuyển sẽ về thẳng tài khoản ngân hàng của cửa hàng.</p>
-        </div>
-        {membership.role === "owner" ? (
-          <form className="dashboard-form payment-settings-form" action={updateStorePaymentSettings}>
-            <input type="hidden" name="__active_store_id" value={store.id} />
-            <label>Ngân hàng<select name="bank_code" required defaultValue={paymentSettings?.bank_code ?? ""}>
-              <option value="" disabled>Chọn ngân hàng</option>
-              {banks.slice().sort((a, b) => a.fullName.localeCompare(b.fullName, "vi")).map((bank) => (
-                <option value={bank.code} key={bank.code}>{bank.fullName} ({bank.code})</option>
-              ))}
-            </select></label>
-            <label>Số tài khoản<input name="account_number" required inputMode="numeric" pattern="[0-9]{6,30}" maxLength={30} defaultValue={paymentSettings?.account_number ?? ""} placeholder="Nhập số tài khoản" /></label>
-            <label>Tên chủ tài khoản<input name="account_name" required minLength={2} maxLength={100} defaultValue={paymentSettings?.account_name ?? ""} placeholder="Ví dụ: NGUYEN VAN A" /></label>
-            <label>Trạng thái<select name="is_enabled" defaultValue={paymentSettings?.is_enabled ? "true" : "false"}>
-              <option value="true">Bật thanh toán QR</option>
-              <option value="false">Tạm tắt thanh toán QR</option>
-            </select></label>
-            <p className="dashboard-help">Mỗi đơn có mã QR riêng gồm số tiền và nội dung chuyển khoản. Nếu chưa kết nối webhook, cửa hàng vẫn có thể xác nhận thanh toán thủ công trong trang Đơn hàng.</p>
-            <button className="secondary-submit" type="submit">Lưu phương thức thanh toán</button>
-          </form>
-        ) : (
-          <div className="payment-settings-summary">
-            <p>{paymentSettings?.is_enabled ? "Thanh toán QR đang bật." : "Thanh toán QR đang tắt."}</p>
-            {paymentSettings && <dl><div><dt>Ngân hàng</dt><dd>{paymentSettings.bank_name}</dd></div><div><dt>Số tài khoản</dt><dd>{paymentSettings.account_number}</dd></div><div><dt>Chủ tài khoản</dt><dd>{paymentSettings.account_name}</dd></div></dl>}
-            <p className="dashboard-help">Chỉ chủ cửa hàng mới có thể thay đổi tài khoản nhận tiền.</p>
+      <ul className="pay-status" aria-label="Tình trạng thanh toán">
+        <li className={qrEnabled ? "is-good" : "is-muted"}>
+          <span className="pay-status-dot" aria-hidden="true" />
+          <div><small>Thanh toán QR</small><b>{qrEnabled ? "Đang bật" : "Đang tắt"}</b></div>
+        </li>
+        <li className={paymentSettings ? "is-good" : "is-warn"}>
+          <span className="pay-status-dot" aria-hidden="true" />
+          <div><small>Tài khoản nhận tiền</small><b>{paymentSettings ? `${bankShortName} · ${maskAccount(paymentSettings.account_number)}` : "Chưa thiết lập"}</b></div>
+        </li>
+        <li className={autoConfirm === "on" ? "is-good" : autoConfirm === "waiting" ? "is-warn" : "is-muted"}>
+          <span className="pay-status-dot" aria-hidden="true" />
+          <div><small>Tự xác nhận (SePay)</small><b>{autoConfirm === "on" ? "Đang bật" : autoConfirm === "waiting" ? "Chờ webhook" : "Chưa kết nối"}</b></div>
+        </li>
+      </ul>
+
+      <section className="pay-card" id="payment-settings">
+        <div className="pay-card-heading">
+          <span className="pay-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10h18M5 10v8m4.5-8v8m5-8v8M19 10v8M3 21h18M12 3l9 5H3z" /></svg>
+          </span>
+          <div>
+            <h2>Tài khoản nhận tiền</h2>
+            <p>Tiền khách chuyển khoản về thẳng tài khoản ngân hàng của cửa hàng, nền tảng không giữ tiền.</p>
           </div>
-        )}
-        {membership.role === "owner" ? (
-          <SePayAutoConfirmSetup
+        </div>
+        {owner ? (
+          <PaymentAccountForm
             storeId={store.id}
-            hasKey={Boolean(sepayConnection?.has_key)}
-            enabled={Boolean(sepayConnection?.enabled)}
-            qrEnabled={Boolean(paymentSettings?.is_enabled)}
+            banks={banks.map(({ code, name, fullName }) => ({ code, name, fullName })).sort((a, b) => a.name.localeCompare(b.name, "vi"))}
+            initial={{
+              bankCode: paymentSettings?.bank_code ?? "",
+              accountNumber: paymentSettings?.account_number ?? "",
+              accountName: paymentSettings?.account_name ?? "",
+              enabled: qrEnabled,
+            }}
           />
         ) : (
-          <p className="dashboard-help">{sepayConnection?.enabled ? "Tự xác nhận thanh toán QR đang bật." : "Thanh toán QR đang chờ cửa hàng xác nhận thủ công."} Chỉ chủ cửa hàng mới có thể thiết lập kết nối.</p>
+          <div className="pay-readonly">
+            {paymentSettings ? (
+              <dl>
+                <div><dt>Ngân hàng</dt><dd>{paymentSettings.bank_name}</dd></div>
+                <div><dt>Số tài khoản</dt><dd className="pay-mono">{paymentSettings.account_number}</dd></div>
+                <div><dt>Chủ tài khoản</dt><dd>{paymentSettings.account_name}</dd></div>
+              </dl>
+            ) : <p>Cửa hàng chưa thiết lập tài khoản nhận tiền.</p>}
+            <p className="pay-hint">Chỉ chủ cửa hàng mới có thể thay đổi tài khoản nhận tiền.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="pay-card">
+        <div className="pay-card-heading">
+          <span className="pay-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>
+          </span>
+          <div>
+            <h2>Tự xác nhận khi nhận được tiền</h2>
+            <p>Kết nối SePay để đơn chuyển khoản tự chuyển sang &quot;đã thanh toán&quot;. Chưa kết nối thì bạn vẫn xác nhận thủ công trong trang Đơn hàng.</p>
+          </div>
+        </div>
+        {owner ? (
+          <SePayAutoConfirmSetup storeId={store.id} hasKey={Boolean(sepayConnection?.has_key)} enabled={Boolean(sepayConnection?.enabled)} qrEnabled={qrEnabled} />
+        ) : (
+          <p className="pay-hint">{sepayConnection?.enabled ? "Tự xác nhận thanh toán QR đang bật." : "Thanh toán QR đang được xác nhận thủ công."} Chỉ chủ cửa hàng mới có thể thiết lập kết nối.</p>
         )}
       </section>
     </main>

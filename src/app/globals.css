@@ -380,26 +380,6 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 .merchant-store-details dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid #efede6; font-size: 10px; }
 .merchant-store-details dt { color: #898b80; }
 .merchant-store-details dd { margin: 0; color: var(--green); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
-.payment-settings-card { grid-column: 1 / -1; }
-.payment-settings-form { max-width: 620px; }
-.payment-settings-summary > p { color: #73776c; font-size: 10px; line-height: 1.6; }
-.payment-settings-summary .dashboard-help { color: #929387; }
-.sepay-setup { display: grid; gap: 12px; margin-top: 18px; padding: 16px; border: 1px solid #dce9dc; border-radius: 10px; background: #f8fbf7; }
-.sepay-setup-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.sepay-setup-heading > div > b { color: #245c37; font-size: 12px; }
-.sepay-setup-heading p, .sepay-setup-note, .sepay-setup-notice { margin: 5px 0 0; color: #697468; font-size: 10px; line-height: 1.6; }
-.sepay-setup-status { flex: 0 0 auto; padding: 5px 8px; border-radius: 99px; background: #f1eadc; color: #86601f; font-size: 9px; font-weight: 700; }
-.sepay-setup-status.is-enabled { background: #dcf3e5; color: #087647; }
-.sepay-setup-steps { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: #555f55; font-size: 10px; line-height: 1.6; }
-.sepay-setup-field { display: grid; gap: 5px; }
-.sepay-setup-field > label { color: #73776c; font-size: 9px; font-weight: 650; }
-.sepay-setup-field > div { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
-.sepay-setup-field code { min-width: 0; flex: 1; overflow-wrap: anywhere; padding: 9px 10px; border: 1px solid #e1e8dd; border-radius: 7px; background: #fff; color: #28543a; font-size: 10px; }
-.sepay-setup-field button, .sepay-refresh-button { padding: 0 10px; border: 1px solid #cfe0d0; border-radius: 7px; background: #fff; color: #176b40; font-size: 9px; font-weight: 650; cursor: pointer; }
-.sepay-setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.sepay-refresh-button { min-height: 32px; }
-.sepay-setup button:disabled { opacity: .55; cursor: wait; }
-.sepay-setup-notice { margin: 0; color: #176b40; }
 .admin-page-title { margin: 9px 0 6px; color: var(--green); font-family: inherit; font-size: 34px; font-weight: 500; letter-spacing: -1px; }
 .admin-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 21px 0; }
 .admin-stat-grid article { display: flex; flex-direction: column; gap: 9px; padding: 16px; border: 1px solid #e8e4da; border-radius: 6px; background: #fffefa; }
@@ -2454,13 +2434,6 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .merchant-dashboard-shell.admin-platform-shell .order-notification-count { background: #e83e4b; }
 .merchant-dashboard-shell.admin-platform-shell .order-details-trigger { border-color: #d7e5fb; background: #f2f7ff; color: #216bd0; }
 .merchant-dashboard-shell.admin-platform-shell .order-details-trigger:hover { border-color: #b5cff2; background: #e9f2ff; }
-.merchant-dashboard-shell.admin-platform-shell .sepay-setup { border-color: #e1e8f2; background: #f8fafd; }
-.merchant-dashboard-shell.admin-platform-shell .sepay-setup-heading > div > b { color: #26364f; }
-.merchant-dashboard-shell.admin-platform-shell .sepay-setup-field code { border-color: #e1e7ef; color: #28507f; }
-.merchant-dashboard-shell.admin-platform-shell .sepay-setup-field button,
-.merchant-dashboard-shell.admin-platform-shell .sepay-refresh-button { border-color: #d7e5fb; color: #216bd0; }
-.merchant-dashboard-shell.admin-platform-shell .sepay-setup-field button:hover,
-.merchant-dashboard-shell.admin-platform-shell .sepay-refresh-button:hover { background: #f2f7ff; }
 
 @media (max-width: 900px) {
   .merchant-dashboard-shell.admin-platform-shell .merchant-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
