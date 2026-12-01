@@ -1,0 +1,49 @@
+/* /chap-thuan: accepting new legal versions. Same card look as /select-store. */
+.ct-page { display: grid; min-height: 100vh; place-items: start center; padding: clamp(20px, 5vw, 56px) 16px; background: #f3f6fb; color: #34495f; font-family: system-ui, "Segoe UI", "Noto Sans", Arial, sans-serif; }
+.ct-card { display: grid; gap: 14px; width: min(100%, 720px); padding: clamp(22px, 5vw, 40px); border: 1px solid #e1eaf5; border-radius: 20px; background: #fff; box-shadow: 0 12px 40px #263f6014; }
+.ct-logo { width: auto; height: 44px; object-fit: contain; }
+.ct-brand { color: #203957; font-size: 20px; }
+.ct-kicker { color: #7893b1; font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+.ct-card h1 { margin: 0; color: #203957; font-size: clamp(22px, 4vw, 28px); line-height: 1.25; }
+.ct-lead { margin: 0; color: #5f738b; font-size: 14.5px; line-height: 1.65; }
+.ct-documents { display: grid; gap: 12px; margin: 6px 0 0; padding: 0; list-style: none; }
+.ct-document { display: grid; gap: 10px; padding: 16px; border: 1px solid #e1eaf5; border-radius: 14px; }
+.ct-document-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 14px; }
+.ct-document h2 { margin: 0; color: #24405f; font-size: 16.5px; }
+.ct-document-head p { margin: 3px 0 0; color: #8193a8; font-size: 13px; }
+.ct-document-head a { color: #236bd0; font-size: 13px; font-weight: 700; text-decoration: none; }
+.ct-document-head a:hover { text-decoration: underline; }
+.ct-change { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fffaf0; color: #7a5a1e; font-size: 13.5px; line-height: 1.6; }
+.ct-change b { color: #5f4512; }
+.ct-reader summary { color: #236bd0; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.ct-reader-body { max-height: 360px; margin-top: 10px; padding: 14px 16px; overflow-y: auto; border: 1px solid #edf1f6; border-radius: 10px; background: #fbfcfe; color: #3b4f66; font-size: 14px; line-height: 1.7; }
+.ct-reader-body:focus-visible { outline: 2px solid #80b3f6; }
+.ct-reader-body section + section { margin-top: 14px; }
+.ct-reader-body h3 { margin: 0 0 6px; color: #24405f; font-size: 14.5px; }
+.ct-reader-body h4 { margin: 10px 0 4px; font-size: 14px; }
+.ct-reader-body p { margin: 0 0 8px; }
+.ct-reader-body ul { margin: 0 0 8px; padding-left: 20px; list-style: disc; }
+.ct-reader-body ol { margin: 0 0 8px; padding-left: 20px; list-style: decimal; }
+.ct-reader-body blockquote { margin: 0 0 8px; padding: 6px 12px; border-left: 3px solid #b9d2f2; }
+.ct-reader-body table { width: 100%; margin-bottom: 8px; border-collapse: collapse; }
+.ct-reader-body :is(td, th) { padding: 6px 8px; border: 1px solid #e1eaf5; text-align: left; vertical-align: top; }
+.ct-reader-body a { color: #236bd0; text-decoration: underline; }
+.ct-form { display: grid; gap: 12px; margin-top: 4px; padding-top: 16px; border-top: 1px solid #edf1f6; }
+.ct-consent { display: flex; align-items: flex-start; gap: 10px; color: #24405f; font-size: 14.5px; font-weight: 600; line-height: 1.55; cursor: pointer; }
+.ct-consent input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #236bd0; cursor: pointer; }
+.ct-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ct-button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 10px 18px; border: 1px solid #d8e3f0; border-radius: 11px; background: #fff; color: #34495f; font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.ct-button.is-primary { border-color: #236bd0; background: #236bd0; color: #fff; }
+.ct-button.is-primary:hover:not(:disabled) { background: #1c5db8; }
+.ct-button:disabled { cursor: not-allowed; opacity: .55; }
+.ct-form-error, .ct-error p { margin: 0; color: #b53d45; font-size: 13.5px; }
+.ct-error { display: grid; justify-items: start; gap: 10px; padding: 14px; border: 1px solid #f1d4cf; border-radius: 12px; background: #fff7f5; }
+.ct-declined { display: grid; justify-items: start; gap: 8px; padding: 16px; border: 1px solid #eedfb9; border-radius: 12px; background: #fffaf0; color: #7a5a1e; }
+.ct-declined p { margin: 0; line-height: 1.6; }
+.ct-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding-top: 6px; }
+.ct-link { padding: 0; border: 0; background: none; color: #6e829b; font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
+.ct-link:hover { color: #236bd0; text-decoration: underline; }
+.ct-page :is(button, a):focus-visible { outline: 2px solid #80b3f6; outline-offset: 2px; }
+@media (max-width: 520px) {
+  .ct-actions .ct-button { flex: 1 1 100%; }
+}

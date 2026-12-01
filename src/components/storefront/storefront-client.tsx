@@ -1175,6 +1175,7 @@ export default function StorefrontClient({ store, categories, products, reviews,
         </div>
         <div className="storefront-footer-bottom">
           <span>© 2026 {store.name}</span>
+          <Link href="/phap-ly/chinh-sach-bao-mat">Chính sách bảo mật</Link>
           <Link className="owner-footer-link" href="/login">Dành cho chủ quán ↗</Link>
         </div>
       </footer>

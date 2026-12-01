@@ -31,6 +31,15 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
     { href: "/admin/domains", label: "Tên miền & Website", icon: "domains", feature: "customDomains" },
     { label: "Quản lý giao diện", icon: "appearance", children: themeAdminMenu.map(item => ({ ...item, href: themeAdminPath(item.slug) })) },
     { href: "/admin/business-categories", label: "Danh mục ngành hàng", icon: "folders" },
+    { label: "Pháp lý & chính sách", icon: "orders", children: [
+      { label: "Tổng quan", href: "/admin/legal" },
+      { label: "Điều khoản dịch vụ", href: "/admin/legal/terms-of-service" },
+      { label: "Chính sách bảo mật", href: "/admin/legal/privacy-policy" },
+      { label: "Chính sách thanh toán", href: "/admin/legal/payment-policy" },
+      { label: "Chính sách cookie", href: "/admin/legal/cookie-policy" },
+      { label: "Giấy phép giao diện", href: "/admin/legal/theme-license" },
+      { label: "Lịch sử chấp thuận", href: "/admin/legal/chap-thuan" },
+    ] },
     { label: "Quản lý nội dung", icon: "pages", children: [
       { label: "Quản lý trang giới thiệu" },
       { label: "Quản lý bảng giá" },
@@ -38,8 +47,6 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
       { label: "Quản lý FAQ" },
       { label: "Quản lý banner" },
       { label: "Quản lý thông báo" },
-      { label: "Quản lý chính sách" },
-      { label: "Quản lý điều khoản sử dụng" },
     ] },
   ] },
   { label: "Chăm sóc khách hàng", items: [
@@ -104,7 +111,7 @@ export default function AdminNavigation({ supportOnly = false, platformName }: {
   );
 
   function isActive(href: string) {
-    return href === "/admin" || href === "/admin/themes" || href === "/admin/monitoring" || href === "/admin/shipping" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+    return href === "/admin" || href === "/admin/themes" || href === "/admin/monitoring" || href === "/admin/shipping" || href === "/admin/legal" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
   }
 
   function renderLink(item: MenuItem) {

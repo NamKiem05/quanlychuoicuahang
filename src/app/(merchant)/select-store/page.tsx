@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireMerchantAccount } from "@/lib/platform-account";
+import { requireLegalAcceptance } from "@/lib/legal/gate";
 import { signOut } from "@/app/(merchant)/dashboard/actions";
 import { selectStore } from "./actions";
 import "./select-store.css";
@@ -14,6 +15,7 @@ export default async function SelectStore({ searchParams }: { searchParams: Prom
   const userId = data?.claims?.sub;
   if (!userId) redirect("/login");
   await requireMerchantAccount(supabase);
+  await requireLegalAcceptance();
   const query = await searchParams;
   const { settings } = await getPlatformSettings();
   const branding = settings ?? defaultPlatformSettings;

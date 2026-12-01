@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireMerchantAccount } from "@/lib/platform-account";
+import { requireLegalAcceptance } from "@/lib/legal/gate";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveMembership } from "@/lib/active-store";
@@ -12,6 +13,7 @@ export async function getMerchantContext() {
 
   if (!userId) redirect("/login");
   await requireMerchantAccount(supabase);
+  await requireLegalAcceptance();
 
   const membership = await getActiveMembership(supabase, userId);
 

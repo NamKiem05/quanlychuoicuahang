@@ -91,7 +91,7 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  const protectedPath = ["/admin", "/dashboard", "/select-store", "/merchant-plan", "/api/admin", "/customer", "/staff-invitations"]
+  const protectedPath = ["/admin", "/dashboard", "/select-store", "/merchant-plan", "/chap-thuan", "/api/admin", "/customer", "/staff-invitations"]
     .some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
   const authFlow = path === "/login" || path === "/auth" || path.startsWith("/auth/");
   if (auth?.claims?.sub && !authFlow) {

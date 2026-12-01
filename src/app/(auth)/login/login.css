@@ -370,3 +370,10 @@
 }
 .store-auth-social-google { color: #1a57c4; background: #fff; }
 .store-auth-social-facebook { color: #fff; background: #1877f2; }
+
+/* Sign-up consent line under the submit button. */
+.store-auth-legal { margin: 2px 0 0; color: #64748b; font-size: 12.5px; line-height: 1.55; text-align: center; }
+.store-auth-legal a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.store-auth-consent { display: flex; align-items: flex-start; gap: 9px; margin: 2px 0 0; color: var(--auth-text); font-size: 13px; line-height: 1.55; cursor: pointer; }
+.store-auth-consent input { flex: none; width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--auth-blue); cursor: pointer; }
+.store-auth-consent a { color: var(--auth-link); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }

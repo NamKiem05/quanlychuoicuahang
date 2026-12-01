@@ -22,6 +22,7 @@
 .platform-notice-kind,.platform-notice-new { display: inline-block; padding: 5px 8px; border-radius: 6px; background: #edf4ff; color: #3970b5; font-size: 10px; font-weight: 700; }
 .platform-notice-kind.is-maintenance { background: #fff5e5; color: #a97222; }
 .platform-notice-kind.is-payment,.platform-notice-kind.is-expiry { background: #fff0ed; color: #bc5b49; }
+.platform-notice-kind.is-legal { background: #edf3fc; color: #1150aa; }
 .platform-notice-kind.is-feature { background: #e9f8ef; color: #208354; }
 .platform-notice-new { margin-left: 7px; background: #dcecff; color: #2169c9; }
 .platform-notice-item > p { color: #60738a; font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -57,6 +57,13 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
   useEffect(() => { let cancelled = false; void supabase.from("platform_general_settings").select("platform_name, logo_url").eq("id", true).maybeSingle().then(({ data }) => { if (!cancelled && data) setBranding(data); }); return () => { cancelled = true; }; }, [supabase]);
   const [signupEnabled, setSignupEnabled] = useState<boolean | null>(null);
   useEffect(() => { let cancelled = false; void supabase.from("platform_operations_settings").select("public_signup_enabled").eq("id", true).maybeSingle().then(({ data }) => { if (!cancelled && data) setSignupEnabled(data.public_signup_enabled === true); }); return () => { cancelled = true; }; }, [supabase]);
+  // Legal versions a new merchant must accept (empty until an admin publishes one that requires it).
+  // If this fails, signup still works and the /chap-thuan page asks after the first sign-in.
+  const [legalRequirements, setLegalRequirements] = useState<{ version_id: string; slug: string; title: string }[]>([]);
+  const [legalAccepted, setLegalAccepted] = useState(false);
+  useEffect(() => { let cancelled = false; void supabase.rpc("legal_signup_requirements").then(({ data }) => { if (!cancelled && Array.isArray(data)) setLegalRequirements(data); }); return () => { cancelled = true; }; }, [supabase]);
+  const merchantSignup = mode === "signup" && !returnStore && !customerOrdersNext && !customerAccountNext;
+  const legalStatement = `Tôi đã đọc và đồng ý với ${legalRequirements.map((item) => item.title).join(" và ")}.`;
 
   function callbackUrl() {
     const url = new URL("/auth/callback", window.location.origin);
@@ -133,11 +140,20 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
           setErrorMessage("Hãy nhập mật khẩu ít nhất 8 ký tự và xác nhận đúng mật khẩu.");
           return;
         }
+        const legalVersions = merchantSignup ? legalRequirements.map((item) => item.version_id) : [];
+        if (legalVersions.length && !legalAccepted) {
+          setErrorMessage("Hãy đọc và đánh dấu đồng ý với các văn bản bên dưới trước khi tạo tài khoản.");
+          return;
+        }
 
         const { data, error } = await supabase.auth.signUp({
           email: address, password,
           options: {
-            data: { display_name: name.trim(), phone: normalizedPhone, requested_plan: plan?.id },
+            data: {
+              display_name: name.trim(), phone: normalizedPhone, requested_plan: plan?.id,
+              // Recorded by the database (trigger auth_user_created_legal_acceptance) for versions still in effect.
+              ...(legalVersions.length ? { legal_acceptance: { version_ids: legalVersions, statement: legalStatement, client_time: new Date().toISOString() } } : {}),
+            },
             emailRedirectTo: callbackUrl().href,
           },
         });
@@ -283,6 +299,12 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
                   <input id="store-auth-confirmation" type={showPassword ? "text" : "password"} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="new-password" required minLength={8} placeholder="Nhập lại mật khẩu" />
                 </span>
               </label>}
+              {merchantSignup && legalRequirements.length > 0 && (
+                <label className="store-auth-consent">
+                  <input type="checkbox" checked={legalAccepted} onChange={(event) => setLegalAccepted(event.target.checked)} required />
+                  <span>Tôi đã đọc và đồng ý với {legalRequirements.map((item, index) => <span key={item.version_id}>{index > 0 && " và "}<Link href={`/phap-ly/${item.slug}`} target="_blank">{item.title}</Link></span>)}.</span>
+                </label>
+              )}
               {signingUp && signupEnabled === false && <p className="store-auth-message" role="status">Đăng ký tài khoản mới đang tạm dừng.</p>}
               {errorMessage && <p className="store-auth-message" role="alert">{errorMessage}</p>}
               {notice && <p className="store-auth-message" role="status">{notice}</p>}
@@ -291,6 +313,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
                 {isSubmitting && <span className="store-auth-spinner" aria-hidden="true" />}
                 {isSubmitting ? "Đang xử lý…" : signingUp ? "Tạo tài khoản" : "Đăng nhập"}
               </button>
+              {signingUp && !merchantSignup && <p className="store-auth-legal">Xem <Link href="/phap-ly/chinh-sach-bao-mat" target="_blank">Chính sách bảo mật</Link> để biết cách dữ liệu của bạn được xử lý.</p>}
             </form>
             {!signingUp && <>
               <div className="store-auth-oauth-divider">Hoặc đăng nhập với</div>

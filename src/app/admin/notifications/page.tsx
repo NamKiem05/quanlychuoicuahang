@@ -4,7 +4,7 @@ import { requirePlatformAdminAccess } from "@/lib/platform-account";
 import NotificationForm from "./notification-form";
 import "@/components/admin/platform-notifications.css";
 
-const categories: Record<string, string> = { general: "Thông báo chung", maintenance: "Bảo trì", feature: "Cập nhật tính năng", payment: "Thanh toán", expiry: "Hết hạn dịch vụ" };
+const categories: Record<string, string> = { general: "Thông báo chung", maintenance: "Bảo trì", feature: "Cập nhật tính năng", payment: "Thanh toán", expiry: "Hết hạn dịch vụ", legal: "Chính sách & điều khoản" };
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 const messages: Record<string, string> = { sent: "Đã gửi thông báo trong ứng dụng.", invalid: "Thông tin thông báo chưa hợp lệ.", disabled: "Loại thông báo này đang bị tắt trong cấu hình hệ thống.", "too-long": "Nội dung vượt giới hạn cấu hình trong Cấu hình hệ thống.", "no-recipients": "Không có cửa hàng phù hợp với đối tượng đã chọn; chưa gửi thông báo.", failed: "Chưa gửi được thông báo. Kiểm tra quyền và cơ sở dữ liệu." };
 export default async function AdminNotifications({ searchParams }: { searchParams: Promise<{ message?: string; page?: string }> }) {

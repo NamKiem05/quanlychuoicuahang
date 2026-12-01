@@ -3,7 +3,7 @@ import { getMerchantContext } from "../data";
 import { markNoticeRead } from "./actions";
 import "@/components/admin/platform-notifications.css";
 
-const categories: Record<string, string> = { general: "Thông báo chung", maintenance: "Bảo trì", feature: "Cập nhật tính năng", payment: "Thanh toán", expiry: "Hết hạn dịch vụ" };
+const categories: Record<string, string> = { general: "Thông báo chung", maintenance: "Bảo trì", feature: "Cập nhật tính năng", payment: "Thanh toán", expiry: "Hết hạn dịch vụ", legal: "Chính sách & điều khoản" };
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 export default async function MerchantNotifications({ searchParams }: { searchParams: Promise<{ message?: string; page?: string }> }) {
   const [{ supabase, store, userId }, query] = await Promise.all([getMerchantContext(), searchParams]);
