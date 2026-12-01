@@ -9,6 +9,7 @@ import { isPlanCode } from "@/lib/merchant-plans";
 import { loginDestination, resolveLoginDestination } from "@/lib/auth/login-destination";
 import { minimumPasswordLength, passwordStrength } from "@/lib/auth/password";
 import { AuthIcon } from "../auth-icon";
+import AuthShowcase from "./auth-showcase";
 import "./login.css";
 
 export default function LoginFormFromUrl() {
@@ -63,7 +64,13 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
   const [legalAccepted, setLegalAccepted] = useState(false);
   useEffect(() => { let cancelled = false; void supabase.rpc("legal_signup_requirements").then(({ data }) => { if (!cancelled && Array.isArray(data)) setLegalRequirements(data); }); return () => { cancelled = true; }; }, [supabase]);
   const merchantSignup = mode === "signup" && !returnStore && !customerOrdersNext && !customerAccountNext;
-  const legalStatement = `Tôi đã đọc và đồng ý với ${legalRequirements.map((item) => item.title).join(" và ")}.`;
+  // The terms and the privacy policy are always listed; other documents that require acceptance are added.
+  const consentDocuments = [
+    { slug: "dieu-khoan-dich-vu", title: "Điều khoản dịch vụ" },
+    { slug: "chinh-sach-bao-mat", title: "Chính sách bảo mật" },
+    ...legalRequirements.filter((item) => item.slug !== "dieu-khoan-dich-vu" && item.slug !== "chinh-sach-bao-mat"),
+  ].map((item) => legalRequirements.find((required) => required.slug === item.slug) ?? item);
+  const legalStatement = `Tôi đã đọc và đồng ý với ${consentDocuments.map((item) => item.title).join(" và ")}.`;
 
   function callbackUrl() {
     const url = new URL("/auth/callback", window.location.origin);
@@ -141,7 +148,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
           return;
         }
         const legalVersions = merchantSignup ? legalRequirements.map((item) => item.version_id) : [];
-        if (legalVersions.length && !legalAccepted) {
+        if (merchantSignup && !legalAccepted) {
           setErrorMessage("Hãy đọc và đánh dấu đồng ý với các văn bản bên dưới trước khi tạo tài khoản.");
           return;
         }
@@ -223,27 +230,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
           <div className="store-auth-brand-copy">
             <p>Website bán hàng của riêng bạn.</p>
             <span>Quản lý sản phẩm, theo dõi đơn hàng và vận hành cửa hàng tại một nơi.</span>
-            <svg className="store-auth-network" viewBox="0 0 470 240" aria-hidden="true">
-              <defs>
-                <linearGradient id="store-auth-network-gradient" x2="1" y2="1">
-                  <stop offset="0" stopColor="#4b63ff" />
-                  <stop offset="1" stopColor="#2fd3f0" />
-                </linearGradient>
-              </defs>
-              <path className="store-auth-network-links" d="M70 50 235 120 110 190 70 50M235 25V120L390 45 400 180 235 120" />
-              <circle className="store-auth-network-halo" cx="235" cy="120" r="30" />
-              <circle cx="235" cy="120" r="20" fill="url(#store-auth-network-gradient)" />
-              <g className="store-auth-network-nodes">
-                <circle cx="70" cy="50" r="9" /><circle cx="110" cy="190" r="9" />
-                <circle cx="390" cy="45" r="9" /><circle cx="400" cy="180" r="9" />
-                <circle cx="235" cy="25" r="9" />
-              </g>
-              <text x="70" y="79" textAnchor="middle">Sản phẩm</text>
-              <text x="110" y="220" textAnchor="middle">Đơn hàng</text>
-              <text x="390" y="73" textAnchor="middle">Khách hàng</text>
-              <text x="400" y="210" textAnchor="middle">Vận chuyển</text>
-              <text x="250" y="29">Cửa hàng</text>
-            </svg>
+            <AuthShowcase />
           </div>
         </aside>
         <section className="store-auth-content" data-mode={mode} aria-labelledby="store-auth-title">
@@ -299,10 +286,10 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
                   <input id="store-auth-confirmation" type={showPassword ? "text" : "password"} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="new-password" required minLength={8} placeholder="Nhập lại mật khẩu" />
                 </span>
               </label>}
-              {merchantSignup && legalRequirements.length > 0 && (
+              {merchantSignup && (
                 <label className="store-auth-consent">
                   <input type="checkbox" checked={legalAccepted} onChange={(event) => setLegalAccepted(event.target.checked)} required />
-                  <span>Tôi đã đọc và đồng ý với {legalRequirements.map((item, index) => <span key={item.version_id}>{index > 0 && " và "}<Link href={`/phap-ly/${item.slug}`} target="_blank">{item.title}</Link></span>)}.</span>
+                  <span>Tôi đã đọc và đồng ý với {consentDocuments.map((item, index) => <span key={item.slug}>{index > 0 && " và "}<Link href={`/phap-ly/${item.slug}`} target="_blank">{item.title}</Link></span>)}.</span>
                 </label>
               )}
               {signingUp && signupEnabled === false && <p className="store-auth-message" role="status">Đăng ký tài khoản mới đang tạm dừng.</p>}
@@ -320,7 +307,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
               <div className="store-auth-social">
                 {(["google", "facebook"] as const).map((provider) => (
                   <button key={provider} type="button" disabled={isBusy} onClick={() => void signInWithProvider(provider)}>
-                    <span className={`store-auth-social-mark store-auth-social-${provider}`} aria-hidden="true">{provider === "google" ? "G" : "f"}</span>
+                    <span className={`store-auth-social-mark store-auth-social-${provider}`} aria-hidden="true">{provider === "google" ? <GoogleLogo /> : "f"}</span>
                     {oauthProvider === provider ? "Đang chuyển hướng…" : provider === "google" ? "Google" : "Facebook"}
                   </button>
                 ))}
@@ -335,5 +322,17 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
         </section>
       </div>
     </main>
+  );
+}
+
+/** The multicolour Google "G", as Google asks for on "Sign in with Google" buttons. */
+function GoogleLogo() {
+  return (
+    <svg viewBox="0 0 48 48" width="18" height="18">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
   );
 }

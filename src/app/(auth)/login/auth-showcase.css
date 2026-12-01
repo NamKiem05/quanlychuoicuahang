@@ -1,0 +1,166 @@
+/* 3D showcase in the sign-in brand panel (auth-showcase.tsx). CSS 3D transforms only. */
+.auth-showcase {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  height: clamp(300px, 46vh, 420px);
+  margin-top: clamp(20px, 4vh, 40px);
+  perspective: 1300px;
+  perspective-origin: 50% 40%;
+  pointer-events: none;
+  user-select: none;
+}
+.auth-showcase-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: 70%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(75 99 255 / 45%), rgb(47 211 240 / 12%) 60%, transparent);
+  filter: blur(18px);
+  transform: translateX(-50%);
+}
+.auth-showcase-stage {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(12deg + var(--tilt-x))) rotateY(calc(-20deg + var(--tilt-y)));
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+
+/* Orbit ring lying around the phone */
+.auth-showcase-ring {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 360px;
+  height: 360px;
+  margin: -180px 0 0 -180px;
+  border: 1px dashed rgb(109 130 255 / 45%);
+  border-radius: 50%;
+  transform: rotateX(76deg) translateZ(-40px);
+}
+.auth-showcase-ring span {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #2fd3f0;
+  box-shadow: 0 0 14px #2fd3f0;
+}
+
+/* Phone */
+.auth-phone {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 186px;
+  height: 334px;
+  margin: -167px 0 0 -93px;
+  padding: 10px;
+  border: 1px solid #34407c;
+  border-radius: 30px;
+  background: linear-gradient(160deg, #1a2350, #0b1022 60%);
+  box-shadow: 0 50px 70px -30px rgb(0 0 0 / 75%), inset 0 0 0 1px rgb(255 255 255 / 6%);
+  transform: translateZ(0);
+  transform-style: preserve-3d;
+}
+.auth-phone::before { /* the phone's depth */
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  background: #050816;
+  transform: translateZ(-14px);
+  content: "";
+}
+.auth-phone-screen {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  height: 100%;
+  padding: 12px 10px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #f7f8fc;
+  color: #1c2440;
+  font-size: 9.5px;
+  transform: translateZ(1px);
+}
+.auth-phone-header { display: flex; align-items: center; gap: 6px; }
+.auth-phone-logo { width: 18px; height: 18px; border-radius: 6px; background: linear-gradient(135deg, #f97316, #fb7185); }
+.auth-phone-header b { flex: 1; font-size: 10.5px; }
+.auth-phone-header i { padding: 2px 6px; border-radius: 10px; background: #dcfce7; color: #15803d; font-size: 8px; font-style: normal; font-weight: 700; }
+.auth-phone-banner { display: grid; gap: 2px; padding: 12px 10px; border-radius: 12px; background: linear-gradient(135deg, #4b63ff, #2fd3f0); color: #fff; }
+.auth-phone-banner b { font-size: 11.5px; }
+.auth-phone-banner small { opacity: .85; font-size: 8.5px; }
+.auth-phone-item { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgb(28 36 64 / 8%); }
+.auth-phone-item > span:nth-child(2) { display: grid; flex: 1; gap: 1px; }
+.auth-phone-item b { font-size: 9.5px; }
+.auth-phone-item small { color: #4b63ff; font-size: 9px; font-weight: 700; }
+.auth-phone-thumb { width: 30px; height: 30px; border-radius: 8px; }
+.auth-phone-thumb.is-amber { background: linear-gradient(135deg, #fbbf24, #f97316); }
+.auth-phone-thumb.is-rose { background: linear-gradient(135deg, #fb7185, #e11d48); }
+.auth-phone-thumb.is-teal { background: linear-gradient(135deg, #5eead4, #0d9488); }
+.auth-phone-add { display: grid; width: 18px; height: 18px; place-items: center; border-radius: 50%; background: #1c2440; color: #fff; font-weight: 700; }
+.auth-phone-cart { display: flex; justify-content: space-between; margin-top: 4px; padding: 9px 10px; border-radius: 11px; background: #1c2440; color: #fff; font-size: 9.5px; }
+
+/* Floating cards: the wrapper sets the depth, the inner element floats */
+.auth-float { position: absolute; transform-style: preserve-3d; }
+.auth-float-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid rgb(109 130 255 / 38%);
+  border-radius: 14px;
+  background: rgb(14 20 46 / 82%);
+  box-shadow: 0 24px 40px -18px rgb(0 0 0 / 70%), inset 0 1px 0 rgb(255 255 255 / 6%);
+  color: #eef1ff;
+  backdrop-filter: blur(10px);
+  white-space: nowrap;
+}
+.auth-float-inner small { display: block; color: #a4b0d7; font-size: 11px; }
+.auth-float-inner b { display: block; font-size: 13.5px; }
+.auth-float-icon { display: grid; flex: none; width: 30px; height: 30px; place-items: center; border-radius: 9px; font-size: 14px; font-weight: 800; }
+.auth-float-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.auth-float-icon.is-blue { background: rgb(75 99 255 / 22%); color: #8fa0ff; }
+.auth-float-icon.is-green { background: rgb(52 211 153 / 18%); color: #34d399; }
+.auth-float-icon.is-amber { background: rgb(251 191 36 / 18%); color: #fbbf24; }
+.auth-float-badge { margin-left: 4px; padding: 3px 8px; border-radius: 10px; background: #4b63ff; color: #fff; font-size: 10.5px; font-style: normal; font-weight: 700; }
+
+.auth-float.is-order { left: 2%; top: 14%; transform: translateZ(90px); }
+.auth-float.is-paid { right: 0; top: 4%; transform: translateZ(55px); }
+.auth-float.is-revenue { right: 2%; bottom: 10%; transform: translateZ(130px); }
+.auth-float.is-revenue .auth-float-inner { display: grid; gap: 4px; padding: 13px 16px; }
+.auth-float.is-revenue b { font-size: 18px; }
+.auth-float-bars { display: flex; align-items: flex-end; gap: 5px; height: 38px; margin-top: 4px; }
+.auth-float-bars span { width: 10px; border-radius: 3px 3px 1px 1px; background: linear-gradient(#2fd3f0, #4b63ff); }
+.auth-float.is-rating { left: 6%; bottom: 8%; transform: translateZ(70px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-showcase-ring { animation: auth-orbit 14s linear infinite; }
+  .auth-float-inner { animation: auth-bob 6s ease-in-out infinite; }
+  .auth-float.is-paid .auth-float-inner { animation-delay: -1.5s; }
+  .auth-float.is-revenue .auth-float-inner { animation-delay: -3s; }
+  .auth-float.is-rating .auth-float-inner { animation-delay: -4.5s; }
+  .auth-phone { animation: auth-phone-float 8s ease-in-out infinite; }
+}
+@keyframes auth-orbit { to { transform: rotateX(76deg) translateZ(-40px) rotateZ(360deg); } }
+@keyframes auth-bob { 50% { transform: translateY(-10px); } }
+@keyframes auth-phone-float { 50% { transform: translateZ(0) translateY(-8px); } }
+
+/* Narrow panels: scale the scene down; the brand panel hides it on mobile. */
+@media (max-width: 1280px) {
+  .auth-showcase { height: clamp(280px, 42vh, 360px); }
+  .auth-showcase-stage { scale: .86; }
+}
+@media (max-width: 900px) {
+  .auth-showcase { display: none; }
+}
