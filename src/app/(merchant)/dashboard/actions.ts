@@ -17,6 +17,7 @@ import { getMerchantPlanStatus, requireMerchantFeature } from "@/lib/merchant-bi
 import { requireMerchantAccount } from "@/lib/platform-account";
 import { allowedStoreCategoryIds } from "@/lib/mvp-store-categories";
 import { normalizeFacebook, normalizeZalo } from "@/lib/store-social";
+import { isReservedStoreSlug } from "@/lib/reserved-store-slugs";
 import { requireFeature } from "@/lib/mvp-features";
 import {
   getStoreBannerUrls,
@@ -205,6 +206,7 @@ export async function createStore(formData: FormData) {
   const longitudeText = formText(formData, "longitude");
 
   if (name.length < 2 || name.length > 120 || !slug || slug.length > 80) redirect("/dashboard?message=invalid-store");
+  if (isReservedStoreSlug(slug)) redirect("/dashboard?message=invalid-reserved-store-slug");
   if (Boolean(latitudeText) !== Boolean(longitudeText)) redirect("/dashboard?message=invalid-location");
 
   let location: string | null = null;
@@ -312,6 +314,8 @@ export async function updateStoreProfile(formData: FormData) {
     .eq("id", membership.store_id);
 
   if (error?.code === "23505") redirect("/dashboard/store?message=store-slug-taken");
+  // A changed slug that names an app route (migration 202612010003 trigger).
+  if (error?.message === "reserved_store_slug") redirect("/dashboard/store?message=invalid-reserved-store-slug");
   redirect(error ? "/dashboard/store?message=store-profile-update-failed" : "/dashboard/store?message=store-profile-updated");
 }
 
