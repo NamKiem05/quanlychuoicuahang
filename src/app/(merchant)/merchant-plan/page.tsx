@@ -4,12 +4,13 @@ import BankTransferQr from "@/components/retail/bank-transfer-qr";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { signOut } from "@/app/(merchant)/dashboard/actions";
 import { getMerchantContext } from "@/app/(merchant)/dashboard/data";
-import { getMerchantPlanPaymentAvailability, getMerchantPlanStatus, getMerchantTrial, getMerchantPlanWebhookSecret, getPlatformBankAccount } from "@/lib/merchant-billing";
+import { getMerchantPlanStatus, getMerchantTrial, getMerchantPlanWebhookSecret, getPlatformBankAccount, merchantPlanPaymentMethods } from "@/lib/merchant-billing";
 import { formatPlanAmount, isPlanFeature, loadServicePlans, monthlyPrice, planByCode, planFeatureLabel, planPeriodLabel, type ServicePlan } from "@/lib/merchant-plans";
 import { invoiceCode, invoiceDay, invoiceMoney, invoiceStatusLabel } from "@/lib/admin/invoices";
-import { requestMerchantPlan } from "./actions";
+import { payMerchantPlanWithVnpay, requestMerchantPlan } from "./actions";
 import PaymentRefresh from "./payment-refresh";
 import CancelPayment from "./cancel-payment";
+import PaymentMethodPicker from "./payment-method-picker";
 import "./merchant-plan.css";
 
 export const metadata: Metadata = { title: "Gói dịch vụ | Gần Đây" };
@@ -25,6 +26,9 @@ const messages: Record<string, string> = {
   "payment-cancelled": "Đã hủy yêu cầu thanh toán. Bạn có thể chọn lại gói.",
   "payment-changed": "Trạng thái thanh toán đã thay đổi. Hãy kiểm tra thông tin bên dưới.",
   "cancel-failed": "Chưa hủy được yêu cầu. Vui lòng thử lại sau.",
+  "vnpay-unavailable": "Thanh toán qua VNPay hiện chưa sẵn sàng. Bạn có thể chuyển khoản bằng mã QR.",
+  "vnpay-failed": "Chưa mở được cổng thanh toán VNPay. Vui lòng thử lại sau.",
+  "quote-expiring": "Mức giá nâng cấp sắp hết hạn. Hãy hủy yêu cầu và tạo lại để có giá mới.",
 };
 
 const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
@@ -35,14 +39,14 @@ const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
 
 export default async function MerchantPlanPage({ searchParams }: { searchParams: Promise<{ message?: string; feature?: string }> }) {
   const [{ supabase, userId, store, requestedPlan }, query] = await Promise.all([getMerchantContext(), searchParams]);
-  const [pending, planStatus, catalog, owner, cancellationSchema, paymentAvailability, invoices, trial] = await Promise.all([
+  const [pending, planStatus, catalog, owner, cancellationSchema, methods, invoices, trial] = await Promise.all([
     supabase.from("merchant_plan_payments").select("plan, amount_vnd, period_months, transfer_code, upgrade_amount_vnd, upgrade_expires_at").eq("user_id", userId).eq("status", "pending").maybeSingle(),
     getMerchantPlanStatus(supabase),
     // Plans on sale and retired ones (names of current or pending payments); drafts stay hidden.
     loadServicePlans(supabase),
     store ? supabase.rpc("get_store_billing_owner", { requested_store: store.id }).maybeSingle<{ billing_owner_id: string | null }>() : { data: null },
     supabase.from("merchant_plan_payments").select("cancelled_at").eq("user_id", userId).limit(0),
-    getMerchantPlanPaymentAvailability(supabase),
+    merchantPlanPaymentMethods(supabase),
     supabase.rpc("my_service_invoices"),
     getMerchantTrial(supabase),
   ]);
@@ -55,9 +59,11 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
   const nextPlan = planByCode(plans, status?.next_plan);
   const pendingPlan = planByCode(plans, pending.data?.plan);
   const preferredPlan = planByCode(onSale, requestedPlan);
+  const paymentAvailability = methods.availability;
   const bank = getPlatformBankAccount();
+  // Pending transfers are still matched while SePay is switched off for new requests.
   const existingPaymentReady = Boolean(bank && getMerchantPlanWebhookSecret());
-  const paymentReady = existingPaymentReady && paymentAvailability.enabled;
+  const paymentReady = methods.sepay || methods.vnpay;
   const billingErrors = [pending.error, planStatus.error, catalog.error, "error" in owner ? owner.error : null];
   const billingAvailable = !billingErrors.some(Boolean);
   const migrationMissing = billingErrors.some((error) =>
@@ -131,13 +137,28 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
                 <span className="merchant-plan-pending">Chờ thanh toán</span>
               </header>
               {upgrade && <p>Chuyển khoản trước {dateFormatter.format(new Date(upgrade.upgrade_expires_at))}. Sau khi nâng cấp, ngày hết hạn vẫn giữ nguyên.</p>}
-              {bank && existingPaymentReady ? (
-                <BankTransferQr details={{ ...bank, amount: upgrade?.upgrade_amount_vnd ?? pending.data.amount_vnd, reference: pending.data.transfer_code }} />
+              {methods.vnpay || (bank && existingPaymentReady) ? (
+                <PaymentMethodPicker
+                  amountLabel={formatPlanAmount(upgrade?.upgrade_amount_vnd ?? pending.data.amount_vnd)}
+                  vnpay={methods.vnpay ? (
+                    <form className="merchant-plan-vnpay" action={payMerchantPlanWithVnpay}>
+                      <input type="hidden" name="payment_code" value={pending.data.transfer_code} />
+                      <p>Bạn sẽ được chuyển sang cổng VNPay để thanh toán. Gói kích hoạt ngay khi VNPay xác nhận.</p>
+                      <button type="submit" className="merchant-plan-button">Thanh toán qua VNPay <span aria-hidden="true">→</span></button>
+                    </form>
+                  ) : undefined}
+                  transfer={bank && existingPaymentReady ? (
+                    <>
+                      <BankTransferQr details={{ ...bank, amount: upgrade?.upgrade_amount_vnd ?? pending.data.amount_vnd, reference: pending.data.transfer_code }} />
+                      <p className="merchant-plan-method-note">Gói tự kích hoạt khi hệ thống xác nhận đúng số tiền và nội dung chuyển khoản.</p>
+                    </>
+                  ) : undefined}
+                />
               ) : (
-                <p>Thông tin chuyển khoản hiện chưa sẵn sàng. Nếu đã chuyển, hãy kiểm tra trạng thái bên dưới.</p>
+                <p>Thông tin thanh toán hiện chưa sẵn sàng. Nếu đã chuyển khoản, hãy kiểm tra trạng thái bên dưới.</p>
               )}
               <div className="merchant-plan-payment-actions">
-                <p role="status">Gói tự kích hoạt khi hệ thống xác nhận đúng số tiền và nội dung chuyển khoản.</p>
+                <p role="status">Đã thanh toán? Trang tự kiểm tra trạng thái mỗi vài giây.</p>
                 <div>
                   <PaymentRefresh />
                   {!cancellationSchema.error && <CancelPayment paymentCode={pending.data.transfer_code} />}
@@ -157,7 +178,7 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
                 ))}
                 {renewal && (
                   <PlanCard option={renewal} preferred={false} note={trialActive ? `Thanh toán ${renewal.billing_months} tháng để dùng tiếp, bắt đầu khi hết thời gian dùng thử.` : `Gia hạn thêm ${renewal.billing_months} tháng, tính từ ngày hết hạn hiện tại.`}>
-                    <PlanButton code={renewal.code} label={trialActive ? "Thanh toán để dùng tiếp" : "Tạo mã QR gia hạn"} />
+                    <PlanButton code={renewal.code} label={trialActive ? "Thanh toán để dùng tiếp" : methods.sepay ? "Tạo mã QR gia hạn" : "Gia hạn"} />
                   </PlanCard>
                 )}
                 {upgrades.map((option) => (
@@ -174,7 +195,7 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
             </section>
           ) : (
             <>
-              <p className="merchant-plan-notice" role="status">{paymentAvailability.error ? "Chưa kiểm tra được trạng thái thanh toán. Vui lòng thử lại sau." : !paymentAvailability.enabled ? "Thanh toán mới hiện đang tạm dừng." : "Thanh toán đang chờ cấu hình tài khoản ngân hàng và SePay."}</p>
+              <p className="merchant-plan-notice" role="status">{paymentAvailability.error ? "Chưa kiểm tra được trạng thái thanh toán. Vui lòng thử lại sau." : !paymentAvailability.enabled ? "Thanh toán mới hiện đang tạm dừng." : "Thanh toán đang chờ cấu hình (chuyển khoản SePay hoặc VNPay)."}</p>
               {!plan && <PlanOptions plans={onSale} preferredCode={preferredPlan?.code} />}
             </>
           )}

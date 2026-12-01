@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getBankByCode } from "@viet-qr/core";
 import { createClient } from "@/lib/supabase/server";
 import { allPlanFeatures, isPlanFeature, type PlanFeature } from "@/lib/merchant-plans";
+import { getVnpayConfig } from "@/lib/payments/vnpay";
 
 type BillingClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -28,6 +29,22 @@ export async function getMerchantPlanPaymentAvailability(client: BillingClient) 
     return { enabled: false, migrationMissing: false, error: true };
   }
   return { enabled: data?.sepay_enabled === true, migrationMissing: false, error: !data };
+}
+
+/**
+ * Which payment methods can take a new plan payment: SePay bank transfer (switch, bank account and
+ * webhook key) and VNPay (switch from migration 202612010009, merchant keys and the service role the
+ * IPN route needs). Before that migration the VNPay switch does not exist and VNPay stays off.
+ */
+export async function merchantPlanPaymentMethods(client: BillingClient) {
+  const [availability, vnpaySwitch] = await Promise.all([
+    getMerchantPlanPaymentAvailability(client),
+    client.from("platform_payment_settings").select("vnpay_enabled").eq("id", true).maybeSingle(),
+  ]);
+  const sepay = availability.enabled && Boolean(getPlatformBankAccount() && getMerchantPlanWebhookSecret());
+  const vnpay = !vnpaySwitch.error && vnpaySwitch.data?.vnpay_enabled === true
+    && Boolean(getVnpayConfig() && process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
+  return { sepay, vnpay, availability };
 }
 
 export type MerchantPlanStatus = {

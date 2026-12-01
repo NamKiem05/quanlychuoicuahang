@@ -80,3 +80,37 @@
   .merchant-plan-payment .bank-transfer-qr { width: min(100%, 228px); justify-self: center; }
   .merchant-plan-active .merchant-plan-button { width: 100%; }
 }
+
+/* VNPay: pay button on a pending payment, and the return page. */
+.merchant-plan-vnpay-result { border-left-width: 4px; }
+.merchant-plan-vnpay-result[data-tone="success"] { border-left-color: #17643e; }
+.merchant-plan-vnpay-result[data-tone="waiting"] { border-left-color: #c98a1b; }
+.merchant-plan-vnpay-result[data-tone="error"] { border-left-color: #b4473a; }
+.merchant-plan-vnpay-check { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.merchant-plan-vnpay-check p { margin: 0; color: var(--plan-muted); font-size: 13px; }
+/* Payment method choice on a pending plan payment (payment-method-picker.tsx). */
+.merchant-plan-methods { display: grid; gap: 14px; margin-top: 14px; }
+.merchant-plan-method-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
+.merchant-plan-method-options legend { grid-column: 1 / -1; margin-bottom: 10px; padding: 0; color: var(--plan-muted); font-size: 13px; font-weight: 700; }
+.merchant-plan-method { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 14px 44px 14px 14px; border: 1.5px solid var(--plan-border); border-radius: 13px; background: #fff; cursor: pointer; transition: border-color .15s, background-color .15s, box-shadow .15s; }
+.merchant-plan-method:hover { border-color: #a9c6ee; }
+.merchant-plan-method[data-selected] { border-color: var(--plan-blue); background: #f5f9ff; box-shadow: 0 0 0 3px rgb(35 107 208 / 12%); }
+.merchant-plan-method input { position: absolute; opacity: 0; pointer-events: none; }
+.merchant-plan-method:has(input:focus-visible) { outline: 2px solid var(--plan-blue); outline-offset: 2px; }
+.merchant-plan-method-icon { display: grid; flex: none; width: 40px; height: 40px; place-items: center; border-radius: 11px; background: #eaf3ff; color: var(--plan-blue); }
+.merchant-plan-method-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.merchant-plan-method-text { display: grid; gap: 3px; }
+.merchant-plan-method-text b { font-size: 15px; }
+.merchant-plan-method-text small { color: var(--plan-muted); font-size: 12.5px; line-height: 1.5; }
+.merchant-plan-method-check { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; border: 1.5px solid #c3d2e5; border-radius: 50%; background: #fff; }
+.merchant-plan-method[data-selected] .merchant-plan-method-check { border-color: var(--plan-blue); background: var(--plan-blue); box-shadow: inset 0 0 0 4px #fff; }
+.merchant-plan-method-panel { animation: merchant-plan-reveal .2s ease-out; }
+.merchant-plan-method-note { margin: 10px 0 0; color: var(--plan-muted); font-size: 13px; }
+.merchant-plan-vnpay { display: grid; justify-items: start; gap: 10px; padding: 16px; border: 1px solid var(--plan-border); border-radius: 13px; background: #fbfcff; }
+.merchant-plan-vnpay p { margin: 0; color: var(--plan-muted); font-size: 13.5px; }
+.merchant-plan-vnpay .merchant-plan-button { font: inherit; font-size: 14px; font-weight: 750; }
+@keyframes merchant-plan-reveal { from { opacity: 0; transform: translateY(-4px); } }
+@media (max-width: 560px) { .merchant-plan-method-options { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .merchant-plan-method-panel { animation: none; } .merchant-plan-method { transition: none; } }
+.merchant-plan-method-icon.is-logo { width: 44px; height: 44px; padding: 2px; overflow: hidden; border: 1px solid #e3ebf5; background: #fff; }
+.merchant-plan-method-icon.is-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
