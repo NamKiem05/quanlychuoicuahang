@@ -95,7 +95,7 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
         <h1>Gói dịch vụ của cửa hàng</h1>
       </div>
       {message && <p className="merchant-plan-notice" role="status">{message}</p>}
-      {Array.isArray(invoices.data) && invoices.data.length > 0 && <section className="merchant-plan-payment">
+      {Array.isArray(invoices.data) && invoices.data.length > 0 && <section id="hoa-don" className="merchant-plan-payment">
         <details><summary>Hóa đơn dịch vụ của tài khoản</summary><ul>
           {invoices.data.map((invoice) => <li key={invoice.invoice_number}>
             <strong>{invoiceCode(invoice.invoice_number)} · {invoice.plan_name}</strong>

@@ -1,0 +1,120 @@
+/* VNPay return page: a centred receipt. data-tone (success | waiting | error) sets the accent. */
+.vnpay-result-page {
+  --vr-ink: #101c3d;
+  --vr-muted: #5c6b85;
+  --vr-blue: #2557e3;
+  --vr-accent: #1e9e55;
+  --vr-accent-soft: #d9f2e3;
+  --vr-accent-ink: #157a41;
+  display: grid;
+  min-height: 100dvh;
+  place-items: start center;
+  padding: clamp(28px, 7vh, 64px) 16px 40px;
+  background: linear-gradient(180deg, #f4f7ff 0%, #eaf0ff 100%);
+  color: var(--vr-ink);
+  font-family: "Be Vietnam Pro", system-ui, "Segoe UI", sans-serif;
+}
+.vnpay-result-page[data-tone="waiting"] { --vr-accent: #d9921c; --vr-accent-soft: #fbeed5; --vr-accent-ink: #94600c; }
+.vnpay-result-page[data-tone="error"] { --vr-accent: #d64545; --vr-accent-soft: #fbe1e1; --vr-accent-ink: #a52f2f; }
+
+.vnpay-result { position: relative; display: grid; justify-items: center; width: min(100%, 400px); text-align: center; }
+
+/* Check badge: two soft rings around a filled circle. */
+.vnpay-result-badge {
+  display: grid;
+  width: 116px;
+  height: 116px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--vr-accent) 12%, transparent);
+}
+.vnpay-result-badge > span {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--vr-accent) 22%, transparent);
+}
+.vnpay-result-badge svg {
+  box-sizing: content-box;
+  width: 30px;
+  height: 30px;
+  padding: 17px;
+  border-radius: 50%;
+  background: var(--vr-accent);
+  box-shadow: 0 10px 24px -10px var(--vr-accent);
+  color: #fff;
+}
+
+.vnpay-result-confetti { position: absolute; inset: 0 -12px auto; height: 150px; pointer-events: none; }
+.vnpay-result-confetti i { position: absolute; display: block; width: 8px; height: 8px; border-radius: 50%; }
+.vnpay-result-confetti i:nth-child(1) { top: 8%; left: 4%; background: #3466f0; }
+.vnpay-result-confetti i:nth-child(2) { top: 46%; left: 0; width: 11px; height: 5px; border-radius: 3px; background: #22a35a; transform: rotate(-25deg); }
+.vnpay-result-confetti i:nth-child(3) { top: 30%; left: 17%; width: 7px; height: 7px; border-radius: 2px; background: #f5a524; }
+.vnpay-result-confetti i:nth-child(4) { top: 12%; right: 6%; width: 9px; height: 9px; background: #f5a524; }
+.vnpay-result-confetti i:nth-child(5) { top: 38%; right: 18%; width: 12px; height: 5px; border-radius: 3px; background: #3466f0; transform: rotate(35deg); }
+.vnpay-result-confetti i:nth-child(6) { top: 58%; right: 2%; width: 7px; height: 7px; border-radius: 2px; background: #22a35a; }
+.vnpay-result-confetti i:nth-child(7) { top: 2%; left: 52%; width: 6px; height: 6px; background: #8b5cf6; opacity: .7; }
+
+.vnpay-result h1 { margin: 22px 0 4px; font-size: clamp(24px, 6vw, 28px); font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+.vnpay-result-amount { margin: 0; color: var(--vr-blue); font-size: clamp(34px, 10vw, 40px); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.vnpay-result-amount u { text-underline-offset: 5px; text-decoration-thickness: 3px; }
+.vnpay-result-detail { max-width: 330px; margin: 12px 0 0; color: var(--vr-muted); font-size: 14.5px; line-height: 1.6; }
+
+/* Receipt card with notches at the dashed tear line. */
+.vnpay-result-ticket {
+  position: relative;
+  width: 100%;
+  margin-top: 26px;
+  padding: 8px 20px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 16px 40px -24px #1d3a8a55;
+  text-align: left;
+}
+.vnpay-result-ticket dl { display: grid; gap: 14px; margin: 0; padding: 14px 0; }
+.vnpay-result-ticket dl > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
+.vnpay-result-ticket dt { color: var(--vr-muted); }
+.vnpay-result-ticket dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.vnpay-result-ticket hr { position: relative; margin: 0 -20px; border: 0; border-top: 1.5px dashed #d5ddef; overflow: visible; }
+.vnpay-result-ticket hr::before, .vnpay-result-ticket hr::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #eef2ff;
+}
+.vnpay-result-ticket hr::before { left: -9px; }
+.vnpay-result-ticket hr::after { right: -9px; }
+.vnpay-result-status { display: inline-block; padding: 4px 11px; border-radius: 999px; background: var(--vr-accent-soft); color: var(--vr-accent-ink); font-size: 13px; font-weight: 700; }
+.vnpay-result-ticket .merchant-plan-vnpay-check { padding: 0 0 14px; }
+
+.vnpay-result-actions { display: grid; gap: 12px; width: 100%; margin-top: 26px; }
+.vnpay-result-primary, .vnpay-result-secondary {
+  display: grid;
+  min-height: 52px;
+  place-items: center;
+  border-radius: 14px;
+  font-size: 15.5px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.vnpay-result-primary { background: linear-gradient(180deg, #2f66f0, #1d4fd8); box-shadow: 0 12px 24px -12px #1d4fd8; color: #fff; }
+.vnpay-result-primary:hover { filter: brightness(1.07); }
+.vnpay-result-secondary { border: 1px solid #d7deee; background: #fff; color: var(--vr-ink); }
+.vnpay-result-secondary:hover { border-color: #aebde0; }
+.vnpay-result-link { margin-top: 2px; color: var(--vr-blue); font-size: 14px; font-weight: 700; }
+.vnpay-result-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.vnpay-result-page :is(a, button):focus-visible { outline: 3px solid #2557e366; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vnpay-result-badge { animation: vnpay-result-pop .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+  .vnpay-result-confetti i { animation: vnpay-result-fall .9s .15s ease-out both; }
+}
+@keyframes vnpay-result-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes vnpay-result-fall { from { transform: translateY(-14px); opacity: 0; } }
+/* A failed payment's amount is information, not money received. */
+.vnpay-result-page[data-tone="error"] .vnpay-result-amount { color: var(--vr-muted); }
