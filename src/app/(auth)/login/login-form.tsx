@@ -10,6 +10,7 @@ import { loginDestination, resolveLoginDestination } from "@/lib/auth/login-dest
 import { minimumPasswordLength, passwordStrength } from "@/lib/auth/password";
 import { AuthIcon } from "../auth-icon";
 import AuthShowcase from "./auth-showcase";
+import OtpDialog, { CODE_LENGTH } from "./otp-dialog";
 import "./login.css";
 
 export default function LoginFormFromUrl() {
@@ -42,6 +43,15 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [oauthProvider, setOauthProvider] = useState<"google" | "facebook" | null>(null);
+  // Email waiting for its 6-digit sign-up code; null while the normal form is shown.
+  const [otpEmail, setOtpEmail] = useState<string | null>(null);
+  const [otp, setOtp] = useState("");
+  const [resendWait, setResendWait] = useState(0);
+  useEffect(() => {
+    if (resendWait <= 0) return;
+    const timer = window.setTimeout(() => setResendWait((seconds) => seconds - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendWait]);
   const inFlight = useRef(false);
   const isBusy = isSubmitting || oauthProvider !== null;
   useEffect(() => {
@@ -100,20 +110,65 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
     setErrorMessage(`Chưa kết nối được với ${provider === "google" ? "Google" : "Facebook"}. Hãy thử lại.`);
   }
 
-  async function resendConfirmation() {
+  /** Shows the code step for this email; Supabase Auth has just sent (or re-sent) the code. */
+  function askForCode(address: string, message: string) {
+    setOtpEmail(address);
+    setOtp("");
+    setResendWait(60);
+    setNotice(message);
+  }
+
+  // Sends a new sign-up code. The answer never tells whether the email has an account.
+  async function resendConfirmation(address = email.trim()) {
     if (inFlight.current) return;
-    const address = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) { setErrorMessage("Hãy nhập email hợp lệ để yêu cầu xác minh."); return; }
     inFlight.current = true;
     setIsSubmitting(true); setErrorMessage(""); setNotice("");
     try {
       const { error } = await supabase.auth.resend({ type: "signup", email: address, options: { emailRedirectTo: callbackUrl().href } });
-      if (error && (error.status === 0 || [502, 503, 504].includes(error.status ?? 0))) {
+      if (error && (error.status === 429 || error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit")) {
+        setErrorMessage("Bạn vừa yêu cầu gửi mã. Hãy chờ khoảng một phút rồi thử lại.");
+      } else if (error && (error.status === 0 || [502, 503, 504].includes(error.status ?? 0))) {
         setErrorMessage("Dịch vụ xác minh tạm thời không phản hồi. Bạn hãy thử lại sau.");
-      }
-      else setNotice("Nếu tài khoản cần xác minh, email hướng dẫn sẽ được gửi đến địa chỉ đã nhập.");
+      } else askForCode(address, `Nếu tài khoản chưa được xác minh, mã gồm ${CODE_LENGTH} chữ số sẽ được gửi đến email này.`);
     } catch { setErrorMessage("Chưa gửi được yêu cầu xác minh. Vui lòng thử lại sau."); }
     finally { inFlight.current = false; setIsSubmitting(false); }
+  }
+
+  async function verifyCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (inFlight.current || !otpEmail) return;
+    setErrorMessage("");
+    if (otp.length !== CODE_LENGTH || !/^\d+$/.test(otp)) { setErrorMessage(`Hãy nhập đủ ${CODE_LENGTH} chữ số trong email.`); return; }
+    inFlight.current = true;
+    setIsSubmitting(true);
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({ email: otpEmail, token: otp, type: "email" });
+      if (error || !data.session) {
+        setErrorMessage(error?.status === 429 || error?.code === "over_request_rate_limit"
+          ? "Bạn đã thử quá nhiều lần. Hãy chờ một lúc rồi thử lại."
+          : error && (error.status === 0 || (error.status ?? 0) >= 500)
+            ? "Dịch vụ xác minh tạm thời không phản hồi. Bạn hãy thử lại."
+            : "Mã không đúng hoặc đã hết hạn. Hãy kiểm tra lại hoặc gửi mã mới.");
+        return;
+      }
+      const path = await resolveLoginDestination(supabase, data.session.user.id, destination);
+      if (!path) { setErrorMessage("Chưa xác định được quyền truy cập. Hãy thử lại hoặc liên hệ hỗ trợ."); return; }
+      window.location.replace(path);
+    } catch {
+      setErrorMessage("Không thể xác minh mã. Bạn hãy kiểm tra kết nối và thử lại.");
+    } finally {
+      inFlight.current = false;
+      setIsSubmitting(false);
+    }
+  }
+
+  function leaveCodeStep() {
+    if (isBusy) return;
+    setOtpEmail(null);
+    setOtp("");
+    setErrorMessage("");
+    setNotice("");
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -164,17 +219,36 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
             emailRedirectTo: callbackUrl().href,
           },
         });
-        if (error && error.code !== "user_already_exists" && error.code !== "email_exists") {
-          setErrorMessage(error.code === "weak_password" ? "Mật khẩu chưa đáp ứng chính sách bảo mật." : "Chưa thể hoàn tất đăng ký. Bạn hãy thử lại sau.");
+        // A verified account comes back as an error when enumeration protection is off, or as a user
+        // without identities when it is on (no email is sent then). Unverified accounts get a new code.
+        if (error?.code === "user_already_exists" || error?.code === "email_exists" || (!error && data.user && data.user.identities?.length === 0)) {
+          setErrorMessage("Email này đã có tài khoản. Hãy đăng nhập hoặc dùng Quên mật khẩu.");
+          return;
+        }
+        if (error) {
+          setErrorMessage(
+            error.code === "weak_password" ? "Mật khẩu chưa đáp ứng chính sách bảo mật."
+              : error.status === 429 || error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit" ? "Hệ thống đang gửi quá nhiều email xác minh. Bạn hãy thử lại sau ít phút."
+                : error.code === "email_address_invalid" ? "Địa chỉ email này không nhận được thư. Hãy kiểm tra lại email."
+                  // Supabase Auth could not send the code (mail server settings); no account was created.
+                  : /sending confirmation email/i.test(error.message) ? "Hệ thống chưa gửi được email xác minh nên chưa tạo tài khoản. Bạn hãy thử lại sau hoặc liên hệ hỗ trợ."
+                    : "Chưa thể hoàn tất đăng ký. Bạn hãy thử lại sau.");
           return;
         }
         if (!data.session) {
-          setNotice("Nếu đăng ký cần xác minh, bạn sẽ nhận được hướng dẫn qua email.");
+          askForCode(address, `Mã xác minh gồm ${CODE_LENGTH} chữ số đã được gửi đến email của bạn.`);
           return;
         }
         userId = data.session.user.id;
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email: address, password });
+        if (error?.code === "email_not_confirmed") {
+          // Correct password but the email was never verified: send a fresh code and ask for it.
+          inFlight.current = false;
+          setIsSubmitting(false);
+          await resendConfirmation(address);
+          return;
+        }
         if (error) {
           setErrorMessage(error.status === 429 || error.code === "over_request_rate_limit"
             ? "Có quá nhiều yêu cầu đăng nhập. Bạn hãy chờ rồi thử lại."
@@ -203,6 +277,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
   function changeMode(nextMode: "signin" | "signup") {
     if (mode === nextMode || isBusy) return;
     setMode(nextMode);
+    setOtpEmail(null);
     setShowPassword(false);
     setConfirmation("");
     setErrorMessage("");
@@ -243,7 +318,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
               <button type="button" aria-pressed={!signingUp} disabled={isBusy} onClick={() => changeMode("signin")}>Đăng nhập</button>
               <button type="button" aria-pressed={signingUp} disabled={isBusy} onClick={() => changeMode("signup")}>Đăng ký</button>
             </div>
-            <h1 id="store-auth-title">{!signingUp ? "Chào mừng bạn trở lại" : returnStore || customerOrdersNext || customerAccountNext ? "Tạo tài khoản mua hàng" : "Tạo tài khoản chủ cửa hàng"}</h1>
+            <h1 id="store-auth-title">{!signingUp ? "Chào mừng bạn trở lại": returnStore || customerOrdersNext || customerAccountNext ? "Tạo tài khoản mua hàng" : "Tạo tài khoản chủ cửa hàng"}</h1>
             <p className="store-auth-intro">{returnStore ? "Đăng nhập hoặc đăng ký để tiếp tục đặt hàng." : customerOrdersNext ? "Đăng nhập để xem đơn hàng của bạn." : customerAccountNext ? "Đăng nhập để xem thông tin tài khoản." : !signingUp ? "Đăng nhập để vào khu vực quản lý cửa hàng." : plan ? "Tạo tài khoản để đăng ký gói bạn đã chọn." : "Tạo tài khoản để thiết lập gian hàng."}</p>
 
             <form key={mode} className="store-auth-form" method="post" onSubmit={handleSubmit} aria-busy={isBusy}>
@@ -293,9 +368,10 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
                 </label>
               )}
               {signingUp && signupEnabled === false && <p className="store-auth-message" role="status">Đăng ký tài khoản mới đang tạm dừng.</p>}
-              {errorMessage && <p className="store-auth-message" role="alert">{errorMessage}</p>}
-              {notice && <p className="store-auth-message" role="status">{notice}</p>}
-              {!signingUp && <button type="button" className="store-auth-text-button store-auth-resend" disabled={isBusy} onClick={() => void resendConfirmation()}>Gửi lại email xác minh</button>}
+              {/* While the code modal is open, its messages are shown inside it. */}
+              {!otpEmail && errorMessage && <p className="store-auth-message" role="alert">{errorMessage}</p>}
+              {!otpEmail && notice && <p className="store-auth-message" role="status">{notice}</p>}
+              {!signingUp && <button type="button" className="store-auth-text-button store-auth-resend" disabled={isBusy} onClick={() => void resendConfirmation()}>Gửi mã xác minh email</button>}
               <button className="store-auth-submit" type="submit" disabled={isBusy || (signingUp && signupEnabled === false)}>
                 {isSubmitting && <span className="store-auth-spinner" aria-hidden="true" />}
                 {isSubmitting ? "Đang xử lý…" : signingUp ? "Tạo tài khoản" : "Đăng nhập"}
@@ -318,6 +394,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
               <button type="button" className="store-auth-text-button" disabled={isBusy} onClick={() => changeMode(signingUp ? "signin" : "signup")}>{signingUp ? "Đăng nhập" : "Tạo tài khoản"}</button>
             </p>
             <Link className="store-auth-back" href="/">← Về trang giới thiệu</Link>
+            {otpEmail && <OtpDialog email={otpEmail} code={otp} onCodeChange={setOtp} busy={isBusy} submitting={isSubmitting} errorMessage={errorMessage} notice={notice} resendWait={resendWait} onSubmit={verifyCode} onResend={() => void resendConfirmation(otpEmail)} onClose={leaveCodeStep} />}
           </div>
         </section>
       </div>

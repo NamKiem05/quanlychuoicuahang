@@ -255,6 +255,99 @@
   cursor: pointer;
 }
 .store-auth-resend { justify-self: end; font-size: 13px; }
+/* Sign-up code modal (<dialog>, top layer; it still inherits the --auth-* colours from .store-auth).
+   Pinned to the centre of the viewport whatever the page scroll or global dialog styles. */
+.store-auth-otp-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  height: fit-content;
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 24px;
+  background: var(--auth-card);
+  color: var(--auth-text);
+  box-shadow: 0 30px 80px -20px #2563eb40, 0 12px 32px -12px #0d133026;
+}
+.store-auth-otp-dialog::backdrop { background: linear-gradient(160deg, #dbe6ffcc, #eef3ffcc); backdrop-filter: blur(6px); }
+.store-auth[data-theme="dark"] .store-auth-otp-dialog::backdrop { background: #060a18cc; }
+@media (prefers-color-scheme: dark) { .store-auth:not([data-theme]) .store-auth-otp-dialog::backdrop { background: #060a18cc; } }
+.store-auth-otp-body { display: grid; justify-items: center; padding: 36px 28px 30px; text-align: center; }
+.store-auth-otp-icon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+  box-shadow: 0 14px 28px -10px #2563eb;
+  color: #fff;
+}
+.store-auth-otp-icon svg { width: 28px; height: 28px; }
+.store-auth-otp-body h2 { margin: 22px 0 8px; font-size: 1.45rem; font-weight: 750; letter-spacing: -.01em; }
+.store-auth-otp-body > p { margin: 0; color: var(--auth-muted); font-size: 14px; line-height: 1.6; }
+.store-auth-otp-body > p strong { color: var(--auth-text); overflow-wrap: anywhere; }
+.store-auth-otp-boxes { display: grid; grid-template-columns: repeat(var(--otp-length, 8), minmax(0, 46px)); justify-content: center; gap: 8px; width: 100%; margin: 26px 0 22px; padding: 0; border: 0; }
+.store-auth-otp-boxes legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.store-auth-otp-boxes input {
+  width: 100%;
+  aspect-ratio: 52 / 60;
+  min-width: 0;
+  padding: 0;
+  border: 1.5px solid #c9d8f5;
+  border-radius: 12px;
+  background: #eef3ff;
+  color: var(--auth-text);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  caret-color: var(--auth-blue);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+.store-auth-otp-boxes input[data-filled] { border-color: #93b4f3; background: var(--auth-card); }
+.store-auth-otp-boxes input:focus { border-color: var(--auth-blue); background: var(--auth-card); box-shadow: 0 0 0 4px var(--auth-ring); }
+.store-auth-otp-boxes input[aria-invalid="true"] { border-color: var(--auth-error); }
+.store-auth[data-theme="dark"] .store-auth-otp-boxes input:not(:focus):not([data-filled]) { border-color: var(--auth-line); background: var(--auth-field); }
+@media (prefers-color-scheme: dark) { .store-auth:not([data-theme]) .store-auth-otp-boxes input:not(:focus):not([data-filled]) { border-color: var(--auth-line); background: var(--auth-field); } }
+.store-auth-otp-body .store-auth-message { width: 100%; margin: -8px 0 16px; text-align: left; }
+.store-auth-otp-submit {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #3b82f6, #4f6fe0);
+  box-shadow: 0 12px 24px -12px #2563eb;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.store-auth-otp-submit:hover:not(:disabled) { filter: brightness(1.08); }
+.store-auth .store-auth-otp-submit:disabled { opacity: 1; background: linear-gradient(90deg, #a9c6fb, #9fb1ec); box-shadow: none; }
+.store-auth[data-theme="dark"] .store-auth-otp-submit:disabled { background: #22315c; color: #8f9cc4; }
+@media (prefers-color-scheme: dark) { .store-auth:not([data-theme]) .store-auth-otp-submit:disabled { background: #22315c; color: #8f9cc4; } }
+.store-auth-otp-body > .store-auth-otp-resend { margin-top: 20px; font-size: 14px; }
+.store-auth-otp-link { border: 0; padding: 0; background: none; color: var(--auth-link); font: inherit; font-weight: 700; cursor: pointer; }
+.store-auth-otp-link:hover:not(:disabled) { text-decoration: underline; }
+.store-auth .store-auth-otp-link:disabled { opacity: .6; font-weight: 600; }
+@media (max-width: 420px) {
+  .store-auth-otp-body { padding: 30px 18px 24px; }
+  .store-auth-otp-boxes { gap: 5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .store-auth-otp-dialog[open] { animation: store-auth-pop .35s cubic-bezier(.3,.8,.3,1) both; }
+}
 .store-auth-footer { margin: 22px 0 0; text-align: center; color: var(--auth-muted); font-size: 14px; }
 .store-auth-back { display: block; margin-top: 12px; text-align: center; color: var(--auth-link); font-size: 13px; }
 .store-auth :is(.store-auth-text-button, .store-auth-back):hover { text-decoration: underline; }
