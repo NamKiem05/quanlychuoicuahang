@@ -11,12 +11,12 @@ type Failure = "invalid" | "expired" | "unavailable" | "service-unavailable";
 type PageState = Failure | "checking" | "ready" | "updating" | "updated" | "sign-out-pending";
 
 const failureMessages = {
-  invalid: "Liên kết đã được dùng, không hợp lệ hoặc được mở trong trình duyệt khác. Bạn hãy gửi yêu cầu mới và mở liên kết trong cùng trình duyệt.",
-  expired: "Liên kết hoặc phiên khôi phục đã hết hạn. Bạn hãy gửi yêu cầu mới.",
+  invalid: "Phiên khôi phục không hợp lệ, đã được dùng hoặc được mở trong trình duyệt khác. Bạn hãy gửi yêu cầu mới và nhập mã trong cùng trình duyệt.",
+  expired: "Mã, liên kết hoặc phiên khôi phục đã hết hạn. Bạn hãy gửi yêu cầu mới.",
   unavailable: "Chưa thể xác minh phiên khôi phục lúc này. Bạn hãy thử xác minh lại.",
   "service-unavailable": "Dịch vụ xác minh phiên của GrowDesk chưa sẵn sàng. Bạn hãy thử lại sau hoặc liên hệ hỗ trợ nếu lỗi tiếp diễn.",
 };
-const uncertainMessage = "Chưa xác nhận được kết quả lưu. Bạn có thể thử đăng nhập bằng mật khẩu mới. Nếu cần đổi lại, hãy yêu cầu liên kết mới.";
+const uncertainMessage = "Chưa xác nhận được kết quả lưu. Bạn có thể thử đăng nhập bằng mật khẩu mới. Nếu cần đổi lại, hãy gửi yêu cầu khôi phục mới.";
 
 export default function ResetPasswordForm({ recoveryId, failure }: { recoveryId: string | null; failure: Failure }) {
   const [id] = useState(recoveryId);
@@ -107,12 +107,12 @@ export default function ResetPasswordForm({ recoveryId, failure }: { recoveryId:
 
   if (pageState === "checking") return <div className="store-auth-recovery-status" role="status">
     <div className="store-auth-recovery-icon"><AuthIcon name="lock" /></div>
-    <p>Đang xác minh liên kết khôi phục…</p>
+    <p>Đang xác minh phiên khôi phục…</p>
   </div>;
 
   if (pageState === "invalid" || pageState === "expired" || pageState === "unavailable" || pageState === "service-unavailable") return <>
     <div className="store-auth-recovery-icon"><AuthIcon name="lock" /></div>
-    <h1 className="store-auth-recovery-title">{pageState === "unavailable" || pageState === "service-unavailable" ? "Chưa thể xác minh liên kết" : "Hãy yêu cầu liên kết mới"}</h1>
+    <h1 className="store-auth-recovery-title">{pageState === "unavailable" || pageState === "service-unavailable" ? "Chưa thể xác minh phiên khôi phục" : "Hãy gửi yêu cầu mới"}</h1>
     <p className="store-auth-recovery-intro" role="alert">{failureMessages[pageState]}</p>
     <div className="store-auth-recovery-actions">
       {pageState === "unavailable" && id && <button className="store-auth-submit" type="button" onClick={() => window.location.reload()}>Thử xác minh lại</button>}

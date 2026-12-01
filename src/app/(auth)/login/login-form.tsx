@@ -10,7 +10,8 @@ import { loginDestination, resolveLoginDestination } from "@/lib/auth/login-dest
 import { minimumPasswordLength, passwordStrength } from "@/lib/auth/password";
 import { AuthIcon } from "../auth-icon";
 import AuthShowcase from "./auth-showcase";
-import OtpDialog, { CODE_LENGTH } from "./otp-dialog";
+import { CODE_LENGTH, isEmailCode } from "@/lib/auth/otp";
+import OtpDialog from "../otp-dialog";
 import "./login.css";
 
 export default function LoginFormFromUrl() {
@@ -139,7 +140,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
     event.preventDefault();
     if (inFlight.current || !otpEmail) return;
     setErrorMessage("");
-    if (otp.length !== CODE_LENGTH || !/^\d+$/.test(otp)) { setErrorMessage(`Hãy nhập đủ ${CODE_LENGTH} chữ số trong email.`); return; }
+    if (!isEmailCode(otp)) { setErrorMessage(`Hãy nhập đủ ${CODE_LENGTH} chữ số trong email.`); return; }
     inFlight.current = true;
     setIsSubmitting(true);
     try {

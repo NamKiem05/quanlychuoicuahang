@@ -1,23 +1,21 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
-import { AuthIcon } from "../auth-icon";
-
-/** Must match "Email OTP Length" in Supabase Auth, or every code is rejected. */
-export const CODE_LENGTH = 8;
-/** Must match "Email OTP Expiration" in Supabase Auth (300 seconds). */
-const CODE_VALID_MINUTES = 5;
+import { CODE_LENGTH, CODE_VALID_MINUTES } from "@/lib/auth/otp";
+import { AuthIcon } from "./auth-icon";
 
 /**
- * Centered modal asking for the sign-up code (CODE_LENGTH digits), one box per digit. Built on <dialog>: focus
- * stays inside, and Esc or the backdrop go back to the form (not while a request is running).
- * Mounted only while a code is expected, so it opens on mount.
+ * Centered modal asking for an emailed Supabase Auth code (sign-up or password recovery), one box
+ * per digit. Built on <dialog>: focus stays inside, and Esc or the backdrop go back to the form
+ * (not while a request is running). Mounted only while a code is expected, so it opens on mount.
  *
  * `code` always has CODE_LENGTH characters once typed in, a space standing for an empty box, so a
- * digit keeps its position; the parent only accepts it when it is six digits.
+ * digit keeps its position; the parent only accepts it when every box holds a digit.
  */
-export default function OtpDialog({ email, code, onCodeChange, busy, submitting, errorMessage, notice, resendWait, onSubmit, onResend, onClose }: {
+export default function OtpDialog({ email, onlyIfRegistered = false, code, onCodeChange, busy, submitting, errorMessage, notice, resendWait, onSubmit, onResend, onClose }: {
   email: string;
+  /** Password recovery must not reveal whether the email has an account. */
+  onlyIfRegistered?: boolean;
   code: string;
   onCodeChange: (code: string) => void;
   busy: boolean;
@@ -107,7 +105,7 @@ export default function OtpDialog({ email, code, onCodeChange, busy, submitting,
         <span className="store-auth-otp-icon" aria-hidden="true"><AuthIcon name="shield" /></span>
         <h2 id="store-auth-otp-title">Nhập mã xác thực</h2>
         <p id="store-auth-otp-intro">
-          Chúng tôi đã gửi mã gồm {CODE_LENGTH} chữ số đến email <strong>{email}</strong>. Mã có hiệu lực trong {CODE_VALID_MINUTES} phút.{" "}
+          {onlyIfRegistered ? "Nếu email này có tài khoản, chúng tôi đã gửi" : "Chúng tôi đã gửi"} mã gồm {CODE_LENGTH} chữ số đến email <strong>{email}</strong>. Mã có hiệu lực trong {CODE_VALID_MINUTES} phút.{" "}
           <button type="button" className="store-auth-otp-link" disabled={busy} onClick={onClose}>Đổi email</button>
         </p>
         <fieldset className="store-auth-otp-boxes" disabled={busy} style={{ "--otp-length": CODE_LENGTH } as CSSProperties}>
