@@ -5,6 +5,7 @@ import { loadStoreCategoryOptions, storeCategoryChoices } from "@/lib/mvp-store-
 import { featureEnabled } from "@/lib/mvp-features";
 import ReadyChecklist, { type ReadyChecklistState } from "./ready-checklist";
 import PlanUsage from "./plan-usage";
+import MerchantInsights, { type MerchantInsights as MerchantInsightsData } from "./merchant-insights";
 import { getMerchantPlanStatus, getMerchantTrial, getStorePlanUsage } from "@/lib/merchant-billing";
 import PlanExpiryBanner, { planEndsWithin } from "./plan-expiry-banner";
 import StoreOnboarding from "./store-onboarding";
@@ -52,6 +53,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     planUsage,
     ownerPlan,
     ownerTrial,
+    insightsResult,
   ] = await Promise.all([
     supabase.from("reviews").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "pending"),
     supabase.from("orders").select("id, public_code, customer_name, status, total_vnd, created_at, order_items(product_name_snapshot)").eq("store_id", store.id).order("created_at", { ascending: false }).limit(6),
@@ -64,6 +66,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     // Plan end for the expiry banner; only the owner pays, and legacy stores have no plan rows.
     membership?.role === "owner" ? getMerchantPlanStatus(supabase) : null,
     membership?.role === "owner" ? getMerchantTrial(supabase) : null,
+    supabase.rpc("get_merchant_insights", { p_store_id: store.id }),
   ]);
   const accessUntil = ownerPlan?.status?.access_until ?? null;
   const planMsLeft = planEndsWithin(accessUntil);
@@ -145,6 +148,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <p className="merchant-overview-caption">Tính giá sản phẩm trong đơn, chưa phân bổ khuyến mãi hoặc phí giao hàng; không trừ hoàn tiền.</p>
         </section>
       </OverviewRevenue>
+
+      <MerchantInsights data={insightsResult.data as MerchantInsightsData | null} error={Boolean(insightsResult.error)} />
 
       <div className="merchant-overview-panels">
         <section className="merchant-overview-panel"><div className="merchant-overview-panel-heading"><div><span>CẦN CHÚ Ý</span><h2>Thông báo cần xử lý</h2></div></div>
