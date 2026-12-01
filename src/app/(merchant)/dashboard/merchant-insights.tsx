@@ -39,8 +39,8 @@ const shortWeekdays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 const hours = Array.from({ length: 18 }, (_, index) => index + 6); // 6h–23h; earlier orders are folded into 6h.
 const ramp = ["#8fb5f6", "#6798ee", "#437ce0", "#2a5fc6", "#1b4596"];
 const mixColors = ["#216cdb", "#f47230", "#00b894"];
-const fulfillmentLabels: Record<string, string> = { delivery: "Giao hàng", pickup: "Nhận tại quán" };
-const paymentLabels: Record<string, string> = { cash_on_pickup: "Tiền mặt tại quán", cash_on_delivery: "Tiền mặt khi giao", bank_transfer: "Chuyển khoản" };
+const fulfillmentLabels: Record<string, string> = { delivery: "Giao hàng", pickup: "Nhận tại quán", dine_in: "Tại bàn" };
+const paymentLabels: Record<string, string> = { cash_on_pickup: "Tiền mặt tại quán", cash_on_delivery: "Tiền mặt khi giao", bank_transfer: "Chuyển khoản", pay_at_counter: "Trả tại quầy" };
 
 function duration(minutes: number | null) {
   if (minutes === null || !Number.isFinite(minutes)) return "—";

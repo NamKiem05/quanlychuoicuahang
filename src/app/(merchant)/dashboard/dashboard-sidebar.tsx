@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import "./dashboard-sidebar.css";
 
-type MenuItem = { href?: string; label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; planFeature?: PlanFeature; hideForFood?: boolean; feature?: MvpFeature };
+type MenuItem = { href?: string; label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; planFeature?: PlanFeature; hideForFood?: boolean; foodOnly?: boolean; feature?: MvpFeature };
 /** Items outside the MVP scope are hidden; items without a page are "Sắp có" entries. */
 const inMvpScope = (item: MenuItem) => item.href ? !item.feature || featureEnabled(item.feature) : featureEnabled("comingSoon");
 const groups: { label: string; items: MenuItem[] }[] = [
@@ -20,6 +20,8 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/dashboard/menu", label: "Quản lý sản phẩm", icon: "box" },
     { href: "/dashboard/brands", label: "Thương hiệu", hideForFood: true, icon: "promotions", feature: "retail" },
     { href: "/dashboard/orders", label: "Đơn hàng", icon: "bag" },
+    { href: "/dashboard/table-orders", label: "Đơn tại bàn", icon: "orders", foodOnly: true },
+    { href: "/dashboard/tables", label: "Bàn & mã QR", icon: "qr", foodOnly: true },
     { label: "Khách hàng", icon: "accounts" },
     { href: "/dashboard/inventory", label: "Kho hàng", hideForFood: true, icon: "warehouse", feature: "retail" },
     { href: "/dashboard/shipping", label: "Vận chuyển", icon: "delivery" },
@@ -72,6 +74,8 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [livePendingOrders, setLivePendingOrders] = useState<number | null>(null);
   const pendingOrders = livePendingOrders ?? initialPendingOrders;
+  // Dine-in rounds awaiting confirmation (food stores); null until loaded or when it cannot be read.
+  const [pendingTableOrders, setPendingTableOrders] = useState<number | null>(null);
 
   useEffect(() => {
     if (!storeId) return;
@@ -84,6 +88,10 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
       const { count, error } = await supabase.from("orders").select("id", { count: "exact", head: true })
         .eq("store_id", storeId).eq("status", "pending");
       if (!disposed && current === request && !error && count !== null) setLivePendingOrders(count);
+      if (mode !== "food") return;
+      const tables = await supabase.from("orders").select("id", { count: "exact", head: true })
+        .eq("store_id", storeId).eq("status", "pending").eq("fulfillment", "dine_in");
+      if (!disposed && current === request) setPendingTableOrders(tables.error ? null : tables.count);
     };
     const queueRefresh = () => {
       if (disposed || document.hidden || timer !== undefined) return;
@@ -104,11 +112,13 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
       document.removeEventListener("visibilitychange", queueRefresh);
       void supabase.removeChannel(channel);
     };
-  }, [storeId]);
+  }, [storeId, mode]);
   const visibleGroups = (storeName ? groups : groups.slice(0, 1)).map((group) => ({ ...group, items: group.items.filter(item=>{
-    if (!inMvpScope(item) || (mode === "food" && item.hideForFood)) return false;
+    if (!inMvpScope(item) || (mode === "food" && item.hideForFood) || (mode !== "food" && item.foodOnly)) return false;
     const entry=storeThemeMenu.find(v=>item.href==="/dashboard/themes/"+v.slug);return (!entry||hasThemePermission(themePermissions,entry.permission))&&(brandsEnabled||item.href!=="/dashboard/brands")}).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Quản lý thực đơn" } : item) }));
-  const mobileMainItems = storeName ? ["/dashboard", "/dashboard/orders", "/dashboard/menu", "/dashboard/promotions"].map((href) => items.find((item) => item.href === href)!).filter(inMvpScope).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn" } : item) : items.slice(0, 1);
+  // Food stores get the dine-in board in the bottom bar; coupon codes move to the "Cài đặt" menu.
+  const mobileMainHrefs = ["/dashboard", "/dashboard/orders", "/dashboard/menu", mode === "food" ? "/dashboard/table-orders" : "/dashboard/promotions"];
+  const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter(inMvpScope).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn" } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item) : items.slice(0, 1);
   const mobileSettingsItems = storeName ? visibleGroups.flatMap(g=>g.items).filter((item) => !mobileMainItems.some((main) => main.href === item.href && Boolean(item.href)) && (brandsEnabled || item.href !== "/dashboard/brands")) : [];
   const settingsIsActive = mobileSettingsItems.some((item) => item.href && !item.href.includes("#") && (pathname === item.href || pathname.startsWith(`${item.href}/`)));
 
@@ -130,14 +140,20 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     }
     const active = !item.href.includes("#") && isActive(item.href);
     const isOrders = item.href === "/dashboard/orders";
+    const isTableOrders = item.href === "/dashboard/table-orders";
     return (
-      <Link className={`admin-sidebar-link${active ? " active" : ""}${isOrders ? " merchant-sidebar-orders-link" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => setSettingsOpen(false)}>
+      <Link className={`admin-sidebar-link${active ? " active" : ""}${isOrders || isTableOrders ? " merchant-sidebar-orders-link" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => setSettingsOpen(false)}>
         <SidebarIcon name={item.icon} />
         {item.label}
         {isOrders && (
           <span className="merchant-sidebar-order-badge" data-has-orders={(pendingOrders ?? 0) > 0}
             aria-label={pendingOrders === null ? "Chưa tải được số đơn chờ xác nhận" : `${pendingOrders} đơn chờ xác nhận`}>
             {pendingOrders === null ? "–" : pendingOrders > 9 ? "9+" : pendingOrders}
+          </span>
+        )}
+        {isTableOrders && (pendingTableOrders ?? 0) > 0 && (
+          <span className="merchant-sidebar-order-badge" data-has-orders="true" aria-label={`${pendingTableOrders} lần gọi tại bàn chờ xác nhận`}>
+            {pendingTableOrders! > 9 ? "9+" : pendingTableOrders}
           </span>
         )}
       </Link>

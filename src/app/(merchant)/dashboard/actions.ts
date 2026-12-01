@@ -1282,3 +1282,115 @@ export async function removeStoreCustomDomain(formData: FormData) {
   revalidatePath("/dashboard/domains");
   redirect("/dashboard/domains?message=domain-removed");
 }
+
+// Dine-in tables (QR ordering at the table). The database functions check the owner role and the
+// food store again; these actions only read the form and map errors to messages.
+
+const tablesPath = "/dashboard/tables";
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function getTableOwnerStore(formData: FormData) {
+  const { supabase, userId } = await getSessionUser(formData);
+  const membership = await getActiveMembership(supabase, userId);
+  if (membership?.role !== "owner") redirect(`${tablesPath}?message=tables-owner-required`);
+  return { supabase, storeId: membership.store_id };
+}
+
+function formTableId(formData: FormData) {
+  const id = formText(formData, "table_id");
+  if (!uuidPattern.test(id)) redirect(`${tablesPath}?message=table-invalid`);
+  return id;
+}
+
+export async function updateDineInEnabled(formData: FormData) {
+  const { supabase, storeId } = await getTableOwnerStore(formData);
+  const value = formText(formData, "dine_in_enabled");
+  if (!["true", "false"].includes(value)) redirect(`${tablesPath}?message=dine-in-failed`);
+  const { error } = await supabase.rpc("store_set_dine_in_enabled", { p_store_id: storeId, p_enabled: value === "true" });
+  if (error) redirect(`${tablesPath}?message=dine-in-failed`);
+  revalidatePath(tablesPath);
+  redirect(`${tablesPath}?message=${value === "true" ? "dine-in-enabled" : "dine-in-disabled"}`);
+}
+
+/** Creates a table (no table_id) or updates one. */
+export async function saveStoreTable(formData: FormData) {
+  const { supabase, storeId } = await getTableOwnerStore(formData);
+  const tableId = formText(formData, "table_id");
+  const name = formText(formData, "name");
+  const area = formText(formData, "area");
+  const sortOrder = Number(formText(formData, "sort_order") || "0");
+  const isActive = formText(formData, "is_active") !== "false";
+  if ((tableId && !uuidPattern.test(tableId)) || name.length < 1 || name.length > 40 || area.length > 40
+    || !Number.isSafeInteger(sortOrder) || sortOrder < 0 || sortOrder > 9999) {
+    redirect(`${tablesPath}?message=table-invalid`);
+  }
+  const { error } = await supabase.rpc("store_save_table", {
+    p_store_id: storeId, p_table_id: tableId || null, p_name: name, p_area: area, p_sort_order: sortOrder, p_is_active: isActive,
+  });
+  if (error) {
+    redirect(`${tablesPath}?message=${error.code === "23505" ? "table-name-taken" : error.message === "too many tables" ? "table-limit-failed" : error.code === "22023" ? "table-invalid" : "table-save-failed"}`);
+  }
+  revalidatePath(tablesPath);
+  redirect(`${tablesPath}?message=table-saved`);
+}
+
+export async function rotateStoreTableQr(formData: FormData) {
+  const { supabase, storeId } = await getTableOwnerStore(formData);
+  const { error } = await supabase.rpc("store_rotate_table_qr", { p_store_id: storeId, p_table_id: formTableId(formData) });
+  if (error) redirect(`${tablesPath}?message=table-qr-failed`);
+  revalidatePath(tablesPath);
+  redirect(`${tablesPath}?message=table-qr-rotated`);
+}
+
+export async function deleteStoreTable(formData: FormData) {
+  const { supabase, storeId } = await getTableOwnerStore(formData);
+  const { error } = await supabase.rpc("store_delete_table", { p_store_id: storeId, p_table_id: formTableId(formData) });
+  if (error) redirect(`${tablesPath}?message=${error.code === "23503" ? "table-has-orders-failed" : "table-delete-failed"}`);
+  revalidatePath(tablesPath);
+  redirect(`${tablesPath}?message=table-deleted`);
+}
+
+// Dine-in order board (/dashboard/table-orders): every store member serves tables and takes payment.
+const tableOrdersPath = "/dashboard/table-orders";
+
+export async function updateTableOrderStatus(formData: FormData) {
+  const { supabase, userId } = await getSessionUser(formData);
+  const storeId = await getManagedStoreId(supabase, userId);
+  const orderId = formText(formData, "order_id");
+  const status = (["confirmed", "rejected", "preparing", "ready", "completed", "cancelled"] as const).find((value) => value === formText(formData, "status"));
+  if (!uuidPattern.test(orderId) || !status) redirect(`${tableOrdersPath}?message=table-order-failed`);
+  const { error } = await supabase.rpc("store_update_order_status", { requested_store_id: storeId, requested_order_id: orderId, requested_status: status });
+  if (error) redirect(`${tableOrdersPath}?message=table-order-failed`);
+  revalidatePath(tableOrdersPath);
+  redirect(`${tableOrdersPath}?message=table-order-updated`);
+}
+
+/** Pays the rounds shown on the table's bill (store_settle_table_bill refuses a changed bill). */
+export async function settleTableBill(formData: FormData) {
+  const { supabase, userId } = await getSessionUser(formData);
+  const storeId = await getManagedStoreId(supabase, userId);
+  const tableId = formText(formData, "table_id");
+  const orderIds = formData.getAll("order_ids").map(String);
+  if (!uuidPattern.test(tableId) || orderIds.length < 1 || orderIds.length > 100 || !orderIds.every((id) => uuidPattern.test(id))) {
+    redirect(`${tableOrdersPath}?message=table-bill-failed`);
+  }
+  // Optional coupon for the whole bill; the database checks it again (dates, uses, minimum, plan).
+  const promotionCode = formText(formData, "promotion_code").toUpperCase();
+  if (promotionCode && !/^[A-Z0-9][A-Z0-9-]{2,23}$/.test(promotionCode)) redirect(`${tableOrdersPath}?message=table-bill-promotion-failed`);
+  const { data, error } = await supabase.rpc("store_settle_table_bill", {
+    p_store_id: storeId, p_table_id: tableId, p_order_ids: orderIds, ...(promotionCode ? { p_promotion_code: promotionCode } : {}),
+  });
+  if (error) {
+    const reason = error.message.includes("unconfirmed") ? "table-bill-unconfirmed-failed"
+      : error.message.includes("changed") ? "table-bill-changed-failed"
+        : error.message.includes("promotion") ? "table-bill-promotion-failed"
+          : "table-bill-failed";
+    redirect(`${tableOrdersPath}?message=${reason}`);
+  }
+  revalidatePath(tableOrdersPath);
+  const discount = Number((data as { discount_vnd?: number } | null)?.discount_vnd ?? 0);
+  const total = Number((data as { total_vnd?: number } | null)?.total_vnd ?? 0);
+  redirect(discount > 0
+    ? `${tableOrdersPath}?message=table-bill-paid-discount&total=${total}&discount=${discount}`
+    : `${tableOrdersPath}?message=table-bill-paid`);
+}

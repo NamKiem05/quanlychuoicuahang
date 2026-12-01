@@ -3,6 +3,7 @@ const paths = {
   chart: "M3 3v18h18 M7 17v-5 M12 17V8 M17 17V5",
   pulse: "M2 12h5l3-8 4 16 3-8h5",
   box: "m12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5",
+  qr: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h-3z M18 18h3v3h-3z M14 20h1 M20 14v1 M6 6h1v1H6z M17 6h1v1h-1z M6 17h1v1H6z",
   warehouse: "M2 21V8l10-6 10 6v13z M6 21V11h12v10 M6 15h12 M6 18h12",
   folders: "M3 7V4h6l2 2h9 M2 9h8l2 2h10l-2 9H2z",
   pages: "M7 2h8l4 4v12H7z M15 2v5h4 M4 6v15h12 M10 11h6 M10 14h5",

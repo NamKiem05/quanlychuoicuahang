@@ -14,6 +14,8 @@ type OrderNotice = {
   createdAt: string;
   read: boolean;
   kind: "new_order" | "cancellation_request";
+  /** Table name for a dine-in round (QR ordering); such notices open the table board. */
+  table?: string | null;
 };
 
 type RealtimeOrder = {
@@ -24,7 +26,17 @@ type RealtimeOrder = {
   created_at?: string | null;
   cancellation_request_status?: string | null;
   cancellation_requested_at?: string | null;
+  fulfillment?: string | null;
+  table_name_snapshot?: string | null;
 };
+
+/** Where a notice leads: dine-in rounds to the table board, everything else to the order list. */
+const noticeHref = (notice: OrderNotice) => notice.table ? "/dashboard/table-orders" : "/dashboard/orders";
+/** Second line: the guest's name, or "Gọi tại bàn" when the round carries only the table name. */
+const noticeMeta = (notice: OrderNotice) =>
+  notice.table ? (notice.customer && notice.customer !== notice.table ? `Gọi tại bàn · ${notice.customer}` : "Gọi tại bàn") : notice.customer;
+const noticeTitle = (notice: OrderNotice) =>
+  notice.kind === "cancellation_request" ? "Khách yêu cầu hủy" : notice.table ? `${notice.table} gọi món` : "Đơn mới";
 
 export default function OrderNotificationBell({ storeId, storeName }: { storeId: string | null; storeName: string }) {
   const router = useRouter();
@@ -112,6 +124,20 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
         refreshOrderViews();
       }, 150);
     };
+    // A dine-in round is inserted as a pickup order and turned into a dine-in one by an UPDATE in the
+    // same transaction (create_dine_in_order). New orders therefore wait briefly for that UPDATE, and
+    // a later UPDATE still upgrades a notice already shown.
+    const pendingRows = new Map<string, { row: RealtimeOrder; timer: number }>();
+    const toNotice = (row: RealtimeOrder & { id: string }): OrderNotice => ({
+      id: row.id,
+      code: row.public_code || "Đơn mới",
+      customer: row.customer_name || "Khách hàng",
+      total: Number(row.total_vnd ?? 0),
+      createdAt: row.created_at || new Date().toISOString(),
+      read: false,
+      kind: "new_order",
+      table: row.fulfillment === "dine_in" ? row.table_name_snapshot || "Bàn" : null,
+    });
     const publishNotice = (notice: OrderNotice) => {
       const next = [notice, ...noticesRef.current.filter((item) => item.id !== notice.id)].slice(0, 30);
       noticesRef.current = next;
@@ -123,15 +149,15 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
       if (soundEnabledRef.current && audioRef.current) playSound(audioRef.current);
       if (document.hidden && "Notification" in window && window.Notification.permission === "granted") {
         const browserNotice = new window.Notification(
-          `${notice.kind === "cancellation_request" ? "Yêu cầu hủy đơn" : "Đơn mới"} ${notice.code}`,
+          `${noticeTitle(notice)} · ${notice.code}`,
           {
-            body: `${notice.customer} · ${notice.total.toLocaleString("vi-VN")}₫ · ${storeName}`,
+            body: `${notice.table ? "Gọi tại bàn" : notice.customer} · ${notice.total.toLocaleString("vi-VN")}₫ · ${storeName}`,
             tag: notice.id,
           },
         );
         browserNotice.onclick = () => {
           window.focus();
-          router.push("/dashboard/orders");
+          router.push(noticeHref(notice));
           browserNotice.close();
         };
       }
@@ -145,18 +171,15 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
         filter: `store_id=eq.${storeId}`,
       }, (payload) => {
         const row = payload.new as RealtimeOrder;
-        if (!row.id) return;
+        const id = row.id;
+        if (!id) return;
         queueOrderRefresh();
-        const notice: OrderNotice = {
-          id: row.id,
-          code: row.public_code || "Đơn mới",
-          customer: row.customer_name || "Khách hàng",
-          total: Number(row.total_vnd ?? 0),
-          createdAt: row.created_at || new Date().toISOString(),
-          read: false,
-          kind: "new_order",
-        };
-        publishNotice(notice);
+        const timer = window.setTimeout(() => {
+          const latest = pendingRows.get(id)?.row ?? row;
+          pendingRows.delete(id);
+          publishNotice(toNotice({ ...latest, id }));
+        }, 800);
+        pendingRows.set(id, { row, timer });
       })
       .on("postgres_changes", {
         event: "UPDATE",
@@ -166,6 +189,16 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
       }, (payload) => {
         queueOrderRefresh();
         const row = payload.new as RealtimeOrder;
+        const rowId = row.id;
+        // The dine-in UPDATE of a just-inserted round: keep the newest row for the waiting notice.
+        const pending = rowId ? pendingRows.get(rowId) : undefined;
+        if (pending) pending.row = { ...pending.row, ...row };
+        else if (rowId && row.fulfillment === "dine_in" && noticesRef.current.some((item) => item.id === rowId && !item.table)) {
+          const upgrade = (item: OrderNotice) => item.id === rowId ? { ...item, table: row.table_name_snapshot || "Bàn", customer: row.customer_name || item.customer } : item;
+          noticesRef.current = noticesRef.current.map(upgrade);
+          setNotices(noticesRef.current);
+          setToast((current) => current ? upgrade(current) : current);
+        }
         if (!row.id || row.cancellation_request_status !== "pending" || !row.cancellation_requested_at) return;
         const notice: OrderNotice = {
           id: `${row.id}:cancellation:${row.cancellation_requested_at}`,
@@ -186,6 +219,7 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
 
     return () => {
       if (orderRefreshTimer !== undefined) window.clearTimeout(orderRefreshTimer);
+      for (const { timer } of pendingRows.values()) window.clearTimeout(timer);
       void supabase.removeChannel(channel);
       if (toastTimerRef.current != null) window.clearTimeout(toastTimerRef.current);
       audioRef.current?.pause();
@@ -217,11 +251,11 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
       {toast && (
         <div className="order-notification-toast" role="status">
           <span className="order-notification-toast-icon">♬</span>
-          <div><b>{toast.kind === "cancellation_request" ? "Khách yêu cầu hủy ·" : "Có đơn hàng mới ·"} {toast.code}</b><small>{toast.customer} · {toast.total.toLocaleString("vi-VN")}₫</small></div>
-          <Link href="/dashboard/orders" onClick={() => {
+          <div><b>{toast.kind === "cancellation_request" ? "Khách yêu cầu hủy ·" : toast.table ? `${toast.table} gọi món ·` : "Có đơn hàng mới ·"} {toast.code}</b><small>{noticeMeta(toast)} · {toast.total.toLocaleString("vi-VN")}₫</small></div>
+          <Link href={noticeHref(toast)} onClick={() => {
             saveNotices(noticesRef.current.map((notice) => notice.id === toast.id ? { ...notice, read: true } : notice));
             setToast(null);
-          }}>Xem đơn</Link>
+          }}>{toast.table ? "Xem bàn" : "Xem đơn"}</Link>
           <button type="button" aria-label="Đóng thông báo" onClick={() => setToast(null)}>×</button>
         </div>
       )}
@@ -249,27 +283,38 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
         </button>
         {open && (
           <section className="order-notification-popover" role="dialog" aria-label="Thông báo đơn hàng">
-            <header><div><b>Thông báo đơn hàng</b><small className={`order-notification-connection ${connection}`}><span />{connection === "connected" ? "Đang nhận đơn mới" : connection === "error" ? "Mất kết nối Realtime" : "Đang kết nối…"}</small></div>
-              {unreadCount > 0 && <button type="button" onClick={markAllRead}>Đánh dấu đã xem</button>}
+            <header>
+              <div>
+                <b>Thông báo đơn hàng{unreadCount > 0 && <span className="order-notification-unread">{unreadCount} mới</span>}</b>
+                <small className={`order-notification-connection ${connection}`}><span />{connection === "connected" ? "Đang nhận đơn mới" : connection === "error" ? "Mất kết nối, đang thử lại" : "Đang kết nối…"}</small>
+              </div>
+              {unreadCount > 0 && <button type="button" className="order-notification-mark" onClick={markAllRead}>Đánh dấu đã xem</button>}
             </header>
             <div className="order-notification-list">
               {notices.length ? notices.map((notice) => (
                 <Link
                   className={`order-notification-item${notice.read ? "" : " unread"}`}
-                  href="/dashboard/orders"
+                  href={noticeHref(notice)}
                   key={notice.id}
                   onClick={() => {
                     saveNotices(noticesRef.current.map((item) => item.id === notice.id ? { ...item, read: true } : item));
                     setOpen(false);
                   }}
                 >
-                  <span className="order-notification-dot" />
-                  <span><b>{notice.kind === "cancellation_request" ? "Yêu cầu hủy" : "Đơn mới"} {notice.code}</b><small>{notice.customer} · {notice.total.toLocaleString("vi-VN")}₫</small><small>{new Date(notice.createdAt).toLocaleString("vi-VN")}</small></span>
+                  <span className={`order-notification-icon ${notice.table ? "dine_in" : notice.kind}`} aria-hidden="true">
+                    <svg viewBox="0 0 24 24">{notice.kind === "cancellation_request" ? <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6m0-6-6 6" /> : notice.table ? <path d="M3 9h18M5 9v11M19 9v11M7 9V5h10v4" /> : <path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2M9 12h.01M15 12h.01" />}</svg>
+                  </span>
+                  <span className="order-notification-body">
+                    <span className="order-notification-title"><b>{noticeTitle(notice)}</b><code>{notice.code}</code></span>
+                    <span className="order-notification-meta">{noticeMeta(notice)}<b>{notice.total.toLocaleString("vi-VN")}₫</b></span>
+                  </span>
+                  <time className="order-notification-time" dateTime={notice.createdAt} title={new Date(notice.createdAt).toLocaleString("vi-VN")}>{timeAgo(notice.createdAt)}</time>
+                  {!notice.read && <span className="order-notification-dot" aria-label="Chưa xem" />}
                 </Link>
-              )) : <p className="order-notification-empty">Chưa có đơn hàng mới.</p>}
+              )) : <div className="order-notification-empty"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg></span><b>Chưa có thông báo</b><small>Đơn mới sẽ hiện ở đây ngay khi khách đặt.</small></div>}
             </div>
             <footer>
-              <button type="button" onClick={toggleSound}>{soundEnabled ? "♪ Âm báo đang bật" : "♩ Bật âm báo"}</button>
+              <button type="button" className={`order-notification-sound${soundEnabled ? " on" : ""}`} aria-pressed={soundEnabled} onClick={toggleSound}><span aria-hidden="true">{soundEnabled ? "🔔" : "🔕"}</span>{soundEnabled ? "Âm báo đang bật" : "Âm báo đang tắt"}</button>
               {permission === "default" && <button type="button" onClick={() => void enableBrowserNotifications()}>Bật thông báo trình duyệt</button>}
               {permission === "granted" && <span>Thông báo trình duyệt đã bật</span>}
               {permission === "denied" && <span>Thông báo trình duyệt đang bị chặn</span>}
@@ -280,6 +325,15 @@ export default function OrderNotificationBell({ storeId, storeName }: { storeId:
       </div>
     </div>
   );
+}
+
+/** "Vừa xong", "5 phút trước", "2 giờ trước", or the date for older notices. */
+function timeAgo(iso: string) {
+  const minutes = Math.floor((new Date().getTime() - new Date(iso).getTime()) / 60000);
+  if (!Number.isFinite(minutes) || minutes < 1) return "Vừa xong";
+  if (minutes < 60) return `${minutes} phút trước`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} giờ trước`;
+  return new Date(iso).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
 }
 
 const ORDER_SOUND_URL = "/sounds/thongbaodonhang.mp3";

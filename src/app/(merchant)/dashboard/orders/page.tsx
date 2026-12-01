@@ -25,6 +25,7 @@ const paymentMethodLabels: Record<string, string> = {
   cash_on_pickup: "Tiền mặt khi nhận tại quán",
   cash_on_delivery: "Tiền mặt khi nhận hàng",
   bank_transfer: "Chuyển khoản QR",
+  pay_at_counter: "Trả tại quầy (gọi tại bàn)",
 };
 
 const paymentStatusLabels: Record<string, string> = {
@@ -135,14 +136,14 @@ export default async function MerchantOrdersPage({ searchParams }: { searchParam
               : `${(Number(order.delivery_distance_m) / 1000).toFixed(1)} km`;
             const createdAt = new Date(order.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
             const statusLabel = order.status === "ready" && food
-              ? order.fulfillment === "delivery" ? "Chờ giao cho tài xế" : "Chờ khách lấy món"
+              ? order.fulfillment === "delivery" ? "Chờ giao cho tài xế" : order.fulfillment === "dine_in" ? "Chờ mang ra bàn" : "Chờ khách lấy món"
               : order.status === "ready" && order.fulfillment === "delivery" ? "Sẵn sàng giao" : labels[order.status] ?? order.status;
             const actionProps = {food, orderId: order.id, orderCode: order.public_code, status: order.status, fulfillment: order.fulfillment, cancellationPending, canConfirmTransfer, canRefund: Boolean(refund && !refund.refunded_at && !refunds.error), owner: membership?.role === "owner", filters: filterParams(filters), page: currentPage};
             const actions = (<div className="merchant-order-row-actions">
                   {food && !itemsError && <OrderDetailActions {...actionProps} quick />}
                   <OrderDetailsModal orderCode={order.public_code} subtitle={`${order.customer_name} · ${createdAt}`} variant="admin" triggerLabel={food ? "Chi tiết" : "Xem chi tiết"} openOnLoad={query.detail === order.id}>
                     <div className="order-modal-overview">
-                      <div><small>Khách hàng</small><b>{order.customer_name}</b><a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a></div>
+                      <div><small>Khách hàng</small><b>{order.customer_name}</b>{order.customer_phone && <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a>}</div>
                       <div><small>Trạng thái đơn</small><span className={`status-badge status-${order.status}`}>{statusLabel}</span></div>
                       <div><small>Tổng tiền</small><b>{formatPrice(Number(order.total_vnd))}</b></div>
                       <div><small>Phương thức thanh toán</small><b>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</b></div>
@@ -168,7 +169,7 @@ export default async function MerchantOrdersPage({ searchParams }: { searchParam
                     <section className="order-modal-section">
                       <h3>Giao nhận và ghi chú</h3>
                       <div className="order-modal-facts">
-                        <div><small>Hình thức nhận</small><b>{order.fulfillment === "delivery" ? "Giao tận nơi" : "Nhận tại cửa hàng"}</b></div>
+                        <div><small>Hình thức nhận</small><b>{order.fulfillment === "delivery" ? "Giao tận nơi" : order.fulfillment === "dine_in" ? "Ăn tại bàn" : "Nhận tại cửa hàng"}</b></div>
                         {order.fulfillment === "delivery" && <>
                           <div><small>Địa chỉ giao hàng</small><b>{order.delivery_address || "Chưa có địa chỉ"}</b></div>
                           <div><small>Khoảng cách · phí giao</small><b>{distanceLabel || "—"} · {formatPrice(Number(order.delivery_fee_vnd))}</b></div>
@@ -190,7 +191,7 @@ export default async function MerchantOrdersPage({ searchParams }: { searchParam
                 </div>);
             if (food) return <tr className={`food-order-row${hasWorkRemaining ? "" : " is-order-inactive"}${order.status === "pending" ? " is-new" : ""}`} key={order.id}>
               <td className="food-cell-code"><strong className="admin-order-code">{order.public_code}</strong><small><time dateTime={order.created_at}>{createdAt}</time></small></td>
-              <td className="food-cell-customer"><strong>{order.customer_name}</strong><small><a href={"tel:"+order.customer_phone}>{order.customer_phone}</a></small></td>
+              <td className="food-cell-customer"><strong>{order.customer_name}</strong><small>{order.customer_phone ? <a href={"tel:"+order.customer_phone}>{order.customer_phone}</a> : order.fulfillment === "dine_in" ? "Khách tại bàn" : null}</small></td>
               <td className="food-cell-items">
                 {itemsError ? "Chưa tải được món" : <ul className="food-order-lines">{items.map(item => {
                   const { name, options } = splitItemOptions(item.product_name_snapshot);
@@ -202,7 +203,7 @@ export default async function MerchantOrdersPage({ searchParams }: { searchParam
                 })}</ul>}
                 {order.customer_note && <small className="food-order-note-chip">Ghi chú: {order.customer_note}</small>}
               </td>
-              <td className="food-cell-fulfillment"><span className={`food-fulfillment-tag is-${order.fulfillment}`}>{order.fulfillment==="delivery" ? "Giao tận nơi" : "Tại quán"}</span></td>
+              <td className="food-cell-fulfillment"><span className={`food-fulfillment-tag is-${order.fulfillment}`}>{order.fulfillment==="delivery" ? "Giao tận nơi" : order.fulfillment==="dine_in" ? "Tại bàn" : "Tại quán"}</span></td>
               <td className="food-cell-total"><span className="food-total-label">Tổng</span><strong>{formatPrice(Number(order.total_vnd))}</strong><small>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</small></td>
               <td className="food-cell-status"><span className={`status-badge status-${order.status}`}>{order.status==="pending" ? "Mới" : statusLabel}</span>{cancellationPending && <small>Khách yêu cầu hủy</small>}</td>
               <td className="food-cell-actions">{actions}</td>
@@ -210,7 +211,7 @@ export default async function MerchantOrdersPage({ searchParams }: { searchParam
             return (
               <tr className={hasWorkRemaining ? undefined : "is-order-inactive"} key={order.id}>
                 <td><b className="admin-order-code">{order.public_code}</b><small>#{order.id.slice(0, 8)}</small></td>
-                <td><div className="admin-table-customer"><b>{order.customer_name}</b><a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a></div></td>
+                <td><div className="admin-table-customer"><b>{order.customer_name}</b>{order.customer_phone && <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a>}</div></td>
                 <td><div className="admin-table-products"><span>{itemPreview || "Không có thông tin sản phẩm"}</span>{extraItemCount > 0 && <small>và {extraItemCount} sản phẩm khác</small>}</div></td>
                 <td><b className="admin-order-total">{formatPrice(Number(order.total_vnd))}</b></td>
                 <td><span className={`status-badge status-${order.status}`}>{statusLabel}</span>{cancellationPending && <small className="merchant-cancellation-flag">Khách yêu cầu hủy</small>}</td>

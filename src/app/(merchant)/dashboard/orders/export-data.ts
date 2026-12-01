@@ -1,7 +1,7 @@
 import { getMerchantContext, orderStatusLabels } from "../data";
 import { ordersQuery, readOrderFilters, type OrderParams } from "./order-filters";
 
-export const methodLabels: Record<string, string> = { cash_on_pickup: "Tiền mặt tại cửa hàng", cash_on_delivery: "Tiền mặt khi nhận hàng", bank_transfer: "Chuyển khoản QR" };
+export const methodLabels: Record<string, string> = { cash_on_pickup: "Tiền mặt tại cửa hàng", cash_on_delivery: "Tiền mặt khi nhận hàng", bank_transfer: "Chuyển khoản QR", pay_at_counter: "Trả tại quầy (gọi tại bàn)" };
 export async function exportOrders(params: OrderParams) {
   const { supabase, store } = await getMerchantContext();
   if (!store) return { error: "Không tìm thấy cửa hàng." } as const;
