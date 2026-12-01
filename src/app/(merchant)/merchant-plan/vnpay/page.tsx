@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SidebarIcon from "@/components/ui/sidebar-icon";
-import { getMerchantContext } from "@/app/(merchant)/dashboard/data";
+import { createClient } from "@/lib/supabase/server";
 import { getVnpayConfig, readVnpayResult, verifyVnpaySignature, vnpayParams, vnpayResponseMessages } from "@/lib/payments/vnpay";
 import { planPaymentCodeFromTxnRef } from "@/lib/payments/vnpay-ipn";
 import VnpayStatusCheck from "./status-check";
@@ -12,15 +12,22 @@ export const metadata: Metadata = { title: "Kết quả thanh toán VNPay", robo
 /*
  * Where VNPay sends the merchant back. It only shows the outcome: the plan is activated by the IPN
  * route, so the payment's status is read from the database and refreshed until the IPN has arrived.
+ *
+ * The page does not require a sign-in: the browser may come back without the session (another
+ * browser, a banking app, an address on another host). Signed out, it shows what VNPay reported in
+ * the signed return data and asks to sign in; nothing here changes the payment or the plan.
  */
 export default async function VnpayReturnPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [{ supabase, userId }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [supabase, query] = await Promise.all([createClient(), searchParams]);
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub ?? null;
   const params = vnpayParams(query);
   const config = getVnpayConfig();
   const signatureValid = Boolean(config && verifyVnpaySignature(params, config.hashSecret) && params.vnp_TmnCode === config.tmnCode);
   const result = readVnpayResult(params);
   const paymentCode = planPaymentCodeFromTxnRef(result.txnRef);
-  const payment = signatureValid && paymentCode
+  // RLS limits merchant_plan_payments to the signed-in user's own rows; the user_id filter says the same.
+  const payment = userId && signatureValid && paymentCode
     ? (await supabase.from("merchant_plan_payments").select("status").eq("user_id", userId).eq("transfer_code", paymentCode).maybeSingle()).data
     : null;
 
@@ -39,6 +46,10 @@ export default async function VnpayReturnPage({ searchParams }: { searchParams: 
     tone = "waiting";
     title = "Đã nhận thanh toán, đang chờ kiểm tra";
     detail = "Yêu cầu này đã được hủy trước khi thanh toán, nên khoản tiền cần được quản trị viên kiểm tra. Chúng tôi sẽ liên hệ với bạn.";
+  } else if (result.success && !userId) {
+    tone = "waiting";
+    title = "VNPay báo thanh toán thành công";
+    detail = "Gói dịch vụ sẽ được kích hoạt tự động khi hệ thống nhận xác nhận từ VNPay, thường chỉ sau vài giây. Hãy đăng nhập để xem gói của bạn.";
   } else if (result.success) {
     tone = "waiting";
     title = "Đang xác nhận thanh toán";
@@ -69,10 +80,13 @@ export default async function VnpayReturnPage({ searchParams }: { searchParams: 
         )}
         <div className="merchant-plan-payment-actions">
           <div>
-            {tone === "waiting" && result.success && payment?.status !== "needs_review" && <VnpayStatusCheck txnRef={result.txnRef} />}
-            {tone === "success"
-              ? <Link className="merchant-plan-button" href="/dashboard">Mở quản lý cửa hàng <span aria-hidden="true">→</span></Link>
-              : <Link className="merchant-plan-button" href="/merchant-plan">{tone === "error" ? "Thử lại" : "Về trang gói dịch vụ"}</Link>}
+            {/* The status check runs server actions that need the session. */}
+            {userId && tone === "waiting" && result.success && payment?.status !== "needs_review" && <VnpayStatusCheck txnRef={result.txnRef} />}
+            {!userId
+              ? <Link className="merchant-plan-button" href="/login">Đăng nhập để xem gói <span aria-hidden="true">→</span></Link>
+              : tone === "success"
+                ? <Link className="merchant-plan-button" href="/dashboard">Mở quản lý cửa hàng <span aria-hidden="true">→</span></Link>
+                : <Link className="merchant-plan-button" href="/merchant-plan">{tone === "error" ? "Thử lại" : "Về trang gói dịch vụ"}</Link>}
           </div>
         </div>
       </section>
