@@ -195,19 +195,6 @@
 #platform-home .landing-plan ul { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; list-style: disc; font-size: 15px; }
 #platform-home .landing-plan .landing-button { margin-top: auto; }
 
-#platform-home .landing-contact {
-  padding: 56px 32px;
-  border-radius: 24px;
-  background: radial-gradient(circle at 88% 0%, rgb(255 255 255 / 26%), transparent 55%), linear-gradient(135deg, #104da6, #1561cc);
-  color: #fff;
-  text-align: center;
-}
-
-#platform-home .landing-contact p { margin: 14px auto 28px; color: #eaf3ff; font-size: 18px; }
-#platform-home .landing-contact .landing-button { border-color: #fff; background: #fff; color: #1150aa; }
-#platform-home .landing-contact .landing-button:focus-visible { outline-color: #fff; }
-#platform-home .landing-footer { padding-bottom: 40px; color: var(--landing-muted); }
-#platform-home .landing-footer nav { gap: 16px; font-size: 14px; }
 
 @keyframes landing-enter {
   from { opacity: 0; transform: translateY(24px); }
@@ -262,7 +249,6 @@
   #platform-home .landing-preview-palette { left: 0; }
   #platform-home .landing-stats { padding: 20px 12px; }
   #platform-home .landing-highlights { gap: 16px; }
-  #platform-home .landing-contact { padding: 40px 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -272,3 +258,47 @@
 /* Pricing from the plan catalog (service_plans). */
 #platform-home .landing-plan-trial { margin: 0; color: #15803d; font-weight: 600; }
 #platform-home .landing-plan-empty { margin: 0; padding: 24px; border: 1px dashed currentColor; border-radius: 14px; opacity: .75; text-align: center; }
+
+/* ==========================================================================
+   FAQ (replaces the old contact box) and the multi-column footer.
+   ========================================================================== */
+#platform-home .landing-faq .landing-heading { text-align: center; }
+#platform-home .landing-faq-list { display: grid; gap: 12px; max-width: 860px; margin: 0 auto; }
+#platform-home .landing-faq-item { border: 1px solid var(--landing-border); border-radius: 16px; background: var(--landing-card); transition: border-color .2s, box-shadow .2s; }
+#platform-home .landing-faq-item[open] { border-color: var(--landing-tint-deep); box-shadow: 0 10px 30px rgb(21 97 204 / 8%); }
+#platform-home .landing-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; color: var(--landing-ink); font-size: 17px; font-weight: 650; list-style: none; cursor: pointer; }
+#platform-home .landing-faq-item summary::-webkit-details-marker { display: none; }
+#platform-home .landing-faq-item summary:focus-visible { outline: 2px solid var(--landing-accent); outline-offset: 2px; border-radius: 16px; }
+#platform-home .landing-faq-item summary > span { position: relative; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--landing-soft); transition: transform .25s, background .2s; }
+#platform-home .landing-faq-item summary > span::before,
+#platform-home .landing-faq-item summary > span::after { content: ""; position: absolute; top: 50%; left: 50%; width: 12px; height: 2px; border-radius: 2px; background: var(--landing-accent); transform: translate(-50%, -50%); }
+#platform-home .landing-faq-item summary > span::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform .25s; }
+#platform-home .landing-faq-item[open] summary > span { background: var(--landing-tint); }
+#platform-home .landing-faq-item[open] summary > span::after { transform: translate(-50%, -50%) rotate(0deg); }
+#platform-home .landing-faq-item p { margin: 0; padding: 0 22px 20px; color: var(--landing-muted); font-size: 16px; line-height: 1.7; }
+#platform-home .landing-faq-more { margin: 28px 0 0; color: var(--landing-muted); text-align: center; }
+#platform-home .landing-faq-more a { color: var(--landing-accent); font-weight: 650; }
+
+#platform-home .landing-footer { display: block; margin-top: 24px; padding: 56px 0 28px; border-top: 1px solid var(--landing-border); background: var(--landing-surface); color: var(--landing-muted); }
+#platform-home .landing-footer-top { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 28px; }
+#platform-home .landing-footer-brand { display: grid; justify-items: start; align-content: start; gap: 14px; }
+#platform-home .landing-footer-brand p { max-width: 38ch; margin: 0; font-size: 15px; }
+#platform-home .landing-footer nav { display: grid; align-content: start; gap: 10px; font-size: 15px; }
+#platform-home .landing-footer nav b { margin-bottom: 4px; color: var(--landing-ink); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+#platform-home .landing-footer nav a { width: fit-content; color: var(--landing-muted); overflow-wrap: anywhere; }
+#platform-home .landing-footer nav a:hover, #platform-home .landing-footer-bottom a:hover { color: var(--landing-accent); }
+#platform-home .landing-footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--landing-border); font-size: 14px; }
+#platform-home .landing-footer-bottom a { color: var(--landing-muted); }
+
+@media (max-width: 900px) {
+  #platform-home .landing-footer-top { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #platform-home .landing-footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  #platform-home .landing-faq-item summary { padding: 16px 18px; font-size: 16px; }
+  #platform-home .landing-faq-item p { padding: 0 18px 18px; font-size: 15px; }
+  #platform-home .landing-footer-top { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #platform-home .landing-faq-item summary > span, #platform-home .landing-faq-item summary > span::after { transition: none; }
+}
