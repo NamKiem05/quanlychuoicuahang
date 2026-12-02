@@ -25,6 +25,13 @@ const paymentMethodLabels: Record<string, string> = {
   cash_on_pickup: "Tiền mặt khi nhận tại quán",
   cash_on_delivery: "Tiền mặt khi nhận hàng",
   bank_transfer: "Chuyển khoản QR",
+  pay_at_counter: "Trả tại quầy (gọi tại bàn)",
+};
+
+const fulfillmentLabels: Record<string, string> = {
+  pickup: "Nhận tại quán",
+  delivery: "Giao tận nơi",
+  dine_in: "Ăn tại bàn",
 };
 
 const paymentStatusLabels: Record<string, string> = {
@@ -52,7 +59,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
   const paymentStatus = typeof query.payment_status === "string" && validPaymentStatuses.includes(query.payment_status)
     ? query.payment_status
     : "";
-  const fulfillment = query.fulfillment === "pickup" || query.fulfillment === "delivery" ? query.fulfillment : "";
+  const fulfillment = typeof query.fulfillment === "string" && Object.hasOwn(fulfillmentLabels, query.fulfillment) ? query.fulfillment : "";
   const storeId = typeof query.store_id === "string" ? query.store_id : "";
 
   const [{ data: stores, error: storesError }] = await Promise.all([
@@ -124,8 +131,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
         </select></label>
         <label>Hình thức nhận<select name="fulfillment" defaultValue={fulfillment}>
           <option value="">Tất cả</option>
-          <option value="pickup">Nhận tại quán</option>
-          <option value="delivery">Giao tận nơi</option>
+          {Object.entries(fulfillmentLabels).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
         </select></label>
         <div className="merchant-order-filter-actions">
           <button className="secondary-submit" type="submit">Lọc đơn</button>
@@ -157,7 +163,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                   <tr className={hasWorkRemaining ? undefined : "is-order-inactive"} key={order.id}>
                     <td><b className="admin-order-code">{order.public_code}</b><small>#{order.id.slice(0, 8)}</small></td>
                     <td><div className="admin-table-store"><b>{store?.name ?? "Cửa hàng không xác định"}</b>{store?.slug && <Link href={`/${store.slug}`} target="_blank">/{store.slug} ↗</Link>}</div></td>
-                    <td><div className="admin-table-customer"><b>{order.customer_name}</b><a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a></div></td>
+                    <td><div className="admin-table-customer"><b>{order.customer_name}</b>{order.customer_phone ? <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a> : order.fulfillment === "dine_in" && <small>Khách tại bàn</small>}</div></td>
                     <td><div className="admin-table-products"><span>{itemPreview || "Không có thông tin món"}</span>{extraItemCount > 0 && <small>và {extraItemCount} món khác</small>}</div></td>
                     <td><b className="admin-order-total">{formatPrice(Number(order.total_vnd))}</b></td>
                     <td><span className={`status-badge status-${order.status}`}>{order.status === "ready" && order.fulfillment === "delivery" ? "Sẵn sàng giao" : orderStatusLabels[order.status] ?? order.status}</span>{cancellationPending && <small className="order-cancellation-flag">Khách yêu cầu hủy</small>}</td>
@@ -167,7 +173,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                       <OrderDetailsModal orderCode={order.public_code} subtitle={`${store?.name ?? "Cửa hàng không xác định"} · ${createdAt}`} variant="admin" openOnLoad={query.open_order === order.id}>
                         <div className="order-modal-overview">
                           <div><small>Cửa hàng</small><b>{store?.name ?? "Cửa hàng không xác định"}</b>{store?.slug && <Link href={`/${store.slug}`} target="_blank">/{store.slug} ↗</Link>}</div>
-                          <div><small>Khách hàng</small><b>{order.customer_name}</b><a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a></div>
+                          <div><small>Khách hàng</small><b>{order.customer_name}</b>{order.customer_phone ? <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a> : order.fulfillment === "dine_in" && <span>Khách tại bàn</span>}</div>
                           <div><small>Trạng thái đơn</small><span className={`status-badge status-${order.status}`}>{order.status === "ready" && order.fulfillment === "delivery" ? "Sẵn sàng giao" : orderStatusLabels[order.status] ?? order.status}</span></div>
                           <div><small>Tổng tiền</small><b>{formatPrice(Number(order.total_vnd))}</b></div>
                           <div><small>Thanh toán</small><b>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</b><span>{paymentStatusLabels[order.payment_status] ?? order.payment_status}</span></div>
@@ -181,7 +187,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                         <section className="order-modal-section">
                           <h3>Giao nhận và ghi chú</h3>
                           <div className="order-modal-facts">
-                            <div><small>Hình thức nhận</small><b>{order.fulfillment === "delivery" ? "Giao tận nơi" : "Nhận tại cửa hàng"}</b></div>
+                            <div><small>Hình thức nhận</small><b>{order.fulfillment === "delivery" ? "Giao tận nơi" : order.fulfillment === "dine_in" ? "Ăn tại bàn" : "Nhận tại cửa hàng"}</b></div>
                             {order.fulfillment === "delivery" && <>
                               <div><small>Địa chỉ giao hàng</small><b>{order.delivery_address || "Chưa có địa chỉ"}</b></div>
                               <div><small>Khoảng cách · phí giao</small><b>{distanceLabel || "—"} · {formatPrice(Number(order.delivery_fee_vnd))}</b></div>
