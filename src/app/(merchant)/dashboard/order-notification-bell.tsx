@@ -30,8 +30,8 @@ type RealtimeOrder = {
   table_name_snapshot?: string | null;
 };
 
-/** Where a notice leads: dine-in rounds to the table board, everything else to the order list. */
-const noticeHref = (notice: OrderNotice) => notice.table ? "/dashboard/table-orders" : "/dashboard/orders";
+/** Where a notice leads: dine-in rounds to the table board, everything else to the online order board. */
+const noticeHref = (notice: OrderNotice) => notice.table ? "/dashboard/table-orders" : "/dashboard/online-orders";
 /** Second line: the guest's name, or "Gọi tại bàn" when the round carries only the table name. */
 const noticeMeta = (notice: OrderNotice) =>
   notice.table ? (notice.customer && notice.customer !== notice.table ? `Gọi tại bàn · ${notice.customer}` : "Gọi tại bàn") : notice.customer;

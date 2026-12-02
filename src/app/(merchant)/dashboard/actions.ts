@@ -72,26 +72,14 @@ function vietnamToday() {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
+/** Online order actions return to the online order board, reopening the order's dialog when asked. */
 function orderListRedirect(formData: FormData, message: string) {
   const params = new URLSearchParams({ message });
   const orderId = formText(formData, "order_id");
   if (formData.get("reopen_order_detail") === "yes" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(orderId)) {
     params.set("detail", orderId);
   }
-  const query = formText(formData, "filter_query").replace(/[^\p{L}\p{N}\s+-]/gu, "").slice(0, 60).trim();
-  const status = formText(formData, "filter_status");
-  const validStatuses = ["pending", "confirmed", "preparing", "ready", "out_for_delivery", "completed", "cancelled", "rejected"];
-  if (query) params.set("q", query);
-  if (validStatuses.includes(status)) params.set("filter_status", status);
-  const page = formText(formData, "filter_page");
-  if (/^[1-9]\d{0,6}$/.test(page) && page !== "1") params.set("page", page);
-  const payment = formText(formData, "filter_payment");
-  if (["cash_on_pickup", "cash_on_delivery", "bank_transfer"].includes(payment)) params.set("payment", payment);
-  for (const field of ["from", "to"] as const) { const value = formText(formData, `filter_${field}`); if (isValidDateInput(value)) params.set(field, value); }
-  for (const field of ["min", "max"] as const) { const value = formText(formData, `filter_${field}`); if (/^\d{1,15}$/.test(value)) params.set(field, value); }
-  const sort = formText(formData, "filter_sort");
-  if (["newest", "oldest", "amount_high", "amount_low"].includes(sort)) params.set("sort", sort);
-  return "/dashboard/orders?" + params.toString();
+  return "/dashboard/online-orders?" + params.toString();
 }
 
 function slugify(value: string) {
@@ -1131,6 +1119,7 @@ export async function recordOrderRefund(formData: FormData) {
   });
   if (error) redirect(orderListRedirect(formData, "order-refund-failed"));
 
+  revalidatePath("/dashboard/online-orders");
   revalidatePath("/dashboard/orders");
   redirect(orderListRedirect(formData, "order-refund-recorded"));
 }

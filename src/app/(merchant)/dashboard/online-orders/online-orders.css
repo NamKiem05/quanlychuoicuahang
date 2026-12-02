@@ -1,0 +1,52 @@
+/* Dashboard: online orders to process, three columns by stage. Reuses table-orders.css (palette, stats,
+   round cards, buttons); only the column layout and the online-specific bits live here. */
+.online-orders-page .oo-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.oo-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.oo-column { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--to-line); border-radius: 16px; background: var(--to-soft); }
+.oo-column-head { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; }
+.oo-column-head h2 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.oo-column-head small { grid-column: 1 / -1; color: var(--to-muted); font-size: 12.5px; }
+.oo-count { display: inline-grid; min-width: 28px; height: 26px; place-items: center; padding: 0 8px; border-radius: 999px; background: #fff; border: 1px solid var(--to-line); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.oo-column[data-column="new"] .oo-count { border-color: #f1c779; background: var(--to-amber-soft); color: #8a5310; }
+.oo-column-empty { margin: 0; padding: 18px 10px; border: 1px dashed #cbd7e6; border-radius: 12px; color: var(--to-muted); font-size: 13px; text-align: center; }
+.oo-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+
+.oo-money { margin-top: 16px; border-color: #f3d7a3; background: #fffaf0; }
+.oo-money-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
+
+/* Card extras (the card itself is .to-round). */
+.oo-card[data-status="out_for_delivery"] { --round-accent: #0e9384; }
+[data-status="out_for_delivery"] .to-pill { background: #e0f5f1; color: #0b7266; }
+[data-status="cancelled"] .to-pill, [data-status="rejected"] .to-pill { background: #fdecea; color: #a33a26; }
+.oo-card[data-status="cancelled"], .oo-card[data-status="rejected"] { --round-accent: #d9534f; }
+.oo-card[data-attention] { border-color: #f1c779; box-shadow: 0 0 0 3px #f5b94a2b; }
+.oo-card .to-round-index { font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.oo-card .to-round-guest a { color: inherit; font-weight: 650; }
+.oo-card .to-round-guest b { color: var(--to-ink); }
+.oo-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.oo-tag { padding: 3px 9px; border-radius: 8px; background: #eef2f7; color: #475569; font-size: 12px; font-weight: 700; }
+.oo-tag.is-delivery { background: #e8f0fd; color: #1a56b0; }
+.oo-tag.is-pickup { background: #f1ecfd; color: #5a3cb8; }
+.oo-tag.is-payment[data-paid] { background: var(--to-green-soft); color: var(--to-green); }
+.oo-options { display: block; color: var(--to-muted); font-size: 12px; font-weight: 500; }
+.oo-request { display: grid; gap: 8px; padding: 10px; border-radius: 10px; background: #fff4e5; color: #7a4f0b; font-size: 13px; }
+.oo-request p { display: flex; align-items: flex-start; gap: 6px; margin: 0; }
+.oo-request svg { width: 15px; height: 15px; margin-top: 1px; }
+.oo-request > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.oo-money-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: #8a5310; font-size: 13px; font-weight: 600; }
+.oo-money-note svg { width: 15px; height: 15px; margin-top: 1px; }
+.oo-card form { margin: 0; }
+.oo-card .order-details-trigger { min-height: 36px; padding: 0 14px; border: 1px solid var(--to-line); border-radius: 10px; background: #fff; color: var(--to-ink); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.oo-card .order-details-trigger:hover { border-color: #b9c8dc; background: var(--to-soft); }
+
+@media (max-width: 1180px) {
+  .oo-columns { grid-template-columns: 1fr 1fr; }
+  .oo-columns > [data-column="handover"] { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .online-orders-page .oo-stats { grid-template-columns: 1fr 1fr; }
+  .online-orders-page .oo-stats > :last-child { grid-column: auto; }
+  .oo-columns { grid-template-columns: 1fr; }
+  .oo-columns > [data-column="handover"] { grid-column: auto; }
+}

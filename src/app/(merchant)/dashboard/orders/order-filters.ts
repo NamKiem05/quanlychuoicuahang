@@ -1,5 +1,6 @@
 import type { createClient } from "@/lib/supabase/server";
 import { orderStatusLabels } from "../data";
+import { orderColumns } from "./order-details-data";
 
 export type OrderParams = Record<string, string | undefined>;
 export const foodTabs = [
@@ -9,7 +10,7 @@ export const foodTabs = [
   {key:"completed",label:"Hoàn tất",statuses:["completed"]},
   {key:"food_cancelled",label:"Đã hủy",statuses:["cancelled","rejected"]},
 ];
-const methods = ["cash_on_pickup", "cash_on_delivery", "bank_transfer"];
+const methods = ["cash_on_pickup", "cash_on_delivery", "bank_transfer", "pay_at_counter"];
 const sorts = ["newest", "oldest", "amount_high", "amount_low"];
 function date(value: string | undefined) { if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return ""; const d = new Date(`${value}T00:00:00Z`); return Number.isFinite(d.valueOf()) && d.toISOString().slice(0, 10) === value ? value : ""; }
 function amount(value: string | undefined) { return value && /^\d{1,15}$/.test(value) && Number.isSafeInteger(Number(value)) ? value : ""; }
@@ -23,7 +24,7 @@ export function readOrderFilters(query: OrderParams) {
   return { q, filter_status, payment, from, to, min, max, sort, error };
 }
 export function ordersQuery(supabase: Awaited<ReturnType<typeof createClient>>, storeId: string, filters: ReturnType<typeof readOrderFilters>, head = false) {
-  let query = supabase.from("orders").select("id, public_code, customer_name, customer_phone, customer_note, status, fulfillment, delivery_address, delivery_latitude, delivery_longitude, delivery_distance_m, delivery_fee_vnd, payment_method, payment_status, payment_reference, promotion_code, discount_vnd, cancellation_request_status, cancellation_request_reason, cancellation_requested_at, cancellation_decided_at, subtotal_vnd, total_vnd, created_at", { count: "exact", head }).eq("store_id", storeId);
+  let query = supabase.from("orders").select(orderColumns, { count: "exact", head }).eq("store_id", storeId);
   if (filters.q) query = query.or(`public_code.ilike.%${filters.q}%,customer_name.ilike.%${filters.q}%,customer_phone.ilike.%${filters.q}%`);
   if (filters.filter_status) query = query.in("status", foodTabs.find(tab => tab.key === filters.filter_status)?.statuses ?? [filters.filter_status]);
   if (filters.payment) query = query.eq("payment_method", filters.payment);

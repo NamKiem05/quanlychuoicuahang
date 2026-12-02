@@ -19,8 +19,9 @@ const groups: { label: string; items: MenuItem[] }[] = [
   { label: "Kinh doanh", items: [
     { href: "/dashboard/menu", label: "Quản lý sản phẩm", icon: "box" },
     { href: "/dashboard/brands", label: "Thương hiệu", hideForFood: true, icon: "promotions", feature: "retail" },
-    { href: "/dashboard/orders", label: "Đơn hàng", icon: "bag" },
+    { href: "/dashboard/online-orders", label: "Đơn hàng Online", icon: "bag" },
     { href: "/dashboard/table-orders", label: "Đơn tại bàn", icon: "orders", foodOnly: true },
+    { href: "/dashboard/orders", label: "Lịch sử đơn hàng", icon: "history" },
     { href: "/dashboard/tables", label: "Bàn & mã QR", icon: "qr", foodOnly: true },
     { label: "Khách hàng", icon: "accounts" },
     { href: "/dashboard/inventory", label: "Kho hàng", hideForFood: true, icon: "warehouse", feature: "retail" },
@@ -86,7 +87,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     const refreshCount = async () => {
       const current = ++request;
       const { count, error } = await supabase.from("orders").select("id", { count: "exact", head: true })
-        .eq("store_id", storeId).eq("status", "pending");
+        .eq("store_id", storeId).eq("status", "pending").in("fulfillment", ["pickup", "delivery"]);
       if (!disposed && current === request && !error && count !== null) setLivePendingOrders(count);
       if (mode !== "food") return;
       const tables = await supabase.from("orders").select("id", { count: "exact", head: true })
@@ -117,8 +118,8 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     if (!inMvpScope(item) || (mode === "food" && item.hideForFood) || (mode !== "food" && item.foodOnly)) return false;
     const entry=storeThemeMenu.find(v=>item.href==="/dashboard/themes/"+v.slug);return (!entry||hasThemePermission(themePermissions,entry.permission))&&(brandsEnabled||item.href!=="/dashboard/brands")}).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Quản lý thực đơn" } : item) }));
   // Food stores get the dine-in board in the bottom bar; coupon codes move to the "Cài đặt" menu.
-  const mobileMainHrefs = ["/dashboard", "/dashboard/orders", "/dashboard/menu", mode === "food" ? "/dashboard/table-orders" : "/dashboard/promotions"];
-  const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter(inMvpScope).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn" } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item) : items.slice(0, 1);
+  const mobileMainHrefs = ["/dashboard", "/dashboard/online-orders", "/dashboard/menu", mode === "food" ? "/dashboard/table-orders" : "/dashboard/promotions"];
+  const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter(inMvpScope).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn" } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item.href === "/dashboard/online-orders" ? { ...item, label: "Online" } : item) : items.slice(0, 1);
   const mobileSettingsItems = storeName ? visibleGroups.flatMap(g=>g.items).filter((item) => !mobileMainItems.some((main) => main.href === item.href && Boolean(item.href)) && (brandsEnabled || item.href !== "/dashboard/brands")) : [];
   const settingsIsActive = mobileSettingsItems.some((item) => item.href && !item.href.includes("#") && (pathname === item.href || pathname.startsWith(`${item.href}/`)));
 
@@ -139,7 +140,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
       );
     }
     const active = !item.href.includes("#") && isActive(item.href);
-    const isOrders = item.href === "/dashboard/orders";
+    const isOrders = item.href === "/dashboard/online-orders";
     const isTableOrders = item.href === "/dashboard/table-orders";
     return (
       <Link className={`admin-sidebar-link${active ? " active" : ""}${isOrders || isTableOrders ? " merchant-sidebar-orders-link" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => setSettingsOpen(false)}>
@@ -147,7 +148,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
         {item.label}
         {isOrders && (
           <span className="merchant-sidebar-order-badge" data-has-orders={(pendingOrders ?? 0) > 0}
-            aria-label={pendingOrders === null ? "Chưa tải được số đơn chờ xác nhận" : `${pendingOrders} đơn chờ xác nhận`}>
+            aria-label={pendingOrders === null ? "Chưa tải được số đơn chờ xác nhận" : `${pendingOrders} đơn online chờ xác nhận`}>
             {pendingOrders === null ? "–" : pendingOrders > 9 ? "9+" : pendingOrders}
           </span>
         )}

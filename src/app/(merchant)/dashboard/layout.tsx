@@ -30,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     ? await Promise.all([
       supabase.rpc("get_store_merchandise_mode", { target_store: store.id }),
       supabase.rpc("store_module_enabled", { target_store: store.id, target_module: "brands" }),
-      supabase.from("orders").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "pending"),
+      supabase.from("orders").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "pending").in("fulfillment", ["pickup", "delivery"]),
       getStorePlanFeatures(supabase, store.id),
     ])
     : [{ data: "general" }, { data: false, error: null }, { count: null }, [] as PlanFeature[]];

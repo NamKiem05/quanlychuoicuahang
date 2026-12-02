@@ -4,11 +4,13 @@ import { useState, type ReactNode } from "react";
 import { cancelUnfulfilledOrder, confirmBankTransfer, decideOrderCancellation, recordOrderRefund, sendCurrentOrderNotice, updateOrderStatus } from "../actions";
 import { featureEnabled } from "@/lib/mvp-features";
 
-type Props = { food?: boolean; quick?: boolean; orderId: string; orderCode: string; status: string; fulfillment: string; cancellationPending: boolean; canConfirmTransfer: boolean; canRefund: boolean; owner: boolean; filters: Record<string, string>; page: number };
+type Props = { food?: boolean; orderId: string; orderCode: string; status: string; fulfillment: string; cancellationPending: boolean; canConfirmTransfer: boolean; canRefund: boolean; owner: boolean };
+/** Every action on one online order, shown in its detail dialog on /dashboard/online-orders. */
 export default function OrderDetailActions(props: Props) {
   const canCancel = ["pending", "confirmed", "preparing"].includes(props.status);
   const canCancelUnfulfilled = props.status === "ready" || (props.status === "out_for_delivery" && props.fulfillment === "delivery");
-  function hidden() { return <><input type="hidden" name="order_id" value={props.orderId} />{!props.quick && <input type="hidden" name="reopen_order_detail" value="yes" />}<input type="hidden" name="filter_query" value={props.filters.q ?? ""} /><input type="hidden" name="filter_status" value={props.filters.filter_status ?? ""} /><input type="hidden" name="filter_page" value={props.page} />{(["payment", "from", "to", "min", "max", "sort"] as const).map((key) => <input key={key} type="hidden" name={`filter_${key}`} value={props.filters[key] ?? ""} />)}</>; }
+  // reopen_order_detail: after the action the board opens this dialog again (when the order is still on it).
+  function hidden() { return <><input type="hidden" name="order_id" value={props.orderId} /><input type="hidden" name="reopen_order_detail" value="yes" /></>; }
   function statusAction(status: string, label: string, danger = false) { return <form action={updateOrderStatus} key={status} onSubmit={(e) => { if (danger && !window.confirm(`${label} ${props.orderCode}?`)) e.preventDefault(); }}>{hidden()}<button name="status" value={status} type="submit" className={danger ? "is-danger" : "is-status-next"}>{label}</button></form>; }
   const nextAction = !props.cancellationPending && <>
       {props.status === "pending" && statusAction("confirmed", "Xác nhận đơn")}
@@ -20,9 +22,6 @@ export default function OrderDetailActions(props: Props) {
   // Kitchen ticket opens in a new tab and starts printing right away.
   const kitchenTicketHref = `/dashboard/orders/${props.orderId}/document?type=kitchen&autoprint=1`;
   const printableStatus = !["rejected", "cancelled"].includes(props.status);
-  // The quick row button only for orders the kitchen still works on; the detail dialog can reprint any.
-  const kitchenWorkStatus = ["pending", "confirmed", "preparing", "ready"].includes(props.status);
-  if (props.quick) return <>{nextAction}{props.food && kitchenWorkStatus && <a className="kitchen-ticket-quick" href={kitchenTicketHref} target="_blank" rel="noreferrer" title="In phiếu bếp">In phiếu</a>}</>;
   return <section className="order-modal-section"><h3>Thao tác đơn hàng</h3><div className="merchant-order-detail-actions">
     {nextAction}
     {props.canConfirmTransfer && <form action={confirmBankTransfer}>{hidden()}<button type="submit">Xác nhận đã nhận tiền</button></form>}
