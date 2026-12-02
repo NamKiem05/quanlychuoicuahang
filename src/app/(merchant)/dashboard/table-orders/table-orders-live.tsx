@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { settleTableBill } from "../actions";
+import { settleTableBill, voidTableBill } from "../actions";
 
 /**
  * Reloads the board when an order of this store changes (realtime, RLS limits it to the store) and
@@ -90,6 +90,32 @@ export function BillSettle({ storeSlug, tableId, tableName, orderIds, total, dis
         Thu tiền · {money(payable)}
       </ConfirmSubmit>
     </form>
+  );
+}
+
+const voidReasons = ["Khách bỏ về không thanh toán", "Nhân viên nhập nhầm món", "Khách đổi ý, chưa dùng món"];
+
+/** Owner-only: void the rounds shown on the bill, with a required reason (store_void_table_bill). */
+export function BillVoid({ tableId, tableName, orderIds, total }: { tableId: string; tableName: string; orderIds: string[]; total: number }) {
+  const [reason, setReason] = useState("");
+  return (
+    <details className="to-void">
+      <summary>Hủy hóa đơn bàn</summary>
+      <form action={voidTableBill}>
+        <input type="hidden" name="table_id" value={tableId} />
+        {orderIds.map((id) => <input key={id} type="hidden" name="order_ids" value={id} />)}
+        <label>Lý do hủy
+          <select name="reason" required value={reason} onChange={(event) => setReason(event.target.value)}>
+            <option value="" disabled>Chọn lý do</option>
+            {voidReasons.map((label) => <option key={label} value={label}>{label}</option>)}
+            <option value="other">Lý do khác</option>
+          </select>
+        </label>
+        {reason === "other" && <label>Nhập lý do<input name="reason_other" required minLength={2} maxLength={200} placeholder="Ví dụ: Bàn thử nghiệm" /></label>}
+        <p>Mọi lần gọi trên hóa đơn này ({money(total)}) sẽ bị hủy và không tính doanh thu. Món chưa làm xong được hoàn lại số phần.</p>
+        <ConfirmSubmit className="to-button is-quiet" message={`Hủy toàn bộ hóa đơn ${tableName} (${money(total)})? Không thể hoàn tác.`}>Xác nhận hủy hóa đơn</ConfirmSubmit>
+      </form>
+    </details>
   );
 }
 

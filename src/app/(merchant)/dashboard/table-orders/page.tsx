@@ -6,7 +6,7 @@ import { toastVariantForMessage } from "@/lib/toast";
 import { updateTableOrderStatus } from "../actions";
 import { getStorePlanFeatures } from "@/lib/merchant-billing";
 import { dashboardMessages, formatPrice, getMerchantContext } from "../data";
-import TableOrdersLive, { BillSettle, ConfirmSubmit } from "./table-orders-live";
+import TableOrdersLive, { BillSettle, BillVoid, ConfirmSubmit } from "./table-orders-live";
 import "./table-orders.css";
 
 export const metadata: Metadata = { title: "Đơn tại bàn | Quản lý cửa hàng" };
@@ -34,8 +34,9 @@ const time = (value: string) => new Date(value).toLocaleTimeString("vi-VN", { ti
  * each round through the kitchen and settle the whole table at the counter. Paid rounds leave the board.
  */
 export default async function TableOrdersPage({ searchParams }: { searchParams: Promise<{ message?: string; total?: string; discount?: string }> }) {
-  const [{ supabase, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, store, membership }, query] = await Promise.all([getMerchantContext(), searchParams]);
   if (!store) redirect("/dashboard");
+  const owner = membership?.role === "owner";
   const { data: mode } = await supabase.rpc("get_store_merchandise_mode", { target_store: store.id });
   if (mode !== "food") redirect("/dashboard");
 
@@ -148,6 +149,7 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
                   <BillSettle storeSlug={store.slug} tableId={bill.tableId} tableName={bill.name} orderIds={bill.rounds.map((round) => round.id)}
                     total={bill.total} disabled={bill.pending > 0} promotions={promotions} />
                   {bill.pending > 0 && <p className="to-bill-hint"><Icon name="bell" /> Xác nhận hoặc từ chối lần gọi đang chờ trước khi thu tiền.</p>}
+                  {owner && <BillVoid tableId={bill.tableId} tableName={bill.name} orderIds={bill.rounds.map((round) => round.id)} total={bill.total} />}
                 </footer>
               </section>;
             })}

@@ -1383,3 +1383,29 @@ export async function settleTableBill(formData: FormData) {
     ? `${tableOrdersPath}?message=table-bill-paid-discount&total=${total}&discount=${discount}`
     : `${tableOrdersPath}?message=table-bill-paid`);
 }
+
+/**
+ * Voids the rounds shown on a table's bill (guest left without paying, rounds entered by mistake).
+ * Owner only, with a reason; store_void_table_bill checks both again and refuses a changed bill.
+ */
+export async function voidTableBill(formData: FormData) {
+  const { supabase, userId } = await getSessionUser(formData);
+  const membership = await getActiveMembership(supabase, userId);
+  if (membership?.role !== "owner") redirect(`${tableOrdersPath}?message=table-bill-void-owner-required`);
+  const tableId = formText(formData, "table_id");
+  const orderIds = formData.getAll("order_ids").map(String);
+  const preset = formText(formData, "reason");
+  const reason = preset === "other" ? formText(formData, "reason_other") : preset;
+  if (!uuidPattern.test(tableId) || orderIds.length < 1 || orderIds.length > 100 || !orderIds.every((id) => uuidPattern.test(id))) {
+    redirect(`${tableOrdersPath}?message=table-bill-void-failed`);
+  }
+  if (reason.length < 2 || reason.length > 200) redirect(`${tableOrdersPath}?message=table-bill-void-reason-invalid`);
+  const { error } = await supabase.rpc("store_void_table_bill", {
+    p_store_id: membership.store_id, p_table_id: tableId, p_order_ids: orderIds, p_reason: reason,
+  });
+  if (error) {
+    redirect(`${tableOrdersPath}?message=${error.message.includes("changed") ? "table-bill-changed-failed" : error.code === "42501" ? "table-bill-void-owner-required" : "table-bill-void-failed"}`);
+  }
+  revalidatePath(tableOrdersPath);
+  redirect(`${tableOrdersPath}?message=table-bill-voided`);
+}

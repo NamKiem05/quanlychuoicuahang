@@ -128,3 +128,12 @@
 .to-bill-lines .is-discount dd { color: var(--to-green); }
 .to-bill-lines .is-total { font-weight: 600; }
 .to-bill-lines .is-total dd { font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+
+/* Owner-only: void the bill with a reason (collapsed by default, under the payment form). */
+.to-void { padding-top: 8px; border-top: 1px dashed var(--to-line); }
+.to-void > summary { width: fit-content; color: #b4392b; font-size: 13px; font-weight: 650; cursor: pointer; }
+.to-void form { display: grid; gap: 8px; margin-top: 10px; }
+.to-void label { display: grid; gap: 4px; color: var(--to-ink); font-size: 13px; font-weight: 650; }
+.to-void :is(select, input) { min-height: 38px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: var(--to-ink); font: inherit; font-weight: 400; }
+.to-void p { margin: 0; color: var(--to-muted); font-size: 12.5px; line-height: 1.5; }
+.to-void .to-button { justify-self: start; border-color: #f1d5d2; background: #fff5f4; }
