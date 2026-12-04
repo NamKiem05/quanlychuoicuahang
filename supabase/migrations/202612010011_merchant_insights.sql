@@ -37,6 +37,13 @@ with permitted as (
   join public.store_order_events e on e.order_id = o.id and e.store_id = o.store_id
   where e.event_type = 'status' and e.new_value = 'confirmed'
   group by o.id, o.created_at
+), completions as (
+  -- orders has no completion time: the first status event to completed is used (202611180019).
+  select extract(epoch from (min(e.created_at) - o.created_at)) / 60 as minutes
+  from sold o
+  join public.store_order_events e on e.order_id = o.id and e.store_id = o.store_id
+  where o.status = 'completed' and e.event_type = 'status' and e.new_value = 'completed'
+  group by o.id, o.created_at
 ), customers as (
   select distinct o.phone_key, f.first_at >= s.starts as is_new
   from sold o join first_orders f on f.phone_key = o.phone_key cross join span s
@@ -56,7 +63,8 @@ select case when not exists (select 1 from permitted) then null else jsonb_build
   'cancellation_reasons', coalesce((
     select jsonb_agg(jsonb_build_object('reason', r.reason, 'orders', r.orders) order by r.orders desc, r.reason)
     from (
-      select coalesce(nullif(btrim(cancellation_reason), ''), 'Không ghi lý do') as reason, count(*) as orders
+      -- The store's reason (cancel or void, 202611300002) first, then the guest's request reason (202611150008).
+      select coalesce(nullif(btrim(store_cancel_reason), ''), nullif(btrim(cancellation_request_reason), ''), 'Không ghi lý do') as reason, count(*) as orders
       from orders_in where status in ('cancelled', 'rejected')
       group by 1 order by 2 desc, 1 limit 5
     ) r), '[]'::jsonb),
@@ -69,9 +77,7 @@ select case when not exists (select 1 from permitted) then null else jsonb_build
   'fulfillment', coalesce((select jsonb_object_agg(x.kind, x.orders) from (select fulfillment::text as kind, count(*) as orders from sold group by 1) x), '{}'::jsonb),
   'payment', coalesce((select jsonb_object_agg(x.kind, x.orders) from (select payment_method::text as kind, count(*) as orders from sold group by 1) x), '{}'::jsonb),
   'confirm_minutes_median', (select round(percentile_cont(0.5) within group (order by minutes)::numeric, 1) from confirmations),
-  'complete_minutes_median', (
-    select round(percentile_cont(0.5) within group (order by extract(epoch from (completed_at - created_at)) / 60)::numeric, 1)
-    from sold where status = 'completed' and completed_at is not null and completed_at >= created_at),
+  'complete_minutes_median', (select round(percentile_cont(0.5) within group (order by minutes)::numeric, 1) from completions where minutes >= 0),
   'customers', (select count(*) from customers),
   'new_customers', (select count(*) from customers where is_new),
   'returning_customers', (select count(*) from customers where not is_new),

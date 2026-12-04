@@ -32,17 +32,20 @@ begin
   insert into public.orders (id, store_id, public_code, customer_name, customer_phone, status, payment_status, subtotal_vnd, total_vnd, created_at)
     values ('5e000000-0000-4000-8000-000000000000', store, 'INS-OLD', 'Khách B', '0900 000 002', 'completed', 'paid', 50000, 50000, now() - interval '40 days');
   -- In the span: A delivery + bank transfer, completed after 30 min, confirmed after 10 min; A is new.
-  insert into public.orders (id, store_id, public_code, customer_name, customer_phone, fulfillment, payment_method, status, payment_status, payment_confirmed_at, subtotal_vnd, total_vnd, created_at, completed_at)
-    values ('5e000000-0000-4000-8000-000000000001', store, 'INS-A', 'Khách A', '0900000001', 'delivery', 'bank_transfer', 'completed', 'paid', noon, 100000, 100000, noon, noon + interval '30 minutes');
+  insert into public.orders (id, store_id, public_code, customer_name, customer_phone, fulfillment, payment_method, status, payment_status, payment_confirmed_at, subtotal_vnd, total_vnd, created_at)
+    values ('5e000000-0000-4000-8000-000000000001', store, 'INS-A', 'Khách A', '0900000001', 'delivery', 'bank_transfer', 'completed', 'paid', noon, 100000, 100000, noon);
   insert into public.order_items (order_id, store_id, product_id, product_name_snapshot, unit_price_snapshot_vnd, quantity)
     values ('5e000000-0000-4000-8000-000000000001', store, rice, 'Cơm gà', 50000, 2);
   insert into public.store_order_events (store_id, order_id, event_type, old_value, new_value, created_at)
-    values (store, '5e000000-0000-4000-8000-000000000001', 'status', 'pending', 'confirmed', noon + interval '10 minutes');
+    values (store, '5e000000-0000-4000-8000-000000000001', 'status', 'pending', 'confirmed', noon + interval '10 minutes'),
+      (store, '5e000000-0000-4000-8000-000000000001', 'status', 'out_for_delivery', 'completed', noon + interval '30 minutes');
   -- B pickup + cash with a promotion (55 000 − 5 000), completed after 20 min.
-  insert into public.orders (id, store_id, public_code, customer_name, customer_phone, fulfillment, payment_method, status, payment_status, payment_confirmed_at, subtotal_vnd, discount_vnd, promotion_code, total_vnd, created_at, completed_at)
-    values ('5e000000-0000-4000-8000-000000000002', store, 'INS-B', 'Khách B', '0900000002', 'pickup', 'cash_on_pickup', 'completed', 'paid', noon, 55000, 5000, 'GIAM5K', 50000, noon, noon + interval '20 minutes');
+  insert into public.orders (id, store_id, public_code, customer_name, customer_phone, fulfillment, payment_method, status, payment_status, payment_confirmed_at, subtotal_vnd, discount_vnd, promotion_code, total_vnd, created_at)
+    values ('5e000000-0000-4000-8000-000000000002', store, 'INS-B', 'Khách B', '0900000002', 'pickup', 'cash_on_pickup', 'completed', 'paid', noon, 55000, 5000, 'GIAM5K', 50000, noon);
+  insert into public.store_order_events (store_id, order_id, event_type, old_value, new_value, created_at)
+    values (store, '5e000000-0000-4000-8000-000000000002', 'status', 'ready', 'completed', noon + interval '20 minutes');
   -- C cancelled: "Hết món".
-  insert into public.orders (id, store_id, public_code, customer_name, customer_phone, status, subtotal_vnd, total_vnd, created_at, cancellation_reason)
+  insert into public.orders (id, store_id, public_code, customer_name, customer_phone, status, subtotal_vnd, total_vnd, created_at, store_cancel_reason)
     values ('5e000000-0000-4000-8000-000000000003', store, 'INS-C', 'Khách C', '0900000003', 'cancelled', 30000, 30000, noon, 'Hết món');
 end $$;
 reset session_replication_role;
