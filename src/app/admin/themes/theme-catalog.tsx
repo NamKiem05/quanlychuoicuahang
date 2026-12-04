@@ -4,7 +4,7 @@ import ThemeCover from "@/components/ui/theme-cover";
 import Toast from "@/components/ui/toast";
 import ThemeBuilder from "@/components/ui/theme-builder";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { defaultThemeManifest, readThemeManifest, themeFamilies, themeIdPattern } from "@/lib/theme-studio";
 import { readBlockAppearance, readBuilderBlock, type BuilderTemplate } from "@/lib/theme-pages";
 import { autosaveThemeDraft, manageTheme, updateThemeAdmin } from "./actions";
@@ -21,7 +21,7 @@ const money = (amount: number) => amount ? `${amount.toLocaleString("vi-VN")} â‚
 
 export default async function ThemesCatalog({ searchParams, mode = "catalog", editorOnly = false }: { searchParams: Promise<Record<string, string | undefined>>; mode?: "catalog" | "studio" | "pages" | "marketplace"; editorOnly?: boolean }) {
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const base = mode === "catalog" ? "/admin/themes" : "/admin/themes/" + mode;
   const id = query.edit && themeIdPattern.test(query.edit) ? query.edit : null;
   const text = typeof query.q === "string" ? query.q.trim().replace(/[^\p{L}\p{M}\p{N} -]/gu, "").slice(0, 80) : "";

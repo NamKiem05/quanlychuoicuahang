@@ -2,14 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
 import { themeIdPattern } from "@/lib/theme-studio";
 import { semanticThemeVersion } from "@/lib/theme-version-management";
 
 export async function manageThemeVersion(_: string, form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const text = (key: string) => String(form.get(key) ?? "").trim();
   const theme = text("theme");
   const revision = text("revision");

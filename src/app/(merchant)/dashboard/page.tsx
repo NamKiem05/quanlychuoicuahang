@@ -14,6 +14,7 @@ import { dashboardMessages, formatPrice, getMerchantContext, orderStatusLabels }
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import "./merchant-overview.css";
+import "./overview-page.css";
 
 type MerchantOverview = {
   revenue_today: number; revenue_month: number; revenue_year: number;
@@ -91,31 +92,41 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const readyToSell = checklist.approved && checklist.hasDishes && checklist.acceptingOrders;
   const showChecklist = membership?.role === "owner" && (!readyToSell || (overviewReady && Number(overview.total_orders) === 0));
 
+  const acceptingState = store.status !== "active"
+    ? { tone: store.status === "suspended" ? "red" : "amber", label: store.status === "suspended" ? "Gian hàng đã tạm dừng" : "Đang chờ duyệt" }
+    : planStatusError || planAllowsOrders == null ? { tone: "gray", label: "Chưa xác định trạng thái nhận đơn" }
+    : store.accepts_orders && planAllowsOrders ? { tone: "green", label: "Đang nhận đơn" } : { tone: "amber", label: "Đã tạm ngưng nhận đơn" };
+  const showLowStock = featureEnabled("retail") || Number(overview?.low_stock ?? 0) > 0;
+  const tasks = [
+    { key: "new", label: "Đơn chờ xác nhận", value: overviewReady ? Number(overview.new_orders) : null, href: "/dashboard/online-orders", tone: "amber", hint: "Xác nhận để quán bắt đầu làm" },
+    { key: "processing", label: "Đơn đang thực hiện", value: overviewReady ? Number(overview.processing_orders) : null, href: "/dashboard/online-orders", tone: "blue", hint: "Đang chuẩn bị hoặc đang giao" },
+    ...(showLowStock ? [{ key: "stock", label: "Món sắp hết hàng", value: overviewReady ? Number(overview.low_stock) : null, href: "/dashboard/menu", tone: "red", hint: "Cập nhật số lượng còn lại" }] : []),
+    ...(featureEnabled("reviews") ? [{ key: "reviews", label: "Đánh giá chờ duyệt", value: reviewCountError ? null : pendingReviewCount ?? 0, href: "/dashboard/reviews", tone: "blue", hint: "Duyệt trước khi hiển thị" }] : []),
+  ];
+  const todayLabel = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" })
+    .format(new Date()).replace(/^./, (letter) => letter.toLocaleUpperCase("vi-VN"));
+  const newOrders = overviewReady ? Number(overview.new_orders) : 0;
+
   return (
-    <main className="admin-content merchant-dashboard">
-      <div className="admin-page-heading merchant-dashboard-heading">
-        <span className="admin-page-heading-icon" aria-hidden="true">▦</span>
-        <div className="merchant-dashboard-heading-copy">
-          <div className="dashboard-kicker"><span className="dashboard-live-dot" /> TỔNG QUAN CỬA HÀNG</div>
-          <h1 className="admin-page-title">Xin chào, {store.name}</h1>
-          <p className="dashboard-intro">Cùng xem nhanh tình hình hoạt động của cửa hàng hôm nay.</p>
+    <main className="admin-content merchant-dashboard mo-page">
+      <header className="mo-head">
+        <div>
+          <span className="mo-kicker"><span className="dashboard-live-dot" aria-hidden="true" />{todayLabel}</span>
+          <h1>Xin chào, {store.name}</h1>
+          <p>
+            <span className={`mo-state is-${acceptingState.tone}`}>{acceptingState.label}</span>
+            <span className="mo-slug">/{store.slug}</span>
+          </p>
         </div>
-        <Link className="merchant-heading-action" href="/dashboard/online-orders">Xử lý đơn hàng <span>→</span></Link>
-      </div>
+        <div className="mo-head-actions">
+          {store.status === "active" && <a className="mo-button is-ghost" href={"/" + store.slug} target="_blank" rel="noreferrer">Xem website ↗</a>}
+          <Link className="mo-button" href="/dashboard/online-orders">
+            Xử lý đơn hàng{newOrders > 0 && <span className="mo-button-badge">{newOrders.toLocaleString("vi-VN")}</span>}
+          </Link>
+        </div>
+      </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
-      <section className="merchant-store-banner">
-        <div className="merchant-store-banner-copy">
-          <span className="merchant-banner-label">GIAN HÀNG CỦA BẠN</span>
-          <b>{store.name}</b>
-          <span className="merchant-store-url">/{store.slug}</span>
-        </div>
-        <div className="merchant-store-banner-actions">
-          <span className={"status-badge status-" + store.status}>{store.status === "active" ? (planStatusError || planAllowsOrders == null ? "Chưa xác định trạng thái nhận đơn" : store.accepts_orders && planAllowsOrders ? "Đang nhận đơn" : "Đã tạm ngưng nhận đơn") : store.status === "suspended" ? "Đã tạm dừng" : "Chờ duyệt"}</span>
-          {store.status === "active" && <a className="store-preview-link" href={"/" + store.slug}>Xem website ↗</a>}
-        </div>
-        <span className="merchant-store-banner-art" aria-hidden="true">✳</span>
-      </section>
       {store.status !== "active" && <p className="dashboard-help approval-note">{store.status === "suspended" ? "Gian hàng đang tạm dừng. Vui lòng liên hệ quản trị nền tảng để được hỗ trợ." : "Gian hàng đang chờ admin nền tảng duyệt trước khi hiển thị công khai."}</p>}
       {(planStatusError || planAllowsOrders == null) && <p className="dashboard-help approval-note" role="alert">Chưa kiểm tra được trạng thái gói dịch vụ. Vui lòng tải lại trang.</p>}
       {planAllowsOrders !== false && accessUntil && planMsLeft !== null && <PlanExpiryBanner accessUntil={accessUntil} msLeft={planMsLeft} isTrial={planIsTrial} />}
@@ -124,62 +135,106 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           Cửa hàng chưa có gói dịch vụ còn hiệu lực nên chưa nhận được đơn mới. Bạn vẫn có thể thiết lập thực đơn và thông tin cửa hàng. {membership?.role === "owner" && <Link className="store-preview-link" href="/merchant-plan">Chọn gói hoặc dùng thử →</Link>}
         </p>
       )}
-      {showChecklist && <ReadyChecklist state={checklist} />}
-      {planUsage && <PlanUsage usage={planUsage} planName={planUsageName ?? planUsage.plan_code} owner={membership?.role === "owner"} />}
-
       {!overviewReady && <p className="dashboard-help approval-note" role="alert">Chưa tải được thống kê tổng quan. Hãy kiểm tra migration 202611180017_merchant_overview.sql và tải lại trang.</p>}
-      <section className="merchant-overview-section" aria-labelledby="merchant-business-title">
-        <div className="merchant-section-heading"><div><span>HIỆU QUẢ KINH DOANH</span><h2 id="merchant-business-title">Tổng quan bán hàng</h2></div><small>Giờ Việt Nam · cập nhật khi tải trang</small></div>
-        <div className="merchant-overview-metrics">
-          <article className="merchant-overview-money"><span>Doanh thu hôm nay</span><strong>{money(overview?.revenue_today)}</strong><small>Đơn đã thanh toán</small></article>
-          <article className="merchant-overview-money"><span>Doanh thu tháng này</span><strong>{money(overview?.revenue_month)}</strong><small>Từ đầu tháng đến hôm nay</small></article>
-          <article className="merchant-overview-money"><span>Doanh thu năm nay</span><strong>{money(overview?.revenue_year)}</strong><small>Từ đầu năm đến hôm nay</small></article>
-          <article><span>Tổng đơn hàng</span><strong>{count(overview?.total_orders)}</strong><small>Tất cả trạng thái</small></article>
-        </div>
+      {showChecklist && <ReadyChecklist state={checklist} />}
+
+      <section className="mo-tasks" aria-label="Việc cần làm">
+        {tasks.map((task) => {
+          const state = task.value === null ? "unknown" : task.value > 0 ? "open" : "done";
+          return (
+            <Link key={task.key} href={task.href} className={`mo-task tone-${task.tone} is-${state}`}>
+              <b>{task.value === null ? "—" : task.value.toLocaleString("vi-VN")}</b>
+              <span><strong>{task.label}</strong><small>{state === "unknown" ? "Chưa tải được số liệu" : state === "done" ? "Không có việc chờ" : task.hint}</small></span>
+              <i aria-hidden="true">→</i>
+            </Link>
+          );
+        })}
       </section>
 
-      <OverviewRevenue supabase={supabase} storeId={store.id} query={query} path="/dashboard">
-        <section className="merchant-overview-panel"><div className="merchant-overview-panel-heading"><div><span>7 NGÀY GẦN NHẤT</span><h2>Biểu đồ đơn hàng</h2></div></div>
-          {!overviewReady ? <p className="merchant-overview-empty">Chưa tải được dữ liệu.</p> : <div className="merchant-order-chart">{overview?.daily_orders.map((day) => <div key={day.day}><strong>{count(day.total)}</strong><span className="merchant-order-bar-track"><span style={{ height: `${Number(day.total) / maxDailyOrders * 100}%` }} /></span><small>{day.day.slice(8, 10)}/{day.day.slice(5, 7)}</small></div>)}</div>}
-          <p className="merchant-overview-caption">Tính theo ngày đặt đơn, bao gồm mọi trạng thái.</p>
-        </section>
-        <section className="merchant-overview-panel"><div className="merchant-overview-panel-heading"><div><span>ĐƠN ĐÃ THANH TOÁN</span><h2>Top sản phẩm doanh thu cao</h2></div></div>
-          {!overviewReady ? <p className="merchant-overview-empty">Chưa tải được dữ liệu.</p> : !overview?.top_revenue_products.length ? <p className="merchant-overview-empty">Chưa có sản phẩm trong đơn đã thanh toán.</p> : <ol className="merchant-overview-ranking">{overview.top_revenue_products.map((product, index) => <li key={`${product.product_name}-${index}`}><span>{index + 1}</span><div><b>{product.product_name}</b><small>{count(product.quantity)} sản phẩm</small></div><strong>{money(product.revenue)}</strong></li>)}</ol>}
-          <p className="merchant-overview-caption">Tính giá sản phẩm trong đơn, chưa phân bổ khuyến mãi hoặc phí giao hàng; không trừ hoàn tiền.</p>
-        </section>
-      </OverviewRevenue>
+      <section className="mo-kpis" aria-label="Doanh thu và đơn hàng">
+        <article className="mo-kpi is-blue"><span>Doanh thu hôm nay</span><strong>{money(overview?.revenue_today)}</strong><small>Đơn đã thanh toán trong ngày</small></article>
+        <article className="mo-kpi is-green"><span>Doanh thu tháng này</span><strong>{money(overview?.revenue_month)}</strong><small>Từ đầu tháng đến hôm nay</small></article>
+        <article className="mo-kpi is-violet"><span>Doanh thu năm nay</span><strong>{money(overview?.revenue_year)}</strong><small>Từ đầu năm đến hôm nay</small></article>
+        <article className="mo-kpi is-orange"><span>Tổng đơn hàng</span><strong>{count(overview?.total_orders)}</strong>
+          <small>{count(overview?.completed_orders)} hoàn tất · {count(overview?.cancelled_orders)} đã hủy</small></article>
+      </section>
 
-      <MerchantInsights data={insightsResult.data as MerchantInsightsData | null} error={Boolean(insightsResult.error)} />
+      <div className="mo-revenue">
+        <OverviewRevenue supabase={supabase} storeId={store.id} query={query} path="/dashboard">
+          {planUsage && <PlanUsage usage={planUsage} planName={planUsageName ?? planUsage.plan_code} owner={membership?.role === "owner"} />}
+        </OverviewRevenue>
+      </div>
 
-      <div className="merchant-overview-panels">
-        <section className="merchant-overview-panel"><div className="merchant-overview-panel-heading"><div><span>CẦN CHÚ Ý</span><h2>Thông báo cần xử lý</h2></div></div>
-          <div className="merchant-overview-alerts"><Link href="/dashboard/online-orders"><span>Đơn chờ xác nhận</span><b>{count(overview?.new_orders)} →</b></Link><Link href="/dashboard/menu"><span>Sản phẩm sắp hết hàng</span><b>{count(overview?.low_stock)} →</b></Link>{featureEnabled("reviews") && <Link href="/dashboard/reviews"><span>Đánh giá chờ duyệt</span><b>{reviewCountError ? "—" : pendingReviewCount ?? 0} →</b></Link>}</div>
+      <div className="mo-grid">
+        <section className="mo-card" aria-labelledby="mo-daily-title">
+          <header className="mo-card-head"><div><h2 id="mo-daily-title">Đơn hàng 7 ngày gần nhất</h2><p>Theo ngày đặt đơn, mọi trạng thái</p></div></header>
+          {!overviewReady ? <p className="mo-muted">Chưa tải được dữ liệu.</p> : (
+            <div className="mo-bars">
+              {overview.daily_orders.map((day) => (
+                <div key={day.day} title={`${day.day.slice(8, 10)}/${day.day.slice(5, 7)}: ${count(day.total)} đơn`}>
+                  <b>{count(day.total)}</b>
+                  <span className="mo-bar-track"><span style={{ height: `${Math.max(Number(day.total) ? 4 : 0, Number(day.total) / maxDailyOrders * 100)}%` }} /></span>
+                  <small>{day.day.slice(8, 10)}/{day.day.slice(5, 7)}</small>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
-        <section className="merchant-overview-panel"><div className="merchant-overview-panel-heading"><div><span>KHÁCH HÀNG</span><h2>Khách mua nhiều</h2></div></div>
-          {!overviewReady ? <p className="merchant-overview-empty">Chưa tải được dữ liệu.</p> : !overview?.top_customers.length ? <p className="merchant-overview-empty">Chưa có khách hàng đặt đơn.</p> : <ol className="merchant-overview-ranking">{overview.top_customers.map((customer, index) => <li key={index}><span>{index + 1}</span><div><b>{customer.customer_name}</b><small>Khách đã đặt hàng</small></div><strong>{count(customer.order_count)} đơn</strong></li>)}</ol>}
-          <p className="merchant-overview-caption">Xếp theo số đơn đã đặt, bao gồm đơn hủy; mỗi số điện thoại được tính là một khách.</p>
+        <section className="mo-card" aria-labelledby="mo-top-title">
+          <header className="mo-card-head"><div><h2 id="mo-top-title">Món bán chạy theo doanh thu</h2><p>Từ đơn đã thanh toán</p></div><Link href="/dashboard/menu">Thực đơn →</Link></header>
+          {!overviewReady ? <p className="mo-muted">Chưa tải được dữ liệu.</p> : !overview.top_revenue_products.length ? <p className="mo-muted">Chưa có món trong đơn đã thanh toán.</p> : (
+            <ol className="mo-rank">
+              {overview.top_revenue_products.map((product, index) => {
+                const top = Math.max(1, ...overview.top_revenue_products.map((item) => Number(item.revenue)));
+                return (
+                  <li key={`${product.product_name}-${index}`}>
+                    <span className="mo-rank-no">{index + 1}</span>
+                    <div><b>{product.product_name}</b><span className="mo-rank-track" aria-hidden="true"><span style={{ width: `${Number(product.revenue) / top * 100}%` }} /></span><small>{count(product.quantity)} phần</small></div>
+                    <strong>{money(product.revenue)}</strong>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          <p className="mo-caption">Giá món trong đơn, chưa phân bổ khuyến mãi hoặc phí giao hàng; không trừ hoàn tiền.</p>
         </section>
       </div>
 
-      <section className="admin-store-list merchant-recent-orders">
-        <div className="admin-list-heading">
-          <h2 id="recent-orders-title">Đơn hàng gần đây</h2>
-          <Link href="/dashboard/orders">Xem tất cả →</Link>
-        </div>
-        {!!latestOrders?.length && <div className="recent-orders-scroll">
-          <table aria-labelledby="recent-orders-title">
-            <thead><tr>{["Mã đơn", "Khách hàng", "Sản phẩm", "Tổng tiền", "Trạng thái"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
-            <tbody>{latestOrders.map(order => <tr key={order.id}>
-              <td><Link href={"/dashboard/orders?q=" + encodeURIComponent(order.public_code) + "&detail=" + order.id}>{order.public_code}</Link></td>
-              <td>{order.customer_name}</td>
-              <td>{order.order_items.map(item => item.product_name_snapshot).join(", ") || "—"}</td>
-              <td><strong>{formatPrice(order.total_vnd)}</strong></td>
-              <td><span className={"recent-order-status status-" + order.status}>{orderStatusLabels[order.status] ?? order.status}</span></td>
-            </tr>)}</tbody>
-          </table>
-        </div>}
-        {latestOrdersError ? <div className="admin-empty" role="alert"><b>Chưa tải được đơn hàng gần đây</b><p>Vui lòng tải lại trang để thử lại.</p></div> : !latestOrders?.length && <div className="admin-empty"><span>↗</span><b>Chưa có đơn hàng</b><p>Đơn hàng của khách sẽ xuất hiện ở đây.</p></div>}
-      </section>
+      <MerchantInsights data={insightsResult.data as MerchantInsightsData | null} error={Boolean(insightsResult.error)} />
+
+      <div className="mo-grid is-wide">
+        <section className="mo-card mo-orders" aria-labelledby="recent-orders-title">
+          <header className="mo-card-head"><div><h2 id="recent-orders-title">Đơn hàng gần đây</h2><p>6 đơn mới nhất</p></div><Link href="/dashboard/orders">Xem tất cả →</Link></header>
+          {latestOrdersError ? <p className="mo-muted" role="alert">Chưa tải được đơn hàng gần đây. Vui lòng tải lại trang.</p>
+            : !latestOrders?.length ? <p className="mo-muted">Đơn hàng của khách sẽ xuất hiện ở đây.</p>
+            : <ul className="mo-order-list">{latestOrders.map((order) => (
+              <li key={order.id}>
+                <div className="mo-order-main">
+                  <Link href={"/dashboard/orders?q=" + encodeURIComponent(order.public_code) + "&detail=" + order.id}>{order.public_code}</Link>
+                  <small>{order.customer_name} · {new Date(order.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</small>
+                  <small className="mo-order-items">{order.order_items.map((item) => item.product_name_snapshot).join(", ") || "—"}</small>
+                </div>
+                <strong>{formatPrice(order.total_vnd)}</strong>
+                <span className={"recent-order-status status-" + order.status}>{orderStatusLabels[order.status] ?? order.status}</span>
+              </li>
+            ))}</ul>}
+        </section>
+        <section className="mo-card" aria-labelledby="mo-customers-title">
+          <header className="mo-card-head"><div><h2 id="mo-customers-title">Khách đặt nhiều nhất</h2><p>Mỗi số điện thoại là một khách</p></div></header>
+          {!overviewReady ? <p className="mo-muted">Chưa tải được dữ liệu.</p> : !overview.top_customers.length ? <p className="mo-muted">Chưa có khách hàng đặt đơn.</p> : (
+            <ol className="mo-customers">
+              {overview.top_customers.map((customer, index) => (
+                <li key={index}>
+                  <span className="mo-avatar" aria-hidden="true">{String(customer.customer_name).trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>
+                  <b>{customer.customer_name}</b>
+                  <strong>{count(customer.order_count)} đơn</strong>
+                </li>
+              ))}
+            </ol>
+          )}
+          <p className="mo-caption">Xếp theo số đơn đã đặt, bao gồm đơn đã hủy.</p>
+        </section>
+      </div>
     </main>
   );
 }

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { resolveCname, resolveTxt } from "node:dns/promises";
 
 function storeListRedirect(formData: FormData, message: string) {
@@ -18,11 +19,7 @@ function storeListRedirect(formData: FormData, message: string) {
 
 export async function updateStoreStatus(formData: FormData) {
   const supabase = await createClient();
-  const { data: authData } = await supabase.auth.getClaims();
-  if (!authData?.claims?.sub) redirect("/login");
-
-  const { data: isAdmin, error: adminError } = await supabase.rpc("is_platform_admin");
-  if (adminError || !isAdmin) redirect("/admin?message=not-admin");
+  await requirePlatformPermission(supabase, "stores.manage");
 
   const storeId = String(formData.get("store_id") ?? "").trim();
   const status = String(formData.get("status") ?? "").trim();
@@ -44,8 +41,7 @@ export async function updateStoreStatus(formData: FormData) {
 
 export async function updateAdminStoreProfile(formData: FormData) {
   const supabase = await createClient();
-  const { data: isAdmin } = await supabase.rpc("is_platform_admin");
-  if (isAdmin !== true) redirect("/admin");
+  await requirePlatformPermission(supabase, "stores.manage");
   const id = String(formData.get("store_id") ?? "");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) redirect("/admin/stores");
   const name = String(formData.get("name") ?? "").trim();
@@ -78,11 +74,7 @@ export async function deleteAdminStore(formData: FormData) {
 export async function updateAdminReviewStatus(formData: FormData) {
   requireFeature("reviews");
   const supabase = await createClient();
-  const { data: authData } = await supabase.auth.getClaims();
-  if (!authData?.claims?.sub) redirect("/login");
-
-  const { data: isAdmin, error: adminError } = await supabase.rpc("is_platform_admin");
-  if (adminError || !isAdmin) redirect("/admin?message=not-admin");
+  await requirePlatformPermission(supabase, "content.manage");
 
   const reviewId = String(formData.get("review_id") ?? "").trim();
   const status = String(formData.get("status") ?? "").trim();
@@ -107,11 +99,7 @@ export async function updateAdminReviewStatus(formData: FormData) {
 export async function removeAdminStoreDomain(formData: FormData) {
   requireFeature("customDomains");
   const supabase = await createClient();
-  const { data: authData } = await supabase.auth.getClaims();
-  if (!authData?.claims?.sub) redirect("/login");
-
-  const { data: isAdmin, error: adminError } = await supabase.rpc("is_platform_admin");
-  if (adminError || !isAdmin) redirect("/admin?message=not-admin");
+  await requirePlatformPermission(supabase, "system.manage");
 
   const domainId = String(formData.get("domain_id") ?? "").trim();
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(domainId)) {
@@ -138,8 +126,8 @@ export async function checkAdminDomain(domainId: string, _previous: AdminDomainC
   void _previous;
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
-  const { data: isAdmin } = await supabase.rpc("is_platform_admin");
-  if (!claims?.claims?.sub || isAdmin !== true) return { message: "Không có quyền kiểm tra tên miền." };
+  const { data: allowed } = await supabase.rpc("has_platform_permission", { permission: "system.manage" });
+  if (!claims?.claims?.sub || allowed !== true) return { message: "Không có quyền kiểm tra tên miền." };
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(domainId)) return { message: "Tên miền không hợp lệ." };
   const { data: domain, error } = await supabase.from("store_domains").select("id, hostname, domain_type, verification_token, verification_status").eq("id", domainId).maybeSingle();
   if (error || !domain || domain.domain_type !== "custom") return { message: "Không tìm thấy tên miền riêng." };

@@ -1,0 +1,25 @@
+/* Security monitoring: refused routes and the admin change log (built on overview.css tokens). */
+.mon-tiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .mon-tiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mon-sec-counts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.mon-ov .mon-list code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; }
+
+.mon-sec-log { margin: 0; padding: 0; list-style: none; }
+.mon-sec-log li { position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 6px 12px 16px; border-top: 1px solid var(--mon-grid); }
+.mon-sec-log li::before { position: absolute; top: 12px; bottom: 12px; left: 0; width: 3px; border-radius: 3px; background: var(--tone, var(--mon-axis)); content: ""; }
+.mon-sec-log li[data-tone="good"] { --tone: var(--mon-good); }
+.mon-sec-log li[data-tone="warning"] { --tone: var(--mon-warning); }
+.mon-sec-log li[data-tone="critical"] { --tone: var(--mon-critical); }
+.mon-sec-log li:hover { background: var(--mon-plane); }
+.mon-sec-kind { justify-self: start; padding: 3px 9px; border-radius: 99px; background: var(--mon-plane); color: var(--mon-ink-2); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.mon-sec-copy { display: grid; gap: 3px; min-width: 0; }
+.mon-sec-copy b { overflow: hidden; color: var(--mon-ink); font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.mon-sec-copy b a { color: inherit; text-decoration: none; }
+.mon-sec-copy b a:hover { color: #1d5fd1; text-decoration: underline; }
+.mon-sec-copy small { overflow: hidden; color: var(--mon-ink-2); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.mon-sec-meta { display: grid; justify-items: end; gap: 2px; color: var(--mon-ink-2); font-size: 12px; text-align: right; }
+.mon-sec-meta span { max-width: 220px; overflow: hidden; color: var(--mon-ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) {
+  .mon-sec-log li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .mon-sec-meta { justify-items: start; text-align: left; }
+}

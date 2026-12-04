@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { myPlatformPermissions, requirePlatformPermission } from "@/lib/platform-account";
+import { hasPermission } from "@/lib/platform-permissions";
 import { loadServicePlans, planByCode } from "@/lib/merchant-plans";
 import Toast from "@/components/ui/toast";
 import { setStoreModule, resetStoreModule } from "../module-actions";
@@ -22,7 +23,8 @@ export default async function AdminStoreDetail({ params, searchParams }: { param
   const [{ storeId }, query] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(storeId)) notFound();
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "stores.view");
+  const canManage = hasPermission(await myPlatformPermissions(supabase), "stores.manage");
   // Plan names and prices come from the catalog (service_plans); unknown codes show as-is.
   const { plans } = await loadServicePlans(supabase);
   const planLabel = (code: string) => planByCode(plans, code)?.name ?? code;
@@ -81,7 +83,7 @@ export default async function AdminStoreDetail({ params, searchParams }: { param
       <article><span>Doanh thu bán hàng</span><strong>{revenue.error || revenue.data === null ? "—" : money.format(Number(revenue.data))}</strong><small>{revenue.error ? "Chưa tải được doanh thu" : "Đơn đã thanh toán, không tính đơn hủy / từ chối"}</small></article>
     </section>
     {revenue.error && <p className="admin-error" role="alert">Chưa tải được doanh thu. Kiểm tra migration 202611180003_admin_store_revenue.sql và quyền truy cập.</p>}
-    <section className="store-detail-card store-module-panel"><div className="store-detail-card-heading"><div><h2>Module cửa hàng</h2><p>Bật hoặc tắt chức năng cho cửa hàng này.</p></div><span aria-hidden="true">▦</span></div>{modules.error || moduleSettings.error || moduleStates.some((state) => state.result.error) ? <p role="alert">Chưa tải được module. Cần chạy migration 202611180036_store_modules.sql.</p> : modules.data?.map((module) => { const explicit = moduleSettings.data?.find((row) => row.module_code === module.code); const enabled = moduleStates.find((state) => state.code === module.code)?.result.data === true; return <div className="store-module-row" key={module.code}><div><b>{module.name}</b><p>{module.description}</p></div><span>{enabled ? "Đang bật" : "Đã tắt"} · {explicit ? "Riêng cửa hàng" : "Theo ngành hàng"}</span><form action={setStoreModule}><input type="hidden" name="store_id" value={store.id} /><input type="hidden" name="module" value={module.code} /><input type="hidden" name="enabled" value={String(!enabled)} /><button type="submit">{enabled ? "Tắt module" : "Bật module"}</button></form>{explicit && <form action={resetStoreModule}><input type="hidden" name="store_id" value={store.id} /><input type="hidden" name="module" value={module.code} /><button type="submit">Theo ngành hàng</button></form>}</div>; })}</section>
+    <section className="store-detail-card store-module-panel"><div className="store-detail-card-heading"><div><h2>Module cửa hàng</h2><p>Bật hoặc tắt chức năng cho cửa hàng này.</p></div><span aria-hidden="true">▦</span></div>{modules.error || moduleSettings.error || moduleStates.some((state) => state.result.error) ? <p role="alert">Chưa tải được module. Cần chạy migration 202611180036_store_modules.sql.</p> : modules.data?.map((module) => { const explicit = moduleSettings.data?.find((row) => row.module_code === module.code); const enabled = moduleStates.find((state) => state.code === module.code)?.result.data === true; return <div className="store-module-row" key={module.code}><div><b>{module.name}</b><p>{module.description}</p></div><span>{enabled ? "Đang bật" : "Đã tắt"} · {explicit ? "Riêng cửa hàng" : "Theo ngành hàng"}</span>{canManage && <><form action={setStoreModule}><input type="hidden" name="store_id" value={store.id} /><input type="hidden" name="module" value={module.code} /><input type="hidden" name="enabled" value={String(!enabled)} /><button type="submit">{enabled ? "Tắt module" : "Bật module"}</button></form>{explicit && <form action={resetStoreModule}><input type="hidden" name="store_id" value={store.id} /><input type="hidden" name="module" value={module.code} /><button type="submit">Theo ngành hàng</button></form>}</>}</div>; })}</section>
     <div className="store-detail-grid">
       <section className="store-detail-card"><div className="store-detail-card-heading"><div><h2>Thông tin cửa hàng</h2><p>Thông tin đăng ký và liên hệ</p></div><span aria-hidden="true">⌂</span></div>
         <dl className="store-detail-fields">{fields.map((field) => <div key={field.label}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl>

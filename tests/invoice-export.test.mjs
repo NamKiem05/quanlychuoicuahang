@@ -17,12 +17,12 @@ function authClient({ claims = { sub: "user-1" }, claimsError = null, admin = tr
 }
 
 test("invoice export distinguishes unauthenticated, forbidden, and internal auth failures", async () => {
-  assert.equal(await invoiceExportAuthStatus(authClient({ claims: null })), 401);
-  assert.equal(await invoiceExportAuthStatus(authClient({ admin: false })), 403);
-  assert.equal(await invoiceExportAuthStatus(authClient({ claimsError: new Error("JWT service failed") })), 500);
-  assert.equal(await invoiceExportAuthStatus(authClient({ adminError: new Error("RPC failed") })), 500);
-  assert.equal(await invoiceExportAuthStatus(authClient({ throws: true })), 500);
-  assert.equal(await invoiceExportAuthStatus(authClient()), 200);
+  assert.equal(await invoiceExportAuthStatus(authClient({ claims: null }), "billing.view"), 401);
+  assert.equal(await invoiceExportAuthStatus(authClient({ admin: false }), "billing.view"), 403);
+  assert.equal(await invoiceExportAuthStatus(authClient({ claimsError: new Error("JWT service failed") }), "billing.view"), 500);
+  assert.equal(await invoiceExportAuthStatus(authClient({ adminError: new Error("RPC failed") }), "billing.view"), 500);
+  assert.equal(await invoiceExportAuthStatus(authClient({ throws: true }), "billing.view"), 500);
+  assert.equal(await invoiceExportAuthStatus(authClient(), "billing.view"), 200);
 });
 
 test("CSV protects spreadsheet formula prefixes after leading whitespace", () => {

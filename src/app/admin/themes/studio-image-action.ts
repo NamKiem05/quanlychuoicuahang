@@ -1,14 +1,14 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
 import { themeIdPattern } from "@/lib/theme-studio";
 import { maxThemeImageBytes, themeStudioImageType } from "@/lib/theme-studio-image";
 
 export async function uploadStudioImage(theme: string, form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   if (!themeIdPattern.test(theme)) return { error: "Mã giao diện không hợp lệ." };
   const file = form.get("image");
   if (!(file instanceof File) || !file.size || file.size > maxThemeImageBytes) return { error: "Chọn ảnh có dung lượng tối đa 2 MB." };

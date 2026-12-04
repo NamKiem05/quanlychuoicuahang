@@ -26,7 +26,7 @@ async function handle(request: Request) {
   } catch {
     return plain("Không tải được báo cáo.", 500);
   }
-  const auth = await invoiceExportAuthStatus(supabase);
+  const auth = await invoiceExportAuthStatus(supabase, "content.manage");
   if (auth !== 200) return plain(auth === 401 ? "Unauthorized" : auth === 403 ? "Forbidden" : "Không tải được báo cáo.", auth);
   const session = await liveSessionStatus(supabase);
   if (session === "expired") return plain("Phiên làm việc đã hết hạn.", 401);

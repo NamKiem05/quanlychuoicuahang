@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function completedAt(value: FormDataEntryValue | null) {
@@ -16,7 +16,7 @@ function completedAt(value: FormDataEntryValue | null) {
 }
 export async function recordBackup(form: FormData) {
   const supabase = await createClient();
-  const userId = await requirePlatformAdminAccess(supabase);
+  const userId = await requirePlatformPermission(supabase, "system.manage");
   const scope = String(form.get("scope") ?? "");
   const result = String(form.get("result") ?? "");
   const integrity = String(form.get("integrity") ?? "");
@@ -31,7 +31,7 @@ export async function recordBackup(form: FormData) {
 }
 export async function recordRestore(form: FormData) {
   const supabase = await createClient();
-  const userId = await requirePlatformAdminAccess(supabase);
+  const userId = await requirePlatformPermission(supabase, "system.manage");
   const id = String(form.get("backup_id") ?? "");
   const target = String(form.get("target") ?? "");
   const result = String(form.get("result") ?? "");

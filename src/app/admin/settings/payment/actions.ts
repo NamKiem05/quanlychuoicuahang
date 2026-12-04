@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { getMerchantPlanWebhookSecret, getPlatformBankAccount } from "@/lib/merchant-billing";
 import { getVnpayConfig } from "@/lib/payments/vnpay";
 
@@ -11,7 +11,7 @@ const vnpayReady = () => Boolean(getVnpayConfig() && process.env.SUPABASE_SERVIC
 
 export async function savePaymentSettings(_previous: Result, form: FormData): Promise<Result> {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "system.manage");
   const enabled = form.get("sepay_enabled") === "on";
   // The VNPay switch is only on the form once migration 202612010009 has run.
   const vnpayAvailable = form.get("vnpay_available") === "1";
@@ -31,7 +31,7 @@ export async function savePaymentSettings(_previous: Result, form: FormData): Pr
 export async function checkPaymentConfiguration(_previous: Result): Promise<Result> {
   void _previous;
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "system.manage");
   const { data, error } = await supabase.from("platform_payment_settings").select("sepay_enabled").eq("id", true).maybeSingle();
   if (error || !data) return { error: "Không đọc được cấu hình thanh toán. Kiểm tra cơ sở dữ liệu và migration." };
   const sepay = getPlatformBankAccount() && getMerchantPlanWebhookSecret();

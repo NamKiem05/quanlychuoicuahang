@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
 import { changeThemePages, type PageCommand } from "@/lib/theme-page-management";
 import { contentPageTemplates, themePageKinds, type ContentPageTemplate, type PageKind } from "@/lib/theme-pages";
@@ -11,7 +11,7 @@ import { readThemeManifest, themeIdPattern } from "@/lib/theme-studio";
 
 export async function manageThemePage(_: string, form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const read = (key: string) => String(form.get(key) ?? "").trim();
   const theme = read("theme");
   const id = read("page");

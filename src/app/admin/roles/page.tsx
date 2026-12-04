@@ -1,24 +1,80 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { platformPermissions, type PlatformPermission } from "@/lib/platform-permissions";
+import Toast from "@/components/ui/toast";
 import GrantAdminForm from "../admins/grant-admin-form";
-import SupportRoleForm from "./support-role-form";
 import "./roles.css";
 
 export const metadata = { title: "Vai trò và phân quyền | Quản trị" };
+
+const messages: Record<string, { text: string; variant: "success" | "error" }> = {
+  "admin-invalid-email": { text: "Email hoặc thao tác chưa hợp lệ.", variant: "error" },
+  "admin-list-failed": { text: "Chưa tra cứu được nhân viên.", variant: "error" },
+  "admin-user-not-found": { text: "Chưa tìm thấy nhân viên theo email.", variant: "error" },
+  "admin-merchant-account-invalid": { text: "Email không thuộc tài khoản nhân viên quản trị riêng.", variant: "error" },
+  "admin-already-admin": { text: "Nhân viên đã có quyền admin.", variant: "error" },
+  "admin-grant-failed": { text: "Chưa cấp được quyền quản trị.", variant: "error" },
+  "admin-granted": { text: "Đã cấp quyền admin toàn nền tảng.", variant: "success" },
+  "remove-scoped-first": { text: "Nhân viên đang có vai trò giới hạn: gỡ vai trò trước khi cấp quyền admin toàn nền tảng.", variant: "error" },
+};
+
+/*
+ * Roles and their permissions. The table comes from the database (platform_role_permission_matrix,
+ * migration 202612040004), the same source the permission checks use. Roles are assigned on each
+ * staff member's page.
+ */
 export default async function PlatformRolesPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
+  await connection();
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
   await requirePlatformAdminAccess(supabase);
-  const [result, permissionCheck] = await Promise.all([supabase.from("platform_role_catalog").select("code, name, display_name, responsibilities").order("sort_order"), supabase.rpc("has_support_ticket_permission")]);
-  const supportAvailable = !permissionCheck.error && permissionCheck.data === true;
-  const messages: Record<string, string> = { "admin-invalid-email": "Email hoặc thao tác chưa hợp lệ.", "admin-list-failed": "Chưa tra cứu được nhân viên.", "admin-user-not-found": "Chưa tìm thấy nhân viên theo email.", "admin-merchant-account-invalid": "Email không thuộc tài khoản nhân viên quản trị riêng.", "admin-already-admin": "Nhân viên đã có quyền admin.", "admin-grant-failed": "Chưa cấp được quyền quản trị.", "admin-granted": "Đã cấp quyền admin toàn nền tảng.", "support-granted": "Đã cấp quyền xử lý ticket hỗ trợ.", "support-revoked": "Đã thu hồi quyền hỗ trợ.", "scoped-failed": "Không cập nhật được quyền hỗ trợ. Kiểm tra migration và quyền truy cập.", "full-admin-first": "Tài khoản đang có quyền admin toàn nền tảng. Cần thu hồi quyền đó trước khi cấp quyền hỗ trợ giới hạn.", "remove-scoped-first": "Cần thu hồi quyền hỗ trợ giới hạn trước khi cấp quyền admin toàn nền tảng." };
-  return <main className="admin-content roles-page"><header className="roles-heading"><span aria-hidden="true">◇</span><div><div className="dashboard-kicker">NHÂN VIÊN & PHÂN QUYỀN</div><h1 className="admin-page-title">Vai trò và phân quyền</h1><p>Danh mục vai trò dự kiến dành cho nhân viên quản trị.</p></div><Link href="/admin/admins">Quản lý nhân viên →</Link></header>
-    <div className="roles-notice"><strong>Phân quyền theo từng giai đoạn</strong><p>{supportAvailable ? "Có thể cấp quyền hỗ trợ ticket giới hạn hoặc quyền admin toàn nền tảng." : "Quyền hỗ trợ ticket chưa sẵn sàng cho đến khi cập nhật cơ sở dữ liệu."} Các vai trò còn lại chưa được áp dụng. Quyền hỗ trợ chưa bao gồm Live Chat và thông tin cửa hàng ngoài danh sách ticket.</p></div>
-    {query.message && messages[query.message] && <p className={["admin-granted", "support-granted", "support-revoked"].includes(query.message) ? "roles-success" : "admin-error"} role="status">{messages[query.message]}</p>}
-    <section className="roles-panel roles-grant"><div className="roles-panel-heading"><div><h2>Nhân viên hỗ trợ · ticket</h2><p>Được xem, tạo, phân loại, phân công và trả lời ticket; không có quyền admin toàn nền tảng.</p></div></div>{supportAvailable ? <SupportRoleForm /> : <p className="roles-empty" role="alert">Cần chạy migration 202611180016_support_role_permissions.sql trước khi cấp quyền hỗ trợ.</p>}</section>
-    <section className="roles-panel roles-grant"><div className="roles-panel-heading"><div><h2>Cấp quyền admin toàn nền tảng</h2><p>Chỉ cấp quyền sau khi tạo nhân viên. Thao tác này cho phép truy cập toàn bộ khu vực admin, không giới hạn theo bảy vai trò dự kiến.</p></div></div><GrantAdminForm /></section>
-    <section className="roles-panel"><div className="roles-panel-heading"><div><h2>Danh sách vai trò</h2><p>{result.error ? "Không tải được danh mục" : `${result.data?.length ?? 0} vai trò dự kiến`}</p></div></div>
-      {result.error ? <p className="roles-empty" role="alert">Chưa tải được danh mục. Cần chạy migration 202611180015_platform_role_catalog.sql.</p> : result.data?.length ? <div className="roles-table-wrap"><table><thead><tr><th>Vai trò</th><th>Tên hiển thị</th><th>Nhiệm vụ dự kiến</th><th>Trạng thái</th></tr></thead><tbody>{result.data.map((role) => <tr key={role.code}><td><b>{role.name}</b></td><td>{role.display_name}</td><td>{role.responsibilities}</td><td><span>{role.code === "support_admin" && supportAvailable ? "Áp dụng cho ticket" : role.code === "super_admin" ? "Quyền admin toàn nền tảng" : "Chưa áp dụng"}</span></td></tr>)}</tbody></table></div> : <p className="roles-empty">Chưa có vai trò trong danh mục.</p>}
+  const [catalog, matrix, staffRoles] = await Promise.all([
+    supabase.from("platform_role_catalog").select("code, display_name, responsibilities").order("sort_order"),
+    supabase.rpc("platform_role_permission_matrix"),
+    supabase.from("platform_staff_roles").select("role_code"),
+  ]);
+  const permissionsByRole = new Map(((matrix.data ?? []) as { role_code: string; permissions: string[] }[]).map((r) => [r.role_code, new Set(r.permissions)]));
+  const roles = (catalog.data ?? []).filter((r) => r.code !== "super_admin");
+  const counts = new Map<string, number>();
+  for (const r of staffRoles.data ?? []) counts.set(r.role_code, (counts.get(r.role_code) ?? 0) + 1);
+  const message = query.message && Object.hasOwn(messages, query.message) ? messages[query.message] : undefined;
+  const permissionKeys = Object.keys(platformPermissions) as PlatformPermission[];
+
+  return <main className="admin-content roles-page">
+    <header className="roles-heading">
+      <div>
+        <div className="dashboard-kicker">NHÂN VIÊN & PHÂN QUYỀN</div>
+        <h1 className="admin-page-title">Vai trò và phân quyền</h1>
+        <p>Mỗi nhân viên có một vai trò; vai trò quyết định các trang và thao tác nhân viên được dùng.</p>
+      </div>
+      <Link className="roles-secondary" href="/admin/admins">Quản lý nhân viên →</Link>
+    </header>
+    <Toast message={message?.text} variant={message?.variant} />
+
+    <div className="roles-steps">
+      <div><b>1</b><p><strong>Mời nhân viên</strong>Gửi lời mời qua email tại Quản lý nhân viên; nhân viên tự đặt mật khẩu.</p></div>
+      <div><b>2</b><p><strong>Giao vai trò</strong>Mở hồ sơ nhân viên, chọn vai trò ở mục Vai trò & quyền.</p></div>
+      <div><b>3</b><p><strong>Nhân viên đăng nhập</strong>Chỉ thấy menu và trang của vai trò; mọi thao tác được kiểm tra lại ở máy chủ.</p></div>
+    </div>
+
+    <section className="roles-panel" aria-labelledby="roles-matrix-title">
+      <div className="roles-panel-heading"><div><h2 id="roles-matrix-title">Bảng quyền</h2><p>Quyền cố định theo vai trò. Quản trị viên cấp cao (admin toàn nền tảng) có mọi quyền, kể cả quản lý nhân viên.</p></div></div>
+      {matrix.error ? <p className="roles-empty" role="alert">{matrix.error.code === "PGRST202" ? "Cần chạy migration 202612040004_platform_role_permissions.sql để áp dụng quyền theo vai trò." : "Chưa tải được bảng quyền."}</p>
+        : <div className="roles-table-wrap"><table className="roles-matrix">
+          <thead><tr><th scope="col">Quyền</th>{roles.map((r) => <th scope="col" key={r.code}><span>{r.display_name}</span><small>{counts.get(r.code) ?? 0} nhân viên</small></th>)}</tr></thead>
+          <tbody>{permissionKeys.map((key) => <tr key={key}>
+            <th scope="row"><b>{platformPermissions[key].label}</b><small>{platformPermissions[key].detail}</small></th>
+            {roles.map((r) => <td key={r.code}>{permissionsByRole.get(r.code)?.has(key) ? <span className="roles-yes" aria-label="Có">✓</span> : <span className="roles-no" aria-label="Không">–</span>}</td>)}
+          </tr>)}
+            <tr className="roles-admin-only"><th scope="row"><b>Tổng quan, nhân viên & phân quyền</b><small>Dashboard tiền toàn nền tảng, xóa cửa hàng, giám sát bảo mật</small></th><td colSpan={roles.length}>Chỉ quản trị viên cấp cao</td></tr>
+          </tbody>
+        </table></div>}
+    </section>
+
+    <section className="roles-panel roles-grant" aria-labelledby="roles-grant-title">
+      <div className="roles-panel-heading"><div><h2 id="roles-grant-title">Cấp quyền quản trị viên cấp cao</h2><p>Toàn quyền khu vực quản trị, kể cả quản lý nhân viên và tiền. Chỉ cấp cho người thật sự cần; nhân viên đang có vai trò giới hạn phải được gỡ vai trò trước.</p></div></div>
+      <GrantAdminForm />
     </section>
   </main>;
 }

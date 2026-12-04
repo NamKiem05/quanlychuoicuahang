@@ -1,0 +1,24 @@
+/* Database monitoring: the slow-query table (built on overview.css tokens). */
+.mon-db-queries { margin-top: 18px; }
+.mon-db-hint { color: var(--mon-ink-2); font-size: 12.5px; }
+.mon-db-empty { margin: 6px 0; color: var(--mon-ink-2); font-size: 13.5px; line-height: 1.6; }
+.mon-ov .mon-db-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.mon-ov .mon-db-table th { color: var(--mon-ink-2); font-size: 12px; font-weight: 650; }
+.mon-ov .mon-db-table td { color: var(--mon-ink); vertical-align: middle; }
+.mon-ov .mon-db-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.mon-ov .mon-db-table tbody tr:hover { background: var(--mon-plane); }
+.mon-db-rank { width: 32px; color: var(--mon-ink-2); font-variant-numeric: tabular-nums; }
+.mon-db-id { display: inline-block; max-width: 220px; overflow: hidden; padding: 3px 7px; border-radius: 6px; background: var(--mon-plane); color: var(--mon-ink); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; text-overflow: ellipsis; vertical-align: middle; }
+.mon-db-bar { display: inline-block; width: 120px; height: 8px; margin-right: 10px; overflow: hidden; border-radius: 99px; background: var(--mon-grid); vertical-align: middle; }
+.mon-db-bar > i { display: block; height: 100%; border-radius: 99px; background: var(--mon-good); }
+.mon-db-bar[data-tone="warning"] > i { background: var(--mon-warning); }
+.mon-db-bar[data-tone="critical"] > i { background: var(--mon-critical); }
+.mon-db-ms { font-variant-numeric: tabular-nums; font-weight: 700; }
+.mon-ov .mon-db-queries code { font-size: 12px; }
+@media (max-width: 760px) {
+  .mon-db-bar { width: 64px; }
+  .mon-db-id { max-width: 140px; }
+}
+/* Hint under a chart that has data in very few buckets. */
+.mon-sparse { margin: 10px 0 0; padding: 10px 14px; border: 1px solid #dbe7f7; border-radius: 10px; background: #f3f8ff; color: var(--mon-ink-2); font-size: 13px; line-height: 1.55; }
+.mon-sparse a { color: #1d5fd1; font-weight: 650; }

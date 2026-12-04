@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { loadServicePlans, planByCode } from "@/lib/merchant-plans";
 import "./subscriptions.css";
 
@@ -15,7 +15,7 @@ function isActive(value: string | null | undefined) { return Boolean(value && Da
 export default async function Subscriptions({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   await connection();
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "billing.view");
   // Plan names and prices come from the catalog (service_plans); unknown codes show as-is.
   const { plans } = await loadServicePlans(supabase);
   const planName = (code: string) => planByCode(plans, code)?.name ?? code;

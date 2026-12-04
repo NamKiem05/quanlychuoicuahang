@@ -2,6 +2,7 @@ import { createHash,timingSafeEqual } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { persistSample } from '@/lib/monitoring/collector';
 import { probeSupabase } from '@/lib/monitoring/probes';
+import { dispatchIncidentAlerts } from '@/lib/monitoring/alerts';
 
 const digest=(v:string)=>createHash('sha256').update(v).digest();
 
@@ -15,5 +16,7 @@ export async function POST(request:Request) {
  const result=await db.from('stores').select('id').limit(1).abortSignal(AbortSignal.timeout(timeout));
  await Promise.all([persistSample({kind:'database',source:'Supabase Data API',status:result.error?503:200,duration_ms:Math.round(performance.now()-start)}),probeSupabase(timeout)]);
  const evaluated=await db.rpc('monitor_evaluate');
- return Response.json({evaluated:!evaluated.error},{status:evaluated.error?503:200,headers:{'Cache-Control':'no-store'}});
+ // New incidents (from this run or from pg_cron's evaluation) are emailed to the platform admins.
+ const alerts=await dispatchIncidentAlerts(db);
+ return Response.json({evaluated:!evaluated.error,alerts},{status:evaluated.error?503:200,headers:{'Cache-Control':'no-store'}});
 }

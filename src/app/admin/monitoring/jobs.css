@@ -1,0 +1,12 @@
+/* Background jobs: job cards reuse the service cards (services.css); extras here. */
+.mon-job-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.mon-job-schedule { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--mon-ink); font-size: 13px; font-weight: 650; }
+.mon-job-schedule > span { color: var(--mon-ink-2); }
+.mon-job-schedule code { padding: 1px 6px; border-radius: 5px; background: var(--mon-plane); color: var(--mon-ink-2); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px; font-weight: 500; }
+.mon-svc dd.is-bad { color: var(--mon-critical); }
+.mon-svc dd small { color: var(--mon-ink-2); font-size: 12px; font-weight: 600; }
+.mon-job-last { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--mon-ink-2); font-size: 12.5px; }
+.mon-job-error { display: -webkit-box; margin: 0; padding: 8px 10px; overflow: hidden; border-radius: 8px; background: #fff1f2; color: #9f1d2f; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+.mon-job-run { color: #1d5fd1; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; font-weight: 650; text-decoration: none; }
+.mon-job-run:hover { text-decoration: underline; }
+.mon-ov .mon-db-table tr.is-failed { background: #fff6f7; }

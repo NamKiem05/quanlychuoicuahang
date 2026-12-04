@@ -117,6 +117,7 @@ test("every shipping mutation authorizes before acquiring the service-role clien
       auth: { getClaims: async () => ({ data: { claims } }) },
       rpc: async (name) => {
         if (name === "growdesk_session_status") return { data: { status: "active" } };
+        if (name === "my_platform_permissions") return { data: support ? ["support.manage"] : [] };
         return { data: name === "has_support_ticket_permission" && support };
       },
     };
@@ -133,6 +134,7 @@ test("platform account save sends encrypted values to the database and returns a
     auth: { getClaims: async () => ({ data: { claims: { sub: id } } }) },
     rpc: async (name) => {
       if (name === "growdesk_session_status") return { data: { status: "active" } };
+      if (name === "my_platform_permissions") return { data: ["*"] };
       return { data: name === "is_platform_admin" };
     },
   };
@@ -215,6 +217,7 @@ test("checkAccount uses the authenticated actor and respects authoritative final
     auth: { getClaims: async () => ({ data: { claims: { sub: caller } } }) },
     rpc: async (name) => {
       if (name === "growdesk_session_status") return { data: { status: "active" } };
+      if (name === "my_platform_permissions") return { data: ["*"] };
       return { data: name === "is_platform_admin" };
     },
   };

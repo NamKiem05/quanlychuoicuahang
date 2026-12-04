@@ -7,6 +7,7 @@ test("autosave traces failure stages without logging payloads or credentials", a
   const stubs = new Map([
     ["@/lib/supabase/server", server],
     ["@/lib/platform-account", new URL("../src/lib/platform-account.ts", import.meta.url).href],
+    ["@/lib/platform-permissions", new URL("../src/lib/platform-permissions.ts", import.meta.url).href],
     ["@/lib/theme-version-management", new URL("../src/lib/theme-version-management.ts", import.meta.url).href],
     ["@/lib/theme-studio", "data:text/javascript,export const readThemeManifest = x => x; export const themeFamilies = {}; export const themeIdPattern = /^[a-f0-9-]{36}$/;"],
     ["next/cache", "data:text/javascript,export function revalidatePath() {}"],
@@ -57,6 +58,7 @@ test("autosave traces failure stages without logging payloads or credentials", a
           : { data: { claims: { sub: secret } } } },
         rpc: async name => {
           if (name === "growdesk_session_status") return { data: { status: "active" } };
+          if (name === "my_platform_permissions") return { data: scenario !== "admin" ? ["content.manage"] : [] };
           if (name === "is_platform_admin") return { data: scenario !== "admin" };
           if (name === "has_support_ticket_permission") return { data: false };
           assert.equal(name, "admin_autosave_theme");

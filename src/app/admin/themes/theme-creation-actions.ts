@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
 import { themeCreationMethods, validCreationSlug, type ThemeCreationSource } from "@/lib/theme-creation";
 import { themeImageUrl } from "@/lib/theme-library";
@@ -11,7 +11,7 @@ import { semanticThemeVersion } from "@/lib/theme-version-management";
 
 export async function checkThemeCreationSlug(slug: string) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   if (typeof slug !== "string" || !validCreationSlug(slug)) return "Mã giao diện chưa hợp lệ.";
   const { data, error } = await supabase.from("storefront_template_catalog").select("id").eq("theme_slug",slug).maybeSingle();
   return error ? "Chưa kiểm tra được mã giao diện." : data ? "Mã giao diện đã tồn tại. Hãy đổi sang mã khác." : "";
@@ -19,7 +19,7 @@ export async function checkThemeCreationSlug(slug: string) {
 
 export async function findThemeCreationSources(method: string, term: string, page: number) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   if ((method !== "starter" && method !== "clone") || typeof term !== "string" || !Number.isInteger(page) || page<1 || page>8000) return null;
   const { data, error } = await supabase.rpc("admin_list_theme_creation_sources", { method, term: term.trim().slice(0,100), page_offset: (page-1)*12 });
   return error ? null : data as { count: number; rows: ThemeCreationSource[] };
@@ -27,7 +27,7 @@ export async function findThemeCreationSources(method: string, term: string, pag
 
 export async function createThemeFromWizard(_: string, form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const text = (key: string) => String(form.get(key) ?? "").trim();
   const title = text("title"), slug = text("slug"), summary = text("summary"), category = text("category");
   const method = text("method"), source = text("source"), revision = text("revision"), version = text("version");

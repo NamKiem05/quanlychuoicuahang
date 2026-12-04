@@ -2,7 +2,7 @@ import { requireFeature } from "@/lib/mvp-features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import RemoveAdminDomainForm from "./remove-domain-form";
@@ -35,7 +35,7 @@ export default async function AdminDomainsPage({ searchParams }: PageProps<"/adm
   const filterStatus = typeof query.status === "string" && statuses.includes(query.status) ? query.status : "";
 
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "system.manage");
   const [{ data: domains, error }, { data: stores, error: storesError }] = await Promise.all([
     supabase
       .from("store_domains")

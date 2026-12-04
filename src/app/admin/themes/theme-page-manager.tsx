@@ -3,7 +3,7 @@ import Form from "next/form";
 import Link from "next/link";
 import ThemeBuilder from "@/components/ui/theme-builder";
 import Toast from "@/components/ui/toast";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
 import {
   blockCompatible, canBeThemeHome, contentPageTemplates, findThemeHome, themeBlocks,
@@ -39,7 +39,7 @@ export function ThemePageManagerSkeleton() {
 
 export default async function ThemePageManager({ query }: { query: Query }) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const id = text(query.edit);
   const validId = themeIdPattern.test(id);
   const themeTerm = text(query.themeQuery).trim().replace(/[^\p{L}\p{M}\p{N} -]/gu, "").slice(0, 80);

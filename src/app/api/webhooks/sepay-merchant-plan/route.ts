@@ -42,12 +42,31 @@ async function handle(request: Request) {
     return Response.json({ success: false }, { status: 400 });
   }
 
-  const { data, error } = await createAdminClient().rpc("confirm_merchant_plan_transfer", {
+  const admin = createAdminClient();
+  const { data, error } = await admin.rpc("confirm_merchant_plan_transfer", {
     payment_code: paymentCode,
     received_amount: amount,
     transaction_id: transactionId,
   });
   if (error) return Response.json({ success: false }, { status: 500 });
+
+  // Every transfer with a plan code is kept (one row per SePay transaction), so money that could not
+  // be applied (wrong amount, unknown code, paid twice) shows up for reconciliation in the admin.
+  // If the log cannot be written, SePay retries; confirm_merchant_plan_transfer is safe to repeat.
+  const { error: logError } = await admin.from("sepay_plan_transfer_events").upsert({
+    transaction_id: transactionId,
+    payment_code: paymentCode,
+    amount_vnd: amount,
+    result: String(data ?? "unknown").slice(0, 60),
+    gateway: textField(payload.gateway).slice(0, 60) || null,
+    reference_code: textField(payload.referenceCode).slice(0, 120) || null,
+    transferred_at: textField(payload.transactionDate).slice(0, 40) || null,
+    content: textField(payload.content || payload.description).slice(0, 500) || null,
+  }, { onConflict: "transaction_id", ignoreDuplicates: true });
+  if (logError) {
+    console.error("[SePay plan] Could not log transfer", { code: logError.code });
+    return Response.json({ success: false }, { status: 500 });
+  }
   return Response.json({ success: true, result: data });
 }
 

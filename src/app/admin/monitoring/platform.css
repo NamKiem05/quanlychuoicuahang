@@ -1,0 +1,7 @@
+/* Platform monitoring (built on overview.css tokens). */
+.mon-plat-bar { display: flex; gap: 2px; height: 12px; margin: 4px 0 10px; overflow: hidden; border-radius: 99px; background: var(--mon-grid); }
+.mon-plat-bar > span { min-width: 4px; }
+.mon-plat-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 3px; vertical-align: -1px; }
+.mon-plat-value { color: var(--mon-ink); font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mon-plat-value small { color: var(--mon-ink-2); font-size: 12px; font-weight: 500; }
+.mon-plat-link { flex: none; color: var(--mon-ink); font-size: 13px; font-weight: 700; white-space: nowrap; }

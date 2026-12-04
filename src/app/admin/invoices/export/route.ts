@@ -18,7 +18,7 @@ async function handle(request: Request) {
     return databaseError();
   }
 
-  const authStatus = await invoiceExportAuthStatus(supabase);
+  const authStatus = await invoiceExportAuthStatus(supabase, "billing.view");
   if (authStatus !== 200) {
     return new Response(authStatus === 401 ? "Unauthorized" : authStatus === 403 ? "Forbidden" : "Không tải được báo cáo.", { status: authStatus });
   }

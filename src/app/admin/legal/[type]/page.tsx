@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import Toast from "@/components/ui/toast";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { featureEnabled } from "@/lib/mvp-features";
 import { legalActorNames, legalAdminPath, legalDateTime, legalEventLabels, legalTypeFromSlug, legalVersionStateLabels } from "@/lib/legal/admin";
 import { getAdminLegalDocument, getLegalAcceptanceSummary, legalDocumentTypeLabels } from "@/lib/legal/documents";
@@ -29,7 +29,7 @@ export default async function LegalDocumentPage({ params, searchParams }: {
 }) {
   await connection();
   const [supabase, route, query] = await Promise.all([createClient(), params, searchParams]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const type = legalTypeFromSlug(route.type);
   if (!type) notFound();
 

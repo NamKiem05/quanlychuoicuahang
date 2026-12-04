@@ -59,3 +59,43 @@
   .plan-payments .plan-payments-filters > label:first-child { grid-column: 1 / -1; }
   .plan-payments-results, .plan-payments-pagination { padding-inline: 14px; }
 }
+
+/* Reconciliation: money received without a plan in force (admin_plan_review_queue). */
+.plan-review { display: grid; gap: 14px; margin-bottom: 22px; padding: 20px; border: 1px solid #f1d9a6; border-radius: 16px; background: #fffaf0; scroll-margin-top: 90px; }
+.plan-review-heading h2 { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--payments-ink); font-size: 18px; }
+.plan-review-heading p { max-width: 760px; margin: 6px 0 0; color: var(--payments-muted); font-size: 13.5px; line-height: 1.5; }
+.plan-review-count { display: inline-grid; min-width: 28px; height: 26px; place-items: center; padding: 0 8px; border-radius: 999px; background: #e8a33a; color: #fff; font-size: 13px; font-weight: 800; }
+.plan-review-count[data-empty] { background: #d1dbe8; color: var(--payments-muted); }
+.plan-review-empty { margin: 0; color: var(--payments-muted); font-size: 14px; }
+.plan-review-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.plan-review-item { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--payments-border); border-left: 4px solid #e8a33a; border-radius: 12px; background: #fff; }
+.plan-review-item[data-kind="vnpay_unmatched"], .plan-review-item[data-kind="sepay_unmatched"] { border-left-color: #d9534f; }
+.plan-review-item-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; color: var(--payments-ink); font-size: 15px; }
+.plan-review-item-head time { color: var(--payments-muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.plan-review-hint { margin: 0; color: var(--payments-muted); font-size: 13px; line-height: 1.45; }
+.plan-review-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 0; }
+.plan-review-facts dt { color: var(--payments-muted); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.plan-review-facts dd { display: grid; gap: 2px; margin: 2px 0 0; color: var(--payments-ink); font-size: 13.5px; overflow-wrap: anywhere; }
+.plan-review-facts small { color: var(--payments-muted); font-size: 12px; }
+.plan-review-facts small[data-warn] { color: #b4392b; font-weight: 700; }
+.plan-review-warning { margin: 0; padding: 8px 10px; border-radius: 9px; background: #fdecea; color: #a33a26; font-size: 12.5px; }
+.plan-review-blocked { align-self: center; color: #8a5310; font-size: 12.5px; font-weight: 650; }
+.plan-review-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--payments-border); }
+.plan-review-actions details { flex: 1 1 100%; }
+.plan-review-actions details:not([open]) { flex: 0 0 auto; }
+.plan-review-actions summary { display: inline-flex; min-height: 34px; align-items: center; padding: 0 12px; border: 1px solid var(--payments-border); border-radius: 9px; background: #fff; color: var(--payments-ink); font-size: 13px; font-weight: 700; cursor: pointer; list-style: none; }
+.plan-review-actions summary::-webkit-details-marker { display: none; }
+.plan-review-actions summary.is-primary { border-color: var(--payments-blue); background: var(--payments-blue); color: #fff; }
+.plan-review-actions form { display: grid; gap: 8px; margin-top: 10px; padding: 12px; border-radius: 10px; background: #f7faff; }
+.plan-review-actions label { display: grid; gap: 4px; color: var(--payments-ink); font-size: 12.5px; font-weight: 650; }
+.plan-review-actions input { min-height: 38px; padding: 0 10px; border: 1px solid #c9d7e9; border-radius: 8px; background: #fff; font: inherit; font-weight: 400; }
+.plan-review-actions form p { margin: 0; color: var(--payments-muted); font-size: 12px; }
+.plan-review-actions form button { justify-self: start; min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--payments-ink); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.plan-review-history > summary { color: var(--payments-blue); font-size: 13px; font-weight: 700; cursor: pointer; }
+.plan-review-history ul { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.plan-review-history li { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 10px 12px; border-radius: 10px; background: #fff; font-size: 13px; }
+.plan-review-history li span { font-weight: 700; }
+.plan-review-history li span[data-action="activated"] { color: #15803d; }
+.plan-review-history li span[data-action="refunded"] { color: #175db4; }
+.plan-review-history li p, .plan-review-history li small { grid-column: 1 / -1; margin: 0; color: var(--payments-muted); }
+@media (max-width: 600px) { .plan-review { padding: 14px; } .plan-review-facts { grid-template-columns: 1fr; } }

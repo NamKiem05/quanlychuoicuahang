@@ -2,20 +2,65 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
+import { accountsHref, parseAccountFilters } from "./filters";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+type AdminClient = ReturnType<typeof createAdminClient>;
+type AuditAction = "created" | "profile_updated" | "suspended" | "reactivated";
 
-async function regularAccount(userId: string) {
+/** The signed-in platform admin doing the action (redirects away anyone else). */
+async function adminActor() {
+  const supabase = await createClient();
+  const id = await requirePlatformPermission(supabase, "accounts.manage");
+  const { data } = await supabase.auth.getClaims();
+  const email = typeof data?.claims?.email === "string" ? data.claims.email : null;
+  return { id, email };
+}
+
+/**
+ * The target account when it is a regular one: platform admins and dedicated staff accounts are
+ * managed under Quản trị viên. `user` is null when it is protected or cannot be read.
+ */
+async function regularAccount(userId: string): Promise<{ admin: AdminClient; user: User | null; protectedAccount: boolean }> {
   const admin = createAdminClient();
-  const { data, error } = await admin.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle();
-  return { admin, allowed: !error && !data };
+  const [role, auth] = await Promise.all([
+    admin.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle(),
+    admin.auth.admin.getUserById(userId),
+  ]);
+  if (role.error || auth.error || !auth.data.user) return { admin, user: null, protectedAccount: false };
+  const protectedAccount = Boolean(role.data) || auth.data.user.app_metadata?.account_kind === "platform_admin";
+  return { admin, user: protectedAccount ? null : auth.data.user, protectedAccount };
+}
+
+/** Records an admin action. The action already happened, so a failed write is only reported in the server log. */
+async function logAccountAction(admin: AdminClient, actor: { id: string; email: string | null }, target: { id: string; email?: string | null }, action: AuditAction) {
+  const { error } = await admin.from("admin_account_audit").insert({
+    actor_id: actor.id, actor_email: actor.email?.toLowerCase() ?? null,
+    target_user_id: target.id, target_email: target.email?.toLowerCase() ?? null,
+    action,
+  });
+  if (error) console.error("admin_account_audit insert failed", action, error.code);
+}
+
+/** Where an account action returns to: the account page, or the list with its filters and page. */
+function resultHref(formData: FormData, userId: string, message: string) {
+  if (formData.get("return_to") === "detail" && uuidPattern.test(userId)) return `/admin/accounts/${userId}?message=${message}`;
+  const filters = parseAccountFilters({
+    q: formData.get("filter_q"),
+    status: formData.get("filter_status"),
+    role: formData.get("filter_role"),
+    sort: formData.get("filter_sort"),
+  });
+  const page = Number(formData.get("filter_page"));
+  return accountsHref(filters, { message, page: Number.isSafeInteger(page) && page > 1 && page <= 100_000 ? page : 1 });
 }
 
 export async function createMerchantAccount(formData: FormData) {
-  await requirePlatformAdminAccess(await createClient());
+  const actor = await adminActor();
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const phone = String(formData.get("phone") ?? "").trim();
@@ -23,8 +68,12 @@ export async function createMerchantAccount(formData: FormData) {
   if (name.length < 2 || name.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || phone.length > 30 || password.length < 8 || password.length > 128) redirect("/admin/accounts/new?message=invalid");
   let created: string | null = null;
   try {
-    const { data, error } = await createAdminClient().auth.admin.createUser({ email, password, email_confirm: false, app_metadata: { created_by_platform_admin: true }, user_metadata: { display_name: name, phone } });
-    if (!error && data.user) created = data.user.id;
+    const admin = createAdminClient();
+    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: false, app_metadata: { created_by_platform_admin: true }, user_metadata: { display_name: name, phone } });
+    if (!error && data.user) {
+      created = data.user.id;
+      await logAccountAction(admin, actor, { id: created, email }, "created");
+    }
   } catch { /* Report a generic error without exposing service configuration. */ }
   if (!created) redirect("/admin/accounts/new?message=failed");
   revalidatePath("/admin/accounts");
@@ -32,7 +81,7 @@ export async function createMerchantAccount(formData: FormData) {
 }
 
 export async function updateAccountProfile(formData: FormData) {
-  await requirePlatformAdminAccess(await createClient());
+  const actor = await adminActor();
   const id = String(formData.get("user_id") ?? "");
   if (!uuidPattern.test(id)) redirect("/admin/accounts");
   const name = String(formData.get("name") ?? "").trim();
@@ -40,13 +89,11 @@ export async function updateAccountProfile(formData: FormData) {
   if (name.length < 2 || name.length > 120 || phone.length > 30) redirect(`/admin/accounts/${id}?message=invalid`);
   let saved = false;
   try {
-    const { admin, allowed } = await regularAccount(id);
-    if (allowed) {
-      const { data: user } = await admin.auth.admin.getUserById(id);
-      if (user.user) {
-        const { error } = await admin.from("profiles").upsert({ id, display_name: name, phone: phone || null });
-        saved = !error;
-      }
+    const { admin, user } = await regularAccount(id);
+    if (user) {
+      const { error } = await admin.from("profiles").upsert({ id, display_name: name, phone: phone || null });
+      saved = !error;
+      if (saved) await logAccountAction(admin, actor, user, "profile_updated");
     }
   } catch { /* Keep failures generic. */ }
   if (!saved) redirect(`/admin/accounts/${id}?message=failed`);
@@ -55,49 +102,27 @@ export async function updateAccountProfile(formData: FormData) {
   redirect(`/admin/accounts/${id}?message=updated`);
 }
 
-function accountsRedirect(formData: FormData, message: string) {
-  const params = new URLSearchParams({ message });
-  const search = String(formData.get("filter_q") ?? "").trim().slice(0, 80);
-  const status = String(formData.get("filter_status") ?? "").trim();
-  const page = Number(formData.get("filter_page"));
-  if (search) params.set("q", search);
-  if (["active", "suspended"].includes(status)) params.set("status", status);
-  if (Number.isSafeInteger(page) && page > 1 && page <= 100_000) params.set("page", String(page));
-  return "/admin/accounts?" + params.toString();
-}
-
 export async function setAccountAccessStatus(formData: FormData) {
-  const supabase = await createClient();
-  const { data: authData } = await supabase.auth.getClaims();
-  if (!authData?.claims?.sub) redirect("/login");
-
-  const { data: isAdmin, error: adminError } = await supabase.rpc("is_platform_admin");
-  if (adminError || !isAdmin) redirect("/admin?message=not-admin");
-
+  const actor = await adminActor();
   const userId = String(formData.get("user_id") ?? "").trim();
   const action = String(formData.get("account_action") ?? "").trim();
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId) || !["suspend", "reactivate"].includes(action)) {
-    redirect(accountsRedirect(formData, "invalid-account-action"));
+  if (!uuidPattern.test(userId) || !["suspend", "reactivate"].includes(action)) {
+    redirect(resultHref(formData, userId, "invalid-account-action"));
   }
+  if (action === "suspend" && userId === actor.id) redirect(resultHref(formData, userId, "account-self-protected"));
 
-  if (action === "suspend") {
-    if (userId === authData.claims.sub) redirect(accountsRedirect(formData, "account-self-protected"));
-    const adminClient = createAdminClient();
-    const { data: platformAdmin, error: roleError } = await adminClient
-      .from("platform_admins")
-      .select("user_id")
-      .eq("user_id", userId)
-      .maybeSingle();
-    if (roleError) redirect(accountsRedirect(formData, "account-update-failed"));
-    if (platformAdmin) redirect(accountsRedirect(formData, "account-admin-protected"));
-  }
+  const { admin, user, protectedAccount } = await regularAccount(userId);
+  if (protectedAccount) redirect(resultHref(formData, userId, "account-admin-protected"));
+  if (!user) redirect(resultHref(formData, userId, "account-update-failed"));
 
-  const { error } = await createAdminClient().auth.admin.updateUserById(userId, {
+  const { error } = await admin.auth.admin.updateUserById(userId, {
     ban_duration: action === "suspend" ? "876000h" : "none",
   });
-  if (error) redirect(accountsRedirect(formData, "account-update-failed"));
+  if (error) redirect(resultHref(formData, userId, "account-update-failed"));
+  await logAccountAction(admin, actor, user, action === "suspend" ? "suspended" : "reactivated");
 
   revalidatePath("/admin/accounts");
+  revalidatePath(`/admin/accounts/${userId}`);
   revalidatePath("/admin");
-  redirect(accountsRedirect(formData, action === "suspend" ? "account-suspended" : "account-reactivated"));
+  redirect(resultHref(formData, userId, action === "suspend" ? "account-suspended" : "account-reactivated"));
 }

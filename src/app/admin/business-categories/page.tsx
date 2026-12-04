@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { themeFamilies } from "@/lib/theme-studio";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { saveBusinessCategory, deleteBusinessCategory } from "./actions";
 import { setCategoryModule } from "./module-actions";
 import "./business-categories.css";
@@ -35,7 +35,7 @@ function CategoryForm({ category }: { category?: Category }) {
 
 export default async function BusinessCategoriesPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; message?: string }> }) {
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const search = typeof query.q === "string" ? query.q.trim().replace(/[^\p{L}\p{N}\s.-]/gu, "").slice(0, 80) : "";
   const page = typeof query.page === "string" && /^[1-9]\d{0,5}$/.test(query.page) ? Number(query.page) : 1;
   const start = (page - 1) * pageSize;

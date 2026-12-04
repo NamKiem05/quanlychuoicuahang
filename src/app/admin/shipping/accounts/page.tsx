@@ -1,7 +1,7 @@
 import { requireFeature } from "@/lib/mvp-features";
 import Link from "next/link";
 import { connection } from "next/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { checkAccount, saveAccount, toggleAccount } from "../actions";
@@ -100,7 +100,7 @@ async function LegacyAccounts({ page }: { page: number }) {
 
 async function History({ id, page }: { id: string; page: number }) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "system.manage");
   const { data, error, count } = await supabase.from("shipping_account_checks")
     .select("id,started_at,finished_at,result,error_code", { count: "exact" })
     .eq("account_id", id).order("started_at", { ascending: false }).order("id")
@@ -131,7 +131,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
   requireFeature("ghn");
   await connection();
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "system.manage");
   const query = await searchParams;
   const history = typeof query.history === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(query.history) ? query.history : null;
   const scope = query.scope === "shop" || query.scope === "legacy" ? query.scope : "platform";

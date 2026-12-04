@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { featureEnabled } from "@/lib/mvp-features";
 import { legalAdminBase, legalAdminPath, legalDate, legalDateTime } from "@/lib/legal/admin";
 import { getLegalAcceptanceSummary, legalDocumentTypeLabels, legalDocumentTypes, listAdminLegalDocuments, type AdminLegalDocument } from "@/lib/legal/documents";
@@ -44,7 +44,7 @@ function filterDocuments(documents: AdminLegalDocument[], type: string, state: s
 export default async function LegalOverviewPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await connection();
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const [documents, summary] = await Promise.all([listAdminLegalDocuments(supabase), getLegalAcceptanceSummary(supabase)]);
 
   if (documents.error || !documents.data) {

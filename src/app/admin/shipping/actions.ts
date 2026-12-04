@@ -3,7 +3,7 @@ import { requireFeature } from "@/lib/mvp-features";
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { encryptShippingToken } from "@/lib/shipping/account-credentials";
@@ -21,7 +21,7 @@ function done(message: string): ActionResult {
 }
 
 async function authorize() {
-  return requirePlatformAdminAccess(await createClient());
+  return requirePlatformPermission(await createClient(), "system.manage");
 }
 
 export async function saveProvider(_previous: ActionResult, form: FormData): Promise<ActionResult> {

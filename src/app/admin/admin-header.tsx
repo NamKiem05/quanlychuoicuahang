@@ -6,9 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/(merchant)/dashboard/actions";
 import { adminHeaderRoutes } from "./admin-navigation";
 import { useAdminChatNotifications } from "./admin-chat-notifications";
+import ThemeToggle from "@/components/ui/theme-toggle";
+import { canOpen, fullAccess } from "@/lib/platform-permissions";
 import "./admin-header.css";
 
-type Props = { storeError: boolean; name: string; userId: string; supportOnly: boolean; stores: { id: string; name: string }[] };
+type Props = { storeError: boolean; name: string; userId: string; permissions: string[]; roleName: string; stores: { id: string; name: string }[] };
 const extraLabels: Record<string, string> = { new: "Tạo mới", edit: "Chỉnh sửa", delete: "Xóa cửa hàng", email: "Cấu hình email", shipping: "Vận chuyển" };
 const icons = {
   sidebar: "M3 4h18v16H3z M9 4v16", search: "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M15 15l6 6",
@@ -30,7 +32,8 @@ export default function AdminHeader(props: Props) {
   const path = usePathname();
   return <HeaderControls key={path} path={path} {...props} />;
 }
-function HeaderControls({ path, name, userId, supportOnly, stores, storeError }: Props & { path: string }) {
+function HeaderControls({ path, name, userId, permissions, roleName, stores, storeError }: Props & { path: string }) {
+  const isStaff = !permissions.includes(fullAccess);
   const [panel, setPanel] = useState<"search" | "bell" | "profile" | null>(null);
   const [sidebarHidden, setSidebarHidden] = useState(false);
   const [query, setQuery] = useState("");
@@ -58,11 +61,11 @@ function HeaderControls({ path, name, userId, supportOnly, stores, storeError }:
   }, [panel]);
   useEffect(() => { if (panel === "search") input.current?.focus(); }, [panel]);
 
-  const routes = adminHeaderRoutes.filter(route => !supportOnly || route.href === "/admin/tickets");
+  const routes = adminHeaderRoutes.filter(route => canOpen(permissions, route.href));
   const term = normalize(query.trim());
   const matches = routes.filter(route => normalize(route.label).includes(term)).slice(0, 7);
-  const storeMatches = term ? stores.filter(store => normalize(store.name).includes(term)).slice(0, 4) : [];
-  const role = supportOnly ? "Nhân viên hỗ trợ" : "Quản trị viên nền tảng";
+  const storeMatches = term && canOpen(permissions, "/admin/stores") ? stores.filter(store => normalize(store.name).includes(term)).slice(0, 4) : [];
+  const role = roleName;
   const segments = path.split("/").filter(Boolean);
   return <header className="gd-header" ref={root} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setPanel(null); }}>
     <button type="button" className="gd-icon" aria-label={sidebarHidden ? "Mở menu điều hướng" : "Thu gọn menu điều hướng"} aria-controls="platform-sidebar" aria-expanded={!sidebarHidden} data-sidebar-hidden={sidebarHidden} onClick={() => { setSidebarHidden(!sidebarHidden); setPanel(null); }}><Icon name="sidebar" /></button>
@@ -73,27 +76,28 @@ function HeaderControls({ path, name, userId, supportOnly, stores, storeError }:
       const last = i === segments.length - 1;
       return <span key={href}>{i > 0 && <i aria-hidden="true">/</i>}{!last && (route || (i === 2 && segments[1] === "stores")) ? <Link href={href}>{label}</Link> : <b aria-current={last ? "page" : undefined}>{label}</b>}</span>;
     })}</nav>
-    <div className="gd-anchor gd-find"><button type="button" data-trigger="search" aria-expanded={panel === "search"} aria-label="Tìm kiếm nhanh" onClick={() => setPanel(panel === "search" ? null : "search")}><Icon name="search"/><span>{supportOnly ? "Tìm trang hỗ trợ…" : "Tìm trang, cửa hàng…"}</span><kbd>Ctrl / ⌘ K</kbd></button>
-    {panel === "search" && <section className="gd-pop"><input ref={input} aria-label="Từ khóa tìm kiếm" placeholder={supportOnly ? "Tìm trang hỗ trợ…" : "Tìm trang, cửa hàng, đơn hàng…"} value={query} onChange={e => setQuery(e.target.value)} />
+    <div className="gd-anchor gd-find"><button type="button" data-trigger="search" aria-expanded={panel === "search"} aria-label="Tìm kiếm nhanh" onClick={() => setPanel(panel === "search" ? null : "search")}><Icon name="search"/><span>{isStaff ? "Tìm trang…" : "Tìm trang, cửa hàng…"}</span><kbd>Ctrl / ⌘ K</kbd></button>
+    {panel === "search" && <section className="gd-pop"><input ref={input} aria-label="Từ khóa tìm kiếm" placeholder={isStaff ? "Tìm trang…" : "Tìm trang, cửa hàng, đơn hàng…"} value={query} onChange={e => setQuery(e.target.value)} />
       {matches.map(item => <Link key={item.href} href={item.href} onClick={() => setPanel(null)}>{item.label}</Link>)}
       {storeMatches.map(store => <Link key={store.id} href={`/admin/stores/${store.id}`}>{store.name}<small>Cửa hàng</small></Link>)}
       {storeError && term && <p role="status">Không tải được gợi ý cửa hàng. Bạn có thể tải lại trang để thử lại.</p>}
       {!matches.length && !storeMatches.length && <p role="status">Không tìm thấy kết quả gợi ý.</p>}
-      {!supportOnly && term && <Link href={`/admin/orders?q=${encodeURIComponent(query.trim())}`} onClick={() => setPanel(null)}>Tìm trong đơn hàng →</Link>}
+      {canOpen(permissions, "/admin/orders") && term && <Link href={`/admin/orders?q=${encodeURIComponent(query.trim())}`} onClick={() => setPanel(null)}>Tìm trong đơn hàng →</Link>}
     </section>}</div>
+    <ThemeToggle className="gd-icon" />
     <div className="gd-anchor"><button className="gd-icon" type="button" data-trigger="bell" aria-label={`Thông báo, ${count} chưa đọc`} aria-expanded={panel === "bell"} onClick={() => setPanel(panel === "bell" ? null : "bell")}><Icon name="bell"/>{count > 0 && <sup>{count}</sup>}</button>
-    {panel === "bell" && <section className="gd-pop"><strong>Thông báo</strong>{!unread.length && <p>{supportOnly ? "Chưa có nguồn thông báo dành cho nhân viên hỗ trợ." : "Chưa có tin nhắn mới trong phiên này."}</p>}
+    {panel === "bell" && <section className="gd-pop"><strong>Thông báo</strong>{!unread.length && <p>{isStaff && !canOpen(permissions, "/admin/messages") ? "Chưa có thông báo cho vai trò của bạn." : "Chưa có tin nhắn mới trong phiên này."}</p>}
       {unread.map(([id, n]) => <div key={id}><Link href={`/admin/messages?store=${id}`} onClick={() => markStoreRead(id)}>{stores.find(s => s.id === id)?.name ?? "Cửa hàng"} · {n} tin mới</Link><button onClick={() => markStoreRead(id)}>Đánh dấu đã đọc</button></div>)}
-      {!supportOnly && <><Link href="/admin/messages">Xem tất cả tin nhắn →</Link><Link href="/admin/notifications">Thông báo đã gửi →</Link></>}</section>}</div>
+      {canOpen(permissions, "/admin/messages") && <Link href="/admin/messages">Xem tất cả tin nhắn →</Link>}{canOpen(permissions, "/admin/notifications") && <Link href="/admin/notifications">Thông báo đã gửi →</Link>}</section>}</div>
     <div className="gd-anchor"><button className="gd-account" type="button" data-trigger="profile" aria-label="Menu tài khoản" aria-expanded={panel === "profile"} onClick={() => setPanel(panel === "profile" ? null : "profile")}><span>{name.trim().charAt(0).toLocaleUpperCase("vi")}</span><span className="gd-identity"><b>{name}</b><small>{role}</small></span><span className="gd-account-chevron"><Icon name="chevron"/></span></button>
     {panel === "profile" && <section className="gd-pop gd-account-menu" aria-label="Tài khoản">
       <div className="gd-account-head"><span aria-hidden="true">{name.trim().charAt(0).toLocaleUpperCase("vi")}</span><div><b>{name}</b><small>{role}</small></div></div>
-      {!supportOnly && <div className="gd-menu-group">
+      {!isStaff && <div className="gd-menu-group">
         <Link href={`/admin/admins/${userId}`} onClick={() => setPanel(null)}><Icon name="user"/>Hồ sơ cá nhân</Link>
         <Link href={`/admin/admins/${userId}#account-settings`} onClick={() => setPanel(null)}><Icon name="settings"/>Cài đặt tài khoản</Link>
       </div>}
       <div className="gd-menu-group">
-        {!supportOnly && <Link href="/dashboard" onClick={() => setPanel(null)}><Icon name="store"/>Khu vực cửa hàng</Link>}
+        {!isStaff && <Link href="/dashboard" onClick={() => setPanel(null)}><Icon name="store"/>Khu vực cửa hàng</Link>}
         <Link href="/" onClick={() => setPanel(null)}><Icon name="external"/>Trang giới thiệu</Link>
       </div>
       <form action={signOut} className="gd-menu-group"><button type="submit" className="gd-signout"><Icon name="logout"/>Đăng xuất</button></form>

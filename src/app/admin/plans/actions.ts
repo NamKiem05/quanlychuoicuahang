@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { isPlanCode, isPlanFeature } from "@/lib/merchant-plans";
 
 const back = (message: string, code?: string) => `/admin/plans?message=${message}${code ? `#plan-${code}` : ""}`;
@@ -24,7 +24,7 @@ function refresh() {
 /** Creates a plan (as a draft) or updates one. The code is fixed once created. */
 export async function saveServicePlan(formData: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "plans.manage");
   const original = String(formData.get("original_code") ?? "");
   const code = original || String(formData.get("code") ?? "").trim().toLowerCase();
   if (!isPlanCode(code)) redirect(back("invalid-code"));
@@ -73,7 +73,7 @@ export async function saveServicePlan(formData: FormData) {
  */
 export async function changeServicePlanStatus(formData: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "plans.manage");
   const code = String(formData.get("code") ?? "");
   const operation = String(formData.get("operation") ?? "");
   if (!isPlanCode(code) || !["publish", "retire", "draft", "delete"].includes(operation)) redirect(back("invalid"));

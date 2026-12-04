@@ -1,7 +1,7 @@
 import { requireFeature } from "@/lib/mvp-features";
 import Link from "next/link";
 import { connection } from "next/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
 import { loadShippingOverview } from "./overview-data";
 import { ShippingHeading, ShippingStatus } from "./presentation";
@@ -11,7 +11,7 @@ export const instant = false;
 export default async function ShippingOverviewPage() {
   requireFeature("ghn");
   await connection();
-  await requirePlatformAdminAccess(await createClient());
+  await requirePlatformPermission(await createClient(), "system.manage");
   const { data: overview, error } = await loadShippingOverview();
 
   const heading = (

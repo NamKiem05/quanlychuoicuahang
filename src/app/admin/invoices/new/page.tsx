@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { invoiceDay, invoiceMoney, invoiceUuid, invoiceVietnamDay, todayInVietnam } from "@/lib/admin/invoices";
 import { isPlanCode, loadServicePlans, planByCode } from "@/lib/merchant-plans";
 import IssueInvoiceForm from "./issue-invoice-form";
@@ -14,7 +14,7 @@ function paymentIsEligible(status: string, paidAt: string | null, expiresAt: str
 }
 export default async function NewInvoice({ searchParams }: { searchParams: Promise<{ payment?: string; q?: string; plan?: string; message?: string }> }) {
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "billing.manage");
   // Plan names and filter options from the catalog (service_plans).
   const { plans } = await loadServicePlans(supabase);
   const planName = (key: string) => planByCode(plans, key)?.name ?? key;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { themeAdminMenu } from "@/lib/theme-admin-menu";
 import { themeIdPattern } from "@/lib/theme-studio";
 import ThemesCatalog from "../theme-catalog";
@@ -44,7 +44,7 @@ export default async function Page({params,searchParams}: {params:Promise<{secti
     return <ThemesCatalog mode={section} searchParams={Promise.resolve(normalized)} />;
   }
   const [supabase,query]=await Promise.all([createClient(),searchParams]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const input={supabase,query};
   return <main className="admin-content themes-page">
     <header className="themes-heading"><span className="theme-heading-icon"><SidebarIcon name={menu.icon} /></span><div><h1 className="admin-page-title">{section === "overview" ? "Tổng quan giao diện" : menu.label}</h1><p>{descriptions[section as keyof typeof descriptions]}</p></div><Link className="theme-primary" href="/admin/themes">Kho giao diện</Link></header>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { legalActorNames, legalAdminPath, legalDateTime, legalTypeFromSlug, legalVersionStateLabels } from "@/lib/legal/admin";
 import { compareLegalContent, type LegalTextChange } from "@/lib/legal/compare";
 import { getAdminLegalDocument, getAdminLegalVersion, legalDocumentTypeLabels } from "@/lib/legal/documents";
@@ -29,7 +29,7 @@ export default async function LegalVersionPage({ params, searchParams }: {
 }) {
   await connection();
   const [supabase, route, query] = await Promise.all([createClient(), params, searchParams]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const type = legalTypeFromSlug(route.type);
   if (!type) notFound();
   const result = await getAdminLegalDocument(supabase, type);

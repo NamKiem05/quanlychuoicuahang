@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 
 type Result = { error?: string; success?: string } | null;
 async function uploadAsset(supabase: Awaited<ReturnType<typeof createClient>>, file: File, kind: "logo" | "favicon") {
@@ -22,7 +22,7 @@ async function uploadAsset(supabase: Awaited<ReturnType<typeof createClient>>, f
 }
 export async function saveGeneralSettings(_previous: Result, form: FormData): Promise<Result> {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "system.manage");
   const name = String(form.get("platform_name") ?? "").trim();
   const description = String(form.get("description") ?? "").trim();
   const email = String(form.get("contact_email") ?? "").trim();

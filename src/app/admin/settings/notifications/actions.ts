@@ -1,12 +1,12 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 
 type Result = { success?: string; error?: string } | null;
 export async function saveNotificationSettings(_previous: Result, form: FormData): Promise<Result> {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "system.manage");
   const maintenanceTitle = String(form.get("maintenance_title") ?? "").trim();
   const maintenanceBody = String(form.get("maintenance_body") ?? "").trim();
   const paymentTitle = String(form.get("payment_title") ?? "").trim();

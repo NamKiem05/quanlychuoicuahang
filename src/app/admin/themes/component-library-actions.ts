@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
 import { componentStatuses, readBlockAppearance, readBuilderBlock, themeBlocks, type BlockAppearance, type BuilderBlock } from "@/lib/theme-pages";
 import { themeIdPattern } from "@/lib/theme-studio";
@@ -47,7 +47,7 @@ function done(message: "created" | "updated" | "deleted"): never {
 
 export async function createComponentTemplate(_: string, form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const input = readTemplateForm(form);
   if (typeof input === "string") return input;
   const { error } = await supabase.from("storefront_component_templates").insert(input);
@@ -57,7 +57,7 @@ export async function createComponentTemplate(_: string, form: FormData) {
 
 export async function updateComponentTemplate(_: string, form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const id = String(form.get("template") ?? "");
   const expected = String(form.get("updatedAt") ?? "");
   if (!themeIdPattern.test(id) || !expected || Number.isNaN(Date.parse(expected))) return "Component cần sửa không hợp lệ.";
@@ -74,7 +74,7 @@ export async function updateComponentTemplate(_: string, form: FormData) {
 
 export async function deleteComponentTemplate(_: string, form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const id = String(form.get("template") ?? "");
   if (!themeIdPattern.test(id) || form.get("confirm") !== "yes") return "Cần xác nhận trước khi xóa component.";
   const { data, error } = await supabase.from("storefront_component_templates").delete().eq("id", id).select("id");
@@ -85,7 +85,7 @@ export async function deleteComponentTemplate(_: string, form: FormData) {
 
 export async function updateComponentStatus(_: string, form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const key = String(form.get("component") ?? "");
   const next = String(form.get("state") ?? "");
   const expected = String(form.get("expected") ?? "");

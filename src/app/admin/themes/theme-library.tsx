@@ -4,7 +4,7 @@ import Link from "next/link";
 import ThemeBuilder from "@/components/ui/theme-builder";
 import ThemeCover from "@/components/ui/theme-cover";
 import Toast from "@/components/ui/toast";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
 import { libraryDistribution, libraryLifecycle, librarySorts, themeLibraryFilters } from "@/lib/theme-library";
 import { themeBlocks } from "@/lib/theme-pages";
@@ -62,7 +62,7 @@ export function ThemeLibrarySkeleton() {
 
 export default async function ThemeLibrary({ searchParams }: { searchParams: Promise<Query> }) {
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const id = query.theme ?? query.edit ?? query.copy;
   const message = typeof query.message === "string" && Object.hasOwn(messages, query.message) ? messages[query.message as keyof typeof messages] : "";
   return <main className="admin-content themes-page theme-library">

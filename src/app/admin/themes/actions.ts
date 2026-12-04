@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { readThemeManifest, themeIdPattern } from "@/lib/theme-studio";
 import { semanticThemeVersion } from "@/lib/theme-version-management";
 
@@ -66,7 +66,7 @@ export async function autosaveThemeDraft(theme: string, revision: number, value:
     step = "server_client";
     const supabase = await createClient();
     trace("server_client_completed", "passed");
-    await requirePlatformAdminAccess(supabase, (check, result, error, status) => {
+    await requirePlatformPermission(supabase, "content.manage", (check, result, error, status) => {
       step = check;
       accessFailureLogged = result === "failed";
       trace(`${check}_${result}`, result, result === "failed" ? {
@@ -102,7 +102,7 @@ export async function autosaveThemeDraft(theme: string, revision: number, value:
 
 export async function manageTheme(form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const id = String(form.get("theme") ?? "");
   const revision = Number(form.get("revision"));
   const operation = form.get("operation");
@@ -129,7 +129,7 @@ export async function manageTheme(form: FormData) {
 
 export async function manageThemeLicense(form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const purchase = String(form.get("purchase") ?? "");
   const finish = (message: string): never => redirect(`/admin/themes/licenses?message=${message}`);
   if (purchase) {
@@ -155,7 +155,7 @@ export async function manageThemeLicense(form: FormData) {
 
 export async function updateThemeAdmin(form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const command = form.get("command");
   const theme = String(form.get("theme") ?? "");
   const target = command === "policy" ? "/admin/themes/settings" :
@@ -184,7 +184,7 @@ export async function updateThemeAdmin(form: FormData) {
 
 export async function setThemeSupportPriority(form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const ticket = String(form.get("ticket") ?? "");
   const level = String(form.get("level") ?? "");
   if (!themeIdPattern.test(ticket) || !["low","normal","high"].includes(level)) redirect("/admin/themes/support?message=failed");

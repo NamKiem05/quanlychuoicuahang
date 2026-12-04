@@ -2,11 +2,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { allowedStoreCategoryIds } from "@/lib/mvp-store-categories";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function assignStoreCategory(form: FormData) {
-  const supabase = await createClient(); await requirePlatformAdminAccess(supabase);
+  const supabase = await createClient(); await requirePlatformPermission(supabase, "stores.manage");
   const storeId = String(form.get("store_id") ?? ""), categoryId = String(form.get("category_id") ?? "");
   if (!uuid.test(storeId)) redirect("/admin/stores");
   if (!uuid.test(categoryId)) redirect(`/admin/stores/${storeId}/edit?message=category-invalid`);

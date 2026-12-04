@@ -22,21 +22,3 @@ export async function series(hours:number): Promise<HistoryResult> {
   if(data.length<=500) return {rows};
  }
 }
-
-export async function platform(since:string) {
- const db=createAdminClient();
- const queries=[
-  ['Tổng cửa hàng',db.from('stores').select('*',{count:'exact',head:true})],
-  ['Đang hoạt động',db.from('stores').select('*',{count:'exact',head:true}).eq('status','active')],
-  ['Đã đình chỉ',db.from('stores').select('*',{count:'exact',head:true}).eq('status','suspended')],
-  ['Cửa hàng mới trong kỳ',db.from('stores').select('*',{count:'exact',head:true}).gte('created_at',since)],
-  ['Tổng đơn hàng',db.from('orders').select('*',{count:'exact',head:true})],
-  ['Giao dịch chuyển khoản cửa hàng đã nhận',db.from('bank_transfer_webhook_events').select('*',{count:'exact',head:true})],
-  ['Giao dịch cửa hàng đối soát không khớp',db.from('bank_transfer_webhook_events').select('*',{count:'exact',head:true}).in('result',['unmatched','account_mismatch','amount_mismatch'])],
-  ['Giao dịch gói đã có mã SePay',db.from('merchant_plan_payments').select('*',{count:'exact',head:true}).not('sepay_transaction_id','is',null)],
-  ['Thanh toán gói đã duyệt',db.from('merchant_plan_payments').select('*',{count:'exact',head:true}).eq('status','approved')],
-  ['Giao diện đã bật',db.from('storefront_template_catalog').select('*',{count:'exact',head:true}).eq('is_enabled',true)],
-  ['Giấy phép còn hiệu lực',db.from('storefront_theme_licenses').select('*',{count:'exact',head:true}).is('revoked_at',null)]
- ] as const;
- return Promise.all(queries.map(async ([label,query])=>{const {count,error}=await query;return [label,error?'Không đọc được':String(count??'Chưa xác định')]}));
-}

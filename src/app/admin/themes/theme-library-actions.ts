@@ -2,14 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
 import { themeImageUrl } from "@/lib/theme-library";
 import { themeFamilies, themeIdPattern } from "@/lib/theme-studio";
 
 export async function saveLibraryTheme(_: string, form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const theme = String(form.get("theme") ?? "");
   const revision = String(form.get("revision") ?? "");
   const title = String(form.get("title") ?? "").trim();
@@ -44,7 +44,7 @@ export async function saveLibraryTheme(_: string, form: FormData) {
 
 export async function changeLibraryTheme(_: string, form: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const theme = String(form.get("theme") ?? "");
   const revision = String(form.get("revision") ?? "");
   const visibility = String(form.get("visibility") ?? "");

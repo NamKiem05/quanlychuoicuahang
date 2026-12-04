@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { updateAdminStoreProfile } from "../../../actions";
 import { assignStoreCategory } from "../../category-actions";
 import { featureEnabled } from "@/lib/mvp-features";
@@ -11,7 +11,7 @@ export default async function EditStore({ params, searchParams }: { params: Prom
   const { storeId } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(storeId)) notFound();
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "stores.manage");
   const [{ data: store, error }, categories, query] = await Promise.all([supabase.from("stores").select("id, name, slug, phone, address, description, business_category_id").eq("id", storeId).maybeSingle(), (featureEnabled("retail") ? supabase.from("business_categories").select("id,name") : supabase.from("business_categories").select("id,name").eq("merchandise_mode", "food")).order("name"), searchParams]);
   if (error) return <main className="admin-content"><p className="admin-error">Không tải được cửa hàng.</p><Link href="/admin/stores">← Danh sách cửa hàng</Link></main>;
   if (!store) notFound();

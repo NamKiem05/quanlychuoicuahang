@@ -1,7 +1,7 @@
 import { requireFeature } from "@/lib/mvp-features";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { updateAdminReviewStatus } from "../actions";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
@@ -24,7 +24,7 @@ export default async function AdminReviewsPage({ searchParams }: PageProps<"/adm
   requireFeature("reviews");
   const query = await searchParams;
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const [
     { data: reviews, error },
     { data: stores },

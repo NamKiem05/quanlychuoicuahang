@@ -3,12 +3,12 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { invoiceUuid, validInvoiceDay } from "@/lib/admin/invoices";
 
 export async function createInvoice(formData: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "billing.manage");
   const id = String(formData.get("payment_id") ?? "");
   if (!invoiceUuid.test(id)) redirect("/admin/invoices?message=invalid");
   const issue = String(formData.get("issue_on") ?? "");
@@ -28,7 +28,7 @@ export async function createInvoice(formData: FormData) {
 }
 export async function cancelInvoice(formData: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "billing.manage");
   const id = String(formData.get("invoice_id") ?? "");
   const reason = String(formData.get("reason") ?? "").trim();
   if (!invoiceUuid.test(id)) redirect("/admin/invoices?message=invalid");
@@ -43,7 +43,7 @@ export async function cancelInvoice(formData: FormData) {
 
 export async function recordInvoiceTransfer(formData: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "billing.manage");
   const id = String(formData.get("invoice_id") ?? "");
   if (!invoiceUuid.test(id)) redirect("/admin/invoices?message=invalid");
   const path = `/admin/invoices/${id}`;

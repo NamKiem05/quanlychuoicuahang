@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
 import { createMerchantAccount } from "../actions";
 import "../account-detail.css";
 
 export default async function NewAccount({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
-  await requirePlatformAdminAccess(await createClient());
+  await requirePlatformPermission(await createClient(), "accounts.manage");
   const query = await searchParams;
   return <main className="admin-content account-detail"><Link className="account-detail-back" href="/admin/accounts">← Danh sách tài khoản</Link>
     <section className="account-detail-card"><h1>Tạo tài khoản chủ cửa hàng</h1><p>Tạo tài khoản để người dùng tiếp tục đăng ký gói và cửa hàng. Quyền chủ cửa hàng được gắn khi cửa hàng được tạo.</p>

@@ -1,12 +1,12 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 
 type Result = { error?: string; success?: string } | null;
 export async function saveStorageSettings(_previous: Result, form: FormData): Promise<Result> {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "system.manage");
   const frequency = String(form.get("backup_frequency") ?? "");
   const time = String(form.get("backup_time") ?? "");
   const weekday = Number(form.get("backup_weekday"));

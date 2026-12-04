@@ -1,0 +1,272 @@
+/* ==========================================================================
+   Dark theme of the admin and merchant dashboards (html[data-theme="dark"], set by
+   components/ui/theme-toggle.tsx and the root layout's inline script).
+
+   Everything is scoped to .admin-platform-shell, so storefronts and the login page (which has its
+   own theme) never change. The page CSS mostly uses hard-coded light colours, hence this override
+   layer and its !important on colours: it must win over any page rule while it is active.
+
+   Done so far: shell (header, sidebars, bottom bar, menus), page titles, theme switch, and the
+   whole System monitoring section (its CSS uses --mon-* tokens). Content cards of pages not yet
+   converted keep their light surface on the dark background, so they stay readable.
+   ========================================================================== */
+html[data-theme="dark"] {
+  --dk-bg: #0b1220;
+  --dk-surface: #111a2b;
+  --dk-surface-2: #17223a;
+  --dk-hover: #1c2a44;
+  --dk-line: #24324a;
+  --dk-line-strong: #31415e;
+  --dk-ink: #e6edf7;
+  --dk-ink-2: #9fb0c7;
+  --dk-ink-3: #71839d;
+  --dk-accent: #6aa5ff;
+  --dk-accent-bg: #1b3156;
+}
+html[data-theme="dark"]:has(.admin-platform-shell) { color-scheme: dark; background: var(--dk-bg); }
+html[data-theme="dark"]:has(.admin-platform-shell) body { background: var(--dk-bg); }
+
+/* Theme switch (both headers) */
+.theme-toggle { display: inline-grid; place-items: center; padding: 0; cursor: pointer; }
+.theme-toggle svg { display: block; }
+.merchant-dashboard-shell .merchant-topbar .merchant-theme-toggle { width: 36px; height: 36px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #475569; }
+.merchant-dashboard-shell .merchant-topbar .merchant-theme-toggle:hover { border-color: #cbd5e1; background: #f8fafc; color: #0f172a; }
+@media (max-width: 760px) {
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-theme-toggle { width: 38px; height: 38px; border-color: transparent; border-radius: 11px; background: #f1f5f9; }
+}
+
+/* ---- Shell ------------------------------------------------------------- */
+html[data-theme="dark"] .admin-platform-shell,
+html[data-theme="dark"] .admin-platform-shell .admin-workspace,
+html[data-theme="dark"] .admin-platform-shell .admin-page-content { background: var(--dk-bg) !important; color: var(--dk-ink); }
+
+/* Page titles and intros sit on the page background. */
+html[data-theme="dark"] .admin-platform-shell .admin-page-content :is(.admin-page-title, .products-hero h1, .mon-head h1) { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-page-content :is(.dashboard-intro, .products-hero p, .tickets-heading p, .accounts-page-heading .dashboard-intro, .stores-page-heading .dashboard-intro) { color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-page-content :is(.dashboard-kicker, .products-kicker) { color: var(--dk-accent) !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content > :is(h1, h2, p, nav),
+html[data-theme="dark"] .admin-platform-shell .admin-workspace > main > :is(h1, h2, p, nav) { color: var(--dk-ink); }
+html[data-theme="dark"] .admin-platform-shell .admin-page-content :is(.account-detail-back, .ticket-back) { color: var(--dk-ink-2) !important; }
+
+/* ---- Admin header ------------------------------------------------------ */
+html[data-theme="dark"] .admin-platform-shell .gd-header { border-bottom-color: var(--dk-line) !important; background: rgb(17 26 43 / 94%) !important; box-shadow: none !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-header .gd-crumb { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-header .gd-crumb :is(a, i) { color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-header .gd-icon { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-header .gd-icon:hover { border-color: var(--dk-line-strong) !important; background: var(--dk-hover) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-header .gd-find > button { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-header .gd-find kbd { border-color: var(--dk-line-strong) !important; background: var(--dk-surface) !important; color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-header .gd-account:hover { background: var(--dk-hover) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-header .gd-account > span:first-child { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-header .gd-account :is(b) { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-header .gd-account :is(small, .gd-account-chevron) { color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-pop { border-color: var(--dk-line) !important; background: var(--dk-surface) !important; box-shadow: 0 18px 44px rgb(0 0 0 / 45%) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-pop :is(a, button, strong, b) { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-pop :is(p, small, span) { color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-pop :is(a, button):hover { background: var(--dk-hover) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-pop input { border-color: var(--dk-line-strong) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-pop :is(.gd-menu-group, .gd-account-head) { border-color: var(--dk-line) !important; }
+html[data-theme="dark"] .admin-platform-shell .gd-pop .gd-signout { color: #ff8a8a !important; }
+
+/* ---- Merchant header --------------------------------------------------- */
+html[data-theme="dark"] .merchant-dashboard-shell .admin-topbar.merchant-topbar { border-bottom-color: var(--dk-line) !important; background: var(--dk-surface) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar :is(.order-notification-bell, .platform-notice-toplink, .merchant-theme-toggle) { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar :is(.order-notification-bell, .platform-notice-toplink, .merchant-theme-toggle):hover { background: var(--dk-hover) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-search { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-search input { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-search kbd { border-color: var(--dk-line-strong) !important; background: var(--dk-surface) !important; color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-store > b { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .order-sound-reminder { border-color: #7a5a14 !important; background: #2b2210 !important; color: #f8cf6a !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-trigger:hover,
+html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-trigger[aria-expanded="true"] { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-trigger-copy b { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-trigger-copy small { color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-avatar { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell :is(.dashboard-account-panel, .order-notification-popover) { border-color: var(--dk-line) !important; background: var(--dk-surface) !important; box-shadow: 0 18px 44px rgb(0 0 0 / 45%) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-panel :is(strong, a, button) { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-panel :is(span, small) { color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-panel :is(a, button):hover { background: var(--dk-hover) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-group { border-color: var(--dk-line) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-panel .dashboard-account-signout { color: #ff8a8a !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .order-notification-popover :is(header, footer) { border-color: var(--dk-line) !important; background: var(--dk-surface) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .order-notification-popover :is(b, .order-notification-title b, .order-notification-meta b, .order-notification-empty b) { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .order-notification-popover :is(.order-notification-meta, .order-notification-connection, small, footer > span) { color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .order-notification-item { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .order-notification-item.unread { background: var(--dk-accent-bg) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .order-notification-item:hover { background: var(--dk-hover) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .order-notification-popover footer button { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; }
+
+/* ---- Merchant mobile bottom bar and "Cài đặt" sheet --------------------- */
+@media (max-width: 760px) {
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar { border-color: var(--dk-line) !important; background: var(--dk-surface) !important; box-shadow: 0 12px 32px rgb(0 0 0 / 50%) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main .admin-sidebar-link, .sidebar-settings-toggle) { color: var(--dk-ink-2) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main, .sidebar-settings-toggle) .admin-sidebar-icon { color: var(--dk-ink-2) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main .admin-sidebar-link.active, .sidebar-settings-toggle.active, .sidebar-settings-toggle[aria-expanded="true"]) { color: var(--dk-accent) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main .admin-sidebar-link.active, .sidebar-settings-toggle.active, .sidebar-settings-toggle[aria-expanded="true"]) .admin-sidebar-icon { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .merchant-sidebar-order-badge { border-color: var(--dk-surface) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-settings-menu.merchant-mobile-sheet { border-color: var(--dk-line) !important; background: var(--dk-surface) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell .merchant-mobile-sheet-head { background: var(--dk-surface) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell .merchant-mobile-sheet-head b { color: var(--dk-ink) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell .merchant-mobile-sheet-head button { background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet .admin-sidebar-link { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet .admin-sidebar-link.active { border-color: #2f5ea8 !important; background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet .admin-sidebar-icon { color: var(--dk-accent) !important; }
+}
+
+/* ---- System monitoring (built on --mon-* tokens) ------------------------ */
+html[data-theme="dark"] .admin-platform-shell .mon-ov {
+  --mon-surface: #111a2b;
+  --mon-plane: #17223a;
+  --mon-ink: #e6edf7;
+  --mon-ink-2: #9fb0c7;
+  --mon-line: #24324a;
+  --mon-grid: #1f2b40;
+  --mon-axis: #4a5b77;
+  --mon-series-1: #4d9bff;
+  --mon-series-2: #ff8a4c;
+  --mon-series-3: #2fd3a6;
+  --mon-muted-mark: #51627e;
+  color: var(--mon-ink);
+}
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-range a[aria-current] { background: var(--dk-accent-bg); color: var(--dk-accent); }
+html[data-theme="dark"] .admin-platform-shell .mon-ov :is(input, select, button, textarea) { color-scheme: dark; }
+html[data-theme="dark"] .admin-platform-shell .mon-ov :is(.mon-filters input, .mon-filters button, .mon-live select, .mon-recheck) { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-err-tabs a[aria-current] { border-color: var(--dk-accent); background: var(--dk-accent-bg); color: var(--dk-accent); }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-err-code { background: #3a2a10; color: #f8cf6a; }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-err-code[data-tone="critical"] { background: #3d1820; color: #ff8a9a; }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-err-quick button:hover { border-color: #2f7a4a; background: #11301f; color: #7be0a2; }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-api-method { background: var(--dk-accent-bg); color: var(--dk-accent); }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-api-method[data-method="GET"] { background: #11301f; color: #7be0a2; }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-api-method[data-method="DELETE"] { background: #3d1820; color: #ff8a9a; }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-api-method:is([data-method="PUT"], [data-method="PATCH"]) { background: #3a2a10; color: #f8cf6a; }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-job-error { background: #2e1218; color: #ffb3bd; }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-db-table tr.is-failed { background: #241219; }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-sparse { border-color: #26406a; background: #13223b; }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-sparse a,
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-job-run { color: var(--dk-accent); }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-status { background: var(--mon-surface); }
+html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-pill[data-tone="warning"] > span { color: #0b0b0b; }
+
+/* Monitoring detail pages (errors/[id], jobs/[id]). */
+html[data-theme="dark"] .admin-platform-shell .monitor-controls { color: var(--dk-ink); }
+html[data-theme="dark"] .admin-platform-shell .monitor-controls :is(input, select, button) { border-color: var(--dk-line-strong) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content > :is(dl, details, pre, a) { color: var(--dk-ink); }
+html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content a { color: var(--dk-accent); }
+/* Alert configuration: the rule form and buttons sit on --mon-* surfaces already; only the accent. */
+html[data-theme="dark"] .admin-platform-shell .mon-ov :is(.mon-al-actions button.is-primary, .mon-rule-save) { border-color: #3b7be0; background: #2a62c4; }
+
+/* ==========================================================================
+   Batch 2: admin overview (/admin) and store overview (/dashboard).
+   Grouped by role: card surfaces, inner fills, primary text, secondary text, then specifics.
+   ========================================================================== */
+/* Card surfaces */
+html[data-theme="dark"] .admin-platform-shell :is(
+  .admin-primary-stat-grid > article, .admin-stat-grid .merchant-stat-card, .admin-store-list, .admin-overview-extra, .admin-action-strip, .admin-orders-watch,
+  .overview-revenue-card, .merchant-overview-metrics article, .merchant-overview-panel, .merchant-order-distribution, .merchant-insight-tiles article, .merchant-insight-card,
+  .plan-usage, .ready-checklist, .merchant-shortcuts > a, .copy-store-link, .dashboard-card, .dashboard-summary-card, .merchant-page-card
+) { border-color: var(--dk-line) !important; background: var(--dk-surface) !important; box-shadow: none !important; color: var(--dk-ink); }
+
+/* Inner fills (rows, chips, tracks, summary boxes) */
+html[data-theme="dark"] .admin-platform-shell :is(
+  .admin-orders-watch-group, .overview-revenue-summary div, .overview-revenue-metric, .merchant-overview-alerts a, .merchant-insight-promo div, .merchant-insight-slow li,
+  .ready-checklist > footer, .merchant-overview-ranking li > span, .merchant-order-bar-track, .admin-store-status-track, .plan-usage-bar, .merchant-insight-reasons i
+) { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.overview-revenue-summary div:first-child) { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
+html[data-theme="dark"] .admin-platform-shell .merchant-overview-alerts a:hover { background: var(--dk-hover) !important; }
+
+/* Lines inside cards */
+html[data-theme="dark"] .admin-platform-shell :is(
+  .admin-list-heading, .admin-overview-store-row, .admin-health-footer, .admin-activity-list li, .admin-orders-watch-group li, .merchant-overview-ranking li,
+  .ready-checklist li, .recent-orders-scroll :is(th, td), .overview-revenue-daily :is(th, td), .overview-revenue-note, .merchant-order-legend li, .overview-best-sellers-column
+) { border-color: var(--dk-line) !important; }
+
+/* Primary text */
+html[data-theme="dark"] .admin-platform-shell :is(
+  .admin-primary-stat-grid b, .admin-stat-grid .merchant-stat-card b, .admin-list-heading h2, .admin-overview-store-row b, .admin-store-status-row b, .admin-overview-extra h2,
+  .admin-action-strip h2, .admin-orders-watch, .admin-orders-watch h2, .admin-orders-watch-group h3, .overview-revenue-card, .overview-revenue-peak, .overview-revenue-best-sellers h3,
+  .merchant-overview-metrics strong, .merchant-overview-panel-heading h2, .merchant-order-distribution, .merchant-insight-tiles strong, .merchant-insight-card h3,
+  .merchant-insight-card > header b, .merchant-insight-reasons b, .merchant-insight-mix li b, .merchant-insight-promo dd, .merchant-overview-ranking b, .merchant-section-heading h2,
+  .plan-usage h2, .plan-usage li b, .ready-checklist h2, .ready-checklist li b, .merchant-shortcuts > a .merchant-shortcut-copy > b, .copy-store-link, .dashboard-card-heading h2
+) { color: var(--dk-ink) !important; }
+
+/* Secondary text */
+html[data-theme="dark"] .admin-platform-shell :is(
+  .admin-primary-stat-grid small, .admin-primary-stat-grid em, .admin-stat-grid .merchant-stat-card small, .admin-list-heading p, .admin-list-heading > span, .admin-overview-store-row > div > span,
+  .admin-store-status-row > div:first-child, .admin-health-footer, .admin-overview-extra p, .admin-activity-list time, .admin-orders-watch-group p, .admin-empty,
+  .overview-revenue-heading > div > span, .overview-revenue-filter label, .overview-revenue-summary span, .overview-revenue-metric > span:first-child, .overview-revenue-metric small,
+  .overview-revenue-chartTitle span, .overview-revenue-legend, .overview-revenue-daily thead th, .overview-revenue-note, .overview-revenue-empty, .overview-best-sellers-unit, .overview-best-sellers-name,
+  .merchant-overview-section .merchant-section-heading small, .merchant-insights .merchant-section-heading small, .merchant-overview-metrics article > span, .merchant-overview-metrics small,
+  .merchant-overview-caption, .merchant-overview-panel-heading span, .merchant-overview-empty, .merchant-overview-alerts a, .merchant-overview-ranking small, .merchant-order-chart :is(strong, small),
+  .merchant-order-distribution header small, .merchant-order-empty, .merchant-order-share, .merchant-insight-tiles article > span, .merchant-insight-tiles small, .merchant-insight-card > header p,
+  .merchant-insight-card h4, .merchant-insight-empty, .merchant-insight-note, .merchant-insight-heatmap th, .merchant-insight-ramp, .merchant-insight-reasons li, .merchant-insight-mix li,
+  .merchant-insight-mix li small, .merchant-insight-slow li, .merchant-insight-promo dt, .plan-usage header p, .plan-usage li > div, .ready-checklist header p, .ready-checklist li > div > span,
+  .ready-checklist li b small, .ready-checklist > footer, .recent-orders-scroll th, .dashboard-card-heading p
+) { color: var(--dk-ink-2) !important; }
+
+/* Links and accents */
+html[data-theme="dark"] .admin-platform-shell :is(
+  .admin-list-heading a, .admin-health-footer a, .admin-activity-list a, .admin-orders-watch a, .overview-revenue-filter a, .overview-revenue-daily summary, .overview-revenue-payments-link,
+  .merchant-overview-alerts b, .merchant-overview-ranking strong, .merchant-insight-link, .plan-usage header a, .recent-orders-scroll td a, .merchant-recent-orders .admin-list-heading a
+) { color: var(--dk-accent) !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.merchant-overview-metrics .merchant-overview-money strong) { color: var(--dk-accent) !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.ready-checklist-progress, .merchant-overview-ranking li > span, .admin-orders-watch-group h3 > span) { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
+
+/* Stat icons keep their hue on a dark tint. */
+html[data-theme="dark"] .admin-platform-shell :is(.admin-primary-stat-grid > article > span, .admin-page-heading-icon, .merchant-stat-icon, .merchant-shortcut-icon) { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-primary-stat-grid .admin-stat-green > span { background: #11301f !important; color: #5fd69a !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-primary-stat-grid .admin-stat-purple > span { background: #261d45 !important; color: #b49bff !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-primary-stat-grid .admin-stat-orange > span { background: #3a2610 !important; color: #ffae5c !important; }
+
+/* Admin: "Cần xử lý" strip and states */
+html[data-theme="dark"] .admin-platform-shell .admin-action-strip a { border-color: #5a4216 !important; border-left-color: #e88a12 !important; background: #241b0d !important; color: #f5d9a8 !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-action-strip :is(span) { color: #f5d9a8 !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-action-strip :is(b, em) { color: #ffb44d !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-action-strip a.is-unknown { border-color: #5a2222 !important; border-left-color: #d14343 !important; background: #2a1414 !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-action-strip a.is-unknown :is(b, em) { color: #ff8a8a !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-action-clear { background: #11301f !important; color: #7be0a2 !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-error { border-color: #5a2222 !important; background: #2a1414 !important; color: #ffb3b3 !important; }
+html[data-theme="dark"] .admin-platform-shell .admin-orders-watch-group li small { color: #f0b37a !important; }
+
+/* Revenue chart (shared by both overviews): its own tokens. */
+html[data-theme="dark"] .admin-platform-shell .overview-revenue-card { --rev-series-1: #4d9bff; --rev-series-2: #ff8a4c; --rev-surface: #111a2b; --rev-grid: #1f2b40; --rev-baseline: #3a4a66; --rev-text-2: #9fb0c7; }
+html[data-theme="dark"] .admin-platform-shell .overview-revenue-filter input { border-color: var(--dk-line-strong) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; color-scheme: dark; }
+html[data-theme="dark"] .admin-platform-shell .overview-revenue-periods a { border-color: var(--dk-line) !important; color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell .overview-revenue-periods a[aria-current] { border-color: var(--dk-accent) !important; background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
+html[data-theme="dark"] .admin-platform-shell .overview-revenue-change { background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell .overview-revenue-change[data-tone="positive"] { background: #11301f !important; color: #7be0a2 !important; }
+html[data-theme="dark"] .admin-platform-shell .overview-revenue-change[data-tone="negative"] { background: #3d1820 !important; color: #ff8a9a !important; }
+html[data-theme="dark"] .admin-platform-shell .overview-revenue-tooltip { background: #e6edf7; color: #0b1220; }
+html[data-theme="dark"] .admin-platform-shell .overview-revenue-tooltip > span:first-child { color: #52637b; }
+html[data-theme="dark"] .admin-platform-shell .overview-best-sellers-column > span { background: #4d9bff; }
+
+/* Store overview specifics */
+html[data-theme="dark"] .admin-platform-shell .merchant-overview-metrics .merchant-overview-money { background: linear-gradient(145deg, #15233d, #111a2b 75%) !important; border-color: #26406a !important; }
+html[data-theme="dark"] .admin-platform-shell .merchant-insight-tiles article[data-tone="warning"] { border-color: #5a4216 !important; background: linear-gradient(145deg, #241b0d, #111a2b 75%) !important; }
+html[data-theme="dark"] .admin-platform-shell .merchant-insight-tiles article[data-tone="warning"] strong { color: #ffb44d !important; }
+html[data-theme="dark"] .admin-platform-shell .merchant-insight-heatmap td { background-color: #1a2740; }
+html[data-theme="dark"] .admin-platform-shell .merchant-insight-heatmap td:hover { box-shadow: 0 0 0 2px var(--dk-surface), 0 3px 10px rgb(0 0 0 / 50%); }
+html[data-theme="dark"] .admin-platform-shell .merchant-order-donut-track { stroke: #1f2b40; }
+html[data-theme="dark"] .admin-platform-shell :is(.merchant-order-donut-number, .merchant-order-callout text) { fill: var(--dk-ink); }
+html[data-theme="dark"] .admin-platform-shell :is(.merchant-order-donut-unit, .merchant-order-callout .merchant-order-callout-value) { fill: var(--dk-ink-2); }
+html[data-theme="dark"] .admin-platform-shell .merchant-order-distribution .merchant-order-legend li[data-group] { background-color: transparent; }
+html[data-theme="dark"] .admin-platform-shell .merchant-order-distribution:has([data-group]:is(:hover, :focus-visible)) .merchant-order-legend li:is(:hover, :focus-visible) { background: var(--dk-hover) !important; }
+html[data-theme="dark"] .admin-platform-shell .plan-usage.is-full { border-color: #5a2222 !important; background: #1f1216 !important; }
+html[data-theme="dark"] .admin-platform-shell .plan-usage li small { color: #ff8a8a !important; }
+html[data-theme="dark"] .admin-platform-shell .ready-checklist-mark { border-color: var(--dk-line-strong) !important; }
+html[data-theme="dark"] .admin-platform-shell .ready-checklist li.is-done b { color: var(--dk-ink-3) !important; }
+html[data-theme="dark"] .admin-platform-shell .copy-store-link:hover { border-color: var(--dk-line-strong) !important; background: var(--dk-hover) !important; }
+html[data-theme="dark"] .admin-platform-shell .plan-expiry-banner { --soft: #241b0d; --line: #5a4216; --text: #ffcf7a; }
+html[data-theme="dark"] .admin-platform-shell .plan-expiry-banner.is-urgent { --soft: #2a1414; --line: #5a2222; --text: #ff9b9b; }
+html[data-theme="dark"] .admin-platform-shell .plan-expiry-banner p { color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell .merchant-recent-orders .admin-overview-store-row:hover { background: var(--dk-hover) !important; }
+html[data-theme="dark"] .admin-platform-shell .recent-order-status { background: #3a2a10 !important; color: #f8cf6a !important; }
+html[data-theme="dark"] .admin-platform-shell .recent-order-status.status-completed { background: #11301f !important; color: #7be0a2 !important; }
+html[data-theme="dark"] .admin-platform-shell .recent-order-status.status-out_for_delivery { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
+html[data-theme="dark"] .admin-platform-shell .recent-order-status:is(.status-cancelled, .status-rejected) { background: #3d1820 !important; color: #ff8a9a !important; }
+html[data-theme="dark"] .admin-platform-shell .dashboard-help { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
+
+/* Status pills used on both overviews (globals .status-badge) */
+html[data-theme="dark"] .admin-platform-shell .status-badge { background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.status-badge.status-active, .status-badge.status-published, .status-badge.status-completed) { background: #11301f !important; color: #7be0a2 !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.status-badge.status-draft, .status-badge.status-pending) { background: #3a2a10 !important; color: #f8cf6a !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.status-badge.status-suspended, .status-badge.status-hidden, .status-badge.status-archived) { background: #3d1820 !important; color: #ff8a9a !important; }

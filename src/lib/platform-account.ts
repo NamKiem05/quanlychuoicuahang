@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import type { createClient } from "@/lib/supabase/server";
+import { fullAccess, hasPermission, homeFor, type PlatformPermission } from "@/lib/platform-permissions";
 
 type PlatformClient = Awaited<ReturnType<typeof createClient>>;
 type AccessCheck = (
@@ -38,8 +39,41 @@ export async function requirePlatformAdminAccess(client: PlatformClient, observe
   const { data, error, status } = await client.rpc("is_platform_admin");
   if (data !== true) {
     observe?.("admin_check", "failed", error, status);
-    const support = await client.rpc("has_support_ticket_permission");
-    redirect(support.data === true && !support.error ? "/admin/tickets" : "/admin");
+    // Staff with a role land on their first page; others on /admin (access denied).
+    const home = homeFor(await myPlatformPermissions(client));
+    redirect(home && home !== "/admin" ? home : "/admin");
+  }
+  observe?.("admin_check", "passed");
+  return userId;
+}
+
+/**
+ * The caller's staff permissions: ["*"] for a full platform admin, the role's permissions for staff,
+ * [] for anyone else. Before migration 202612040004 the RPC does not exist: fall back to the former
+ * rules (full admin, or support tickets only).
+ */
+export async function myPlatformPermissions(client: PlatformClient): Promise<string[]> {
+  const { data, error } = await client.rpc("my_platform_permissions");
+  if (!error) return Array.isArray(data) ? (data as string[]) : [];
+  if (error.code !== "PGRST202") return [];
+  const admin = await client.rpc("is_platform_admin");
+  if (admin.data === true) return [fullAccess];
+  const support = await client.rpc("has_support_ticket_permission");
+  return support.data === true && !support.error ? ["support.manage"] : [];
+}
+
+/**
+ * Page and action guard for staff areas: live session, then the permission (full admins always
+ * pass). Without it the caller is sent to the first page their role opens. Returns the user id;
+ * pages that hide manage actions also read myPlatformPermissions().
+ */
+export async function requirePlatformPermission(client: PlatformClient, permission: PlatformPermission, observe?: AccessCheck) {
+  const userId = await requireLiveSession(client, observe);
+  observe?.("admin_check", "started");
+  const permissions = await myPlatformPermissions(client);
+  if (!hasPermission(permissions, permission)) {
+    observe?.("admin_check", "failed");
+    redirect(homeFor(permissions) ?? "/admin");
   }
   observe?.("admin_check", "passed");
   return userId;

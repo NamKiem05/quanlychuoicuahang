@@ -30,6 +30,11 @@ export default async function VnpayReturnPage({ searchParams }: { searchParams: 
   const payment = userId && signatureValid && paymentCode
     ? (await supabase.from("merchant_plan_payments").select("status").eq("user_id", userId).eq("transfer_code", paymentCode).maybeSingle()).data
     : null;
+  // A payment under review may have been refunded by an admin (my_plan_payment_review: own payments only).
+  const review = payment?.status === "needs_review" && paymentCode
+    ? (await supabase.rpc("my_plan_payment_review", { payment_code: paymentCode })).data as { action: string; refunded_amount_vnd: number | null }[] | null
+    : null;
+  const refund = review?.find((row) => row.action === "refunded" && row.refunded_amount_vnd != null) as { refunded_amount_vnd: number } | undefined;
 
   let tone: "success" | "waiting" | "error";
   let title: string;
@@ -42,6 +47,10 @@ export default async function VnpayReturnPage({ searchParams }: { searchParams: 
     tone = "success";
     title = "Thanh toán thành công";
     detail = "Gói dịch vụ đã được kích hoạt. Cảm ơn bạn!";
+  } else if (payment?.status === "needs_review" && refund) {
+    tone = "error";
+    title = "Khoản thanh toán đã được hoàn lại";
+    detail = `Yêu cầu này đã được hủy trước khi thanh toán. GrowDesk đã hoàn lại ${refund.refunded_amount_vnd.toLocaleString("vi-VN")}₫ cho bạn. Bạn có thể chọn gói và thanh toán lại tại trang Gói dịch vụ.`;
   } else if (payment?.status === "needs_review") {
     tone = "waiting";
     title = "Đã nhận thanh toán, đang chờ kiểm tra";
@@ -62,7 +71,7 @@ export default async function VnpayReturnPage({ searchParams }: { searchParams: 
 
   // Only data VNPay signed is shown; an unsigned query string shows no amount or details.
   const verified = signatureValid && Boolean(paymentCode);
-  const statusLabel = tone === "success" ? "Đã kích hoạt" : tone === "waiting" ? (payment?.status === "needs_review" ? "Chờ kiểm tra" : "Đang xác nhận") : "Chưa thành công";
+  const statusLabel = tone === "success" ? "Đã kích hoạt" : tone === "waiting" ? (payment?.status === "needs_review" ? "Chờ kiểm tra" : "Đang xác nhận") : refund ? "Đã hoàn tiền" : "Chưa thành công";
   const paidAt = verified ? formatVnpayDate(result.payDate) : null;
   const method = [result.bankCode, result.cardType && result.cardType !== result.bankCode ? result.cardType : ""].filter(Boolean).join(" · ");
 

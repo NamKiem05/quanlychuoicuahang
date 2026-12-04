@@ -70,20 +70,41 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
     optionGroupsByProductId.set(group.product_id, productGroups);
   }
   const message = query.message ? dashboardMessages[query.message] : undefined;
+  const activeCount = (products ?? []).filter((item) => item.status === "active").length;
+  const soldOutCount = (products ?? []).filter((item) => item.stock_quantity === 0).length;
+  const productCountByCategory = new Map<string, number>();
+  for (const product of products ?? []) if (product.category_id) productCountByCategory.set(product.category_id, (productCountByCategory.get(product.category_id) ?? 0) + 1);
 
   return (
     <main className="admin-content products-page">
-      <header className="products-hero"><div><div className="products-kicker">{mode === "food" ? "CỬA HÀNG / THỰC ĐƠN" : "CỬA HÀNG / QUẢN LÝ SẢN PHẨM"}</div><h1>{mode === "food" ? "Quản lý thực đơn" : "Quản lý sản phẩm"}</h1><p>{mode === "food" ? "Quản lý món ăn, đồ uống và các lựa chọn của" : "Quản lý danh mục và sản phẩm của"} {store.name} tại một nơi.</p></div><div className="products-hero-actions"><CreateCatalogDialogs storeId={store.id} mode={mode} categories={categories ?? []} brands={brands.data ?? []} imagesAvailable={!categoryImagesUnavailable} showLowStockThreshold={!thresholdUnavailable} showSalePrice={!thresholdUnavailable} /></div></header>
-      <section className="products-stats" aria-label="Thống kê sản phẩm đang hiển thị"><div><span className="products-stat-icon">▦</span><div><small>{mode === "food" ? "Món trong thực đơn" : "Sản phẩm hiển thị"}</small><strong>{productsError ? "—" : products?.length ?? 0}</strong><p>Trong danh sách</p></div></div><div><span className="products-stat-icon is-green">✓</span><div><small>Đang bán</small><strong>{productsError ? "—" : (products ?? []).filter((item) => item.status === "active").length}</strong><p>{mode === "food" ? "Món công khai" : "Sản phẩm công khai"}</p></div></div><div><span className="products-stat-icon is-amber">◷</span><div><small>Bản nháp</small><strong>{productsError ? "—" : (products ?? []).filter((item) => item.status === "draft").length}</strong><p>Chưa mở bán</p></div></div><div><span className="products-stat-icon is-violet">◇</span><div><small>Danh mục hiển thị</small><strong>{categoryResult.error && !categoryImagesUnavailable ? "—" : categories?.length ?? 0}</strong><p>{mode === "food" ? "Nhóm món" : "Nhóm sản phẩm"}</p></div></div></section>
+      <header className="products-hero">
+        <div>
+          <div className="products-kicker">{mode === "food" ? "CỬA HÀNG / THỰC ĐƠN" : "CỬA HÀNG / QUẢN LÝ SẢN PHẨM"}</div>
+          <h1>{mode === "food" ? "Quản lý thực đơn" : "Quản lý sản phẩm"}</h1>
+          <p>{mode === "food" ? "Món ăn, đồ uống và tùy chọn của" : "Danh mục và sản phẩm của"} {store.name} ở cùng một nơi.</p>
+        </div>
+        <div className="products-hero-actions"><CreateCatalogDialogs storeId={store.id} mode={mode} categories={categories ?? []} brands={brands.data ?? []} imagesAvailable={!categoryImagesUnavailable} showLowStockThreshold={!thresholdUnavailable} showSalePrice={!thresholdUnavailable} /></div>
+      </header>
+      <section className="products-stats" aria-label={mode === "food" ? "Thống kê thực đơn" : "Thống kê sản phẩm"}>
+        {[
+          { label: mode === "food" ? "Tổng số món" : "Tổng sản phẩm", value: products?.length ?? 0, note: "Trong thực đơn", tone: "", icon: "▦", failed: Boolean(productsError) },
+          { label: "Đang bán", value: activeCount, note: "Khách đang thấy", tone: "is-green", icon: "✓", failed: Boolean(productsError) },
+          { label: mode === "food" ? "Hết món" : "Hết hàng", value: soldOutCount, note: "Số phần còn 0", tone: "is-red", icon: "!", failed: Boolean(productsError) },
+          { label: "Danh mục", value: categories?.length ?? 0, note: mode === "food" ? "Nhóm món" : "Nhóm sản phẩm", tone: "is-violet", icon: "◇", failed: Boolean(categoryResult.error && !categoryImagesUnavailable) },
+        ].map((stat) => <div key={stat.label}>
+          <span className={`products-stat-icon ${stat.tone}`} aria-hidden="true">{stat.icon}</span>
+          <div><small>{stat.label}</small><strong>{stat.failed ? "—" : stat.value.toLocaleString("vi-VN")}</strong><p>{stat.note}</p></div>
+        </div>)}
+      </section>
       {modeResult.error && <p className="dashboard-help" role="alert">Chưa tải được loại nghiệp vụ; đang hiển thị giao diện dùng chung. Hãy kiểm tra migration 202611180040.</p>}
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
       {mode !== "food" && thresholdUnavailable && <p className="dashboard-help" role="status">Cài đặt ngưỡng cảnh báo tồn kho sẽ xuất hiện sau khi cập nhật cơ sở dữ liệu.</p>}
 
       <div className="products-content-grid">
       <section className="dashboard-card product-admin-card merchant-page-card">
-        <div className="dashboard-card-heading">
-          <div><span className="card-number">01</span><h2>{mode === "food" ? "Danh sách món" : "Danh sách sản phẩm"}</h2></div>
-          {!productsError && <p>{products?.length ?? 0} {mode === "food" ? "món · Chọn món để sửa hoặc thêm tùy chọn" : "sản phẩm · Chọn một sản phẩm để chỉnh sửa hoặc quản lý"}</p>}
+        <div className="products-card-heading">
+          <h2>{mode === "food" ? "Danh sách món" : "Danh sách sản phẩm"}</h2>
+          {!productsError && <p>{mode === "food" ? "Bấm vào món để sửa giá, ảnh, số phần và tùy chọn." : "Bấm vào sản phẩm để chỉnh sửa hoặc quản lý."}</p>}
         </div>
         {productsError ? <p className="admin-error" role="alert">Chưa tải được danh sách sản phẩm. Vui lòng tải lại trang.</p> : <ProductAdminList
           key={query.edit ?? ""}
@@ -111,20 +132,21 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
         />}
       </section>
       <section className="dashboard-card products-category-card" id="categories">
-          <div className="dashboard-card-heading">
-            <div><span className="card-number">02</span><h2>Danh mục</h2></div>
-            <p>Nhóm sản phẩm để khách dễ tìm.</p>
+          <div className="products-card-heading">
+            <h2>Danh mục</h2>
+            <p>{mode === "food" ? "Nhóm món giúp khách tìm nhanh trên thực đơn." : "Nhóm sản phẩm để khách dễ tìm."}</p>
           </div>
           <ul className="category-admin-list">
             {categories?.map((category) => {
               const image = "image_url" in category && typeof category.image_url === "string" ? category.image_url : null;
+              const count = productCountByCategory.get(category.id) ?? 0;
               return (
                 <li className="category-admin-entry" key={category.id}>
                   <details>
                     <summary>
                       <span className="category-admin-identity">
-                        {image && <Image src={image} width={36} height={36} alt="" unoptimized />}
-                        {category.name}
+                        {image ? <Image src={image} width={40} height={40} alt="" unoptimized /> : <span className="category-admin-initial" aria-hidden="true">{category.name.trim().charAt(0).toLocaleUpperCase("vi-VN")}</span>}
+                        <span><b>{category.name}</b><small>{count} {mode === "food" ? "món" : "sản phẩm"}</small></span>
                       </span>
                       <span className="category-admin-edit">Sửa</span>
                     </summary>
@@ -133,7 +155,7 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
                 </li>
               );
             })}
-            {!categories?.length && <li className="empty-row">Chưa có danh mục.</li>}
+            {!categories?.length && <li className="empty-row">Chưa có danh mục. Chọn “Thêm danh mục” ở đầu trang.</li>}
           </ul>
         </section>
 

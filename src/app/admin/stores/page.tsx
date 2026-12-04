@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { myPlatformPermissions, requirePlatformPermission } from "@/lib/platform-account";
+import { hasPermission } from "@/lib/platform-permissions";
 import StoreActions from "./store-actions";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
@@ -26,7 +27,10 @@ const statusLabels: Record<string, string> = {
 export default async function AdminStoresPage({ searchParams }: PageProps<"/admin/stores">) {
   const query = await searchParams;
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "stores.view");
+  const permissions = await myPlatformPermissions(supabase);
+  const canManage = hasPermission(permissions, "stores.manage");
+  const canDelete = hasPermission(permissions, "admin");
   const search = (typeof query.q === "string" ? query.q : "")
     .trim()
     .replace(/[^\p{L}\p{N}\s+.-]/gu, "")
@@ -49,12 +53,15 @@ export default async function AdminStoresPage({ searchParams }: PageProps<"/admi
 
   const storeRows = stores ?? [];
   const message = typeof query.message === "string" ? messages[query.message] : undefined;
+  const filtered = Boolean(search || filterStatus);
 
   return (
-    <div className="admin-content">
-      <div className="dashboard-kicker">QUẢN LÝ</div>
-      <h1 className="admin-page-title">Cửa hàng</h1>
-      <p className="dashboard-intro">Duyệt gian hàng mới, tạm dừng hoặc khóa cửa hàng.</p>
+    <div className="admin-content stores-page">
+      <header className="stores-page-heading">
+        <div className="dashboard-kicker">QUẢN LÝ KINH DOANH / CỬA HÀNG</div>
+        <h1 className="admin-page-title">Quản lý cửa hàng</h1>
+        <p className="dashboard-intro">Duyệt gian hàng mới, tạm dừng hoặc khóa cửa hàng trên nền tảng.</p>
+      </header>
       <Toast message={message} variant={typeof query.message === "string" ? toastVariantForMessage(query.message) : "success"} />
       {error && <p className="admin-error" role="alert">Không đọc được danh sách cửa hàng. Kiểm tra quyền truy cập cơ sở dữ liệu.</p>}
 
@@ -66,38 +73,58 @@ export default async function AdminStoresPage({ searchParams }: PageProps<"/admi
           { label: "Tạm dừng", status: "paused", icon: "Ⅱ", tone: "purple", result: stats[3] },
           { label: "Đã khóa", status: "suspended", icon: "⊘", tone: "red", result: stats[4] },
         ].map(({ label, status, icon, tone, result }) => <Link className={`admin-store-stat is-${tone}`} href={status ? `/admin/stores?status=${status}` : "/admin/stores"} key={label} aria-current={filterStatus === status && !search ? "true" : undefined}>
-          <span className="admin-store-stat-icon" aria-hidden="true">{icon}</span><span className="admin-store-stat-copy"><small>{label}</small><strong>{result.error || result.count === null ? "—" : result.count.toLocaleString("vi-VN")}</strong><span>{result.error ? "Không tải được số liệu" : "Toàn hệ thống"}</span></span>
+          <span className="admin-store-stat-icon" aria-hidden="true">{icon}</span><span className="admin-store-stat-copy"><small>{label}</small><strong>{result.error || result.count === null ? "—" : result.count.toLocaleString("vi-VN")}</strong><span>{result.error ? "Không tải được số liệu" : status ? "Bấm để lọc" : "Toàn hệ thống"}</span></span>
         </Link>)}
       </section>
 
-      <form className="dashboard-form merchant-order-filters admin-order-filters" method="get">
-        <label>Tìm cửa hàng<input type="search" name="q" maxLength={60} defaultValue={search} placeholder="Tên, đường dẫn hoặc số điện thoại" /></label>
-        <label>Trạng thái<select name="status" defaultValue={filterStatus}>
-          <option value="">Tất cả trạng thái</option>
-          {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select></label>
-        <div className="merchant-order-filter-actions">
-          <button className="secondary-submit" type="submit">Lọc cửa hàng</button>
-          {(search || filterStatus) && <Link href="/admin/stores">Xóa bộ lọc</Link>}
+      <form className="stores-filters" method="get" role="search">
+        <label className="stores-search">
+          <span>Tìm cửa hàng</span>
+          <span className="stores-search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" maxLength={60} defaultValue={search} placeholder="Tên, đường dẫn hoặc số điện thoại" /></span>
+        </label>
+        <label>
+          <span>Trạng thái</span>
+          <select name="status" defaultValue={filterStatus}>
+            <option value="">Tất cả trạng thái</option>
+            {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <div className="stores-filter-actions">
+          <button className="stores-filter-submit" type="submit">Lọc cửa hàng</button>
+          {filtered && <Link href="/admin/stores">Xóa bộ lọc</Link>}
         </div>
       </form>
 
-      <section className="admin-store-list admin-stores-list">
-        <div className="admin-list-heading"><h2>Cửa hàng</h2><span>{storeRows.length} kết quả</span></div>
-        {storeRows.length ? storeRows.map((store) => (
-          <article className="admin-store-row" key={store.id}>
-            <div className="admin-store-main">
-              <div className="admin-store-title"><Link href={`/admin/stores/${store.id}`}><b>{store.name}</b></Link><span className={`status-badge status-${store.status}`}>{statusLabels[store.status] ?? store.status}</span></div>
-              <span className="admin-store-slug">/{store.slug}</span>
-              <div className="admin-store-meta">
-                {store.address && <span>{store.address}</span>}
-                {store.phone && <span>{store.phone}</span>}
-                <span>Tạo ngày {new Date(store.created_at).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</span>
-              </div>
-            </div>
-            <StoreActions storeId={store.id} storeName={store.name} status={store.status} search={search} filterStatus={filterStatus} />
-          </article>
-        )) : <div className="admin-empty"><span>✳</span><b>Chưa có cửa hàng nào</b><p>Cửa hàng mới sẽ xuất hiện tại đây sau khi chủ quán đăng ký.</p></div>}
+      <section className="stores-results" aria-labelledby="stores-results-title">
+        <div className="stores-results-heading">
+          <div><h2 id="stores-results-title">Danh sách cửa hàng</h2><p>{filtered ? "Đang hiển thị theo bộ lọc." : "Cửa hàng mới nhất hiển thị trước."}</p></div>
+          <span>{storeRows.length.toLocaleString("vi-VN")} kết quả</span>
+        </div>
+        {storeRows.length ? <>
+          <div className="stores-row stores-row-head" aria-hidden="true"><span>Cửa hàng</span><span>Liên hệ</span><span>Ngày tạo</span><span>Trạng thái</span><span /></div>
+          <ul className="stores-rows">
+            {storeRows.map((store) => (
+              <li className="stores-row" key={store.id}>
+                <div className="stores-identity">
+                  <span className={`stores-avatar status-tone-${store.status}`} aria-hidden="true">{store.name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>
+                  <div><Link href={`/admin/stores/${store.id}`}>{store.name}</Link><small>/{store.slug}</small></div>
+                </div>
+                <div className="stores-contact">
+                  {store.phone ? <span>{store.phone}</span> : <span className="stores-muted">Chưa có số điện thoại</span>}
+                  {store.address && <small title={store.address}>{store.address}</small>}
+                </div>
+                <div className="stores-date"><span className="stores-mobile-label">Tạo ngày </span>{new Date(store.created_at).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</div>
+                <div><span className={`stores-status status-tone-${store.status}`}>{statusLabels[store.status] ?? store.status}</span></div>
+                <StoreActions storeId={store.id} storeName={store.name} status={store.status} search={search} filterStatus={filterStatus} canManage={canManage} canDelete={canDelete} />
+              </li>
+            ))}
+          </ul>
+        </> : <div className="stores-empty">
+          <span aria-hidden="true">▦</span>
+          <b>{filtered ? "Không tìm thấy cửa hàng phù hợp" : "Chưa có cửa hàng nào"}</b>
+          <p>{filtered ? "Thử từ khóa khác hoặc xóa bộ lọc." : "Cửa hàng mới sẽ xuất hiện tại đây sau khi chủ quán đăng ký."}</p>
+          {filtered && <Link href="/admin/stores">Xóa bộ lọc</Link>}
+        </div>}
       </section>
     </div>
   );

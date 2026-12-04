@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { defaultPlatformSettings } from "@/lib/platform-settings";
 import "./globals.css";
 import LoadingScreen from "../components/ui/loading-screen";
+import { themeScript } from "@/lib/dashboard-theme";
 
 async function platformMetadata(): Promise<Metadata> {
   "use cache";
@@ -28,7 +29,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className="h-full antialiased">
+    // data-theme drives the light/dark theme of the admin and merchant dashboards (dashboard-theme.css);
+    // the inline script applies the saved choice before the first paint (no flash), so the html
+    // element may differ from the server render: suppressHydrationWarning.
+    <html lang="vi" className="h-full antialiased" data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col"><Suspense fallback={<LoadingScreen />}>{children}</Suspense></body>
     </html>
   );

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { loadServicePlans } from "@/lib/merchant-plans";
 import { loadCurrentPlanMetrics, loadMonthPlanRevenue } from "@/lib/admin/plan-metrics";
 import "./reports.css";
@@ -18,7 +18,7 @@ function monthLabel(value: string) { return `${value.slice(5, 7)}/${value.slice(
 export default async function BusinessReports({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   await connection();
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "reports.view");
   // Plan prices come from the catalog (service_plans).
   const { plans } = await loadServicePlans(supabase);
   const current = currentMonth();

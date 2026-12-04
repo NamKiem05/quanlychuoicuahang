@@ -1,16 +1,107 @@
-.admin-store-statistics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
-.admin-store-stat { display: flex; align-items: center; min-width: 0; gap: 12px; padding: 17px 14px; border: 1px solid #e1e8f2; border-radius: 12px; background: #fff; transition: border-color .15s, box-shadow .15s, transform .15s; }
-.admin-store-stat:hover { transform: translateY(-2px); border-color: #b6cfee; box-shadow: 0 7px 18px #1d47700d; }
-.admin-store-stat[aria-current] { border-color: #a9c8f2; box-shadow: 0 0 0 2px #eaf2ff; }
+/* Admin › Quản lý cửa hàng. Everything is scoped to .stores-page: the shared admin list classes are used by other pages. */
+.admin-platform-shell .stores-page { max-width: 1440px; }
+.admin-platform-shell .stores-page-heading { margin: 4px 0 22px; }
+.admin-platform-shell .stores-page-heading .dashboard-kicker { margin-bottom: 9px; color: #6380a6; font-size: 10px; letter-spacing: .1em; }
+.admin-platform-shell .stores-page-heading .admin-page-title { margin: 0; color: #172d4d; font-size: clamp(26px, 3vw, 32px); letter-spacing: -.035em; }
+.admin-platform-shell .stores-page-heading .dashboard-intro { margin: 8px 0 0; color: #71839c; font-size: 13px; }
+
+/* Statistics */
+.admin-store-statistics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 0 0 18px; }
+.admin-store-stat { display: flex; align-items: center; min-width: 0; gap: 14px; padding: 18px; border: 1px solid #e3ebf5; border-radius: 14px; background: #fff; box-shadow: 0 5px 20px #263f600a; color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.admin-store-stat:hover { transform: translateY(-2px); border-color: #b6cfee; box-shadow: 0 9px 22px #1d477012; }
+.admin-store-stat[aria-current] { border-color: #8db8f0; box-shadow: 0 0 0 3px #e3eeff; }
 .admin-store-stat:focus-visible { outline: 2px solid #2874d5; outline-offset: 2px; }
-.admin-store-stat-icon { display: grid; flex: none; width: 40px; height: 40px; place-items: center; border-radius: 11px; background: #e9f1ff; color: #2474e4; font-size: 19px; font-weight: 700; }
+.admin-store-stat-icon { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border-radius: 12px; background: #e9f1ff; color: #2474e4; font-size: 20px; font-weight: 700; }
 .admin-store-stat.is-orange .admin-store-stat-icon { background: #fff0e2; color: #e6841e; }
 .admin-store-stat.is-green .admin-store-stat-icon { background: #e1f7ef; color: #169a6a; }
 .admin-store-stat.is-purple .admin-store-stat-icon { background: #eee8ff; color: #8258db; }
 .admin-store-stat.is-red .admin-store-stat-icon { background: #ffebee; color: #ce4e61; }
 .admin-store-stat-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
-.admin-store-stat-copy small { color: #718198; font-size: 10px; font-weight: 700; }
-.admin-store-stat-copy strong { color: #1d2d47; font-size: 24px; line-height: 1.1; }
-.admin-store-stat-copy > span { color: #99a5b5; font-size: 9px; }
-@media (max-width: 1200px) { .admin-store-statistics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .admin-store-statistics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .admin-store-stat { padding: 13px 10px; gap: 8px; } .admin-store-stat-icon { width: 34px; height: 34px; } .admin-store-stat-copy strong { font-size: 21px; } }
+.admin-store-stat-copy small { overflow: hidden; color: #6b7f98; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.admin-store-stat-copy strong { color: #1d2d47; font-size: 26px; line-height: 1.1; }
+.admin-store-stat-copy > span { color: #98a5b6; font-size: 11px; }
+
+/* Filters */
+.admin-platform-shell .stores-filters { display: grid; grid-template-columns: minmax(220px, 1.6fr) minmax(170px, .7fr) auto; align-items: end; gap: 12px; margin: 0 0 18px; padding: 16px 18px; border: 1px solid #e3ebf5; border-radius: 14px; background: #fff; box-shadow: 0 5px 20px #263f600a; }
+.admin-platform-shell .stores-filters label { display: grid; gap: 7px; min-width: 0; color: #60758e; font-size: 11px; font-weight: 700; }
+.admin-platform-shell .stores-filters :is(input, select) { width: 100%; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid #dce5f0; border-radius: 10px; background: #fff; color: #2c4260; font: inherit; font-size: 13px; font-weight: 500; }
+.admin-platform-shell .stores-filters :is(input, select):focus { border-color: #86b3ef; outline: 0; box-shadow: 0 0 0 3px #2878e817; }
+.admin-platform-shell .stores-search-field { position: relative; display: block; }
+.admin-platform-shell .stores-search-field > span { position: absolute; top: 50%; left: 13px; color: #8a9bb1; font-size: 17px; transform: translateY(-52%); pointer-events: none; }
+.admin-platform-shell .stores-search-field input { padding-left: 36px; }
+.admin-platform-shell .stores-filter-actions { display: flex; align-items: center; gap: 14px; }
+.admin-platform-shell .stores-filter-submit { height: 42px; padding: 0 20px; border: 0; border-radius: 10px; background: #256bd0; color: #fff; box-shadow: 0 6px 15px #246ac823; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.admin-platform-shell .stores-filter-submit:hover { background: #195ab8; }
+.admin-platform-shell .stores-filter-submit:focus-visible, .admin-platform-shell .stores-page a:focus-visible { outline: 2px solid #80b3f6; outline-offset: 2px; }
+.admin-platform-shell .stores-filter-actions a { color: #4f6f97; font-size: 12px; white-space: nowrap; }
+.admin-platform-shell .stores-filter-actions a:hover { color: #1f66c7; }
+
+/* Results */
+.admin-platform-shell .stores-results { border: 1px solid #e3ebf5; border-radius: 15px; background: #fff; box-shadow: 0 6px 25px #263f600d; }
+.admin-platform-shell .stores-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px; border-bottom: 1px solid #edf1f6; }
+.admin-platform-shell .stores-results-heading h2 { margin: 0; color: #203654; font-size: 17px; font-weight: 720; }
+.admin-platform-shell .stores-results-heading p { margin: 4px 0 0; color: #8494a8; font-size: 12px; }
+.admin-platform-shell .stores-results-heading > span { flex: none; padding: 6px 10px; border-radius: 8px; background: #f0f5fb; color: #617d9f; font-size: 11px; font-weight: 700; }
+.admin-platform-shell .stores-rows { margin: 0; padding: 0; list-style: none; }
+.admin-platform-shell .stores-row { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(180px, 1.7fr) 110px 140px 40px; align-items: center; gap: 18px; padding: 15px 22px; border-bottom: 1px solid #f0f3f8; transition: background .15s; }
+.admin-platform-shell .stores-rows .stores-row:last-child { border-bottom: 0; border-radius: 0 0 15px 15px; }
+.admin-platform-shell .stores-rows .stores-row:hover { background: #f9fbff; }
+.admin-platform-shell .stores-row:has(.store-actions-trigger[aria-expanded="true"]) { position: relative; z-index: 6; background: #f9fbff; }
+.admin-platform-shell .stores-row-head { padding-top: 11px; padding-bottom: 11px; background: #f8fafd; color: #8393a8; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+
+.admin-platform-shell .stores-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.admin-platform-shell .stores-identity > div { display: grid; gap: 3px; min-width: 0; }
+.admin-platform-shell .stores-identity a { overflow: hidden; color: #1f3452; font-size: 14px; font-weight: 700; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.admin-platform-shell .stores-identity a:hover { color: #1f66c7; }
+.admin-platform-shell .stores-identity small { overflow: hidden; color: #8a99ad; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-platform-shell .stores-avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 12px; background: #edf5ff; color: #3b70b5; font-size: 16px; font-weight: 800; }
+.admin-platform-shell .stores-contact { display: grid; gap: 3px; min-width: 0; color: #3d5370; font-size: 13px; }
+.admin-platform-shell .stores-contact small { overflow: hidden; color: #8a99ad; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-platform-shell .stores-muted { color: #a3afbe; }
+.admin-platform-shell .stores-date { color: #526984; font-size: 13px; font-variant-numeric: tabular-nums; }
+.admin-platform-shell .stores-mobile-label { display: none; }
+
+/* Status: avatar tint and pill share the same tones */
+.admin-platform-shell .stores-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: #eef2f7; color: #5b6b80; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.admin-platform-shell .stores-status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+.admin-platform-shell .stores-status.status-tone-active { background: #e3f6ee; color: #14835a; }
+.admin-platform-shell .stores-status.status-tone-draft { background: #fff1e2; color: #c06d14; }
+.admin-platform-shell .stores-status.status-tone-paused { background: #f0eaff; color: #7350c6; }
+.admin-platform-shell .stores-status.status-tone-suspended { background: #ffecee; color: #c23d52; }
+.admin-platform-shell .stores-avatar.status-tone-draft { background: #fff4e8; color: #c27420; }
+.admin-platform-shell .stores-avatar.status-tone-paused { background: #f3eeff; color: #7a5bc9; }
+.admin-platform-shell .stores-avatar.status-tone-suspended { background: #fff0f2; color: #c4485b; }
+
+/* Empty state */
+.admin-platform-shell .stores-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 48px 16px; text-align: center; }
+.admin-platform-shell .stores-empty > span { display: grid; width: 52px; height: 52px; margin-bottom: 6px; place-items: center; border-radius: 15px; background: #edf5ff; color: #3b70b5; font-size: 22px; }
+.admin-platform-shell .stores-empty b { color: #24385a; font-size: 16px; }
+.admin-platform-shell .stores-empty p { margin: 0; color: #8494a8; font-size: 13px; }
+.admin-platform-shell .stores-empty a { margin-top: 8px; color: #1f66c7; font-size: 13px; font-weight: 650; }
+
+@media (max-width: 1200px) {
+  .admin-store-statistics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-platform-shell .stores-row { grid-template-columns: minmax(200px, 2fr) minmax(150px, 1.4fr) 100px 130px 40px; gap: 14px; }
+}
+@media (max-width: 860px) {
+  .admin-platform-shell .stores-row-head { display: none; }
+  .admin-platform-shell .stores-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "identity status actions" "contact contact contact" "date date date"; gap: 10px 12px; padding: 16px 18px; }
+  .admin-platform-shell .stores-row > .stores-identity { grid-area: identity; }
+  .admin-platform-shell .stores-row > .stores-contact { grid-area: contact; padding-left: 54px; }
+  .admin-platform-shell .stores-row > .stores-date { grid-area: date; padding-left: 54px; color: #8a99ad; font-size: 12px; }
+  .admin-platform-shell .stores-row > div:has(> .stores-status) { grid-area: status; }
+  .admin-platform-shell .stores-row > .store-actions { grid-area: actions; }
+  .admin-platform-shell .stores-mobile-label { display: inline; }
+  .admin-platform-shell .stores-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-platform-shell .stores-filters .stores-search { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .admin-store-statistics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .admin-store-stat { padding: 13px 11px; gap: 9px; }
+  .admin-store-stat-icon { width: 36px; height: 36px; font-size: 17px; }
+  .admin-store-stat-copy strong { font-size: 22px; }
+  .admin-platform-shell .stores-filters { grid-template-columns: 1fr; padding: 14px; }
+  .admin-platform-shell .stores-results-heading { padding: 16px; }
+  .admin-platform-shell .stores-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "identity actions" "status status" "contact contact" "date date"; padding: 14px 16px; }
+  .admin-platform-shell .stores-row > div:has(> .stores-status) { padding-left: 54px; }
+}

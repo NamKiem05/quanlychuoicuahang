@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { myPlatformPermissions, requirePlatformPermission } from "@/lib/platform-account";
+import { hasPermission } from "@/lib/platform-permissions";
 import { formatPlanAmount, loadServicePlans, planFeatureLabel, planFeatures, planPeriodLabel, planStatusLabels, type ServicePlan } from "@/lib/merchant-plans";
 import { changeServicePlanStatus, saveServicePlan } from "./actions";
 import "./plans.css";
@@ -66,7 +67,8 @@ export default async function AdminPlans({ searchParams }: { searchParams: Promi
   // Per request: subscriber counts compare payment periods with the current time.
   await connection();
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "billing.view");
+  const canEdit = hasPermission(await myPlatformPermissions(supabase), "plans.manage");
   const [{ plans, error }, query] = await Promise.all([loadServicePlans(supabase), searchParams]);
   const now = new Date().toISOString();
   // Accounts whose plan period covers now, and whether any payment references the plan.
@@ -99,16 +101,16 @@ export default async function AdminPlans({ searchParams }: { searchParams: Promi
           {limitFields.map(([key, label]) => <li key={key}><span>{label}</span><b>{plan[key] === null ? "Không giới hạn" : Number(plan[key]).toLocaleString("vi-VN")}</b></li>)}
           <li><span>Dùng thử</span><b>{plan.trial_days ? `${plan.trial_days} ngày` : "Không"}</b></li>
         </ul>
-        <details className="plan-edit"><summary>Chỉnh sửa gói</summary><PlanForm plan={plan} /></details>
+        {canEdit && <details className="plan-edit"><summary>Chỉnh sửa gói</summary><PlanForm plan={plan} /></details>}
         <div className="plan-card-actions">
           {plan.status !== "active" && <StatusButton code={plan.code} operation="publish" label={plan.status === "draft" ? "Mở bán" : "Mở bán lại"} />}
           {plan.status === "active" && <StatusButton code={plan.code} operation="retire" label="Ngừng bán" danger />}
           {plan.status === "retired" && !use?.used && <StatusButton code={plan.code} operation="draft" label="Chuyển về bản nháp" />}
-          {plan.status === "draft" && !use?.used && <details><summary className="plan-delete">Xóa bản nháp</summary><form action={changeServicePlanStatus}><input type="hidden" name="code" value={plan.code} /><label><input type="checkbox" name="confirm_delete" value="yes" required /> Xác nhận xóa gói này</label><button className="plan-delete" name="operation" value="delete" type="submit">Xóa vĩnh viễn</button></form></details>}
+          {canEdit && plan.status === "draft" && !use?.used && <details><summary className="plan-delete">Xóa bản nháp</summary><form action={changeServicePlanStatus}><input type="hidden" name="code" value={plan.code} /><label><input type="checkbox" name="confirm_delete" value="yes" required /> Xác nhận xóa gói này</label><button className="plan-delete" name="operation" value="delete" type="submit">Xóa vĩnh viễn</button></form></details>}
         </div>
       </article>;
     })}</div> : !error && <div className="plans-empty">Chưa có gói nào. Tạo gói đầu tiên ở bên dưới.</div>}
 
-    <section className="plans-create" id="new-plan"><div><h2>Tạo gói dịch vụ</h2><p>Gói mới ở trạng thái Bản nháp: chủ quán chưa thấy cho tới khi bạn bấm “Mở bán”.</p></div><PlanForm /></section>
+    {canEdit && <section className="plans-create" id="new-plan"><div><h2>Tạo gói dịch vụ</h2><p>Gói mới ở trạng thái Bản nháp: chủ quán chưa thấy cho tới khi bạn bấm “Mở bán”.</p></div><PlanForm /></section>}
   </main>;
 }

@@ -16,22 +16,121 @@ function duration(start: string, end: string | null) {
   return `${Math.floor(minutes / 60)} giờ ${minutes % 60} phút`;
 }
 
-export async function TicketList({ supabase, admin, stores, storeId, message, page }: { supabase: Client; admin: boolean; stores: Store[]; storeId?: string; message?: string; page: number }) {
+/** "2 giờ trước", then the date after a week. */
+function relative(value: string) {
+  const minutes = Math.floor((Date.now() - Date.parse(value)) / 60000);
+  if (minutes < 1) return "Vừa xong";
+  if (minutes < 60) return `${minutes} phút trước`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} giờ trước`;
+  if (minutes < 7 * 24 * 60) return `${Math.floor(minutes / (24 * 60))} ngày trước`;
+  return dates.format(new Date(value)).split(" ").pop() ?? date(value);
+}
+
+export async function TicketList({ supabase, admin, stores, storeId, message, page, status = "" }: { supabase: Client; admin: boolean; stores: Store[]; storeId?: string; message?: string; page: number; status?: string }) {
   const base = admin ? "/admin/tickets" : "/dashboard/tickets";
+  const filter = Object.hasOwn(statuses, status) ? status : "";
   const start = (page - 1) * 25;
-  let request = supabase.from("support_tickets").select("id, store_id, subject, category, status, created_at, updated_at, resolved_at", { count: "exact" }).order("created_at", { ascending: false }).order("id").range(start, start + 24);
-  if (!admin && storeId) request = request.eq("store_id", storeId);
-  const result = !admin && !storeId ? null : await request;
+  const href = (next: { status?: string; page?: number }) => {
+    const params = new URLSearchParams();
+    if (next.status) params.set("status", next.status);
+    if (next.page && next.page > 1) params.set("page", String(next.page));
+    const query = params.toString();
+    return query ? `${base}?${query}` : base;
+  };
+  // RLS limits every query to the tickets this account may see (its store, or all for support staff).
+  // A merchant only lists its own store; for staff of several stores the store filter matters too.
+  const onlyStore = !admin && storeId ? storeId : null;
+  let request = supabase.from("support_tickets").select("id, store_id, subject, category, status, created_at, updated_at, resolved_at", { count: "exact" });
+  if (onlyStore) request = request.eq("store_id", onlyStore);
+  if (filter) request = request.eq("status", filter);
+  const countTickets = (key: string) => {
+    let count = supabase.from("support_tickets").select("id", { count: "exact", head: true });
+    if (onlyStore) count = count.eq("store_id", onlyStore);
+    if (key) count = count.eq("status", key);
+    return count;
+  };
+  const canList = admin || Boolean(storeId);
+  const [result, ...counts] = canList ? await Promise.all([
+    request.order("created_at", { ascending: false }).order("id").range(start, start + 24),
+    countTickets(""),
+    ...Object.keys(statuses).map(countTickets),
+  ]) : [null];
   const storeNames = new Map(stores.map((store) => [store.id, store.name]));
-  return <main className="admin-content tickets-page"><header className="tickets-heading"><span aria-hidden="true">✉</span><div><div className="dashboard-kicker">HỖ TRỢ</div><h1 className="admin-page-title">Yêu cầu hỗ trợ</h1><p>Theo dõi và trao đổi theo từng yêu cầu.</p></div><a className="ticket-primary" href="#new-ticket">+ Tạo yêu cầu</a></header>
-    {message && <p className="admin-error" role="alert">Không tạo được yêu cầu. Kiểm tra thông tin và cơ sở dữ liệu.</p>}
-    {result?.error && <p className="admin-error" role="alert">Chưa tải được ticket. Cần chạy migration 202611180009_support_tickets.sql.</p>}
-    {!admin && !storeId && <p className="tickets-note">Bạn cần có cửa hàng trước khi gửi yêu cầu hỗ trợ.</p>}
-    <section className="tickets-panel"><div className="tickets-panel-heading"><div><h2>Danh sách yêu cầu</h2><p>{result && !result.error ? `${(result.count ?? 0).toLocaleString("vi-VN")} yêu cầu` : "Danh sách hỗ trợ"}</p></div></div>
-      {result && !result.error && (result.data?.length ? <div className="tickets-table-wrap"><table><thead><tr><th>Yêu cầu</th>{admin && <th>Cửa hàng</th>}<th>Phân loại</th><th>Trạng thái</th><th>Ngày tạo</th><th /></tr></thead><tbody>{result.data.map((ticket) => <tr key={ticket.id}><td><Link className="ticket-subject" href={`${base}/${ticket.id}`}>{ticket.subject}</Link><small>#{ticket.id.slice(0,8).toUpperCase()}</small></td>{admin && <td>{storeNames.get(ticket.store_id) ?? "Không tải được"}</td>}<td>{categories[ticket.category]}</td><td><span className={`ticket-status is-${ticket.status}`}>{statuses[ticket.status]}</span></td><td>{date(ticket.created_at)}</td><td><Link href={`${base}/${ticket.id}`}>Chi tiết →</Link></td></tr>)}</tbody></table></div> : <p className="tickets-empty">Chưa có yêu cầu hỗ trợ.</p>)}
-      {result && !result.error && (page > 1 || start + 25 < (result.count ?? 0)) && <nav className="ticket-pagination">{page > 1 && <Link href={`${base}?page=${page - 1}`}>← Trước</Link>}<span>Trang {page}</span>{start + 25 < (result.count ?? 0) && <Link href={`${base}?page=${page + 1}`}>Tiếp →</Link>}</nav>}
-    </section>
-    {(admin || storeId) && <section id="new-ticket" className="tickets-panel tickets-create"><h2>Tạo yêu cầu hỗ trợ</h2><p>Mô tả vấn đề để đội ngũ hỗ trợ có thể kiểm tra.</p><form className="ticket-form" action={createTicket}><input type="hidden" name="context" value={admin ? "admin" : "merchant"} />{admin ? <label>Cửa hàng<select name="store_id" required defaultValue=""><option value="" disabled>Chọn cửa hàng</option>{stores.map((store) => <option key={store.id} value={store.id}>{store.name}</option>)}</select></label> : <input type="hidden" name="store_id" value={storeId} />}<label>Tiêu đề<input name="subject" required minLength={3} maxLength={160} /></label><label>Phân loại<select name="category" defaultValue="other">{Object.entries(categories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label><label>Nội dung<textarea name="body" required maxLength={4000} rows={4} /></label><button className="ticket-primary" type="submit">Gửi yêu cầu</button></form></section>}
+  const total = result && !result.error ? result.count ?? 0 : 0;
+  const statCards = [{ key: "", label: "Tất cả" }, ...Object.entries(statuses).map(([key, label]) => ({ key, label }))]
+    .map((card, index) => ({ ...card, count: counts[index] && !counts[index].error ? counts[index].count ?? 0 : null }));
+
+  return <main className="admin-content tickets-page">
+    <header className="tickets-heading">
+      <div>
+        <div className="dashboard-kicker">{admin ? "CHĂM SÓC KHÁCH HÀNG / HỖ TRỢ" : "HỖ TRỢ"}</div>
+        <h1 className="admin-page-title">Yêu cầu hỗ trợ</h1>
+        <p>{admin ? "Tiếp nhận, phân công và theo dõi yêu cầu của các cửa hàng." : "Gửi vấn đề cho đội ngũ GrowDesk và theo dõi trao đổi theo từng yêu cầu."}</p>
+      </div>
+      {canList && <a className="ticket-primary ticket-create-link" href="#new-ticket"><span aria-hidden="true">+</span> Tạo yêu cầu</a>}
+    </header>
+    {message && <p className="admin-error" role="alert">Không tạo được yêu cầu. Kiểm tra thông tin và thử lại.</p>}
+    {result?.error && <p className="admin-error" role="alert">Chưa tải được yêu cầu hỗ trợ. Cần chạy migration 202611180009_support_tickets.sql.</p>}
+    {!canList && <p className="tickets-note">Bạn cần có cửa hàng trước khi gửi yêu cầu hỗ trợ.</p>}
+
+    {canList && !result?.error && <nav className="tickets-stats" aria-label="Lọc theo trạng thái">
+      {statCards.map((card) => <Link key={card.key || "all"} className={`tickets-stat is-${card.key || "all"}`} href={href({ status: card.key })} aria-current={filter === card.key ? "true" : undefined}>
+        <small>{card.label}</small><strong>{card.count == null ? "—" : card.count.toLocaleString("vi-VN")}</strong>
+      </Link>)}
+    </nav>}
+
+    {canList && <section className="tickets-panel">
+      <div className="tickets-panel-heading">
+        <div><h2>{filter ? `Yêu cầu ${statuses[filter].toLocaleLowerCase("vi-VN")}` : "Danh sách yêu cầu"}</h2><p>Mới nhất hiển thị trước.</p></div>
+        {result && !result.error && <span>{total.toLocaleString("vi-VN")} yêu cầu</span>}
+      </div>
+      {result && !result.error && (result.data?.length ? <>
+        <div className={`ticket-row ticket-row-head${admin ? " has-store" : ""}`} aria-hidden="true"><span>Yêu cầu</span>{admin && <span>Cửa hàng</span>}<span>Phân loại</span><span>Trạng thái</span><span>Tạo lúc</span><span /></div>
+        <ul className="ticket-rows">
+          {result.data.map((ticket) => {
+            const storeName = storeNames.get(ticket.store_id) ?? "Không tải được";
+            return <li key={ticket.id} className={`ticket-row${admin ? " has-store" : ""}`}>
+              <div className="ticket-row-subject"><Link href={`${base}/${ticket.id}`}>{ticket.subject}</Link><small>#{ticket.id.slice(0, 8).toUpperCase()}</small></div>
+              {admin && <div className="ticket-row-store"><span aria-hidden="true">{storeName.trim().charAt(0).toLocaleUpperCase("vi-VN")}</span>{storeName}</div>}
+              <div><span className="ticket-category">{categories[ticket.category] ?? ticket.category}</span></div>
+              <div><span className={`ticket-status is-${ticket.status}`}>{statuses[ticket.status] ?? ticket.status}</span></div>
+              <div className="ticket-row-time" title={date(ticket.created_at)}>{relative(ticket.created_at)}</div>
+              <Link className="ticket-row-open" href={`${base}/${ticket.id}`} aria-label={`Mở yêu cầu ${ticket.subject}`}>›</Link>
+            </li>;
+          })}
+        </ul>
+      </> : <div className="tickets-empty">
+        <span aria-hidden="true">✉</span>
+        <b>{filter ? `Không có yêu cầu “${statuses[filter]}”` : "Chưa có yêu cầu hỗ trợ"}</b>
+        <p>{filter ? "Chọn trạng thái khác để xem các yêu cầu còn lại." : admin ? "Yêu cầu từ các cửa hàng sẽ xuất hiện tại đây." : "Khi gặp vấn đề, hãy tạo yêu cầu ở bên dưới."}</p>
+      </div>)}
+      {result && !result.error && (page > 1 || start + 25 < total) && <nav className="ticket-pagination" aria-label="Phân trang yêu cầu">
+        <span>Trang {page} / {Math.max(1, Math.ceil(total / 25))}</span>
+        <div>{page > 1 && <Link href={href({ status: filter, page: page - 1 })}>← Trước</Link>}{start + 25 < total && <Link href={href({ status: filter, page: page + 1 })}>Tiếp →</Link>}</div>
+      </nav>}
+    </section>}
+
+    {canList && <section id="new-ticket" className="tickets-panel tickets-create">
+      <div className="tickets-create-intro">
+        <h2>Tạo yêu cầu hỗ trợ</h2>
+        <p>{admin ? "Tạo yêu cầu thay cho một cửa hàng, ví dụ khi tiếp nhận qua điện thoại." : "Mô tả vấn đề để đội ngũ hỗ trợ kiểm tra nhanh hơn."}</p>
+        <ul>
+          <li>Ghi rõ bạn đang làm gì thì gặp lỗi.</li>
+          <li>Kèm mã đơn hàng nếu vấn đề liên quan đến đơn.</li>
+          <li>Có thể thêm ảnh chụp màn hình sau khi tạo yêu cầu.</li>
+        </ul>
+      </div>
+      <form className="ticket-form ticket-create-form" action={createTicket}>
+        <input type="hidden" name="context" value={admin ? "admin" : "merchant"} />
+        <div className="ticket-form-row">
+          {admin ? <label>Cửa hàng<select name="store_id" required defaultValue=""><option value="" disabled>Chọn cửa hàng</option>{stores.map((store) => <option key={store.id} value={store.id}>{store.name}</option>)}</select></label> : <input type="hidden" name="store_id" value={storeId} />}
+          <label>Phân loại<select name="category" defaultValue="other">{Object.entries(categories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+        </div>
+        <label>Tiêu đề<input name="subject" required minLength={3} maxLength={160} placeholder="Ví dụ: Doanh thu hôm nay hiển thị sai" /></label>
+        <label>Nội dung<textarea name="body" required maxLength={4000} rows={6} placeholder="Mô tả chi tiết vấn đề, thời điểm xảy ra và các bước đã thử…" /></label>
+        <div className="ticket-form-actions"><small>Tối đa 4.000 ký tự.</small><button className="ticket-primary" type="submit">Gửi yêu cầu</button></div>
+      </form>
+    </section>}
   </main>;
 }
 

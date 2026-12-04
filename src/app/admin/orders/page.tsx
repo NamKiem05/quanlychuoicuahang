@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { hasOrderWorkRemaining } from "@/lib/order-processing";
 import { isRefundableOrder } from "@/lib/order-refunds";
 import OrderPagination from "@/components/retail/order-pagination";
@@ -44,7 +44,7 @@ const formatPrice = (value: number) => `${Number(value).toLocaleString("vi-VN")}
 
 export default async function AdminOrdersPage({ searchParams }: PageProps<"/admin/orders">) {
   const [query, supabase] = await Promise.all([searchParams, createClient()]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "orders.view");
   const pageSize = 20;
   const rawPage = Number(query.page ?? 1);
   let currentPage = Number.isSafeInteger(rawPage) && rawPage > 0 && rawPage <= 100_000 ? rawPage : 1;

@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "theme:dark": "node scripts/dark-theme/generate.mjs",
     "test:unit": "node --no-warnings --test \"tests/*.test.mjs\""
   },
   "dependencies": {

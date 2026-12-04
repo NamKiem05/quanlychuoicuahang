@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { isMerchandiseMode } from "@/lib/merchandise-mode";
 import { themeFamilies } from "@/lib/theme-studio";
 
@@ -14,7 +14,7 @@ function slugify(name: string) {
 
 export async function saveBusinessCategory(formData: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const id = String(formData.get("id") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -34,7 +34,7 @@ export async function saveBusinessCategory(formData: FormData) {
 
 export async function deleteBusinessCategory(formData: FormData) {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const id = String(formData.get("id") ?? "");
   if (!uuid.test(id) || formData.get("confirm_delete") !== "yes") redirect("/admin/business-categories?message=invalid");
   const result = await supabase.from("business_categories").delete().eq("id", id).select("id").maybeSingle();

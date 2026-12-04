@@ -60,31 +60,25 @@ export async function grantPlatformAdmin(formData: FormData) {
   redirect(rolesRedirect("admin-granted"));
 }
 
-export async function setSupportStaffRole(formData: FormData) {
-  const { supabase, adminClient } = await requirePlatformAdmin();
-  const email = readAdminEmail(formData);
-  const operation = String(formData.get("operation") ?? "");
-  if (!email || !["grant", "revoke"].includes(operation)) redirect(rolesRedirect("admin-invalid-email"));
-  let targetId: string | null = null;
-  let page = 1;
-  for (;;) {
-    const result = await adminClient.auth.admin.listUsers({ page, perPage: 1000 });
-    if (result.error) redirect(rolesRedirect("admin-list-failed"));
-    const user = result.data.users.find((item) => item.email?.toLocaleLowerCase("en-US") === email);
-    if (user) {
-      if (user.app_metadata?.account_kind !== "platform_admin") redirect(rolesRedirect("admin-merchant-account-invalid"));
-      targetId = user.id;
-      break;
-    }
-    if (!result.data.nextPage || result.data.nextPage <= page) break;
-    page = result.data.nextPage;
+/**
+ * Gives a staff account one role, or removes it (empty role). The database checks that the caller is
+ * a full admin, that the account is a dedicated staff account without full admin access, and records
+ * the change in platform_staff_role_audit.
+ */
+export async function assignStaffRole(formData: FormData) {
+  const { supabase } = await requirePlatformAdmin();
+  const targetId = String(formData.get("user_id") ?? "");
+  const role = String(formData.get("role") ?? "");
+  const back = (message: string) => `/admin/admins/${targetId}?message=${message}`;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetId)) redirect(adminsRedirect("admin-invalid-target"));
+  if (role && !/^[a-z]+(_[a-z]+)*$/.test(role)) redirect(back("role-invalid"));
+  const result = await supabase.rpc("assign_platform_staff_role", { target_user: targetId, role: role || null });
+  if (result.error) {
+    redirect(back(result.error.code === "PGRST202" ? "role-migration" : result.error.message.includes("full admin") ? "role-full-admin" : result.error.message.includes("invalid") ? "role-invalid" : "role-failed"));
   }
-  if (!targetId) redirect(rolesRedirect("admin-user-not-found"));
-  const result = await supabase.rpc("assign_support_staff_role", { target_user: targetId, enable_role: operation === "grant" });
-  if (result.error) redirect(rolesRedirect(result.error.message.includes("account has full admin access") ? "full-admin-first" : "scoped-failed"));
   refreshAdminLists();
   revalidatePath(`/admin/admins/${targetId}`);
-  redirect(rolesRedirect(operation === "grant" ? "support-granted" : "support-revoked"));
+  redirect(back(role ? "role-assigned" : "role-removed"));
 }
 
 export async function revokePlatformAdmin(formData: FormData) {

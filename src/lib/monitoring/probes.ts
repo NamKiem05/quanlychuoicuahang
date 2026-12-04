@@ -1,5 +1,6 @@
 import 'server-only';
 import { getSupabaseEnv } from '@/lib/supabase/env';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { recordSample } from './collector';
 
 export async function probeSupabase(timeout:number) {
@@ -22,4 +23,13 @@ export async function probeSupabase(timeout:number) {
   recordSample({kind:'service',source:name,status,duration_ms:duration});
   return {name,state,duration};
  }));
+}
+
+/** Times one read through the Supabase Data API (service role) and records it like the other probes. */
+export async function probeDataApi(timeout:number) {
+ const start=performance.now();
+ const result=await createAdminClient().from('stores').select('id').limit(1).abortSignal(AbortSignal.timeout(timeout));
+ const duration=Math.round(performance.now()-start);
+ recordSample({kind:'database',source:'Supabase Data API',status:result.error?503:200,duration_ms:duration});
+ return {name:'Data API',state:result.error?'Major Outage':duration>timeout*0.75?'Degraded':'Operational',duration};
 }

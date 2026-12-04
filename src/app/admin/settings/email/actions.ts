@@ -2,11 +2,11 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { encryptSmtpPassword, makeSmtpTransport, readSmtpSettings } from "@/lib/email/smtp";
 
 type Result = { error?: string; success?: string } | null;
-async function authorize() { await requirePlatformAdminAccess(await createClient()); }
+async function authorize() { await requirePlatformPermission(await createClient(), "system.manage"); }
 const validEmail = (email: string) => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 function testError(error: unknown) {
   const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";

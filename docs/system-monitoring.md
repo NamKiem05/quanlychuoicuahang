@@ -20,3 +20,43 @@ Nếu pg_cron đã bật khi áp dụng migration, lịch đánh giá cảnh bá
 - Khi môi trường có SDK Sentry hoặc OpenTelemetry, trong hook register của Next phía Node đăng ký `registerMonitoringAdapter(sentryAdapter(sdk))` hoặc `registerMonitoringAdapter(otelAdapter(meter))` từ `src/lib/monitoring/adapters.ts`. Nhà vận hành cấu hình đích nhận và chính sách xử lý dữ liệu trong SDK.
 - Lịch sử Background Jobs đến từ pg_cron. Trang Security đọc nhật ký thay đổi quyền hiện có và mã từ chối API. Các sự kiện đăng nhập trực tiếp tại Supabase Auth cần thêm nguồn nhật ký Auth. Tất cả thời gian trên bảng hiển thị theo giờ Việt Nam hoặc mang múi giờ trong timestamp.
 
+
+## Email cảnh báo (migration `202612020008_monitor_alert_notifications.sql`)
+
+Migration tạo 5 quy tắc mặc định nếu bảng `monitor_rules` đang trống: tỷ lệ lỗi API trên 25 %, API chậm hơn 3 giây, database chậm hơn 1,5 giây, có tác vụ pg_cron thất bại, kiểm tra dịch vụ ngoài thất bại quá 2 lần. Các ngưỡng đo trong 15 phút (tác vụ nền: 10 phút) và chỉnh được tại Cấu hình cảnh báo.
+
+pg_cron tạo sự cố mỗi phút. Email được gửi khi có tiến trình gọi `POST /api/monitoring/collect`: endpoint đánh giá quy tắc rồi gửi mỗi sự cố mới đúng một lần tới email của các tài khoản trong `platform_admins`, bằng cấu hình SMTP của nền tảng (hoặc `GMAIL_USER` / `GMAIL_APP_PASSWORD` khi chưa cấu hình). Gửi lỗi thì lần gọi sau thử lại, tối đa 5 lần; trạng thái và lỗi hiện ở cột "Email cảnh báo" trong Lịch sử sự cố.
+
+### Thử trên máy
+
+1. Thêm vào `.env.local` một chuỗi ngẫu nhiên dài: `MONITOR_COLLECTOR_TOKEN=...` (ví dụ tạo bằng `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`), rồi khởi động lại `npm run dev`.
+2. Gọi: `curl -X POST -H "Authorization: Bearer <token>" http://localhost:3000/api/monitoring/collect`. Kết quả có dạng `{"evaluated":true,"alerts":{"sent":0,"failed":0,"error":null}}`.
+3. Để có sự cố thử, tạm hạ ngưỡng một quy tắc (ví dụ "API phản hồi chậm" còn 1 ms), gọi lại lệnh trên, kiểm tra hộp thư rồi đặt lại ngưỡng và đóng sự cố.
+
+### Đặt lịch khi ứng dụng có địa chỉ HTTPS công khai
+
+Cách 1, dùng pg_cron và pg_net của Supabase (bật extension `pg_net` trong Database → Extensions). Token chỉ lưu trong Vault, không đưa vào migration hay repository:
+
+```sql
+select vault.create_secret('<MONITOR_COLLECTOR_TOKEN>', 'monitor_collector_token');
+select cron.schedule('growdesk-monitor-collect', '* * * * *', $job$
+  select net.http_post(
+    url := 'https://<tên miền ứng dụng>/api/monitoring/collect',
+    headers := jsonb_build_object('Authorization', 'Bearer ' ||
+      (select decrypted_secret from vault.decrypted_secrets where name = 'monitor_collector_token')),
+    timeout_milliseconds := 15000);
+$job$);
+```
+
+Cách 2, một dịch vụ cron bên ngoài gửi POST mỗi phút với header `Authorization: Bearer <token>`.
+
+Giám sát bên trong không báo được khi chính ứng dụng ngừng chạy. Nên thêm một dịch vụ kiểm tra uptime bên ngoài (ví dụ UptimeRobot, Better Stack) gọi trang chủ mỗi phút. Không dùng `/api/admin/health`: route này yêu cầu đăng nhập quản trị nên luôn trả 401 với dịch vụ bên ngoài.
+
+## Cập nhật trực tiếp (Realtime)
+
+Các trang Giám sát mặc định ở chế độ **Trực tiếp**: trình duyệt đăng ký Supabase Realtime và làm mới trang khi có yêu cầu API hoặc lỗi mới (`monitor_samples` loại `api`/`application`) hoặc khi sự cố thay đổi (`monitor_incidents`), tối đa một lần mỗi 5 giây, kèm một lần làm mới dự phòng mỗi phút. Người xem có thể đổi sang chu kỳ cố định hoặc tắt; lựa chọn được nhớ trong trình duyệt.
+
+- Cần migration `202612040002_monitor_realtime.sql` (chính sách đọc theo `monitor_can_read()` và publication `supabase_realtime`). Kiểm tra bằng `supabase/tests/monitor_realtime.sql`.
+- Realtime kiểm tra RLS cho từng người đăng ký: chỉ quản trị viên nền tảng và nhân viên được cấp quyền đọc giám sát nhận sự kiện.
+- Mẫu đo loại `database`/`service` không được nghe, vì trang Database và Hạ tầng tự ghi một mẫu mỗi lần hiển thị (tránh vòng lặp làm mới).
+- Chưa chạy migration thì không có sự kiện nào đến (hoặc kênh báo lỗi và trang hiện "Mất kết nối trực tiếp"); trang vẫn tự làm mới dự phòng mỗi phút.

@@ -105,3 +105,95 @@
   .sidebar-mobile-main .merchant-sidebar-lock > svg { width: 11px; height: 11px; }
   .merchant-sidebar-order-badge { position: absolute; top: 2px; left: calc(50% + 7px); width: 18px; height: 18px; margin: 0; font-size: 9px; }
 }
+
+/* ==========================================================================
+   Mobile bottom bar v3 (merchant only; the admin shell shares the base rules):
+   a floating rounded dock; the active item gets a tinted pill drawn on its icon
+   (padding + background on the svg, so the pill is always centred on the icon);
+   the pending-order count only shows when there are orders.
+   No backdrop-filter / transform on the dock: either would make it the containing
+   block of the fixed "Cài đặt" sheet and its backdrop.
+   Some globals.css rules use !important, hence the few !important here.
+   ========================================================================== */
+.merchant-mobile-sheet-backdrop, .merchant-mobile-sheet-head { display: none; }
+@media (max-width: 760px) {
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar {
+    right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); left: 10px;
+    width: auto; padding: 5px;
+    border: 1px solid #e6ebf2; border-radius: 22px; background: #fff;
+    box-shadow: 0 12px 32px -6px rgb(15 23 42 / 18%), 0 2px 6px rgb(15 23 42 / 6%);
+    backdrop-filter: none;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-nav { gap: 0; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main .admin-sidebar-link, .sidebar-settings-toggle) {
+    position: relative; min-height: 56px; gap: 3px; padding: 5px 0 4px;
+    border-radius: 16px; background: transparent; color: #64748b; box-shadow: none;
+    font-size: 11px; font-weight: 600; letter-spacing: -.01em;
+    -webkit-tap-highlight-color: transparent; transition: color .15s;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main .admin-sidebar-link, .sidebar-settings-toggle)::before { content: none; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main, .sidebar-settings-toggle) .admin-sidebar-icon {
+    box-sizing: content-box; width: 22px; height: 22px; padding: 4px 16px; margin: 0;
+    border-radius: 99px; background: transparent; color: #64748b; transition: background .15s, color .15s;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main .admin-sidebar-link.active, .sidebar-settings-toggle.active, .sidebar-settings-toggle[aria-expanded="true"]) {
+    background: transparent; color: #1d5fd1; font-weight: 750;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main .admin-sidebar-link.active, .sidebar-settings-toggle.active, .sidebar-settings-toggle[aria-expanded="true"]) .admin-sidebar-icon {
+    background: #e3edff; color: #1d5fd1;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main .admin-sidebar-link, .sidebar-settings-toggle):active .admin-sidebar-icon { background: #eef2f7; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main .admin-sidebar-link, .sidebar-settings-toggle):focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
+
+  /* Pending orders: a red count on the icon's corner, hidden at zero. */
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .merchant-sidebar-order-badge {
+    z-index: 1; top: 2px; left: calc(50% + 5px); min-width: 18px; width: auto; height: 18px; padding: 0 4px;
+    border: 2px solid #fff; border-radius: 99px; background: #e11d48; box-shadow: none; color: #fff; font-size: 10px; font-weight: 800;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .merchant-sidebar-order-badge[data-has-orders="false"] { display: none; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .merchant-sidebar-locked { opacity: .5; }
+
+  /* Room for the dock below the page content. */
+  .merchant-dashboard-shell.admin-platform-shell > .admin-workspace > .admin-page-content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+  /* "Cài đặt" bottom sheet, above the dock */
+  .merchant-dashboard-shell .merchant-mobile-sheet-backdrop {
+    position: fixed; inset: 0; display: block; padding: 0; border: 0;
+    background: rgb(15 23 42 / 38%); animation: merchant-sheet-fade .18s ease-out;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-settings-menu.merchant-mobile-sheet {
+    position: fixed; right: 10px; bottom: calc(86px + env(safe-area-inset-bottom)); left: 10px; z-index: 1;
+    display: grid; gap: 14px; width: auto; max-height: min(70vh, 600px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 4px 14px 16px; border: 1px solid #e5eaf1 !important; border-radius: 22px;
+    background: #fff !important; box-shadow: 0 20px 48px -12px rgb(15 23 42 / 35%);
+    animation: merchant-sheet-rise .2s ease-out;
+  }
+  .merchant-dashboard-shell .merchant-mobile-sheet-head {
+    position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between;
+    margin: 0 -14px; padding: 12px 14px 8px; background: #fff;
+  }
+  .merchant-dashboard-shell .merchant-mobile-sheet-head b { color: #0f172a; font-size: 16px; font-weight: 750; }
+  .merchant-dashboard-shell .merchant-mobile-sheet-head button {
+    display: grid; width: 32px; height: 32px; place-items: center; padding: 0 0 2px; border: 0; border-radius: 50%;
+    background: #f1f5f9; color: #475569; font-size: 20px; line-height: 1; cursor: pointer;
+  }
+  .merchant-dashboard-shell .merchant-mobile-sheet section { display: grid; gap: 8px; }
+  .merchant-dashboard-shell .merchant-mobile-sheet h3 { margin: 0; color: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .merchant-dashboard-shell .merchant-mobile-sheet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet .admin-sidebar-link {
+    min-height: 48px; flex-direction: row; justify-content: flex-start; gap: 9px; padding: 9px 10px;
+    border: 1px solid #edf1f6; border-radius: 12px; background: #f8fafc; color: #334155 !important;
+    font-size: 12.5px; font-weight: 600; line-height: 1.25; white-space: normal; text-align: left;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet .admin-sidebar-icon { width: 19px; height: 19px; flex: none; color: #1d5fd1 !important; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet .admin-sidebar-link.active { border-color: #bcd3f7; background: #eaf2ff !important; color: #1d5fd1 !important; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet :is(.merchant-sidebar-unavailable, .merchant-sidebar-locked) { opacity: .55; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet .merchant-sidebar-unavailable small { display: none; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet .merchant-sidebar-lock { position: static; margin-left: auto; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet .merchant-sidebar-order-badge { position: static; margin-left: auto; }
+}
+@keyframes merchant-sheet-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes merchant-sheet-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .merchant-dashboard-shell .merchant-mobile-sheet, .merchant-dashboard-shell .merchant-mobile-sheet-backdrop { animation: none !important; }
+}

@@ -9,7 +9,12 @@ import AdminNavigation from "./admin-navigation";
 import LoadingScreen from "@/components/ui/loading-screen";
 import AdminChatNotificationsProvider from "./admin-chat-notifications";
 import "./admin-navigation.css";
+import "../dashboard-theme.generated.css";
+import "../dashboard-theme.css";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
+import { myPlatformPermissions } from "@/lib/platform-account";
+import { fullAccess } from "@/lib/platform-permissions";
+import { staffRoleLabels } from "@/lib/platform-staff-role";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
@@ -25,11 +30,10 @@ async function AdminRequestLayout({ children }: { children: ReactNode }) {
   const { data: authData } = await supabase.auth.getClaims();
   if (!authData?.claims?.sub) redirect("/login");
 
-  const [{ settings }, { data: isAdmin }] = await Promise.all([getPlatformSettings(), supabase.rpc("is_platform_admin")]);
+  const [{ settings }, permissions] = await Promise.all([getPlatformSettings(), myPlatformPermissions(supabase)]);
   const branding = settings ?? defaultPlatformSettings;
-  const support = isAdmin ? null : await supabase.rpc("has_support_ticket_permission");
-  const supportOnly = !isAdmin && support?.data === true && !support.error;
-  if (!isAdmin && !supportOnly) {
+  const isAdmin = permissions.includes(fullAccess);
+  if (!permissions.length) {
     const { data: access } = await supabase.rpc("platform_account_access");
     const inactive = access === "admin_inactive";
     const supportHref = branding.contact_email ? `mailto:${branding.contact_email}`
@@ -38,16 +42,19 @@ async function AdminRequestLayout({ children }: { children: ReactNode }) {
       inactive={inactive} supportHref={supportHref} />;
   }
 
-  const [storeResult, { data: profile }] = await Promise.all([
-    supportOnly ? Promise.resolve({ data: [], error: null }) : supabase.from("stores").select("id, name").order("name"),
+  const [storeResult, { data: profile }, staffRole] = await Promise.all([
+    // Store names for chat notifications: only staff who can see stores or chats read them.
+    isAdmin || permissions.includes("stores.view") || permissions.includes("chat.manage") ? supabase.from("stores").select("id, name").order("name") : Promise.resolve({ data: [], error: null }),
     supabase.from("profiles").select("display_name").eq("id", authData.claims.sub).maybeSingle(),
+    isAdmin ? Promise.resolve({ data: null }) : supabase.from("platform_staff_roles").select("role_code").eq("user_id", authData.claims.sub).maybeSingle(),
   ]);
+  const roleName = isAdmin ? "Quản trị viên nền tảng" : staffRoleLabels[staffRole.data?.role_code ?? ""] ?? "Nhân viên nền tảng";
   return (
     <AdminChatNotificationsProvider stores={storeResult.data ?? []}>
       <div className="admin-app-shell admin-platform-shell">
-        <AdminNavigation supportOnly={supportOnly} platformName={branding.platform_name} />
+        <AdminNavigation permissions={permissions} platformName={branding.platform_name} />
         <div className="admin-workspace">
-          <AdminHeader storeError={Boolean(storeResult.error)} supportOnly={supportOnly} userId={authData.claims.sub} name={profile?.display_name || authData.claims.email || "Tài khoản"} stores={storeResult.data ?? []} />
+          <AdminHeader storeError={Boolean(storeResult.error)} permissions={permissions} roleName={roleName} userId={authData.claims.sub} name={profile?.display_name || authData.claims.email || "Tài khoản"} stores={storeResult.data ?? []} />
           <div className="admin-page-content"><SessionTimeout /><Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>
         </div>
       </div>

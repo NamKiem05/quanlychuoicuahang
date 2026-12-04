@@ -1,6 +1,7 @@
 import SessionTimeout from "@/components/ui/session-timeout";
 import { Suspense, type ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { connection } from "next/server";
 import LoadingScreen from "@/components/ui/loading-screen";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
@@ -16,7 +17,10 @@ import "@/components/admin/platform-notifications.css";
 import ActiveStoreFormGuard from "./active-store-form-guard";
 import { isMerchandiseMode } from "@/lib/merchandise-mode";
 import SidebarIcon from "@/components/ui/sidebar-icon";
+import ThemeToggle from "@/components/ui/theme-toggle";
 import "./merchant-topbar.css";
+import "../../dashboard-theme.generated.css";
+import "../../dashboard-theme.css";
 import "./store-setup.css";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
@@ -62,6 +66,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} planFeatures={planFeatures} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
+          {/* Mobile only (the search is hidden there): which store is being managed. */}
+          <Link className="merchant-topbar-store" href="/dashboard" aria-label={`${store.name} - tổng quan cửa hàng`}>
+            <span aria-hidden="true">{store.name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>
+            <b>{store.name}</b>
+          </Link>
           <form className="admin-topbar-search merchant-topbar-search" action="/dashboard/orders" role="search">
             <SidebarIcon name="search" />
             <input aria-label="Tìm kiếm đơn hàng" type="search" name="q" placeholder="Tìm kiếm đơn hàng, khách hàng..." />
@@ -70,6 +79,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           <div className="merchant-topbar-actions">
             {store && <OrderNotificationBell storeId={store.id} storeName={store.name} />}
             {store && <PlatformNoticeLink storeId={store.id} />}
+            <ThemeToggle className="merchant-theme-toggle" />
             <DashboardAccountMenu storeName={store?.name ?? null} email={email} role={membership?.role ?? null} />
           </div>
         </header>

@@ -11,6 +11,10 @@ import ProductOptionsManager, { type ProductOptionGroup } from "./product-option
 import type { MerchandiseMode } from "@/lib/merchandise-mode";
 
 const formatPrice = (price: number) => `${price.toLocaleString("vi-VN")}₫`;
+/** Lower-case and without Vietnamese accents, so "bun bo" finds "Bún Bò". */
+const normalizeSearch = (value: string) => value.toLocaleLowerCase("vi-VN").normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d");
+const uncategorized = "__none";
+const statusFilters = [["", "Tất cả"], ["active", "Đang bán"], ["archived", "Đã ẩn"], ["draft", "Bản nháp"], ["sold-out", "Hết món"]] as const;
 
 type CategoryOption = { id: string; name: string };
 type ManagedProduct = {
@@ -74,6 +78,25 @@ export default function ProductAdminList({
   const [selectedId, setSelectedId] = useState(initialProductId);
   const selectedProduct = products.find(product => product.id === selectedId);
   const categoryNameById = new Map(categories.map((category) => [category.id, category.name]));
+  // Filters run in the browser: every product of the store is already on the page.
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const countByCategory = new Map<string, number>();
+  for (const product of products) {
+    const key = product.category_id && categoryNameById.has(product.category_id) ? product.category_id : uncategorized;
+    countByCategory.set(key, (countByCategory.get(key) ?? 0) + 1);
+  }
+  const needle = normalizeSearch(search.trim());
+  const visibleProducts = products.filter((product) => {
+    const category = product.category_id && categoryNameById.has(product.category_id) ? product.category_id : uncategorized;
+    if (categoryFilter && category !== categoryFilter) return false;
+    if (statusFilter === "sold-out" ? product.stock_quantity !== 0 : statusFilter && product.status !== statusFilter) return false;
+    return !needle || normalizeSearch(product.name).includes(needle);
+  });
+  const filtered = Boolean(needle || categoryFilter || statusFilter);
+  const resetFilters = () => { setSearch(""); setCategoryFilter(""); setStatusFilter(""); };
+  const noun = mode === "food" ? "món" : "sản phẩm";
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const modalRef = useRef<HTMLElement | null>(null);
@@ -120,8 +143,29 @@ export default function ProductAdminList({
 
   return (
     <>
+      {products.length > 0 && <div className="products-toolbar">
+        <div className="products-toolbar-row">
+          <label className="products-search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} maxLength={80} placeholder={mode === "food" ? "Tìm món theo tên…" : "Tìm sản phẩm theo tên…"} aria-label={`Tìm ${noun}`} />
+          </label>
+          <div className="products-status-filter" role="group" aria-label="Lọc theo trạng thái">
+            {statusFilters.map(([value, label]) => <button key={value} type="button" aria-pressed={statusFilter === value} onClick={() => setStatusFilter(value)}>
+              {value === "sold-out" && mode !== "food" ? "Hết hàng" : label}
+            </button>)}
+          </div>
+        </div>
+        {categories.length > 0 && <div className="products-category-chips" role="group" aria-label="Lọc theo danh mục">
+          <button type="button" aria-pressed={!categoryFilter} onClick={() => setCategoryFilter("")}>Tất cả <span>{products.length}</span></button>
+          {categories.map((category) => <button key={category.id} type="button" aria-pressed={categoryFilter === category.id} onClick={() => setCategoryFilter(category.id)}>
+            {category.name} <span>{countByCategory.get(category.id) ?? 0}</span>
+          </button>)}
+          {countByCategory.has(uncategorized) && <button type="button" aria-pressed={categoryFilter === uncategorized} onClick={() => setCategoryFilter(uncategorized)}>Chưa phân loại <span>{countByCategory.get(uncategorized)}</span></button>}
+        </div>}
+        {filtered && <p className="products-filter-summary" role="status">Đang hiện {visibleProducts.length}/{products.length} {noun} · <button type="button" onClick={resetFilters}>Xóa bộ lọc</button></p>}
+      </div>}
       <div className="product-card-grid">
-        {products.map((product) => {
+        {visibleProducts.map((product) => {
           const salePrice = product.sale_price_vnd;
           const onSale = salePrice != null;
           const unit = mode === "food" ? "phần" : "sản phẩm";
@@ -146,6 +190,7 @@ export default function ProductAdminList({
                     : <span className="product-admin-card-placeholder">{mode === "food" ? "Chưa có ảnh món" : "Chưa có ảnh"}</span>}
                   <span className={`status-badge status-${product.status}`}>{product.status === "active" ? "Đang bán" : product.status === "draft" ? "Bản nháp" : "Đã ẩn"}</span>
                   {salePrice != null && <span className="product-admin-card-sale">−{Math.max(1, Math.round((1 - salePrice / product.price_vnd) * 100))}%</span>}
+                  {product.stock_quantity === 0 && <span className="product-admin-card-soldout">{mode === "food" ? "Hết món" : "Hết hàng"}</span>}
                 </span>
                 <span className="product-admin-card-body">
                   <small>{categoryNameById.get(product.category_id ?? "") ?? "Chưa phân loại"}</small>
@@ -163,7 +208,8 @@ export default function ProductAdminList({
             </article>
           );
         })}
-        {!products.length && <div className="empty-row">{mode === "food" ? "Thực đơn chưa có món. Chọn Thêm món để bắt đầu." : "Chưa có sản phẩm nào. Thêm sản phẩm đầu tiên ở biểu mẫu bên trên."}</div>}
+        {!products.length && <div className="products-empty"><span aria-hidden="true">🍽</span><b>{mode === "food" ? "Thực đơn chưa có món" : "Chưa có sản phẩm nào"}</b><p>{mode === "food" ? "Chọn “Thêm món” ở đầu trang để tạo món đầu tiên." : "Chọn “Thêm sản phẩm” ở đầu trang để bắt đầu."}</p></div>}
+        {products.length > 0 && !visibleProducts.length && <div className="products-empty"><span aria-hidden="true">⌕</span><b>Không có {noun} phù hợp</b><p>Thử từ khóa khác hoặc bỏ bớt bộ lọc.</p><button type="button" onClick={resetFilters}>Xóa bộ lọc</button></div>}
       </div>
 
       {selectedProduct && (

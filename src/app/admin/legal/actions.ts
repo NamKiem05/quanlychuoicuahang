@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { validateLegalContent } from "@/lib/legal/content";
 import { legalErrorMessage } from "@/lib/legal/documents";
 
@@ -26,7 +26,7 @@ function timestamp(value: unknown): string | null | undefined {
 
 async function adminClient() {
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   return supabase;
 }
 

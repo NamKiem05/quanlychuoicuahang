@@ -79,6 +79,13 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   const [pendingTableOrders, setPendingTableOrders] = useState<number | null>(null);
 
   useEffect(() => {
+    if (!settingsOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setSettingsOpen(false); };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [settingsOpen]);
+
+  useEffect(() => {
     if (!storeId) return;
     const supabase = createClient();
     let timer: number | undefined;
@@ -121,6 +128,8 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   const mobileMainHrefs = ["/dashboard", "/dashboard/online-orders", "/dashboard/menu", mode === "food" ? "/dashboard/table-orders" : "/dashboard/promotions"];
   const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter(inMvpScope).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn" } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item.href === "/dashboard/online-orders" ? { ...item, label: "Online" } : item) : items.slice(0, 1);
   const mobileSettingsItems = storeName ? visibleGroups.flatMap(g=>g.items).filter((item) => !mobileMainItems.some((main) => main.href === item.href && Boolean(item.href)) && (brandsEnabled || item.href !== "/dashboard/brands")) : [];
+  // The "Cài đặt" sheet keeps the sidebar's groups, without the items already in the bottom bar.
+  const mobileSettingsGroups = visibleGroups.map((group) => ({ ...group, items: group.items.filter((item) => mobileSettingsItems.includes(item)) })).filter((group) => group.items.length);
   const settingsIsActive = mobileSettingsItems.some((item) => item.href && !item.href.includes("#") && (pathname === item.href || pathname.startsWith(`${item.href}/`)));
 
   function isActive(href: string) {
@@ -175,9 +184,19 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
             <SidebarIcon name="settings" />
             Cài đặt
           </button>
-          {settingsOpen && <div className="sidebar-mobile-settings-menu" id="dashboard-mobile-settings" aria-label="Các trang cài đặt">
-            {mobileSettingsItems.map(renderLink)}
-          </div>}
+          {settingsOpen && <>
+            <button className="merchant-mobile-sheet-backdrop" type="button" aria-label="Đóng menu" tabIndex={-1} onClick={() => setSettingsOpen(false)} />
+            <div className="sidebar-mobile-settings-menu merchant-mobile-sheet" id="dashboard-mobile-settings" role="dialog" aria-label="Tất cả chức năng">
+              <div className="merchant-mobile-sheet-head">
+                <b>Tất cả chức năng</b>
+                <button type="button" aria-label="Đóng" onClick={() => setSettingsOpen(false)}>×</button>
+              </div>
+              {mobileSettingsGroups.map((group) => <section key={group.label} aria-label={group.label}>
+                <h3>{group.label}</h3>
+                <div className="merchant-mobile-sheet-grid">{group.items.map(renderLink)}</div>
+              </section>)}
+            </div>
+          </>}
         </div>}
       </nav>
       <div className="admin-sidebar-bottom">

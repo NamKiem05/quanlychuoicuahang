@@ -1,6 +1,6 @@
 import { requireFeature } from "@/lib/mvp-features";
 import { connection } from "next/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { createClient } from "@/lib/supabase/server";
 import { saveProvider, toggleProvider } from "../actions";
 import { ShippingDialog, ShippingForm } from "../forms";
@@ -26,7 +26,7 @@ export default async function ProvidersPage({ searchParams }: { searchParams: Pr
   requireFeature("ghn");
   await connection();
   const supabase = await createClient();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "system.manage");
   const query = await searchParams;
   const page = readPage(query.page);
   const { data, error, count } = await supabase.from("shipping_providers")

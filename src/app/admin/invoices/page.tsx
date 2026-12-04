@@ -1,7 +1,8 @@
 import Link from "next/link";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { myPlatformPermissions, requirePlatformPermission } from "@/lib/platform-account";
+import { hasPermission } from "@/lib/platform-permissions";
 import { filterInvoices, invoiceCode, invoiceDay, invoiceMoney, invoiceQuery, invoiceStatusLabel, invoiceStatuses, readInvoiceFilters, type InvoiceSearchParams } from "@/lib/admin/invoices";
 import { loadServicePlans } from "@/lib/merchant-plans";
 import "./invoices.css";
@@ -22,7 +23,8 @@ type Summary = Record<(typeof metrics)[number]["key"] | (typeof indicators)[numb
 };
 export default async function Invoices({ searchParams }: { searchParams: Promise<InvoiceSearchParams> }) {
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "billing.view");
+  const canManage = hasPermission(await myPlatformPermissions(supabase), "billing.manage");
   // Plan filter options from the catalog (service_plans), drafts included for admins.
   const { plans } = await loadServicePlans(supabase);
   const filters = readInvoiceFilters((key) => query[key]);
@@ -49,7 +51,7 @@ export default async function Invoices({ searchParams }: { searchParams: Promise
         <span className="invoice-banner-icon"><SidebarIcon name="orders" /></span>
         <div><h1>Hóa đơn dịch vụ</h1><p>Quản lý khoản thu gói GrowDesk và công nợ cửa hàng.</p></div>
       </div>
-      <Link className="invoice-create-link" href="/admin/invoices/new"><span aria-hidden="true">+</span> Tạo hóa đơn</Link>
+      {canManage && <Link className="invoice-create-link" href="/admin/invoices/new"><span aria-hidden="true">+</span> Tạo hóa đơn</Link>}
     </header>
 
     {summary.error && <p role="alert" className="admin-error">Chưa tải được tổng quan hóa đơn.</p>}

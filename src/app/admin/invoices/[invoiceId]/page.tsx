@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { myPlatformPermissions, requirePlatformPermission } from "@/lib/platform-account";
+import { hasPermission } from "@/lib/platform-permissions";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { invoiceCode, invoiceDay, invoiceMoney, invoiceStatusLabel, invoiceUuid } from "@/lib/admin/invoices";
 import { cancelInvoice, recordInvoiceTransfer } from "../actions";
@@ -24,7 +25,8 @@ const dateTime = (value: string | null) => value ? timestamps.format(new Date(va
 export default async function InvoiceDetail({ params, searchParams }: { params: Promise<{ invoiceId: string }>; searchParams: Promise<{ message?: string }> }) {
   const [{ invoiceId }, query, supabase] = await Promise.all([params, searchParams, createClient()]);
   if (!invoiceUuid.test(invoiceId)) notFound();
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "billing.view");
+  const canManage = hasPermission(await myPlatformPermissions(supabase), "billing.manage");
   const [result, platform] = await Promise.all([
     supabase.from("admin_service_invoice_view").select("*").eq("id", invoiceId).maybeSingle(),
     getPlatformSettings(),
@@ -85,7 +87,7 @@ export default async function InvoiceDetail({ params, searchParams }: { params: 
       {invoice.invoice_status === "review" && <p>Yêu cầu cần đối soát trước khi tính vào tiền thu hoặc công nợ.</p>}
     </section>
     <div className="invoice-detail-actions invoice-no-print"><PrintButton />
-      {canRecord && <details><summary>Ghi nhận chuyển khoản</summary><form action={recordInvoiceTransfer} className="invoice-cancel-form">
+      {canManage && canRecord && <details><summary>Ghi nhận chuyển khoản</summary><form action={recordInvoiceTransfer} className="invoice-cancel-form">
         <input type="hidden" name="invoice_id" value={invoice.id} />
         <label>Số tiền thực nhận (VND)<input type="number" name="amount" min={1} max={invoice.balance_vnd} step={1} defaultValue={invoice.balance_vnd} required /></label>
         <label>Thời điểm chuyển khoản (giờ Việt Nam)<input type="datetime-local" name="paid_at" step={1} required /></label>
@@ -94,7 +96,7 @@ export default async function InvoiceDetail({ params, searchParams }: { params: 
         <p>Chỉ xác nhận sau khi đối chiếu sao kê. Thu đủ tiền sẽ áp dụng quy tắc kích hoạt hoặc gia hạn gói hiện tại.</p>
         <button className="invoice-primary" type="submit">Xác nhận đã nhận đủ tiền</button>
       </form></details>}
-      {pending && <details><summary>Hủy hóa đơn</summary><form action={cancelInvoice} className="invoice-cancel-form">
+      {canManage && pending && <details><summary>Hủy hóa đơn</summary><form action={cancelInvoice} className="invoice-cancel-form">
         <input type="hidden" name="invoice_id" value={invoice.id} /><label>Lý do hủy<textarea name="reason" minLength={5} maxLength={500} required rows={3} /></label>
         <p>Hủy hóa đơn giữ nguyên yêu cầu thanh toán và gói dịch vụ.</p><button type="submit">Xác nhận hủy hóa đơn</button>
       </form></details>}

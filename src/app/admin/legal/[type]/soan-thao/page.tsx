@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { requirePlatformPermission } from "@/lib/platform-account";
 import { legalAdminPath, legalTypeFromSlug } from "@/lib/legal/admin";
 import type { LegalContent } from "@/lib/legal/content";
 import { getAdminLegalDocument, getAdminLegalVersion, legalDocumentTypeLabels } from "@/lib/legal/documents";
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
 export default async function LegalEditorPage({ params }: { params: Promise<{ type: string }> }) {
   await connection();
   const [supabase, route] = await Promise.all([createClient(), params]);
-  await requirePlatformAdminAccess(supabase);
+  await requirePlatformPermission(supabase, "content.manage");
   const type = legalTypeFromSlug(route.type);
   if (!type) notFound();
 

@@ -9,18 +9,21 @@ const headers = [
 
 type InvoiceExportAuthClient = {
   auth: { getClaims: () => PromiseLike<{ data: { claims?: { sub?: unknown } } | null; error: unknown }> };
-  rpc: (name: "is_platform_admin") => PromiseLike<{ data: unknown; error: unknown }>;
+  rpc: (name: "has_platform_permission" | "is_platform_admin", args?: { permission: string }) => PromiseLike<{ data: unknown; error: unknown }>;
 };
 
-export async function invoiceExportAuthStatus(client: InvoiceExportAuthClient): Promise<401 | 403 | 500 | 200> {
+/** 200 when the caller holds `permission` (full admins always do). */
+export async function invoiceExportAuthStatus(client: InvoiceExportAuthClient, permission: string): Promise<401 | 403 | 500 | 200> {
   try {
     const auth = await client.auth.getClaims();
     if (auth.error) return 500;
     if (typeof auth.data?.claims?.sub !== "string" || !auth.data.claims.sub) return 401;
 
-    const admin = await client.rpc("is_platform_admin");
-    if (admin.error) return 500;
-    return admin.data === true ? 200 : 403;
+    let allowed = await client.rpc("has_platform_permission", { permission });
+    // Before migration 202612040004 the function does not exist: full admins only.
+    if ((allowed.error as { code?: string } | null)?.code === "PGRST202") allowed = await client.rpc("is_platform_admin");
+    if (allowed.error) return 500;
+    return allowed.data === true ? 200 : 403;
   } catch {
     return 500;
   }

@@ -9,6 +9,7 @@ import { useAdminChatNotifications } from "./admin-chat-notifications";
 import styles from "@/components/chat/chat-notifications.module.css";
 import { themeAdminMenu, themeAdminPath } from "@/lib/theme-admin-menu";
 import { featureEnabled, type MvpFeature } from "@/lib/mvp-features";
+import { canOpen, fullAccess } from "@/lib/platform-permissions";
 
 type MenuItem = { label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; href?: string; feature?: MvpFeature; children?: { label: string; href?: string; icon?: Parameters<typeof SidebarIcon>[0]["name"] }[] };
 const allGroups: { label: string; items: MenuItem[] }[] = [
@@ -96,14 +97,20 @@ const unreadBadgeStyle: CSSProperties = {
   lineHeight: 1,
 };
 
-export default function AdminNavigation({ supportOnly = false, platformName }: { supportOnly?: boolean; platformName: string }) {
+export default function AdminNavigation({ permissions, platformName }: { permissions: string[]; platformName: string }) {
   const pathname = usePathname();
   const { unreadByStore } = useAdminChatNotifications();
   const unreadMessages = Object.values(unreadByStore).reduce((total, count) => total + count, 0);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const visibleGroups = supportOnly ? groups.filter((group) => group.label === "Chăm sóc khách hàng").map((group) => ({ ...group, items: group.items.filter((item) => item.href === "/admin/tickets") })) : groups;
+  // Staff see only the pages their role opens; menus left empty disappear.
+  const isAdmin = permissions.includes(fullAccess);
+  const visibleGroups = isAdmin ? groups : groups.map((group) => ({ ...group, items: group.items.flatMap((item): MenuItem[] => {
+    if (!item.children) return item.href && canOpen(permissions, item.href) ? [item] : [];
+    const children = item.children.filter((child) => child.href && canOpen(permissions, child.href));
+    return children.length ? [{ ...item, children }] : [];
+  }) })).filter((group) => group.items.length);
   const visibleItems = visibleGroups.flatMap((group) => group.items);
-  const mobileMainItems = supportOnly ? visibleItems : ["/admin", "/admin/stores", "/admin/orders", "/admin/messages"].map((href) => items.find((item) => item.href === href)!);
+  const mobileMainItems = isAdmin ? ["/admin", "/admin/stores", "/admin/orders", "/admin/messages"].map((href) => items.find((item) => item.href === href)!) : visibleItems.filter((item) => item.href).slice(0, 4);
   const mobileSettingsItems = visibleItems.filter((item) => !mobileMainItems.includes(item));
   const settingsIsActive = mobileSettingsItems.some((item) =>
     (item.href && (pathname === item.href || pathname.startsWith(`${item.href}/`))) ||
@@ -154,8 +161,8 @@ export default function AdminNavigation({ supportOnly = false, platformName }: {
         </div>}
       </nav>
       <div className="admin-sidebar-bottom">
-        <span className="admin-role-pill"><span /> {supportOnly ? "NHÂN VIÊN HỖ TRỢ" : "QUẢN TRỊ VIÊN"}</span>
-        {!supportOnly && <Link href="/dashboard">↗ Khu vực cửa hàng</Link>}
+        <span className="admin-role-pill"><span /> {isAdmin ? "QUẢN TRỊ VIÊN" : "NHÂN VIÊN"}</span>
+        {isAdmin && <Link href="/dashboard">↗ Khu vực cửa hàng</Link>}
         <Link href="/">← Về trang chủ</Link>
       </div>
     </aside>

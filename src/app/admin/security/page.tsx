@@ -1,25 +1,107 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { requirePlatformPermission } from "@/lib/platform-account";
+import { auditKindLabels, loadAdminAudit, type AuditKind } from "@/lib/admin/audit-log";
 import "./security.css";
 
 export const metadata = { title: "Bảo mật | Quản trị" };
-const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
-const fields: Record<string, string> = { name: "tên", slug: "đường dẫn", phone: "số điện thoại", address: "địa chỉ", description: "giới thiệu", status: "trạng thái" };
-const statuses: Record<string, string> = { draft: "Chờ duyệt", active: "Hoạt động", paused: "Tạm dừng", suspended: "Đã khóa" };
-export default async function SecurityPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
-  const [supabase, query] = await Promise.all([createClient(), searchParams]);
-  await requirePlatformAdminAccess(supabase);
-  const page = typeof query.page === "string" && /^[1-9]\d{0,5}$/.test(query.page) ? Number(query.page) : 1;
-  const start = (page - 1) * 25;
-  const result = await supabase.from("admin_store_security_audit").select("id, actor_id, store_id, store_name, action, changed_fields, old_status, new_status, occurred_at", { count: "exact" }).order("occurred_at", { ascending: false }).order("id").range(start, start + 24);
-  return <main className="admin-content security-page"><header className="security-heading"><span aria-hidden="true">◇</span><div><div className="dashboard-kicker">HỆ THỐNG</div><h1 className="admin-page-title">Quản lý bảo mật</h1><p>Theo dõi các hoạt động quản trị đã được tích hợp.</p></div></header>
-    <div className="security-note"><strong>Phạm vi nhật ký hiện tại</strong><p>Chỉ ghi thay đổi tên, đường dẫn, liên hệ, giới thiệu, trạng thái và xóa cửa hàng được thực hiện bằng phiên admin sau khi cài migration. Các hành động qua service role hoặc thay đổi khác chưa được ghi vào trang này.</p></div>
-    <section className="security-panel"><header><div><h2>Nhật ký cửa hàng</h2><p>{result.error ? "Không tải được dữ liệu" : `${(result.count ?? 0).toLocaleString("vi-VN")} sự kiện`}</p></div></header>
-      {result.error ? <p className="security-empty" role="alert">Chưa tải được nhật ký. Cần chạy migration 202611180013_admin_store_security_audit.sql.</p> : result.data?.length ? <div className="security-table-wrap"><table><thead><tr><th>Thời gian</th><th>Admin</th><th>Cửa hàng</th><th>Hoạt động</th></tr></thead><tbody>{result.data.map((event) => <tr key={event.id}><td>{dateFormat.format(new Date(event.occurred_at))}</td><td><code>{event.actor_id ?? "Tài khoản đã xóa"}</code></td><td>{event.action === "deleted" ? event.store_name : <Link href={`/admin/stores/${event.store_id}`}>{event.store_name}</Link>}</td><td><b>{event.action === "deleted" ? "Xóa cửa hàng" : "Cập nhật cửa hàng"}</b>{event.changed_fields?.length > 0 && <small>Trường: {event.changed_fields.map((field: string) => fields[field] ?? field).join(", ")}</small>}{event.old_status && event.new_status && <small>{statuses[event.old_status] ?? event.old_status} → {statuses[event.new_status] ?? event.new_status}</small>}</td></tr>)}</tbody></table></div> : <p className="security-empty">Chưa có sự kiện trong phạm vi được ghi nhận.</p>}
-      {!result.error && (page > 1 || start + 25 < (result.count ?? 0)) && <nav className="security-pagination" aria-label="Phân trang nhật ký">{page > 1 && <Link href={`/admin/security?page=${page - 1}`}>← Trang trước</Link>}<span>Trang {page}</span>{start + 25 < (result.count ?? 0) && <Link href={`/admin/security?page=${page + 1}`}>Trang sau →</Link>}</nav>}
-    </section>
-    <section className="security-panel security-features"><header><div><h2>Các tính năng cần tích hợp thêm</h2><p>Trạng thái này không xác nhận cấu hình hiện tại trên Supabase.</p></div></header><div className="security-feature-grid">{["Nhật ký & IP đăng nhập", "Phát hiện đăng nhập bất thường", "Quản lý & thu hồi phiên", "Xác thực hai yếu tố (2FA)", "Giới hạn đăng nhập sai", "Quản lý API Key & quyền API", "Theo dõi yêu cầu đáng ngờ"].map((label) => <div key={label}><span>{label}</span><b>Chưa tích hợp</b></div>)}</div></section>
-    <section className="security-resources"><h2>Quản trị Supabase Auth</h2><p>Nhật ký xác thực và các giới hạn Auth được cấu hình tại Supabase; trang này chưa đọc trạng thái của chúng.</p><div><a href="https://supabase.com/docs/guides/auth/audit-logs" target="_blank" rel="noreferrer">Nhật ký Auth ↗</a><a href="https://supabase.com/docs/guides/auth/auth-mfa" target="_blank" rel="noreferrer">Hướng dẫn MFA ↗</a><a href="https://supabase.com/docs/guides/auth/rate-limits" target="_blank" rel="noreferrer">Giới hạn Auth ↗</a></div></section>
-  </main>;
+
+const pageSize = 25;
+const dayMs = 86_400_000;
+const clock = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
+
+type Protection = { title: string; detail: string; state: "on" | "provider" | "off"; href?: string; external?: boolean };
+/** What protects the platform today, as verified in the code; keep in sync when one is added. */
+const protections: Protection[] = [
+  { title: "Phiên đăng nhập tự hết hạn", detail: "Phiên không hoạt động bị chặn ngay trong database (growdesk_session_status), kể cả khi gọi API trực tiếp.", state: "on" },
+  { title: "Đăng xuất mọi thiết bị", detail: "Khi đăng xuất và khi đặt lại mật khẩu, mọi phiên của tài khoản đều bị thu hồi.", state: "on" },
+  { title: "Phân quyền nhân viên nền tảng", detail: "Nhân viên chỉ thấy các trang theo vai trò được cấp.", state: "on", href: "/admin/roles" },
+  { title: "Nhật ký quản trị", detail: "Ghi lại thay đổi quyền, tài khoản và cửa hàng do quản trị viên thực hiện (bên dưới).", state: "on" },
+  { title: "Theo dõi truy cập bị từ chối", detail: "Yêu cầu 401/403 tới các route được giám sát, theo thời gian và theo route.", state: "on", href: "/admin/monitoring/security" },
+  { title: "Giới hạn đăng nhập sai và gửi email", detail: "Do Supabase Auth áp dụng theo tài khoản, dự án và địa chỉ IP.", state: "provider", href: "https://supabase.com/docs/guides/auth/rate-limits", external: true },
+  { title: "Nhật ký đăng nhập và địa chỉ IP", detail: "Có trong Supabase (Auth logs); GrowDesk chưa hiển thị tại đây.", state: "provider", href: "https://supabase.com/docs/guides/auth/audit-logs", external: true },
+  { title: "Xác thực hai lớp (2FA)", detail: "Chưa bật cho tài khoản quản trị. Nên làm trước khi mở rộng đội ngũ.", state: "off", href: "https://supabase.com/docs/guides/auth/auth-mfa", external: true },
+  { title: "Phát hiện đăng nhập bất thường", detail: "Chưa có cảnh báo khi đăng nhập từ thiết bị hoặc nơi lạ.", state: "off" },
+  { title: "Khóa API cho đối tác", detail: "Chưa có: GrowDesk chưa mở API cho bên thứ ba.", state: "off" },
+];
+const stateLabels = { on: "Đang bật", provider: "Do Supabase quản lý", off: "Chưa có" } as const;
+
+export default async function SecurityPage({ searchParams }: { searchParams: Promise<{ page?: string; kind?: string }> }) {
+  await connection();
+  const [client, query] = await Promise.all([createClient(), searchParams]);
+  await requirePlatformPermission(client, "system.manage");
+  const db = createAdminClient();
+  const page = typeof query.page === "string" && /^[1-9]\d{0,4}$/.test(query.page) ? Number(query.page) : 1;
+  const kind = typeof query.kind === "string" && Object.hasOwn(auditKindLabels, query.kind) ? (query.kind as AuditKind) : undefined;
+  const now = new Date().getTime();
+
+  const [log, recent, admins, staff, rejected] = await Promise.all([
+    loadAdminAudit({ client, db, kind, offset: (page - 1) * pageSize, limit: pageSize }),
+    loadAdminAudit({ client, db, since: new Date(now - 30 * dayMs).toISOString(), limit: 500 }),
+    db.from("platform_admins").select("user_id", { count: "exact", head: true }),
+    client.from("platform_staff_roles").select("user_id", { count: "exact", head: true }),
+    db.from("monitor_samples").select("id", { count: "exact", head: true }).eq("kind", "api").in("status", [401, 403]).gte("created_at", new Date(now - 7 * dayMs).toISOString()),
+  ]);
+  const show = (result: { count: number | null; error: unknown }) => (result.error ? "—" : (result.count ?? 0).toLocaleString("vi-VN"));
+  const href = (next: { kind?: AuditKind; page?: number }) => {
+    const params = new URLSearchParams();
+    if (next.kind) params.set("kind", next.kind);
+    if (next.page && next.page > 1) params.set("page", String(next.page));
+    const q = params.toString();
+    return `/admin/security${q ? `?${q}` : ""}#nhat-ky`;
+  };
+  const offCount = protections.filter((p) => p.state === "off").length;
+
+  return (
+    <main className="admin-content security-page">
+      <header className="security-heading">
+        <div>
+          <div className="dashboard-kicker">HỆ THỐNG / BẢO MẬT</div>
+          <h1 className="admin-page-title">Quản lý bảo mật</h1>
+          <p>Các lớp bảo vệ đang có và nhật ký những gì quản trị viên đã thay đổi.</p>
+        </div>
+        <Link className="security-secondary" href="/admin/monitoring/security">Giám sát bảo mật →</Link>
+      </header>
+
+      <section className="security-stats" aria-label="Chỉ số bảo mật">
+        <Link href="/admin/admins"><small>Quản trị viên</small><strong>{show(admins)}</strong><span>Toàn quyền nền tảng</span></Link>
+        <Link href="/admin/roles"><small>Nhân viên có vai trò</small><strong>{show(staff)}</strong><span>Quyền giới hạn theo vai trò</span></Link>
+        <a href="#nhat-ky"><small>Thay đổi quản trị</small><strong>{recent.events.length.toLocaleString("vi-VN")}{recent.more && "+"}</strong><span>30 ngày qua</span></a>
+        <Link href="/admin/monitoring/security?hours=168"><small>Truy cập bị từ chối</small><strong>{show(rejected)}</strong><span>401/403 trong 7 ngày</span></Link>
+      </section>
+
+      <section className="security-panel" aria-labelledby="security-protections">
+        <header><div><h2 id="security-protections">Lớp bảo vệ</h2><p>Theo cấu hình trong mã nguồn GrowDesk. {offCount ? `${offCount} mục chưa có.` : "Đã có đủ các mục."}</p></div></header>
+        <ul className="security-protections">{protections.map((p) => <li key={p.title} data-state={p.state}>
+          <span className="security-mark" aria-hidden="true">{p.state === "on" ? "✓" : p.state === "provider" ? "S" : "!"}</span>
+          <div><b>{p.title}</b><small>{p.detail}</small></div>
+          <span className="security-state">{stateLabels[p.state]}</span>
+          {p.href ? <a className="security-more" href={p.href} {...(p.external ? { target: "_blank", rel: "noreferrer" } : {})}>{p.external ? "Tài liệu ↗" : "Xem →"}</a> : <span className="security-more" aria-hidden="true" />}
+        </li>)}</ul>
+      </section>
+
+      <section className="security-panel" id="nhat-ky" aria-labelledby="security-log">
+        <header>
+          <div><h2 id="security-log">Nhật ký quản trị</h2><p>Mới nhất trước. Chỉ ghi các thao tác qua trang quản trị; thay đổi trực tiếp trong database không có ở đây.</p></div>
+        </header>
+        <nav className="security-tabs" aria-label="Lọc theo loại">
+          <Link href={href({})} aria-current={!kind ? "true" : undefined}>Tất cả</Link>
+          {(Object.keys(auditKindLabels) as AuditKind[]).map((k) => <Link key={k} href={href({ kind: k })} aria-current={kind === k ? "true" : undefined}>{auditKindLabels[k]}</Link>)}
+        </nav>
+        {log.missing.length > 0 && <p className="security-note">Chưa có nhật ký {log.missing.map((k) => auditKindLabels[k].toLowerCase()).join(", ")}: cần chạy migration tương ứng (nhật ký tài khoản: 202612040001_admin_account_audit.sql).</p>}
+        {log.failed.length > 0 && <p className="security-note is-error" role="alert">Không đọc được nhật ký {log.failed.map((k) => auditKindLabels[k].toLowerCase()).join(", ")}.</p>}
+        {log.events.length ? <ol className="security-log">{log.events.map((e) => <li key={e.id} data-tone={e.tone}>
+          <span className="security-kind">{auditKindLabels[e.kind]}</span>
+          <div className="security-log-copy"><b>{e.href ? <Link href={e.href}>{e.title}</Link> : e.title}</b><small>{e.detail}</small></div>
+          <div className="security-log-meta"><span>{e.actor}</span><time dateTime={e.at}>{clock.format(new Date(e.at))}</time></div>
+        </li>)}</ol> : <p className="security-empty">{kind ? `Chưa có thay đổi ${auditKindLabels[kind].toLowerCase()} nào.` : "Chưa có thay đổi nào được ghi nhận."}</p>}
+        {(page > 1 || log.more) && <nav className="security-pagination" aria-label="Phân trang nhật ký">
+          <span>Trang {page}</span>
+          <div>{page > 1 && <Link href={href({ kind, page: page - 1 })}>← Mới hơn</Link>}{log.more && <Link href={href({ kind, page: page + 1 })}>Cũ hơn →</Link>}</div>
+        </nav>}
+      </section>
+    </main>
+  );
 }
