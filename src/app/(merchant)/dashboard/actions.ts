@@ -1354,7 +1354,7 @@ export async function updateTableOrderStatus(formData: FormData) {
   redirect(`${tableOrdersPath}?message=table-order-updated`);
 }
 
-/** Pays the rounds shown on the table's bill (store_settle_table_bill refuses a changed bill). */
+/** Pays the rounds shown on the table's bill with how the guest paid (the database refuses a changed bill). */
 export async function settleTableBill(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
@@ -1366,9 +1366,13 @@ export async function settleTableBill(formData: FormData) {
   // Optional coupon for the whole bill; the database checks it again (dates, uses, minimum, plan).
   const promotionCode = formText(formData, "promotion_code").toUpperCase();
   if (promotionCode && !/^[A-Z0-9][A-Z0-9-]{2,23}$/.test(promotionCode)) redirect(`${tableOrdersPath}?message=table-bill-promotion-failed`);
-  const { data, error } = await supabase.rpc("store_settle_table_bill", {
-    p_store_id: storeId, p_table_id: tableId, p_order_ids: orderIds, ...(promotionCode ? { p_promotion_code: promotionCode } : {}),
-  });
+  // How the guest paid (cash or transfer), recorded with the payment for the end-of-day report.
+  const counterMethod = formText(formData, "counter_payment_method");
+  if (counterMethod !== "cash" && counterMethod !== "bank_transfer") redirect(`${tableOrdersPath}?message=table-bill-failed`);
+  const bill = { p_store_id: storeId, p_table_id: tableId, p_order_ids: orderIds, ...(promotionCode ? { p_promotion_code: promotionCode } : {}) };
+  let { data, error } = await supabase.rpc("store_settle_table_bill_paid_with", { ...bill, p_counter_method: counterMethod });
+  // Before migration 202612040005 only the former function exists: pay without recording the method.
+  if (error?.code === "PGRST202") ({ data, error } = await supabase.rpc("store_settle_table_bill", bill));
   if (error) {
     const reason = error.message.includes("unconfirmed") ? "table-bill-unconfirmed-failed"
       : error.message.includes("changed") ? "table-bill-changed-failed"

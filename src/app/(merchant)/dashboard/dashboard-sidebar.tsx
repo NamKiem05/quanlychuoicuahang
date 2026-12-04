@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import "./dashboard-sidebar.css";
 
-type MenuItem = { href?: string; label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; planFeature?: PlanFeature; hideForFood?: boolean; foodOnly?: boolean; feature?: MvpFeature };
+type MenuItem = { href?: string; label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; planFeature?: PlanFeature; hideForFood?: boolean; foodOnly?: boolean; feature?: MvpFeature; ownerOnly?: boolean };
 /** Items outside the MVP scope are hidden; items without a page are "Sắp có" entries. */
 const inMvpScope = (item: MenuItem) => item.href ? !item.feature || featureEnabled(item.feature) : featureEnabled("comingSoon");
 const groups: { label: string; items: MenuItem[] }[] = [
@@ -49,7 +49,8 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/dashboard/tickets", label: "Yêu cầu hỗ trợ", icon: "headset" },
     { label: "Chat khách hàng", icon: "support" },
     { href: "/dashboard/notifications", label: "Thông báo", icon: "bell" },
-    { label: "Báo cáo & thống kê", icon: "chart" },
+    // Money of the store: owner only (themePermissions is null for the owner).
+    { href: "/dashboard/end-of-day", label: "Báo cáo cuối ngày", icon: "chart", ownerOnly: true },
     { href: "/dashboard/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },
   ] },
   { label: "Hệ thống", items: [
@@ -122,7 +123,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     };
   }, [storeId, mode]);
   const visibleGroups = (storeName ? groups : groups.slice(0, 1)).map((group) => ({ ...group, items: group.items.filter(item=>{
-    if (!inMvpScope(item) || (mode === "food" && item.hideForFood) || (mode !== "food" && item.foodOnly)) return false;
+    if (!inMvpScope(item) || (mode === "food" && item.hideForFood) || (mode !== "food" && item.foodOnly) || (item.ownerOnly && themePermissions !== null)) return false;
     const entry=storeThemeMenu.find(v=>item.href==="/dashboard/themes/"+v.slug);return (!entry||hasThemePermission(themePermissions,entry.permission))&&(brandsEnabled||item.href!=="/dashboard/brands")}).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Quản lý thực đơn" } : item) }));
   // Food stores get the dine-in board in the bottom bar; coupon codes move to the "Cài đặt" menu.
   const mobileMainHrefs = ["/dashboard", "/dashboard/online-orders", "/dashboard/menu", mode === "food" ? "/dashboard/table-orders" : "/dashboard/promotions"];

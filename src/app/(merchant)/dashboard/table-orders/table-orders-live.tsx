@@ -49,6 +49,9 @@ export function BillSettle({ storeSlug, tableId, tableName, orderIds, total, dis
   const [applied, setApplied] = useState<{ code: string; discount: number } | null>(null);
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState("");
+  // How the guest pays, kept on the bill for the end-of-day cash reconciliation (202612040005).
+  const [method, setMethod] = useState<"cash" | "bank_transfer">("cash");
+  const methodLabel = method === "cash" ? "tiền mặt" : "chuyển khoản";
   const payable = applied ? Math.max(0, total - applied.discount) : total;
 
   async function apply() {
@@ -81,12 +84,17 @@ export function BillSettle({ storeSlug, tableId, tableName, orderIds, total, dis
             <button type="button" disabled={checking || !code.trim()} onClick={() => void apply()}>{checking ? "Đang kiểm tra…" : "Áp dụng"}</button>
           </div>)}
       {message && <p className="to-promo-message" role="alert">{message}</p>}
+      <fieldset className="to-pay-method" disabled={disabled}>
+        <legend>Khách trả bằng</legend>
+        <label><input type="radio" name="counter_payment_method" value="cash" checked={method === "cash"} onChange={() => setMethod("cash")} />Tiền mặt</label>
+        <label><input type="radio" name="counter_payment_method" value="bank_transfer" checked={method === "bank_transfer"} onChange={() => setMethod("bank_transfer")} />Chuyển khoản</label>
+      </fieldset>
       <dl className="to-bill-lines">
         {applied && <><div><dt>Tạm tính</dt><dd>{money(total)}</dd></div><div className="is-discount"><dt>Giảm giá ({applied.code})</dt><dd>−{money(applied.discount)}</dd></div></>}
         <div className="is-total"><dt>{applied ? "Khách trả" : "Tổng bàn"}</dt><dd>{money(payable)}</dd></div>
       </dl>
       <ConfirmSubmit className="to-settle" disabled={disabled}
-        message={applied ? `Thu ${money(payable)} của ${tableName} (mã ${applied.code} giảm ${money(applied.discount)}) và đóng hóa đơn?` : `Thu ${money(total)} của ${tableName} và đóng hóa đơn?`}>
+        message={applied ? `Thu ${money(payable)} bằng ${methodLabel} của ${tableName} (mã ${applied.code} giảm ${money(applied.discount)}) và đóng hóa đơn?` : `Thu ${money(total)} bằng ${methodLabel} của ${tableName} và đóng hóa đơn?`}>
         Thu tiền · {money(payable)}
       </ConfirmSubmit>
     </form>
