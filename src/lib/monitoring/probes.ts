@@ -1,9 +1,11 @@
 import 'server-only';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { recordSample } from './collector';
+import { recordSample, type Sample } from './collector';
 
-export async function probeSupabase(timeout:number) {
+type SaveSample = (sample: Sample) => void | Promise<void>;
+
+export async function probeSupabase(timeout:number, saveSample: SaveSample = recordSample) {
  const {url,publishableKey}=getSupabaseEnv();
  const checks=[{name:'Auth',url:new URL('/auth/v1/health',url).href,internal:true},{name:'Storage',url:new URL('/storage/v1/status',url).href,internal:true}];
  for(const [name,key] of [['SePay','PAYMENT'],['GHN','SHIPPING'],['Email','EMAIL'],['AI','AI'],['Domain / SSL','DOMAIN']]){
@@ -20,16 +22,16 @@ export async function probeSupabase(timeout:number) {
    state=response.ok?(performance.now()-start>timeout*0.75?'Degraded':'Operational'):status>=500?'Major Outage':'Unknown';
   } catch { state='Unknown'; }
   const duration=Math.round(performance.now()-start);
-  recordSample({kind:'service',source:name,status,duration_ms:duration});
+  await saveSample({kind:'service',source:name,status,duration_ms:duration});
   return {name,state,duration};
  }));
 }
 
 /** Times one read through the Supabase Data API (service role) and records it like the other probes. */
-export async function probeDataApi(timeout:number) {
+export async function probeDataApi(timeout:number, saveSample: SaveSample = recordSample) {
  const start=performance.now();
  const result=await createAdminClient().from('stores').select('id').limit(1).abortSignal(AbortSignal.timeout(timeout));
  const duration=Math.round(performance.now()-start);
- recordSample({kind:'database',source:'Supabase Data API',status:result.error?503:200,duration_ms:duration});
+ await saveSample({kind:'database',source:'Supabase Data API',status:result.error?503:200,duration_ms:duration});
  return {name:'Data API',state:result.error?'Major Outage':duration>timeout*0.75?'Degraded':'Operational',duration};
 }

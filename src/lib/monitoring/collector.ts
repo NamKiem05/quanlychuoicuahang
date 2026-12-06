@@ -3,15 +3,17 @@ import { after } from 'next/server';
 import { exportSample } from './adapters';
 import { createAdminClient } from '@/lib/supabase/admin';
 
-type Sample = { source: string; kind: 'api' | 'database' | 'application' | 'service'; method?: string; status: number; duration_ms?: number; stack_frames?:string[]; trace_id?:string };
+export type Sample = { source: string; kind: 'api' | 'database' | 'application' | 'service'; method?: string; status: number; duration_ms?: number; stack_frames?:string[]; trace_id?:string };
 
 export async function persistSample(sample: Sample) {
   try {
     const { error } = await createAdminClient().from('monitor_samples').insert({...sample,environment:process.env.VERCEL_ENV??process.env.NODE_ENV}).abortSignal(AbortSignal.timeout(2500));
-    if (error) console.warn('GrowDesk monitoring: sample write failed');
+    if (!error) return true;
+    console.warn('GrowDesk monitoring: sample write failed');
   } catch {
     console.warn('GrowDesk monitoring: collector unavailable');
   }
+  return false;
 }
 
 export function recordSample(sample: Sample) {

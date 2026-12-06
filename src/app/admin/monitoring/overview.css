@@ -168,6 +168,27 @@
 @media (max-width: 1280px) { .mon-tiles-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .mon-tiles-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mon-tiles-5 .mon-tile-caption { white-space: normal; }
+
+.mon-resource-gauge {
+  position: relative;
+  display: grid;
+  width: min(100%, 132px);
+  aspect-ratio: 2 / 1;
+  place-items: end center;
+  overflow: hidden;
+  margin: 8px auto 4px;
+}
+.mon-resource-gauge-arc {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  mask-image: radial-gradient(circle closest-side, transparent 75%, black 76%);
+}
+.mon-resource-gauge .mon-tile-value {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
 @media (max-width: 560px) {
   /* Setup guide: one block per variable instead of a cramped table. */
   .mon-setup thead { display: none; }

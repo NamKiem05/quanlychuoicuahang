@@ -52,11 +52,12 @@ export default async function InfrastructurePage({ hours }: { hours: number }) {
 
   const configured = Boolean(process.env.MONITOR_PROMETHEUS_URL);
   const missingQueries = envNames.filter((name) => !process.env[`MONITOR_PROMQL_${name}`]);
-  const failing = metrics.filter((m) => !m.points.length && m.state !== "Not Available · chưa cấu hình Prometheus");
+  const available = metrics.filter((m) => m.latest);
+  const unavailable = metrics.filter((m) => !m.latest);
   const banner: { tone: Tone; title: string; detail: string } = !configured
     ? { tone: "neutral", title: "Chưa kết nối nguồn đo máy chủ", detail: "CPU, RAM, ổ đĩa và mạng của máy chủ ứng dụng cần Prometheus (hướng dẫn bên dưới). Database và dịch vụ Supabase vẫn được đo trực tiếp." }
-    : failing.length ? { tone: "serious", title: `Chưa đọc được ${failing.length} chỉ số từ Prometheus`, detail: failing.map((m) => `${m.label}: ${m.state}`).join(" · ") }
-      : { tone: "good", title: "Đang nhận số liệu máy chủ từ Prometheus", detail: `${metrics.filter((m) => m.points.length).length}/5 chỉ số có dữ liệu trong khoảng thời gian này.` };
+    : unavailable.length ? { tone: "warning", title: `${available.length}/${metrics.length} chỉ số có dữ liệu`, detail: unavailable.map((m) => `${m.label}: ${m.state}`).join(" · ") }
+      : { tone: "good", title: "Đang nhận số liệu máy chủ từ Prometheus", detail: "Có dữ liệu cho tất cả chỉ số trong khoảng thời gian đã chọn." };
 
   // Supabase latency history on the same continuous axis as the overview.
   const { buckets, step, granularity } = timeAxis(hours, now);
@@ -82,25 +83,34 @@ export default async function InfrastructurePage({ hours }: { hours: number }) {
         {serverMetrics.map((def) => {
           const metric = metrics.find((m) => m.label === def.key);
           const points = metric?.points ?? [];
-          const latest = points.length ? points[points.length - 1].value : null;
-          return <article key={def.key} className="mon-tile" data-empty={!points.length || undefined}>
+          const latest = metric?.latest;
+          const value = latest?.value ?? null;
+          const angle = Math.min(100, Math.max(0, value ?? 0)) * 1.8;
+          return <article key={def.key} className="mon-tile" data-empty={!latest || undefined}>
             <span className="mon-tile-label">{def.label}</span>
-            <strong className="mon-tile-value">{points.length ? show(latest, def.format) : "—"}</strong>
-            <span className="mon-tile-caption">{!configured ? "Chưa kết nối Prometheus" : points.length ? `cập nhật ${monitorClock.format(new Date(points[points.length - 1].time))}` : metric?.state}</span>
-            {points.length > 1 && <Sparkline values={points.map((p) => p.value)} label={`Xu hướng ${def.label}`} />}
+            {def.format === "percent" ? (
+              <div className="mon-resource-gauge">
+                <span className="mon-resource-gauge-arc" aria-hidden="true"
+                  style={{ background: `conic-gradient(from 270deg, var(--mon-series-1) ${angle}deg, var(--mon-line) ${angle}deg 180deg, transparent 180deg)` }} />
+                <strong className="mon-tile-value">{show(value, def.format)}</strong>
+              </div>
+            ) : <strong className="mon-tile-value">{show(value, def.format)}</strong>}
+            <span className="mon-tile-caption">{!configured ? "Chưa kết nối Prometheus" : latest ? `Mẫu gần nhất lúc ${monitorClock.format(new Date(latest.time))}` : metric?.state}</span>
+            {def.format !== "percent" && points.length > 1 && <Sparkline values={points.map((p) => p.value)} label={`Xu hướng ${def.label}`} />}
           </article>;
         })}
       </section>
 
-      {configured && metrics.some((m) => m.points.length) && <div className="mon-grid">
+      {available.length > 0 && <><div className="mon-grid">
         {serverMetrics.filter((def) => def.format !== "duration").map((def) => {
-          const points = metrics.find((m) => m.label === def.key)?.points ?? [];
+          const metric = metrics.find((m) => m.label === def.key);
+          const points = metric?.points ?? [];
           return <TimeChart key={def.key} title={def.label} subtitle={def.format === "percent" ? "Phần trăm sử dụng" : "Byte mỗi giây"} kind="line"
             format={def.format as ValueFormat} granularity={hours <= 24 ? "hour" : "day"} buckets={points.map((p) => p.time)}
-            emptyText={metrics.find((m) => m.label === def.key)?.state}
+            emptyText={metric?.state}
             series={[{ key: def.key, label: def.label, color: "var(--mon-series-1)", values: points.map((p) => p.value) }]} />;
         })}
-      </div>}
+      </div><p className="mon-footnote">Đường biểu đồ ngắt ở những mốc Prometheus không trả về số đo.</p></>}
 
       {(!configured || missingQueries.length > 0) && <details className="mon-panel mon-setup" open={!configured}>
         <summary>{configured ? `Còn thiếu ${missingQueries.length} truy vấn Prometheus` : "Cách kết nối số liệu máy chủ"}</summary>
@@ -147,7 +157,7 @@ export default async function InfrastructurePage({ hours }: { hours: number }) {
         <div className="mon-wide">
           <TimeChart title="Độ trễ dịch vụ Supabase" subtitle="Thời gian phản hồi trung bình của các lần đo trong từng mốc" kind="line" format="ms"
             granularity={granularity} buckets={buckets.map((t) => new Date(t).toISOString())}
-            emptyText="Chưa có lần đo nào trong khoảng thời gian này."
+            emptyText={history.problem ?? "Chưa có lần đo nào trong khoảng thời gian này."}
             series={latency.map((s) => ({ key: s.source, label: s.label, color: s.color, values: s.sum.map((sum, i) => (s.n[i] ? sum / s.n[i] : null)) }))} />
         </div>
       </div>

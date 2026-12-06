@@ -25,12 +25,12 @@ Nếu pg_cron đã bật khi áp dụng migration, lịch đánh giá cảnh bá
 
 Migration tạo 5 quy tắc mặc định nếu bảng `monitor_rules` đang trống: tỷ lệ lỗi API trên 25 %, API chậm hơn 3 giây, database chậm hơn 1,5 giây, có tác vụ pg_cron thất bại, kiểm tra dịch vụ ngoài thất bại quá 2 lần. Các ngưỡng đo trong 15 phút (tác vụ nền: 10 phút) và chỉnh được tại Cấu hình cảnh báo.
 
-pg_cron tạo sự cố mỗi phút. Email được gửi khi có tiến trình gọi `POST /api/monitoring/collect`: endpoint đánh giá quy tắc rồi gửi mỗi sự cố mới đúng một lần tới email của các tài khoản trong `platform_admins`, bằng cấu hình SMTP của nền tảng (hoặc `GMAIL_USER` / `GMAIL_APP_PASSWORD` khi chưa cấu hình). Gửi lỗi thì lần gọi sau thử lại, tối đa 5 lần; trạng thái và lỗi hiện ở cột "Email cảnh báo" trong Lịch sử sự cố.
+pg_cron tạo sự cố mỗi phút. Khi có tiến trình gọi `POST /api/monitoring/collect`, endpoint chờ ghi các mẫu vừa đo, đánh giá quy tắc rồi gửi cảnh báo tới email của các tài khoản trong `platform_admins`. Hệ thống dùng SMTP của nền tảng hoặc cấu hình `GMAIL_USER` / `GMAIL_APP_PASSWORD`. Lỗi gửi có thể được thử lại vào lượt sau, tối đa 5 lần. Khi lưu kết quả gửi lỗi, collector thử lại thao tác ghi mà không gửi email lần nữa trong cùng lượt. Nếu vẫn không ghi được, API trả `alerts.unconfirmed`. Lượt sau có thể gửi lại sau khi hết thời gian giữ quyền xử lý.
 
 ### Thử trên máy
 
 1. Thêm vào `.env.local` một chuỗi ngẫu nhiên dài: `MONITOR_COLLECTOR_TOKEN=...` (ví dụ tạo bằng `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`), rồi khởi động lại `npm run dev`.
-2. Gọi: `curl -X POST -H "Authorization: Bearer <token>" http://localhost:3000/api/monitoring/collect`. Kết quả có dạng `{"evaluated":true,"alerts":{"sent":0,"failed":0,"error":null}}`.
+2. Gọi `curl -X POST -H "Authorization: Bearer <token>" http://localhost:3000/api/monitoring/collect`. Một lượt thành công khi chưa có sự cố trả về `{"samplesStored":true,"evaluated":true,"alerts":{"sent":0,"failed":0,"unconfirmed":0,"error":null}}`.
 3. Để có sự cố thử, tạm hạ ngưỡng một quy tắc (ví dụ "API phản hồi chậm" còn 1 ms), gọi lại lệnh trên, kiểm tra hộp thư rồi đặt lại ngưỡng và đóng sự cố.
 
 ### Đặt lịch khi ứng dụng có địa chỉ HTTPS công khai

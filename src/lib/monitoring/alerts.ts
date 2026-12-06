@@ -44,52 +44,75 @@ function message(incident: ClaimedIncident) {
   ];
   return {
     subject: `[GrowDesk] Cảnh báo ${severity.toLowerCase()}: ${incident.rule_name}`,
-    text: `${lines.join("\n")}\n\nEmail tự động từ hệ thống giám sát GrowDesk. Sự cố chỉ được gửi một lần; hãy tiếp nhận hoặc đóng nó trên trang cảnh báo.`,
+    text: `${lines.join("\n")}\n\nEmail tự động từ hệ thống giám sát GrowDesk. Hãy tiếp nhận hoặc đóng sự cố trên trang cảnh báo.`,
     html: `<p>${lines.map((line, index) => index === lines.length - 1 && link
       ? `Xem và xử lý: <a href="${escapeHtml(link)}">${escapeHtml(link)}</a>` : escapeHtml(line)).join("<br>")}</p>`
-      + "<p style=\"color:#64748b;font-size:13px\">Email tự động từ hệ thống giám sát GrowDesk. Sự cố chỉ được gửi một lần; hãy tiếp nhận hoặc đóng nó trên trang cảnh báo.</p>",
+      + "<p style=\"color:#64748b;font-size:13px\">Email tự động từ hệ thống giám sát GrowDesk. Hãy tiếp nhận hoặc đóng sự cố trên trang cảnh báo.</p>",
   };
 }
 
 /**
  * Emails the platform admins about incidents opened by monitor_evaluate() and not sent yet.
- * Each incident is claimed in the database first (lease), so concurrent runs never send it twice;
- * a failed send is retried by a later run (at most 5 attempts). Returns how many were sent.
+ * Claims keep concurrent runs from processing the same incident during the lease.
+ * Retry the database acknowledgement separately from SMTP delivery.
  */
 export async function dispatchIncidentAlerts(db: AdminClient) {
   const claimed = await db.rpc("monitor_claim_notifications");
-  if (claimed.error) return { sent: 0, failed: 0, error: "claim_failed" };
+  if (claimed.error) return { sent: 0, failed: 0, unconfirmed: 0, error: "claim_failed" };
   const incidents = (claimed.data ?? []) as ClaimedIncident[];
-  if (!incidents.length) return { sent: 0, failed: 0, error: null };
+  if (!incidents.length) return { sent: 0, failed: 0, unconfirmed: 0, error: null };
 
-  const finish = (id: string, error: string | null) => db.rpc("monitor_finish_notification", { target: id, error_text: error });
+  async function finish(id: string, reason: string | null) {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const result = await db.rpc("monitor_finish_notification", { target: id, error_text: reason })
+          .abortSignal(AbortSignal.timeout(2_500));
+        if (!result.error) return true;
+      } catch {
+        // Retry the database write without repeating the SMTP call.
+      }
+    }
+    return false;
+  }
+
+  async function failBatch(reason: string, error: string) {
+    const results = await Promise.all(incidents.map((incident) => finish(incident.id, reason)));
+    const unconfirmed = results.filter((saved) => !saved).length;
+    return { sent: 0, failed: incidents.length, unconfirmed, error };
+  }
   const recipients = await db.rpc("monitor_alert_recipients");
   const emails = ((recipients.data ?? []) as { email: string }[]).map((row) => row.email).filter(Boolean);
   if (recipients.error || !emails.length) {
-    await Promise.all(incidents.map((incident) => finish(incident.id, recipients.error ? "Không đọc được danh sách quản trị viên" : "Chưa có quản trị viên nền tảng có email")));
-    return { sent: 0, failed: incidents.length, error: "no_recipients" };
+    return failBatch(recipients.error ? "Không đọc được danh sách quản trị viên" : "Chưa có quản trị viên nền tảng có email", "no_recipients");
   }
 
   let mailer: Awaited<ReturnType<typeof applicationMailer>>;
   try {
     mailer = await applicationMailer();
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : "Chưa cấu hình email";
-    await Promise.all(incidents.map((incident) => finish(incident.id, reason)));
-    return { sent: 0, failed: incidents.length, error: "mailer_unavailable" };
+  } catch {
+    return failBatch("Không khởi tạo được dịch vụ gửi email", "mailer_unavailable");
   }
 
   let sent = 0;
+  let failed = 0;
+  let unconfirmed = 0;
   for (const incident of incidents) {
     const content = message(incident);
+    let reason: string | null = null;
     try {
       // Admins in Bcc: one email per incident, addresses not shown to each other.
-      await mailer.transporter.sendMail({ from: mailer.from, to: mailer.from, bcc: emails, ...content });
-      await finish(incident.id, null);
-      sent += 1;
-    } catch (error) {
-      await finish(incident.id, `Gửi email thất bại (lần ${incident.attempt}): ${error instanceof Error ? error.message : "lỗi không xác định"}`);
+      await mailer.transporter.sendMail({
+        from: mailer.from, to: mailer.from, bcc: emails,
+        messageId: `<monitor-incident-${incident.id}@${mailer.from.address.split("@").at(-1)}>`,
+        ...content,
+      });
+    } catch {
+      failed += 1;
+      reason = `Dịch vụ email báo lỗi khi gửi (lần ${incident.attempt})`;
     }
+    const saved = await finish(incident.id, reason);
+    if (!saved) unconfirmed += 1;
+    else if (reason === null) sent += 1;
   }
-  return { sent, failed: incidents.length - sent, error: null };
+  return { sent, failed, unconfirmed, error: unconfirmed ? "notification_status_unconfirmed" : null };
 }

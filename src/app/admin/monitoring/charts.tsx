@@ -74,7 +74,7 @@ export function TimeChart({ title, subtitle, kind, series, buckets, granularity,
   const innerW = Math.max(0, width - margin.left - margin.right);
   const innerH = height - margin.top - margin.bottom;
   const n = buckets.length;
-  const hasData = series.some((s) => s.values.some((v) => v != null && v > 0));
+  const hasData = series.some((s) => s.values.some((v) => v != null && Number.isFinite(v) && (kind === "line" || v > 0)));
 
   const max = useMemo(() => {
     if (stacked) return Math.max(0, ...buckets.map((_, i) => series.reduce((sum, s) => sum + (s.values[i] ?? 0), 0)));
