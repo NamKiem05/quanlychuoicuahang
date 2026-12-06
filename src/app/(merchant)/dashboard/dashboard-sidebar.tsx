@@ -49,6 +49,8 @@ const groups: { label: string; items: MenuItem[] }[] = [
   ] },
   { label: "Quản lý", items: [
     { href: "/dashboard/staff", label: "Nhân viên & phân quyền", icon: "admins", ownerOnly: true },
+    // Who handled which order and how much each one collected: owner only, like the staff page.
+    { href: "/dashboard/staff-activity", label: "Hoạt động nhân viên", icon: "history", ownerOnly: true },
     { href: "/dashboard/tickets", label: "Yêu cầu hỗ trợ", icon: "headset" },
     { label: "Chat khách hàng", icon: "support" },
     { href: "/dashboard/notifications", label: "Thông báo", icon: "bell" },

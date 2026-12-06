@@ -48,7 +48,7 @@ export function parseStorePermissions(value: unknown): StorePermission[] {
 /**
  * Dashboard pages a staff member may open, by path prefix (longest match wins). A page needs one of
  * the listed permissions; null means every member. Pages not listed are owner-only or open to all
- * as decided by the page itself (staff, end-of-day: owner checks in the page).
+ * as decided by the page itself (staff, staff-activity, end-of-day: owner checks in the page).
  */
 const pageRules: { path: string; exact?: boolean; any: StorePermission[] | null }[] = [
   { path: "/dashboard", exact: true, any: ["reports.view"] },

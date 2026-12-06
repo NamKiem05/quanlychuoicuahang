@@ -2007,6 +2007,67 @@ html[data-theme="dark"] .admin-platform-shell .store-staff-theme summary { color
 html[data-theme="dark"] .admin-platform-shell .store-staff-empty { border: 1px dashed #2e4156; color: #9aabc8; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-page :is(a, button, summary):focus-visible { outline: 2px solid #3a5170; }
 
+/* src/app/(merchant)/dashboard/staff-activity/staff-activity.css */
+html[data-theme="dark"] .admin-platform-shell .sa-kicker { color: #9fb0cc; }
+html[data-theme="dark"] .admin-platform-shell .sa-head h1 { color: #c3d4ed; }
+html[data-theme="dark"] .admin-platform-shell .sa-head p { color: #a0b0cc; }
+html[data-theme="dark"] .admin-platform-shell .sa-days { border: 1px solid #2b3e54; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .sa-days > a,
+html[data-theme="dark"] .admin-platform-shell .sa-days > span { color: #b6c9e2; }
+html[data-theme="dark"] .admin-platform-shell .sa-days > a:hover { background: #19283d; }
+html[data-theme="dark"] .admin-platform-shell .sa-days > a.sa-today { color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .sa-page .sa-days input { border: 1px solid #2a3a51; background: #111b2c; color: #c3d2e8; }
+html[data-theme="dark"] .admin-platform-shell .sa-days button { background: #1a293e; color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .sa-blocked,
+html[data-theme="dark"] .admin-platform-shell .sa-empty { border: 1px solid #293a50; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .sa-empty-icon { background: #162742; color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .sa-blocked b,
+html[data-theme="dark"] .admin-platform-shell .sa-empty b { color: #c2d3e9; }
+html[data-theme="dark"] .admin-platform-shell .sa-blocked p,
+html[data-theme="dark"] .admin-platform-shell .sa-empty p { color: #a0b0cc; }
+html[data-theme="dark"] .admin-platform-shell .sa-blocked a { color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .sa-kpi { border: 1px solid #293a50; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .sa-kpi > span { color: #aab8d1; }
+html[data-theme="dark"] .admin-platform-shell .sa-kpi > strong { color: #c3d4ed; }
+html[data-theme="dark"] .admin-platform-shell .sa-kpi.is-money > strong { color: #aef0d2; }
+html[data-theme="dark"] .admin-platform-shell .sa-kpi > small { color: #9aabc9; }
+html[data-theme="dark"] .admin-platform-shell .sa-panel { border: 1px solid #293a50; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .sa-panel-head h2 { color: #c2d3e9; }
+html[data-theme="dark"] .admin-platform-shell .sa-panel-head > span { color: #9aabc9; }
+html[data-theme="dark"] .admin-platform-shell .sa-person { border: 1px solid #28384e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .sa-person:hover { border-color: #30435e; background: #12233d; }
+html[data-theme="dark"] .admin-platform-shell .sa-person[aria-current] { background: #12233f; }
+html[data-theme="dark"] .admin-platform-shell .sa-person[data-former] .sa-avatar { background: #162237; color: #9aabc9; }
+html[data-theme="dark"] .admin-platform-shell .sa-avatar { background: #162742; color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .sa-person-name b { color: #c3d4ed; }
+html[data-theme="dark"] .admin-platform-shell .sa-person-name small { color: #a0b0cc; }
+html[data-theme="dark"] .admin-platform-shell .sa-person-stats div { background: #1c2736; }
+html[data-theme="dark"] .admin-platform-shell .sa-person-stats dt { color: #a0b0cc; }
+html[data-theme="dark"] .admin-platform-shell .sa-person-stats dd { color: #c3d4ed; }
+html[data-theme="dark"] .admin-platform-shell .sa-person-stats div[data-warn] dd { color: #e69d90; }
+html[data-theme="dark"] .admin-platform-shell .sa-person-money { background: #1d382a; color: #b9e0cd; }
+html[data-theme="dark"] .admin-platform-shell .sa-person-money b { color: #aef0d2; }
+html[data-theme="dark"] .admin-platform-shell .sa-person-money .is-refund,
+html[data-theme="dark"] .admin-platform-shell .sa-person-money .is-refund b { color: #e5a499; }
+html[data-theme="dark"] .admin-platform-shell .sa-hour h3 { background: #1d2736; }
+html[data-theme="dark"] .admin-platform-shell .sa-hour h3 span { color: #c3d4ed; }
+html[data-theme="dark"] .admin-platform-shell .sa-hour h3 small { color: #9aabc9; }
+html[data-theme="dark"] .admin-platform-shell .sa-timeline li { --tone-bg: #162742; }
+html[data-theme="dark"] .admin-platform-shell .sa-timeline li + li { border-top: 1px solid #283449; }
+html[data-theme="dark"] .admin-platform-shell .sa-timeline li[data-tone="kitchen"] { --tone-bg: #453416; }
+html[data-theme="dark"] .admin-platform-shell .sa-timeline li[data-tone="done"] { --tone-bg: #213c2d; }
+html[data-theme="dark"] .admin-platform-shell .sa-timeline li[data-tone="money"] { --tone-bg: #213e3a; }
+html[data-theme="dark"] .admin-platform-shell .sa-timeline li[data-tone="refuse"] { --tone-bg: #411a16; }
+html[data-theme="dark"] .admin-platform-shell .sa-timeline a:hover { background: #1e2734; }
+html[data-theme="dark"] .admin-platform-shell .sa-timeline time { color: #a0b0cc; }
+html[data-theme="dark"] .admin-platform-shell .sa-line b { color: #c3d4ed; }
+html[data-theme="dark"] .admin-platform-shell .sa-code { color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .sa-place { background: #222b35; color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .sa-who { color: #b6c9e2; }
+html[data-theme="dark"] .admin-platform-shell .sa-amount { color: #aef0d2; }
+html[data-theme="dark"] .admin-platform-shell .sa-timeline li[data-tone="refuse"] .sa-amount { color: #e5a499; }
+html[data-theme="dark"] .admin-platform-shell .sa-more { color: #9aabc9; }
+
 /* src/app/(merchant)/dashboard/tables/tables.css */
 html[data-theme="dark"] .admin-platform-shell .tables-page { --tables-ink: #d6e9e0; --tables-muted: #acbad2; --tables-line: #2c3b54; }
 html[data-theme="dark"] .admin-platform-shell .tables-alert { border: 1px solid #5b3b2f; background: #402013; color: #e9b6a8; }

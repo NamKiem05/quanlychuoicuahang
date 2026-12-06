@@ -277,3 +277,6 @@ html[data-theme="dark"] .admin-platform-shell .table-orders-page { --to-ink: var
 html[data-theme="dark"] .admin-platform-shell .table-orders-page :is(.to-qty, .to-bill-badge, .kb-count) { background: var(--dk-accent-bg) !important; color: var(--dk-ink) !important; }
 html[data-theme="dark"] .admin-platform-shell .table-orders-page .to-settle { background: #2563eb !important; color: #fff !important; }
 html[data-theme="dark"] .admin-platform-shell .table-orders-page .to-settle:hover { background: #1d4ed8 !important; }
+
+/* Staff activity: the action count chip is a dark fill in light mode. */
+html[data-theme="dark"] .admin-platform-shell .sa-person-count { background: var(--dk-accent-bg) !important; color: var(--dk-ink) !important; }
