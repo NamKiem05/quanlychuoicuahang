@@ -2148,6 +2148,41 @@ html[data-theme="dark"] .admin-platform-shell .sm-panel .cs-table-wrap { backgro
 html[data-theme="dark"] .admin-platform-shell .sm-people li { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .sm-blocked { background: #111b2c; }
 
+/* src/app/(merchant)/dashboard/customers/customers.css */
+html[data-theme="dark"] .admin-platform-shell .cu-page { --cu-ink: #d0dbed; --cu-muted: #a6b5cf; --cu-line: #2b3a4f; }
+html[data-theme="dark"] .admin-platform-shell .cu-button.is-ghost { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cu-button.is-ghost:hover { background: #142541; }
+html[data-theme="dark"] .admin-platform-shell .cu-kpi { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cu-kpi[data-tone="blue"] .cu-kpi-icon { background: #142544; color: #7ba5f2; }
+html[data-theme="dark"] .admin-platform-shell .cu-kpi[data-tone="green"] .cu-kpi-icon { background: #203c2d; color: #a7f1cc; }
+html[data-theme="dark"] .admin-platform-shell .cu-kpi[data-tone="violet"] .cu-kpi-icon { background: #231641; color: #9c7ee4; }
+html[data-theme="dark"] .admin-platform-shell .cu-kpi[data-tone="amber"] .cu-kpi-icon { background: #493615; color: #f7d096; }
+html[data-theme="dark"] .admin-platform-shell .cu-card { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cu-segment { background: #1e2734; }
+html[data-theme="dark"] .admin-platform-shell .cu-segment span { background: #212b3a; }
+html[data-theme="dark"] .admin-platform-shell .cu-segment:hover { border-color: #2f3f5b; }
+html[data-theme="dark"] .admin-platform-shell .cu-segment[aria-current="page"] span { background: rgb(17 27 44 / 22%); }
+html[data-theme="dark"] .admin-platform-shell .cu-page .cu-search input,
+html[data-theme="dark"] .admin-platform-shell .cu-page .cu-sort select { border: 1px solid #2e3f5a; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cu-table th { background: #1d2535; }
+html[data-theme="dark"] .admin-platform-shell .cu-table td { border-bottom: 1px solid #29374a; }
+html[data-theme="dark"] .admin-platform-shell .cu-table tbody tr:hover { background: #16223a; }
+html[data-theme="dark"] .admin-platform-shell .cu-tag { background: #222b35; color: #b2bfd6; }
+html[data-theme="dark"] .admin-platform-shell .cu-tag[data-kind="new"] { background: #231641; color: #a287e2; }
+html[data-theme="dark"] .admin-platform-shell .cu-tag[data-kind="loyal"] { background: #203c2d; color: #aef0d1; }
+html[data-theme="dark"] .admin-platform-shell .cu-tag[data-kind="lapsed"] { background: #493615; color: #f8d6a3; }
+html[data-theme="dark"] .admin-platform-shell .cu-go a:hover { background: #142541; }
+html[data-theme="dark"] .admin-platform-shell .cu-avatar[data-hue="0"] { background: #142544; color: #7ba5f2; }
+html[data-theme="dark"] .admin-platform-shell .cu-avatar[data-hue="1"] { background: #203c2d; color: #a7f1cc; }
+html[data-theme="dark"] .admin-platform-shell .cu-avatar[data-hue="2"] { background: #231641; color: #9c7ee4; }
+html[data-theme="dark"] .admin-platform-shell .cu-avatar[data-hue="3"] { background: #493615; color: #f7d096; }
+html[data-theme="dark"] .admin-platform-shell .cu-avatar[data-hue="4"] { background: #421625; color: #e491b2; }
+html[data-theme="dark"] .admin-platform-shell .cu-avatar[data-hue="5"] { background: #203d3f; color: #a2f1f7; }
+html[data-theme="dark"] .admin-platform-shell .cu-bar { background: #222a36; }
+html[data-theme="dark"] .admin-platform-shell .cu-status { background: #222b35; color: #b2bfd6; }
+html[data-theme="dark"] .admin-platform-shell .cu-status[data-status="completed"] { background: #203c2d; color: #aef0d1; }
+html[data-theme="dark"] .admin-platform-shell .cu-status:is([data-status="cancelled"], [data-status="rejected"]) { background: #401616; color: #ea9696; }
+
 /* src/app/(merchant)/dashboard/tables/tables.css */
 html[data-theme="dark"] .admin-platform-shell .tables-page { --tables-ink: #d6e9e0; --tables-muted: #acbad2; --tables-line: #2c3b54; }
 html[data-theme="dark"] .admin-platform-shell .tables-alert { border: 1px solid #5b3b2f; background: #402013; color: #e9b6a8; }

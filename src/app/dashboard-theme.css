@@ -311,3 +311,12 @@ html[data-theme="dark"] .admin-platform-shell .cs-page .sm-stats .is-total { bac
 html[data-theme="dark"] .admin-platform-shell .cs-page .sm-stats .is-total dd { color: #6ee7a0 !important; }
 html[data-theme="dark"] .admin-platform-shell .cs-page .sm-avatar { background: #1b3156 !important; color: #8ab4ff !important; }
 html[data-theme="dark"] .admin-platform-shell .cs-page :is(.sm-panel, .sm-people li, .sm-panel .cs-table-wrap) { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; }
+
+/* Customers: palette variables read as text and border colours (skipped by the generator). */
+html[data-theme="dark"] .admin-platform-shell .cu-page { --cu-ink: var(--dk-ink); --cu-muted: var(--dk-ink-3); --cu-line: var(--dk-line); --cu-blue: #6aa3ff; }
+html[data-theme="dark"] .admin-platform-shell .cu-page :is(.cu-card, .cu-kpi) { background: var(--dk-surface) !important; }
+html[data-theme="dark"] .admin-platform-shell .cu-page :is(.cu-search input, .cu-sort select) { border-color: var(--dk-line-strong) !important; background: var(--dk-bg) !important; color: var(--dk-ink) !important; color-scheme: dark; }
+html[data-theme="dark"] .admin-platform-shell .cu-page .cu-button { color: #0b1220 !important; }
+html[data-theme="dark"] .admin-platform-shell .cu-page .cu-button.is-ghost { background: transparent !important; color: #8ab4ff !important; }
+html[data-theme="dark"] .admin-platform-shell .cu-page .cu-segment[aria-current="page"] { background: #6aa3ff !important; border-color: #6aa3ff !important; color: #0b1220 !important; }
+html[data-theme="dark"] .admin-platform-shell .cu-page .cu-segment[aria-current="page"] span { color: #0b1220 !important; }

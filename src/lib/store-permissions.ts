@@ -65,6 +65,8 @@ const pageRules: { path: string; exact?: boolean; any: StorePermission[] | null 
   { path: "/dashboard/cash-shift", any: ["payments.collect", "orders.deliver"] },
   { path: "/dashboard/promotions", any: ["marketing.manage"] },
   { path: "/dashboard/reviews", any: ["marketing.manage"] },
+  // Customers: phone numbers and spending, owner and manager (202612060010).
+  { path: "/dashboard/customers", any: ["marketing.manage"] },
   { path: "/dashboard/tables", any: ["store.settings"] },
   { path: "/dashboard/store", any: ["store.settings"] },
   { path: "/dashboard/payment", any: ["store.settings"] },
