@@ -89,3 +89,47 @@ export type ShiftGatedPage = keyof typeof shiftGatedPages;
 export function isShiftGatedPage(path: string | undefined): path is ShiftGatedPage {
   return path !== undefined && Object.hasOwn(shiftGatedPages, path);
 }
+
+const dayMs = 86_400_000;
+/** The Vietnam calendar day (YYYY-MM-DD) of an instant (UTC+7, no daylight saving). */
+const vietnamDay = (at: Date) => new Date(at.getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
+const isDay = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+  && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+const addDays = (day: string, days: number) => new Date(Date.parse(`${day}T00:00:00Z`) + days * dayMs).toISOString().slice(0, 10);
+export const maxRangeDays = 92;
+
+/**
+ * Days of the shift history filter (Vietnam time): the last 7 days by default, never after today,
+ * swapped when reversed and cut to maxRangeDays. start/end bound closed_at: [start, end).
+ */
+export function shiftRange(from: unknown, to: unknown, now: Date) {
+  const today = vietnamDay(now);
+  let last = isDay(to) && to <= today ? to : today;
+  let first = isDay(from) && from <= today ? from : addDays(last, -6);
+  if (first > last) [first, last] = [last, first];
+  if (Date.parse(last) - Date.parse(first) >= maxRangeDays * dayMs) first = addDays(last, -(maxRangeDays - 1));
+  return {
+    from: first, to: last, today,
+    start: new Date(`${first}T00:00:00+07:00`).toISOString(),
+    end: new Date(Date.parse(`${last}T00:00:00+07:00`) + dayMs).toISOString(),
+  };
+}
+
+export type ClosedShiftFigures = { user_id: string | null; expected_cash_vnd: number | null; counted_cash_vnd: number | null; cash_collected_vnd: number | null; transfer_collected_vnd: number | null };
+export type PersonTotals = { userId: string | null; shifts: number; cash: number; transfer: number; short: number; over: number };
+
+/** Closed shifts added up per member: number of shifts, money collected, cash short and over. Most short first. */
+export function totalsByPerson(shifts: readonly ClosedShiftFigures[]): PersonTotals[] {
+  const people = new Map<string | null, PersonTotals>();
+  for (const shift of shifts) {
+    const row = people.get(shift.user_id) ?? { userId: shift.user_id, shifts: 0, cash: 0, transfer: 0, short: 0, over: 0 };
+    row.shifts += 1;
+    row.cash += Number(shift.cash_collected_vnd ?? 0);
+    row.transfer += Number(shift.transfer_collected_vnd ?? 0);
+    const difference = cashDifference(Number(shift.expected_cash_vnd ?? 0), Number(shift.counted_cash_vnd ?? 0));
+    if (difference.kind === "short") row.short += difference.amount;
+    if (difference.kind === "over") row.over += difference.amount;
+    people.set(shift.user_id, row);
+  }
+  return [...people.values()].sort((a, b) => b.short - a.short || b.shifts - a.shifts);
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cashDifference, isShiftGatedPage, maxCountedCash, maxOpeningCash, parseMoney, shiftDuration } from "../src/lib/cash-shift.ts";
+import { cashDifference, isShiftGatedPage, maxRangeDays, shiftRange, totalsByPerson, maxCountedCash, maxOpeningCash, parseMoney, shiftDuration } from "../src/lib/cash-shift.ts";
 
 test("amounts typed with or without thousand separators", () => {
   for (const text of ["500000", "500.000", "500,000", "500 000", " 500.000đ ", "500.000 VND"]) assert.equal(parseMoney(text, maxOpeningCash), 500000, text);
@@ -73,4 +73,31 @@ test("after opening a shift only the gated order boards are allowed as the way b
   assert.equal(isShiftGatedPage("//evil.example"), false);
   assert.equal(isShiftGatedPage("toString"), false);
   assert.equal(isShiftGatedPage(undefined), false);
+});
+
+test("shift history range: last 7 days by default, Vietnam days, never after today, at most maxRangeDays", () => {
+  const now = new Date("2026-12-06T18:30:00Z"); // 01:30 on 07/12 in Vietnam
+  const fallback = shiftRange(undefined, undefined, now);
+  assert.equal(fallback.to, "2026-12-07");
+  assert.equal(fallback.from, "2026-12-01");
+  assert.equal(fallback.start, "2026-11-30T17:00:00.000Z");
+  assert.equal(fallback.end, "2026-12-07T17:00:00.000Z");
+  assert.deepEqual([shiftRange("2026-12-05", "2026-12-02", now).from, shiftRange("2026-12-05", "2026-12-02", now).to], ["2026-12-02", "2026-12-05"]);
+  assert.equal(shiftRange("2026-12-01", "2027-01-01", now).to, "2026-12-07");
+  assert.equal(shiftRange("2026-02-30", "2026-12-03", now).from, "2026-11-27");
+  const long = shiftRange("2025-01-01", "2026-12-07", now);
+  assert.equal((Date.parse(long.to) - Date.parse(long.from)) / 86_400_000, maxRangeDays - 1);
+});
+
+test("closed shifts are added up per member, most cash short first", () => {
+  const rows = totalsByPerson([
+    { user_id: "a", expected_cash_vnd: 100_000, counted_cash_vnd: 90_000, cash_collected_vnd: 100_000, transfer_collected_vnd: 50_000 },
+    { user_id: "b", expected_cash_vnd: 200_000, counted_cash_vnd: 200_000, cash_collected_vnd: 200_000, transfer_collected_vnd: 0 },
+    { user_id: "a", expected_cash_vnd: 50_000, counted_cash_vnd: 70_000, cash_collected_vnd: 50_000, transfer_collected_vnd: 0 },
+    { user_id: "b", expected_cash_vnd: 80_000, counted_cash_vnd: 50_000, cash_collected_vnd: 80_000, transfer_collected_vnd: 10_000 },
+  ]);
+  assert.deepEqual(rows, [
+    { userId: "b", shifts: 2, cash: 280_000, transfer: 10_000, short: 30_000, over: 0 },
+    { userId: "a", shifts: 2, cash: 150_000, transfer: 50_000, short: 10_000, over: 20_000 },
+  ]);
 });

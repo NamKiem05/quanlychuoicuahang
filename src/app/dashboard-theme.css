@@ -300,3 +300,14 @@ html[data-theme="dark"] .admin-platform-shell .cs-page .cs-bill-qty button { bac
 html[data-theme="dark"] .admin-platform-shell .cs-page .cs-bill-qty button:disabled { color: var(--dk-ink-3) !important; }
 html[data-theme="dark"] .admin-platform-shell .cs-page .cs-bill-qty input { border-color: var(--dk-line) !important; background: var(--dk-bg) !important; }
 html[data-theme="dark"] .admin-platform-shell .cs-page .cs-note-field[data-required] textarea { border-color: #7a3030 !important; background: #2a1518 !important; }
+
+/* Shift management (owner): filter selects and member rows read the cash-shift palette. */
+html[data-theme="dark"] .admin-platform-shell .cs-page .sm-filters select { border-color: var(--dk-line-strong) !important; background: var(--dk-bg) !important; color: var(--dk-ink) !important; color-scheme: dark; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .sm-filters input { color-scheme: dark; }
+html[data-theme="dark"] .admin-platform-shell .cs-page :is(.sm-shift, .sm-blocked) { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .sm-stats { border-color: var(--dk-line) !important; background: var(--dk-bg) !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .sm-stats div + div { border-color: var(--dk-line) !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .sm-stats .is-total { background: #15301f !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .sm-stats .is-total dd { color: #6ee7a0 !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .sm-avatar { background: #1b3156 !important; color: #8ab4ff !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page :is(.sm-panel, .sm-people li, .sm-panel .cs-table-wrap) { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; }

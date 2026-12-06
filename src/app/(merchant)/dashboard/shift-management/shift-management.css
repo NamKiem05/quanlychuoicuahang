@@ -1,0 +1,54 @@
+/* Owner's shift management (/dashboard/shift-management). Builds on cash-shift.css (palette, cards, tables). */
+.sm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.sm-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.sm-note { color: var(--cs-muted) !important; font-size: 12.5px !important; font-weight: 550 !important; }
+.sm-shift { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--cs-line); border-radius: 14px; background: #fff; }
+.sm-shift-top { display: flex; align-items: center; gap: 12px; }
+.sm-avatar { display: grid; flex: none; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: #e8f0fe; color: var(--cs-blue); font-size: 16px; font-weight: 800; }
+.sm-who { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.sm-who b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--cs-ink); font-size: 15px; }
+.sm-who small { color: var(--cs-muted); font-size: 12.5px; line-height: 1.45; }
+.sm-shift-top > :last-child:not(.sm-who) { flex: none; margin-left: auto; }
+.sm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border: 1px solid var(--cs-line); border-radius: 12px; background: #f7f9fd; overflow: hidden; }
+.sm-stats div { display: grid; gap: 3px; padding: 10px 12px; }
+.sm-stats div + div { border-left: 1px solid var(--cs-line); }
+.sm-stats dt { color: var(--cs-muted); font-size: 12px; }
+.sm-stats dd { margin: 0; color: var(--cs-ink); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sm-stats .is-total { background: #eaf6ef; }
+.sm-stats .is-total dd { color: #17794c; font-weight: 800; }
+.sm-small { min-height: 38px; padding: 0 14px; border-radius: 10px; font-size: 14px; }
+.sm-preview { margin: -4px 0 0; }
+.sm-kpi-short[data-short] { --tone: #dc2626; }
+.sm-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 12px; margin: 0 0 16px; }
+.sm-filters .cs-button { min-height: 40px; }
+.cs-page .sm-filters select { width: 100%; height: 40px; padding: 0 10px; border: 1px solid #cfdaeb; border-radius: 10px; background: #fff; color: var(--cs-ink); font: inherit; font-size: 14px; }
+.sm-history { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); align-items: start; gap: 16px; }
+.sm-panel { min-width: 0; padding: 14px; border: 1px solid var(--cs-line); border-radius: 14px; background: #fbfcfe; }
+.sm-panel h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 12px; color: var(--cs-ink); font-size: 15px; font-weight: 800; }
+.sm-panel h3 small { color: var(--cs-muted); font-size: 12.5px; font-weight: 600; }
+.sm-panel .cs-table-wrap { margin: 0; border-radius: 10px; background: #fff; }
+.sm-people { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sm-people li { display: flex; align-items: flex-start; gap: 10px; padding: 10px; border: 1px solid var(--cs-line); border-radius: 12px; background: #fff; }
+.sm-people .sm-avatar { width: 34px; height: 34px; font-size: 14px; }
+.sm-person { display: grid; gap: 3px; min-width: 0; }
+.sm-person b { color: var(--cs-ink); font-size: 14px; overflow-wrap: anywhere; }
+.sm-person small { color: var(--cs-muted); font-size: 12px; line-height: 1.45; }
+.sm-person-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.sm-blocked { display: grid; gap: 8px; max-width: 520px; margin: 40px auto; padding: 24px; border: 1px solid var(--cs-line); border-radius: 16px; background: #fff; text-align: center; }
+.sm-blocked p { margin: 0; color: var(--cs-muted); }
+
+@media (max-width: 640px) {
+  .sm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sm-stats div:nth-child(3) { border-left: 0; }
+  .sm-stats div:nth-child(n + 3) { border-top: 1px solid var(--cs-line); }
+}
+
+@media (max-width: 1100px) {
+  .sm-history { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .sm-grid { grid-template-columns: 1fr; }
+  .sm-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sm-filters .cs-button { grid-column: 1 / -1; }
+}

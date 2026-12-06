@@ -2125,6 +2125,8 @@ html[data-theme="dark"] .admin-platform-shell .cs-dialog { background: #111b2c; 
 html[data-theme="dark"] .admin-platform-shell .cs-handover output { border: 1px dashed #31405e; background: #14233e; }
 html[data-theme="dark"] .admin-platform-shell .cs-dialog-close { background: #1b2840; }
 html[data-theme="dark"] .admin-platform-shell .cs-dialog-close:hover { background: #1d2c47; }
+html[data-theme="dark"] .admin-platform-shell .cs-receipt { background: #473815; color: #f8dca8; }
+html[data-theme="dark"] .admin-platform-shell .cs-receipt[data-received] { background: #213b2b; color: #aef0d2; }
 
 /* src/app/(merchant)/dashboard/cash-shift/shift-gate.css */
 html[data-theme="dark"] .admin-platform-shell .shift-gate-backdrop i { background: #212937; }
@@ -2133,6 +2135,18 @@ html[data-theme="dark"] .admin-platform-shell .shift-gate-icon { background: #52
 html[data-theme="dark"] .admin-platform-shell .shift-gate-card p { color: #b8c4d9; }
 html[data-theme="dark"] .admin-platform-shell .shift-gate-card ol { background: #1d2535; color: #c3cddf; }
 html[data-theme="dark"] .admin-platform-shell .shift-gate-button:focus-visible { outline: 3px solid #354d68; }
+
+/* src/app/(merchant)/dashboard/shift-management/shift-management.css */
+html[data-theme="dark"] .admin-platform-shell .sm-shift { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .sm-avatar { background: #142544; }
+html[data-theme="dark"] .admin-platform-shell .sm-stats { background: #1a2437; }
+html[data-theme="dark"] .admin-platform-shell .sm-stats .is-total { background: #22382b; }
+html[data-theme="dark"] .admin-platform-shell .sm-stats .is-total dd { color: #aef0d2; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .sm-filters select { border: 1px solid #2e3f5a; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .sm-panel { background: #192336; }
+html[data-theme="dark"] .admin-platform-shell .sm-panel .cs-table-wrap { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .sm-people li { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .sm-blocked { background: #111b2c; }
 
 /* src/app/(merchant)/dashboard/tables/tables.css */
 html[data-theme="dark"] .admin-platform-shell .tables-page { --tables-ink: #d6e9e0; --tables-muted: #acbad2; --tables-line: #2c3b54; }

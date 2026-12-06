@@ -33,6 +33,19 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/dashboard/payment", label: "Thanh toán", icon: "payment" },
     { label: "Đổi trả & khiếu nại", icon: "returns" },
   ] },
+  { label: "Quản lý", items: [
+    { href: "/dashboard/staff", label: "Nhân viên & phân quyền", icon: "admins", ownerOnly: true },
+    // Who handled which order and how much each one collected: owner only, like the staff page.
+    { href: "/dashboard/staff-activity", label: "Hoạt động nhân viên", icon: "history", ownerOnly: true },
+    // Who is in a shift, closing a forgotten shift, cash still to hand over (202612060009): owner only.
+    { href: "/dashboard/shift-management", label: "Quản lý ca", icon: "calendar", ownerOnly: true, foodOnly: true },
+    { href: "/dashboard/tickets", label: "Yêu cầu hỗ trợ", icon: "headset" },
+    { label: "Chat khách hàng", icon: "support" },
+    { href: "/dashboard/notifications", label: "Thông báo", icon: "bell" },
+    // Money of the store: owner only (themePermissions is null for the owner).
+    { href: "/dashboard/end-of-day", label: "Báo cáo cuối ngày", icon: "chart", ownerOnly: true },
+    { href: "/dashboard/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },
+  ] },
   { label: "Marketing", items: [
     { href: "/dashboard/promotions", label: "Mã giảm giá", icon: "promotions", planFeature: "promotions", feature: "promotions" },
     { label: "Khuyến mãi", icon: "promotions" },
@@ -47,17 +60,6 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { label: "Trang nội dung", icon: "pages" },
     { label: "Thư viện media", icon: "image" },
     { href: "/dashboard/domains", label: "Tên miền", icon: "domains", planFeature: "custom_domains", feature: "customDomains" },
-  ] },
-  { label: "Quản lý", items: [
-    { href: "/dashboard/staff", label: "Nhân viên & phân quyền", icon: "admins", ownerOnly: true },
-    // Who handled which order and how much each one collected: owner only, like the staff page.
-    { href: "/dashboard/staff-activity", label: "Hoạt động nhân viên", icon: "history", ownerOnly: true },
-    { href: "/dashboard/tickets", label: "Yêu cầu hỗ trợ", icon: "headset" },
-    { label: "Chat khách hàng", icon: "support" },
-    { href: "/dashboard/notifications", label: "Thông báo", icon: "bell" },
-    // Money of the store: owner only (themePermissions is null for the owner).
-    { href: "/dashboard/end-of-day", label: "Báo cáo cuối ngày", icon: "chart", ownerOnly: true },
-    { href: "/dashboard/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },
   ] },
   { label: "Hệ thống", items: [
     { href: "/dashboard/store", label: "Cấu hình cửa hàng", icon: "settings" },
