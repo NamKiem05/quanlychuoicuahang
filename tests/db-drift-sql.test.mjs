@@ -30,7 +30,8 @@ test("the drift check expects the latest definition of each function, policy and
 
     const schema = expectedSchema(dir);
     assert.deepEqual([...schema.functions.keys()].sort(), ["add_one|p integer", "keep|a int, b int", "touch|"]);
-    assert.deepEqual(schema.functions.get("add_one|p integer"), { migration: "002_second.sql", md5: md5(" select p + 2 ") });
+    const addOne = schema.functions.get("add_one|p integer");
+    assert.deepEqual({ migration: addOne.migration, md5: addOne.md5 }, { migration: "002_second.sql", md5: md5(" select p + 2 ") });
     assert.equal(schema.functions.get("keep|a int, b int").md5, md5(" select a "));
     assert.equal(schema.functions.get("touch|").md5, md5(" begin return new; end; "), "CRLF read as LF");
     assert.deepEqual([...schema.policies.keys()], ["public.orders|orders read"]);
@@ -50,4 +51,15 @@ test("the real migrations produce a check that covers the latest menu order func
   const schema = expectedSchema(fileURLToPath(new URL("../supabase/migrations", import.meta.url)));
   assert.equal(schema.functions.get("reorder_menu|p_store uuid, p_categories uuid[], p_products uuid[]")?.migration, "202612060012_menu_sort_order.sql");
   assert.ok(schema.policies.size > 100);
+
+  // 202612040004 rewrites admin functions from their live definition: the expected body follows it.
+  const monitor = schema.functions.get("monitor_can_read|");
+  assert.equal(monitor.migration, "202612040004_platform_role_permissions.sql");
+  assert.match(monitor.body, /public\.has_platform_permission\('monitoring\.view'\)/);
+  assert.doesNotMatch(monitor.body, /is_platform_admin/);
+  assert.match(schema.functions.get("get_support_staff|").body, /'support\.manage' = any \(public\.platform_role_permissions\(/);
+
+  // Signup triggers live on auth.users, not on the public table named later in the file.
+  assert.ok(schema.triggers.has("auth.users|auth_user_created_profile"));
+  assert.ok(![...schema.triggers.keys()].some((key) => key.endsWith("|auth_user_created_profile") && !key.startsWith("auth.users|")));
 });

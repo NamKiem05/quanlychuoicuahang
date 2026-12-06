@@ -25,6 +25,29 @@ GMAIL_APP_PASSWORD=your_16_character_app_password
 
 ## 3. Tạo bảng, đơn hàng, thanh toán QR, đánh giá và quyền admin
 
+### Chạy migration bằng Supabase CLI (từ 06/12/2026)
+
+Migration được chạy bằng Supabase CLI thay cho dán tay vào SQL Editor. CLI ghi lại migration nào đã chạy trong bảng `supabase_migrations.schema_migrations` của từng project, nên không bị quên hay chạy lại file cũ.
+
+Windows 11 bật Smart App Control chặn `supabase.exe` (không có chữ ký số), vì vậy CLI chạy trong **WSL Ubuntu**: cài bản `supabase_<phiên bản>_linux_amd64.tar.gz` từ trang phát hành chính thức `github.com/supabase/cli/releases`, đối chiếu `checksums.txt` bằng `sha256sum -c`, rồi đặt file `supabase` vào `~/.local/bin`. Cấu hình CLI nằm ở `supabase/config.jsonc`.
+
+Mọi lệnh chạy trong Ubuntu, tại thư mục dự án (`/mnt/c/.../food-platform`). Với CLI 3.x, lệnh nào tác động lên project trên Supabase đều phải có `--remote`; thiếu cờ này lệnh chạy trên database local.
+
+```bash
+supabase login --no-browser                    # một lần: mở link, dán mã xác nhận
+supabase link --project-ref <project-ref>      # một lần cho mỗi project: hỏi mật khẩu database
+supabase migration list --remote               # cột Remote: migration đã chạy
+supabase db push --remote --dry-run            # xem trước các migration sắp chạy
+supabase db push --remote                      # chạy các migration chưa chạy, theo thứ tự
+```
+
+- **Project mới:** `supabase db push --remote` chạy toàn bộ migration theo thứ tự.
+- **Project từng dán tay** (chưa có lịch sử): chạy `npm run db:drift-sql` rồi `supabase db query --remote --read-only -f supabase/.temp/drift-check.sql`. Chỉ khi kết quả là `0 problem(s)` mới đánh dấu các migration đã chạy bằng `supabase migration repair --yes --status applied --remote <các phiên bản>`. Nếu có lệch, viết migration mới để sửa, không chạy lại file cũ.
+- Project test (`hjwv…`) đã chuyển sang CLI ngày 06/12/2026: 194 migration đến `202612060012` được đánh dấu đã chạy sau khi kiểm tra lệch.
+- Không sửa schema trực tiếp trên SQL Editor: CLI không biết các thay đổi đó. Thỉnh thoảng chạy lại kiểm tra lệch ở trên.
+
+### Danh sách migration (cách dán tay trước đây, giữ để tham khảo)
+
 Trong Supabase Dashboard, mở **SQL Editor**. Với project mới, chạy lần lượt các file migration:
 
 - `supabase/migrations/202611140001_initial_schema.sql`
