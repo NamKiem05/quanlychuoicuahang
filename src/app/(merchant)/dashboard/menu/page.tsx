@@ -9,6 +9,7 @@ import Toast from "@/components/ui/toast";
 import "./products-page.css";
 import { isMerchandiseMode } from "@/lib/merchandise-mode";
 import { toastVariantForMessage } from "@/lib/toast";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Sản phẩm | Quản lý cửa hàng" };
 
@@ -83,7 +84,7 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
           <h1>{mode === "food" ? "Quản lý thực đơn" : "Quản lý sản phẩm"}</h1>
           <p>{mode === "food" ? "Món ăn, đồ uống và tùy chọn của" : "Danh mục và sản phẩm của"} {store.name} ở cùng một nơi.</p>
         </div>
-        <div className="products-hero-actions"><CreateCatalogDialogs storeId={store.id} mode={mode} categories={categories ?? []} brands={brands.data ?? []} imagesAvailable={!categoryImagesUnavailable} showLowStockThreshold={!thresholdUnavailable} showSalePrice={!thresholdUnavailable} /></div>
+        <div className="products-hero-actions">{mode === "food" && <Link className="products-import-link" href="/dashboard/menu/import">Nhập thực đơn</Link>}<CreateCatalogDialogs storeId={store.id} mode={mode} categories={categories ?? []} brands={brands.data ?? []} imagesAvailable={!categoryImagesUnavailable} showLowStockThreshold={!thresholdUnavailable} showSalePrice={!thresholdUnavailable} /></div>
       </header>
       <section className="products-stats" aria-label={mode === "food" ? "Thống kê thực đơn" : "Thống kê sản phẩm"}>
         {[

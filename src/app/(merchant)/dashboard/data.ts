@@ -174,6 +174,7 @@ export const dashboardMessages: Record<string, string> = {
   "variant-product-created": "Đã tạo sản phẩm và biến thể nháp. Chưa thể bán theo biến thể cho đến khi hoàn thiện giỏ hàng và tồn kho.",
   "product-created": "Đã thêm sản phẩm vào danh sách.",
   "invalid-product-update": "Thông tin sản phẩm chưa hợp lệ. Kiểm tra tên, giá, số lượng tồn kho, mô tả và trạng thái.",
+  "menu-imported": "Đã thêm các món vào thực đơn ở trạng thái Nháp. Hãy thêm ảnh món, kiểm tra giá rồi bật bán.",
   "plan-product-limit": "Gói hiện tại đã đạt số món tối đa. Hãy xóa bớt món hoặc nâng cấp gói để thêm món mới.",
   "invalid-sale-price": "Giá khuyến mãi phải là số lớn hơn 0 và thấp hơn giá cơ bản. Để trống nếu món không giảm giá.",
   "product-update-failed": "Chưa lưu được sản phẩm. Tên đường dẫn có thể đã được dùng.",
