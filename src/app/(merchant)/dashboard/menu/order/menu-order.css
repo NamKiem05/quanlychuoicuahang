@@ -1,0 +1,53 @@
+/* Menu order (/dashboard/menu/order): categories on the left, the chosen category's dishes on the right. */
+.mo-page { display: grid; gap: 18px; max-width: 1080px; }
+
+.mo-head { display: grid; gap: 6px; margin-top: 4px; }
+.mo-back { justify-self: start; color: #1d64e8; font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.mo-back:hover { text-decoration: underline; }
+.mo-head h1 { margin: 0; color: #142033; font-size: clamp(22px, 2.6vw, 27px); font-weight: 800; letter-spacing: -.02em; }
+.mo-head p { margin: 0; color: #65758b; font-size: 14px; line-height: 1.55; }
+.mo-empty { margin: 0; padding: 16px; border: 1px solid #e3e9f2; border-radius: 14px; background: #f7f9fc; color: #65758b; }
+
+.mo-editor { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: start; }
+.mo-panel { display: grid; gap: 12px; min-width: 0; padding: 18px; border: 1px solid #e3e9f2; border-radius: 18px; background: #fff; }
+.mo-panel h2 { margin: 0; color: #142033; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+.mo-hint { margin: 0; color: #65758b; font-size: 13.5px; }
+
+.mo-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mo-list li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 6px 6px 8px; border: 1px solid #e3e9f2; border-radius: 12px; background: #fff; }
+.mo-list li.is-selected { border-color: #8db3f5; background: #f1f6ff; }
+
+.mo-pick { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; color: #142033; font: inherit; text-align: left; cursor: pointer; }
+.mo-uncategorized { width: 100%; padding: 6px 12px; border: 1px dashed #cdd8e6; border-radius: 12px; }
+.mo-uncategorized.is-selected { border-color: #8db3f5; background: #f1f6ff; }
+.mo-dish { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 40px; color: #142033; }
+
+.mo-index { display: grid; flex: none; width: 26px; height: 26px; place-items: center; border-radius: 8px; background: #eef2f7; color: #4b5d75; font-size: 12.5px; font-weight: 800; }
+.mo-name { flex: 1; min-width: 0; overflow: hidden; font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.mo-name small { color: #8a5a00; font-size: 12px; font-weight: 650; }
+.mo-count { flex: none; color: #65758b; font-size: 12.5px; }
+.mo-name .mo-status { margin-left: 8px; padding: 2px 7px; border-radius: 999px; background: #fff4e2; color: #a25806; }
+.mo-dish img, .mo-thumb { flex: none; width: 36px; height: 36px; border-radius: 9px; object-fit: cover; }
+.mo-thumb { display: grid; place-items: center; background: #eaf2ff; color: #1d5fd1; font-size: 14px; font-weight: 800; }
+
+.mo-move { display: inline-flex; flex: none; gap: 4px; }
+.mo-move button { display: grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 1px solid #b6cff6; border-radius: 9px; background: #eaf2ff; color: #1d5fd1; font-size: 16px; font-weight: 800; cursor: pointer; }
+.mo-move button:hover:not(:disabled) { background: #d9e8ff; }
+.mo-move button:disabled { opacity: .35; cursor: default; }
+
+.mo-bar { position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; grid-column: 1 / -1; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 14px; border: 1px solid #c7ddf8; border-radius: 14px; background: #f5f9ff; box-shadow: 0 10px 24px -14px rgb(29 95 209 / 45%); }
+.mo-bar span { flex: 1; color: #2f4867; font-size: 13.5px; font-weight: 650; }
+.mo-reset, .mo-save { height: 40px; padding: 0 16px; border-radius: 10px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.mo-reset { border: 1px solid #d5e1ef; background: #fff; color: #2f4867; }
+.mo-save { border: 1px solid #15803d; background: #15803d; color: #fff; }
+.mo-save:hover:not(:disabled) { background: #166534; }
+.mo-reset:disabled, .mo-save:disabled { opacity: .5; cursor: not-allowed; }
+.mo-page :is(.mo-pick, .mo-move button, .mo-reset, .mo-save):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .mo-editor { grid-template-columns: 1fr; }
+  .mo-panel { padding: 14px; }
+  .mo-bar { bottom: 8px; }
+  .mo-bar span { flex-basis: 100%; }
+  .mo-reset, .mo-save { flex: 1; }
+}

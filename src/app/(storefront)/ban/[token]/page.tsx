@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { inMenuOrder } from "@/lib/menu-order";
 import { loadSoldOutDishIds, stockForGuests } from "@/lib/dish-sold-out";
 import DineInClient, { type DineInCategory, type DineInDish, type DineInOptionGroup } from "./dine-in-client";
 import "./dine-in.css";
@@ -29,8 +30,12 @@ export default async function DineInPage({ params }: { params: Promise<{ token: 
 
   const [categoryResult, { data: productRows }, { data: saleRows }, { data: planAllowsOrders }, soldOutIds] = await Promise.all([
     supabase.from("categories").select("id, name, image_url").eq("store_id", store.id).eq("is_active", true).order("sort_order"),
-    supabase.from("products").select("id, name, description, price_vnd, category_id, image_url, stock_quantity")
-      .eq("store_id", store.id).eq("status", "active").order("created_at", { ascending: false }),
+    // In the merchant's menu order (/dashboard/menu/order); newest first before migration 202612060012.
+    inMenuOrder((sortOrderColumn) => {
+      const query = supabase.from("products").select("id, name, description, price_vnd, category_id, image_url, stock_quantity")
+        .eq("store_id", store.id).eq("status", "active");
+      return (sortOrderColumn ? query.order("sort_order") : query).order("created_at", { ascending: false });
+    }),
     supabase.from("products").select("id, sale_price_vnd").eq("store_id", store.id).eq("status", "active").not("sale_price_vnd", "is", null),
     supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
     // Dishes the kitchen marked sold out for today show as an empty stock.

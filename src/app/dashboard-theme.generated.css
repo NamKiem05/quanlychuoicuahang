@@ -519,6 +519,8 @@ html[data-theme="dark"] .admin-platform-shell .products-hero h1 { color: #c3d6f0
 html[data-theme="dark"] .admin-platform-shell .products-hero p { color: #a1b1cd; }
 html[data-theme="dark"] .admin-platform-shell .products-page .products-hero-actions .catalog-open-secondary { border-color: #2d4056; color: #bbcce0; }
 html[data-theme="dark"] .admin-platform-shell .products-page .products-import-link { --import-ink: #d6dded; }
+html[data-theme="dark"] .admin-platform-shell .products-page .products-order-link { border: 1px solid #2d4056; background: #111b2c; color: #bbcce0; }
+html[data-theme="dark"] .admin-platform-shell .products-page .products-order-link:hover { color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .products-stats > div { border: 1px solid #293a50; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .products-stat-icon { background: #132843; color: #89b1e4; }
 html[data-theme="dark"] .admin-platform-shell .products-stat-icon.is-green { background: #1f3c30; color: #a3eed1; }
@@ -2218,6 +2220,31 @@ html[data-theme="dark"] .admin-platform-shell .mi-input:focus { background: #111
 html[data-theme="dark"] .admin-platform-shell .mi-price.is-missing { border-color: #61323b; background: #3f1217; }
 html[data-theme="dark"] .admin-platform-shell .mi-tabs { background: #222b35; }
 html[data-theme="dark"] .admin-platform-shell .mi-tabs button[aria-selected="true"] { background: #111b2c; }
+
+/* src/app/(merchant)/dashboard/menu/order/menu-order.css */
+html[data-theme="dark"] .admin-platform-shell .mo-back { color: #7ba5f2; }
+html[data-theme="dark"] .admin-platform-shell .mo-head h1 { color: #d0dbed; }
+html[data-theme="dark"] .admin-platform-shell .mo-head p { color: #a6b5cf; }
+html[data-theme="dark"] .admin-platform-shell .mo-empty { border: 1px solid #2b3a4f; background: #1e2734; color: #a6b5cf; }
+html[data-theme="dark"] .admin-platform-shell .mo-panel { border: 1px solid #2b3a4f; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .mo-panel h2 { color: #d0dbed; }
+html[data-theme="dark"] .admin-platform-shell .mo-hint { color: #a6b5cf; }
+html[data-theme="dark"] .admin-platform-shell .mo-list li { border: 1px solid #2b3a4f; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .mo-list li.is-selected { border-color: #384b6c; background: #132340; }
+html[data-theme="dark"] .admin-platform-shell .mo-pick { color: #d0dbed; }
+html[data-theme="dark"] .admin-platform-shell .mo-uncategorized { border: 1px dashed #334458; }
+html[data-theme="dark"] .admin-platform-shell .mo-uncategorized.is-selected { border-color: #384b6c; background: #132340; }
+html[data-theme="dark"] .admin-platform-shell .mo-dish { color: #d0dbed; }
+html[data-theme="dark"] .admin-platform-shell .mo-index { background: #222b35; color: #b3c0d6; }
+html[data-theme="dark"] .admin-platform-shell .mo-name small { color: #f8dca8; }
+html[data-theme="dark"] .admin-platform-shell .mo-count { color: #a6b5cf; }
+html[data-theme="dark"] .admin-platform-shell .mo-name .mo-status { background: #453314; color: #f7cc9d; }
+html[data-theme="dark"] .admin-platform-shell .mo-thumb { background: #132543; color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .mo-move button { border: 1px solid #31425e; background: #132543; color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .mo-move button:hover:not(:disabled) { background: #152949; }
+html[data-theme="dark"] .admin-platform-shell .mo-bar { border: 1px solid #2d4158; background: #12243f; }
+html[data-theme="dark"] .admin-platform-shell .mo-bar span { color: #bbcce0; }
+html[data-theme="dark"] .admin-platform-shell .mo-reset { border: 1px solid #2d4056; background: #111b2c; color: #bbcce0; }
 
 /* src/app/(merchant)/dashboard/tables/tables.css */
 html[data-theme="dark"] .admin-platform-shell .tables-page { --tables-ink: #d6e9e0; --tables-muted: #acbad2; --tables-line: #2c3b54; }

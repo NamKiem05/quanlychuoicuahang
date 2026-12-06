@@ -1044,6 +1044,22 @@ export async function bulkUpdateProducts(formData: FormData) {
   redirect(cleanup.some(Boolean) ? "/dashboard/menu?message=products-bulk-deleted-image-cleanup-failed" : "/dashboard/menu?message=products-bulk-deleted");
 }
 
+/** Saves the order of categories and of the dishes in each category (/dashboard/menu/order, migration 202612060012). */
+export async function saveMenuOrder(formData: FormData) {
+  const { supabase, userId } = await getSessionUser(formData);
+  const storeId = await getManagedStoreId(supabase, userId);
+  const categoryIds = formData.getAll("category_id").map(String);
+  const productIds = formData.getAll("product_id").map(String);
+  if (categoryIds.length > 500 || productIds.length > 3000 || !categoryIds.length && !productIds.length
+    || [...categoryIds, ...productIds].some((id) => !/^[0-9a-f-]{36}$/i.test(id))) {
+    redirect("/dashboard/menu/order?message=menu-order-invalid");
+  }
+  const { error } = await supabase.rpc("reorder_menu", { p_store: storeId, p_categories: categoryIds, p_products: productIds });
+  if (error) redirect(`/dashboard/menu/order?message=${error.code === "PGRST202" ? "menu-order-migration-required" : "menu-order-failed"}`);
+  revalidatePath("/dashboard/menu");
+  redirect("/dashboard/menu?message=menu-order-saved");
+}
+
 export async function updateOrderStatus(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);

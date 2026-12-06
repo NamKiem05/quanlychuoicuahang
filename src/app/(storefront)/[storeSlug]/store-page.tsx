@@ -9,6 +9,7 @@ import StorefrontClient, {
   type StorefrontReview,
 } from "@/components/storefront/storefront-client";
 import { createClient } from "@/lib/supabase/server";
+import { inMenuOrder } from "@/lib/menu-order";
 import { readPublicThemeManifest } from "@/lib/theme-studio";
 import { resolveRetailMenu, resolveThemePage } from "@/lib/theme-pages";
 import RetailThemeNavigation from "@/components/storefront/retail-theme-navigation";
@@ -93,12 +94,15 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
       .eq("store_id", store.id)
       .eq("is_active", true)
       .order("sort_order"),
-    supabase
-      .from("products")
-      .select("id, name, description, price_vnd, category_id, image_url, stock_quantity")
-      .eq("store_id", store.id)
-      .eq("status", "active")
-      .order("created_at", { ascending: false }),
+    // The merchant arranges dishes in /dashboard/menu/order; newest first among equals and before that migration.
+    inMenuOrder((sortOrderColumn) => {
+      const query = supabase
+        .from("products")
+        .select("id, name, description, price_vnd, category_id, image_url, stock_quantity")
+        .eq("store_id", store.id)
+        .eq("status", "active");
+      return (sortOrderColumn ? query.order("sort_order") : query).order("created_at", { ascending: false });
+    }),
     supabase
       .from("reviews")
       .select("id, product_id, product_name_snapshot, display_name, rating, body, created_at")
