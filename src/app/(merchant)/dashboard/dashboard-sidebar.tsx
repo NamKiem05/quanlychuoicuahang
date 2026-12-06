@@ -21,6 +21,7 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/dashboard/brands", label: "Thương hiệu", hideForFood: true, icon: "promotions", feature: "retail" },
     { href: "/dashboard/online-orders", label: "Đơn hàng Online", icon: "bag" },
     { href: "/dashboard/table-orders", label: "Đơn tại bàn", icon: "orders", foodOnly: true },
+    { href: "/dashboard/kitchen", label: "Màn hình bếp", icon: "kitchen", foodOnly: true },
     { href: "/dashboard/orders", label: "Lịch sử đơn hàng", icon: "history" },
     { href: "/dashboard/tables", label: "Bàn & mã QR", icon: "qr", foodOnly: true },
     { label: "Khách hàng", icon: "accounts" },

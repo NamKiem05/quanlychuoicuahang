@@ -1354,6 +1354,26 @@ export async function updateTableOrderStatus(formData: FormData) {
   redirect(`${tableOrdersPath}?message=table-order-updated`);
 }
 
+const kitchenPath = "/dashboard/kitchen";
+
+/**
+ * Kitchen screen: only "start cooking" (confirmed → preparing) and "dish ready" (preparing → ready).
+ * Confirming, cancelling and handing over stay with the counter. The store comes from the session,
+ * and store_update_order_status checks the membership and the transition again.
+ */
+export async function updateKitchenOrderStatus(formData: FormData) {
+  const { supabase, userId } = await getSessionUser(formData);
+  const storeId = await getManagedStoreId(supabase, userId);
+  const orderId = formText(formData, "order_id");
+  const status = (["preparing", "ready"] as const).find((value) => value === formText(formData, "status"));
+  if (!uuidPattern.test(orderId) || !status) redirect(`${kitchenPath}?message=kitchen-order-failed`);
+  const { error } = await supabase.rpc("store_update_order_status", { requested_store_id: storeId, requested_order_id: orderId, requested_status: status });
+  if (error) redirect(`${kitchenPath}?message=kitchen-order-failed`);
+  revalidatePath(kitchenPath);
+  // No success toast: the ticket moving column is the confirmation, and the kitchen taps often.
+  redirect(kitchenPath);
+}
+
 /** Pays the rounds shown on the table's bill with how the guest paid (the database refuses a changed bill). */
 export async function settleTableBill(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);

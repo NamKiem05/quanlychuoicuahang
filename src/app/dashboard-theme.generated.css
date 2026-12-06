@@ -465,6 +465,16 @@ html[data-theme="dark"] .admin-platform-shell .to-pay-method legend { color: #ab
 html[data-theme="dark"] .admin-platform-shell .to-pay-method label { border: 1px solid #2e3d53; background: #111b2c; color: #c0cbdd; }
 html[data-theme="dark"] .admin-platform-shell .to-pay-method label:has(input:checked) { background: #132542; color: #88adee; }
 
+/* src/app/(merchant)/dashboard/kitchen/kitchen.css */
+html[data-theme="dark"] .admin-platform-shell main.kitchen-page:fullscreen { background: #1c2736; }
+html[data-theme="dark"] .admin-platform-shell .kitchen-page::backdrop { background: #1c2736; }
+html[data-theme="dark"] .admin-platform-shell .kb-summary { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .kb-column-empty { border: 1px dashed #33445a; }
+html[data-theme="dark"] .admin-platform-shell .kb-ticket { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .kb-ticket[data-wait="overdue"] { background: #3d1912; }
+html[data-theme="dark"] .admin-platform-shell .kb-ticket-due { color: #96baef; }
+html[data-theme="dark"] .admin-platform-shell .kb-ticket-hold { background: #411b13; color: #e8aa9e; }
+
 /* src/app/(merchant)/dashboard/menu/products-page.css */
 html[data-theme="dark"] .admin-platform-shell .products-kicker { color: #9eb3cd; }
 html[data-theme="dark"] .admin-platform-shell .products-hero h1 { color: #c3d6f0; }

@@ -25,6 +25,7 @@ export const sources = [
   "src/components/retail/order-list-status.css",
   "src/app/(merchant)/dashboard/online-orders/online-orders.css",
   "src/app/(merchant)/dashboard/table-orders/table-orders.css",
+  "src/app/(merchant)/dashboard/kitchen/kitchen.css",
   "src/app/(merchant)/dashboard/menu/products-page.css",
   "src/app/(merchant)/dashboard/menu/create-catalog-dialogs.css",
   "src/app/(merchant)/dashboard/menu/option-group-fields.css",
