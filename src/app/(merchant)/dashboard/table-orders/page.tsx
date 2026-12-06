@@ -7,6 +7,7 @@ import { updateTableOrderStatus } from "../actions";
 import { getStorePlanFeatures } from "@/lib/merchant-billing";
 import { dashboardMessages, formatPrice, redirectToDashboardHome, requireDashboardPage } from "../data";
 import type { StorePermission } from "@/lib/store-permissions";
+import { tableRoundsOpenFilter } from "@/lib/order-badges";
 import TableOrdersLive, { BillSettle, BillVoid, ConfirmSubmit } from "./table-orders-live";
 import "./table-orders.css";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Đơn tại bàn | Quản lý cửa 
 
 type Round = {
   id: string; public_code: string; customer_name: string; customer_note: string; status: string;
-  total_vnd: number; created_at: string; table_id: string; table_name_snapshot: string;
+  total_vnd: number; created_at: string; table_id: string; table_name_snapshot: string; payment_status: string;
 };
 type Item = { order_id: string; product_name_snapshot: string; quantity: number };
 
@@ -33,7 +34,9 @@ const time = (value: string) => new Date(value).toLocaleTimeString("vi-VN", { ti
 
 /*
  * Open table bills: every dine-in round not yet paid (and not cancelled), grouped by table. Staff move
- * each round through the kitchen and settle the whole table at the counter. Paid rounds leave the board.
+ * each round through the kitchen and settle the whole table at the counter. A paid round leaves the
+ * board once served: a table may pay while a round is still in the kitchen, and that round must stay
+ * here until it is brought to the table (before 2026-12-06 it vanished from every board).
  */
 export default async function TableOrdersPage({ searchParams }: { searchParams: Promise<{ message?: string; total?: string; discount?: string }> }) {
   const [{ supabase, store, membership, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/table-orders"), searchParams]);
@@ -45,8 +48,8 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
 
   const [roundsResult, tablesResult, planFeatures] = await Promise.all([
     supabase.from("orders")
-      .select("id, public_code, customer_name, customer_note, status, total_vnd, created_at, table_id, table_name_snapshot")
-      .eq("store_id", store.id).eq("fulfillment", "dine_in").neq("payment_status", "paid")
+      .select("id, public_code, customer_name, customer_note, status, total_vnd, created_at, table_id, table_name_snapshot, payment_status")
+      .eq("store_id", store.id).eq("fulfillment", "dine_in").or(tableRoundsOpenFilter)
       .not("status", "in", "(cancelled,rejected)")
       .order("created_at").limit(300),
     supabase.from("store_tables").select("id, name, area, sort_order").eq("store_id", store.id),
@@ -63,16 +66,21 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
   // One bill per table, in the table order of the setup page.
   const tableInfo = new Map((tablesResult.data ?? []).map((table) => [table.id, table]));
   const bills = [...rounds.reduce((map, round) => map.set(round.table_id, [...(map.get(round.table_id) ?? []), round]), new Map<string, Round[]>())]
-    .map(([tableId, list]) => ({
-      tableId,
-      name: tableInfo.get(tableId)?.name ?? list[0].table_name_snapshot,
-      area: tableInfo.get(tableId)?.area ?? "",
-      sort: tableInfo.get(tableId)?.sort_order ?? 9999,
-      rounds: list,
-      total: list.reduce((sum, round) => sum + Number(round.total_vnd), 0),
-      pending: list.filter((round) => round.status === "pending").length,
-      since: list[0].created_at,
-    }))
+    .map(([tableId, list]) => {
+      // Settling and voiding only ever cover the rounds still to pay.
+      const unpaid = list.filter((round) => round.payment_status !== "paid");
+      return {
+        tableId,
+        name: tableInfo.get(tableId)?.name ?? list[0].table_name_snapshot,
+        area: tableInfo.get(tableId)?.area ?? "",
+        sort: tableInfo.get(tableId)?.sort_order ?? 9999,
+        rounds: list,
+        unpaidIds: unpaid.map((round) => round.id),
+        total: unpaid.reduce((sum, round) => sum + Number(round.total_vnd), 0),
+        pending: list.filter((round) => round.status === "pending").length,
+        since: list[0].created_at,
+      };
+    })
     .sort((a, b) => b.pending - a.pending || a.sort - b.sort || a.name.localeCompare(b.name, "vi"));
 
   const now = new Date().getTime();
@@ -128,6 +136,7 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
                     <div className="to-round-head">
                       <span className="to-round-index">Lần {index + 1}</span>
                       <span className="to-pill">{statusLabels[round.status] ?? round.status}</span>
+                      {round.payment_status === "paid" && <span className="to-paid-tag"><Icon name="check" /> Đã thanh toán</span>}
                       <small>{time(round.created_at)} · {round.public_code}</small>
                     </div>
                     {round.customer_name !== round.table_name_snapshot && <p className="to-round-guest"><Icon name="user" /> {round.customer_name}</p>}
@@ -149,13 +158,17 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
                 </ol>
 
                 <footer className="to-bill-foot">
+                  {bill.unpaidIds.length === 0
+                    ? <p className="to-bill-paid"><Icon name="check" /> Bàn đã thanh toán · còn món chưa mang ra. Bàn rời khỏi đây khi mọi món đã phục vụ.</p>
+                    : <>
                   {canCollect
-                    ? <BillSettle storeSlug={store.slug} tableId={bill.tableId} tableName={bill.name} orderIds={bill.rounds.map((round) => round.id)}
+                    ? <BillSettle storeSlug={store.slug} tableId={bill.tableId} tableName={bill.name} orderIds={bill.unpaidIds}
                         total={bill.total} disabled={bill.pending > 0} promotions={promotions} />
                     : <p className="to-bill-total">Tổng bàn <b>{formatPrice(bill.total)}</b></p>}
                   {canCollect && bill.pending > 0 && <p className="to-bill-hint"><Icon name="bell" /> Xác nhận hoặc từ chối lần gọi đang chờ trước khi thu tiền.</p>}
                   {!canCollect && <p className="to-bill-hint"><Icon name="cash" /> Thu ngân hoặc quản lý thu tiền bàn này.</p>}
-                  {owner && <BillVoid tableId={bill.tableId} tableName={bill.name} orderIds={bill.rounds.map((round) => round.id)} total={bill.total} />}
+                  {owner && <BillVoid tableId={bill.tableId} tableName={bill.name} orderIds={bill.unpaidIds} total={bill.total} />}
+                  </>}
                 </footer>
               </section>;
             })}
