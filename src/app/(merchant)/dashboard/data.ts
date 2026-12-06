@@ -4,6 +4,8 @@ import { requireLegalAcceptance } from "@/lib/legal/gate";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveMembership } from "@/lib/active-store";
+import { socialAvatarUrl } from "@/lib/auth/social-avatar";
+import { socialProfileName } from "@/lib/auth/social-name";
 
 export async function getMerchantContext() {
   await connection();
@@ -28,7 +30,9 @@ export async function getMerchantContext() {
   const store = storeResult.data;
 
   const email = typeof authData.claims.email === "string" ? authData.claims.email : null;
-  return { supabase, userId, email, membership, store, requestedPlan: authData.claims.user_metadata?.requested_plan };
+  const avatarUrl = socialAvatarUrl(authData.claims.user_metadata);
+  const socialName = socialProfileName(authData.claims.user_metadata, authData.claims.app_metadata?.providers);
+  return { supabase, userId, email, membership, store, avatarUrl, socialName, requestedPlan: authData.claims.user_metadata?.requested_plan };
 }
 
 export function formatPrice(price: number) {

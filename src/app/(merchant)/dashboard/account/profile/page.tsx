@@ -1,12 +1,14 @@
 import Link from "next/link";
+import AccountAvatar from "@/components/ui/account-avatar";
+import { accountDisplayName } from "@/lib/auth/social-name";
 import { getMerchantContext } from "../../data";
 
 export default async function AccountProfilePage() {
-  const { supabase, userId, email, membership, store } = await getMerchantContext();
+  const { supabase, userId, email, membership, store, avatarUrl, socialName } = await getMerchantContext();
   const { data: profile, error } = await supabase.from("profiles")
     .select("display_name, phone").eq("id", userId).maybeSingle();
   const role = membership?.role === "owner" ? "Chủ cửa hàng" : membership?.role === "staff" ? "Nhân viên" : "Chưa có vai trò cửa hàng";
-  const name = profile?.display_name?.trim();
+  const name = accountDisplayName(profile?.display_name, email, socialName);
   const initial = (name || email || "G").charAt(0).toLocaleUpperCase("vi-VN");
 
   return (
@@ -17,7 +19,7 @@ export default async function AccountProfilePage() {
       </header>
       <section className="dashboard-profile-card" aria-labelledby="dashboard-profile-title">
         <div className="dashboard-profile-banner">
-          <span className="dashboard-profile-avatar" aria-hidden="true">{initial}</span>
+          <AccountAvatar className="dashboard-profile-avatar" initial={initial} url={avatarUrl} />
           <div>
             <h2 id="dashboard-profile-title">{name || email || "Tài khoản của bạn"}</h2>
             <span className="dashboard-profile-role">{role}</span>

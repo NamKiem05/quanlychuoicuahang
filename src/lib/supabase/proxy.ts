@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { authCookieOptions, getSupabaseEnv, hasSupabaseEnv } from "./env";
+import { authCookieOptions, getSupabaseEnv, hasSupabaseEnv, sessionCookieSettings } from "./env";
 import { recoveryHeaders } from "@/lib/auth/recovery-headers";
 
 function getRequestHostname(request: NextRequest) {
@@ -47,6 +47,8 @@ export async function updateSession(request: NextRequest) {
   }
 
   const { url, publishableKey } = getSupabaseEnv();
+  const { preferenceCookie, optionsFor } = sessionCookieSettings(url);
+  const sessionOnly = request.cookies.get(preferenceCookie)?.value === "1";
   let response = NextResponse.next({ request });
   function carrySessionCookies(target: NextResponse) {
     const changed = response.cookies.getAll();
@@ -68,7 +70,7 @@ export async function updateSession(request: NextRequest) {
 
         response = carrySessionCookies(NextResponse.next({ request }));
         cookiesToSet.forEach(({ name, value, options }) =>
-          response.cookies.set(name, value, options),
+          response.cookies.set(name, value, optionsFor(name, options, sessionOnly)),
         );
         Object.entries(headers).forEach(([name, value]) =>
           response.headers.set(name, value),

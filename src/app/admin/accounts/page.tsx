@@ -3,6 +3,9 @@ import { connection } from "next/server";
 import Link from "next/link";
 import type { AuthUser } from "@supabase/supabase-js";
 import Toast from "@/components/ui/toast";
+import AccountAvatar from "@/components/ui/account-avatar";
+import { socialAvatarUrl } from "@/lib/auth/social-avatar";
+import { accountDisplayName, socialProfileName } from "@/lib/auth/social-name";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { myPlatformPermissions, requirePlatformPermission } from "@/lib/platform-account";
@@ -41,7 +44,9 @@ function daysAgo(days: number) {
 
 function displayName(user: AuthUser, profile?: Profile) {
   const metadata = user.user_metadata ?? {};
-  return String(profile?.display_name || metadata.full_name || metadata.name || metadata.display_name || user.email?.split("@")[0] || user.phone || "Tài khoản mới");
+  const socialName = socialProfileName(metadata, user.app_metadata.providers);
+  const name = accountDisplayName(profile?.display_name, user.email, socialName);
+  return String(name || metadata.full_name || metadata.name || metadata.display_name || user.email?.split("@")[0] || user.phone || "Tài khoản mới");
 }
 
 function lastSignIn(value: string | undefined) {
@@ -251,7 +256,7 @@ export default async function AdminAccountsPage({ searchParams }: PageProps<"/ad
               return (
                 <li className="accounts-row" key={user.id}>
                   <div className="accounts-person">
-                    <span className={`accounts-avatar${suspended ? " is-suspended" : ""}`} aria-hidden="true">{name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>
+                    <AccountAvatar className={`accounts-avatar${suspended ? " is-suspended" : ""}`} initial={name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"} url={socialAvatarUrl(user.user_metadata)} />
                     <div><Link href={`/admin/accounts/${user.id}`}>{name}</Link><span>{user.email || "Không có email"}</span>{phone && <small>{phone}</small>}</div>
                   </div>
                   <div className="accounts-roles">{roles.length ? roles.map((role) => <span className={`accounts-role is-${role}`} key={role}>{role === "owner" ? "Chủ cửa hàng" : "Nhân viên"}</span>) : <span className="accounts-role is-buyer">Người mua</span>}</div>

@@ -15,16 +15,10 @@ import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-set
 import { myPlatformPermissions } from "@/lib/platform-account";
 import { fullAccess } from "@/lib/platform-permissions";
 import { staffRoleLabels } from "@/lib/platform-staff-role";
+import { socialAvatarUrl } from "@/lib/auth/social-avatar";
+import { accountDisplayName, socialProfileName } from "@/lib/auth/social-name";
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
-  return (
-    <Suspense fallback={<LoadingScreen />}>
-      <AdminRequestLayout>{children}</AdminRequestLayout>
-    </Suspense>
-  );
-}
-
-async function AdminRequestLayout({ children }: { children: ReactNode }) {
+export default async function AdminLayout({ children }: { children: ReactNode }) {
   await connection();
   const supabase = await createClient();
   const { data: authData } = await supabase.auth.getClaims();
@@ -49,12 +43,15 @@ async function AdminRequestLayout({ children }: { children: ReactNode }) {
     isAdmin ? Promise.resolve({ data: null }) : supabase.from("platform_staff_roles").select("role_code").eq("user_id", authData.claims.sub).maybeSingle(),
   ]);
   const roleName = isAdmin ? "Quản trị viên nền tảng" : staffRoleLabels[staffRole.data?.role_code ?? ""] ?? "Nhân viên nền tảng";
+  const { user_metadata: userMetadata, app_metadata: appMetadata, email } = authData.claims;
+  const socialName = socialProfileName(userMetadata, appMetadata?.providers);
+  const displayName = accountDisplayName(profile?.display_name, email, socialName);
   return (
     <AdminChatNotificationsProvider stores={storeResult.data ?? []}>
       <div className="admin-app-shell admin-platform-shell">
         <AdminNavigation permissions={permissions} platformName={branding.platform_name} />
         <div className="admin-workspace">
-          <AdminHeader storeError={Boolean(storeResult.error)} permissions={permissions} roleName={roleName} userId={authData.claims.sub} name={profile?.display_name || authData.claims.email || "Tài khoản"} stores={storeResult.data ?? []} />
+          <AdminHeader storeError={Boolean(storeResult.error)} permissions={permissions} roleName={roleName} userId={authData.claims.sub} name={displayName || email || "Tài khoản"} avatarUrl={socialAvatarUrl(userMetadata)} stores={storeResult.data ?? []} />
           <div className="admin-page-content"><SessionTimeout /><Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>
         </div>
       </div>

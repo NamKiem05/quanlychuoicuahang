@@ -16,6 +16,7 @@ import PlatformNoticeLink from "./platform-notice-link";
 import "@/components/admin/platform-notifications.css";
 import ActiveStoreFormGuard from "./active-store-form-guard";
 import { isMerchandiseMode } from "@/lib/merchandise-mode";
+import { accountDisplayName } from "@/lib/auth/social-name";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import "./merchant-topbar.css";
@@ -26,8 +27,14 @@ import "./store-setup.css";
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   // Per-request: the plan feature check (getStorePlanFeatures) compares against the current time.
   await connection();
-  const [{ supabase, store, email, membership,userId }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
-  const themeGrants=store && membership?.role==="staff" ? await supabase.from("store_theme_staff_permissions").select("permissions").eq("store_id",store.id).eq("user_id",userId).maybeSingle():null;
+  const [{ supabase, store, email, membership, userId, avatarUrl, socialName }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
+  const [themeGrants, profile] = await Promise.all([
+    store && membership?.role === "staff"
+      ? supabase.from("store_theme_staff_permissions").select("permissions").eq("store_id", store.id).eq("user_id", userId).maybeSingle()
+      : null,
+    socialName ? supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle() : null,
+  ]);
+  const displayName = accountDisplayName(profile?.data?.display_name, email, socialName);
   const themePermissions:string[]|null=membership?.role==="owner"?null:themeGrants?.data?.permissions??[];
   const branding = settings ?? defaultPlatformSettings;
   const [modeResult, brandsModule, orderCount, planFeatures] = store
@@ -51,7 +58,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             <Image src={branding.favicon_url || "/default-favicon.ico"} width={32} height={32} alt="" unoptimized />
             {branding.platform_name}
           </span>
-          <DashboardAccountMenu storeName={null} email={email} role={membership?.role ?? null} />
+          <DashboardAccountMenu storeName={null} email={email} role={membership?.role ?? null} avatarUrl={avatarUrl} displayName={displayName} />
         </header>
         <SessionTimeout />
         <Suspense fallback={<LoadingScreen contained />}>{children}</Suspense>
@@ -80,7 +87,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             {store && <OrderNotificationBell storeId={store.id} storeName={store.name} />}
             {store && <PlatformNoticeLink storeId={store.id} />}
             <ThemeToggle className="merchant-theme-toggle" />
-            <DashboardAccountMenu storeName={store?.name ?? null} email={email} role={membership?.role ?? null} />
+            <DashboardAccountMenu storeName={store?.name ?? null} email={email} role={membership?.role ?? null} avatarUrl={avatarUrl} displayName={displayName} />
           </div>
         </header>
         <div className="admin-page-content"><SessionTimeout /><Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, isSocialLoginEnabled, setRememberLogin } from "@/lib/supabase/client";
 import { isPlanCode } from "@/lib/merchant-plans";
 import { loginDestination, resolveLoginDestination } from "@/lib/auth/login-destination";
 import { minimumPasswordLength, passwordStrength } from "@/lib/auth/password";
@@ -39,8 +39,24 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberLogin, setRememberLoginChecked] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark" | undefined>();
-  const [errorMessage, setErrorMessage] = useState(callbackError === "session-expired" ? "Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại." : callbackError === "oauth-failed" ? "Chưa đăng nhập được bằng Google hoặc Facebook. Hãy thử lại." : callbackError === "verification-failed" ? "Liên kết xác nhận không hợp lệ hoặc đã hết hạn. Hãy thử đăng nhập lại." : callbackError === "signout-failed" ? "Chưa xác nhận được việc đăng xuất. Bạn có thể quay lại và thử lại." : accessError ? "Chưa xác định được quyền truy cập. Hãy thử đăng nhập lại hoặc liên hệ hỗ trợ." : "");
+  const [errorMessage, setErrorMessage] = useState(
+    callbackError === "facebook-signin-failed" || callbackError === "oauth-failed"
+      ? "Chưa đăng nhập được bằng Facebook. Hãy thử lại hoặc dùng email và mật khẩu."
+      : callbackError === "facebook-access-denied" ? "Facebook chưa cấp quyền đăng nhập. Nếu muốn tiếp tục, hãy bấm Facebook và đồng ý cấp quyền."
+      : callbackError === "facebook-email-verification" ? "Email của tài khoản Facebook cần được xác minh. Hãy kiểm tra hộp thư và xác minh email trước khi thử lại."
+      : callbackError === "facebook-signup-disabled" ? "Hệ thống đang tạm dừng tạo tài khoản mới bằng Facebook."
+      : callbackError === "facebook-user-banned" ? "Tài khoản GrowDesk liên kết với Facebook đang bị khóa. Vui lòng liên hệ quản trị viên."
+      : callbackError === "facebook-restart" ? "Lượt xác thực Facebook không còn hợp lệ. Hãy bấm Facebook để bắt đầu lại trên cùng trình duyệt."
+      : callbackError === "facebook-provider-error" ? "Facebook hoặc Supabase báo lỗi trước khi gửi mã đăng nhập về GrowDesk. Vui lòng liên hệ hỗ trợ nếu lỗi lặp lại."
+      : callbackError === "facebook-session-error" ? "Đã nhận mã đăng nhập Facebook nhưng chưa tạo được phiên GrowDesk. Hãy bấm Facebook để thử lại."
+      : callbackError === "google-signin-failed" ? "Chưa đăng nhập được bằng Google. Hãy thử lại hoặc dùng email và mật khẩu."
+      : callbackError === "session-expired" ? "Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại."
+      : callbackError === "verification-failed" ? "Liên kết xác nhận không hợp lệ hoặc đã hết hạn. Hãy thử đăng nhập lại."
+      : callbackError === "signout-failed" ? "Chưa xác nhận được việc đăng xuất. Bạn có thể quay lại và thử lại."
+      : accessError ? "Chưa xác định được quyền truy cập. Hãy thử đăng nhập lại hoặc liên hệ hỗ trợ." : "",
+  );
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [oauthProvider, setOauthProvider] = useState<"google" | "facebook" | null>(null);
@@ -98,17 +114,30 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
     setOauthProvider(provider);
     setErrorMessage("");
     setNotice("");
+    const providerName = provider === "google" ? "Google" : "Facebook";
+    let failureMessage = `Chưa kết nối được với ${providerName}. Hãy thử lại.`;
     try {
-      const redirectTo = callbackUrl();
-      redirectTo.searchParams.set("flow", "oauth");
-      const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: redirectTo.href } });
-      if (!error) return;
+      if (await isSocialLoginEnabled(provider)) {
+        const redirectTo = callbackUrl();
+        redirectTo.searchParams.set("flow", provider);
+        setRememberLogin(rememberLogin);
+        const { data, error } = await supabase.auth.signInWithOAuth({
+          provider,
+          options: {
+            redirectTo: redirectTo.href,
+            ...(provider === "google" && { queryParams: { prompt: "select_account" } }),
+          },
+        });
+        if (!error && data.url) return;
+      } else {
+        failureMessage = `Đăng nhập bằng ${providerName} chưa được bật. Bạn có thể dùng email và mật khẩu.`;
+      }
     } catch {
       // Show the same message for network and provider failures.
     }
     inFlight.current = false;
     setOauthProvider(null);
-    setErrorMessage(`Chưa kết nối được với ${provider === "google" ? "Google" : "Facebook"}. Hãy thử lại.`);
+    setErrorMessage(failureMessage);
   }
 
   /** Shows the code step for this email; Supabase Auth has just sent (or re-sent) the code. */
@@ -144,6 +173,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
     inFlight.current = true;
     setIsSubmitting(true);
     try {
+      setRememberLogin(mode === "signup" || rememberLogin);
       const { data, error } = await supabase.auth.verifyOtp({ email: otpEmail, token: otp, type: "email" });
       if (error || !data.session) {
         setErrorMessage(error?.status === 429 || error?.code === "over_request_rate_limit"
@@ -209,6 +239,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
           return;
         }
 
+        setRememberLogin(true);
         const { data, error } = await supabase.auth.signUp({
           email: address, password,
           options: {
@@ -242,6 +273,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
         }
         userId = data.session.user.id;
       } else {
+        setRememberLogin(rememberLogin);
         const { data, error } = await supabase.auth.signInWithPassword({ email: address, password });
         if (error?.code === "email_not_confirmed") {
           // Correct password but the email was never verified: send a fresh code and ask for it.
@@ -356,7 +388,15 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
                   {strength > 0 && <small id="store-auth-strength">Độ mạnh mật khẩu · {["Rất yếu", "Yếu", "Khá", "Mạnh"][strength - 1]}</small>}
                 </>}
               </div>
-              {!signingUp && <Link className="store-auth-text-button store-auth-resend" href="/forgot-password">Quên mật khẩu?</Link>}
+              {!signingUp && (
+                <div className="store-auth-login-options">
+                  <label className="store-auth-consent">
+                    <input type="checkbox" checked={rememberLogin} onChange={(event) => setRememberLoginChecked(event.target.checked)} disabled={isBusy} />
+                    Ghi nhớ đăng nhập
+                  </label>
+                  <Link className="store-auth-text-button store-auth-resend" href="/forgot-password">Quên mật khẩu?</Link>
+                </div>
+              )}
               {signingUp && <label>Xác nhận mật khẩu
                 <span className="store-auth-field"><AuthIcon name="shield" />
                   <input id="store-auth-confirmation" type={showPassword ? "text" : "password"} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="new-password" required minLength={8} placeholder="Nhập lại mật khẩu" />
@@ -372,7 +412,6 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
               {/* While the code modal is open, its messages are shown inside it. */}
               {!otpEmail && errorMessage && <p className="store-auth-message" role="alert">{errorMessage}</p>}
               {!otpEmail && notice && <p className="store-auth-message" role="status">{notice}</p>}
-              {!signingUp && <button type="button" className="store-auth-text-button store-auth-resend" disabled={isBusy} onClick={() => void resendConfirmation()}>Gửi mã xác minh email</button>}
               <button className="store-auth-submit" type="submit" disabled={isBusy || (signingUp && signupEnabled === false)}>
                 {isSubmitting && <span className="store-auth-spinner" aria-hidden="true" />}
                 {isSubmitting ? "Đang xử lý…" : signingUp ? "Tạo tài khoản" : "Đăng nhập"}

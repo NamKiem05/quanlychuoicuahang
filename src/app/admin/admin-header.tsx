@@ -7,10 +7,11 @@ import { signOut } from "@/app/(merchant)/dashboard/actions";
 import { adminHeaderRoutes } from "./admin-navigation";
 import { useAdminChatNotifications } from "./admin-chat-notifications";
 import ThemeToggle from "@/components/ui/theme-toggle";
+import AccountAvatar from "@/components/ui/account-avatar";
 import { canOpen, fullAccess } from "@/lib/platform-permissions";
 import "./admin-header.css";
 
-type Props = { storeError: boolean; name: string; userId: string; permissions: string[]; roleName: string; stores: { id: string; name: string }[] };
+type Props = { storeError: boolean; name: string; userId: string; permissions: string[]; roleName: string; avatarUrl: string | null; stores: { id: string; name: string }[] };
 const extraLabels: Record<string, string> = { new: "Tạo mới", edit: "Chỉnh sửa", delete: "Xóa cửa hàng", email: "Cấu hình email", shipping: "Vận chuyển" };
 const icons = {
   sidebar: "M3 4h18v16H3z M9 4v16", search: "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M15 15l6 6",
@@ -32,7 +33,7 @@ export default function AdminHeader(props: Props) {
   const path = usePathname();
   return <HeaderControls key={path} path={path} {...props} />;
 }
-function HeaderControls({ path, name, userId, permissions, roleName, stores, storeError }: Props & { path: string }) {
+function HeaderControls({ path, name, userId, permissions, roleName, avatarUrl, stores, storeError }: Props & { path: string }) {
   const isStaff = !permissions.includes(fullAccess);
   const [panel, setPanel] = useState<"search" | "bell" | "profile" | null>(null);
   const [sidebarHidden, setSidebarHidden] = useState(false);
@@ -89,7 +90,7 @@ function HeaderControls({ path, name, userId, permissions, roleName, stores, sto
     {panel === "bell" && <section className="gd-pop"><strong>Thông báo</strong>{!unread.length && <p>{isStaff && !canOpen(permissions, "/admin/messages") ? "Chưa có thông báo cho vai trò của bạn." : "Chưa có tin nhắn mới trong phiên này."}</p>}
       {unread.map(([id, n]) => <div key={id}><Link href={`/admin/messages?store=${id}`} onClick={() => markStoreRead(id)}>{stores.find(s => s.id === id)?.name ?? "Cửa hàng"} · {n} tin mới</Link><button onClick={() => markStoreRead(id)}>Đánh dấu đã đọc</button></div>)}
       {canOpen(permissions, "/admin/messages") && <Link href="/admin/messages">Xem tất cả tin nhắn →</Link>}{canOpen(permissions, "/admin/notifications") && <Link href="/admin/notifications">Thông báo đã gửi →</Link>}</section>}</div>
-    <div className="gd-anchor"><button className="gd-account" type="button" data-trigger="profile" aria-label="Menu tài khoản" aria-expanded={panel === "profile"} onClick={() => setPanel(panel === "profile" ? null : "profile")}><span>{name.trim().charAt(0).toLocaleUpperCase("vi")}</span><span className="gd-identity"><b>{name}</b><small>{role}</small></span><span className="gd-account-chevron"><Icon name="chevron"/></span></button>
+    <div className="gd-anchor"><button className="gd-account" type="button" data-trigger="profile" aria-label="Menu tài khoản" aria-expanded={panel === "profile"} onClick={() => setPanel(panel === "profile" ? null : "profile")}><AccountAvatar initial={name.trim().charAt(0).toLocaleUpperCase("vi")} url={avatarUrl} /><span className="gd-identity"><b>{name}</b><small>{role}</small></span><span className="gd-account-chevron"><Icon name="chevron"/></span></button>
     {panel === "profile" && <section className="gd-pop gd-account-menu" aria-label="Tài khoản">
       <div className="gd-account-head"><span aria-hidden="true">{name.trim().charAt(0).toLocaleUpperCase("vi")}</span><div><b>{name}</b><small>{role}</small></div></div>
       {!isStaff && <div className="gd-menu-group">

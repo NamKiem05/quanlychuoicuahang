@@ -255,6 +255,7 @@
   cursor: pointer;
 }
 .store-auth-resend { justify-self: end; font-size: 13px; }
+.store-auth-login-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 /* Sign-up code modal (<dialog>, top layer; it still inherits the --auth-* colours from .store-auth).
    Pinned to the centre of the viewport whatever the page scroll or global dialog styles. */
 .store-auth-otp-dialog {

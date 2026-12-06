@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import Toast from "@/components/ui/toast";
+import AccountAvatar from "@/components/ui/account-avatar";
+import { socialAvatarUrl } from "@/lib/auth/social-avatar";
+import { accountDisplayName, socialProfileName } from "@/lib/auth/social-name";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { myPlatformPermissions, requirePlatformPermission } from "@/lib/platform-account";
@@ -51,7 +54,9 @@ export default async function AccountDetail({ params, searchParams }: { params: 
 
   const locked = suspended(user.banned_until);
   const profile = profileResult.data;
-  const name = profile?.display_name || String(user.user_metadata?.display_name ?? "") || user.email || "Tài khoản";
+  const socialName = socialProfileName(user.user_metadata, user.app_metadata.providers);
+  const profileName = accountDisplayName(profile?.display_name, user.email, socialName);
+  const name = profileName || String(user.user_metadata?.display_name ?? "") || user.email || "Tài khoản";
   const memberships = (membershipsResult.data ?? []).filter((membership) => membership.stores);
   const roles = [...new Set(memberships.map((membership) => membership.role))];
   const message = query.message && Object.hasOwn(accountMessages, query.message) ? accountMessages[query.message] : undefined;
@@ -61,7 +66,7 @@ export default async function AccountDetail({ params, searchParams }: { params: 
     <Link className="account-detail-back" href="/admin/accounts">← Danh sách tài khoản</Link>
     <Toast message={message?.text} variant={message?.variant} />
     <header className="account-detail-hero">
-      <div className={`account-detail-avatar${locked ? " is-suspended" : ""}`} aria-hidden="true">{name.charAt(0).toLocaleUpperCase("vi-VN")}</div>
+      <AccountAvatar className={`account-detail-avatar${locked ? " is-suspended" : ""}`} initial={name.charAt(0).toLocaleUpperCase("vi-VN")} url={socialAvatarUrl(user.user_metadata)} />
       <div className="account-detail-identity">
         <span>HỒ SƠ TÀI KHOẢN</span>
         <h1>{name}</h1>
@@ -78,7 +83,7 @@ export default async function AccountDetail({ params, searchParams }: { params: 
     <div className="account-detail-grid">
       <div className="account-detail-side">
         <section className="account-detail-card"><h2>Thông tin tài khoản</h2><p>Chỉnh sửa hồ sơ liên hệ trên nền tảng.</p>
-          {profileResult.error ? <p className="admin-error">Không tải được hồ sơ.</p> : (canManage ? <form className="dashboard-form account-detail-form" action={updateAccountProfile}><input type="hidden" name="user_id" value={user.id} /><label>Họ và tên<input name="name" defaultValue={profile?.display_name ?? ""} required minLength={2} maxLength={120} /></label><label>Số điện thoại liên hệ<input name="phone" type="tel" defaultValue={profile?.phone ?? ""} maxLength={30} /></label><button className="secondary-submit" type="submit">Lưu thông tin</button></form> : <dl className="account-detail-fields"><div><dt>Họ và tên</dt><dd>{profile?.display_name || "—"}</dd></div><div><dt>Số điện thoại liên hệ</dt><dd>{profile?.phone || "—"}</dd></div></dl>)}
+          {profileResult.error ? <p className="admin-error">Không tải được hồ sơ.</p> : (canManage ? <form className="dashboard-form account-detail-form" action={updateAccountProfile}><input type="hidden" name="user_id" value={user.id} /><label>Họ và tên<input name="name" defaultValue={profileName ?? ""} required minLength={2} maxLength={120} /></label><label>Số điện thoại liên hệ<input name="phone" type="tel" defaultValue={profile?.phone ?? ""} maxLength={30} /></label><button className="secondary-submit" type="submit">Lưu thông tin</button></form> : <dl className="account-detail-fields"><div><dt>Họ và tên</dt><dd>{profileName || "—"}</dd></div><div><dt>Số điện thoại liên hệ</dt><dd>{profile?.phone || "—"}</dd></div></dl>)}
           <dl className="account-detail-fields">
             <div><dt>Mã tài khoản</dt><dd>{user.id}</dd></div>
             <div><dt>Ngày tạo</dt><dd>{date(user.created_at)}</dd></div>

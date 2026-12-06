@@ -4,20 +4,23 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "./actions";
 import SidebarIcon from "@/components/ui/sidebar-icon";
+import AccountAvatar from "@/components/ui/account-avatar";
 import "./account-menu.css";
 
-export default function DashboardAccountMenu({ storeName, email, role }: {
+export default function DashboardAccountMenu({ storeName, email, role, avatarUrl, displayName }: {
   storeName: string | null;
   email: string | null;
   role: string | null;
+  avatarUrl: string | null;
+  displayName: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-  const name = storeName || "Tài khoản";
+  const name = displayName || storeName || "Tài khoản";
   const roleLabel = role === "owner" ? "Chủ cửa hàng" : role === "staff" ? "Nhân viên" : "Tài khoản cửa hàng";
-  const initial = (storeName || email || "G").trim().charAt(0).toLocaleUpperCase("vi-VN");
+  const initial = (displayName || storeName || email || "G").trim().charAt(0).toLocaleUpperCase("vi-VN");
 
   useEffect(() => {
     if (!open) return;
@@ -40,13 +43,13 @@ export default function DashboardAccountMenu({ storeName, email, role }: {
   return (
     <div className="dashboard-account" ref={root}>
       <button className="dashboard-account-trigger" type="button" ref={trigger} aria-label={`Tài khoản · ${name}`} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
-        <span className="dashboard-account-avatar" aria-hidden="true">{initial}</span>
+        <AccountAvatar className="dashboard-account-avatar" initial={initial} url={avatarUrl} />
         <span className="dashboard-account-trigger-copy"><b>{name}</b><small>{roleLabel}</small></span>
         <span className="dashboard-account-chevron" aria-hidden="true"><SidebarIcon name="chevronDown" /></span>
       </button>
       <div className="dashboard-account-panel" id={panelId} hidden={!open}>
         <div className="dashboard-account-info">
-          <span className="dashboard-account-avatar" aria-hidden="true">{initial}</span>
+          <AccountAvatar className="dashboard-account-avatar" initial={initial} url={avatarUrl} />
           <div><strong>{name}</strong>{email && <span>{email}</span>}<small>{roleLabel}</small></div>
         </div>
         <div className="dashboard-account-group">

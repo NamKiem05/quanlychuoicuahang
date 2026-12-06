@@ -1,5 +1,7 @@
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { socialAvatarUrl } from "@/lib/auth/social-avatar";
+import { accountDisplayName, socialProfileName } from "@/lib/auth/social-name";
 import CustomerShell from "./customer-shell";
 import "../../../components/storefront/retail-storefront.css";
 import "./customer-shell.css";
@@ -15,5 +17,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
       ? supabase.from("stores").select("id,name,slug,logo_url,phone").eq("slug", slug).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
-  return <CustomerShell store={storeResult.data} name={profile?.display_name?.trim() || user.email || "Khách hàng"}>{children}</CustomerShell>;
+  const socialName = socialProfileName(user.user_metadata, user.app_metadata.providers);
+  const displayName = accountDisplayName(profile?.display_name, user.email, socialName);
+  return <CustomerShell store={storeResult.data} name={displayName || user.email || "Khách hàng"} avatarUrl={socialAvatarUrl(user.user_metadata)}>{children}</CustomerShell>;
 }

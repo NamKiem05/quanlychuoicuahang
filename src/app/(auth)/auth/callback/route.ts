@@ -1,5 +1,5 @@
 import { monitorRoute } from '@/lib/monitoring/collector';
-import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { isAuthPKCECodeVerifierMissingError, isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { loginDestination, resolveLoginDestination } from "@/lib/auth/login-destination";
@@ -10,6 +10,26 @@ function redirectWithoutCache(url: URL) {
   return NextResponse.redirect(url, {
     headers: recoveryHeaders,
   });
+}
+
+function facebookFailureMessage(errorCode: string | null | undefined, fallback: string) {
+  switch (errorCode) {
+    case "access_denied":
+      return "facebook-access-denied";
+    case "provider_email_needs_verification":
+      return "facebook-email-verification";
+    case "signup_disabled":
+      return "facebook-signup-disabled";
+    case "user_banned":
+      return "facebook-user-banned";
+    case "flow_state_expired":
+    case "flow_state_not_found":
+    case "flow_state_already_used":
+    case "bad_code_verifier":
+      return "facebook-restart";
+    default:
+      return fallback;
+  }
 }
 
 async function completePasswordRecovery(request: NextRequest) {
@@ -54,16 +74,37 @@ async function handle(request: NextRequest) {
   if (request.nextUrl.searchParams.get("next") === "reset-password") return completePasswordRecovery(request);
   const destination = loginDestination(request.nextUrl.searchParams);
   const verificationFailure = new URL("/login", request.url);
-  verificationFailure.searchParams.set("message", request.nextUrl.searchParams.get("flow") === "oauth" ? "oauth-failed" : "verification-failed");
+  const flow = request.nextUrl.searchParams.get("flow");
+  const facebook = flow === "facebook" || flow === "oauth";
+  const failureMessage = flow === "google" ? "google-signin-failed"
+    : facebook ? "facebook-signin-failed"
+    : "verification-failed";
+  verificationFailure.searchParams.set("message", failureMessage);
   if (destination.store) verificationFailure.searchParams.set("store", destination.store);
   if (destination.next) verificationFailure.searchParams.set("next", destination.next);
 
   const code = request.nextUrl.searchParams.get("code");
-  if (!code) return redirectWithoutCache(verificationFailure);
+  if (!code) {
+    if (facebook) {
+      const errorCode = request.nextUrl.searchParams.get("error_code");
+      const oauthError = request.nextUrl.searchParams.get("error");
+      const fallback = errorCode || oauthError ? "facebook-provider-error" : "facebook-restart";
+      verificationFailure.searchParams.set("message", facebookFailureMessage(errorCode ?? oauthError, fallback));
+    }
+    return redirectWithoutCache(verificationFailure);
+  }
 
   const supabase = await createClient();
   const exchange = await supabase.auth.exchangeCodeForSession(code).catch(() => null);
-  if (!exchange?.data.user || exchange.error) return redirectWithoutCache(verificationFailure);
+  if (exchange?.error || !exchange?.data?.user) {
+    if (facebook) {
+      const error = exchange?.error;
+      const message = isAuthPKCECodeVerifierMissingError(error) ? "facebook-restart"
+        : facebookFailureMessage(error?.code, "facebook-session-error");
+      verificationFailure.searchParams.set("message", message);
+    }
+    return redirectWithoutCache(verificationFailure);
+  }
 
   const path = await resolveLoginDestination(supabase, exchange.data.user.id, destination).catch(() => null);
   if (path) return redirectWithoutCache(new URL(path, request.url));
