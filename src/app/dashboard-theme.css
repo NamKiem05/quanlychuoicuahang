@@ -270,3 +270,10 @@ html[data-theme="dark"] .admin-platform-shell .status-badge { background: var(--
 html[data-theme="dark"] .admin-platform-shell :is(.status-badge.status-active, .status-badge.status-published, .status-badge.status-completed) { background: #11301f !important; color: #7be0a2 !important; }
 html[data-theme="dark"] .admin-platform-shell :is(.status-badge.status-draft, .status-badge.status-pending) { background: #3a2a10 !important; color: #f8cf6a !important; }
 html[data-theme="dark"] .admin-platform-shell :is(.status-badge.status-suspended, .status-badge.status-hidden, .status-badge.status-archived) { background: #3d1820 !important; color: #ff8a9a !important; }
+
+/* Order boards (table orders, online orders, kitchen): --to-ink is both their text colour and the fill
+   of a few dark chips, so the generator leaves it alone. Light text here, and those chips get their own fill. */
+html[data-theme="dark"] .admin-platform-shell .table-orders-page { --to-ink: var(--dk-ink); }
+html[data-theme="dark"] .admin-platform-shell .table-orders-page :is(.to-qty, .to-bill-badge, .kb-count) { background: var(--dk-accent-bg) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .table-orders-page .to-settle { background: #2563eb !important; color: #fff !important; }
+html[data-theme="dark"] .admin-platform-shell .table-orders-page .to-settle:hover { background: #1d4ed8 !important; }

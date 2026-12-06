@@ -88,7 +88,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             <kbd>Enter</kbd>
           </form>}
           <div className="merchant-topbar-actions">
-            {store && <OrderNotificationBell storeId={store.id} storeName={store.name} />}
+            {store && <OrderNotificationBell storeId={store.id} storeName={store.name} permissions={permissions} userId={userId} />}
             {store && <PlatformNoticeLink storeId={store.id} />}
             <ThemeToggle className="merchant-theme-toggle" />
             <DashboardAccountMenu storeName={store?.name ?? null} email={email} role={membership?.role ?? null} staffRole={staffRole} avatarUrl={avatarUrl} displayName={displayName} />

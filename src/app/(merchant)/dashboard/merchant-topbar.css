@@ -132,6 +132,8 @@
 .merchant-topbar .order-notification-popover > footer .order-notification-sound.on { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
 .merchant-topbar .order-notification-popover > footer > span { color: #64748b; font-size: 12px; }
 .merchant-topbar .order-notification-icon.dine_in { background: #ffedd5; color: #c2410c; }
+.merchant-topbar .order-notification-icon.to_cook { background: #fef3c7; color: #b45309; }
+.merchant-topbar .order-notification-icon.ready { background: #dbeafe; color: #1d4ed8; }
 
 /* ==========================================================================
    Mobile header: store name instead of the search (orders keep their own search
