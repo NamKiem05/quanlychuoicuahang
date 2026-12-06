@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { loadSoldOutDishIds, stockForGuests } from "@/lib/dish-sold-out";
 
 type NearbyStore = {
   id: string;
@@ -133,7 +134,7 @@ export default function FoodDiscovery() {
     }
 
     const orderableStoreIds = orderableStores.map((store) => store.id);
-    const [{ data: productRows, error: productError }, { data: categoryRows, error: categoryError }] = await Promise.all([
+    const [{ data: productRows, error: productError }, { data: categoryRows, error: categoryError }, soldOutIds] = await Promise.all([
       supabase
         .from("products")
         .select("id, store_id, category_id, name, description, price_vnd, image_url, stock_quantity, created_at")
@@ -147,6 +148,8 @@ export default function FoodDiscovery() {
         .in("store_id", orderableStoreIds)
         .eq("is_active", true)
         .order("sort_order"),
+      // Dishes marked sold out for today show as an empty stock.
+      loadSoldOutDishIds(supabase, orderableStoreIds),
     ]);
     if (productError || categoryError) throw productError || categoryError;
 
@@ -183,7 +186,7 @@ export default function FoodDiscovery() {
         description: product.description,
         price_vnd: Number(product.price_vnd),
         image_url: product.image_url,
-        stock_quantity: product.stock_quantity,
+        stock_quantity: stockForGuests(product.stock_quantity, soldOutIds.has(product.id)),
         category: product.category_id ? categoryById.get(product.category_id) || "Chưa phân loại" : "Chưa phân loại",
         store_name: store.name,
         store_slug: store.slug,

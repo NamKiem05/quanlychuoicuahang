@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { loadSoldOutDishIds, stockForGuests } from "@/lib/dish-sold-out";
 import DineInClient, { type DineInCategory, type DineInDish, type DineInOptionGroup } from "./dine-in-client";
 import "./dine-in.css";
 
@@ -26,12 +27,14 @@ export default async function DineInPage({ params }: { params: Promise<{ token: 
   const { data: store } = await supabase.from("stores").select("id, name, logo_url, banner_url, address").eq("slug", table.store_slug).eq("status", "active").maybeSingle();
   if (!store) return <Unavailable />;
 
-  const [categoryResult, { data: productRows }, { data: saleRows }, { data: planAllowsOrders }] = await Promise.all([
+  const [categoryResult, { data: productRows }, { data: saleRows }, { data: planAllowsOrders }, soldOutIds] = await Promise.all([
     supabase.from("categories").select("id, name, image_url").eq("store_id", store.id).eq("is_active", true).order("sort_order"),
     supabase.from("products").select("id, name, description, price_vnd, category_id, image_url, stock_quantity")
       .eq("store_id", store.id).eq("status", "active").order("created_at", { ascending: false }),
     supabase.from("products").select("id, sale_price_vnd").eq("store_id", store.id).eq("status", "active").not("sale_price_vnd", "is", null),
     supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
+    // Dishes the kitchen marked sold out for today show as an empty stock.
+    loadSoldOutDishIds(supabase, [store.id]),
   ]);
 
   // Same fallback as the storefront: without the category image column, read the names only.
@@ -74,7 +77,7 @@ export default async function DineInPage({ params }: { params: Promise<{ token: 
       originalPrice: sale === undefined ? null : Number(product.price_vnd),
       categoryId: product.category_id && categoryIds.has(product.category_id) ? product.category_id : null,
       image: product.image_url ?? "",
-      stock: product.stock_quantity,
+      stock: stockForGuests(product.stock_quantity, soldOutIds.has(product.id)),
       groups: groupsByProduct.get(product.id) ?? [],
     };
   });

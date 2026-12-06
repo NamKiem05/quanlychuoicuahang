@@ -18,6 +18,7 @@ import RetailHeaderCart from "@/components/storefront/retail-header-cart";
 import ThemeSections from "@/components/storefront/theme-sections";
 import type { OrderHours } from "@/lib/store-order-hours";
 import { featureEnabled } from "@/lib/mvp-features";
+import { loadSoldOutDishIds, stockForGuests } from "@/lib/dish-sold-out";
 import {
   isStoreThemePreset,
   isStorefrontLayoutPreset,
@@ -129,13 +130,15 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
     : categoryResult;
 
   const productIds = (productRows ?? []).map((product) => product.id);
-  const [{ data: optionGroupRows }, { data: bestsellerIds }] = await Promise.all([
+  const [{ data: optionGroupRows }, { data: bestsellerIds }, soldOutIds] = await Promise.all([
     productIds.length
       ? supabase.from("product_option_groups").select("id, product_id, name, selection_mode, min_selections, max_selections, sort_order").in("product_id", productIds).order("sort_order")
       : { data: [] },
     productIds.length && merchandiseMode !== "retail"
       ? supabase.rpc("get_public_store_bestsellers", { target_store: store.id })
       : { data: [] },
+    // Dishes the kitchen marked sold out for today show as an empty stock.
+    loadSoldOutDishIds(supabase, [store.id]),
   ]);
   const optionGroupIds = (optionGroupRows ?? []).map((group) => group.id);
   const { data: optionRows } = optionGroupIds.length
@@ -185,7 +188,7 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
       : "Chưa phân loại",
     label: "",
     image: product.image_url ?? "",
-    stock_quantity: product.stock_quantity,
+    stock_quantity: stockForGuests(product.stock_quantity, soldOutIds.has(product.id)),
     optionGroups: optionGroupsByProductId.get(product.id) ?? [],
     variants: (variantRows ?? []).filter((variant: { product_id: string }) => variant.product_id === product.id).map((variant: { id: string; attributes: Record<string, string>; price_vnd: number; stock_quantity: number }) => ({ id: variant.id, attributes: variant.attributes, price: Number(variant.price_vnd), stock: variant.stock_quantity })),
     };

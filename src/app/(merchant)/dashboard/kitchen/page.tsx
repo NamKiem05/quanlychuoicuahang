@@ -5,10 +5,11 @@ import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import { splitItemOptions } from "@/lib/kitchen-ticket";
 import { kitchenWaitLevel, minutesWaited, summarizeKitchenItems, waitedLabel } from "@/lib/kitchen-board";
-import { updateKitchenOrderStatus } from "../actions";
-import { dashboardMessages, redirectToDashboardHome, requireDashboardPage } from "../data";
+import { setDishSoldOut, updateKitchenOrderStatus } from "../actions";
+import { dashboardMessages, formatPrice, redirectToDashboardHome, requireDashboardPage } from "../data";
 import TableOrdersLive from "../table-orders/table-orders-live";
 import KitchenScreenToggle from "./kitchen-screen-toggle";
+import SoldOutDialog, { type SoldOutDish } from "./sold-out-dialog";
 import "../table-orders/table-orders.css";
 import "./kitchen.css";
 
@@ -20,6 +21,7 @@ type Ticket = {
   table_name_snapshot: string | null; estimated_ready_at: string | null; cancellation_request_status: string | null;
 };
 type Item = { id: string; order_id: string; product_name_snapshot: string; quantity: number };
+type Dish = { id: string; name: string; category_id: string | null; image_url: string | null; price_vnd: number; sold_out_until: string | null };
 
 const columns = [
   { status: "confirmed", title: "Chờ làm", hint: "Quầy đã nhận đơn", action: { status: "preparing", label: "Bắt đầu làm" } },
@@ -39,13 +41,16 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
   const { data: mode } = await supabase.rpc("get_store_merchandise_mode", { target_store: store.id });
   if (mode !== "food") redirectToDashboardHome(permissions, "/dashboard/kitchen");
 
-  const [ticketsResult, upcomingResult] = await Promise.all([
+  const [ticketsResult, upcomingResult, dishesResult, categoriesResult] = await Promise.all([
     supabase.from("orders")
       .select("id, public_code, status, fulfillment, customer_name, customer_note, created_at, table_name_snapshot, estimated_ready_at, cancellation_request_status")
       .eq("store_id", store.id).in("status", ["confirmed", "preparing"])
       .order("created_at").limit(200),
     // Orders still waiting for the counter: what will reach the kitchen next.
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "pending"),
+    // Dishes on sale, for "sold out today" (the column comes with migration 202612060004; without it the panel is hidden).
+    supabase.from("products").select("id, name, category_id, image_url, price_vnd, sold_out_until").eq("store_id", store.id).eq("status", "active").order("name").limit(500),
+    supabase.from("categories").select("id, name").eq("store_id", store.id),
   ]);
   const tickets = (ticketsResult.data ?? []) as Ticket[];
   const itemsResult = tickets.length
@@ -62,6 +67,14 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
   const now = new Date().getTime();
   const message = query.message ? dashboardMessages[query.message] : undefined;
   const count = (status: Ticket["status"]) => tickets.filter((ticket) => ticket.status === status).length;
+  const dishes = (dishesResult.data ?? []) as Dish[];
+  const isSoldOut = (dish: Dish) => dish.sold_out_until !== null && new Date(dish.sold_out_until).getTime() > now;
+  const soldOutDishes = dishes.filter(isSoldOut);
+  const categoryName = new Map((categoriesResult.data ?? []).map((row) => [row.id as string, row.name as string]));
+  const dialogDishes: SoldOutDish[] = dishes.map((dish) => ({
+    id: dish.id, name: dish.name, image: dish.image_url, price: formatPrice(Number(dish.price_vnd)), soldOut: isSoldOut(dish),
+    category: (dish.category_id && categoryName.get(dish.category_id)) || "Chưa phân loại",
+  }));
 
   function ticketCard(ticket: Ticket, action: (typeof columns)[number]["action"]) {
     const minutes = minutesWaited(ticket.created_at, now);
@@ -101,6 +114,7 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
           <p>Món quầy đã nhận từ mọi kênh, đơn cũ nhất trước. Bấm “Bắt đầu làm” khi nấu và “Món đã xong” để báo quầy mang ra hoặc giao. Trang tự cập nhật khi có đơn mới.</p>
         </div>
         <div className="kb-header-actions">
+          {!dishesResult.error && dishes.length > 0 && <SoldOutDialog dishes={dialogDishes} />}
           <KitchenScreenToggle targetId="kitchen-board" />
           <Link className="to-ghost" href="/dashboard/table-orders">Đơn tại bàn</Link>
         </div>
@@ -113,6 +127,15 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
           <div className="to-stat"><span className="to-stat-icon"><Icon name="flame" /></span><dt>Đang làm</dt><dd>{count("preparing")}</dd></div>
           <div className="to-stat"><span className="to-stat-icon"><Icon name="bell" /></span><dt>Đơn chờ quầy xác nhận</dt><dd>{upcomingResult.error ? "–" : upcomingResult.count ?? 0}</dd></div>
         </dl>
+
+        {soldOutDishes.length > 0 && <section className="kb-soldout" aria-label="Món hết hôm nay">
+          <h2><Icon name="ban" /> Đang hết <span className="kb-count">{soldOutDishes.length}</span></h2>
+          <ul className="kb-soldout-list">{soldOutDishes.map((dish) => <li key={dish.id}>
+            <span>{dish.name}</span>
+            <form action={setDishSoldOut}><input type="hidden" name="product_id" value={dish.id} /><input type="hidden" name="sold_out" value="no" />
+              <button type="submit" className="kb-soldout-back">Còn món</button></form>
+          </li>)}</ul>
+        </section>}
 
         {tickets.length === 0
           ? <div className="to-empty">
@@ -144,7 +167,7 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
 }
 
 /** Small line icons for this page (stroke follows the text colour). */
-function Icon({ name }: { name: "list" | "flame" | "bell" | "clock" | "note" | "alert" }) {
+function Icon({ name }: { name: "list" | "flame" | "bell" | "clock" | "note" | "alert" | "ban" }) {
   const paths: Record<typeof name, string> = {
     list: "M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01",
     flame: "M12 21c-4 0-7-3-7-7 0-3 2-5 3-7 1 2 2 3 3 3 0-3 1-5 3-7 1 3 5 6 5 11 0 4-3 7-7 7z",
@@ -152,6 +175,7 @@ function Icon({ name }: { name: "list" | "flame" | "bell" | "clock" | "note" | "
     clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2",
     note: "M5 3h10l4 4v14H5z M9 12h6 M9 16h4",
     alert: "M12 3 2 20h20z M12 10v4 M12 17v.01",
+    ban: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M5.6 5.6l12.8 12.8",
   };
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
 }

@@ -1374,6 +1374,21 @@ export async function updateKitchenOrderStatus(formData: FormData) {
   redirect(kitchenPath);
 }
 
+/**
+ * Marks a dish sold out until 04:00 or available again, from the kitchen screen. The database checks
+ * the dish belongs to a store where the member works the kitchen or the menu.
+ */
+export async function setDishSoldOut(formData: FormData) {
+  const { supabase } = await getSessionUser(formData);
+  const productId = formText(formData, "product_id");
+  const soldOut = formText(formData, "sold_out");
+  if (!uuidPattern.test(productId) || !["yes", "no"].includes(soldOut)) redirect(`${kitchenPath}?message=dish-sold-out-failed`);
+  const { error } = await supabase.rpc("store_set_product_sold_out", { target_product: productId, sold_out: soldOut === "yes" });
+  if (error) redirect(`${kitchenPath}?message=dish-sold-out-failed`);
+  revalidatePath(kitchenPath);
+  redirect(`${kitchenPath}?message=${soldOut === "yes" ? "dish-sold-out" : "dish-available"}`);
+}
+
 /** Pays the rounds shown on the table's bill with how the guest paid (the database refuses a changed bill). */
 export async function settleTableBill(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
