@@ -1,32 +1,82 @@
+/* Loading state of a route (loading-screen.tsx). Appears after a short delay so quick loads do not flash. */
 .growdesk-loading {
+  --gl-accent: #276fd2;
+  --gl-accent-2: #22b8a6;
+  --gl-soft: #e3edfb;
+  --gl-ink: #2b3f58;
+  --gl-muted: #7a8ca3;
+  position: relative;
   display: grid;
   place-items: center;
-  min-height: min(60vh, 520px);
   width: 100%;
+  min-height: 100dvh;
   padding: 24px;
+  background:
+    radial-gradient(60% 45% at 50% 38%, rgba(39, 111, 210, .08), transparent 70%),
+    radial-gradient(40% 35% at 62% 60%, rgba(34, 184, 166, .07), transparent 70%),
+    #f6f8fb;
   opacity: 0;
   visibility: hidden;
-  animation: growdesk-loading-appear .2s ease .22s forwards;
+  animation: growdesk-loading-appear .25s ease .2s forwards;
 }
 
-.growdesk-loading-inner {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  color: #526c8a;
-  font-size: 13px;
-  font-weight: 650;
-}
+/* Inside the dashboard frame: fills the content area, no page background of its own. */
+.growdesk-loading-contained { min-height: min(60vh, 520px); background: transparent; }
 
-.growdesk-loading-spinner {
-  box-sizing: border-box;
-  width: 32px;
-  height: 32px;
-  border: 3px solid #d9e8fa;
-  border-top-color: #276fd2;
+.growdesk-loading-inner { display: grid; justify-items: center; gap: 14px; }
+
+.growdesk-loading-orbit { position: relative; display: block; width: 64px; height: 64px; }
+.growdesk-loading-ring {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
-  animation: growdesk-loading-spin .8s linear infinite;
+  border: 3px solid var(--gl-soft);
+  border-top-color: var(--gl-accent);
+  border-right-color: var(--gl-accent);
+  animation: growdesk-loading-spin 1s cubic-bezier(.55, .15, .45, .85) infinite;
 }
+.growdesk-loading-ring.is-inner {
+  inset: 11px;
+  border-color: transparent;
+  border-bottom-color: var(--gl-accent-2);
+  border-left-color: var(--gl-accent-2);
+  animation-duration: 1.4s;
+  animation-direction: reverse;
+}
+.growdesk-loading-core {
+  position: absolute;
+  inset: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gl-accent), var(--gl-accent-2));
+  animation: growdesk-loading-pulse 1.4s ease-in-out infinite;
+}
+
+.growdesk-loading-text { color: var(--gl-ink); font-size: 15px; font-weight: 700; letter-spacing: .01em; }
+.growdesk-loading-dots i { font-style: normal; animation: growdesk-loading-dot 1.2s infinite; }
+.growdesk-loading-dots i:nth-child(2) { animation-delay: .2s; }
+.growdesk-loading-dots i:nth-child(3) { animation-delay: .4s; }
+.growdesk-loading-hint { margin-top: -8px; color: var(--gl-muted); font-size: 12.5px; }
+
+/* Thin moving bar along the top edge: something is happening even before the spinner shows. */
+.growdesk-loading-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  overflow: hidden;
+  background: transparent;
+}
+.growdesk-loading-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, transparent, var(--gl-accent), var(--gl-accent-2));
+  animation: growdesk-loading-bar 1.3s ease-in-out infinite;
+}
+.growdesk-loading-contained .growdesk-loading-bar { display: none; }
 
 .admin-page-content:has(> .growdesk-loading-contained) {
   min-height: calc(100dvh - 68px);
@@ -37,6 +87,19 @@
 
 .admin-page-content > .growdesk-loading-contained { min-height: 100%; }
 
+html[data-theme="dark"] .growdesk-loading {
+  --gl-accent: #6aa3ff;
+  --gl-accent-2: #3fd2bf;
+  --gl-soft: #1f2d44;
+  --gl-ink: #dbe4f2;
+  --gl-muted: #8796ad;
+  background:
+    radial-gradient(60% 45% at 50% 38%, rgba(106, 163, 255, .10), transparent 70%),
+    radial-gradient(40% 35% at 62% 60%, rgba(63, 210, 191, .08), transparent 70%),
+    #0c1422;
+}
+html[data-theme="dark"] .growdesk-loading-contained { background: transparent; }
+
 @keyframes growdesk-loading-appear {
   from { opacity: 0; visibility: visible; }
   to { opacity: 1; visibility: visible; }
@@ -44,6 +107,21 @@
 
 @keyframes growdesk-loading-spin {
   to { transform: rotate(360deg); }
+}
+
+@keyframes growdesk-loading-pulse {
+  0%, 100% { transform: scale(.75); opacity: .75; }
+  50% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes growdesk-loading-dot {
+  0%, 20% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+
+@keyframes growdesk-loading-bar {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
 }
 
 @media (max-width: 760px) {
@@ -54,5 +132,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .growdesk-loading { animation-duration: 0s; }
-  .growdesk-loading-spinner { animation: none; }
+  .growdesk-loading-ring, .growdesk-loading-core, .growdesk-loading-dots i, .growdesk-loading-bar::before { animation: none; }
+  .growdesk-loading-dots i { opacity: 1; }
 }
