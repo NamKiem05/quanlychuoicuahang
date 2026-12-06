@@ -66,3 +66,26 @@ export function banknoteTotal(counts: Readonly<Record<number, string>>): number 
   }
   return total;
 }
+
+/** Short amount for a chart centre: "18,75 tr", "1,2 tỷ", "850k", "0₫". */
+export function compactMoney(amount: number) {
+  const format = (value: number, digits: number) => value.toLocaleString("vi-VN", { maximumFractionDigits: digits });
+  if (amount >= 1_000_000_000) return `${format(amount / 1_000_000_000, 2)} tỷ`;
+  if (amount >= 1_000_000) return `${format(amount / 1_000_000, 2)} tr`;
+  if (amount >= 1_000) return `${format(amount / 1_000, 0)}k`;
+  return `${amount}₫`;
+}
+
+/** Change against the previous shift, in whole percent; null when there is nothing to compare with. */
+export function percentChange(current: number, previous: number | null | undefined) {
+  if (previous === null || previous === undefined || previous <= 0) return null;
+  return Math.round((current - previous) * 100 / previous);
+}
+
+/** Order boards a staff member reaches only with an open shift; the shift page sends them back here. */
+export const shiftGatedPages = { "/dashboard/online-orders": "Đơn hàng Online", "/dashboard/table-orders": "Đơn tại bàn" } as const;
+export type ShiftGatedPage = keyof typeof shiftGatedPages;
+
+export function isShiftGatedPage(path: string | undefined): path is ShiftGatedPage {
+  return path !== undefined && Object.hasOwn(shiftGatedPages, path);
+}

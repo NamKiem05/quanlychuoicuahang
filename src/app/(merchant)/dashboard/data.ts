@@ -203,6 +203,8 @@ export const dashboardMessages: Record<string, string> = {
   "cancellation-request-declined": "Đã từ chối yêu cầu hủy.",
   "payment-confirmation-failed": "Chưa xác nhận được khoản chuyển. Có thể đơn đã đổi trạng thái hoặc không còn chờ thanh toán.",
   "payment-confirmed": "Đã xác nhận thanh toán.",
+  "cash-shift-opened": "Đã mở ca. Tiền bạn thu từ bây giờ được tính vào ca của bạn.",
+  "cash-shift-required": "Bạn cần mở ca trước khi thu tiền. Vào trang Đối soát ca, đếm tiền đầu ca và bấm mở ca rồi thử lại.",
   "order-refund-failed": "Chưa ghi nhận được hoàn tiền. Hãy kiểm tra trạng thái đơn và quyền chủ cửa hàng.",
   "order-refund-recorded": "Đã ghi nhận hoàn tiền cho đơn hàng.",
   "invalid-review-status": "Trạng thái đánh giá không hợp lệ.",

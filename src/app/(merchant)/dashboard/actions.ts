@@ -73,6 +73,11 @@ function vietnamToday() {
 }
 
 /** Online order actions return to the online order board, reopening the order's dialog when asked. */
+/** Staff take money only during an open cash shift (trigger of migration 202612060008). */
+function cashShiftRequired(error: { message?: string }) {
+  return Boolean(error.message?.includes("cash shift required"));
+}
+
 function orderListRedirect(formData: FormData, message: string) {
   const params = new URLSearchParams({ message });
   const orderId = formText(formData, "order_id");
@@ -1008,7 +1013,7 @@ export async function updateOrderStatus(formData: FormData) {
     ? await supabase.rpc("store_set_pickup_ready_estimate", { ...orderParams, requested_minutes: Number(estimate), confirm_order: true })
     : await supabase.rpc("store_update_order_status", { ...orderParams, requested_status: status });
 
-  if (error) redirect(orderListRedirect(formData, "order-status-failed"));
+  if (error) redirect(orderListRedirect(formData, cashShiftRequired(error) ? "cash-shift-required" : "order-status-failed"));
 
   if (status === "completed") after(async () => {
     const [{ data: order, error: orderError }, { data: store, error: storeError }] = await Promise.all([
@@ -1135,7 +1140,7 @@ export async function confirmBankTransfer(formData: FormData) {
     requested_order_id: orderId,
   });
 
-  if (error) redirect(orderListRedirect(formData, "payment-confirmation-failed"));
+  if (error) redirect(orderListRedirect(formData, cashShiftRequired(error) ? "cash-shift-required" : "payment-confirmation-failed"));
 
   redirect(orderListRedirect(formData, "payment-confirmed"));
 }
@@ -1349,7 +1354,7 @@ export async function updateTableOrderStatus(formData: FormData) {
   const status = (["confirmed", "rejected", "preparing", "ready", "completed", "cancelled"] as const).find((value) => value === formText(formData, "status"));
   if (!uuidPattern.test(orderId) || !status) redirect(`${tableOrdersPath}?message=table-order-failed`);
   const { error } = await supabase.rpc("store_update_order_status", { requested_store_id: storeId, requested_order_id: orderId, requested_status: status });
-  if (error) redirect(`${tableOrdersPath}?message=table-order-failed`);
+  if (error) redirect(`${tableOrdersPath}?message=${cashShiftRequired(error) ? "cash-shift-required" : "table-order-failed"}`);
   revalidatePath(tableOrdersPath);
   redirect(`${tableOrdersPath}?message=table-order-updated`);
 }
@@ -1409,7 +1414,8 @@ export async function settleTableBill(formData: FormData) {
   // Before migration 202612040005 only the former function exists: pay without recording the method.
   if (error?.code === "PGRST202") ({ data, error } = await supabase.rpc("store_settle_table_bill", bill));
   if (error) {
-    const reason = error.message.includes("unconfirmed") ? "table-bill-unconfirmed-failed"
+    const reason = cashShiftRequired(error) ? "cash-shift-required"
+      : error.message.includes("unconfirmed") ? "table-bill-unconfirmed-failed"
       : error.message.includes("changed") ? "table-bill-changed-failed"
         : error.message.includes("promotion") ? "table-bill-promotion-failed"
           : "table-bill-failed";

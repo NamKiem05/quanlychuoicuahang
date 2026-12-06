@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Toast from "@/components/ui/toast";
+import { mustOpenCashShift, ShiftRequiredModal } from "../cash-shift/shift-gate";
 import { toastVariantForMessage } from "@/lib/toast";
 import { updateTableOrderStatus } from "../actions";
 import { getStorePlanFeatures } from "@/lib/merchant-billing";
@@ -39,12 +40,14 @@ const time = (value: string) => new Date(value).toLocaleTimeString("vi-VN", { ti
  * here until it is brought to the table (before 2026-12-06 it vanished from every board).
  */
 export default async function TableOrdersPage({ searchParams }: { searchParams: Promise<{ message?: string; total?: string; discount?: string }> }) {
-  const [{ supabase, store, membership, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/table-orders"), searchParams]);
+  const [{ supabase, userId, store, membership, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/table-orders"), searchParams]);
   if (!store) redirect("/dashboard");
   const owner = membership?.role === "owner";
   const canCollect = permissions.includes("payments.collect");
   const { data: mode } = await supabase.rpc("get_store_merchandise_mode", { target_store: store.id });
   if (mode !== "food") redirectToDashboardHome(permissions, "/dashboard/table-orders");
+  // Staff who take money see the board only during their own open cash shift (waiters never need one).
+  if (await mustOpenCashShift({ supabase, storeId: store.id, userId, owner, permissions })) return <ShiftRequiredModal page="/dashboard/table-orders" />;
 
   const [roundsResult, tablesResult, planFeatures] = await Promise.all([
     supabase.from("orders")

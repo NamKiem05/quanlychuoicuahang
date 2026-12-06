@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cashDifference, maxCountedCash, maxOpeningCash, parseMoney, shiftDuration } from "../src/lib/cash-shift.ts";
+import { cashDifference, isShiftGatedPage, maxCountedCash, maxOpeningCash, parseMoney, shiftDuration } from "../src/lib/cash-shift.ts";
 
 test("amounts typed with or without thousand separators", () => {
   for (const text of ["500000", "500.000", "500,000", "500 000", " 500.000đ ", "500.000 VND"]) assert.equal(parseMoney(text, maxOpeningCash), 500000, text);
@@ -52,4 +52,25 @@ test("spending and handover limits match migration 202612060007", async () => {
   assert.match(sql, new RegExp(`cash_spent_vnd between 0 and ${maxSpentCash}`));
   assert.match(sql, /v_expected := s\.opening_cash_vnd \+ t\.cash_vnd - p_spent_cash;/);
   assert.equal(expectedCash(2000000, 450000, 50000), 2400000);
+});
+
+test("short amounts and change against the previous shift", async () => {
+  const { compactMoney, percentChange } = await import("../src/lib/cash-shift.ts");
+  assert.equal(compactMoney(18750000), "18,75 tr");
+  assert.equal(compactMoney(1200000000), "1,2 tỷ");
+  assert.equal(compactMoney(850000), "850k");
+  assert.equal(compactMoney(0), "0₫");
+  assert.equal(percentChange(112, 100), 12);
+  assert.equal(percentChange(92, 100), -8);
+  assert.equal(percentChange(50, 0), null);
+  assert.equal(percentChange(50, null), null);
+});
+
+test("after opening a shift only the gated order boards are allowed as the way back", () => {
+  assert.equal(isShiftGatedPage("/dashboard/table-orders"), true);
+  assert.equal(isShiftGatedPage("/dashboard/online-orders"), true);
+  assert.equal(isShiftGatedPage("https://evil.example/dashboard/table-orders"), false);
+  assert.equal(isShiftGatedPage("//evil.example"), false);
+  assert.equal(isShiftGatedPage("toString"), false);
+  assert.equal(isShiftGatedPage(undefined), false);
 });

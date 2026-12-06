@@ -1,38 +1,31 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { cashDifference, maxOpeningCash } from "@/lib/cash-shift";
+import { useState } from "react";
+import { maxOpeningCash, parseMoney } from "@/lib/cash-shift";
 import { openCashShift } from "./actions";
-import CashCounter, { money, type CashCount } from "./cash-counter";
+import { money } from "./cash-counter";
 
 /**
- * "Mở ca & đếm tiền": count the float in the drawer (left); on the right, the cash the last shift left
- * (when known) to check the count against it, and the button that opens the shift.
+ * "Bắt đầu ca": the cash the member starts with. Every shift hands all its cash to the owner at closing,
+ * so a shift normally starts with 0; enter an amount only for change received from the owner.
  */
-export default function OpenShiftForm({ previousKept, info }: { previousKept: number | null; info: ReactNode }) {
-  const [count, setCount] = useState<CashCount>({ amount: 0, notes: 0 });
-  const difference = previousKept === null || count.amount === null ? null : cashDifference(previousKept, count.amount);
+export default function OpenShiftForm({ next }: { next?: string }) {
+  const [text, setText] = useState("0");
+  const amount = parseMoney(text, maxOpeningCash);
   return (
-    <form action={openCashShift} className="cs-shift-form">
-      <div className="cs-col">
-        {info}
-        <CashCounter name="opening_cash" max={maxOpeningCash} title="Tiền lẻ đầu ca trong két" onChange={setCount} />
-      </div>
-      <div className="cs-col">
-        <section className="cs-panel" aria-labelledby="cs-open-title">
-          <header className="cs-panel-head"><h2 id="cs-open-title">Mở ca</h2></header>
-          <dl className="cs-rows">
-            {previousKept !== null && <div><dt>Ca trước để lại</dt><dd>{money(previousKept)}</dd></div>}
-            <div><dt>Đã đếm được</dt><dd>{count.amount === null ? "—" : money(count.amount)}</dd></div>
-          </dl>
-          {difference && <div className="cs-status" data-kind={difference.kind} role="status">
-            <b>{difference.kind === "match" ? "Khớp với ca trước" : `${difference.kind === "over" ? "Nhiều hơn" : "Ít hơn"} ca trước ${money(difference.amount)}`}</b>
-            <span>{difference.kind === "match" ? "Két đúng như lúc ca trước bàn giao." : "Báo chủ quán nếu không rõ lý do."}</span>
-          </div>}
-          <button type="submit" className="cs-button" disabled={count.amount === null}>Mở ca{count.amount ? ` với ${money(count.amount)}` : ""}</button>
-          <p className="cs-hint">Két trống thì để 0₫. Sau khi mở ca, tiền mặt bạn thu được tự cộng vào ca.</p>
-        </section>
-      </div>
+    <form action={openCashShift} className="cs-open-form">
+      {next && <input type="hidden" name="next" value={next} />}
+      <h2 id="cs-open-title">Bắt đầu ca</h2>
+      <label className="cs-field">
+        <span>Tiền đầu ca</span>
+        <input className="cs-amount" name="opening_cash" inputMode="numeric" autoComplete="off" value={text} maxLength={20} autoFocus
+          onFocus={(event) => event.target.select()} onChange={(event) => setText(event.target.value)} aria-invalid={amount === null || undefined}
+          aria-describedby="cs-open-hint" />
+      </label>
+      <p id="cs-open-hint" className={amount === null ? "cs-input-error" : "cs-open-hint"}>
+        {amount === null ? "Nhập số tiền nguyên, ví dụ 200.000." : "Mặc định 0₫ vì ca trước đã nộp hết tiền cho chủ quán. Chỉ nhập nếu bạn nhận tiền lẻ để thối cho khách."}
+      </p>
+      <button type="submit" className="cs-button" disabled={amount === null}>Bắt đầu ca{amount ? ` với ${money(amount)}` : ""}</button>
     </form>
   );
 }

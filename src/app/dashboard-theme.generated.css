@@ -2069,47 +2069,70 @@ html[data-theme="dark"] .admin-platform-shell .sa-timeline li[data-tone="refuse"
 html[data-theme="dark"] .admin-platform-shell .sa-more { color: #9aabc9; }
 
 /* src/app/(merchant)/dashboard/cash-shift/cash-shift.css */
-html[data-theme="dark"] .admin-platform-shell .cs-page { --cs-muted: #acbad2; --cs-line: #2b3a54; --cs-field: #152034; }
-html[data-theme="dark"] .admin-platform-shell .cs-now { color: #c2ccde; }
-html[data-theme="dark"] .admin-platform-shell .cs-panel { background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .cs-info small { color: #99aac8; }
-html[data-theme="dark"] .admin-platform-shell .cs-counter-modes { background: #172339; }
-html[data-theme="dark"] .admin-platform-shell .cs-counter-modes button[aria-pressed="true"] { background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .cs-notes tbody th,
-html[data-theme="dark"] .admin-platform-shell .cs-notes tbody td { border-bottom: 1px solid #28364d; }
-html[data-theme="dark"] .admin-platform-shell .cs-notes tr[data-invalid] .cs-line-sum { color: #e69d90; }
-html[data-theme="dark"] .admin-platform-shell .cs-swatch { background: color-mix(in srgb, var(--note) 55%, #111b2c); }
-html[data-theme="dark"] .admin-platform-shell .cs-stepper button { color: #c2ccde; }
-html[data-theme="dark"] .admin-platform-shell .cs-stepper button:hover:not(:disabled) { background: #18263d; }
-html[data-theme="dark"] .admin-platform-shell .cs-page .cs-stepper input { border: 1px solid #30405c; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .cs-field > span { color: #c2ccde; }
-html[data-theme="dark"] .admin-platform-shell .cs-field > span small { color: #99aac8; }
-html[data-theme="dark"] .admin-platform-shell .cs-page .cs-amount { background: #111b2c; border-color: #30405c; }
-html[data-theme="dark"] .admin-platform-shell .cs-page .cs-field input:not(.cs-amount) { border: 1px solid #30405c; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .cs-page .cs-field textarea { border: 1px solid #30405c; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .cs-money-input { border: 1px solid #30405c; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .cs-input-error { color: #e69d90; }
-html[data-theme="dark"] .admin-platform-shell .cs-rows dt { color: #c2ccde; }
-html[data-theme="dark"] .admin-platform-shell .cs-gap { color: #c2ccde; }
-html[data-theme="dark"] .admin-platform-shell .cs-gap b[data-kind="short"] { color: #f19a94; }
-html[data-theme="dark"] .admin-platform-shell .cs-gap b[data-kind="over"] { color: #f7cf9d; }
-html[data-theme="dark"] .admin-platform-shell .cs-status[data-kind="match"] { background: #253c2f; color: #b6ead7; }
-html[data-theme="dark"] .admin-platform-shell .cs-status[data-kind="over"] { background: #473516; color: #f5d1a5; }
-html[data-theme="dark"] .admin-platform-shell .cs-status[data-kind="short"] { background: #431e19; color: #eea59c; }
-html[data-theme="dark"] .admin-platform-shell .cs-hint { color: #99aac8; }
-html[data-theme="dark"] .admin-platform-shell .cs-warning { border: 1px solid #5f5231; background: #413113; color: #e3d0ac; }
+html[data-theme="dark"] .admin-platform-shell .cs-page { --cs-ink: #cad7ee; --cs-muted: #a2b2cd; --cs-line: #293851; --cs-soft: #192539; }
+html[data-theme="dark"] .admin-platform-shell .cs-chip { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-kpi { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-kpi.is-cash { border-color: #31604c; background: linear-gradient(135deg, #1d392b, #111b2c 70%); }
+html[data-theme="dark"] .admin-platform-shell .cs-kpi-icon { background: color-mix(in srgb, var(--tone) 14%, #111b2c); }
+html[data-theme="dark"] .admin-platform-shell .cs-trend { color: #9bf2bb; }
+html[data-theme="dark"] .admin-platform-shell .cs-trend[data-down] { color: #eb8383; }
 html[data-theme="dark"] .admin-platform-shell .cs-card { background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .cs-figures div.is-expected { border-color: #36604a; background: #213729; }
-html[data-theme="dark"] .admin-platform-shell .cs-figures small { color: #99aac8; }
+html[data-theme="dark"] .admin-platform-shell .cs-donut-track { stroke: #28364b; }
+html[data-theme="dark"] .admin-platform-shell .cs-recent td { border-bottom: 1px solid #27354b; }
+html[data-theme="dark"] .admin-platform-shell .cs-status-pill { border: 1px solid #316045; background: #1c3b29; color: #a9f1c4; }
+html[data-theme="dark"] .admin-platform-shell .cs-status-pill[data-cancelled] { border-color: #59342e; background: #3f1c16; color: #f19a94; }
+html[data-theme="dark"] .admin-platform-shell .cs-count-card { border: 1px solid #2e3c58; background: linear-gradient(180deg, #142541, #12233e 140px); }
+html[data-theme="dark"] .admin-platform-shell .cs-bill { border: 1px solid #2b3b53; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-bill[data-filled] { border-color: color-mix(in srgb, var(--note) 55%, #232f43); }
+html[data-theme="dark"] .admin-platform-shell .cs-bill-art { background: linear-gradient(115deg, color-mix(in srgb, var(--note) 55%, #111b2c) 0 38%, color-mix(in srgb, var(--note) 30%, #111b2c) 38% 100%); }
+html[data-theme="dark"] .admin-platform-shell .cs-bill-art i { background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--note) 80%, #000) 0 4px, transparent 4.5px), radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--note) 80%, #000) 0 8px, transparent 8.5px), color-mix(in srgb, var(--note) 20%, #111b2c); box-shadow: 0 0 0 1px color-mix(in srgb, var(--note) 50%, #232f43); }
+html[data-theme="dark"] .admin-platform-shell .cs-bill-art b { color: color-mix(in srgb, var(--note) 75%, #e8ecf3); }
+html[data-theme="dark"] .admin-platform-shell .cs-bill-qty { border: 1px solid #2e3f5a; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-bill-qty button { background: #1a263a; }
+html[data-theme="dark"] .admin-platform-shell .cs-bill-qty button:hover:not(:disabled) { background: #192842; }
+html[data-theme="dark"] .admin-platform-shell .cs-bill-qty button:active:not(:disabled) { background: #1a2b49; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-bill-qty input { border-inline: 1px solid #293850; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-tally { border: 1px solid #2c3c55; background: #162641; }
+html[data-theme="dark"] .admin-platform-shell .cs-tally > div + div { border-left: 1px solid #2d3d58; }
+html[data-theme="dark"] .admin-platform-shell .cs-tally > div[data-kind="short"] b,
+html[data-theme="dark"] .admin-platform-shell .cs-tally > div[data-kind="short"] small:last-child { color: #eb8383; }
+html[data-theme="dark"] .admin-platform-shell .cs-tally > div[data-kind="over"] b { color: #f6c88d; }
+html[data-theme="dark"] .admin-platform-shell .cs-tally > div[data-kind="match"] b { color: #9bf2bb; }
+html[data-theme="dark"] .admin-platform-shell .cs-tally-icon.is-coins { color: #f8d9ad; }
+html[data-theme="dark"] .admin-platform-shell .cs-tally-icon.is-scale { background: #192a46; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-field input,
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-field textarea { border: 1px solid #2e3f5a; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-note-field > span em { color: #e69d90; }
+html[data-theme="dark"] .admin-platform-shell .cs-note-field[data-required] textarea { border-color: #633933; background: #3d1212; }
+html[data-theme="dark"] .admin-platform-shell .cs-note-warn { color: #e69d90; }
+html[data-theme="dark"] .admin-platform-shell .cs-input-error { color: #e69d90; }
+html[data-theme="dark"] .admin-platform-shell .cs-button.is-ghost { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-button.is-ghost:hover { background: #132340; }
+html[data-theme="dark"] .admin-platform-shell .cs-warning { border: 1px solid #5f5231; background: #413113; color: #e3d0ac; }
+html[data-theme="dark"] .admin-platform-shell .cs-figures div.is-expected { border-color: #2e3c58; background: #142541; }
 html[data-theme="dark"] .admin-platform-shell .cs-live { color: #aef0d2; }
-html[data-theme="dark"] .admin-platform-shell .cs-diff[data-kind="match"] { background: #253c2f; color: #b6ead7; }
+html[data-theme="dark"] .admin-platform-shell .cs-diff[data-kind="match"] { background: #1c3b29; color: #a9f1c4; }
 html[data-theme="dark"] .admin-platform-shell .cs-diff[data-kind="over"] { background: #473516; color: #f5d1a5; }
-html[data-theme="dark"] .admin-platform-shell .cs-diff[data-kind="short"] { background: #431e19; color: #eea59c; }
+html[data-theme="dark"] .admin-platform-shell .cs-diff[data-kind="short"] { background: #411a16; color: #f19a94; }
 html[data-theme="dark"] .admin-platform-shell .cs-short { color: #f19a94; }
 html[data-theme="dark"] .admin-platform-shell .cs-open-list li { border: 1px solid #2e5640; background: #1d3627; }
-html[data-theme="dark"] .admin-platform-shell .cs-table td { border-bottom: 1px solid #28364d; color: #c2ccde; }
-html[data-theme="dark"] .admin-platform-shell .cs-table td small { color: #99aac8; }
-html[data-theme="dark"] .admin-platform-shell .cs-empty { border: 1px dashed #30405c; }
+html[data-theme="dark"] .admin-platform-shell .cs-table td { border-bottom: 1px solid #27354b; color: #c0cadd; }
+html[data-theme="dark"] .admin-platform-shell .cs-table td small { color: #92a5c4; }
+html[data-theme="dark"] .admin-platform-shell .cs-empty { border: 1px dashed #2e3f5a; }
+@media (max-width: 640px) { html[data-theme="dark"] .admin-platform-shell .cs-tally > div + div { border-top: 1px solid #2d3d58; } }
+html[data-theme="dark"] .admin-platform-shell .cs-locked-note { border: 1px dashed #31405e; background: #14233e; }
+html[data-theme="dark"] .admin-platform-shell .cs-dialog { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-handover output { border: 1px dashed #31405e; background: #14233e; }
+html[data-theme="dark"] .admin-platform-shell .cs-dialog-close { background: #1b2840; }
+html[data-theme="dark"] .admin-platform-shell .cs-dialog-close:hover { background: #1d2c47; }
+
+/* src/app/(merchant)/dashboard/cash-shift/shift-gate.css */
+html[data-theme="dark"] .admin-platform-shell .shift-gate-backdrop i { background: #212937; }
+html[data-theme="dark"] .admin-platform-shell .shift-gate-card { background: #111b2c; color: #cfd8e6; }
+html[data-theme="dark"] .admin-platform-shell .shift-gate-icon { background: #524018; color: #f7d39d; }
+html[data-theme="dark"] .admin-platform-shell .shift-gate-card p { color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .shift-gate-card ol { background: #1d2535; color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .shift-gate-button:focus-visible { outline: 3px solid #354d68; }
 
 /* src/app/(merchant)/dashboard/tables/tables.css */
 html[data-theme="dark"] .admin-platform-shell .tables-page { --tables-ink: #d6e9e0; --tables-muted: #acbad2; --tables-line: #2c3b54; }

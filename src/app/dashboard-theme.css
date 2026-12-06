@@ -282,7 +282,21 @@ html[data-theme="dark"] .admin-platform-shell .table-orders-page .to-settle:hove
 html[data-theme="dark"] .admin-platform-shell .sa-person-count { background: var(--dk-accent-bg) !important; color: var(--dk-ink) !important; }
 
 /* Cash shifts: the page palette is read both as text and as fills or borders, so it is set here. */
-html[data-theme="dark"] .admin-platform-shell .cs-page { --cs-ink: var(--dk-ink); --cs-muted: var(--dk-ink-2); --cs-line: var(--dk-line); --cs-field: var(--dk-surface-2); --cs-green: #2f8f69; }
-html[data-theme="dark"] .admin-platform-shell .cs-page :is(.cs-counter-modes button[aria-pressed="true"], .cs-info small a) { color: #7fd3ad !important; }
-html[data-theme="dark"] .admin-platform-shell .cs-page :is(.cs-stepper input, .cs-amount, .cs-field input, .cs-field textarea, .cs-money-input) { border-color: var(--dk-line-strong) !important; background: var(--dk-bg) !important; color: var(--dk-ink) !important; }
-html[data-theme="dark"] .admin-platform-shell .cs-swatch { background: color-mix(in srgb, var(--note) 70%, var(--dk-surface)) !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page { --cs-ink: var(--dk-ink); --cs-muted: var(--dk-ink-2); --cs-line: var(--dk-line); --cs-soft: var(--dk-surface-2); --cs-blue: #3b82f6; }
+html[data-theme="dark"] .admin-platform-shell .cs-page :is(.cs-card, .cs-kpi, .cs-chip, .cs-bill) { border-color: var(--dk-line) !important; background: var(--dk-surface) !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-kpi-icon { background: color-mix(in srgb, var(--tone) 22%, var(--dk-surface)) !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-count-card { border-color: #2b4778 !important; background: linear-gradient(180deg, #13223d, var(--dk-surface) 160px) !important; box-shadow: none !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-tally { border-color: #2b4778 !important; background: #162a4a !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-tally > div + div { border-color: #2b4778 !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-tally b { color: #8ab4ff !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-tally > div[data-kind="short"] b { color: #ff8a8a !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-tally > div[data-kind="match"] b { color: #6ee7a8 !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-tally-icon.is-scale { background: #23406f !important; color: #8ab4ff !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page :is(.cs-bill input, .cs-field input, .cs-field textarea) { border-color: var(--dk-line-strong) !important; background: var(--dk-bg) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-button.is-ghost { background: transparent !important; color: #8ab4ff !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-donut-track { stroke: var(--dk-surface-2); }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-bill-qty { border-color: var(--dk-line-strong) !important; background: var(--dk-bg) !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-bill-qty button { background: var(--dk-surface-2) !important; color: #8ab4ff !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-bill-qty button:disabled { color: var(--dk-ink-3) !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-bill-qty input { border-color: var(--dk-line) !important; background: var(--dk-bg) !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-note-field[data-required] textarea { border-color: #7a3030 !important; background: #2a1518 !important; }

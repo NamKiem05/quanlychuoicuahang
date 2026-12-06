@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMerchantContext } from "../data";
 import { requireExpectedStore } from "@/lib/active-store";
-import { maxCountedCash, maxOpeningCash, maxSpentCash, parseMoney } from "@/lib/cash-shift";
+import { isShiftGatedPage, maxCountedCash, maxOpeningCash, maxSpentCash, parseMoney } from "@/lib/cash-shift";
 
 const shiftPath = "/dashboard/cash-shift";
 const back = (message: string): never => redirect(`${shiftPath}?message=${message}`);
@@ -30,6 +30,9 @@ export async function openCashShift(form: FormData) {
   const { error } = await supabase.rpc("store_open_cash_shift", { p_store: store.id, p_opening_cash: opening });
   if (error) back(failure(error, "base"));
   revalidatePath(shiftPath);
+  // Opened from the "Bạn cần mở ca trước" dialog of an order board: back to that board (known pages only).
+  const next = String(form.get("next") ?? "");
+  if (isShiftGatedPage(next)) redirect(`${next}?message=cash-shift-opened`);
   back("cash-shift-opened");
 }
 
@@ -46,11 +49,18 @@ export async function closeCashShift(form: FormData) {
   const counted = parseMoney(form.get("counted_cash"), maxCountedCash);
   const spentText = String(form.get("spent_cash") ?? "").trim();
   const spent = spentText === "" ? 0 : parseMoney(spentText, maxSpentCash);
-  const kept = parseMoney(form.get("kept_cash"), maxCountedCash);
-  if (counted === null || spent === null || kept === null || kept > counted) back("cash-shift-amount-invalid");
+  // Every shift hands all its cash to the owner at closing (decided 2026-12-06): nothing is kept.
+  const kept = 0;
+  if (counted === null || spent === null) back("cash-shift-amount-invalid");
   const spentNote = String(form.get("spent_note") ?? "").trim().slice(0, 200);
   if (spent! > 0 && !spentNote) back("cash-shift-spent-reason");
   const note = String(form.get("note") ?? "").trim().slice(0, 500);
+  // A count that does not match the expected cash needs a reason. The expected cash is read again from
+  // the database (the closing function computes it once more and stores that value).
+  const { data: summary, error: summaryError } = await supabase.rpc("store_cash_shift_summary", { p_shift: shiftId });
+  if (summaryError || !summary) back(summaryError ? failure(summaryError, "base") : "cash-shift-failed");
+  const expected = Number((summary as { expected_cash_vnd: number }).expected_cash_vnd) - spent!;
+  if (counted !== expected && !note) back("cash-shift-gap-reason");
   const { error } = await supabase.rpc("store_close_cash_shift", {
     p_shift: shiftId, p_counted_cash: counted, p_spent_cash: spent, p_spent_note: spentNote, p_kept_cash: kept, p_note: note,
   });

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Toast from "@/components/ui/toast";
+import { mustOpenCashShift, ShiftRequiredModal } from "../cash-shift/shift-gate";
 import OrderDetailsModal from "@/components/retail/order-details-modal";
 import { toastVariantForMessage } from "@/lib/toast";
 import { canConfirmOrderBankTransfer } from "@/lib/order-processing";
@@ -50,9 +51,11 @@ const time = (value: string) => new Date(value).toLocaleTimeString("vi-VN", { ti
  * refund to record). Every action goes through the same server actions and database checks as before.
  */
 export default async function OnlineOrdersPage({ searchParams }: { searchParams: Promise<{ message?: string; detail?: string }> }) {
-  const [{ supabase, store, membership, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/online-orders"), searchParams]);
+  const [{ supabase, userId, store, membership, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/online-orders"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   const owner = membership.role === "owner";
+  // Staff who take money see the board only during their own open cash shift.
+  if (await mustOpenCashShift({ supabase, storeId: store.id, userId, owner, permissions })) return <ShiftRequiredModal page="/dashboard/online-orders" />;
   // Delivery staff see only delivery orders ready to leave or on the way, and no money tasks.
   const delivery = deliversOnly(permissions);
   const boardColumns = delivery ? columns.filter((column) => column.key === "handover") : columns;
