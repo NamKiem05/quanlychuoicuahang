@@ -28,6 +28,7 @@ export const sources = [
   "src/app/(merchant)/dashboard/kitchen/kitchen.css",
   "src/app/(merchant)/dashboard/menu/products-page.css",
   "src/app/(merchant)/dashboard/menu/create-catalog-dialogs.css",
+  "src/app/(merchant)/dashboard/menu/manage-product-modal.css",
   "src/app/(merchant)/dashboard/menu/option-group-fields.css",
   "src/app/(merchant)/dashboard/menu/product-variants-link.css",
   "src/app/(merchant)/dashboard/menu/variant-builder.css",

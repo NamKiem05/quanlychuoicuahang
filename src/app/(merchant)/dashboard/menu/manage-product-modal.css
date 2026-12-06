@@ -1,0 +1,57 @@
+/* Edit dialog of a dish / product (product-admin-list.tsx): same look as the "add" dialog (create-catalog-dialogs.css). */
+.manage-product-modal { width: min(100%, 760px); border: 1px solid #dfe9f6; border-radius: 20px; background: #fff; box-shadow: 0 30px 90px #102a4f4d; color: #1e3554; }
+.manage-product-modal .manage-product-modal-header { align-items: center; padding: 20px 24px; border-bottom: 1px solid #d9e5f2; background: linear-gradient(108deg, #eef5ff, #fff 80%); }
+.manage-product-modal .manage-product-modal-header h2 { margin: 4px 0 0; color: #0f2747; font-size: 22px; font-weight: 800; letter-spacing: -.025em; }
+.manage-product-modal .manage-product-modal-header p { margin: 4px 0 0; color: #5b6f88; font-size: 13px; }
+.manage-product-modal .dialog-close { display: grid; flex: none; width: 38px; height: 38px; place-items: center; border: 1px solid #d5e0ec; border-radius: 11px; background: #fff; color: #475569; font-size: 22px; line-height: 1; cursor: pointer; }
+.manage-product-modal .dialog-close:hover { border-color: #b9c8dc; background: #f1f5f9; }
+.manage-product-modal .manage-product-modal-content { gap: 16px; padding: 18px 22px 22px; background: #f7f9fc; overscroll-behavior: contain; }
+
+/* Card "01 Thông tin món" */
+.manage-product-modal .manage-product-edit-card { padding: 20px; border: 1px solid #e1e9f3; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px #17325a0a; }
+.manage-product-modal .manage-product-edit-card .dashboard-card-heading { display: grid; gap: 4px; margin-bottom: 16px; }
+.manage-product-modal .manage-product-edit-card .dashboard-card-heading > div { display: flex; align-items: center; gap: 10px; }
+.manage-product-modal .manage-product-edit-card .card-number { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 9px; background: #eaf2ff; color: #1f63d0; font-size: 12px; font-style: normal; font-weight: 800; }
+.manage-product-modal .manage-product-edit-card .dashboard-card-heading h3 { margin: 0; color: #12294a; font-size: 17px; font-weight: 750; }
+.manage-product-modal .manage-product-edit-card .dashboard-card-heading p { margin: 0 0 0 38px; color: #6b7f97; font-size: 13px; }
+
+/* Fields: two columns, the card heading already names the group (the legend is kept for screen readers). */
+.manage-product-modal .product-editor-form { display: grid; gap: 16px; margin: 0; }
+.manage-product-modal .product-editor-form > fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.manage-product-modal .product-editor-form .catalog-basics > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.manage-product-modal .product-editor-form :is(.catalog-fields, .form-row) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 14px 16px; }
+.manage-product-modal .product-editor-form.product-editor-form label { display: grid; gap: 7px; min-width: 0; color: #334a66; font-size: 13.5px; font-weight: 650; }
+.manage-product-modal .product-editor-form :is(input:not([type=checkbox], [type=file], [type=hidden]), select, textarea) { box-sizing: border-box; width: 100%; min-width: 0; height: auto; min-height: 44px; padding: 10px 13px; border: 1px solid #d5e0ec; border-radius: 11px; background: #fbfdff; color: #0f172a; font: inherit; font-size: 15px; font-weight: 500; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
+.manage-product-modal .product-editor-form :is(input, select, textarea):focus { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
+.manage-product-modal .product-editor-form input::placeholder, .manage-product-modal .product-editor-form textarea::placeholder { color: #a3b1c2; }
+.manage-product-modal .product-editor-form textarea { min-height: 84px; resize: vertical; }
+.manage-product-modal .product-editor-form .field-hint { color: #7b8da3; font-size: 12px; font-weight: 500; }
+
+/* Photo */
+.manage-product-modal .product-editor-form > .product-image-form-field { display: grid; gap: 8px; color: #334a66; font-size: 13.5px; font-weight: 650; }
+.manage-product-modal .product-image-field { padding: 14px; border: 1px dashed #b8cce3; border-radius: 14px; background: #f5f9ff; }
+.manage-product-modal .product-image-field img { border-radius: 12px; }
+.manage-product-modal .product-image-field button { min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 700; }
+
+/* Save, then hide / delete */
+.manage-product-modal .product-editor-form > .secondary-submit { justify-self: end; min-height: 44px; padding: 0 24px; border: 0; border-radius: 11px; background: linear-gradient(135deg, #2a74e4, #1d5bc0); box-shadow: 0 8px 18px #1f63d033; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+.manage-product-modal .product-editor-form > .secondary-submit:disabled { opacity: .6; cursor: wait; }
+.manage-product-modal .product-editor-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #eef2f7; }
+.manage-product-modal .product-editor-actions .secondary-submit, .manage-product-modal .product-editor-actions .danger-submit { min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.manage-product-modal .product-editor-actions .secondary-submit { border: 1px solid #d5e0ec; background: #fff; color: #334a66; }
+.manage-product-modal .product-editor-actions .secondary-submit:hover { border-color: #b9c8dc; background: #f1f5f9; }
+.manage-product-modal .product-editor-actions .danger-submit { border: 1px solid #f0c4c7; background: #fff; color: #b4232c; }
+.manage-product-modal .product-editor-actions .danger-submit:hover { background: #fff5f5; }
+
+/* Option groups card below */
+.manage-product-modal .product-options-manager { padding: 20px; border: 1px solid #e1e9f3; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px #17325a0a; }
+
+@media (max-width: 640px) {
+  .manage-product-modal { border-radius: 18px 18px 0 0; }
+  .manage-product-modal .manage-product-modal-header { padding: 16px; }
+  .manage-product-modal .manage-product-modal-content { padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); }
+  .manage-product-modal .manage-product-edit-card, .manage-product-modal .product-options-manager { padding: 16px 14px; }
+  .manage-product-modal .product-editor-form :is(.catalog-fields, .form-row) { grid-template-columns: minmax(0, 1fr); }
+  .manage-product-modal .product-editor-form > .secondary-submit { justify-self: stretch; }
+  .manage-product-modal .manage-product-edit-card .dashboard-card-heading p { margin-left: 0; }
+}

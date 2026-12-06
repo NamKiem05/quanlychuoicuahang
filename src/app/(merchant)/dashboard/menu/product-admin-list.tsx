@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import "./product-variants-link.css";
+import "./manage-product-modal.css";
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";

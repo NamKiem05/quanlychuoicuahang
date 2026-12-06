@@ -485,6 +485,33 @@ html[data-theme="dark"] .admin-platform-shell .kb-ticket { background: #111b2c; 
 html[data-theme="dark"] .admin-platform-shell .kb-ticket[data-wait="overdue"] { background: #3d1912; }
 html[data-theme="dark"] .admin-platform-shell .kb-ticket-due { color: #96baef; }
 html[data-theme="dark"] .admin-platform-shell .kb-ticket-hold { background: #411b13; color: #e8aa9e; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-open-count { background: #111b2c; color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout { border: 1px solid #552c2c; background: #3e1212; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout h2 { color: #eea0a0; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-list li { border: 1px solid #552c2c; background: #111b2c; color: #eea0a0; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-dialog { background: #111b2c; color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-dialog-head p { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-close { border: 1px solid #2e3c4e; background: #111b2c; color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-tools { border-bottom: 1px solid #29374a; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-search input { border: 1px solid #2e3d53; background: #1f2832; color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-search input:focus { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-chips button { border: 1px solid #2e3d53; background: #111b2c; color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-chips button span { background: #222b35; color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-chips button[aria-pressed="true"] span { background: rgb(17 27 44 / 20%); }
+html[data-theme="dark"] .admin-platform-shell .kb-dish-grid { background: #1f2832; }
+html[data-theme="dark"] .admin-platform-shell .kb-dish { border: 1px solid #2e3c4e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .kb-dish:hover { border-color: #623232; }
+html[data-theme="dark"] .admin-platform-shell .kb-dish:focus-visible { outline: 3px solid #354d68; }
+html[data-theme="dark"] .admin-platform-shell .kb-dish-photo { background: #222b35; }
+html[data-theme="dark"] .admin-platform-shell .kb-dish-state { background: #174627; color: #b7efcd; }
+html[data-theme="dark"] .admin-platform-shell .kb-dish-body small { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .kb-dish-body strong { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .kb-dish-price { color: #85a1ef; }
+html[data-theme="dark"] .admin-platform-shell .kb-dish[data-sold-out] { border-color: #552c2c; background: #3e1212; }
+html[data-theme="dark"] .admin-platform-shell .kb-dish[data-sold-out] strong { color: #eea0a0; }
+html[data-theme="dark"] .admin-platform-shell .kb-dish[data-sold-out] .kb-dish-hint { color: #9bf2bb; }
+html[data-theme="dark"] .admin-platform-shell .kb-dish[data-sold-out]:hover { border-color: #3a714e; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-none { color: #a7b6cf; }
 
 /* src/app/(merchant)/dashboard/menu/products-page.css */
 html[data-theme="dark"] .admin-platform-shell .products-kicker { color: #9eb3cd; }
@@ -570,6 +597,31 @@ html[data-theme="dark"] .admin-platform-shell .catalog-dialog .dashboard-form la
 html[data-theme="dark"] .admin-platform-shell .catalog-dialog .dashboard-form :is(input:not([type=checkbox],[type=file],[type=hidden]),select,textarea) { border-color: #394c60; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .catalog-dialog .field-hint { color: #adbbd3; }
 html[data-theme="dark"] .admin-platform-shell .catalog-dialog .product-image-field { border: 1px dashed #344a64; background: #12243f; }
+
+/* src/app/(merchant)/dashboard/menu/manage-product-modal.css */
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal { border: 1px solid #2a3b51; background: #111b2c; color: #c1d2e9; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .manage-product-modal-header { border-bottom: 1px solid #2b3f54; background: linear-gradient(108deg, #132641, #111b2c 80%); }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .manage-product-modal-header h2 { color: #c4d8f2; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .manage-product-modal-header p { color: #aab8d1; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .dialog-close { border: 1px solid #2e4156; background: #111b2c; color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .dialog-close:hover { border-color: #394a62; background: #202b35; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .manage-product-modal-content { background: #1e2734; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .manage-product-edit-card { border: 1px solid #2a3b51; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .manage-product-edit-card .card-number { background: #132543; color: #89afed; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .manage-product-edit-card .dashboard-card-heading h3 { color: #c3d6f0; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .manage-product-edit-card .dashboard-card-heading p { color: #a1b1cd; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-editor-form.product-editor-form label { color: #bccbde; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-editor-form :is(input:not([type=checkbox], [type=file], [type=hidden]), select, textarea) { border: 1px solid #2e4156; background: #12273d; color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-editor-form :is(input, select, textarea):focus { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-editor-form .field-hint { color: #9aabc8; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-editor-form > .product-image-form-field { color: #bccbde; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-image-field { border: 1px dashed #344a64; background: #12243f; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-editor-actions { border-top: 1px solid #29374a; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-editor-actions .secondary-submit { border: 1px solid #2e4156; background: #111b2c; color: #bccbde; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-editor-actions .secondary-submit:hover { border-color: #394a62; background: #202b35; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-editor-actions .danger-submit { border: 1px solid #5c2f32; background: #111b2c; color: #ea969b; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-editor-actions .danger-submit:hover { background: #3f1212; }
+html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-options-manager { border: 1px solid #2a3b51; background: #111b2c; }
 
 /* src/app/(merchant)/dashboard/menu/option-group-fields.css */
 html[data-theme="dark"] .admin-platform-shell .option-group-presets { color: #a7b6cf; }
