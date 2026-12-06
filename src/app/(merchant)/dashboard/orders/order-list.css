@@ -268,3 +268,7 @@
 @media (max-width: 767px) {
   .food-cell-actions .merchant-order-row-actions > form { grid-column: 1 / -1; }
 }
+
+/* History list: one dish per order, the count of the others below (all dishes are in the detail dialog). */
+.food-order-lines li > strong { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.food-order-table td > small.food-order-more { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #eef4fc; color: #3f6595; font-size: 12px; font-weight: 650; }

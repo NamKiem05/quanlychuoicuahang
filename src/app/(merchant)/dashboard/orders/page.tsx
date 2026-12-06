@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { dashboardMessages, formatPrice, getMerchantContext, orderStatusLabels } from "../data";
+import { dashboardMessages, formatPrice, orderStatusLabels, requireDashboardPage } from "../data";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import { hasOrderWorkRemaining } from "@/lib/order-processing";
@@ -24,7 +24,7 @@ export const instant = false;
  * read-only detail dialog. Orders are processed on /dashboard/online-orders and /dashboard/table-orders.
  */
 export default async function MerchantOrderHistoryPage({ searchParams }: { searchParams: Promise<OrderParams> }) {
-  const [{ supabase, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, store }, query] = await Promise.all([requireDashboardPage("/dashboard/orders"), searchParams]);
   if (!store) redirect("/dashboard");
 
   const storeId = store.id;
@@ -89,14 +89,15 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
               <td className="food-cell-code"><strong className="admin-order-code">{order.public_code}</strong><small><time dateTime={order.created_at}>{createdAt}</time></small></td>
               <td className="food-cell-customer"><strong>{order.customer_name}</strong><small>{order.customer_phone ? <a href={"tel:"+order.customer_phone}>{order.customer_phone}</a> : order.fulfillment === "dine_in" ? "Khách tại bàn" : null}</small></td>
               <td className="food-cell-items">
-                {details.itemsError ? "Chưa tải được món" : <ul className="food-order-lines">{items.map(item => {
+                {/* Only the first dish here; every dish, with its options, is in the detail dialog. */}
+                {details.itemsError ? "Chưa tải được món" : <ul className="food-order-lines">{items.slice(0, 1).map(item => {
                   const { name, options } = splitItemOptions(item.product_name_snapshot);
                   return <li key={item.id}>
-                    <strong>{item.quantity} × {name}</strong>
+                    <strong title={[name, ...options].join(" · ")}>{item.quantity} × {name}{(options.length > 0 || items.length > 1) && "…"}</strong>
                     <span>{formatPrice(Number(item.unit_price_snapshot_vnd))}/phần</span>
-                    {options.length > 0 && <small className="food-order-line-options">{options.join(" · ")}</small>}
                   </li>;
                 })}</ul>}
+                {items.length > 1 && <small className="food-order-more">+{items.length - 1} món khác · xem chi tiết</small>}
                 {order.customer_note && <small className="food-order-note-chip">Ghi chú: {order.customer_note}</small>}
               </td>
               <td className="food-cell-fulfillment"><span className={`food-fulfillment-tag is-${order.fulfillment}`}>{order.fulfillment==="delivery" ? "Giao tận nơi" : order.fulfillment==="dine_in" ? "Tại bàn" : "Tại quán"}</span></td>
