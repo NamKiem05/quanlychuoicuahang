@@ -94,7 +94,10 @@
 .to-served svg { width: 16px; height: 16px; }
 
 /* Bill footer */
-.to-bill-foot { display: grid; gap: 10px; padding: 16px 18px; border-top: 1px solid var(--to-line); }
+/* The bare `footer` rule of globals.css (storefront) also matches this <footer>: its justify-content:
+   space-between stops the grid column from stretching, so the payment form only took its content width.
+   One full-width column, and the inherited footer properties reset. */
+.to-bill-foot { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: normal; align-items: normal; gap: 10px; min-height: 0; padding: 16px 18px; border-top: 1px solid var(--to-line); color: inherit; font-size: inherit; }
 .to-bill-total { display: flex; justify-content: space-between; align-items: baseline; color: var(--to-muted); font-size: 14px; font-weight: 600; }
 .to-bill-total b { color: var(--to-ink); font-size: 24px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .to-settle { display: inline-flex; width: 100%; min-height: 46px; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; background: var(--to-ink); color: #fff; font: inherit; font-size: 15px; font-weight: 750; cursor: pointer; }
