@@ -1,14 +1,12 @@
 .growdesk-loading {
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
   display: grid;
   place-items: center;
+  min-height: min(60vh, 520px);
+  width: 100%;
   padding: 24px;
   opacity: 0;
   visibility: hidden;
   animation: growdesk-loading-appear .2s ease .22s forwards;
-  background: radial-gradient(circle at 50% 40%, #f8fbff 0, #f1f6fd 60%, #eaf1fa 100%);
 }
 
 .growdesk-loading-inner {
@@ -28,15 +26,6 @@
   border-top-color: #276fd2;
   border-radius: 50%;
   animation: growdesk-loading-spin .8s linear infinite;
-}
-
-.growdesk-loading-contained {
-  position: relative;
-  z-index: auto;
-  inset: auto;
-  min-height: min(60vh, 520px);
-  width: 100%;
-  background: transparent;
 }
 
 .admin-page-content:has(> .growdesk-loading-contained) {

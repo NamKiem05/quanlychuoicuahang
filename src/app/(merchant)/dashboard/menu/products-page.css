@@ -31,7 +31,7 @@
 .products-card-heading { margin-bottom: 16px; }
 .products-card-heading h2 { margin: 0; color: #172f4f; font-size: 18px; font-weight: 750; letter-spacing: -.01em; }
 .products-card-heading p { margin: 4px 0 0; color: #7d8fa5; font-size: 13px; line-height: 1.5; }
-.products-page .products-content-grid .product-admin-card { margin-top: 0; }
+.product-card-grid > .product-admin-card { margin-top: 0; }
 .products-category-card { position: sticky; top: 84px; min-width: 0; }
 
 /* Toolbar: search, status and category filters */

@@ -101,7 +101,7 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
       {mode !== "food" && thresholdUnavailable && <p className="dashboard-help" role="status">Cài đặt ngưỡng cảnh báo tồn kho sẽ xuất hiện sau khi cập nhật cơ sở dữ liệu.</p>}
 
       <div className="products-content-grid">
-      <section className="dashboard-card product-admin-card merchant-page-card">
+      <section className="dashboard-card merchant-page-card">
         <div className="products-card-heading">
           <h2>{mode === "food" ? "Danh sách món" : "Danh sách sản phẩm"}</h2>
           {!productsError && <p>{mode === "food" ? "Bấm vào món để sửa giá, ảnh, số phần và tùy chọn." : "Bấm vào sản phẩm để chỉnh sửa hoặc quản lý."}</p>}
