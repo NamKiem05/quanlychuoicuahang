@@ -320,3 +320,6 @@ html[data-theme="dark"] .admin-platform-shell .cu-page .cu-button { color: #0b12
 html[data-theme="dark"] .admin-platform-shell .cu-page .cu-button.is-ghost { background: transparent !important; color: #8ab4ff !important; }
 html[data-theme="dark"] .admin-platform-shell .cu-page .cu-segment[aria-current="page"] { background: #6aa3ff !important; border-color: #6aa3ff !important; color: #0b1220 !important; }
 html[data-theme="dark"] .admin-platform-shell .cu-page .cu-segment[aria-current="page"] span { color: #0b1220 !important; }
+
+/* Menu: the yellow "Nhập thực đơn" button keeps black text (the generator lightens dark text). */
+html[data-theme="dark"] .admin-platform-shell .products-page .products-import-link { --import-ink: #111827; }

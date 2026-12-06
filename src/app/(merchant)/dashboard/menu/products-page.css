@@ -12,8 +12,8 @@
 .products-page .products-hero-actions button { min-height: 44px; padding: 0 18px; border-radius: 11px; font-size: 14px; font-weight: 700; }
 .products-page .products-hero-actions .catalog-open-primary { border-color: #1d5fd1; background: #1d5fd1; box-shadow: 0 8px 18px -6px rgb(29 95 209 / 55%); }
 .products-page .products-hero-actions .catalog-open-secondary { border-color: #d5e1ef; color: #2f4867; }
-.products-page .products-import-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid #d5e1ef; border-radius: 11px; background: #fff; color: #2f4867; font-size: 14px; font-weight: 700; text-decoration: none; }
-.products-page .products-import-link:hover { border-color: #1d5fd1; color: #1d5fd1; }
+.products-page .products-import-link { --import-bg: #facc15; --import-hover: #eab308; --import-ink: #111827; --import-line: #eab308; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--import-line); border-radius: 11px; background: var(--import-bg); color: var(--import-ink); font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color .15s; }
+.products-page .products-import-link:hover { background: var(--import-hover); }
 
 /* Statistics */
 .products-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
@@ -119,6 +119,39 @@
 .products-page .dashboard-form textarea { padding-top: 10px; }
 .products-page .dashboard-form :is(input, select, textarea):focus-visible { outline: 2px solid #9cc5f8; outline-offset: 1px; }
 
+/* Choosing several dishes and acting on them at once */
+/* Dark green, white text; a ring while selection mode is on. Colours through variables so the dark theme keeps the hue. */
+.products-select-toggle { --select-bg: #15803d; --select-hover: #166534; --select-ink: #fff; --select-line: #15803d; flex: none; height: 40px; margin-left: auto; padding: 0 14px; border: 1px solid var(--select-line); border-radius: 10px; background: var(--select-bg); color: var(--select-ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background-color .15s; }
+.products-select-toggle:hover { background: var(--select-hover); }
+.products-select-toggle[aria-pressed="true"] { --select-bg: #14532d; --select-line: #14532d; box-shadow: 0 0 0 3px rgb(21 128 61 / 28%); }
+.products-bulk-bar { position: sticky; z-index: 20; top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 16px; padding: 12px 14px; border: 1px solid #c7ddf8; border-radius: 14px; background: #f5f9ff; box-shadow: 0 10px 24px -14px rgb(29 95 209 / 45%); }
+.products-bulk-count { display: grid; gap: 2px; min-width: 0; }
+.products-bulk-count b { color: #132c4c; font-size: 14px; }
+.products-bulk-count span { display: flex; flex-wrap: wrap; gap: 12px; }
+.products-bulk-count span button { padding: 0; border: 0; background: none; color: #1d5fd1; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.products-bulk-count small { color: #c42b45; font-size: 12.5px; font-weight: 650; }
+.products-bulk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.products-bulk-move { display: inline-flex; gap: 6px; }
+.products-bulk-move select { height: 38px; max-width: 190px; padding: 0 10px; border: 1px solid #d5e1ef; border-radius: 10px; background: #fff; color: #2f4867; font: inherit; font-size: 13px; }
+/* Each action has its colour (set through variables, so the dark theme keeps the hue). */
+.products-bulk-button { --bulk-bg: #fff; --bulk-hover: #f1f5fb; --bulk-ink: #2f4867; --bulk-line: #d5e1ef; height: 38px; padding: 0 14px; border: 1px solid var(--bulk-line); border-radius: 10px; background: var(--bulk-bg); color: var(--bulk-ink); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.products-bulk-button:hover:not(:disabled) { background: var(--bulk-hover); }
+.products-bulk-button:disabled { opacity: .5; cursor: not-allowed; }
+.products-bulk-button.is-show { --bulk-bg: #e7f7ee; --bulk-hover: #d3f0de; --bulk-ink: #13773f; --bulk-line: #a9dcbd; }
+.products-bulk-button.is-hide { --bulk-bg: #fff4e2; --bulk-hover: #ffe9c4; --bulk-ink: #a25806; --bulk-line: #f2cf91; }
+.products-bulk-button.is-move { --bulk-bg: #eaf2ff; --bulk-hover: #d9e8ff; --bulk-ink: #1d5fd1; --bulk-line: #b6cff6; }
+.products-bulk-button.is-delete { --bulk-bg: #fdecef; --bulk-hover: #fadbe1; --bulk-ink: #c42b45; --bulk-line: #f1bcc6; }
+.products-bulk-button.is-danger { --bulk-bg: #d0384e; --bulk-hover: #b42339; --bulk-ink: #fff; --bulk-line: #d0384e; }
+.products-bulk-button.is-quiet { --bulk-bg: transparent; --bulk-line: transparent; }
+.products-bulk-warning { color: #b42339; font-size: 13.5px; font-weight: 700; }
+.products-page :is(.products-bulk-bar button, .products-bulk-bar select, .products-select-toggle):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.product-admin-card.is-selecting .product-admin-card-open { position: relative; }
+.product-admin-card.is-chosen { border-color: #1d5fd1; box-shadow: 0 0 0 2px #1d5fd1; }
+.product-select-mark { position: absolute; z-index: 2; top: 10px; right: 10px; display: grid; width: 26px; height: 26px; place-items: center; border: 2px solid #fff; border-radius: 999px; background: rgb(15 23 42 / 30%); color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 2px 6px rgb(15 23 42 / 25%); }
+.product-admin-card.is-chosen .product-select-mark { background: #1d5fd1; }
+/* Below 760px the merchant topbar sticks to the top (58px): stay under it. */
+@media (max-width: 760px) { .products-bulk-bar { top: calc(66px + env(safe-area-inset-top)); } }
+
 @media (max-width: 1100px) {
   .products-content-grid { grid-template-columns: 1fr; }
   .products-category-card { position: static; }
@@ -144,6 +177,10 @@
   .products-card-heading h2 { font-size: 17px; }
   .products-card-heading p { font-size: 12.5px; }
   .products-toolbar-row { flex-direction: column; align-items: stretch; }
+  .products-select-toggle { margin-left: 0; }
+  .products-bulk-actions { width: 100%; }
+  .products-bulk-move { flex: 1 1 100%; }
+  .products-bulk-move select { flex: 1; max-width: none; }
   .products-search { flex: none; }
   .products-category-chips { margin: 0 -14px; padding: 2px 14px; }
   .product-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

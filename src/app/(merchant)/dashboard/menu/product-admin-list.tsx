@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { setProductVisibility } from "../actions";
+import BulkActionsBar from "./bulk-actions-bar";
 import ProductForm from "./product-form";
 import ProductOptionsManager, { type ProductOptionGroup } from "./product-options-manager";
 import type { MerchandiseMode } from "@/lib/merchandise-mode";
@@ -59,6 +60,35 @@ function ProductActions({ product, mode, onManage }: { product: ManagedProduct; 
   return <div className="product-actions" ref={root}><button ref={trigger} type="button" className="product-actions-trigger" aria-label={`Thao tác cho ${product.name}`} aria-expanded={open} onClick={() => setOpen(!open)}>⋯</button>{open && <div className="product-actions-menu"><button type="button" onClick={() => { setOpen(false); onManage(trigger.current); }}>{mode === "food" ? "Chỉnh sửa món và tùy chọn" : "Quản lý sản phẩm"}</button>{mode !== "food" && <Link href={`/dashboard/menu/${product.id}/variants`} onClick={() => setOpen(false)}>Quản lý biến thể</Link>}<form action={setProductVisibility}><input type="hidden" name="product_id" value={product.id} /><input type="hidden" name="status" value={product.status === "active" ? "archived" : "active"} /><ProductVisibilityButton name={product.name} active={product.status === "active"} /></form></div>}</div>;
 }
 
+/** Picture, badges, category, name, price and stock of a dish card (shared by the edit and the choose modes). */
+function ProductCardContent({ product, mode, categoryName }: { product: ManagedProduct; mode: MerchandiseMode; categoryName: string | undefined }) {
+  const salePrice = product.sale_price_vnd;
+  const unit = mode === "food" ? "phần" : "sản phẩm";
+  const stockLabel = product.stock_quantity == null ? "Không giới hạn"
+    : product.stock_quantity === 0 ? (mode === "food" ? "Hết món" : "Hết hàng") : `Còn ${product.stock_quantity} ${unit}`;
+  return <>
+    <span className="product-admin-card-media" aria-hidden="true">
+      {product.image_url
+        ? <Image src={product.image_url} alt="" width={320} height={240} unoptimized onError={(event) => { event.currentTarget.hidden = true; }} />
+        : <span className="product-admin-card-placeholder">{mode === "food" ? "Chưa có ảnh món" : "Chưa có ảnh"}</span>}
+      <span className={`status-badge status-${product.status}`}>{product.status === "active" ? "Đang bán" : product.status === "draft" ? "Bản nháp" : "Đã ẩn"}</span>
+      {salePrice != null && <span className="product-admin-card-sale">−{Math.max(1, Math.round((1 - salePrice / product.price_vnd) * 100))}%</span>}
+      {product.stock_quantity === 0 && <span className="product-admin-card-soldout">{mode === "food" ? "Hết món" : "Hết hàng"}</span>}
+    </span>
+    <span className="product-admin-card-body">
+      <small>{categoryName ?? "Chưa phân loại"}</small>
+      <b>{product.name}</b>
+      <span className="product-admin-card-price">
+        <strong>{formatPrice(salePrice ?? product.price_vnd)}</strong>
+        {salePrice != null && <s>{formatPrice(product.price_vnd)}</s>}
+      </span>
+      <span className={`product-admin-card-meta${product.stock_quantity === 0 ? " is-sold-out" : ""}`}>
+        {stockLabel}{product.optionGroups.length > 0 && ` · ${product.optionGroups.length} nhóm tùy chọn`}
+      </span>
+    </span>
+  </>;
+}
+
 export default function ProductAdminList({
   storeId,
   categories,
@@ -98,6 +128,22 @@ export default function ProductAdminList({
   const filtered = Boolean(needle || categoryFilter || statusFilter);
   const resetFilters = () => { setSearch(""); setCategoryFilter(""); setStatusFilter(""); };
   const noun = mode === "food" ? "món" : "sản phẩm";
+  // Choosing several dishes: only those still shown by the filters count, so an action never touches hidden ones.
+  const [selecting, setSelecting] = useState(false);
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
+  const [listedProducts, setListedProducts] = useState(products);
+  if (listedProducts !== products) {
+    // New list from the server (after an action): start the selection again.
+    setListedProducts(products);
+    setChosen(new Set());
+  }
+  const chosenIds = visibleProducts.filter((product) => chosen.has(product.id)).map((product) => product.id);
+  const toggleChosen = (id: string) => setChosen((current) => {
+    const next = new Set(current);
+    if (!next.delete(id)) next.add(id);
+    return next;
+  });
+  const stopSelecting = () => { setSelecting(false); setChosen(new Set()); };
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const modalRef = useRef<HTMLElement | null>(null);
@@ -155,6 +201,9 @@ export default function ProductAdminList({
               {value === "sold-out" && mode !== "food" ? "Hết hàng" : label}
             </button>)}
           </div>
+          <button type="button" className="products-select-toggle" aria-pressed={selecting} onClick={() => selecting ? stopSelecting() : setSelecting(true)}>
+            {selecting ? "Thôi chọn" : "Chọn nhiều"}
+          </button>
         </div>
         {categories.length > 0 && <div className="products-category-chips" role="group" aria-label="Lọc theo danh mục">
           <button type="button" aria-pressed={!categoryFilter} onClick={() => setCategoryFilter("")}>Tất cả <span>{products.length}</span></button>
@@ -165,16 +214,21 @@ export default function ProductAdminList({
         </div>}
         {filtered && <p className="products-filter-summary" role="status">Đang hiện {visibleProducts.length}/{products.length} {noun} · <button type="button" onClick={resetFilters}>Xóa bộ lọc</button></p>}
       </div>}
+      {selecting && <BulkActionsBar ids={chosenIds} noun={noun} categories={categories} visibleCount={visibleProducts.length}
+        onSelectVisible={() => setChosen(new Set(visibleProducts.map((product) => product.id)))} onClear={() => setChosen(new Set())} onDone={stopSelecting} />}
       <div className="product-card-grid">
-        {visibleProducts.map((product) => {
-          const salePrice = product.sale_price_vnd;
-          const onSale = salePrice != null;
-          const unit = mode === "food" ? "phần" : "sản phẩm";
-          const stockLabel = product.stock_quantity == null ? "Không giới hạn"
-            : product.stock_quantity === 0 ? (mode === "food" ? "Hết món" : "Hết hàng") : `Còn ${product.stock_quantity} ${unit}`;
-          return (
-            <article className="product-admin-card" data-status={product.status} key={product.id}>
-              <button
+        {visibleProducts.map((product) => (
+            <article className={`product-admin-card${selecting ? " is-selecting" : ""}${chosen.has(product.id) ? " is-chosen" : ""}`} data-status={product.status} key={product.id}>
+              {selecting ? <button
+                className="product-admin-card-open"
+                type="button"
+                aria-pressed={chosen.has(product.id)}
+                aria-label={`Chọn ${product.name}`}
+                onClick={() => toggleChosen(product.id)}
+              >
+                <span className="product-select-mark" aria-hidden="true">{chosen.has(product.id) ? "✓" : ""}</span>
+                <ProductCardContent product={product} mode={mode} categoryName={categoryNameById.get(product.category_id ?? "")} />
+              </button> : <button
                 className="product-admin-card-open"
                 type="button"
                 aria-haspopup="dialog"
@@ -185,30 +239,11 @@ export default function ProductAdminList({
                   setSelectedId(product.id);
                 }}
               >
-                <span className="product-admin-card-media" aria-hidden="true">
-                  {product.image_url
-                    ? <Image src={product.image_url} alt="" width={320} height={240} unoptimized onError={(event) => { event.currentTarget.hidden = true; }} />
-                    : <span className="product-admin-card-placeholder">{mode === "food" ? "Chưa có ảnh món" : "Chưa có ảnh"}</span>}
-                  <span className={`status-badge status-${product.status}`}>{product.status === "active" ? "Đang bán" : product.status === "draft" ? "Bản nháp" : "Đã ẩn"}</span>
-                  {salePrice != null && <span className="product-admin-card-sale">−{Math.max(1, Math.round((1 - salePrice / product.price_vnd) * 100))}%</span>}
-                  {product.stock_quantity === 0 && <span className="product-admin-card-soldout">{mode === "food" ? "Hết món" : "Hết hàng"}</span>}
-                </span>
-                <span className="product-admin-card-body">
-                  <small>{categoryNameById.get(product.category_id ?? "") ?? "Chưa phân loại"}</small>
-                  <b>{product.name}</b>
-                  <span className="product-admin-card-price">
-                    <strong>{formatPrice(salePrice ?? product.price_vnd)}</strong>
-                    {onSale && <s>{formatPrice(product.price_vnd)}</s>}
-                  </span>
-                  <span className={`product-admin-card-meta${product.stock_quantity === 0 ? " is-sold-out" : ""}`}>
-                    {stockLabel}{product.optionGroups.length > 0 && ` · ${product.optionGroups.length} nhóm tùy chọn`}
-                  </span>
-                </span>
-              </button>
-              <ProductActions product={product} mode={mode} onManage={(trigger) => { triggerRef.current = trigger; setSelectedId(product.id); }} />
+                <ProductCardContent product={product} mode={mode} categoryName={categoryNameById.get(product.category_id ?? "")} />
+              </button>}
+              {!selecting && <ProductActions product={product} mode={mode} onManage={(trigger) => { triggerRef.current = trigger; setSelectedId(product.id); }} />}
             </article>
-          );
-        })}
+        ))}
         {!products.length && <div className="products-empty"><span aria-hidden="true">🍽</span><b>{mode === "food" ? "Thực đơn chưa có món" : "Chưa có sản phẩm nào"}</b><p>{mode === "food" ? "Chọn “Thêm món” ở đầu trang để tạo món đầu tiên." : "Chọn “Thêm sản phẩm” ở đầu trang để bắt đầu."}</p></div>}
         {products.length > 0 && !visibleProducts.length && <div className="products-empty"><span aria-hidden="true">⌕</span><b>Không có {noun} phù hợp</b><p>Thử từ khóa khác hoặc bỏ bớt bộ lọc.</p><button type="button" onClick={resetFilters}>Xóa bộ lọc</button></div>}
       </div>

@@ -994,6 +994,56 @@ export async function deleteProduct(formData: FormData) {
     : "/dashboard/menu?message=product-deleted");
 }
 
+/** Most dishes one bulk action may change: their ids go in the PostgREST URL. */
+const maxBulkProducts = 200;
+
+/**
+ * One action on several dishes of the store at once (show, hide, move to a category, delete). Each runs as a
+ * single statement, so either every chosen dish changes or none does; RLS checks menu.manage.
+ */
+export async function bulkUpdateProducts(formData: FormData) {
+  const { supabase, userId } = await getSessionUser(formData);
+  const storeId = await getManagedStoreId(supabase, userId);
+  const action = formText(formData, "bulk_action");
+  const ids = [...new Set(formData.getAll("product_id").map(String))];
+  if (!["show", "hide", "move", "delete"].includes(action) || !ids.length || ids.length > maxBulkProducts
+    || ids.some((id) => !/^[0-9a-f-]{36}$/i.test(id))) {
+    redirect("/dashboard/menu?message=products-bulk-invalid");
+  }
+
+  if (action === "show" || action === "hide") {
+    const { data, error } = await supabase.from("products").update({ status: action === "show" ? "active" : "archived" })
+      .eq("store_id", storeId).in("id", ids).select("id");
+    if (error?.message.includes("variant_checkout_not_ready")) redirect("/dashboard/menu?message=variant-not-ready");
+    if (error || !data?.length) redirect("/dashboard/menu?message=products-bulk-failed");
+    revalidatePath("/dashboard/menu");
+    redirect(`/dashboard/menu?message=${action === "show" ? "products-bulk-shown" : "products-bulk-hidden"}`);
+  }
+
+  if (action === "move") {
+    // "" moves the dishes out of any category.
+    const categoryId = formText(formData, "category_id");
+    if (categoryId) {
+      const { data: category } = /^[0-9a-f-]{36}$/i.test(categoryId)
+        ? await supabase.from("categories").select("id").eq("store_id", storeId).eq("id", categoryId).maybeSingle()
+        : { data: null };
+      if (!category) redirect("/dashboard/menu?message=products-bulk-invalid");
+    }
+    const { data, error } = await supabase.from("products").update({ category_id: categoryId || null })
+      .eq("store_id", storeId).in("id", ids).select("id");
+    if (error || !data?.length) redirect("/dashboard/menu?message=products-bulk-failed");
+    revalidatePath("/dashboard/menu");
+    redirect("/dashboard/menu?message=products-bulk-moved");
+  }
+
+  const { data: deleted, error } = await supabase.from("products").delete()
+    .eq("store_id", storeId).in("id", ids).select("id, image_url");
+  if (error || !deleted?.length) redirect("/dashboard/menu?message=products-bulk-failed");
+  const cleanup = await Promise.all(deleted.map((product) => removeOwnedProductImage(supabase, product.image_url, storeId)));
+  revalidatePath("/dashboard/menu");
+  redirect(cleanup.some(Boolean) ? "/dashboard/menu?message=products-bulk-deleted-image-cleanup-failed" : "/dashboard/menu?message=products-bulk-deleted");
+}
+
 export async function updateOrderStatus(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
