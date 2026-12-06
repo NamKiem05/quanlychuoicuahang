@@ -9,6 +9,7 @@ import Toast from "@/components/ui/toast";
 import "./products-page.css";
 import { isMerchandiseMode } from "@/lib/merchandise-mode";
 import { toastVariantForMessage } from "@/lib/toast";
+import { loadSoldOutDishIds } from "@/lib/dish-sold-out";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Sản phẩm | Quản lý cửa hàng" };
@@ -37,6 +38,8 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
     ? await supabase.from("products").select(productFields).eq("store_id", store.id).order("created_at", { ascending: false })
     : productResult;
   const productIds = (products ?? []).map((product) => product.id);
+  // Dishes the kitchen marked sold out for today (empty before migration 202612060004).
+  const soldOutTodayIds = mode === "food" ? await loadSoldOutDishIds(supabase, [store.id]) : new Set<string>();
   const { data: optionGroupRows } = productIds.length
     ? await supabase.from("product_option_groups").select("id, product_id, name, selection_mode, min_selections, max_selections, sort_order").in("product_id", productIds).order("sort_order")
     : { data: [] };
@@ -72,7 +75,7 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
   }
   const message = query.message ? dashboardMessages[query.message] : undefined;
   const activeCount = (products ?? []).filter((item) => item.status === "active").length;
-  const soldOutCount = (products ?? []).filter((item) => item.stock_quantity === 0).length;
+  const soldOutCount = (products ?? []).filter((item) => item.stock_quantity === 0 || soldOutTodayIds.has(item.id)).length;
   const productCountByCategory = new Map<string, number>();
   for (const product of products ?? []) if (product.category_id) productCountByCategory.set(product.category_id, (productCountByCategory.get(product.category_id) ?? 0) + 1);
 
@@ -129,6 +132,7 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
             shipping_dimensions: "shipping_dimensions" in product ? product.shipping_dimensions as import("@/lib/shipping/packaging").Dimensions | null : undefined,
             low_stock_threshold: "low_stock_threshold" in product ? Number(product.low_stock_threshold) : 5,
             optionGroups: optionGroupsByProductId.get(product.id) ?? [],
+            soldOutToday: soldOutTodayIds.has(product.id),
           }))}
         />}
       </section>

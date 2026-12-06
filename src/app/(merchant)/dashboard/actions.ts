@@ -1451,13 +1451,16 @@ export async function updateKitchenOrderStatus(formData: FormData) {
  */
 export async function setDishSoldOut(formData: FormData) {
   const { supabase } = await getSessionUser(formData);
+  // Used from the kitchen screen and from the Menu page's dish menu; only these two pages are returned to.
+  const back = formText(formData, "return_to") === "menu" ? "/dashboard/menu" : kitchenPath;
   const productId = formText(formData, "product_id");
   const soldOut = formText(formData, "sold_out");
-  if (!uuidPattern.test(productId) || !["yes", "no"].includes(soldOut)) redirect(`${kitchenPath}?message=dish-sold-out-failed`);
+  if (!uuidPattern.test(productId) || !["yes", "no"].includes(soldOut)) redirect(`${back}?message=dish-sold-out-failed`);
   const { error } = await supabase.rpc("store_set_product_sold_out", { target_product: productId, sold_out: soldOut === "yes" });
-  if (error) redirect(`${kitchenPath}?message=dish-sold-out-failed`);
+  if (error) redirect(`${back}?message=dish-sold-out-failed`);
   revalidatePath(kitchenPath);
-  redirect(`${kitchenPath}?message=${soldOut === "yes" ? "dish-sold-out" : "dish-available"}`);
+  revalidatePath("/dashboard/menu");
+  redirect(`${back}?message=${soldOut === "yes" ? "dish-sold-out" : "dish-available"}`);
 }
 
 /** Pays the rounds shown on the table's bill with how the guest paid (the database refuses a changed bill). */

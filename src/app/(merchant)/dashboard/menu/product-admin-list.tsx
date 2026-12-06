@@ -6,7 +6,7 @@ import "./manage-product-modal.css";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { setProductVisibility } from "../actions";
+import { setDishSoldOut, setProductVisibility } from "../actions";
 import BulkActionsBar from "./bulk-actions-bar";
 import ProductForm from "./product-form";
 import ProductOptionsManager, { type ProductOptionGroup } from "./product-options-manager";
@@ -33,6 +33,8 @@ type ManagedProduct = {
   stock_quantity: number | null;
   low_stock_threshold: number;
   optionGroups: ProductOptionGroup[];
+  /** The kitchen marked it sold out for today (products.sold_out_until, until 04:00). */
+  soldOutToday?: boolean;
 };
 
 function ProductVisibilityButton({ name, active }: { name: string; active: boolean }) {
@@ -41,6 +43,17 @@ function ProductVisibilityButton({ name, active }: { name: string; active: boole
   return (
     <button type="submit" className="product-visibility-button"
       aria-label={pending ? `Đang cập nhật sản phẩm ${name}` : `${label} sản phẩm ${name}`} disabled={pending}>
+      {pending ? "Đang cập nhật…" : label}
+    </button>
+  );
+}
+
+function SoldOutTodayButton({ name, soldOut }: { name: string; soldOut: boolean }) {
+  const { pending } = useFormStatus();
+  const label = soldOut ? "Còn món, bán lại" : "Báo hết hôm nay";
+  return (
+    <button type="submit" className="product-visibility-button"
+      aria-label={pending ? `Đang cập nhật món ${name}` : `${label}: ${name}`} disabled={pending}>
       {pending ? "Đang cập nhật…" : label}
     </button>
   );
@@ -57,14 +70,16 @@ function ProductActions({ product, mode, onManage }: { product: ManagedProduct; 
     document.addEventListener("pointerdown", outside); document.addEventListener("keydown", escape);
     return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
   }, [open]);
-  return <div className="product-actions" ref={root}><button ref={trigger} type="button" className="product-actions-trigger" aria-label={`Thao tác cho ${product.name}`} aria-expanded={open} onClick={() => setOpen(!open)}>⋯</button>{open && <div className="product-actions-menu"><button type="button" onClick={() => { setOpen(false); onManage(trigger.current); }}>{mode === "food" ? "Chỉnh sửa món và tùy chọn" : "Quản lý sản phẩm"}</button>{mode !== "food" && <Link href={`/dashboard/menu/${product.id}/variants`} onClick={() => setOpen(false)}>Quản lý biến thể</Link>}<form action={setProductVisibility}><input type="hidden" name="product_id" value={product.id} /><input type="hidden" name="status" value={product.status === "active" ? "archived" : "active"} /><ProductVisibilityButton name={product.name} active={product.status === "active"} /></form></div>}</div>;
+  return <div className="product-actions" ref={root}><button ref={trigger} type="button" className="product-actions-trigger" aria-label={`Thao tác cho ${product.name}`} aria-expanded={open} onClick={() => setOpen(!open)}>⋯</button>{open && <div className="product-actions-menu"><button type="button" onClick={() => { setOpen(false); onManage(trigger.current); }}>{mode === "food" ? "Chỉnh sửa món và tùy chọn" : "Quản lý sản phẩm"}</button>{mode !== "food" && <Link href={`/dashboard/menu/${product.id}/variants`} onClick={() => setOpen(false)}>Quản lý biến thể</Link>}<form action={setProductVisibility}><input type="hidden" name="product_id" value={product.id} /><input type="hidden" name="status" value={product.status === "active" ? "archived" : "active"} /><ProductVisibilityButton name={product.name} active={product.status === "active"} /></form>{mode === "food" && product.status === "active" && <form action={setDishSoldOut}><input type="hidden" name="product_id" value={product.id} /><input type="hidden" name="sold_out" value={product.soldOutToday ? "no" : "yes"} /><input type="hidden" name="return_to" value="menu" /><SoldOutTodayButton name={product.name} soldOut={Boolean(product.soldOutToday)} /></form>}</div>}</div>;
 }
 
 /** Picture, badges, category, name, price and stock of a dish card (shared by the edit and the choose modes). */
 function ProductCardContent({ product, mode, categoryName }: { product: ManagedProduct; mode: MerchandiseMode; categoryName: string | undefined }) {
   const salePrice = product.sale_price_vnd;
   const unit = mode === "food" ? "phần" : "sản phẩm";
-  const stockLabel = product.stock_quantity == null ? "Không giới hạn"
+  const soldOut = product.stock_quantity === 0 || Boolean(product.soldOutToday);
+  const stockLabel = product.soldOutToday ? "Hết hôm nay, tự bán lại lúc 4 giờ sáng"
+    : product.stock_quantity == null ? "Không giới hạn"
     : product.stock_quantity === 0 ? (mode === "food" ? "Hết món" : "Hết hàng") : `Còn ${product.stock_quantity} ${unit}`;
   return <>
     <span className="product-admin-card-media" aria-hidden="true">
@@ -73,7 +88,7 @@ function ProductCardContent({ product, mode, categoryName }: { product: ManagedP
         : <span className="product-admin-card-placeholder">{mode === "food" ? "Chưa có ảnh món" : "Chưa có ảnh"}</span>}
       <span className={`status-badge status-${product.status}`}>{product.status === "active" ? "Đang bán" : product.status === "draft" ? "Bản nháp" : "Đã ẩn"}</span>
       {salePrice != null && <span className="product-admin-card-sale">−{Math.max(1, Math.round((1 - salePrice / product.price_vnd) * 100))}%</span>}
-      {product.stock_quantity === 0 && <span className="product-admin-card-soldout">{mode === "food" ? "Hết món" : "Hết hàng"}</span>}
+      {soldOut && <span className="product-admin-card-soldout">{product.soldOutToday ? "Hết hôm nay" : mode === "food" ? "Hết món" : "Hết hàng"}</span>}
     </span>
     <span className="product-admin-card-body">
       <small>{categoryName ?? "Chưa phân loại"}</small>
@@ -82,7 +97,7 @@ function ProductCardContent({ product, mode, categoryName }: { product: ManagedP
         <strong>{formatPrice(salePrice ?? product.price_vnd)}</strong>
         {salePrice != null && <s>{formatPrice(product.price_vnd)}</s>}
       </span>
-      <span className={`product-admin-card-meta${product.stock_quantity === 0 ? " is-sold-out" : ""}`}>
+      <span className={`product-admin-card-meta${soldOut ? " is-sold-out" : ""}`}>
         {stockLabel}{product.optionGroups.length > 0 && ` · ${product.optionGroups.length} nhóm tùy chọn`}
       </span>
     </span>
@@ -122,7 +137,8 @@ export default function ProductAdminList({
   const visibleProducts = products.filter((product) => {
     const category = product.category_id && categoryNameById.has(product.category_id) ? product.category_id : uncategorized;
     if (categoryFilter && category !== categoryFilter) return false;
-    if (statusFilter === "sold-out" ? product.stock_quantity !== 0 : statusFilter && product.status !== statusFilter) return false;
+    // "Hết món": no stock left, or the kitchen marked it sold out for today.
+    if (statusFilter === "sold-out" ? !(product.stock_quantity === 0 || product.soldOutToday) : statusFilter && product.status !== statusFilter) return false;
     return !needle || normalizeSearch(product.name).includes(needle);
   });
   const filtered = Boolean(needle || categoryFilter || statusFilter);
