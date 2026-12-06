@@ -280,3 +280,9 @@ html[data-theme="dark"] .admin-platform-shell .table-orders-page .to-settle:hove
 
 /* Staff activity: the action count chip is a dark fill in light mode. */
 html[data-theme="dark"] .admin-platform-shell .sa-person-count { background: var(--dk-accent-bg) !important; color: var(--dk-ink) !important; }
+
+/* Cash shifts: the page palette is read both as text and as fills or borders, so it is set here. */
+html[data-theme="dark"] .admin-platform-shell .cs-page { --cs-ink: var(--dk-ink); --cs-muted: var(--dk-ink-2); --cs-line: var(--dk-line); --cs-field: var(--dk-surface-2); --cs-green: #2f8f69; }
+html[data-theme="dark"] .admin-platform-shell .cs-page :is(.cs-counter-modes button[aria-pressed="true"], .cs-info small a) { color: #7fd3ad !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-page :is(.cs-stepper input, .cs-amount, .cs-field input, .cs-field textarea, .cs-money-input) { border-color: var(--dk-line-strong) !important; background: var(--dk-bg) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .cs-swatch { background: color-mix(in srgb, var(--note) 70%, var(--dk-surface)) !important; }

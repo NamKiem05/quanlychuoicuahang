@@ -2068,6 +2068,49 @@ html[data-theme="dark"] .admin-platform-shell .sa-amount { color: #aef0d2; }
 html[data-theme="dark"] .admin-platform-shell .sa-timeline li[data-tone="refuse"] .sa-amount { color: #e5a499; }
 html[data-theme="dark"] .admin-platform-shell .sa-more { color: #9aabc9; }
 
+/* src/app/(merchant)/dashboard/cash-shift/cash-shift.css */
+html[data-theme="dark"] .admin-platform-shell .cs-page { --cs-muted: #acbad2; --cs-line: #2b3a54; --cs-field: #152034; }
+html[data-theme="dark"] .admin-platform-shell .cs-now { color: #c2ccde; }
+html[data-theme="dark"] .admin-platform-shell .cs-panel { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-info small { color: #99aac8; }
+html[data-theme="dark"] .admin-platform-shell .cs-counter-modes { background: #172339; }
+html[data-theme="dark"] .admin-platform-shell .cs-counter-modes button[aria-pressed="true"] { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-notes tbody th,
+html[data-theme="dark"] .admin-platform-shell .cs-notes tbody td { border-bottom: 1px solid #28364d; }
+html[data-theme="dark"] .admin-platform-shell .cs-notes tr[data-invalid] .cs-line-sum { color: #e69d90; }
+html[data-theme="dark"] .admin-platform-shell .cs-swatch { background: color-mix(in srgb, var(--note) 55%, #111b2c); }
+html[data-theme="dark"] .admin-platform-shell .cs-stepper button { color: #c2ccde; }
+html[data-theme="dark"] .admin-platform-shell .cs-stepper button:hover:not(:disabled) { background: #18263d; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-stepper input { border: 1px solid #30405c; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-field > span { color: #c2ccde; }
+html[data-theme="dark"] .admin-platform-shell .cs-field > span small { color: #99aac8; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-amount { background: #111b2c; border-color: #30405c; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-field input:not(.cs-amount) { border: 1px solid #30405c; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-page .cs-field textarea { border: 1px solid #30405c; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-money-input { border: 1px solid #30405c; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-input-error { color: #e69d90; }
+html[data-theme="dark"] .admin-platform-shell .cs-rows dt { color: #c2ccde; }
+html[data-theme="dark"] .admin-platform-shell .cs-gap { color: #c2ccde; }
+html[data-theme="dark"] .admin-platform-shell .cs-gap b[data-kind="short"] { color: #f19a94; }
+html[data-theme="dark"] .admin-platform-shell .cs-gap b[data-kind="over"] { color: #f7cf9d; }
+html[data-theme="dark"] .admin-platform-shell .cs-status[data-kind="match"] { background: #253c2f; color: #b6ead7; }
+html[data-theme="dark"] .admin-platform-shell .cs-status[data-kind="over"] { background: #473516; color: #f5d1a5; }
+html[data-theme="dark"] .admin-platform-shell .cs-status[data-kind="short"] { background: #431e19; color: #eea59c; }
+html[data-theme="dark"] .admin-platform-shell .cs-hint { color: #99aac8; }
+html[data-theme="dark"] .admin-platform-shell .cs-warning { border: 1px solid #5f5231; background: #413113; color: #e3d0ac; }
+html[data-theme="dark"] .admin-platform-shell .cs-card { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .cs-figures div.is-expected { border-color: #36604a; background: #213729; }
+html[data-theme="dark"] .admin-platform-shell .cs-figures small { color: #99aac8; }
+html[data-theme="dark"] .admin-platform-shell .cs-live { color: #aef0d2; }
+html[data-theme="dark"] .admin-platform-shell .cs-diff[data-kind="match"] { background: #253c2f; color: #b6ead7; }
+html[data-theme="dark"] .admin-platform-shell .cs-diff[data-kind="over"] { background: #473516; color: #f5d1a5; }
+html[data-theme="dark"] .admin-platform-shell .cs-diff[data-kind="short"] { background: #431e19; color: #eea59c; }
+html[data-theme="dark"] .admin-platform-shell .cs-short { color: #f19a94; }
+html[data-theme="dark"] .admin-platform-shell .cs-open-list li { border: 1px solid #2e5640; background: #1d3627; }
+html[data-theme="dark"] .admin-platform-shell .cs-table td { border-bottom: 1px solid #28364d; color: #c2ccde; }
+html[data-theme="dark"] .admin-platform-shell .cs-table td small { color: #99aac8; }
+html[data-theme="dark"] .admin-platform-shell .cs-empty { border: 1px dashed #30405c; }
+
 /* src/app/(merchant)/dashboard/tables/tables.css */
 html[data-theme="dark"] .admin-platform-shell .tables-page { --tables-ink: #d6e9e0; --tables-muted: #acbad2; --tables-line: #2c3b54; }
 html[data-theme="dark"] .admin-platform-shell .tables-alert { border: 1px solid #5b3b2f; background: #402013; color: #e9b6a8; }
