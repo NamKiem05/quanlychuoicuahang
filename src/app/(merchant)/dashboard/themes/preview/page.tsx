@@ -6,12 +6,12 @@ import { notFound } from "next/navigation";
 import ThemeBuilder from "@/components/ui/theme-builder";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { readThemeManifest, themeIdPattern, type ThemeProduct } from "@/lib/theme-studio";
-import { getMerchantContext } from "../../data";
+import { requireDashboardPage } from "../../data";
 import "../../../../admin/themes/themes.css";
 
 export default async function Preview({ searchParams }: { searchParams: Promise<{theme?:string;draft?:string;snapshot?:string}> }) {
   requireFeature("themeStudio");
-  const [{supabase,store,membership},query] = await Promise.all([getMerchantContext(),searchParams]);
+  const [{supabase,store,membership},query] = await Promise.all([requireDashboardPage("/dashboard/themes"),searchParams]);
   if (!store || !membership || typeof query.theme !== "string" || !themeIdPattern.test(query.theme)) notFound();
   const { data, error } = await supabase.rpc("list_store_themes", {shop:store.id});
   const item = (data as ThemeProduct[] | null)?.find(theme => theme.id === query.theme);

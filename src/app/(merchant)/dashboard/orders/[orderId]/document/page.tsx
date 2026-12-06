@@ -1,11 +1,11 @@
 import { notFound, redirect } from "next/navigation";
-import { getMerchantContext, formatPrice } from "../../../data";
+import { formatPrice, requireDashboardPage } from "../../../data";
 import PrintButton from "../../print/print-button";
 import KitchenTicket from "./kitchen-ticket";
 import "../../print/print.css";
 
 export default async function OrderDocument({ params, searchParams }: { params: Promise<{ orderId: string }>; searchParams: Promise<{ type?: string; autoprint?: string }> }) {
-  const [{ orderId }, query, { supabase, store }] = await Promise.all([params, searchParams, getMerchantContext()]);
+  const [{ orderId }, query, { supabase, store }] = await Promise.all([params, searchParams, requireDashboardPage("/dashboard/orders/document")]);
   if (!store) redirect("/dashboard");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId) || !["invoice", "packing", "kitchen"].includes(query.type ?? "")) notFound();
   const [{ data: order, error }, items] = await Promise.all([

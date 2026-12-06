@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import SePayAutoConfirmSetup from "../store/sepay-auto-confirm-setup";
-import { dashboardMessages, getMerchantContext } from "../data";
+import { dashboardMessages, requireDashboardPage } from "../data";
 import PaymentAccountForm from "./payment-account-form";
 import "./payment.css";
 
@@ -16,7 +16,7 @@ function maskAccount(accountNumber: string) {
 }
 
 export default async function MerchantPaymentPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
-  const [{ supabase, membership, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, membership, store }, query] = await Promise.all([requireDashboardPage("/dashboard/payment"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
 
   const [{ data: paymentSettings }, { data: sepayStatus }] = await Promise.all([

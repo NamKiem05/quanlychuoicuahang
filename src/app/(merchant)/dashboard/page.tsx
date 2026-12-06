@@ -10,7 +10,7 @@ import { getMerchantPlanStatus, getMerchantTrial, getStorePlanUsage } from "@/li
 import PlanExpiryBanner, { planEndsWithin } from "./plan-expiry-banner";
 import StoreOnboarding from "./store-onboarding";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
-import { dashboardMessages, formatPrice, getMerchantContext, orderStatusLabels } from "./data";
+import { dashboardMessages, formatPrice, orderStatusLabels, requireDashboardPage } from "./data";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import "./merchant-overview.css";
@@ -28,7 +28,7 @@ type MerchantOverview = {
 export const metadata: Metadata = { title: "Tổng quan cửa hàng | GrowDesk" };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<RevenueSearchParams & { message?: string }> }) {
-  const [{ supabase, store, membership }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, store, membership }, query] = await Promise.all([requireDashboardPage("/dashboard"), searchParams]);
   const message = query.message ? dashboardMessages[query.message] : undefined;
 
   if (!store) {

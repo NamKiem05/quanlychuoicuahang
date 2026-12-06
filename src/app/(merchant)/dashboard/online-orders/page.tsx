@@ -6,8 +6,9 @@ import OrderDetailsModal from "@/components/retail/order-details-modal";
 import { toastVariantForMessage } from "@/lib/toast";
 import { canConfirmOrderBankTransfer } from "@/lib/order-processing";
 import { splitItemOptions } from "@/lib/kitchen-ticket";
+import { canMoveOrder, deliversOnly } from "@/lib/store-permissions";
 import { confirmBankTransfer, decideOrderCancellation, recordOrderRefund, updateOrderStatus } from "../actions";
-import { dashboardMessages, formatPrice, getMerchantContext } from "../data";
+import { dashboardMessages, formatPrice, requireDashboardPage } from "../data";
 import OrderDetailActions from "../orders/order-actions-menu";
 import OrderDetailBody from "../orders/order-detail-body";
 import { loadOrderDetails, orderColumns, orderStatusLabel, paymentMethodLabels, type OrderRow } from "../orders/order-details-data";
@@ -22,9 +23,9 @@ export const metadata: Metadata = { title: "Đơn hàng Online | Quản lý cử
 const onlineFulfillments = ["pickup", "delivery"];
 const activeStatuses = ["pending", "confirmed", "preparing", "ready", "out_for_delivery"];
 const columns = [
-  { key: "new", title: "Đơn mới", hint: "Xác nhận hoặc từ chối", statuses: ["pending"] },
-  { key: "working", title: "Đang làm", hint: "Đã nhận, đang chuẩn bị", statuses: ["confirmed", "preparing"] },
-  { key: "handover", title: "Chờ giao / chờ lấy", hint: "Xong, chờ trao cho khách", statuses: ["ready", "out_for_delivery"] },
+  { key: "new", title: "Đơn mới", tab: "Đơn mới", hint: "Xác nhận hoặc từ chối", statuses: ["pending"] },
+  { key: "working", title: "Đang làm", tab: "Đang làm", hint: "Đã nhận, đang chuẩn bị", statuses: ["confirmed", "preparing"] },
+  { key: "handover", title: "Chờ giao / chờ lấy", tab: "Chờ lấy", hint: "Xong, chờ trao cho khách", statuses: ["ready", "out_for_delivery"] },
 ] as const;
 
 /** The step after the current status, with the wording of the store type (as in the order dialog). */
@@ -49,14 +50,17 @@ const time = (value: string) => new Date(value).toLocaleTimeString("vi-VN", { ti
  * refund to record). Every action goes through the same server actions and database checks as before.
  */
 export default async function OnlineOrdersPage({ searchParams }: { searchParams: Promise<{ message?: string; detail?: string }> }) {
-  const [{ supabase, store, membership }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, store, membership, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/online-orders"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   const owner = membership.role === "owner";
+  // Delivery staff see only delivery orders ready to leave or on the way, and no money tasks.
+  const delivery = deliversOnly(permissions);
+  const boardColumns = delivery ? columns.filter((column) => column.key === "handover") : columns;
 
   const [modeResult, activeResult, moneyResult] = await Promise.all([
     supabase.rpc("get_store_merchandise_mode", { target_store: store.id }),
     supabase.from("orders").select(orderColumns).eq("store_id", store.id)
-      .in("fulfillment", onlineFulfillments).in("status", activeStatuses)
+      .in("fulfillment", delivery ? ["delivery"] : onlineFulfillments).in("status", delivery ? ["ready", "out_for_delivery"] : activeStatuses)
       .order("created_at").limit(300),
     // Finished orders whose transfer is still unconfirmed, or cancelled after a paid transfer (refund).
     supabase.from("orders").select(orderColumns).eq("store_id", store.id)
@@ -66,12 +70,14 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
   ]);
   const food = modeResult.data === "food";
   const active = (activeResult.data ?? []) as OrderRow[];
-  const moneyCandidates = (moneyResult.data ?? []) as OrderRow[];
+  const moneyCandidates = delivery ? [] : (moneyResult.data ?? []) as OrderRow[];
   const details = await loadOrderDetails(supabase, store.id, [...active, ...moneyCandidates]);
   // A refund already recorded leaves the board; if refunds cannot be read, the order stays visible.
   const money = moneyCandidates.filter((order) => !details.refundsByOrder.get(order.id)?.refunded_at);
 
-  const loadError = activeResult.error ?? moneyResult.error;
+  const loadError = activeResult.error ?? (delivery ? null : moneyResult.error);
+  // Phone tabs open on the first group that has orders.
+  const firstTab = boardColumns.find((column) => active.some((order) => (column.statuses as readonly string[]).includes(order.status)))?.key ?? boardColumns[0].key;
   const cancellationRequests = active.filter((order) => order.cancellation_request_status === "pending").length;
   const now = new Date().getTime();
   const message = query.message ? dashboardMessages[query.message] : undefined;
@@ -81,7 +87,12 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
     const cancellationPending = order.cancellation_request_status === "pending";
     const refund = details.refundsByOrder.get(order.id);
     const canConfirmTransfer = canConfirmOrderBankTransfer(order);
-    const step = cancellationPending ? null : nextStep(order, food);
+    const next = cancellationPending ? null : nextStep(order, food);
+    const step = next && canMoveOrder(permissions, next.status, order) ? next : null;
+    // Cash still to collect at the counter: the button is left to the cashier.
+    const cashForCashier = next?.status === "completed" && order.fulfillment !== "delivery" && !step && permissions.includes("orders.handover");
+    const canProcess = permissions.includes("orders.process");
+    const canCollect = permissions.includes("payments.collect");
     const minutes = Math.max(0, Math.round((now - new Date(order.created_at).getTime()) / 60000));
     const waited = minutes < 1 ? "vừa đặt" : minutes < 60 ? `${minutes} phút trước` : `${Math.floor(minutes / 60)} giờ ${minutes % 60} phút trước`;
     const createdAt = new Date(order.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
@@ -109,29 +120,30 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
       {order.customer_note && <p className="to-note"><Icon name="note" /> {order.customer_note}</p>}
       {cancellationPending && <div className="oo-request" role="status">
         <p><Icon name="alert" /> <span><b>Khách yêu cầu hủy:</b> {order.cancellation_request_reason || "không ghi lý do"}</span></p>
-        <div>
+        {canProcess && <div>
           <form action={decideOrderCancellation}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="decision" value="accept" />
             <ConfirmSubmit className="to-button is-quiet" message={`Chấp nhận hủy đơn ${order.public_code}?`}>Chấp nhận hủy</ConfirmSubmit></form>
           <form action={decideOrderCancellation}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="decision" value="decline" />
             <button type="submit" className="to-button">Từ chối yêu cầu</button></form>
-        </div>
+        </div>}
       </div>}
       {refund && !refund.refunded_at && <p className="oo-money-note"><Icon name="cash" /> Khách đã chuyển {formatPrice(Number(order.total_vnd))}, cần hoàn tiền{owner ? "." : " (chủ cửa hàng ghi nhận)."}</p>}
       <div className="to-round-foot">
         <b>{formatPrice(Number(order.total_vnd))}</b>
         {kitchen && <a className="to-icon-button" href={`/dashboard/orders/${order.id}/document?type=kitchen&autoprint=1`} target="_blank" rel="noopener" title="In phiếu bếp" aria-label={`In phiếu bếp ${order.public_code}`}><Icon name="print" /></a>}
         <OrderDetailsModal orderCode={order.public_code} subtitle={`${order.customer_name} · ${createdAt}`} variant="admin" triggerLabel="Chi tiết" openOnLoad={query.detail === order.id}>
-          <OrderDetailBody order={order} details={details} food={food} actions={<OrderDetailActions food={food} orderId={order.id} orderCode={order.public_code} status={order.status} fulfillment={order.fulfillment}
-            cancellationPending={cancellationPending} canConfirmTransfer={canConfirmTransfer} canRefund={Boolean(refund && !refund.refunded_at && !details.refundsError)} owner={owner} />} />
+          <OrderDetailBody order={order} details={details} food={food} actions={<OrderDetailActions food={food} orderId={order.id} orderCode={order.public_code} status={order.status} fulfillment={order.fulfillment} paymentMethod={order.payment_method} paymentStatus={order.payment_status}
+            cancellationPending={cancellationPending} canConfirmTransfer={canConfirmTransfer} canRefund={Boolean(refund && !refund.refunded_at && !details.refundsError)} owner={owner} permissions={permissions} />} />
         </OrderDetailsModal>
-        {order.status === "pending" && !cancellationPending && <form action={updateOrderStatus}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="status" value="rejected" />
+        {canProcess && order.status === "pending" && !cancellationPending && <form action={updateOrderStatus}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="status" value="rejected" />
           <ConfirmSubmit className="to-button is-quiet" message={`Từ chối đơn ${order.public_code}?`}>Từ chối</ConfirmSubmit></form>}
-        {canConfirmTransfer && <form action={confirmBankTransfer}><input type="hidden" name="order_id" value={order.id} />
+        {canCollect && canConfirmTransfer && <form action={confirmBankTransfer}><input type="hidden" name="order_id" value={order.id} />
           <ConfirmSubmit className="to-button" message={`Đã nhận ${formatPrice(Number(order.total_vnd))} chuyển khoản cho đơn ${order.public_code}?`}>Đã nhận tiền</ConfirmSubmit></form>}
         {refund && !refund.refunded_at && owner && !details.refundsError && <form action={recordOrderRefund}><input type="hidden" name="order_id" value={order.id} />
           <ConfirmSubmit className="to-button is-primary" message="Chỉ ghi nhận sau khi đã hoàn tiền cho khách. Xác nhận đã hoàn tiền?">Đã hoàn tiền</ConfirmSubmit></form>}
         {step && <form action={updateOrderStatus}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="status" value={step.status} />
           <button type="submit" className="to-button is-primary">{step.label}</button></form>}
+        {cashForCashier && <small className="oo-hint">Thu ngân thu tiền rồi hoàn tất đơn.</small>}
       </div>
     </li>;
   }
@@ -142,37 +154,50 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
       <header className="to-header">
         <div>
           <span className="to-kicker">Đặt qua website</span>
-          <h1>Đơn hàng Online</h1>
-          <p>Đơn khách đặt trên website (giao tận nơi hoặc tự đến lấy) cần xử lý. Trang tự cập nhật khi có đơn mới; đơn đã xong chuyển sang lịch sử.</p>
+          <h1>{delivery ? "Đơn cần giao" : "Đơn hàng Online"}</h1>
+          <p>{delivery
+            ? "Đơn giao tận nơi đã làm xong. Bấm “Đã giao cho tài xế” khi mang đơn đi và “Giao thành công” khi khách đã nhận (đơn trả tiền mặt được ghi nhận đã thu). Trang tự cập nhật."
+            : "Đơn khách đặt trên website (giao tận nơi hoặc tự đến lấy) cần xử lý. Trang tự cập nhật khi có đơn mới; đơn đã xong chuyển sang lịch sử."}</p>
         </div>
-        <Link className="to-ghost" href="/dashboard/orders"><Icon name="history" /> Lịch sử đơn hàng</Link>
+        {!delivery && <Link className="to-ghost" href="/dashboard/orders"><Icon name="history" /> Lịch sử đơn hàng</Link>}
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
       {loadError ? <p className="to-alert" role="alert">Chưa tải được đơn hàng online. Hãy tải lại trang.</p> : <>
-        <dl className="to-stats oo-stats">
+        {!delivery && <dl className="to-stats oo-stats">
           <div className="to-stat" data-tone={columnCount("new") > 0 ? "warn" : undefined}><span className="to-stat-icon"><Icon name="bell" /></span><dt>Đơn mới</dt><dd>{columnCount("new")}</dd></div>
           <div className="to-stat"><span className="to-stat-icon"><Icon name="flame" /></span><dt>Đang làm</dt><dd>{columnCount("working")}</dd></div>
           <div className="to-stat"><span className="to-stat-icon"><Icon name="bag" /></span><dt>Chờ giao / chờ lấy</dt><dd>{columnCount("handover")}</dd></div>
           <div className="to-stat" data-tone={money.length + cancellationRequests > 0 ? "warn" : undefined}><span className="to-stat-icon"><Icon name="alert" /></span><dt>Yêu cầu hủy · việc về tiền</dt><dd>{cancellationRequests} · {money.length}</dd></div>
-        </dl>
+        </dl>}
         {details.refundsError && <p className="to-alert" role="alert">Chưa tải được thông tin hoàn tiền; đơn chờ hoàn tiền có thể hiện chưa đúng. Hãy tải lại trang.</p>}
 
         {active.length === 0 && money.length === 0
           ? <div className="to-empty">
               <span className="to-empty-icon"><Icon name="bag" /></span>
-              <h2>Chưa có đơn online cần xử lý</h2>
+              <h2>{delivery ? "Chưa có đơn cần giao" : "Chưa có đơn online cần xử lý"}</h2>
               <p>Khi khách đặt món trên website, đơn sẽ hiện ở đây ngay lập tức. Đơn đã hoàn tất hoặc đã hủy nằm trong Lịch sử đơn hàng.</p>
             </div>
           : <>
-            <div className="oo-columns">
-              {columns.map((column) => {
-                const list = active.filter((order) => (column.statuses as readonly string[]).includes(order.status));
-                return <section key={column.key} className="oo-column" data-column={column.key} aria-label={column.title}>
-                  <header className="oo-column-head"><h2>{column.title}</h2><span className="oo-count">{list.length}</span><small>{column.hint}</small></header>
-                  {list.length ? <ol className="oo-list">{list.map(card)}</ol> : <p className="oo-column-empty">Không có đơn.</p>}
-                </section>;
-              })}
+            {/* On a phone the columns become tabs (CSS only: radio buttons, so the choice survives live refreshes). */}
+            <div className="oo-board" data-tabs={boardColumns.length > 1 || undefined}>
+              {boardColumns.length > 1 && <>
+                {boardColumns.map((column) => <input key={column.key} className="oo-tab-input sr-only" type="radio" name="oo-tab" id={`oo-tab-${column.key}`} defaultChecked={column.key === firstTab} />)}
+                <div className="oo-tabs" aria-label="Chọn nhóm đơn">
+                  {boardColumns.map((column) => <label key={column.key} htmlFor={`oo-tab-${column.key}`} data-tab={column.key}>
+                    {column.tab}<span className="oo-tab-count" data-has={columnCount(column.key) > 0 || undefined}>{columnCount(column.key)}</span>
+                  </label>)}
+                </div>
+              </>}
+              <div className="oo-columns" data-single={delivery || undefined}>
+                {boardColumns.map((column) => {
+                  const list = active.filter((order) => (column.statuses as readonly string[]).includes(order.status));
+                  return <section key={column.key} className="oo-column" data-column={column.key} aria-label={column.title}>
+                    <header className="oo-column-head"><h2>{column.title}</h2><span className="oo-count">{list.length}</span><small>{column.hint}</small></header>
+                    {list.length ? <ol className="oo-list">{list.map(card)}</ol> : <p className="oo-column-empty">Không có đơn.</p>}
+                  </section>;
+                })}
+              </div>
             </div>
             {money.length > 0 && <section className="oo-column oo-money" aria-label="Cần xử lý tiền">
               <header className="oo-column-head"><h2>Cần xử lý tiền</h2><span className="oo-count">{money.length}</span><small>Xác nhận chuyển khoản hoặc ghi nhận đã hoàn tiền</small></header>

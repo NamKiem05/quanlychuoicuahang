@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { dashboardMessages, getMerchantContext } from "../data";
+import { dashboardMessages, requireDashboardPage } from "../data";
 import CategoryForm from "./category-form";
 import CreateCatalogDialogs from "./create-catalog-dialogs";
 import ProductAdminList from "./product-admin-list";
@@ -16,7 +16,7 @@ const productFields = "id, name, slug, description, price_vnd, status, category_
 const categoryFields = "id, name, slug, sort_order";
 
 export default async function MerchantMenuPage({ searchParams }: { searchParams: Promise<{ message?: string; edit?: string }> }) {
-  const [{ supabase, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, store }, query] = await Promise.all([requireDashboardPage("/dashboard/menu"), searchParams]);
   if (!store) redirect("/dashboard");
 
   const modeResult = await supabase.rpc("get_store_merchandise_mode", { target_store: store.id });

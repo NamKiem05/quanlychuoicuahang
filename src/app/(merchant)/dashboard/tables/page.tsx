@@ -5,7 +5,7 @@ import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import { getAppOrigin, tableOrderUrl } from "@/lib/app-origin";
 import { deleteStoreTable, rotateStoreTableQr, saveStoreTable, updateDineInEnabled } from "../actions";
-import { dashboardMessages, getMerchantContext } from "../data";
+import { dashboardMessages, requireDashboardPage } from "../data";
 import TableQr, { ConfirmButton } from "./table-qr";
 import "./tables.css";
 
@@ -18,7 +18,7 @@ type StoreTable = { id: string; name: string; area: string; qr_token: string; is
  * store sees and prints the codes; only the owner changes them (checked again by the database).
  */
 export default async function StoreTablesPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
-  const [{ supabase, store, membership }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, store, membership }, query] = await Promise.all([requireDashboardPage("/dashboard/tables"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   const { data: mode } = await supabase.rpc("get_store_merchandise_mode", { target_store: store.id });
   if (mode !== "food") redirect("/dashboard");

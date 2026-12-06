@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getActiveMembership } from "@/lib/active-store";
 import { socialAvatarUrl } from "@/lib/auth/social-avatar";
 import { socialProfileName } from "@/lib/auth/social-name";
+import { allStorePermissions, canOpenDashboardPath, dashboardHomeFor, isStaffRole, parseStorePermissions, type StorePermission } from "@/lib/store-permissions";
 
 export async function getMerchantContext() {
   await connection();
@@ -32,7 +33,36 @@ export async function getMerchantContext() {
   const email = typeof authData.claims.email === "string" ? authData.claims.email : null;
   const avatarUrl = socialAvatarUrl(authData.claims.user_metadata);
   const socialName = socialProfileName(authData.claims.user_metadata, authData.claims.app_metadata?.providers);
-  return { supabase, userId, email, membership, store, avatarUrl, socialName, requestedPlan: authData.claims.user_metadata?.requested_plan };
+  const { staffRole, permissions } = store ? await getStoreAccess(supabase, store.id) : { staffRole: null, permissions: [] as StorePermission[] };
+  return { supabase, userId, email, membership, store, staffRole, permissions, avatarUrl, socialName, requestedPlan: authData.claims.user_metadata?.requested_plan };
+}
+
+/**
+ * The caller's staff role and permissions in the store (my_store_access, 202612060001). Before that
+ * migration the function does not exist and every member keeps the former full access.
+ */
+async function getStoreAccess(supabase: Awaited<ReturnType<typeof createClient>>, storeId: string) {
+  const { data, error } = await supabase.rpc("my_store_access", { target_store: storeId });
+  if (error?.code === "PGRST202") return { staffRole: null, permissions: allStorePermissions };
+  if (error) throw new Error("Không xác minh được quyền trong cửa hàng.");
+  const access = (data ?? {}) as { staff_role?: unknown; permissions?: unknown };
+  return { staffRole: isStaffRole(access.staff_role) ? access.staff_role : null, permissions: parseStorePermissions(access.permissions) };
+}
+
+/** Where to send a member who may not open `path`: their main page, or the account page if that is this one. */
+export function redirectToDashboardHome(permissions: readonly StorePermission[], path: string): never {
+  const home = dashboardHomeFor(permissions);
+  redirect(home === path || !canOpenDashboardPath(permissions, home) ? "/dashboard/account" : home);
+}
+
+/**
+ * getMerchantContext for a page that needs a permission (see pageRules in store-permissions.ts).
+ * The database checks every action again; this keeps staff away from pages they cannot use.
+ */
+export async function requireDashboardPage(path: string) {
+  const context = await getMerchantContext();
+  if (context.store && !canOpenDashboardPath(context.permissions, path)) redirectToDashboardHome(context.permissions, path);
+  return context;
 }
 
 export function formatPrice(price: number) {

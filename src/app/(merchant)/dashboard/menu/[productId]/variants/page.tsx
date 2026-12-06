@@ -2,7 +2,7 @@ import { requireFeature } from "@/lib/mvp-features";
 import { dimensionFields, type Dimensions } from "@/lib/shipping/packaging";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getMerchantContext } from "@/app/(merchant)/dashboard/data";
+import { requireDashboardPage } from "@/app/(merchant)/dashboard/data";
 import { createVariants, updateVariant, deleteVariant } from "./actions";
 import VariantPreview from "./variant-preview";
 import "./variants.css";
@@ -10,7 +10,7 @@ export const metadata = { title: "Biến thể sản phẩm | Quản lý cửa h
 const messages: Record<string,string> = { created:"Đã tạo các biến thể nháp.", updated:"Đã cập nhật biến thể.", deleted:"Đã xóa biến thể nháp.", invalid:"Thông tin không hợp lệ. Mỗi dòng có dạng Tên thuộc tính: lựa chọn 1, lựa chọn 2.", "too-many":"Mỗi lần chỉ tạo tối đa 80 tổ hợp.", duplicate:"Một hoặc nhiều tổ hợp đã tồn tại; chưa tạo thêm biến thể nào.", "sku-duplicate":"Mã SKU đã được sử dụng trong cửa hàng.", failed:"Chưa lưu được dữ liệu. Hãy thử lại." };
 export default async function VariantsPage({ params, searchParams }: { params: Promise<{ productId: string }>; searchParams: Promise<{ message?: string }> }) {
   requireFeature("retail");
-  const [{ productId }, query, ctx] = await Promise.all([params, searchParams, getMerchantContext()]);
+  const [{ productId }, query, ctx] = await Promise.all([params, searchParams, requireDashboardPage("/dashboard/menu")]);
   if (!ctx.store) redirect("/dashboard");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productId)) notFound();
   const [product, variants] = await Promise.all([ctx.supabase.from("products").select("id,name,price_vnd").eq("id", productId).eq("store_id", ctx.store.id).maybeSingle(), ctx.supabase.from("product_variant_drafts").select("id,attributes,sku,price_vnd,cost_vnd,stock_quantity,shipping_dimensions").eq("product_id",productId).eq("store_id",ctx.store.id).order("created_at")]);

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import AccountConfiguration from "./account-configuration";
 import { redirect } from "next/navigation";
-import { dashboardMessages, getMerchantContext } from "../data";
+import { dashboardMessages, requireDashboardPage } from "../data";
 import { updateStoreDeliverySettings } from "../actions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import PackagingProfiles from "./packaging-form";
@@ -15,7 +15,7 @@ import { featureEnabled } from "@/lib/mvp-features";
 export const metadata = {title:"Vận chuyển | Quản lý cửa hàng"};
 export const instant = false;
 export default async function ShippingPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
-  const {store,membership}=await getMerchantContext(); if(!store || !membership) redirect("/dashboard");
+  const {store,membership}=await requireDashboardPage("/dashboard/shipping"); if(!store || !membership) redirect("/dashboard");
   const query = await searchParams;
   const message = query.message ? dashboardMessages[query.message] : undefined;
   let connection:{shop_id:number;shop_name:string;checked_at:string}|null=null; let unavailable=false;

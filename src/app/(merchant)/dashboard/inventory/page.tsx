@@ -1,13 +1,13 @@
 import { requireFeature } from "@/lib/mvp-features";
 import { redirect } from "next/navigation";
-import { getMerchantContext } from "../data";
+import { requireDashboardPage } from "../data";
 import InventoryView, { type InventoryRow, type InventoryEvent } from "./inventory-view";
 import "./inventory.css";
 export const metadata = { title:"Kho hàng | Quản lý cửa hàng" };
 export const instant = false;
 export default async function InventoryPage() {
   requireFeature("retail");
-  const { supabase, store } = await getMerchantContext();
+  const { supabase, store } = await requireDashboardPage("/dashboard/inventory");
   if (!store) redirect("/dashboard");
   const [products, variants, history] = await Promise.all([
     supabase.from("products").select("id,name,stock_quantity,low_stock_threshold,variants_enabled,status").eq("store_id",store.id).order("name"),

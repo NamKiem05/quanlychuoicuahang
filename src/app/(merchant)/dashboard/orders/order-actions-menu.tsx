@@ -3,15 +3,19 @@
 import { useState, type ReactNode } from "react";
 import { cancelUnfulfilledOrder, confirmBankTransfer, decideOrderCancellation, recordOrderRefund, sendCurrentOrderNotice, updateOrderStatus } from "../actions";
 import { featureEnabled } from "@/lib/mvp-features";
+import { canMoveOrder, type StorePermission } from "@/lib/store-permissions";
 
-type Props = { food?: boolean; orderId: string; orderCode: string; status: string; fulfillment: string; cancellationPending: boolean; canConfirmTransfer: boolean; canRefund: boolean; owner: boolean };
+type Props = { food?: boolean; orderId: string; orderCode: string; status: string; fulfillment: string; paymentMethod: string; paymentStatus: string; cancellationPending: boolean; canConfirmTransfer: boolean; canRefund: boolean; owner: boolean;
+  /** The member's store permissions; buttons they cannot use are left out (the database refuses them anyway). */
+  permissions?: readonly StorePermission[] };
 /** Every action on one online order, shown in its detail dialog on /dashboard/online-orders. */
 export default function OrderDetailActions(props: Props) {
-  const canCancel = ["pending", "confirmed", "preparing"].includes(props.status);
-  const canCancelUnfulfilled = props.status === "ready" || (props.status === "out_for_delivery" && props.fulfillment === "delivery");
+  const can = (permission: StorePermission) => !props.permissions || props.permissions.includes(permission);
+  const canCancel = can("orders.process") && ["pending", "confirmed", "preparing"].includes(props.status);
+  const canCancelUnfulfilled = can("orders.process") && (props.status === "ready" || (props.status === "out_for_delivery" && props.fulfillment === "delivery"));
   // reopen_order_detail: after the action the board opens this dialog again (when the order is still on it).
   function hidden() { return <><input type="hidden" name="order_id" value={props.orderId} /><input type="hidden" name="reopen_order_detail" value="yes" /></>; }
-  function statusAction(status: string, label: string, danger = false) { return <form action={updateOrderStatus} key={status} onSubmit={(e) => { if (danger && !window.confirm(`${label} ${props.orderCode}?`)) e.preventDefault(); }}>{hidden()}<button name="status" value={status} type="submit" className={danger ? "is-danger" : "is-status-next"}>{label}</button></form>; }
+  function statusAction(status: string, label: string, danger = false) { if (props.permissions && !canMoveOrder(props.permissions, status, { fulfillment: props.fulfillment, payment_method: props.paymentMethod, payment_status: props.paymentStatus })) return null; return <form action={updateOrderStatus} key={status} onSubmit={(e) => { if (danger && !window.confirm(`${label} ${props.orderCode}?`)) e.preventDefault(); }}>{hidden()}<button name="status" value={status} type="submit" className={danger ? "is-danger" : "is-status-next"}>{label}</button></form>; }
   const nextAction = !props.cancellationPending && <>
       {props.status === "pending" && statusAction("confirmed", "Xác nhận đơn")}
       {props.status === "confirmed" && statusAction("preparing", props.food ? "Bắt đầu làm món" : "Chuẩn bị hàng")}
@@ -24,7 +28,7 @@ export default function OrderDetailActions(props: Props) {
   const printableStatus = !["rejected", "cancelled"].includes(props.status);
   return <section className="order-modal-section"><h3>Thao tác đơn hàng</h3><div className="merchant-order-detail-actions">
     {nextAction}
-    {props.canConfirmTransfer && <form action={confirmBankTransfer}>{hidden()}<button type="submit">Xác nhận đã nhận tiền</button></form>}
+    {props.canConfirmTransfer && can("payments.collect") && <form action={confirmBankTransfer}>{hidden()}<button type="submit">Xác nhận đã nhận tiền</button></form>}
     {props.canRefund && props.owner && <form action={recordOrderRefund} onSubmit={(e) => { if (!window.confirm("Chỉ ghi nhận sau khi đã hoàn tiền cho khách. Xác nhận đã hoàn tiền?")) e.preventDefault(); }}>{hidden()}<button type="submit">Ghi nhận đã hoàn tiền</button></form>}
     {props.status === "completed" && <form action={sendCurrentOrderNotice}>{hidden()}<button type="submit">Gửi lại email hoàn tất đơn</button></form>}
     {featureEnabled("ghn") && props.owner && props.fulfillment === "delivery" && !["pending","rejected"].includes(props.status) && <a href={`/dashboard/orders/${props.orderId}/shipping`}>Vận đơn GHN thử nghiệm</a>}
@@ -32,7 +36,7 @@ export default function OrderDetailActions(props: Props) {
     {props.food && printableStatus && <a href={kitchenTicketHref} target="_blank" rel="noreferrer">In phiếu bếp</a>}
     <a href={`/dashboard/orders/${props.orderId}/document?type=invoice`} target="_blank" rel="noreferrer">In hóa đơn bán hàng</a>
     {!props.food && <a href={`/dashboard/orders/${props.orderId}/document?type=packing`} target="_blank" rel="noreferrer">In phiếu đóng gói</a>}
-    {(props.cancellationPending || canCancel) && (
+    {((props.cancellationPending && can("orders.process")) || canCancel) && (
       <div className="merchant-order-cancellation-actions">
         {props.cancellationPending ? <>
           <form action={decideOrderCancellation} onSubmit={(e) => { if (!window.confirm(`Chấp nhận yêu cầu hủy ${props.orderCode}?`)) e.preventDefault(); }}>

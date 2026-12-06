@@ -6,7 +6,7 @@ import { toastVariantForMessage } from "@/lib/toast";
 import { splitItemOptions } from "@/lib/kitchen-ticket";
 import { kitchenWaitLevel, minutesWaited, summarizeKitchenItems, waitedLabel } from "@/lib/kitchen-board";
 import { updateKitchenOrderStatus } from "../actions";
-import { dashboardMessages, getMerchantContext } from "../data";
+import { dashboardMessages, redirectToDashboardHome, requireDashboardPage } from "../data";
 import TableOrdersLive from "../table-orders/table-orders-live";
 import KitchenScreenToggle from "./kitchen-screen-toggle";
 import "../table-orders/table-orders.css";
@@ -34,10 +34,10 @@ const time = (value: string) => new Date(value).toLocaleTimeString("vi-VN", { ti
  * only starts and finishes tickets; the board reloads itself when an order changes.
  */
 export default async function KitchenPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
-  const [{ supabase, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, store, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/kitchen"), searchParams]);
   if (!store) redirect("/dashboard");
   const { data: mode } = await supabase.rpc("get_store_merchandise_mode", { target_store: store.id });
-  if (mode !== "food") redirect("/dashboard");
+  if (mode !== "food") redirectToDashboardHome(permissions, "/dashboard/kitchen");
 
   const [ticketsResult, upcomingResult] = await Promise.all([
     supabase.from("orders")

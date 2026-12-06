@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
-import { getMerchantContext } from "../data";
+import { requireDashboardPage } from "../data";
 import { requireMerchantFeature } from "@/lib/merchant-billing";
 import { addStoreCustomDomain, removeStoreCustomDomain, verifyStoreCustomDomain } from "../actions";
 
@@ -38,7 +38,7 @@ function statusLabel(status: string) {
 
 export default async function StoreDomainsPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
   requireFeature("customDomains");
-  const [{ supabase, membership, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, membership, store }, query] = await Promise.all([requireDashboardPage("/dashboard/domains"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   if (membership.role !== "owner") redirect("/dashboard/store?message=owner-required");
   await requireMerchantFeature(supabase, store.id, "custom_domains");

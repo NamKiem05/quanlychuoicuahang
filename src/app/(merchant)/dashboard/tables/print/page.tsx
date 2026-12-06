@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAppOrigin, tableOrderUrl } from "@/lib/app-origin";
-import { getMerchantContext } from "../../data";
+import { requireDashboardPage } from "../../data";
 import TableQr, { PrintButton } from "../table-qr";
 import "../tables.css";
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "In mã QR bàn | Quản lý cửa h�
 
 /** Printable QR cards: every open table, or one table (?table=<id>). Only the cards are printed. */
 export default async function PrintTablesPage({ searchParams }: { searchParams: Promise<{ table?: string }> }) {
-  const [{ supabase, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, store }, query] = await Promise.all([requireDashboardPage("/dashboard/tables"), searchParams]);
   if (!store) redirect("/dashboard");
 
   let request = supabase.from("store_tables").select("id, name, area, qr_token").eq("store_id", store.id).eq("is_active", true);

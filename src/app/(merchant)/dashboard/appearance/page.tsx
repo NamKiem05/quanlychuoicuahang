@@ -10,14 +10,14 @@ import {
   normalizeSectionOrder,
   getStoreBannerUrls,
 } from "@/lib/store-appearance";
-import { getMerchantContext } from "../data";
+import { requireDashboardPage } from "../data";
 import { requireMerchantFeature } from "@/lib/merchant-billing";
 import AppearanceForm from "./appearance-form";
 
 export const metadata: Metadata = { title: "Giao diện cửa hàng | Quản lý cửa hàng" };
 
 export default async function StoreAppearancePage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
-  const [{ supabase, membership, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, membership, store }, query] = await Promise.all([requireDashboardPage("/dashboard/appearance"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   if (membership.role !== "owner") redirect("/dashboard/store?message=owner-required");
   await requireMerchantFeature(supabase, store.id, "appearance");

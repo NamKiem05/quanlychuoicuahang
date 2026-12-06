@@ -23,7 +23,8 @@
   font: 500 11px/1.4 ui-sans-serif, system-ui, sans-serif;
 }
 
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-actions { gap: 8px; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-actions { gap: 8px; margin-left: auto; }
+/* margin-left: auto keeps the actions on the right when the search is hidden (roles without order history: kitchen, shipper). */
 
 /* Icon buttons: order notifications and platform notices */
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(.order-notification-bell, .platform-notice-toplink) {

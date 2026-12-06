@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import StoreLocationPicker from "./location-picker";
 import { updateStoreOrderAcceptance, updateStoreOrderHours, updateStoreProfile } from "../actions";
-import { dashboardMessages, getMerchantContext } from "../data";
+import { dashboardMessages, requireDashboardPage } from "../data";
 import CopyStoreLink from "../copy-store-link";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Cửa hàng | Quản lý cửa hàng
 const statusLabels: Record<string, string> = { active: "Đang hoạt động", suspended: "Đã tạm dừng", draft: "Chờ duyệt" };
 
 export default async function MerchantStorePage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
-  const [{ supabase, membership, store }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, membership, store }, query] = await Promise.all([requireDashboardPage("/dashboard/store"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   const owner = membership.role === "owner";
   const [{ data: locationCoordinates }, { data: details, error: detailsError }, { data: social, error: socialError }, { data: planAllowsOrders }, { data: payment }, categories] = await Promise.all([

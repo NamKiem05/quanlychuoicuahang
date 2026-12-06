@@ -17,6 +17,8 @@ import "@/components/admin/platform-notifications.css";
 import ActiveStoreFormGuard from "./active-store-form-guard";
 import { isMerchandiseMode } from "@/lib/merchandise-mode";
 import { accountDisplayName } from "@/lib/auth/social-name";
+import { canOpenDashboardPath, deliversOnly } from "@/lib/store-permissions";
+import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import "./merchant-topbar.css";
@@ -27,7 +29,7 @@ import "./store-setup.css";
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   // Per-request: the plan feature check (getStorePlanFeatures) compares against the current time.
   await connection();
-  const [{ supabase, store, email, membership, userId, avatarUrl, socialName }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
+  const [{ supabase, store, email, membership, userId, avatarUrl, socialName, staffRole, permissions }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
   const [themeGrants, profile] = await Promise.all([
     store && membership?.role === "staff"
       ? supabase.from("store_theme_staff_permissions").select("permissions").eq("store_id", store.id).eq("user_id", userId).maybeSingle()
@@ -37,16 +39,18 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const displayName = accountDisplayName(profile?.data?.display_name, email, socialName);
   const themePermissions:string[]|null=membership?.role==="owner"?null:themeGrants?.data?.permissions??[];
   const branding = settings ?? defaultPlatformSettings;
-  const [modeResult, brandsModule, orderCount, planFeatures] = store
+  const [modeResult, brandsModule, orderCount, planFeatures, openTables] = store
     ? await Promise.all([
       supabase.rpc("get_store_merchandise_mode", { target_store: store.id }),
       supabase.rpc("store_module_enabled", { target_store: store.id, target_module: "brands" }),
-      supabase.from("orders").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "pending").in("fulfillment", ["pickup", "delivery"]),
+      // Menu badges: open work on the online board and tables with an open bill (src/lib/order-badges.ts).
+      countOpenOnlineOrders(supabase, store.id, deliversOnly(permissions)),
       getStorePlanFeatures(supabase, store.id),
+      canOpenDashboardPath(permissions, "/dashboard/table-orders") ? countOpenTables(supabase, store.id) : null,
     ])
-    : [{ data: "general" }, { data: false, error: null }, { count: null }, [] as PlanFeature[]];
+    : [{ data: "general" }, { data: false, error: null }, null, [] as PlanFeature[], null];
   const mode = isMerchandiseMode(modeResult.data) ? modeResult.data : "general";
-  const pendingOrderCount = orderCount.count;
+  const pendingOrderCount = orderCount;
 
   // No store yet: a focused first-run screen (welcome + create-store form) without sidebar or search.
   if (!store) {
@@ -70,7 +74,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <div className="admin-app-shell admin-platform-shell merchant-dashboard-shell">
       {/* Keys are prefixed: these siblings remount on store switch but must not share one key. */}
       {store && <ActiveStoreFormGuard key={`guard:${store.id}`} storeId={store.id} />}
-      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} planFeatures={planFeatures} />
+      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} initialOpenTables={openTables} planFeatures={planFeatures} permissions={permissions} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
           {/* Mobile only (the search is hidden there): which store is being managed. */}
@@ -78,16 +82,16 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             <span aria-hidden="true">{store.name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>
             <b>{store.name}</b>
           </Link>
-          <form className="admin-topbar-search merchant-topbar-search" action="/dashboard/orders" role="search">
+          {canOpenDashboardPath(permissions, "/dashboard/orders") && <form className="admin-topbar-search merchant-topbar-search" action="/dashboard/orders" role="search">
             <SidebarIcon name="search" />
             <input aria-label="Tìm kiếm đơn hàng" type="search" name="q" placeholder="Tìm kiếm đơn hàng, khách hàng..." />
             <kbd>Enter</kbd>
-          </form>
+          </form>}
           <div className="merchant-topbar-actions">
             {store && <OrderNotificationBell storeId={store.id} storeName={store.name} />}
             {store && <PlatformNoticeLink storeId={store.id} />}
             <ThemeToggle className="merchant-theme-toggle" />
-            <DashboardAccountMenu storeName={store?.name ?? null} email={email} role={membership?.role ?? null} avatarUrl={avatarUrl} displayName={displayName} />
+            <DashboardAccountMenu storeName={store?.name ?? null} email={email} role={membership?.role ?? null} staffRole={staffRole} avatarUrl={avatarUrl} displayName={displayName} />
           </div>
         </header>
         <div className="admin-page-content"><SessionTimeout /><Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>

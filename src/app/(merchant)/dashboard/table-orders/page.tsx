@@ -5,7 +5,8 @@ import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import { updateTableOrderStatus } from "../actions";
 import { getStorePlanFeatures } from "@/lib/merchant-billing";
-import { dashboardMessages, formatPrice, getMerchantContext } from "../data";
+import { dashboardMessages, formatPrice, redirectToDashboardHome, requireDashboardPage } from "../data";
+import type { StorePermission } from "@/lib/store-permissions";
 import TableOrdersLive, { BillSettle, BillVoid, ConfirmSubmit } from "./table-orders-live";
 import "./table-orders.css";
 
@@ -18,11 +19,12 @@ type Round = {
 type Item = { order_id: string; product_name_snapshot: string; quantity: number };
 
 /** Next step a staff member can take on a round, as on the main order page (food stores). */
-const nextSteps: Record<string, { status: string; label: string; primary?: boolean }[]> = {
-  pending: [{ status: "confirmed", label: "Xác nhận", primary: true }, { status: "rejected", label: "Từ chối" }],
-  confirmed: [{ status: "preparing", label: "Bắt đầu làm", primary: true }, { status: "cancelled", label: "Hủy" }],
-  preparing: [{ status: "ready", label: "Món đã xong", primary: true }, { status: "cancelled", label: "Hủy" }],
-  ready: [{ status: "completed", label: "Đã mang ra bàn", primary: true }],
+// Each step needs the permission the database checks for it (store_update_order_status, 202612060001).
+const nextSteps: Record<string, { status: string; label: string; primary?: boolean; permission: StorePermission }[]> = {
+  pending: [{ status: "confirmed", label: "Xác nhận", primary: true, permission: "orders.process" }, { status: "rejected", label: "Từ chối", permission: "orders.process" }],
+  confirmed: [{ status: "preparing", label: "Bắt đầu làm", primary: true, permission: "orders.kitchen" }, { status: "cancelled", label: "Hủy", permission: "orders.process" }],
+  preparing: [{ status: "ready", label: "Món đã xong", primary: true, permission: "orders.kitchen" }, { status: "cancelled", label: "Hủy", permission: "orders.process" }],
+  ready: [{ status: "completed", label: "Đã mang ra bàn", primary: true, permission: "orders.handover" }],
 };
 const statusLabels: Record<string, string> = {
   pending: "Chờ xác nhận", confirmed: "Đã xác nhận", preparing: "Đang làm", ready: "Chờ mang ra", completed: "Đã phục vụ",
@@ -34,11 +36,12 @@ const time = (value: string) => new Date(value).toLocaleTimeString("vi-VN", { ti
  * each round through the kitchen and settle the whole table at the counter. Paid rounds leave the board.
  */
 export default async function TableOrdersPage({ searchParams }: { searchParams: Promise<{ message?: string; total?: string; discount?: string }> }) {
-  const [{ supabase, store, membership }, query] = await Promise.all([getMerchantContext(), searchParams]);
+  const [{ supabase, store, membership, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/table-orders"), searchParams]);
   if (!store) redirect("/dashboard");
   const owner = membership?.role === "owner";
+  const canCollect = permissions.includes("payments.collect");
   const { data: mode } = await supabase.rpc("get_store_merchandise_mode", { target_store: store.id });
-  if (mode !== "food") redirect("/dashboard");
+  if (mode !== "food") redirectToDashboardHome(permissions, "/dashboard/table-orders");
 
   const [roundsResult, tablesResult, planFeatures] = await Promise.all([
     supabase.from("orders")
@@ -133,7 +136,7 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
                     <div className="to-round-foot">
                       <b>{formatPrice(Number(round.total_vnd))}</b>
                       <a className="to-icon-button" href={`/dashboard/orders/${round.id}/document?type=kitchen&autoprint=1`} target="_blank" rel="noopener" title="In phiếu bếp" aria-label={`In phiếu bếp lần ${index + 1}`}><Icon name="print" /></a>
-                      {(nextSteps[round.status] ?? []).map((step) => <form key={step.status} action={updateTableOrderStatus}>
+                      {(nextSteps[round.status] ?? []).filter((step) => permissions.includes(step.permission)).map((step) => <form key={step.status} action={updateTableOrderStatus}>
                         <input type="hidden" name="order_id" value={round.id} />
                         <input type="hidden" name="status" value={step.status} />
                         {step.primary
@@ -146,9 +149,12 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
                 </ol>
 
                 <footer className="to-bill-foot">
-                  <BillSettle storeSlug={store.slug} tableId={bill.tableId} tableName={bill.name} orderIds={bill.rounds.map((round) => round.id)}
-                    total={bill.total} disabled={bill.pending > 0} promotions={promotions} />
-                  {bill.pending > 0 && <p className="to-bill-hint"><Icon name="bell" /> Xác nhận hoặc từ chối lần gọi đang chờ trước khi thu tiền.</p>}
+                  {canCollect
+                    ? <BillSettle storeSlug={store.slug} tableId={bill.tableId} tableName={bill.name} orderIds={bill.rounds.map((round) => round.id)}
+                        total={bill.total} disabled={bill.pending > 0} promotions={promotions} />
+                    : <p className="to-bill-total">Tổng bàn <b>{formatPrice(bill.total)}</b></p>}
+                  {canCollect && bill.pending > 0 && <p className="to-bill-hint"><Icon name="bell" /> Xác nhận hoặc từ chối lần gọi đang chờ trước khi thu tiền.</p>}
+                  {!canCollect && <p className="to-bill-hint"><Icon name="cash" /> Thu ngân hoặc quản lý thu tiền bàn này.</p>}
                   {owner && <BillVoid tableId={bill.tableId} tableName={bill.name} orderIds={bill.rounds.map((round) => round.id)} total={bill.total} />}
                 </footer>
               </section>;

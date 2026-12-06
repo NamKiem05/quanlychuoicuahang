@@ -5,12 +5,15 @@ import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "./actions";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import AccountAvatar from "@/components/ui/account-avatar";
+import { staffRoleLabels, type StaffRole } from "@/lib/store-permissions";
 import "./account-menu.css";
 
-export default function DashboardAccountMenu({ storeName, email, role, avatarUrl, displayName }: {
+export default function DashboardAccountMenu({ storeName, email, role, staffRole = null, avatarUrl, displayName }: {
   storeName: string | null;
   email: string | null;
   role: string | null;
+  /** Staff role in the store (manager, cashier, waiter, kitchen); null for the owner. */
+  staffRole?: StaffRole | null;
   avatarUrl: string | null;
   displayName: string | null;
 }) {
@@ -19,7 +22,7 @@ export default function DashboardAccountMenu({ storeName, email, role, avatarUrl
   const trigger = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const name = displayName || storeName || "Tài khoản";
-  const roleLabel = role === "owner" ? "Chủ cửa hàng" : role === "staff" ? "Nhân viên" : "Tài khoản cửa hàng";
+  const roleLabel = role === "owner" ? "Chủ cửa hàng" : role === "staff" ? (staffRole ? staffRoleLabels[staffRole] : "Nhân viên") : "Tài khoản cửa hàng";
   const initial = (displayName || storeName || email || "G").trim().charAt(0).toLocaleUpperCase("vi-VN");
 
   useEffect(() => {

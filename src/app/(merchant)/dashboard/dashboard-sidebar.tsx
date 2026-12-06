@@ -6,9 +6,11 @@ import SidebarIcon from "@/components/ui/sidebar-icon";
 import type { MerchandiseMode } from "@/lib/merchandise-mode";
 import { featureEnabled, type MvpFeature } from "@/lib/mvp-features";
 import type { PlanFeature } from "@/lib/merchant-plans";
+import { canOpenDashboardPath, deliversOnly, type StorePermission } from "@/lib/store-permissions";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
 import "./dashboard-sidebar.css";
 
 type MenuItem = { href?: string; label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; planFeature?: PlanFeature; hideForFood?: boolean; foodOnly?: boolean; feature?: MvpFeature; ownerOnly?: boolean };
@@ -46,7 +48,7 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/dashboard/domains", label: "Tên miền", icon: "domains", planFeature: "custom_domains", feature: "customDomains" },
   ] },
   { label: "Quản lý", items: [
-    { href: "/dashboard/staff", label: "Nhân viên & phân quyền", icon: "admins" },
+    { href: "/dashboard/staff", label: "Nhân viên & phân quyền", icon: "admins", ownerOnly: true },
     { href: "/dashboard/tickets", label: "Yêu cầu hỗ trợ", icon: "headset" },
     { label: "Chat khách hàng", icon: "support" },
     { href: "/dashboard/notifications", label: "Thông báo", icon: "bell" },
@@ -62,14 +64,18 @@ const groups: { label: string; items: MenuItem[] }[] = [
 ];
 const items = groups.flatMap((group) => group.items);
 
-export default function DashboardSidebar({ themePermissions,storeName, storeId, initialPendingOrders, planFeatures, platformName, brandsEnabled, mode }: {
+export default function DashboardSidebar({ themePermissions,storeName, storeId, initialPendingOrders, initialOpenTables, planFeatures, platformName, brandsEnabled, mode, permissions }: {
   themePermissions:string[]|null;
+  /** Store permissions of the member (staff roles); pages they cannot open are not listed. */
+  permissions: StorePermission[];
   mode: MerchandiseMode;
   brandsEnabled: boolean;
   platformName: string;
   storeName: string | null;
   storeId: string | null;
+  /** Open work on the online board / tables with an open bill (src/lib/order-badges.ts). */
   initialPendingOrders: number | null;
+  initialOpenTables: number | null;
   /** Paid features of the store's current plan; items needing another feature show a lock. */
   planFeatures: PlanFeature[];
 }) {
@@ -77,8 +83,10 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [livePendingOrders, setLivePendingOrders] = useState<number | null>(null);
   const pendingOrders = livePendingOrders ?? initialPendingOrders;
-  // Dine-in rounds awaiting confirmation (food stores); null until loaded or when it cannot be read.
-  const [pendingTableOrders, setPendingTableOrders] = useState<number | null>(null);
+  const delivery = deliversOnly(permissions);
+  // Tables with an open bill (food stores); null when it cannot be read.
+  const [liveOpenTables, setLiveOpenTables] = useState<number | null>(null);
+  const pendingTableOrders = liveOpenTables ?? initialOpenTables;
 
   useEffect(() => {
     if (!settingsOpen) return;
@@ -95,13 +103,11 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     let disposed = false;
     const refreshCount = async () => {
       const current = ++request;
-      const { count, error } = await supabase.from("orders").select("id", { count: "exact", head: true })
-        .eq("store_id", storeId).eq("status", "pending").in("fulfillment", ["pickup", "delivery"]);
-      if (!disposed && current === request && !error && count !== null) setLivePendingOrders(count);
-      if (mode !== "food") return;
-      const tables = await supabase.from("orders").select("id", { count: "exact", head: true })
-        .eq("store_id", storeId).eq("status", "pending").eq("fulfillment", "dine_in");
-      if (!disposed && current === request) setPendingTableOrders(tables.error ? null : tables.count);
+      const count = await countOpenOnlineOrders(supabase, storeId, delivery);
+      if (!disposed && current === request && count !== null) setLivePendingOrders(count);
+      if (mode !== "food" || delivery) return;
+      const tables = await countOpenTables(supabase, storeId);
+      if (!disposed && current === request && tables !== null) setLiveOpenTables(tables);
     };
     const queueRefresh = () => {
       if (disposed || document.hidden || timer !== undefined) return;
@@ -122,13 +128,16 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
       document.removeEventListener("visibilitychange", queueRefresh);
       void supabase.removeChannel(channel);
     };
-  }, [storeId, mode]);
+  }, [storeId, mode, delivery]);
   const visibleGroups = (storeName ? groups : groups.slice(0, 1)).map((group) => ({ ...group, items: group.items.filter(item=>{
     if (!inMvpScope(item) || (mode === "food" && item.hideForFood) || (mode !== "food" && item.foodOnly) || (item.ownerOnly && themePermissions !== null)) return false;
+    if (item.href && !canOpenDashboardPath(permissions, item.href)) return false;
     const entry=storeThemeMenu.find(v=>item.href==="/dashboard/themes/"+v.slug);return (!entry||hasThemePermission(themePermissions,entry.permission))&&(brandsEnabled||item.href!=="/dashboard/brands")}).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Quản lý thực đơn" } : item) }));
   // Food stores get the dine-in board in the bottom bar; coupon codes move to the "Cài đặt" menu.
   const mobileMainHrefs = ["/dashboard", "/dashboard/online-orders", "/dashboard/menu", mode === "food" ? "/dashboard/table-orders" : "/dashboard/promotions"];
-  const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter(inMvpScope).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn" } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item.href === "/dashboard/online-orders" ? { ...item, label: "Online" } : item) : items.slice(0, 1);
+  // Kitchen staff open only the kitchen screen: keep it one tap away on a phone.
+  if (mode === "food" && !canOpenDashboardPath(permissions, "/dashboard/table-orders") && canOpenDashboardPath(permissions, "/dashboard/kitchen")) mobileMainHrefs.push("/dashboard/kitchen");
+  const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter((item) => inMvpScope(item) && canOpenDashboardPath(permissions, item.href!)).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn" } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item.href === "/dashboard/online-orders" ? { ...item, label: "Online" } : item) : items.slice(0, 1);
   const mobileSettingsItems = storeName ? visibleGroups.flatMap(g=>g.items).filter((item) => !mobileMainItems.some((main) => main.href === item.href && Boolean(item.href)) && (brandsEnabled || item.href !== "/dashboard/brands")) : [];
   // The "Cài đặt" sheet keeps the sidebar's groups, without the items already in the bottom bar.
   const mobileSettingsGroups = visibleGroups.map((group) => ({ ...group, items: group.items.filter((item) => mobileSettingsItems.includes(item)) })).filter((group) => group.items.length);
@@ -159,12 +168,12 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
         {item.label}
         {isOrders && (
           <span className="merchant-sidebar-order-badge" data-has-orders={(pendingOrders ?? 0) > 0}
-            aria-label={pendingOrders === null ? "Chưa tải được số đơn chờ xác nhận" : `${pendingOrders} đơn online chờ xác nhận`}>
+            aria-label={pendingOrders === null ? "Chưa tải được số đơn" : delivery ? `${pendingOrders} đơn cần giao` : `${pendingOrders} đơn online chưa xong`}>
             {pendingOrders === null ? "–" : pendingOrders > 9 ? "9+" : pendingOrders}
           </span>
         )}
         {isTableOrders && (pendingTableOrders ?? 0) > 0 && (
-          <span className="merchant-sidebar-order-badge" data-has-orders="true" aria-label={`${pendingTableOrders} lần gọi tại bàn chờ xác nhận`}>
+          <span className="merchant-sidebar-order-badge" data-has-orders="true" aria-label={`${pendingTableOrders} bàn chưa thanh toán`}>
             {pendingTableOrders! > 9 ? "9+" : pendingTableOrders}
           </span>
         )}
