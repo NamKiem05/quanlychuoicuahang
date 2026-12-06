@@ -2,9 +2,12 @@
 // No imports: unit tests load it.
 
 export const maxMenuPhotos = 5;
-/** Photos are shrunk in the browser (longest side 1568 px, JPEG) before upload; these limits apply after that. */
+/**
+ * Photos are shrunk in the browser (longest side 1568 px, JPEG) before upload; these limits apply after that.
+ * The photos go through a server action: Vercel refuses requests over 4.5 MB, so all photos together stay under 4 MB.
+ */
 export const maxMenuPhotoBytes = 3_000_000;
-export const maxMenuPhotosBytes = 5_500_000;
+export const maxMenuPhotosBytes = 4_000_000;
 export const menuPhotoLongestSide = 1568;
 export const menuPhotoTypes = ["image/jpeg", "image/png", "image/webp"] as const;
 export type MenuPhotoType = (typeof menuPhotoTypes)[number];

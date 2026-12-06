@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { maxImportedDishes, maxMenuPhotos, menuPhotoLongestSide, parseCsv, readMenuSheet, type ImportedDish } from "@/lib/menu-import";
+import { maxImportedDishes, maxMenuPhotoBytes, maxMenuPhotos, maxMenuPhotosBytes, menuPhotoLongestSide, parseCsv, readMenuSheet, type ImportedDish } from "@/lib/menu-import";
 import { readMenuPhotosAction, saveImportedDishes } from "./actions";
 
 type Photo = { id: string; file: File; url: string };
@@ -136,13 +136,27 @@ export default function MenuImporter({ storeId, photos: photoQuota, existingCate
     startReading(async () => {
       const form = new FormData();
       form.set("__active_store_id", storeId);
+      let total = 0;
       try {
-        for (const photo of photos) form.append("photo", await shrink(photo.file), `${photo.id}.jpg`);
+        for (const photo of photos) {
+          const small = await shrink(photo.file);
+          if (small.size > maxMenuPhotoBytes) { setError("Có một ảnh quá nặng dù đã thu nhỏ. Hãy chụp lại ảnh đó rồi thử lại."); return; }
+          total += small.size;
+          form.append("photo", small, `${photo.id}.jpg`);
+        }
       } catch {
         setError("Không mở được một trong các ảnh. Hãy chọn ảnh JPG hoặc PNG khác.");
         return;
       }
-      const result = await readMenuPhotosAction(form);
+      // Checked here too: a request over the host's limit is refused before the server can explain why.
+      if (total > maxMenuPhotosBytes) { setError("Các ảnh quá nặng để gửi một lần. Hãy bớt 1–2 ảnh rồi đọc lại."); return; }
+      let result: Awaited<ReturnType<typeof readMenuPhotosAction>>;
+      try {
+        result = await readMenuPhotosAction(form);
+      } catch {
+        setError("Chưa gửi được ảnh. Hãy kiểm tra kết nối, bớt số ảnh rồi thử lại.");
+        return;
+      }
       if (!result.ok) { setError(result.message); return; }
       setUsed(result.used);
       if (!result.isMenu || !result.dishes.length) {

@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { maxTicketAttachmentBytes } from "./limits";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { randomUUID } from "node:crypto";
@@ -58,7 +59,7 @@ export async function uploadTicketAttachment(form: FormData) {
   const id = text(form, "ticket_id");
   if (!uuid.test(id)) redirect(target);
   const file = form.get("file");
-  if (!(file instanceof File) || file.size < 1 || file.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp", "application/pdf", "text/plain"].includes(file.type)) redirect(`${target}/${id}?message=file-invalid`);
+  if (!(file instanceof File) || file.size < 1 || file.size > maxTicketAttachmentBytes || !["image/jpeg", "image/png", "image/webp", "application/pdf", "text/plain"].includes(file.type)) redirect(`${target}/${id}?message=file-invalid`);
   const filename = file.name.replace(/[\x00-\x1f\x7f/\\]/g, "").slice(0, 150).trim();
   if (!filename) redirect(`${target}/${id}?message=file-invalid`);
   const path = `${id}/${randomUUID()}`;

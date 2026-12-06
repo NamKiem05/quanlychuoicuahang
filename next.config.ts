@@ -6,7 +6,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   logging: { incomingRequests: { ignore: [/\/auth\/callback(?:\?|$)/] } },
-  experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // Vercel refuses request bodies over 4.5 MB; uploads through server actions stay under it (menu photos 4 MB, ticket files 4 MB).
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   turbopack: {
     rules: {
       "*.css": {
