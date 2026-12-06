@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -107,6 +107,7 @@ export type StorefrontData = {
   };
   categories: StorefrontCategory[];
   products: StorefrontProduct[];
+  bestsellerIds?: string[];
   reviews: StorefrontReview[];
   initialTimestamp: number;
   themeSections?: ReactNode;
@@ -165,7 +166,7 @@ function StoreClosedNotice({ paused, nextOpening, onDismiss }: {
   );
 }
 
-export default function StorefrontClient({ store, categories, products, reviews, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry, cartAppearance, detailAppearance, retailNavigation, retailBrand, retailCartIcon, storefrontHomeHref }: StorefrontData) {
+export default function StorefrontClient({ store, categories, products, bestsellerIds = [], reviews, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry, cartAppearance, detailAppearance, retailNavigation, retailBrand, retailCartIcon, storefrontHomeHref }: StorefrontData) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [timestamp, setTimestamp] = useState(initialTimestamp);
@@ -454,8 +455,29 @@ export default function StorefrontClient({ store, categories, products, reviews,
     }
     return grouped;
   }, [reviews]);
-  const featuredMenu = !showFullMenu && activeCategory === null && !search.trim() && products.length > 0;
-  const displayedProducts = featuredMenu ? visibleProducts.slice(0, 4) : visibleProducts;
+  const menuSections: { key: string; title: string; items: StorefrontProduct[] }[] = [];
+  if (activeCategory !== null || search.trim()) {
+    menuSections.push({ key: "filtered", title: activeCategory ?? "Kết quả tìm món", items: visibleProducts });
+  } else {
+    const productsById = new Map(products.map((product) => [product.id, product]));
+    const bestsellers = bestsellerIds.flatMap((id) => {
+      const product = productsById.get(id);
+      return product && product.stock_quantity !== 0 ? [product] : [];
+    });
+    if (bestsellers.length) menuSections.push({ key: "bestsellers", title: "Món bán chạy", items: bestsellers });
+
+    const productsByCategory = new Map<string, StorefrontProduct[]>();
+    for (const product of products) {
+      const items = productsByCategory.get(product.category) ?? [];
+      items.push(product);
+      productsByCategory.set(product.category, items);
+    }
+    for (const category of categoryNames) {
+      const items = productsByCategory.get(category);
+      if (items?.length) menuSections.push({ key: `category-${category}`, title: category, items });
+    }
+    if (!menuSections.length) menuSections.push({ key: "empty", title: "Thực đơn", items: [] });
+  }
 
   useEffect(() => {
     const onScroll = () => setHeaderScrolled(window.scrollY > 8);
@@ -1028,56 +1050,57 @@ export default function StorefrontClient({ store, categories, products, reviews,
             })}
           </div>
         )}
-        <div className="section-heading">
-          <h2 ref={menuHeadingRef} tabIndex={-1}>{featuredMenu ? "Món ăn nổi bật" : activeCategory ?? "Thực đơn"}</h2>
-          {featuredMenu && visibleProducts.length > 4 && (
-            <button className="storefront-section-link" type="button" onClick={() => { setShowFullMenu(true); menuHeadingRef.current?.focus(); }}>Xem tất cả <span aria-hidden="true">→</span></button>
-          )}
-        </div>
+        {menuSections.map(({ key, title, items }, index) => (
+          <Fragment key={key}>
+            <div className={`section-heading${index > 0 ? " menu-category-heading" : ""}`}>
+              <h2 ref={index === 0 ? menuHeadingRef : undefined} tabIndex={index === 0 ? -1 : undefined}>{title}</h2>
+            </div>
 
-        {displayedProducts.length > 0 ? (
-          <div className="product-grid">
-            {displayedProducts.map((product) => {
-              const productCartQuantity = cart.filter((line) => line.productId === product.id).reduce((sum, line) => sum + line.quantity, 0);
-              const productAtStockLimit = product.stock_quantity !== null && productCartQuantity >= product.stock_quantity;
-              const productReviews = reviewsByProduct.get(product.id) ?? [];
-              const average = productReviews.length
-                ? productReviews.reduce((sum, review) => sum + review.rating, 0) / productReviews.length
-                : 0;
+            {items.length > 0 ? (
+              <div className="product-grid">
+                {items.map((product) => {
+                  const productCartQuantity = cart.filter((line) => line.productId === product.id).reduce((sum, line) => sum + line.quantity, 0);
+                  const productAtStockLimit = product.stock_quantity !== null && productCartQuantity >= product.stock_quantity;
+                  const productReviews = reviewsByProduct.get(product.id) ?? [];
+                  const average = productReviews.length
+                    ? productReviews.reduce((sum, review) => sum + review.rating, 0) / productReviews.length
+                    : 0;
 
-              return (
-                <article className="product-card" key={product.id}>
-                  <div className="product-image">
-                    {product.image ? <Image src={product.image} alt="" fill sizes="(max-width: 640px) 50vw, (max-width: 960px) 33vw, 25vw" unoptimized /> : <SidebarIcon name="menu" />}
-                    {product.label && <span className={`product-label${product.label === "Mới" ? " new-label" : ""}`}>{product.label === "Bán chạy" ? "★ " : "✳ "}{product.label}</span>}
-                    {product.stock_quantity === 0 && <span className="product-label sold-out-label">Hết hàng</span>}
-                    {product.originalPrice !== undefined && product.stock_quantity !== 0 && <span className="product-sale-badge">−{salePercent(product.price, product.originalPrice)}%</span>}
-                  </div>
-                  <div className="product-info">
-                    <h3>{product.name}</h3>
-                    {product.description && <p>{product.description}</p>}
-                    <div className="product-bottom">
-                      <div>
-                        <strong>{product.optionGroups.length > 0 ? `Từ ${formatPrice(product.price)}` : formatPrice(product.price)}</strong>
-                        {product.originalPrice !== undefined && <s className="product-original-price">{formatPrice(product.originalPrice)}</s>}
-                        {productReviews.length > 0 && <div className="product-rating"><span aria-hidden="true">★</span> {average.toFixed(1)} <small>({productReviews.length} đánh giá)</small></div>}
-                        {product.stock_quantity !== null && product.stock_quantity > 0 && <small className="product-stock">Còn {product.stock_quantity} món</small>}
+                  return (
+                    <article className="product-card" key={product.id}>
+                      <div className="product-image">
+                        {product.image ? <Image src={product.image} alt="" fill sizes="(max-width: 640px) 50vw, (max-width: 960px) 33vw, 25vw" unoptimized /> : <SidebarIcon name="menu" />}
+                        {product.label && <span className={`product-label${product.label === "Mới" ? " new-label" : ""}`}>{product.label === "Bán chạy" ? "★ " : "✳ "}{product.label}</span>}
+                        {product.stock_quantity === 0 && <span className="product-label sold-out-label">Hết hàng</span>}
+                        {product.originalPrice !== undefined && product.stock_quantity !== 0 && <span className="product-sale-badge">−{salePercent(product.price, product.originalPrice)}%</span>}
                       </div>
-                      <button className={`add-button${addedProduct === product.id ? " added" : ""}`} onClick={(event) => addToCart(product.id, event.currentTarget)} type="button" disabled={!acceptsOrders || product.stock_quantity === 0 || productAtStockLimit} aria-label={product.stock_quantity === 0 ? `${product.name} đã hết hàng` : productAtStockLimit ? `Đã đạt số lượng tồn kho của ${product.name}` : !acceptsOrders ? "Cửa hàng tạm ngưng nhận đơn" : `Chọn món ${product.name}`}>
-                        {!acceptsOrders || productAtStockLimit ? "–" : addedProduct === product.id ? "✓" : <SidebarIcon name="cart" />}
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="empty-state">
-            <b>{products.length ? "Chưa tìm thấy món phù hợp" : "Quán chưa có món đang bán"}</b>
-            {products.length > 0 && <p>Thử tìm tên món khác hoặc chọn danh mục khác.</p>}
-          </div>
-        )}
+                      <div className="product-info">
+                        <h3>{product.name}</h3>
+                        {product.description && <p>{product.description}</p>}
+                        <div className="product-bottom">
+                          <div>
+                            <strong>{product.optionGroups.length > 0 ? `Từ ${formatPrice(product.price)}` : formatPrice(product.price)}</strong>
+                            {product.originalPrice !== undefined && <s className="product-original-price">{formatPrice(product.originalPrice)}</s>}
+                            {productReviews.length > 0 && <div className="product-rating"><span aria-hidden="true">★</span> {average.toFixed(1)} <small>({productReviews.length} đánh giá)</small></div>}
+                            {product.stock_quantity !== null && product.stock_quantity > 0 && <small className="product-stock">Còn {product.stock_quantity} món</small>}
+                          </div>
+                          <button className={`add-button${addedProduct === product.id ? " added" : ""}`} onClick={(event) => addToCart(product.id, event.currentTarget)} type="button" disabled={!acceptsOrders || product.stock_quantity === 0 || productAtStockLimit} aria-label={product.stock_quantity === 0 ? `${product.name} đã hết hàng` : productAtStockLimit ? `Đã đạt số lượng tồn kho của ${product.name}` : !acceptsOrders ? "Cửa hàng tạm ngưng nhận đơn" : `Chọn món ${product.name}`}>
+                            {!acceptsOrders || productAtStockLimit ? "–" : addedProduct === product.id ? "✓" : <SidebarIcon name="cart" />}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="empty-state">
+                <b>{products.length ? "Chưa tìm thấy món phù hợp" : "Quán chưa có món đang bán"}</b>
+                {products.length > 0 && <p>Thử tìm tên món khác hoặc chọn danh mục khác.</p>}
+              </div>
+            )}
+          </Fragment>
+        ))}
       </section>
 
       <div className="storefront-extras" style={{ order: contentOrder("reviews") }}>

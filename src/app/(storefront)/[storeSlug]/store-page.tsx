@@ -129,9 +129,14 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
     : categoryResult;
 
   const productIds = (productRows ?? []).map((product) => product.id);
-  const { data: optionGroupRows } = productIds.length
-    ? await supabase.from("product_option_groups").select("id, product_id, name, selection_mode, min_selections, max_selections, sort_order").in("product_id", productIds).order("sort_order")
-    : { data: [] };
+  const [{ data: optionGroupRows }, { data: bestsellerIds }] = await Promise.all([
+    productIds.length
+      ? supabase.from("product_option_groups").select("id, product_id, name, selection_mode, min_selections, max_selections, sort_order").in("product_id", productIds).order("sort_order")
+      : { data: [] },
+    productIds.length && merchandiseMode !== "retail"
+      ? supabase.rpc("get_public_store_bestsellers", { target_store: store.id })
+      : { data: [] },
+  ]);
   const optionGroupIds = (optionGroupRows ?? []).map((group) => group.id);
   const { data: optionRows } = optionGroupIds.length
     ? await supabase.from("product_options").select("id, group_id, name, price_adjustment_vnd, sort_order").in("group_id", optionGroupIds).order("sort_order")
@@ -279,6 +284,7 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
       merchandiseMode={merchandiseMode === "retail" ? "retail" : "general"}
       categories={categories}
       products={products}
+      bestsellerIds={bestsellerIds ?? []}
       reviews={reviews}
       themeSections={useThemeLayout ? sections : null}
       themeEntry={{ category, search, productId: product?.id, cart: page?.kind === "cart", fullMenu: Boolean(themePage || category || inputs?.catalog === "1") }}
