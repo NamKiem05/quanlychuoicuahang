@@ -9,7 +9,8 @@
     "lint": "eslint",
     "theme:dark": "node scripts/dark-theme/generate.mjs",
     "db:drift-sql": "node scripts/db-drift-sql.mjs",
-    "test:unit": "node --no-warnings --test \"tests/*.test.mjs\""
+    "test:unit": "node --no-warnings --test \"tests/*.test.mjs\"",
+    "audit:responsive": "node scripts/responsive-audit.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
@@ -31,6 +32,7 @@
     "read-excel-file": "^9.3.24"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.2",
