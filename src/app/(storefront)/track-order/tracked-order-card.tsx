@@ -17,6 +17,8 @@ export type OrderItem = {
   quantity: number;
   unit_price_vnd: number;
   review_status: "pending" | "published" | "hidden" | null;
+  /** Current picture of the ordered dish (migration 202612080001); missing on older servers. */
+  image_url?: string | null;
 };
 export type TrackedOrder = {
   public_code: string;

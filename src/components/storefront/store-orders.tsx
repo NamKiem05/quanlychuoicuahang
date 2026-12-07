@@ -8,6 +8,7 @@ import {
 } from "@/lib/remembered-orders";
 import TrackedOrderCard, { formatOrderPrice, isOrderLive, orderChanged, orderStatusLabel, type TrackedOrder } from "@/app/(storefront)/track-order/tracked-order-card";
 import "@/app/(storefront)/track-order/track-order.css";
+import Image from "next/image";
 import "./store-orders.css";
 
 type Entry = { order: TrackedOrder; phone: string };
@@ -18,6 +19,8 @@ const maskPhone = (phone: string) => {
   return digits.length > 6 ? `${digits.slice(0, 4)}***${digits.slice(-3)}` : digits;
 };
 const resendAfterMs = 60_000;
+/** Dish pictures on an order card; the rest show as "+N". */
+const maxThumbs = 3;
 
 /** POST /api/store-orders. */
 async function historyApi(body: Record<string, string>) {
@@ -251,6 +254,52 @@ export default function StoreOrders({ storeId, storeSlug, storeName, menuHref, o
   const past = entries.filter((entry) => !isOrderLive(entry.order));
   const resendIn = step.kind === "code" ? Math.max(0, Math.ceil((step.sentAt + resendAfterMs - now) / 1000)) : 0;
 
+  /** One order as a card (type + code + date, store, dish pictures, total); tapping opens the details. */
+  const renderOrder = ({ order, phone }: Entry) => {
+    const open = openCodes.has(order.public_code);
+    const isLive = isOrderLive(order);
+    const count = order.items.reduce((sum, item) => sum + item.quantity, 0);
+    const hidden = order.items.length - maxThumbs;
+    return (
+      <li key={order.public_code}>
+        <button type="button" className={`sf-order-card${isLive ? " is-live" : ""}`} aria-expanded={open} aria-controls={`order-${order.public_code}`} onClick={() => toggle(order.public_code)}>
+          <span className="sf-order-card-head">
+            <span><b>{order.fulfillment === "delivery" ? "Giao hàng" : "Tự đến lấy"}</b> #{order.public_code}</span>
+            <time dateTime={order.created_at}>{new Date(order.created_at).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" })}</time>
+          </span>
+          <span className="sf-order-card-store">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z" fill="currentColor" /><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <b>{order.store_name}</b>
+          </span>
+          <span className="sf-order-card-status" data-status={order.status}>{isLive && <i aria-hidden="true" />}{orderStatusLabel(order)}</span>
+          <span className="sf-order-card-body">
+            <span className="sf-order-card-items">
+              {order.items.slice(0, maxThumbs).map((item) => (
+                <span key={item.order_item_id} className="sf-order-card-item">
+                  <span className="sf-order-card-thumb">
+                    {item.image_url
+                      ? <Image src={item.image_url} alt="" fill sizes="96px" unoptimized />
+                      : <span aria-hidden="true">{item.name.trim().charAt(0).toUpperCase()}</span>}
+                  </span>
+                  <span className="sf-order-card-name">{item.name}</span>
+                </span>
+              ))}
+              {hidden > 0 && <span className="sf-order-card-more">+{hidden}</span>}
+            </span>
+            <span className="sf-order-card-total">
+              <b>{formatOrderPrice(order.total_vnd)}</b>
+              <span>{count} món<span aria-hidden="true" className={open ? "is-open" : undefined}>›</span></span>
+            </span>
+          </span>
+        </button>
+        {open && <div id={`order-${order.public_code}`} className="sf-order-detail">
+          <TrackedOrderCard order={order} phone={phone} autoRefresh={isLive} onChange={updateOrder(order.public_code)}
+            heading={<div><h2>Chi tiết đơn</h2><span>Mã đơn <b>{order.public_code}</b></span></div>} />
+        </div>}
+      </li>
+    );
+  };
+
   return (
     <section className="sf-orders" aria-labelledby="sf-orders-title">
       <div className="sf-orders-head">
@@ -290,32 +339,12 @@ export default function StoreOrders({ storeId, storeSlug, storeName, menuHref, o
 
       {live.length > 0 && <div className="sf-orders-group">
         <h3>Đang xử lý <span>{live.length}</span></h3>
-        {live.map(({ order, phone }) => (
-          <TrackedOrderCard key={order.public_code} className="sf-order-live" order={order} phone={phone} autoRefresh onChange={updateOrder(order.public_code)}
-            heading={<div><h2><i aria-hidden="true" />Mã đơn {order.public_code}</h2><span>{formatOrderPrice(order.total_vnd)} · {order.items.reduce((sum, item) => sum + item.quantity, 0)} món</span></div>} />
-        ))}
+        <ul className="sf-orders-list">{live.map(renderOrder)}</ul>
       </div>}
 
       {past.length > 0 && <div className="sf-orders-group">
         <h3>Đơn trước đây</h3>
-        <ul className="sf-orders-past">
-          {past.map(({ order, phone }) => {
-            const open = openCodes.has(order.public_code);
-            return (
-              <li key={order.public_code}>
-                <button type="button" className="sf-order-row" aria-expanded={open} aria-controls={`order-${order.public_code}`} onClick={() => toggle(order.public_code)}>
-                  <span><b>{order.public_code}</b><small><time dateTime={order.created_at}>{new Date(order.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })}</time> · {formatOrderPrice(order.total_vnd)}</small></span>
-                  <span className={`status-badge status-${order.status}`}>{orderStatusLabel(order)}</span>
-                  <span className="sf-order-row-toggle">{open ? "Thu gọn" : "Xem chi tiết"}</span>
-                </button>
-                {open && <div id={`order-${order.public_code}`}>
-                  <TrackedOrderCard order={order} phone={phone} onChange={updateOrder(order.public_code)}
-                    heading={<div><h2>Chi tiết đơn</h2><span>Mã đơn <b>{order.public_code}</b></span></div>} />
-                </div>}
-              </li>
-            );
-          })}
-        </ul>
+        <ul className="sf-orders-list">{past.map(renderOrder)}</ul>
       </div>}
 
       {!loading && entries.length === 0 && <div className="sf-orders-empty">
