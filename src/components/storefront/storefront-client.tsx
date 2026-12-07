@@ -1032,11 +1032,11 @@ export default function StorefrontClient({ store, categories, products, bestsell
         </div>
       )}
 
-      <ul className="storefront-services sf-info-row" aria-label="Thông tin đặt hàng" style={{ order: contentOrder("hero") }}>
-        <li><SidebarIcon name={store.delivery_enabled ? "delivery" : "store"} /><div><b>{store.delivery_enabled ? "Giao tận nơi" : "Nhận tại cửa hàng"}</b><span>{store.delivery_enabled ? `Trong bán kính ${formatDistance(store.delivery_radius_m)}` : "Đặt món trước khi đến"}</span></div></li>
-        <li><SidebarIcon name="payment" /><div><b>Thanh toán</b><span>{store.bankTransfer ? "Tiền mặt hoặc chuyển khoản" : "Tiền mặt khi nhận món"}</span></div></li>
-        <li><SidebarIcon name="orders" /><div><b><Link href="/track-order">Theo dõi đơn hàng</Link></b><span>Dùng mã đơn và số điện thoại</span></div></li>
-        {store.phone && <li><SidebarIcon name="support" /><div><b>Liên hệ cửa hàng</b><a href={`tel:${store.phone}`}>{store.phone}</a></div></li>}
+      <ul className="storefront-services sf-info-row" aria-label="Cam kết của quán" style={{ order: contentOrder("hero") }}>
+        <li><SidebarIcon name="delivery" /><div><b>Giao nhanh</b><span>trong 30 phút</span></div></li>
+        <li><SidebarIcon name="shield" /><div><b>Đảm bảo</b><span>vệ sinh an toàn</span></div></li>
+        <li><SidebarIcon name="gift" /><div><b>Nhiều ưu đãi</b><span>hấp dẫn</span></div></li>
+        <li><SidebarIcon name="headset" /><div><b>Hỗ trợ 24/7</b><span>luôn sẵn sàng</span></div></li>
       </ul>
 
       <section className="menu-section" id="menu" style={{ order: contentOrder("menu") }}>

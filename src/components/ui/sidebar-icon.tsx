@@ -63,6 +63,9 @@ const paths = {
   logout: "M9 21H4V3h5 M16 17l5-5-5-5 M21 12H9",
   mail: "M3 5h18v14H3z M3 6l9 7 9-7",
   swap: "M4 8h14l-4-4 M20 16H6l4 4",
+  // Storefront info row
+  shield: "M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z M8.5 12l2.5 2.5 4.5-5",
+  gift: "M3 8h18v4H3z M5 12h14v9H5z M12 8v13 M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8z M12 8h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z",
 };
 
 export type SidebarIconName = keyof typeof paths;
