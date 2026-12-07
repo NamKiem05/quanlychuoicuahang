@@ -154,8 +154,8 @@
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .merchant-sidebar-locked { opacity: .5; }
 
   /* Room below the page content for the dock and the round "Trợ giúp" button above it
-     (button bottom edge 86px + 48px tall + 12px gap), so the last row is never left under it. */
-  .merchant-dashboard-shell.admin-platform-shell > .admin-workspace > .admin-page-content { padding-bottom: calc(146px + env(safe-area-inset-bottom)); }
+     (button bottom edge 86px + 52px tall + 12px gap), so the last row is never left under it. */
+  .merchant-dashboard-shell.admin-platform-shell > .admin-workspace > .admin-page-content { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
 
   /* "Cài đặt" bottom sheet, above the dock */
   .merchant-dashboard-shell .merchant-mobile-sheet-backdrop {

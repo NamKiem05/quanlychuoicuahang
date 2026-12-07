@@ -411,9 +411,14 @@ export default function StoreAdminChat({
         </div>
       </section>}
 
-      <button className={`store-admin-chat-launcher ${notificationStyles.launcher}`} style={{ position: "relative" }} type="button" onClick={toggleChat} aria-expanded={isOpen} aria-label={isOpen ? "Đóng chat hỗ trợ" : unreadCount ? `${unreadCount} tin nhắn mới, mở chat hỗ trợ` : "Mở chat hỗ trợ"}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.75h15a1.75 1.75 0 0 1 1.75 1.75v9a1.75 1.75 0 0 1-1.75 1.75h-8.7l-4.8 2.7v-2.7H4.5a1.75 1.75 0 0 1-1.75-1.75v-9A1.75 1.75 0 0 1 4.5 5.75Z"/><path d="M7 10h10M7 13.5h7"/></svg>
-        <span>{isOpen ? "Đóng" : mode === "admin" ? "Tin nhắn" : "Trợ giúp"}</span>
+      <button className={`store-admin-chat-launcher ${mode === "merchant" ? "is-photo " : ""}${notificationStyles.launcher}`} style={{ position: "relative" }} type="button" onClick={toggleChat} aria-expanded={isOpen} aria-label={isOpen ? "Đóng chat hỗ trợ" : unreadCount ? `${unreadCount} tin nhắn mới, mở chat hỗ trợ` : "Mở chat hỗ trợ"}>
+        {mode === "merchant" ? <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- 14 KB static photo, already sized for the button. */}
+          <img src="/support/admin-chat.webp" alt="" width={192} height={192} />
+        </> : <>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.75h15a1.75 1.75 0 0 1 1.75 1.75v9a1.75 1.75 0 0 1-1.75 1.75h-8.7l-4.8 2.7v-2.7H4.5a1.75 1.75 0 0 1-1.75-1.75v-9A1.75 1.75 0 0 1 4.5 5.75Z"/><path d="M7 10h10M7 13.5h7"/></svg>
+          <span>{isOpen ? "Đóng" : "Tin nhắn"}</span>
+        </>}
         {!isOpen && unreadCount > 0 && <span className={notificationStyles.badge} style={launcherBadgeStyle}>{unreadCount > 9 ? "9+" : unreadCount}</span>}
       </button>
     </div>
