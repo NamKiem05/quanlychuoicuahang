@@ -10,6 +10,9 @@
 .storefront-home > .site-header .cart-button:hover { background: color-mix(in srgb, var(--accent) 16%, white); }
 .storefront-home > .site-header .cart-count { top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid #fff; border-radius: 999px; background: #e11d2a; color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
 .storefront-home .main-nav a.nav-active { color: var(--accent); }
+/* Search: one focus ring on the pill, not a second box around the input inside it. */
+.storefront-home .search-box input:focus-visible { outline: none; }
+.storefront-home .search-box:focus-within { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 
 /* Hero */
 .storefront-home .storefront-banner-fallback.sf-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(20px, 4vw, 56px); min-height: clamp(300px, 34vw, 430px); padding: clamp(26px, 4.5vw, 60px); border-radius: var(--store-style-radius, 24px); background: radial-gradient(circle at 88% 50%, color-mix(in srgb, var(--accent) 14%, transparent) 0 34%, transparent 35%), linear-gradient(120deg, var(--theme-soft), color-mix(in srgb, var(--theme-soft) 40%, white)); }
