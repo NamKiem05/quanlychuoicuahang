@@ -1,6 +1,6 @@
 import {designStyle} from '@/lib/store-theme-design';
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import StorefrontClient, {
   type StorefrontCategory,
@@ -29,7 +29,9 @@ import {
   getStoreBannerUrls,
 } from "@/lib/store-appearance";
 
-type StorePageProps = { params: Promise<{ storeSlug: string; themePage?: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>>; hosted?: boolean };
+type StorePageProps = { params: Promise<{ storeSlug: string; themePage?: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>>; hosted?: boolean;
+  /** "orders": the store's "Đơn hàng" page (/<slug>/track-order), food stores only. */
+  view?: "orders" };
 
 
 export async function generateMetadata({ params }: Pick<StorePageProps, "params">): Promise<Metadata> {
@@ -58,7 +60,7 @@ export async function generateMetadata({ params }: Pick<StorePageProps, "params"
   };
 }
 
-export default async function StorePage({ params, searchParams, hosted }: StorePageProps) {
+export default async function StorePage({ params, searchParams, hosted, view }: StorePageProps) {
   await connection();
   const { storeSlug, themePage } = await params;
   const supabase = await createClient();
@@ -242,9 +244,11 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
     pages={pages} page={page} family={typeof themeFamily === "string" ? themeFamily : "general"} base={base}
     retailNavigation={retailNavigation ? <RetailThemeNavigation navigation={retailNavigation} /> : undefined}
     brandInHeader={standalonePage || Boolean(retailBrand)} menuInHeader={headerMenu} /> : null;
-  const useThemeLayout = Boolean(page && (!themePage || page.kind === "home" || page.blocks.length > 0)
+  // Retail customers have accounts with their own order history.
+  if (view === "orders" && merchandiseMode === "retail") redirect("/customer/orders");
+  const useThemeLayout = !view && Boolean(page && (!themePage || page.kind === "home" || page.blocks.length > 0)
     && page.kind !== "cart" && !product && !category && !search && inputs?.catalog !== "1");
-  if (standalonePage) {
+  if (standalonePage && !view) {
     return <main className="storefront-page storefront-home" style={designStyle(publishedTheme?.settings.design)} data-store-design={publishedTheme?.settings.design?"enabled":undefined} data-entrance={publishedTheme?.settings.design?.entrance} data-hover={publishedTheme?.settings.design?.hoverEffect} data-scroll={publishedTheme?.settings.design?.scrollEffect} data-theme={publishedTheme?.preset} data-style={publishedTheme?.style}>
       {usesThemeHeaderLayout(retailBrand)
         ? <ThemeHeader settings={retailBrand} className="retail-standalone-header"
@@ -270,6 +274,7 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
       retailBrand={retailBrand}
       retailCartIcon={retailCartIcon}
       storefrontHomeHref={base || "/"}
+      view={view}
       store={{
         ...store,
         banner_urls: getStoreBannerUrls(bannerSettings?.banner_urls, store.banner_url),

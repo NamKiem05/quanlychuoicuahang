@@ -2,6 +2,8 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import StoreOrders from "./store-orders";
+import { rememberOrder } from "@/lib/remembered-orders";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
@@ -113,6 +115,8 @@ export type StorefrontData = {
   initialTimestamp: number;
   themeSections?: ReactNode;
   storefrontHomeHref?: string;
+  /** "orders": the store's "Đơn hàng" page (same header, cart and tab bar, the guest's orders instead of the menu). */
+  view?: "orders";
   retailCartIcon?: import("@/lib/theme-pages").RetailCartIconAppearance;
   retailBrand?: import("@/lib/theme-pages").RetailBrandAppearance;
   retailNavigation?: import("./retail-theme-navigation").RetailNavigation;
@@ -167,7 +171,8 @@ function StoreClosedNotice({ paused, nextOpening, onDismiss }: {
   );
 }
 
-export default function StorefrontClient({ store, categories, products, bestsellerIds = [], reviews, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry, cartAppearance, detailAppearance, retailNavigation, retailBrand, retailCartIcon, storefrontHomeHref }: StorefrontData) {
+export default function StorefrontClient({ store, categories, products, bestsellerIds = [], reviews, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry, cartAppearance, detailAppearance, retailNavigation, retailBrand, retailCartIcon, storefrontHomeHref, view }: StorefrontData) {
+  const ordersView = view === "orders";
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [timestamp, setTimestamp] = useState(initialTimestamp);
@@ -198,7 +203,6 @@ export default function StorefrontClient({ store, categories, products, bestsell
   const retailCheckoutPending = useRef(false);
   const [activePanel, setActivePanel] = useState<ActivePanel>(merchandiseMode === "retail" ? null : themeEntry?.cart ? "cart" : themeEntry?.productId ? "customize" : null);
   useEffect(() => {
-    if (merchandiseMode !== "retail" && !store.managedTheme) return;
     const params = new URLSearchParams(window.location.search);
     const checkout = params.get("checkout") === "1";
     const viewCart = params.get("cart") === "1";
@@ -845,6 +849,8 @@ export default function StorefrontClient({ store, categories, products, bestsell
       }
 
       setOrderCode(data.public_code);
+      // The store's "Đơn hàng" page lists the orders placed on this device.
+      if (merchandiseMode !== "retail") rememberOrder(store.id, data.public_code, customerPhone);
       setOrderEmail(customerEmail);
       setOrderPhone(customerPhone);
       setEmailNotificationStatus("sending");
@@ -902,6 +908,12 @@ export default function StorefrontClient({ store, categories, products, bestsell
 
   function submitMenuSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (ordersView) {
+      // The orders page has no menu: search on the store's home page.
+      try { sessionStorage.setItem(`growdesk-cart:${store.id}`, JSON.stringify(cart)); } catch { /* The cart stays on this page. */ }
+      router.push(`${storeHome}?search=${encodeURIComponent(search.trim())}`);
+      return;
+    }
     setShowFullMenu(true);
     menuHeadingRef.current?.focus({ preventScroll: true });
     menuHeadingRef.current?.scrollIntoView({ block: "start" });
@@ -910,6 +922,8 @@ export default function StorefrontClient({ store, categories, products, bestsell
   const covers = getStoreBannerUrls(store.banner_urls, store.banner_url);
   // This store's own tracking page: /<slug>/track-order, or /track-order on the store's own domain.
   const storeHome = storefrontHomeHref ?? `/${store.slug}`;
+  const pageLink = (hash: string) => ordersView ? `${storeHome}#${hash}` : `#${hash}`;
+  const homeLink = ordersView ? storeHome : "#top";
   const trackOrderHref = storeHome === "/" ? "/track-order" : `${storeHome.replace(/\/$/, "")}/track-order`;
   const isRetail = merchandiseMode === "retail";
   const settings = store.managedTheme?.settings;
@@ -923,12 +937,12 @@ export default function StorefrontClient({ store, categories, products, bestsell
     <main className={`storefront-page storefront-home${isRetail ? " is-retail" : ""}`} id="top" data-theme={store.theme_preset} data-layout={store.storefront_layout} data-style={store.storefront_style} data-theme-density={store.managedTheme?.density}
       data-store-design={settings?.design?"enabled":undefined} data-header={settings?.design?.header} data-entrance={settings?.design?.entrance} data-hover={settings?.design?.hoverEffect} data-scroll={settings?.design?.scrollEffect} data-theme-font={settings?.font} data-theme-radius={settings?.radius} data-theme-width={settings?.width} style={themeColumns}
       onClickCapture={(event) => {
-        if ((!isRetail && !themeSections) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = event.target instanceof Element ? event.target.closest("a") : null;
         if (!link || link.origin !== window.location.origin || (link.pathname === window.location.pathname && link.search === window.location.search)) return;
         try { sessionStorage.setItem(`growdesk-cart:${store.id}`, JSON.stringify(cart)); } catch { /* Cart remains available on the current page. */ }
       }}>
-      {closedOnEntry && !acceptsOrders && !closedNoticeDismissed && (
+      {closedOnEntry && !acceptsOrders && !closedNoticeDismissed && !ordersView && (
         <StoreClosedNotice paused={!store.accepts_orders} nextOpening={hoursStatus.nextOpening} onDismiss={() => setClosedNoticeDismissed(true)} />
       )}
       {themeSections && !retailCartView && !retailCheckoutView ? <div className="published-theme-slot">
@@ -978,7 +992,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
       />} renderCart={(openDetail) => <RetailCart appearance={cartAppearance} lines={cartLines} cartCount={cartCount} subtotal={cartTotal} discount={promotionDiscount} appliedCode={promotionForCart?.code ?? null} promotionInput={promotionCodeInput} promotionFeedback={promotionFeedback} promotionStale={Boolean(appliedPromotion && !promotionForCart)} applying={isApplyingPromotion} acceptsOrders={acceptsOrders} checkoutError={retailCheckoutError} recommendations={products.filter((product) => !cart.some((line) => line.productId === product.id))} onChange={changeQuantity} onPromotionInput={(value) => { setPromotionCodeInput(value); setAppliedPromotion(null); setPromotionFeedback(null); }} onApply={() => { void applyPromotion(); }} onClear={() => { setAppliedPromotion(null); setPromotionCodeInput(""); setPromotionFeedback(null); }} onContinue={() => { setRetailCartView(false); resetMenu(true); }} onCheckout={(trigger) => { void startRetailCheckout(trigger); }} onDetail={openDetail} />} cartQuantity={(id) => cart.filter((line) => line.productId === id).reduce((sum, line) => sum + line.quantity, 0)} /> : <>
       <header className={`site-header${headerScrolled ? " is-scrolled" : ""}${mobileSearchOpen ? " is-search-open" : ""}`}>
         <h1 className="storefront-brand-heading">
-          <a className="brand" href="#top" onClick={() => resetMenu(false)}>
+          <a className="brand" href={homeLink} onClick={ordersView ? undefined : () => resetMenu(false)}>
             {store.logo_url
               ? <Image className="brand-logo-image" src={store.logo_url} alt="" width={44} height={44} unoptimized />
               : <span className="brand-mark" aria-hidden="true">{store.name.trim().charAt(0).toUpperCase()}</span>}
@@ -986,10 +1000,11 @@ export default function StorefrontClient({ store, categories, products, bestsell
           </a>
         </h1>
         <nav className="main-nav" aria-label="Điều hướng chính">
-          <a className={showFullMenu ? undefined : "nav-active"} href="#top" onClick={() => resetMenu(false)}>Trang chủ</a>
-          <a className={showFullMenu ? "nav-active" : undefined} href="#menu" onClick={() => resetMenu(true)}>Thực đơn</a>
-          {promotionsEnabled && <a href="#promotions">Khuyến mãi</a>}
-          {isSectionVisible("reviews") && <a href="#reviews">Đánh giá</a>}
+          <a className={ordersView || showFullMenu ? undefined : "nav-active"} href={homeLink} onClick={ordersView ? undefined : () => resetMenu(false)}>Trang chủ</a>
+          <a className={!ordersView && showFullMenu ? "nav-active" : undefined} href={pageLink("menu")} onClick={ordersView ? undefined : () => resetMenu(true)}>Thực đơn</a>
+          {promotionsEnabled && <a href={pageLink("promotions")}>Khuyến mãi</a>}
+          {isSectionVisible("reviews") && <a href={pageLink("reviews")}>Đánh giá</a>}
+          <Link className={ordersView ? "nav-active" : undefined} href={trackOrderHref} aria-current={ordersView ? "page" : undefined}>Đơn hàng</Link>
           <a href="#footer">Liên hệ</a>
         </nav>
         <form className="search-box" id="storefront-search" aria-label="Tìm trong thực đơn" role="search" onSubmit={submitMenuSearch}>
@@ -1010,6 +1025,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
         {closedMessage}
       </div>}
 
+      {ordersView ? <StoreOrders storeId={store.id} storeName={store.name} menuHref={pageLink("menu")} /> : <>
       {isSectionVisible("hero") && (
         <div className="storefront-banner" style={{ order: contentOrder("hero") }}>
           {covers.length ? (<>
@@ -1204,17 +1220,19 @@ export default function StorefrontClient({ store, categories, products, bestsell
         </div>
       </section>}
 
+      </>}
+
       <footer id="footer" className="storefront-footer" style={{ order: 7 }}>
         <div className="storefront-footer-top">
           <div className="storefront-footer-brand">
-            <a className="brand footer-brand" href="#top">{store.logo_url
+            <a className="brand footer-brand" href={homeLink}>{store.logo_url
               ? <Image className="brand-logo-image" src={store.logo_url} alt={`Logo ${store.name}`} width={38} height={38} unoptimized />
               : <span className="brand-mark">{store.name.trim().charAt(0).toUpperCase()}</span>}<span className="brand-name">{store.name}</span></a>
             {store.address && <p>{store.address}</p>}
           </div>
           <nav aria-label="Đặt món">
             <b>Đặt món</b>
-            <a href="#menu" onClick={() => resetMenu(true)}>Thực đơn</a>
+            <a href={pageLink("menu")} onClick={ordersView ? undefined : () => resetMenu(true)}>Thực đơn</a>
             <Link href={trackOrderHref}>Tra cứu đơn hàng</Link>
           </nav>
           {(store.phone || store.zalo_url || store.facebook_url) && <nav aria-label="Liên hệ">
@@ -1239,10 +1257,10 @@ export default function StorefrontClient({ store, categories, products, bestsell
         </div>
       )}
       <nav className="sf-tabbar" aria-label="Điều hướng nhanh" style={{ order: 8 }}>
-        <a className={showFullMenu ? undefined : "is-active"} href="#top" onClick={() => resetMenu(false)}><SidebarIcon name="store" /><span>Trang chủ</span></a>
-        <a className={showFullMenu ? "is-active" : undefined} href="#menu" onClick={() => resetMenu(true)}><SidebarIcon name="menu" /><span>Thực đơn</span></a>
-        {promotionsEnabled && <a href="#promotions"><SidebarIcon name="promotions" /><span>Khuyến mãi</span></a>}
-        <Link href={trackOrderHref}><SidebarIcon name="orders" /><span>Đơn hàng</span></Link>
+        <a className={ordersView || showFullMenu ? undefined : "is-active"} href={homeLink} onClick={ordersView ? undefined : () => resetMenu(false)}><SidebarIcon name="store" /><span>Trang chủ</span></a>
+        <a className={!ordersView && showFullMenu ? "is-active" : undefined} href={pageLink("menu")} onClick={ordersView ? undefined : () => resetMenu(true)}><SidebarIcon name="menu" /><span>Thực đơn</span></a>
+        {promotionsEnabled && <a href={pageLink("promotions")}><SidebarIcon name="promotions" /><span>Khuyến mãi</span></a>}
+        <Link className={ordersView ? "is-active" : undefined} href={trackOrderHref} aria-current={ordersView ? "page" : undefined}><SidebarIcon name="orders" /><span>Đơn hàng</span></Link>
         <button type="button" onClick={(event) => openCart(event.currentTarget)} aria-label={`Giỏ hàng, ${cartCount} món`}>
           <span className="sf-tabbar-icon"><SidebarIcon name="cart" />{cartCount > 0 && <b aria-hidden="true">{cartCount}</b>}</span><span>Giỏ hàng</span>
         </button>

@@ -1,0 +1,53 @@
+/* The store's "Đơn hàng" page inside its website. Order details reuse track-order.css; colours follow the store theme. */
+.storefront-home > .sf-orders {
+  --tracking-blue: var(--accent);
+  --tracking-ink: var(--storefront-text);
+  --tracking-muted: var(--storefront-muted);
+  --tracking-line: var(--storefront-line);
+  display: grid;
+  gap: 18px;
+  width: min(100% - 2 * var(--storefront-gutter), 820px);
+  margin: clamp(18px, 3vw, 34px) auto clamp(28px, 4vw, 48px);
+}
+.sf-orders-head h2 { margin: 0; color: var(--storefront-text); font-family: var(--store-style-heading, inherit); font-size: clamp(26px, 3.4vw, 36px); font-weight: var(--store-style-weight, 750); letter-spacing: -.02em; }
+.sf-orders-head p { margin: 6px 0 0; color: var(--storefront-muted); font-size: 14px; }
+.sf-orders-loading { margin: 0; color: var(--storefront-muted); font-size: 14px; }
+.sf-orders-group { display: grid; gap: 12px; }
+.sf-orders-group > h3 { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--storefront-text); font-size: 16px; font-weight: 750; }
+.sf-orders-group > h3 > span { display: grid; min-width: 22px; height: 22px; padding: 0 6px; place-items: center; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12px; }
+
+/* Orders in progress stand out: theme border, soft glow, pulsing dot. */
+.sf-orders .tracked-order { margin: 0; border-radius: var(--store-style-radius, 16px); }
+.sf-orders .tracked-order.sf-order-live { border: 2px solid var(--accent); background: linear-gradient(180deg, var(--theme-soft), #fff 140px); box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 18%, transparent); }
+.sf-order-live > header h2 { display: flex; align-items: center; gap: 9px; }
+.sf-order-live > header h2 i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); animation: sf-order-pulse 1.8s ease-out infinite; }
+@keyframes sf-order-pulse { to { box-shadow: 0 0 0 10px transparent; } }
+
+/* Finished orders: one row each, details open on demand (read-only). */
+.sf-orders-past { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sf-orders-past > li { display: grid; gap: 8px; }
+.sf-order-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--storefront-line); border-radius: var(--store-style-radius, 14px); background: #fff; color: var(--storefront-text); font: inherit; text-align: left; cursor: pointer; }
+.sf-order-row:hover { border-color: color-mix(in srgb, var(--accent) 45%, white); }
+.sf-order-row > span:first-child { display: grid; min-width: 0; gap: 2px; }
+.sf-order-row b { font-size: 15px; }
+.sf-order-row small { overflow: hidden; color: var(--storefront-muted); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.sf-order-row .status-badge { padding: 4px 9px; font-size: 12px; white-space: nowrap; }
+.sf-order-row-toggle { color: var(--accent); font-size: 13px; font-weight: 650; white-space: nowrap; }
+.sf-order-row[aria-expanded="true"] { border-color: var(--accent); }
+
+.sf-orders-empty { display: grid; justify-items: center; gap: 8px; padding: clamp(24px, 5vw, 40px) 18px; border: 1px dashed var(--storefront-line); border-radius: var(--store-style-radius, 16px); background: color-mix(in srgb, var(--theme-soft) 50%, white); text-align: center; }
+.sf-orders-empty b { color: var(--storefront-text); font-size: 17px; }
+.sf-orders-empty p { max-width: 42ch; margin: 0; color: var(--storefront-muted); font-size: 14px; }
+.sf-orders-empty .primary-button { margin-top: 6px; border-color: var(--accent); border-radius: var(--store-style-action, 999px); background: var(--accent); color: #fff; font-size: 14px; }
+
+.sf-orders-lookup > summary { width: fit-content; color: var(--accent); font-size: 14px; font-weight: 650; cursor: pointer; }
+.sf-orders-lookup .tracking-form { margin-top: 12px; }
+.sf-orders .tracking-submit { background: var(--accent); }
+
+@media (max-width: 640px) {
+  .sf-order-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .sf-order-row-toggle { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-order-live > header h2 i { animation: none; }
+}
