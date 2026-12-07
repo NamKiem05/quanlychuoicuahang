@@ -24,6 +24,7 @@ import { getOrderHoursStatus, type OrderHours } from "@/lib/store-order-hours";
 import "./storefront-closed-notice.css";
 import "./storefront-styles.css";
 import "./storefront-home.css";
+import "./storefront-foodie.css";
 import "./storefront-product-picker.css";
 import "./storefront-dialogs.css";
 import { featureEnabled } from "@/lib/mvp-features";
@@ -455,6 +456,11 @@ export default function StorefrontClient({ store, categories, products, bestsell
     }
     return grouped;
   }, [reviews]);
+  const bestsellerSet = new Set(bestsellerIds);
+  // Hero picture when the store has no banner: its best-selling dish with a photo, else the first
+  // photo in menu order (first category first, so a main dish rather than a drink).
+  const heroImage = bestsellerIds.map((id) => products.find((product) => product.id === id)?.image).find(Boolean)
+    ?? categoryNames.map((category) => products.find((product) => product.category === category && product.image)?.image).find(Boolean);
   const menuSections: { key: string; title: string; items: StorefrontProduct[] }[] = [];
   if (activeCategory !== null || search.trim()) {
     menuSections.push({ key: "filtered", title: activeCategory ?? "Kết quả tìm món", items: visibleProducts });
@@ -464,7 +470,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
       const product = productsById.get(id);
       return product && product.stock_quantity !== 0 ? [product] : [];
     });
-    if (bestsellers.length) menuSections.push({ key: "bestsellers", title: "Món bán chạy", items: bestsellers });
+    if (bestsellers.length) menuSections.push({ key: "bestsellers", title: "Món ăn nổi bật", items: bestsellers });
 
     const productsByCategory = new Map<string, StorefrontProduct[]>();
     for (const product of products) {
@@ -996,59 +1002,71 @@ export default function StorefrontClient({ store, categories, products, bestsell
 
       {isSectionVisible("hero") && (
         <div className="storefront-banner" style={{ order: contentOrder("hero") }}>
-          {covers.length > 0 && store.managedTheme?.headline && <h2 className="theme-live-headline">{store.managedTheme.headline}</h2>}
-          {covers.length ? (
-            <StoreBannerSlideshow key={covers.join("|")} urls={covers} storeName={store.name} href="#menu" onOpenMenu={() => resetMenu(true)} />
-          ) : (
-            <div className="storefront-banner-fallback">
-              <div className="storefront-hero-copy">
-                <span className={`storefront-hero-status${acceptsOrders ? " is-open" : ""}`}><i aria-hidden="true" />{acceptsOrders ? "Đang nhận đơn" : closedMessage}</span>
-                <h2>{store.managedTheme?.headline || store.name}</h2>
-                {store.description && <p className="store-description">{store.description}</p>}
-                <ul className="storefront-hero-facts" aria-label="Thông tin quán">
-                  <li><SidebarIcon name={store.delivery_enabled ? "delivery" : "store"} />{store.delivery_enabled ? `Giao trong ${formatDistance(store.delivery_radius_m)}` : "Nhận tại quán"}</li>
-                  {store.address && <li><SidebarIcon name="store" />{store.address}</li>}
-                </ul>
-                <div className="storefront-hero-actions">
-                  <a className="primary-button" href="#menu" onClick={() => resetMenu(true)}>Xem thực đơn <span aria-hidden="true">→</span></a>
-                  {store.phone && <a className="storefront-ghost-button" href={`tel:${store.phone}`}><SidebarIcon name="support" />Gọi quán</a>}
-                </div>
+          <div className={`storefront-banner-fallback sf-hero${covers.length ? " has-covers" : ""}`}>
+            <div className="storefront-hero-copy">
+              <span className={`storefront-hero-status${acceptsOrders ? " is-open" : ""}`}><i aria-hidden="true" />{acceptsOrders ? "Đang nhận đơn" : closedMessage}</span>
+              <h2>{store.managedTheme?.headline || store.name}</h2>
+              <p className="store-description">{store.description || (store.delivery_enabled ? "Chọn món yêu thích, quán giao tận nơi cho bạn." : "Chọn món yêu thích, đặt trước và nhận tại quán.")}</p>
+              {store.address && <p className="sf-hero-address"><SidebarIcon name="store" />{store.address}</p>}
+              <div className="storefront-hero-actions">
+                <a className="primary-button" href="#menu" onClick={() => resetMenu(true)}>Đặt món ngay <span aria-hidden="true">→</span></a>
+                {store.phone && <a className="storefront-ghost-button" href={`tel:${store.phone}`}><SidebarIcon name="support" />Gọi quán</a>}
               </div>
+            </div>
+            {covers.length ? (
+              <div className="sf-hero-media">
+                <StoreBannerSlideshow key={covers.join("|")} urls={covers} storeName={store.name} href="#menu" onOpenMenu={() => resetMenu(true)} />
+              </div>
+            ) : heroImage ? (
+              <span className="sf-hero-dish" aria-hidden="true">
+                <Image src={heroImage} alt="" fill sizes="(max-width: 640px) 80vw, 420px" loading="eager" unoptimized />
+              </span>
+            ) : (
               <span className="storefront-hero-art" aria-hidden="true">
                 {store.logo_url
                   ? <Image src={store.logo_url} alt="" width={180} height={180} unoptimized />
                   : <b>{store.name.trim().charAt(0).toUpperCase()}</b>}
               </span>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
 
+      <ul className="storefront-services sf-info-row" aria-label="Thông tin đặt hàng" style={{ order: contentOrder("hero") }}>
+        <li><SidebarIcon name={store.delivery_enabled ? "delivery" : "store"} /><div><b>{store.delivery_enabled ? "Giao tận nơi" : "Nhận tại cửa hàng"}</b><span>{store.delivery_enabled ? `Trong bán kính ${formatDistance(store.delivery_radius_m)}` : "Đặt món trước khi đến"}</span></div></li>
+        <li><SidebarIcon name="payment" /><div><b>Thanh toán</b><span>{store.bankTransfer ? "Tiền mặt hoặc chuyển khoản" : "Tiền mặt khi nhận món"}</span></div></li>
+        <li><SidebarIcon name="orders" /><div><b><Link href="/track-order">Theo dõi đơn hàng</Link></b><span>Dùng mã đơn và số điện thoại</span></div></li>
+        {store.phone && <li><SidebarIcon name="support" /><div><b>Liên hệ cửa hàng</b><a href={`tel:${store.phone}`}>{store.phone}</a></div></li>}
+      </ul>
+
       <section className="menu-section" id="menu" style={{ order: contentOrder("menu") }}>
         {categoryNames.length > 0 && (
-          <div className="category-list" role="group" aria-label="Lọc theo danh mục">
-            {[null, ...categoryNames].map((category) => {
-              const image = category === null ? undefined : categoryImages.get(category);
-              return (
-                <button
-                  className={`category-chip${activeCategory === category ? " selected" : ""}`}
-                  key={category === null ? "all" : `category-${category}`}
-                  onClick={() => { setActiveCategory(category); setShowFullMenu(true); }}
-                  aria-pressed={activeCategory === category}
-                  type="button"
-                >
-                  <span className="storefront-category-picture">
-                    {image ? (
-                      <Image src={image} alt="" fill sizes="96px" unoptimized />
-                    ) : (
-                      <SidebarIcon name={category === null ? "overview" : "menu"} />
-                    )}
-                  </span>
-                  <span>{category ?? "Tất cả món"}</span>
-                </button>
-              );
-            })}
-          </div>
+          <>
+            <div className="section-heading sf-category-heading">
+              <h2>Danh mục món ăn</h2>
+              <button className="storefront-section-link" type="button" onClick={() => { resetMenu(true); menuHeadingRef.current?.scrollIntoView({ block: "start" }); }}>Xem tất cả <span aria-hidden="true">→</span></button>
+            </div>
+            <div className="category-list sf-category-tiles" role="group" aria-label="Lọc theo danh mục">
+              {categoryNames.map((category) => {
+                const image = categoryImages.get(category);
+                const selected = activeCategory === category;
+                return (
+                  <button
+                    className={`category-chip${selected ? " selected" : ""}`}
+                    key={`category-${category}`}
+                    onClick={() => { setActiveCategory(selected ? null : category); setShowFullMenu(true); }}
+                    aria-pressed={selected}
+                    type="button"
+                  >
+                    <span className="storefront-category-picture">
+                      {image ? <Image src={image} alt="" fill sizes="120px" unoptimized /> : <SidebarIcon name="menu" />}
+                    </span>
+                    <span>{category}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
         )}
         {menuSections.map(({ key, title, items }, index) => (
           <Fragment key={key}>
@@ -1070,8 +1088,11 @@ export default function StorefrontClient({ store, categories, products, bestsell
                     <article className="product-card" key={product.id}>
                       <div className="product-image">
                         {product.image ? <Image src={product.image} alt="" fill sizes="(max-width: 640px) 50vw, (max-width: 960px) 33vw, 25vw" unoptimized /> : <SidebarIcon name="menu" />}
-                        {product.label && <span className={`product-label${product.label === "Mới" ? " new-label" : ""}`}>{product.label === "Bán chạy" ? "★ " : "✳ "}{product.label}</span>}
-                        {product.stock_quantity === 0 && <span className="product-label sold-out-label">Hết hàng</span>}
+                        {(product.label || bestsellerSet.has(product.id) || product.stock_quantity === 0) && <span className="sf-dish-badges">
+                          {bestsellerSet.has(product.id) && product.label !== "Bán chạy" && <span className="product-label">Bán chạy</span>}
+                          {product.label && <span className={`product-label${product.label === "Mới" ? " new-label" : ""}`}>{product.label}</span>}
+                          {product.stock_quantity === 0 && <span className="product-label sold-out-label">Hết hàng</span>}
+                        </span>}
                         {product.originalPrice !== undefined && product.stock_quantity !== 0 && <span className="product-sale-badge">−{salePercent(product.price, product.originalPrice)}%</span>}
                       </div>
                       <div className="product-info">
@@ -1085,7 +1106,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
                             {product.stock_quantity !== null && product.stock_quantity > 0 && <small className="product-stock">Còn {product.stock_quantity} món</small>}
                           </div>
                           <button className={`add-button${addedProduct === product.id ? " added" : ""}`} onClick={(event) => addToCart(product.id, event.currentTarget)} type="button" disabled={!acceptsOrders || product.stock_quantity === 0 || productAtStockLimit} aria-label={product.stock_quantity === 0 ? `${product.name} đã hết hàng` : productAtStockLimit ? `Đã đạt số lượng tồn kho của ${product.name}` : !acceptsOrders ? "Cửa hàng tạm ngưng nhận đơn" : `Chọn món ${product.name}`}>
-                            {!acceptsOrders || productAtStockLimit ? "–" : addedProduct === product.id ? "✓" : <SidebarIcon name="cart" />}
+                            {addedProduct === product.id ? "✓" : <SidebarIcon name="plus" />}
                           </button>
                         </div>
                       </div>
@@ -1106,8 +1127,10 @@ export default function StorefrontClient({ store, categories, products, bestsell
       <div className="storefront-extras" style={{ order: contentOrder("reviews") }}>
         {promotionsEnabled && <section className="storefront-promotions" id="promotions">
           <SidebarIcon name="promotions" />
+          {heroImage && <span className="sf-promo-art" aria-hidden="true"><Image src={heroImage} alt="" fill sizes="200px" unoptimized /></span>}
           <div>
-            <h2>Khuyến mãi</h2>
+            <span className="sf-promo-kicker">Khuyến mãi</span>
+            <h2>Ưu đãi dành cho bạn</h2>
             <p>Bạn có mã ưu đãi? Nhập mã trong giỏ hàng trước khi đặt món.</p>
             {cartCount > 0 ? (
               <button className="storefront-promo-action" type="button" onClick={(event) => openCart(event.currentTarget)}>Mở giỏ hàng <span aria-hidden="true">→</span></button>
@@ -1169,13 +1192,6 @@ export default function StorefrontClient({ store, categories, products, bestsell
         </div>
       </section>}
 
-      <ul className="storefront-services" aria-label="Thông tin đặt hàng" style={{ order: 6 }}>
-        <li><SidebarIcon name={store.delivery_enabled ? "delivery" : "store"} /><div><b>{store.delivery_enabled ? "Giao tận nơi" : "Nhận tại cửa hàng"}</b><span>{store.delivery_enabled ? `Trong bán kính ${formatDistance(store.delivery_radius_m)}` : "Đặt món trước khi đến"}</span></div></li>
-        <li><SidebarIcon name="payment" /><div><b>Thanh toán</b><span>{store.bankTransfer ? "Tiền mặt hoặc chuyển khoản" : "Tiền mặt khi nhận món"}</span></div></li>
-        <li><SidebarIcon name="orders" /><div><b><Link href="/track-order">Tra cứu đơn hàng</Link></b><span>Dùng mã đơn và số điện thoại</span></div></li>
-        {store.phone && <li><SidebarIcon name="support" /><div><b>Liên hệ cửa hàng</b><a href={`tel:${store.phone}`}>{store.phone}</a></div></li>}
-      </ul>
-
       <footer id="footer" className="storefront-footer" style={{ order: 7 }}>
         <div className="storefront-footer-top">
           <div className="storefront-footer-brand">
@@ -1210,7 +1226,15 @@ export default function StorefrontClient({ store, categories, products, bestsell
           <button type="button" onClick={(event) => { setCartToast(null); openCart(event.currentTarget); }}>Xem giỏ</button>
         </div>
       )}
-      {cartCount > 0 && <button className="mobile-cart" type="button" style={{ order: 8 }} onClick={(event) => openCart(event.currentTarget)}><span>Giỏ hàng</span><b>{cartCount} món</b></button>}
+      <nav className="sf-tabbar" aria-label="Điều hướng nhanh" style={{ order: 8 }}>
+        <a className={showFullMenu ? undefined : "is-active"} href="#top" onClick={() => resetMenu(false)}><SidebarIcon name="store" /><span>Trang chủ</span></a>
+        <a className={showFullMenu ? "is-active" : undefined} href="#menu" onClick={() => resetMenu(true)}><SidebarIcon name="menu" /><span>Thực đơn</span></a>
+        {promotionsEnabled && <a href="#promotions"><SidebarIcon name="promotions" /><span>Khuyến mãi</span></a>}
+        <Link href="/track-order"><SidebarIcon name="orders" /><span>Đơn hàng</span></Link>
+        <button type="button" onClick={(event) => openCart(event.currentTarget)} aria-label={`Giỏ hàng, ${cartCount} món`}>
+          <span className="sf-tabbar-icon"><SidebarIcon name="cart" />{cartCount > 0 && <b aria-hidden="true">{cartCount}</b>}</span><span>Giỏ hàng</span>
+        </button>
+      </nav>
 
       </>}
 

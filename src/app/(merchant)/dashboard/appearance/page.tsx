@@ -34,7 +34,7 @@ export default async function StoreAppearancePage({ searchParams }: { searchPara
   ]);
 
   if (error || !appearance) redirect("/dashboard/store?message=appearance-migration-required");
-  const theme = isStoreThemePreset(appearance.theme_preset) ? appearance.theme_preset : "green";
+  const theme = isStoreThemePreset(appearance.theme_preset) ? appearance.theme_preset : "blue";
   const layout = isStorefrontLayoutPreset(appearance.storefront_layout) ? appearance.storefront_layout : "classic";
   const messages: Record<string, string> = {
     "invalid-store-appearance": "Ảnh hoặc màu giao diện chưa hợp lệ. Hãy chọn ảnh của cửa hàng và thử lại.",

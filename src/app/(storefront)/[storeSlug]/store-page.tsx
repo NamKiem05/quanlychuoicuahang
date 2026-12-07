@@ -274,7 +274,7 @@ export default async function StorePage({ params, searchParams, hosted }: StoreP
         ...store,
         banner_urls: getStoreBannerUrls(bannerSettings?.banner_urls, store.banner_url),
         accepts_orders: store.accepts_orders && planAllowsOrders !== false,
-        theme_preset: publishedTheme?.preset ?? (isStoreThemePreset(store.theme_preset) ? store.theme_preset : "green"),
+        theme_preset: publishedTheme?.preset ?? (isStoreThemePreset(store.theme_preset) ? store.theme_preset : "blue"),
         storefront_layout: isStorefrontLayoutPreset(store.storefront_layout) ? store.storefront_layout : "classic",
         storefront_section_order: publishedTheme?.order ?? normalizeSectionOrder(store.storefront_section_order),
         storefront_hidden_sections: publishedTheme?.hidden ?? normalizeHiddenSections(store.storefront_hidden_sections),
