@@ -372,13 +372,13 @@ html[data-theme="dark"] .admin-platform-shell .food-table-tabs a[aria-current] {
 html[data-theme="dark"] .admin-platform-shell .food-table-tabs span { background: #132242; }
 html[data-theme="dark"] .admin-platform-shell .food-table-search :is(input:not([type=hidden]),select,button) { background: #1b2638; border: 1px solid #2c3b55; }
 html[data-theme="dark"] .admin-platform-shell .food-order-table td > small { color: #aebbd3; }
-@media (max-width: 767px) { html[data-theme="dark"] .admin-platform-shell .food-order-table > tbody { background: #202b37; } }
-@media (max-width: 767px) { html[data-theme="dark"] .admin-platform-shell .food-order-table tbody > .food-order-row { border: 1px solid #31455d; background: #111b2c; } }
-@media (max-width: 767px) { html[data-theme="dark"] .admin-platform-shell .food-cell-code { color: #8bb1f1; } }
-@media (max-width: 767px) { html[data-theme="dark"] .admin-platform-shell .food-order-table .food-order-row > :is(.food-cell-code, .food-cell-status) { border-bottom: 1px solid #2a3c4f; } }
-@media (max-width: 767px) { html[data-theme="dark"] .admin-platform-shell .food-cell-fulfillment { color: #aebcd4; } }
-@media (max-width: 767px) { html[data-theme="dark"] .admin-platform-shell .food-order-table .food-order-row > .food-cell-items { color: #b4c1d7; } }
-@media (max-width: 767px) { html[data-theme="dark"] .admin-platform-shell .food-cell-total > strong { color: #e88e8e; } }
+@media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .food-order-table > tbody { background: #202b37; } }
+@media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .food-order-table tbody > .food-order-row { border: 1px solid #31455d; background: #111b2c; } }
+@media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .food-cell-code { color: #8bb1f1; } }
+@media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .food-order-table .food-order-row > :is(.food-cell-code, .food-cell-status) { border-bottom: 1px solid #2a3c4f; } }
+@media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .food-cell-fulfillment { color: #aebcd4; } }
+@media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .food-order-table .food-order-row > .food-cell-items { color: #b4c1d7; } }
+@media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .food-cell-total > strong { color: #e88e8e; } }
 html[data-theme="dark"] .admin-platform-shell .merchant-order-stat { border: 1px solid #293a50; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .merchant-order-stat > span { background: #132543; color: #7dacef; }
 html[data-theme="dark"] .admin-platform-shell .merchant-order-stat small { color: #9fafcb; }
@@ -397,12 +397,16 @@ html[data-theme="dark"] .admin-platform-shell .food-order-lines li > .food-order
 html[data-theme="dark"] .admin-platform-shell .food-order-table td > small.food-order-note-chip { background: #423913; color: #f6c1a1; }
 html[data-theme="dark"] .admin-platform-shell .food-fulfillment-tag { background: #202b35; color: #c3cddf; }
 html[data-theme="dark"] .admin-platform-shell .food-fulfillment-tag.is-delivery { background: #132741; color: #85a1ef; }
-@media (min-width: 768px) { html[data-theme="dark"] .admin-platform-shell .merchant-order-results .food-order-table .food-order-row.is-new > td { background: #423913; } }
-@media (min-width: 768px) { html[data-theme="dark"] .admin-platform-shell .merchant-order-results .food-order-table .food-order-row.is-order-inactive > td { color: #a7b6cf; } }
-@media (min-width: 768px) { html[data-theme="dark"] .admin-platform-shell .merchant-order-results .food-order-table .food-order-row.is-order-inactive :is(strong, b) { color: #b8c4d9; } }
-@media (min-width: 768px) { html[data-theme="dark"] .admin-platform-shell .food-order-lines li > strong { color: #d3dbef; } }
-@media (min-width: 768px) { html[data-theme="dark"] .admin-platform-shell .food-order-lines li > span { color: #a7b6cf; } }
+@media (min-width: 1101px) { html[data-theme="dark"] .admin-platform-shell .merchant-order-results .food-order-table .food-order-row.is-new > td { background: #423913; } }
+@media (min-width: 1101px) { html[data-theme="dark"] .admin-platform-shell .merchant-order-results .food-order-table .food-order-row.is-order-inactive > td { color: #a7b6cf; } }
+@media (min-width: 1101px) { html[data-theme="dark"] .admin-platform-shell .merchant-order-results .food-order-table .food-order-row.is-order-inactive :is(strong, b) { color: #b8c4d9; } }
+@media (min-width: 1101px) { html[data-theme="dark"] .admin-platform-shell .food-order-lines li > strong { color: #d3dbef; } }
+@media (min-width: 1101px) { html[data-theme="dark"] .admin-platform-shell .food-order-lines li > span { color: #a7b6cf; } }
 html[data-theme="dark"] .admin-platform-shell .food-order-table td > small.food-order-more { background: #19283d; color: #a7beda; }
+html[data-theme="dark"] .admin-platform-shell .merchant-orders-page .merchant-order-export .merchant-order-excel > span { color: #abf1c5; }
+html[data-theme="dark"] .admin-platform-shell .food-table-search button { background: #132543; border-color: #2d3e58; color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .food-table-search button:hover { background: #152948; }
+@media (max-width: 1100px) { html[data-theme="dark"] .merchant-dashboard-shell .merchant-order-results .food-order-table .admin-table-empty { color: #a7b6cf; } }
 
 /* src/components/retail/order-list-status.css */
 

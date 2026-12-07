@@ -186,3 +186,15 @@
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder > span { display: none; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account-trigger-copy { display: none; }
 }
+
+/* Phones: the notification popover spans the screen under the header instead of hanging off the bell
+   (anchored to the bell it ran past the left edge). The header has no transform, so fixed = viewport. */
+@media (max-width: 760px) {
+  .merchant-dashboard-shell .merchant-topbar .order-notification-popover {
+    position: fixed; top: calc(58px + env(safe-area-inset-top) + 8px); right: 10px; left: 10px;
+    display: flex; flex-direction: column; width: auto;
+    max-height: calc(100dvh - 58px - env(safe-area-inset-top) - 110px - env(safe-area-inset-bottom));
+  }
+  .merchant-dashboard-shell .merchant-topbar .order-notification-list { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+  .merchant-dashboard-shell .merchant-topbar .order-notification-popover > :is(header, footer) { flex: none; }
+}

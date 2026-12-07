@@ -33,7 +33,7 @@ const viewports = {
 
 // Food-only MVP pages. Owner pages first, then the screens staff use during service, then public pages.
 const signedIn = [
-  "dashboard", "dashboard/online-orders", "dashboard/table-orders", "dashboard/kitchen", "dashboard/tables",
+  "dashboard", "dashboard/online-orders", "dashboard/table-orders", "dashboard/orders", "dashboard/kitchen", "dashboard/tables",
   "dashboard/cash-shift", "dashboard/shift-management", "dashboard/end-of-day", "dashboard/menu",
   "dashboard/menu/order", "dashboard/menu/import", "dashboard/customers", "dashboard/staff", "dashboard/staff-activity",
   "dashboard/promotions", "dashboard/payment", "dashboard/store", "dashboard/notifications", "dashboard/tickets",

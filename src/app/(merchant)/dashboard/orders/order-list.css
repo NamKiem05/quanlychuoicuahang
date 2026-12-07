@@ -79,7 +79,7 @@
 .food-order-table td > small { display:block; color:#536982; margin-top:3px; }
 .food-order-table .merchant-order-row-actions .is-status-next { background:#2563eb; color:white; border:none; }
 
-@media (max-width: 767px) {
+@media (max-width: 1100px) {
   .merchant-order-results .admin-data-table.food-order-table { display: block; width: 100%; min-width: 0; }
   .food-order-table > tbody {
     display: grid;
@@ -170,7 +170,7 @@
 .food-order-lines li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:2px 12px; }
 .food-order-lines li > span { white-space:nowrap; font-variant-numeric:tabular-nums; }
 .food-total-label { display:none; }
-@media (max-width: 767px) {
+@media (max-width: 1100px) {
   .food-order-row .food-cell-customer > strong { font-size:1.0625rem; }
   .food-order-lines li { display:grid; grid-template-columns:minmax(0,1fr) max-content; }
   .food-order-lines li > strong { font-size:.875rem; font-weight:500; overflow-wrap:anywhere; }
@@ -244,7 +244,7 @@
 .food-fulfillment-tag.is-delivery { background: #eff6ff; color: #1d4ed8; }
 .merchant-order-row-actions .kitchen-ticket-quick { justify-content: center; }
 
-@media (min-width: 768px) {
+@media (min-width: 1101px) {
   .merchant-order-results .food-order-table .food-order-row > td { padding-block: 14px; }
   /* New orders: amber background and an accent bar so they are seen first. */
   .merchant-order-results .food-order-table .food-order-row.is-new > td { background: #fffbeb; }
@@ -265,10 +265,61 @@
     padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 1100px) {
   .food-cell-actions .merchant-order-row-actions > form { grid-column: 1 / -1; }
 }
 
 /* History list: one dish per order, the count of the others below (all dishes are in the detail dialog). */
 .food-order-lines li > strong { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .food-order-table td > small.food-order-more { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #eef4fc; color: #3f6595; font-size: 12px; font-weight: 650; }
+
+/* ==========================================================================
+   Order history polish (2026-12-07): quieter export buttons, readable stat
+   labels, a tidy filter bar and a clean empty state up to tablet width
+   (the sidebar leaves a tablet ~470-800px, too narrow for the 7-column table,
+   so the order cards above also run up to 1100px).
+   ========================================================================== */
+/* Export: white buttons with a coloured icon instead of solid green/red blocks. */
+.merchant-orders-page .merchant-order-export .merchant-order-excel,
+.merchant-orders-page .merchant-order-export .merchant-order-print {
+  justify-content: center; border-color: #dbe3ee; background: #fff; color: #334155;
+}
+.merchant-orders-page .merchant-order-export .merchant-order-excel:hover,
+.merchant-orders-page .merchant-order-export .merchant-order-print:hover { border-color: #c5d2e3; background: #f8fafc; }
+.merchant-orders-page .merchant-order-export .merchant-order-excel > span { color: #15803d; font-weight: 800; }
+.merchant-orders-page .merchant-order-export .merchant-order-print > span { color: #2563eb; }
+
+.merchant-order-stat small { font-size: 11px; letter-spacing: .04em; }
+.merchant-order-stat em { font-size: 12px; }
+
+.food-table-tabs a { font-weight: 600; }
+.food-table-search button { padding-inline: 16px; background: #eaf2ff; border-color: #c9dbf7; color: #1d5fd1; font-weight: 700; cursor: pointer; }
+.food-table-search button:hover { background: #dbe9ff; }
+
+@media (max-width: 1100px) {
+  .merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading { flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  /* Row 1: search. Row 2: payment, sort (equal halves) and Lọc. 16px text keeps iOS from zooming in. */
+  .merchant-dashboard-shell .food-table-search {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; padding: 12px 14px;
+  }
+  .merchant-dashboard-shell .food-table-search input[type=search] { grid-column: 1 / -1; }
+  .merchant-dashboard-shell .food-table-search select { width: 100%; min-width: 0; }
+  .merchant-dashboard-shell .food-table-search :is(input:not([type=hidden]), select, button) { min-height: 42px; font-size: 16px; }
+
+  .merchant-orders-page .merchant-order-export a { min-height: 42px; font-size: 13px; }
+
+  /* Phones: the count and the two export buttons share the full width. */
+  @media (max-width: 760px) {
+    .merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading { align-items: stretch; }
+    .merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading > .merchant-order-export {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); width: 100%;
+    }
+  }
+
+  /* No orders: one centred message on white, not a grey card list with a stray row. */
+  .merchant-order-results .food-order-table > tbody:has(> tr > .admin-table-empty) { display: block; padding: 0; background: transparent; }
+  .merchant-order-results .food-order-table > tbody > tr:has(> .admin-table-empty) { display: block; }
+  .merchant-dashboard-shell .merchant-order-results .food-order-table .admin-table-empty {
+    display: block; max-width: none; padding: 40px 20px; border: 0; color: #64748b; font-size: 14px; line-height: 1.5; text-align: center;
+  }
+}
