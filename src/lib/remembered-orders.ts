@@ -38,3 +38,28 @@ export function forgetOrder(storeId: string, code: string) {
     window.dispatchEvent(new Event(rememberedOrdersEvent));
   } catch { /* Nothing to forget when storage is unavailable. */ }
 }
+
+/**
+ * Session from the emailed code (see /api/store-orders): the token lists every order of one phone + email
+ * at this store for 30 days. `label` is what the page shows ("0900***123"), never used for access.
+ */
+export type OrderHistorySession = { token: string; label: string };
+const sessionKey = (storeId: string) => `growdesk-order-session:${storeId}`;
+
+export function readOrderHistorySession(storeId: string): OrderHistorySession | null {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(sessionKey(storeId)) ?? "null");
+    if (!parsed || typeof parsed !== "object") return null;
+    const { token, label } = parsed as Record<string, unknown>;
+    return typeof token === "string" && /^[A-Za-z0-9_-]{43}$/.test(token) && typeof label === "string" ? { token, label: label.slice(0, 40) } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveOrderHistorySession(storeId: string, session: OrderHistorySession | null) {
+  try {
+    if (session) localStorage.setItem(sessionKey(storeId), JSON.stringify(session));
+    else localStorage.removeItem(sessionKey(storeId));
+  } catch { /* Without storage the guest verifies again next time. */ }
+}
