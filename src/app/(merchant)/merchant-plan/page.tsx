@@ -286,7 +286,9 @@ function PlanCard({ option, tier, featured, badge, note, children }: {
       <span className="merchant-plan-card-icon"><SidebarIcon name={planTiers[tier]} /></span>
       <h2>{option.name}</h2>
       {option.description && <p className="merchant-plan-card-desc">{option.description}</p>}
-      <p className="merchant-plan-price"><strong>{formatPlanAmount(option.price_vnd)}</strong><span>{planPeriodLabel(option.billing_months)}</span></p>
+      <p className="merchant-plan-price" aria-label={`${formatPlanAmount(option.price_vnd)} ${planPeriodLabel(option.billing_months)}`}>
+        <strong>{option.price_vnd.toLocaleString("vi-VN")}<small>đ</small></strong><span>{option.billing_months === 1 ? "/tháng" : `/${option.billing_months} tháng`}</span>
+      </p>
       {lines.length > 0 && <ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul>}
       {note && <p className="merchant-plan-card-note">{note}</p>}
       {children}
