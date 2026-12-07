@@ -10,6 +10,7 @@ import { armChatSound, playChatSound } from "@/lib/chat-sound";
 import "./store-admin-chat.css";
 
 type ChatStore = { id: string; name: string };
+const greetingSessionKey = "growdesk-help-greeting-shown";
 type ChatMessage = {
   id: string;
   store_id: string;
@@ -100,6 +101,24 @@ export default function StoreAdminChat({
 
   // Unlock the message sound on the first click or key press anywhere on the page.
   useEffect(() => armChatSound(), []);
+
+  // Store side: greet once per browser tab session, shortly after the dashboard opens, then hide after 10 s.
+  const [showGreeting, setShowGreeting] = useState(false);
+  useEffect(() => {
+    if (mode !== "merchant") return;
+    try {
+      if (window.sessionStorage.getItem(greetingSessionKey)) return;
+    } catch {
+      return; // Storage blocked: skip the greeting rather than show it on every page.
+    }
+    // The flag is written when the greeting appears, so an effect cleaned up before then (Strict Mode) does not use it up.
+    const showId = window.setTimeout(() => {
+      try { window.sessionStorage.setItem(greetingSessionKey, "1"); } catch { return; }
+      setShowGreeting(true);
+    }, 1500);
+    const hideId = window.setTimeout(() => setShowGreeting(false), 11500);
+    return () => { window.clearTimeout(showId); window.clearTimeout(hideId); };
+  }, [mode]);
 
   useEffect(() => {
     if (mode !== "merchant" || !storeId) return;
@@ -283,6 +302,7 @@ export default function StoreAdminChat({
       if (next) {
         setUnreadCount(0);
         setIncomingNotice(null);
+        setShowGreeting(false);
       }
       return next;
     });
@@ -411,6 +431,10 @@ export default function StoreAdminChat({
         </div>
       </section>}
 
+      {showGreeting && !isOpen && !incomingNotice && <div className="help-greeting" role="status">
+        <button type="button" className="help-greeting-text" onClick={toggleChat}>Bạn đang gặp vấn đề gì?</button>
+        <button type="button" className="help-greeting-close" aria-label="Ẩn lời chào" onClick={() => setShowGreeting(false)}>×</button>
+      </div>}
       <button className={`store-admin-chat-launcher ${mode === "merchant" ? "is-photo " : ""}${notificationStyles.launcher}`} style={{ position: "relative" }} type="button" onClick={toggleChat} aria-expanded={isOpen} aria-label={isOpen ? "Đóng chat hỗ trợ" : unreadCount ? `${unreadCount} tin nhắn mới, mở chat hỗ trợ` : "Mở chat hỗ trợ"}>
         {mode === "merchant" ? <>
           {/* eslint-disable-next-line @next/next/no-img-element -- 14 KB static photo, already sized for the button. */}

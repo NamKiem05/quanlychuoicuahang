@@ -86,6 +86,43 @@
 }
 .store-admin-chat .store-admin-chat-launcher.is-photo.is-photo:hover { box-shadow: 0 12px 28px rgb(0 104 255 / 40%); }
 .store-admin-chat .store-admin-chat-launcher.is-photo img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+/* A soft ring spreads from the photo three times after the page opens, then stops. */
+.store-admin-chat .store-admin-chat-launcher.is-photo::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  animation: help-photo-pulse 2.2s ease-out .6s 3;
+}
+@keyframes help-photo-pulse {
+  from { box-shadow: 0 0 0 0 rgb(0 104 255 / 45%); }
+  to { box-shadow: 0 0 0 18px rgb(0 104 255 / 0%); }
+}
+
+/* Greeting bubble above the photo, its tail pointing down at it. */
+.store-admin-chat .help-greeting {
+  position: relative; display: flex; align-items: center; gap: 4px; max-width: min(260px, calc(100vw - 32px));
+  padding: 6px 6px 6px 14px; border: 1px solid var(--cw-line); border-radius: 16px; background: #fff;
+  box-shadow: 0 14px 34px rgb(15 23 42 / 16%), 0 2px 6px rgb(15 23 42 / 6%);
+  animation: help-greeting-in .28s cubic-bezier(.2, .9, .3, 1.2);
+}
+.store-admin-chat .help-greeting::after {
+  content: ""; position: absolute; right: 24px; bottom: -7px; width: 12px; height: 12px;
+  border-right: 1px solid var(--cw-line); border-bottom: 1px solid var(--cw-line); background: inherit; transform: rotate(45deg);
+}
+.store-admin-chat .help-greeting-text {
+  flex: 1; padding: 6px 0; border: 0; background: none; color: #111827; font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.store-admin-chat .help-greeting-close {
+  display: grid; width: 28px; height: 28px; flex: none; place-items: center; padding: 0 0 2px; border: 0; border-radius: 50%;
+  background: #f3f4f6; color: var(--cw-muted); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.store-admin-chat .help-greeting-close:hover { background: #e5e7eb; }
+.store-admin-chat :is(.help-greeting-text, .help-greeting-close):focus-visible { outline: 2px solid var(--cw-blue); outline-offset: 2px; }
+@keyframes help-greeting-in { from { opacity: 0; transform: translateY(10px) scale(.95); } }
+html[data-theme="dark"] .store-admin-chat .help-greeting { border-color: #2b3953; background: #111b2c; }
+html[data-theme="dark"] .store-admin-chat .help-greeting-text { color: #d6dded; }
+html[data-theme="dark"] .store-admin-chat .help-greeting-close { background: #1b2840; color: #a8b6d0; }
+@media (prefers-reduced-motion: reduce) {
+  .store-admin-chat .store-admin-chat-launcher.is-photo::after, .store-admin-chat .help-greeting { animation: none; }
+}
 
 @media (max-width: 760px) {
   /* Phones: a round icon-only launcher so it covers as little of the page as possible.
