@@ -8,7 +8,8 @@ import { featureEnabled, type MvpFeature } from "@/lib/mvp-features";
 import type { PlanFeature } from "@/lib/merchant-plans";
 import { canOpenDashboardPath, deliversOnly, type StorePermission } from "@/lib/store-permissions";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { dashboardMenuOpenEvent, dashboardMenuStateEvent } from "./dashboard-menu-events";
 import { createClient } from "@/lib/supabase/client";
 import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
 import "./dashboard-sidebar.css";
@@ -85,7 +86,9 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   planFeatures: PlanFeature[];
 }) {
   const pathname = usePathname();
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  // Phones: the vertical menu opened by the header's menu button (mobile-menu-button.tsx).
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuClose = useRef<HTMLButtonElement>(null);
   const [livePendingOrders, setLivePendingOrders] = useState<number | null>(null);
   const pendingOrders = livePendingOrders ?? initialPendingOrders;
   const delivery = deliversOnly(permissions);
@@ -94,11 +97,26 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   const pendingTableOrders = liveOpenTables ?? initialOpenTables;
 
   useEffect(() => {
-    if (!settingsOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setSettingsOpen(false); };
+    const open = () => setMenuOpen(true);
+    window.addEventListener(dashboardMenuOpenEvent, open);
+    return () => window.removeEventListener(dashboardMenuOpenEvent, open);
+  }, []);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(dashboardMenuStateEvent, { detail: menuOpen }));
+    if (!menuOpen) return;
+    // While open: Escape closes, the page behind does not scroll, focus starts on the close button.
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMenuOpen(false); };
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    menuClose.current?.focus();
     document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [settingsOpen]);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      root.style.overflow = previousOverflow;
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!storeId) return;
@@ -143,10 +161,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   // Kitchen staff open only the kitchen screen: keep it one tap away on a phone.
   if (mode === "food" && !canOpenDashboardPath(permissions, "/dashboard/table-orders") && canOpenDashboardPath(permissions, "/dashboard/kitchen")) mobileMainHrefs.push("/dashboard/kitchen");
   const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter((item) => inMvpScope(item) && canOpenDashboardPath(permissions, item.href!)).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn", icon: "menu" as const } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item.href === "/dashboard/online-orders" ? { ...item, label: "Online" } : item) : items.slice(0, 1);
-  const mobileSettingsItems = storeName ? visibleGroups.flatMap(g=>g.items).filter((item) => !mobileMainItems.some((main) => main.href === item.href && Boolean(item.href)) && (brandsEnabled || item.href !== "/dashboard/brands")) : [];
-  // The "Cài đặt" sheet keeps the sidebar's groups, without the items already in the bottom bar.
-  const mobileSettingsGroups = visibleGroups.map((group) => ({ ...group, items: group.items.filter((item) => mobileSettingsItems.includes(item)) })).filter((group) => group.items.length);
-  const settingsIsActive = mobileSettingsItems.some((item) => item.href && !item.href.includes("#") && (pathname === item.href || pathname.startsWith(`${item.href}/`)));
+  const menuGroups = visibleGroups.filter((group) => group.items.length);
 
   function isActive(href: string) {
     return href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
@@ -168,7 +183,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     const isOrders = item.href === "/dashboard/online-orders";
     const isTableOrders = item.href === "/dashboard/table-orders";
     return (
-      <Link className={`admin-sidebar-link${active ? " active" : ""}${isOrders || isTableOrders ? " merchant-sidebar-orders-link" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => setSettingsOpen(false)}>
+      <Link className={`admin-sidebar-link${active ? " active" : ""}${isOrders || isTableOrders ? " merchant-sidebar-orders-link" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => setMenuOpen(false)}>
         <SidebarIcon name={item.icon} />
         {item.label}
         {isOrders && (
@@ -187,34 +202,28 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   }
 
   return (
-    <aside className="admin-sidebar">
+    <aside className={`admin-sidebar${menuOpen ? " is-menu-open" : ""}`}>
       {/* Wordmark is the active store's name; before a store is chosen, fall back to the platform name. */}
       <Link className="brand admin-sidebar-brand" href={storeName ? "/dashboard" : "/"} aria-label={storeName ? `${storeName} - tổng quan cửa hàng` : `${platformName} - trang giới thiệu`} title={storeName ?? platformName}>
         <span className="admin-sidebar-wordmark">{storeName ?? platformName}</span>
       </Link>
       <nav className="admin-sidebar-nav dashboard-sidebar-nav" aria-label="Menu cửa hàng">
-        <div className="sidebar-desktop-links">{visibleGroups.filter(group=>group.items.length).map((group) => <section className="merchant-sidebar-group" key={group.label} aria-label={group.label}><h2>{group.label}</h2>{group.items.map(renderLink)}</section>)}</div>
+        <div className="sidebar-desktop-links">{menuGroups.map((group) => <section className="merchant-sidebar-group" key={group.label} aria-label={group.label}><h2>{group.label}</h2>{group.items.map(renderLink)}</section>)}</div>
         <div className="sidebar-mobile-main">{mobileMainItems.map(renderLink)}</div>
-        {storeName && <div className="sidebar-mobile-settings">
-          <button className={`admin-sidebar-link sidebar-settings-toggle${settingsIsActive ? " active" : ""}`} type="button" aria-expanded={settingsOpen} aria-controls="dashboard-mobile-settings" onClick={() => setSettingsOpen((open) => !open)}>
-            <SidebarIcon name="settings" />
-            Cài đặt
-          </button>
-          {settingsOpen && <>
-            <button className="merchant-mobile-sheet-backdrop" type="button" aria-label="Đóng menu" tabIndex={-1} onClick={() => setSettingsOpen(false)} />
-            <div className="sidebar-mobile-settings-menu merchant-mobile-sheet" id="dashboard-mobile-settings" role="dialog" aria-label="Tất cả chức năng">
-              <div className="merchant-mobile-sheet-head">
-                <b>Tất cả chức năng</b>
-                <button type="button" aria-label="Đóng" onClick={() => setSettingsOpen(false)}>×</button>
-              </div>
-              {mobileSettingsGroups.map((group) => <section key={group.label} aria-label={group.label}>
-                <h3>{group.label}</h3>
-                <div className="merchant-mobile-sheet-grid">{group.items.map(renderLink)}</div>
-              </section>)}
-            </div>
-          </>}
-        </div>}
       </nav>
+      {/* Phones: the full menu as a vertical drawer from the left. Fixed to the viewport (the dock has no transform). */}
+      {menuOpen && <>
+        <button className="merchant-mobile-drawer-backdrop" type="button" aria-label="Đóng menu" tabIndex={-1} onClick={() => setMenuOpen(false)} />
+        <div className="merchant-mobile-drawer" id="dashboard-mobile-menu" role="dialog" aria-modal="true" aria-label="Menu cửa hàng">
+          <div className="merchant-mobile-drawer-head">
+            <b>{storeName ?? platformName}</b>
+            <button ref={menuClose} type="button" aria-label="Đóng menu" onClick={() => setMenuOpen(false)}>×</button>
+          </div>
+          <nav aria-label="Tất cả chức năng">
+            {menuGroups.map((group) => <section className="merchant-sidebar-group" key={group.label} aria-label={group.label}><h2>{group.label}</h2>{group.items.map(renderLink)}</section>)}
+          </nav>
+        </div>
+      </>}
       <div className="admin-sidebar-bottom">
         {storeName && <span className="merchant-store-pill"><span /> {storeName}</span>}
         <Link href="/">← Về trang chủ</Link>

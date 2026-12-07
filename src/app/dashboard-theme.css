@@ -75,7 +75,8 @@ html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar :is(.order-no
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-search { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; }
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-search input { color: var(--dk-ink) !important; }
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-search kbd { border-color: var(--dk-line-strong) !important; background: var(--dk-surface) !important; color: var(--dk-ink-2) !important; }
-html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-store > b { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-store > a > b { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-menu { background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; }
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .order-sound-reminder { border-color: #7a5a14 !important; background: #2b2210 !important; color: #f8cf6a !important; }
 html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-trigger:hover,
 html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-trigger[aria-expanded="true"] { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; }
@@ -96,21 +97,25 @@ html[data-theme="dark"] .merchant-dashboard-shell .order-notification-item.unrea
 html[data-theme="dark"] .merchant-dashboard-shell .order-notification-item:hover { background: var(--dk-hover) !important; }
 html[data-theme="dark"] .merchant-dashboard-shell .order-notification-popover footer button { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; }
 
-/* ---- Merchant mobile bottom bar and "Cài đặt" sheet --------------------- */
+/* ---- Merchant mobile bottom bar and menu drawer ------------------------- */
 @media (max-width: 760px) {
   html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar { border-color: var(--dk-line) !important; background: var(--dk-surface) !important; box-shadow: 0 12px 32px rgb(0 0 0 / 50%) !important; }
-  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main .admin-sidebar-link, .sidebar-settings-toggle) { color: var(--dk-ink-2) !important; }
-  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main, .sidebar-settings-toggle) .admin-sidebar-icon { color: var(--dk-ink-2) !important; }
-  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main .admin-sidebar-link.active, .sidebar-settings-toggle.active, .sidebar-settings-toggle[aria-expanded="true"]) { color: var(--dk-accent) !important; }
-  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar :is(.sidebar-mobile-main .admin-sidebar-link.active, .sidebar-settings-toggle.active, .sidebar-settings-toggle[aria-expanded="true"]) .admin-sidebar-icon { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-link { color: var(--dk-ink-2) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-icon { color: var(--dk-ink-2) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-link.active { color: var(--dk-accent) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-link.active .admin-sidebar-icon { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
   html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .merchant-sidebar-order-badge { border-color: var(--dk-surface) !important; }
-  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-settings-menu.merchant-mobile-sheet { border-color: var(--dk-line) !important; background: var(--dk-surface) !important; }
-  html[data-theme="dark"] .merchant-dashboard-shell .merchant-mobile-sheet-head { background: var(--dk-surface) !important; }
-  html[data-theme="dark"] .merchant-dashboard-shell .merchant-mobile-sheet-head b { color: var(--dk-ink) !important; }
-  html[data-theme="dark"] .merchant-dashboard-shell .merchant-mobile-sheet-head button { background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
-  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet .admin-sidebar-link { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; }
-  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet .admin-sidebar-link.active { border-color: #2f5ea8 !important; background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
-  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-sheet .admin-sidebar-icon { color: var(--dk-accent) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer { background: var(--dk-surface) !important; box-shadow: 18px 0 48px rgb(0 0 0 / 55%) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell .merchant-mobile-drawer-backdrop { background: rgb(0 0 0 / 55%) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell .merchant-mobile-drawer-head { border-color: var(--dk-line) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell .merchant-mobile-drawer-head b { color: var(--dk-ink) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell .merchant-mobile-drawer-head button { background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-sidebar-group h2 { color: var(--dk-ink-3) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link { color: var(--dk-ink) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-icon { color: var(--dk-ink-2) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link:active { background: var(--dk-surface-2) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link.active { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link.active .admin-sidebar-icon { color: var(--dk-accent) !important; }
 }
 
 /* ---- System monitoring (built on --mon-* tokens) ------------------------ */

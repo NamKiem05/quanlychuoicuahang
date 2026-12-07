@@ -7,6 +7,7 @@ import LoadingScreen from "@/components/ui/loading-screen";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import DashboardAccountMenu from "./account-menu";
 import DashboardSidebar from "./dashboard-sidebar";
+import MobileMenuButton from "./mobile-menu-button";
 import OrderNotificationBell from "./order-notification-bell";
 import { getMerchantContext } from "./data";
 import StoreAdminChat from "@/components/chat/store-admin-chat";
@@ -77,11 +78,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} initialOpenTables={openTables} planFeatures={planFeatures} permissions={permissions} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
-          {/* Mobile only (the search is hidden there): which store is being managed. */}
-          <Link className="merchant-topbar-store" href="/dashboard" aria-label={`${store.name} - tổng quan cửa hàng`}>
-            <span aria-hidden="true">{store.name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>
-            <b>{store.name}</b>
-          </Link>
+          {/* Phones only (the search and sidebar are hidden there): the menu button and the store being managed. */}
+          <div className="merchant-topbar-store">
+            <MobileMenuButton />
+            <Link href="/dashboard" aria-label={`${store.name} - tổng quan cửa hàng`}><b>{store.name}</b></Link>
+          </div>
           {canOpenDashboardPath(permissions, "/dashboard/orders") && <form className="admin-topbar-search merchant-topbar-search" action="/dashboard/orders" role="search">
             <SidebarIcon name="search" />
             <input aria-label="Tìm kiếm đơn hàng" type="search" name="q" placeholder="Tìm kiếm đơn hàng, khách hàng..." />

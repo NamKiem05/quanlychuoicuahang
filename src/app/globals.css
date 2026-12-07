@@ -2023,10 +2023,6 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
   .merchant-dashboard-shell .admin-sidebar-link { color: #c8e1d1; }
   .merchant-dashboard-shell .admin-sidebar-icon { color: #9ec9ae; }
   .merchant-dashboard-shell .admin-sidebar-link.active { background: #11804d; color: #fff; }
-  .merchant-dashboard-shell .sidebar-mobile-settings-menu { border-color: #d9e8de !important; background: #fff !important; }
-  .merchant-dashboard-shell .sidebar-mobile-settings-menu .admin-sidebar-link { color: #536b5b !important; }
-  .merchant-dashboard-shell .sidebar-mobile-settings-menu .admin-sidebar-link.active { background: #e8f6ec !important; color: #087647 !important; }
-  .merchant-dashboard-shell .sidebar-mobile-settings-menu .admin-sidebar-icon { color: #16834e !important; }
   .merchant-dashboard-shell .admin-topbar { height: 58px; padding: 0 12px; }
   .merchant-dashboard-shell .merchant-topbar-search { width: auto; min-width: 0; flex: 1; height: 36px; margin-right: 9px; padding: 0 9px; }
   .merchant-dashboard-shell .merchant-topbar-search > span { font-size: 20px; }
@@ -2427,10 +2423,6 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
   .merchant-dashboard-shell.admin-platform-shell .admin-sidebar-link { min-height: 53px; border-radius: 9px; color: #c5d0df; }
   .merchant-dashboard-shell.admin-platform-shell .admin-sidebar-icon { color: #c5d0df; }
   .merchant-dashboard-shell.admin-platform-shell .admin-sidebar-link.active { background: #216cdb; color: #fff; }
-  .merchant-dashboard-shell.admin-platform-shell .sidebar-mobile-settings-menu { border-color: #dfe6f0 !important; background: #fff !important; }
-  .merchant-dashboard-shell.admin-platform-shell .sidebar-mobile-settings-menu .admin-sidebar-link { color: #53647c !important; }
-  .merchant-dashboard-shell.admin-platform-shell .sidebar-mobile-settings-menu .admin-sidebar-link.active { background: #e8f0ff !important; color: #175fce !important; }
-  .merchant-dashboard-shell.admin-platform-shell .sidebar-mobile-settings-menu .admin-sidebar-icon { color: #216bd0 !important; }
 
   .merchant-dashboard-shell.admin-platform-shell .admin-topbar { height: 60px; padding: 0 13px; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar-search { width: min(100%, 340px); height: 37px; }
