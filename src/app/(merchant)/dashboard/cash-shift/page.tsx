@@ -80,7 +80,7 @@ export default async function CashShiftPage({ searchParams }: { searchParams: Pr
 
       {open ? summary ? <ShiftBoard open={open} summary={summary} previous={previous} payments={payments} /> : <p className="admin-error" role="alert">Chưa tính được tiền của ca. Vui lòng tải lại trang.</p>
         : <>
-          <p className="cs-locked-note"><Icon name="clock" /> Bạn chưa mở ca. Bấm <b>Bắt đầu ca</b> ở góc phải để đếm tiền đầu ca và bắt đầu nhận tiền.</p>
+          <p className="cs-locked-note"><Icon name="clock" /><span>Bạn chưa mở ca. Bấm <b>Bắt đầu ca</b> ở góc phải để đếm tiền đầu ca và bắt đầu nhận tiền.</span></p>
           {/* A preview of the shift board, dimmed and out of reach (inert) until a shift is opened. */}
           <div className="cs-locked" inert><ShiftBoard open={null} summary={emptySummary} previous={null} payments={[]} /></div>
         </>}

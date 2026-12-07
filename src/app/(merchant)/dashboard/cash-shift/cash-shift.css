@@ -194,6 +194,12 @@
   .cs-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cs-board { grid-template-columns: 1fr; }
 }
+/* Tablets keep the sidebar, so the count card is ~430px: two bill columns left the steppers no room
+   (the + button was cut off). One column until the card is wide enough. */
+@media (max-width: 900px) {
+  .cs-bills { grid-template-columns: 1fr; }
+  .cs-bill:last-child:nth-child(odd) { max-width: none; }
+}
 @media (max-width: 640px) {
   .cs-card, .cs-count-card { padding: 14px; }
   .cs-kpis { grid-template-columns: 1fr; }

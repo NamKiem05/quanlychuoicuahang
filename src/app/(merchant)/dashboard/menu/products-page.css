@@ -39,7 +39,8 @@
 .products-category-card { position: sticky; top: 84px; min-width: 0; }
 
 /* Toolbar: search, status and category filters */
-.products-toolbar { display: grid; gap: 12px; margin-bottom: 16px; }
+/* minmax(0, 1fr): the status tabs scroll sideways instead of widening the toolbar past the card on phones. */
+.products-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 16px; }
 .products-toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .products-search { position: relative; display: block; flex: 1 1 240px; min-width: 0; }
 .products-search > span { position: absolute; top: 50%; left: 13px; color: #8a9bb1; font-size: 17px; transform: translateY(-52%); pointer-events: none; }
@@ -178,7 +179,8 @@
   .products-card-heading { margin-bottom: 12px; }
   .products-card-heading h2 { font-size: 17px; }
   .products-card-heading p { font-size: 12.5px; }
-  .products-toolbar-row { flex-direction: column; align-items: stretch; }
+  /* nowrap: a wrapping column takes the widest child (the status tabs) as its width, past the card. */
+  .products-toolbar-row { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
   .products-select-toggle { margin-left: 0; }
   .products-bulk-actions { width: 100%; }
   .products-bulk-move { flex: 1 1 100%; }

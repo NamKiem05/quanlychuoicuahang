@@ -1,5 +1,5 @@
 // Responsive audit: opens each page at phone, tablet and desktop widths, takes a screenshot and measures
-// layout problems. Read only: it signs in and navigates, it never clicks a button that changes data.
+// layout problems (wider than the screen, cut off inside a card, small targets, small text). Read only: it signs in and navigates, it never clicks a button that changes data.
 //
 //   1. npm run dev                (against the TEST project, see .env.development.local)
 //   2. npm run audit:responsive   [-- --only=dashboard/kitchen,dashboard/menu] [-- --viewports=phone,tablet]
@@ -89,6 +89,26 @@ function measure(touch) {
     overflowing.push({ element: path(element), right: Math.round(rect.right + scrollX), width: Math.round(rect.width) });
   }
 
+  // Cut off: a control or heading that runs past an ancestor hiding its overflow (a card with
+  // overflow: hidden), so the page does not get wider and the overflow check above misses it.
+  // Inside a horizontal scroller (tabs, chips) running past the edge is expected and skipped.
+  const cutOff = [];
+  for (const element of document.querySelectorAll("input:not([type=hidden]), select, textarea, button, a[href], h1, h2, h3")) {
+    const rect = element.getBoundingClientRect();
+    if (!rect.width || !visible(element)) continue;
+    for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+      const overflowX = getComputedStyle(node).overflowX;
+      if (/(auto|scroll)/.test(overflowX)) break;
+      if (/(hidden|clip)/.test(overflowX)) {
+        const edge = node.getBoundingClientRect();
+        if (rect.right > edge.right + 1 || rect.left < edge.left - 1) {
+          cutOff.push({ element: path(element), by: Math.round(Math.max(rect.right - edge.right, edge.left - rect.left)), clipper: label(node) });
+        }
+        break;
+      }
+    }
+  }
+
   const smallTargets = [];
   if (touch) {
     for (const element of document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea, [role=button], summary, label:has(> input[type=checkbox])")) {
@@ -116,6 +136,8 @@ function measure(touch) {
     clientWidth: width,
     scrollWidth: document.documentElement.scrollWidth,
     overflowing: overflowing.slice(0, 12),
+    cutOff: cutOff.slice(0, 12),
+    cutOffCount: cutOff.length,
     smallTargets: smallTargets.slice(0, 25),
     smallTargetCount: smallTargets.length,
     tinyText: [...tinyText].slice(0, 20).map(([key, text]) => ({ element: key, text })),
@@ -176,7 +198,7 @@ async function main() {
         const height = await page.evaluate(() => document.documentElement.scrollHeight);
         await page.screenshot({ path: file, fullPage: height <= 5_000, clip: height > 5_000 ? { x: 0, y: 0, width: viewport.width, height: 5_000 } : undefined });
         results.push({ viewport: viewportName, route: `/${route}`, status: response?.status() ?? 0, finalPath, screenshot: file, ...metrics });
-        const flag = metrics.scrollWidth > metrics.clientWidth ? `OVERFLOW +${metrics.scrollWidth - metrics.clientWidth}px` : "ok";
+        const flag = metrics.scrollWidth > metrics.clientWidth ? `OVERFLOW +${metrics.scrollWidth - metrics.clientWidth}px` : metrics.cutOffCount ? `CUT OFF ${metrics.cutOffCount}` : "ok";
         console.log(`${viewportName.padEnd(16)} /${route.padEnd(28)} ${flag.padEnd(16)} small targets ${metrics.smallTargetCount}, tiny text ${metrics.tinyTextCount}${finalPath !== `/${route}` ? `  (→ ${finalPath})` : ""}`);
       } catch (error) {
         results.push({ viewport: viewportName, route: `/${route}`, error: String(error).slice(0, 300) });
@@ -191,10 +213,11 @@ async function main() {
   const lines = ["# Responsive audit", "", `${new Date().toISOString()} · ${baseUrl}`, ""];
   for (const result of results) {
     const over = result.scrollWidth > result.clientWidth;
-    if (!result.error && !over && !result.smallTargetCount && !result.tinyTextCount) continue;
+    if (!result.error && !over && !result.cutOffCount && !result.smallTargetCount && !result.tinyTextCount) continue;
     lines.push(`## ${result.viewport} ${result.route}`, "");
     if (result.error) lines.push(`- ERROR: ${result.error}`);
     if (over) lines.push(`- **Overflow** ${result.scrollWidth}px on a ${result.clientWidth}px screen:`, ...result.overflowing.map((item) => `  - \`${item.element}\` right ${item.right}, width ${item.width}`));
+    if (result.cutOffCount) lines.push(`- **Cut off** (runs past a box that hides overflow): ${result.cutOffCount}`, ...result.cutOff.map((item) => `  - \`${item.element}\` ${item.by}px past \`${item.clipper}\``));
     if (result.smallTargetCount) lines.push(`- Small touch targets (< 32px): ${result.smallTargetCount}`, ...result.smallTargets.slice(0, 8).map((item) => `  - \`${item.element}\` ${item.size} "${item.text}"`));
     if (result.tinyTextCount) lines.push(`- Text under 12px: ${result.tinyTextCount} styles`, ...result.tinyText.slice(0, 6).map((item) => `  - \`${item.element}\` "${item.text}"`));
     lines.push("");
