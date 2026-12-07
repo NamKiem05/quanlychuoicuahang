@@ -293,6 +293,9 @@ export default function StorefrontClient({ store, categories, products, bestsell
   const [cartBump, setCartBump] = useState(0);
   const [cartToast, setCartToast] = useState<{ key: number; text: string } | null>(null);
   const [headerScrolled, setHeaderScrolled] = useState(false);
+  // Phones: the search box stays hidden behind a magnifier button next to the cart until tapped.
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!activePanel) return;
@@ -970,7 +973,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
         onPromoInput={(value) => { setPromotionCodeInput(value); setAppliedPromotion(null); setPromotionFeedback(null); }}
         onPromoApply={() => { void applyPromotion(); }} onPromoClear={() => { setAppliedPromotion(null); setPromotionCodeInput(""); setPromotionFeedback(null); }}
       />} renderCart={(openDetail) => <RetailCart appearance={cartAppearance} lines={cartLines} cartCount={cartCount} subtotal={cartTotal} discount={promotionDiscount} appliedCode={promotionForCart?.code ?? null} promotionInput={promotionCodeInput} promotionFeedback={promotionFeedback} promotionStale={Boolean(appliedPromotion && !promotionForCart)} applying={isApplyingPromotion} acceptsOrders={acceptsOrders} checkoutError={retailCheckoutError} recommendations={products.filter((product) => !cart.some((line) => line.productId === product.id))} onChange={changeQuantity} onPromotionInput={(value) => { setPromotionCodeInput(value); setAppliedPromotion(null); setPromotionFeedback(null); }} onApply={() => { void applyPromotion(); }} onClear={() => { setAppliedPromotion(null); setPromotionCodeInput(""); setPromotionFeedback(null); }} onContinue={() => { setRetailCartView(false); resetMenu(true); }} onCheckout={(trigger) => { void startRetailCheckout(trigger); }} onDetail={openDetail} />} cartQuantity={(id) => cart.filter((line) => line.productId === id).reduce((sum, line) => sum + line.quantity, 0)} /> : <>
-      <header className={`site-header${headerScrolled ? " is-scrolled" : ""}`}>
+      <header className={`site-header${headerScrolled ? " is-scrolled" : ""}${mobileSearchOpen ? " is-search-open" : ""}`}>
         <h1 className="storefront-brand-heading">
           <a className="brand" href="#top" onClick={() => resetMenu(false)}>
             {store.logo_url
@@ -986,10 +989,14 @@ export default function StorefrontClient({ store, categories, products, bestsell
           {isSectionVisible("reviews") && <a href="#reviews">Đánh giá</a>}
           <a href="#footer">Liên hệ</a>
         </nav>
-        <form className="search-box" aria-label="Tìm trong thực đơn" role="search" onSubmit={submitMenuSearch}>
+        <form className="search-box" id="storefront-search" aria-label="Tìm trong thực đơn" role="search" onSubmit={submitMenuSearch}>
           <button type="submit" aria-label="Xem kết quả tìm món"><SidebarIcon name="search" /></button>
-          <input type="search" placeholder="Tìm món ăn…" value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Tìm món ăn" />
+          <input ref={searchInputRef} type="search" placeholder="Tìm món ăn…" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape" && !search) setMobileSearchOpen(false); }} aria-label="Tìm món ăn" />
         </form>
+        <button className="sf-search-toggle" type="button" aria-expanded={mobileSearchOpen} aria-controls="storefront-search" aria-label={mobileSearchOpen ? "Đóng tìm kiếm" : "Tìm món"}
+          onClick={() => { const next = !mobileSearchOpen; setMobileSearchOpen(next); if (next) window.requestAnimationFrame(() => searchInputRef.current?.focus()); else setSearch(""); }}>
+          <SidebarIcon name={mobileSearchOpen ? "close" : "search"} />
+        </button>
         <button ref={cartButtonRef} className={`cart-button${cartBump ? " is-bumped" : ""}`} key={`cart-${cartBump}`} type="button" onClick={(event) => openCart(event.currentTarget)} aria-label={`Giỏ hàng, ${cartCount} món`}>
           <SidebarIcon name="cart" />
           {cartCount > 0 && <span className="cart-count" aria-hidden="true">{cartCount}</span>}
