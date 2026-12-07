@@ -1002,7 +1002,12 @@ export default function StorefrontClient({ store, categories, products, bestsell
 
       {isSectionVisible("hero") && (
         <div className="storefront-banner" style={{ order: contentOrder("hero") }}>
-          <div className={`storefront-banner-fallback sf-hero${covers.length ? " has-covers" : ""}`}>
+          {covers.length ? (<>
+            {store.managedTheme?.headline && <h2 className="theme-live-headline">{store.managedTheme.headline}</h2>}
+            {/* The owner's banners (1600 × 480) take the whole hero, as their own artwork usually carries the text. */}
+            <StoreBannerSlideshow key={covers.join("|")} urls={covers} storeName={store.name} href="#menu" onOpenMenu={() => resetMenu(true)} />
+          </>) : (
+          <div className="storefront-banner-fallback sf-hero">
             <div className="storefront-hero-copy">
               <span className={`storefront-hero-status${acceptsOrders ? " is-open" : ""}`}><i aria-hidden="true" />{acceptsOrders ? "Đang nhận đơn" : closedMessage}</span>
               <h2>{store.managedTheme?.headline || store.name}</h2>
@@ -1013,11 +1018,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
                 {store.phone && <a className="storefront-ghost-button" href={`tel:${store.phone}`}><SidebarIcon name="support" />Gọi quán</a>}
               </div>
             </div>
-            {covers.length ? (
-              <div className="sf-hero-media">
-                <StoreBannerSlideshow key={covers.join("|")} urls={covers} storeName={store.name} href="#menu" onOpenMenu={() => resetMenu(true)} />
-              </div>
-            ) : heroImage ? (
+            {heroImage ? (
               <span className="sf-hero-dish" aria-hidden="true">
                 <Image src={heroImage} alt="" fill sizes="(max-width: 640px) 80vw, 420px" loading="eager" unoptimized />
               </span>
@@ -1029,6 +1030,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
               </span>
             )}
           </div>
+          )}
         </div>
       )}
 
