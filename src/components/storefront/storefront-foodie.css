@@ -5,6 +5,10 @@
    and shapes from the style variables (--store-style-*), so every colour and style still applies.
    ========================================================================== */
 
+/* White page: also behind the page (overscroll, short pages) and in the footer. */
+body:has(main.storefront-home:not(.is-retail)) { background: #fff; }
+.storefront-home:not(.is-retail) > #footer.storefront-footer { background: #fff; }
+
 /* Header */
 .storefront-home > .site-header .cart-button { background: var(--theme-soft); color: var(--green); }
 .storefront-home > .site-header .cart-button:hover { background: color-mix(in srgb, var(--accent) 16%, white); }
