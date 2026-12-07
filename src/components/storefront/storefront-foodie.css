@@ -70,6 +70,11 @@
 .sf-promo-art { position: absolute; z-index: -1; top: 50%; right: clamp(18px, 4vw, 56px); width: clamp(120px, 15vw, 190px); aspect-ratio: 1; overflow: hidden; border: 6px solid rgb(255 255 255 / 35%); border-radius: 50%; transform: translateY(-50%); }
 .sf-promo-art img { object-fit: cover; }
 
+/* Desktop: categories spread over the full width (falls back to left-aligned scrolling when they do not fit). */
+@media (min-width: 961px) {
+  .storefront-home .sf-category-tiles { justify-content: space-between; }
+}
+
 /* Bottom tab bar (phones only) */
 .sf-tabbar { display: none; }
 
