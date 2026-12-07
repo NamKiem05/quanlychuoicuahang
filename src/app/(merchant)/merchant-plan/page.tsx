@@ -11,6 +11,7 @@ import { payMerchantPlanWithVnpay, requestMerchantPlan } from "./actions";
 import PaymentRefresh from "./payment-refresh";
 import CancelPayment from "./cancel-payment";
 import PaymentMethodPicker from "./payment-method-picker";
+import PlanPeriodTabs from "./plan-period-tabs";
 import "./merchant-plan.css";
 
 export const metadata: Metadata = { title: "Gói dịch vụ | Gần Đây" };
@@ -91,8 +92,9 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
         <form action={signOut}><button className="merchant-plan-signout">Đăng xuất</button></form>
       </header>
       <div className="merchant-plan-heading">
-        <span className="merchant-plan-symbol"><SidebarIcon name="payment" /></span>
-        <h1>Gói dịch vụ của cửa hàng</h1>
+        <span className="merchant-plan-kicker">Bảng giá dịch vụ</span>
+        <h1>{pending.data ? "Hoàn tất thanh toán gói dịch vụ" : "Chọn gói dịch vụ phù hợp với bạn"}</h1>
+        {!pending.data && <p>Thanh toán theo kỳ, nâng cấp hoặc đổi gói bất cứ lúc nào.</p>}
       </div>
       {message && <p className="merchant-plan-notice" role="status">{message}</p>}
       {Array.isArray(invoices.data) && invoices.data.length > 0 && <section id="hoa-don" className="merchant-plan-payment">
@@ -169,29 +171,26 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
             <section aria-label={plan ? "Gia hạn hoặc đổi gói" : "Chọn gói dịch vụ"}>
               <p className="merchant-plan-intro">{plan ? "Gia hạn, nâng cấp ngay hoặc chọn gói khác cho kỳ tiếp theo." : store ? "Chọn gói dịch vụ để gia hạn cửa hàng." : "Chọn gói và thanh toán kỳ đầu tiên để mở quyền tạo gian hàng."}</p>
               {!plan && !onSale.length && <p className="merchant-plan-notice" role="status">Hiện chưa có gói nào đang mở bán. Vui lòng quay lại sau.</p>}
-              <div className="merchant-plan-grid">
-                {!plan && onSale.map((option) => (
-                  <PlanCard key={option.code} option={option} preferred={option.code === preferredPlan?.code}
-                    note={trialDays(option) ? `Dùng thử miễn phí ${trialDays(option)} ngày, không cần chuyển khoản. Sau đó thanh toán để dùng tiếp.` : undefined}>
-                    <PlanButton code={option.code} label={trialDays(option) ? `Dùng thử miễn phí ${trialDays(option)} ngày` : `Chọn ${option.name}`} />
-                  </PlanCard>
-                ))}
-                {renewal && (
-                  <PlanCard option={renewal} preferred={false} note={trialActive ? `Thanh toán ${renewal.billing_months} tháng để dùng tiếp, bắt đầu khi hết thời gian dùng thử.` : `Gia hạn thêm ${renewal.billing_months} tháng, tính từ ngày hết hạn hiện tại.`}>
-                    <PlanButton code={renewal.code} label={trialActive ? "Thanh toán để dùng tiếp" : methods.sepay ? "Tạo mã QR gia hạn" : "Gia hạn"} />
-                  </PlanCard>
-                )}
-                {upgrades.map((option) => (
-                  <PlanCard key={option.code} option={option} preferred={false} note="Nâng cấp ngay: trả phần chênh lệch theo thời gian còn lại, giữ nguyên ngày hết hạn.">
-                    <PlanButton code={option.code} label={`Nâng cấp lên ${option.name}`} />
-                  </PlanCard>
-                ))}
-                {switches.map((option) => (
-                  <PlanCard key={option.code} option={option} preferred={false} note={trialActive ? "Bắt đầu khi hết thời gian dùng thử." : "Áp dụng từ kỳ tiếp theo, khi gói hiện tại hết hạn."}>
-                    <PlanButton code={option.code} label={`Chuyển sang ${option.name} từ kỳ sau`} />
-                  </PlanCard>
-                ))}
-              </div>
+              <PlanCatalog entries={plan ? [
+                ...(renewal ? [{
+                  option: renewal, badge: "Gói hiện tại",
+                  note: trialActive ? `Thanh toán ${renewal.billing_months} tháng để dùng tiếp, bắt đầu khi hết thời gian dùng thử.` : `Gia hạn thêm ${renewal.billing_months} tháng, tính từ ngày hết hạn hiện tại.`,
+                  action: <PlanButton code={renewal.code} label={trialActive ? "Thanh toán để dùng tiếp" : methods.sepay ? "Tạo mã QR gia hạn" : "Gia hạn"} />,
+                }] : []),
+                ...upgrades.map((option) => ({
+                  option, note: "Nâng cấp ngay: trả phần chênh lệch theo thời gian còn lại, giữ nguyên ngày hết hạn.",
+                  action: <PlanButton code={option.code} label={`Nâng cấp lên ${option.name}`} />,
+                })),
+                ...switches.map((option) => ({
+                  option, note: trialActive ? "Bắt đầu khi hết thời gian dùng thử." : "Áp dụng từ kỳ tiếp theo, khi gói hiện tại hết hạn.",
+                  action: <PlanButton code={option.code} label={`Chuyển sang ${option.name} từ kỳ sau`} />,
+                })),
+              ] : onSale.map((option) => ({
+                option, badge: option.code === preferredPlan?.code ? "Đã chọn khi đăng ký" : undefined,
+                note: trialDays(option) ? `Dùng thử miễn phí ${trialDays(option)} ngày, không cần chuyển khoản. Sau đó thanh toán để dùng tiếp.` : undefined,
+                action: <PlanButton code={option.code} label={trialDays(option) ? `Dùng thử miễn phí ${trialDays(option)} ngày` : `Chọn ${option.name}`} />,
+              }))} />
+              <PlanAssurances />
             </section>
           ) : (
             <>
@@ -205,13 +204,60 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
   );
 }
 
+/** Plans shown without a buy button (payments closed or not loaded). */
 function PlanOptions({ plans, preferredCode }: { plans: ServicePlan[]; preferredCode?: string }) {
+  return <PlanCatalog entries={plans.map((option) => ({ option, badge: option.code === preferredCode ? "Đã chọn khi đăng ký" : undefined }))} />;
+}
+
+type PlanEntry = { option: ServicePlan; badge?: string; note?: string; action?: React.ReactNode };
+
+/**
+ * The plan cards. One card stands out: the plan with a badge (chosen at sign-up or the current plan),
+ * otherwise the one with the most paid features, labelled as such — the badge always states a fact.
+ * Plans of several billing lengths (monthly, yearly) get a period switch instead of one long grid.
+ */
+function PlanCatalog({ entries }: { entries: PlanEntry[] }) {
+  if (!entries.length) return null;
+  const mostFeatures = Math.max(...entries.map((entry) => entry.option.features.length));
+  const richest = entries.filter((entry) => entry.option.features.length === mostFeatures);
+  const featured = entries.find((entry) => entry.badge)
+    ?? (entries.length > 1 && richest.length === 1 ? richest[0] : undefined);
+  const featuredBadge = featured?.badge ?? (featured ? "Nhiều tính năng nhất" : undefined);
+  // Icon tint by price rank, cheapest first, so the same plan keeps its colour on every visit.
+  const byPrice = [...new Set(entries.map((entry) => monthlyPrice(entry.option)))].sort((a, b) => a - b);
+  const card = (entry: PlanEntry) => (
+    <PlanCard key={entry.option.code} option={entry.option} note={entry.note}
+      tier={byPrice.indexOf(monthlyPrice(entry.option)) % planTiers.length}
+      featured={entry === featured} badge={entry === featured ? featuredBadge : entry.badge}>
+      {entry.action}
+    </PlanCard>
+  );
+
+  const periods = [...new Set(entries.map((entry) => entry.option.billing_months))].sort((a, b) => a - b);
+  if (periods.length === 1) return <div className="merchant-plan-grid">{entries.map(card)}</div>;
   return (
-    <div className="merchant-plan-grid">
-      {plans.map((option) => (
-        <PlanCard option={option} preferred={option.code === preferredCode} key={option.code} />
-      ))}
-    </div>
+    <PlanPeriodTabs initialMonths={featured?.option.billing_months ?? periods[0]} tabs={periods.map((months) => ({
+      months,
+      label: months === 1 ? "Thanh toán theo tháng" : months === 12 ? "Thanh toán theo năm" : `Thanh toán ${months} tháng`,
+      content: <div className="merchant-plan-grid">{entries.filter((entry) => entry.option.billing_months === months).map(card)}</div>,
+    }))} />
+  );
+}
+
+const planTiers = ["store", "layers", "chart", "warehouse"] as const;
+
+/** What every plan comes with; each line is something the platform actually does. */
+function PlanAssurances() {
+  const items = [
+    { icon: "lock", title: "Bảo mật dữ liệu", text: "Dữ liệu mỗi cửa hàng tách riêng, kết nối được mã hóa." },
+    { icon: "pulse", title: "Kích hoạt ngay", text: "Gói mở ngay khi hệ thống xác nhận thanh toán." },
+    { icon: "swap", title: "Linh hoạt nâng cấp", text: "Nâng cấp ngay hoặc đổi gói từ kỳ sau." },
+    { icon: "headset", title: "Hỗ trợ qua chat", text: "Nhắn đội ngũ GrowDesk ngay trong trang quản lý." },
+  ] as const;
+  return (
+    <ul className="merchant-plan-assurances" aria-label="Quyền lợi chung của các gói">
+      {items.map((item) => <li key={item.title}><SidebarIcon name={item.icon} /><div><b>{item.title}</b><span>{item.text}</span></div></li>)}
+    </ul>
   );
 }
 
@@ -224,25 +270,25 @@ function PlanButton({ code, label }: { code: string; label: string }) {
   );
 }
 
-function PlanCard({ option, preferred, note, children }: {
+function PlanCard({ option, tier, featured, badge, note, children }: {
   option: ServicePlan;
-  preferred: boolean;
+  tier: number;
+  featured: boolean;
+  badge?: string;
   note?: string;
   children?: React.ReactNode;
 }) {
   // Highlights written by the admin; without them, list the paid features the plan unlocks.
   const lines = option.highlights.length ? option.highlights : option.features.map(planFeatureLabel);
   return (
-    <article className="merchant-plan-card" data-plan={option.code} data-tone={option.features.length ? "premium" : "standard"} data-preferred={preferred}>
-      <div className="merchant-plan-card-top">
-        <span className="merchant-plan-card-icon"><SidebarIcon name={option.features.length ? "promotions" : "store"} /></span>
-        {preferred && <span className="merchant-plan-preferred">Đã chọn khi đăng ký</span>}
-      </div>
+    <article className="merchant-plan-card" data-plan={option.code} data-tier={tier} data-featured={featured || undefined}>
+      {badge && <span className="merchant-plan-badge">{badge}</span>}
+      <span className="merchant-plan-card-icon"><SidebarIcon name={planTiers[tier]} /></span>
       <h2>{option.name}</h2>
+      {option.description && <p className="merchant-plan-card-desc">{option.description}</p>}
       <p className="merchant-plan-price"><strong>{formatPlanAmount(option.price_vnd)}</strong><span>{planPeriodLabel(option.billing_months)}</span></p>
-      {option.description && <p>{option.description}</p>}
-      {note && <p>{note}</p>}
       {lines.length > 0 && <ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul>}
+      {note && <p className="merchant-plan-card-note">{note}</p>}
       {children}
     </article>
   );

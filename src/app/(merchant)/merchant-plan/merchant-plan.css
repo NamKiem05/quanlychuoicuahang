@@ -3,7 +3,7 @@
   --plan-muted: #526982;
   --plan-border: #d8e4f3;
   --plan-blue: #1559b4;
-  --plan-gutter: max(clamp(16px, 5vw, 48px), calc((100% - 920px) / 2));
+  --plan-gutter: max(clamp(16px, 5vw, 48px), calc((100% - 1120px) / 2));
   width: 100%;
   min-height: 100dvh;
   padding: 20px var(--plan-gutter) 52px;
@@ -16,39 +16,61 @@
 .merchant-plan-back:hover { text-decoration: underline; text-underline-offset: 4px; }
 .merchant-plan-signout { min-height: 38px; padding: 6px 13px; border: 1px solid var(--plan-border); border-radius: 8px; background: #fff; color: var(--plan-muted); font-size: 13px; font-weight: 650; cursor: pointer; }
 .merchant-plan-signout:hover { color: var(--plan-blue); border-color: #94b5de; }
-.merchant-plan-heading { display: flex; justify-content: center; align-items: center; gap: 12px; margin: clamp(22px, 4vw, 38px) 0 18px; text-align: center; }
-.merchant-plan-symbol, .merchant-plan-card-icon, .merchant-plan-active-icon { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border-radius: 12px; background: #e7f1ff; color: var(--plan-blue); }
-.merchant-plan-symbol { width: 52px; height: 52px; border: 1px solid #c9dcf6; background: #fafdff; box-shadow: 0 4px 14px #1547810d; }
-.merchant-plan-page :is(.merchant-plan-symbol, .merchant-plan-card-icon) svg { width: 23px; height: 23px; color: currentColor; }
-.merchant-plan-page h1 { margin: 0; font-size: clamp(27px, 4.5vw, 43px); font-weight: 780; letter-spacing: -.035em; line-height: 1.12; }
+/* Heading in the pricing-page style: small pill, large title, one line below. */
+.merchant-plan-heading { display: grid; justify-items: center; gap: 10px; margin: clamp(26px, 5vw, 48px) 0 clamp(20px, 3.5vw, 30px); text-align: center; }
+.merchant-plan-kicker { padding: 6px 14px; border: 1px solid #d3e3fb; border-radius: 999px; background: #eef5ff; color: #1d5fd1; font-size: 12.5px; font-weight: 700; }
+.merchant-plan-page h1 { margin: 0; font-size: clamp(26px, 4.2vw, 40px); font-weight: 800; letter-spacing: -.03em; line-height: 1.15; text-wrap: balance; }
+.merchant-plan-heading > p { margin: 0; color: var(--plan-muted); font-size: clamp(14px, 1.6vw, 16px); }
+.merchant-plan-card-icon, .merchant-plan-active-icon { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border-radius: 12px; background: #e7f1ff; color: var(--plan-blue); }
+.merchant-plan-page .merchant-plan-card-icon svg { width: 23px; height: 23px; color: currentColor; }
 .merchant-plan-page h2 { margin: 0; font-size: clamp(18px, 2.5vw, 23px); font-weight: 750; line-height: 1.26; }
 .merchant-plan-page p { line-height: 1.55; }
 .merchant-plan-intro { margin: 0 0 18px; color: var(--plan-muted); text-align: center; }
 .merchant-plan-notice { margin: 0 0 16px; padding: 14px 18px; border: 1px solid #c9ddf5; border-radius: 11px; background: #edf5ff; font-size: 14px; }
 .merchant-plan-notice[role="alert"] { border-color: #f0dbb3; background: #fff8e9; color: #704814; }
 
-.merchant-plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: clamp(12px, 2.6vw, 22px); }
-.merchant-plan-card { display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: clamp(19px, 3.5vw, 27px); border: 1px solid var(--plan-border); border-radius: 18px; background: #fff; box-shadow: 0 8px 24px #172b460a; }
-.merchant-plan-card[data-tone="premium"] { --plan-muted: #d1e4ff; --plan-border: #ffffff38; background: linear-gradient(145deg, #2257a0, #133465); color: #fff; }
-.merchant-plan-card[data-preferred="true"] { outline: 2px solid #367cd5; outline-offset: 2px; }
-.merchant-plan-card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-.merchant-plan-card[data-tone="premium"] .merchant-plan-card-icon { background: #ffffff23; color: #fff; }
-.merchant-plan-preferred { padding: 4px 9px; border-radius: 999px; background: #e9f2ff; color: #184d8e; font-size: 11px; font-weight: 750; }
-.merchant-plan-card > p { margin: 0; color: var(--plan-muted); }
-.merchant-plan-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
-.merchant-plan-price strong { color: var(--plan-ink); font-size: clamp(32px, 5vw, 44px); font-weight: 800; letter-spacing: -.04em; line-height: 1.06; }
-.merchant-plan-card[data-tone="premium"] .merchant-plan-price strong { color: #fff; }
-.merchant-plan-price span { font-size: 14px; }
-.merchant-plan-card ul { display: grid; gap: 9px; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--plan-border); list-style: none; }
-.merchant-plan-card li { display: flex; align-items: baseline; gap: 9px; font-size: 14px; }
-.merchant-plan-card li::before { content: "✓"; color: var(--plan-blue); font-weight: 750; }
-.merchant-plan-card[data-tone="premium"] li::before { color: #bce1ff; }
-.merchant-plan-card > form { margin-top: auto; padding-top: 5px; }
-.merchant-plan-button { display: inline-flex; min-height: 43px; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; border: 1px solid transparent; border-radius: 9px; background: var(--plan-blue); color: #fff; font-size: 14px; font-weight: 750; cursor: pointer; }
+/* Plan cards: white, one featured card with a violet edge and a badge on its corner. */
+.merchant-plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 300px)); justify-content: center; gap: clamp(12px, 2vw, 20px); }
+.merchant-plan-card { position: relative; display: flex; min-width: 0; flex-direction: column; gap: 10px; padding: 24px 22px 22px; border: 1px solid #e3eaf4; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px -14px #172b4626; }
+.merchant-plan-card[data-featured] { border: 1.5px solid #8b7cf6; background: linear-gradient(180deg, #f6f4ff, #fff 42%); box-shadow: 0 18px 40px -16px #5b4cf04d; }
+.merchant-plan-badge { position: absolute; top: -1px; right: 18px; padding: 5px 12px; border-radius: 0 0 10px 10px; background: #eef5ff; color: #1d5fd1; font-size: 12px; font-weight: 700; }
+.merchant-plan-card[data-featured] .merchant-plan-badge { background: linear-gradient(135deg, #7c6cf6, #5b4cf0); color: #fff; }
+.merchant-plan-card[data-tier="0"] .merchant-plan-card-icon { background: #e6f7ee; color: #16a34a; }
+.merchant-plan-card[data-tier="1"] .merchant-plan-card-icon { background: #e8f0ff; color: #2563eb; }
+.merchant-plan-card[data-tier="2"] .merchant-plan-card-icon { background: #efeaff; color: #6d4cf0; }
+.merchant-plan-card[data-tier="3"] .merchant-plan-card-icon { background: #f1ecff; color: #7c3aed; }
+.merchant-plan-card .merchant-plan-card-icon { margin-bottom: 4px; }
+.merchant-plan-card > p { margin: 0; color: var(--plan-muted); font-size: 14px; }
+.merchant-plan-card .merchant-plan-card-desc { min-height: 3.1em; }
+.merchant-plan-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; margin-top: 4px !important; }
+.merchant-plan-price strong { color: var(--plan-ink); font-size: clamp(28px, 3.4vw, 34px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.merchant-plan-price span { color: var(--plan-muted); font-size: 14px; }
+.merchant-plan-card ul { display: grid; gap: 10px; margin: 6px 0 0; padding: 16px 0 0; border-top: 1px solid #e8eef6; list-style: none; }
+.merchant-plan-card li { position: relative; padding-left: 26px; color: #22364f; font-size: 14px; line-height: 1.45; }
+.merchant-plan-card li::before { content: ""; position: absolute; top: .2em; left: 2px; width: 12px; height: 7px; border-bottom: 2.2px solid #16a34a; border-left: 2.2px solid #16a34a; transform: rotate(-45deg); }
+.merchant-plan-card .merchant-plan-card-note { padding: 9px 11px; border-radius: 10px; background: #f4f7fb; font-size: 13px; line-height: 1.5; }
+.merchant-plan-card > form { margin-top: auto; padding-top: 10px; }
+.merchant-plan-button { display: inline-flex; min-height: 43px; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; border: 1px solid transparent; border-radius: 10px; background: var(--plan-blue); color: #fff; font-size: 14px; font-weight: 750; cursor: pointer; }
 .merchant-plan-button:hover { filter: brightness(.92); }
-.merchant-plan-card .merchant-plan-button { width: 100%; }
-.merchant-plan-card[data-tone="premium"] .merchant-plan-button { background: #fff; color: #17477e; }
+/* In a card: outlined, centred text; the featured card gets the solid gradient. */
+.merchant-plan-card .merchant-plan-button { width: 100%; min-height: 46px; justify-content: center; border-color: #2563eb; background: #fff; color: #1d4ed8; }
+.merchant-plan-card .merchant-plan-button:hover { filter: none; background: #f1f6ff; }
+.merchant-plan-card .merchant-plan-button > span { display: none; }
+.merchant-plan-card[data-featured] .merchant-plan-button { border-color: transparent; background: linear-gradient(135deg, #3b6cf6, #5b4cf0); color: #fff; box-shadow: 0 8px 18px -8px #4f46e5; }
+.merchant-plan-card[data-featured] .merchant-plan-button:hover { background: linear-gradient(135deg, #2f5ee6, #4e3fe0); }
 
+/* Monthly / yearly switch (plan-period-tabs.tsx), only when plans of several lengths are on sale. */
+.merchant-plan-periods { display: flex; width: fit-content; max-width: 100%; margin: 0 auto 22px; padding: 5px; overflow-x: auto; border: 1px solid #e3eaf4; border-radius: 999px; background: #fff; box-shadow: 0 6px 18px -10px #172b4633; }
+.merchant-plan-periods button { min-height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; color: #334155; font: inherit; font-size: 14px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.merchant-plan-periods button[aria-selected="true"] { background: #1d6cf2; color: #fff; box-shadow: 0 6px 14px -6px #1d6cf2; }
+
+/* What every plan comes with. */
+.merchant-plan-assurances { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: clamp(26px, 4vw, 40px) 0 0; padding: 0; list-style: none; }
+.merchant-plan-assurances li { display: flex; align-items: flex-start; gap: 12px; }
+.merchant-plan-assurances svg { width: 26px; height: 26px; flex: none; color: #2563eb; }
+.merchant-plan-assurances div { display: grid; gap: 3px; }
+.merchant-plan-assurances b { font-size: 14px; }
+.merchant-plan-assurances span { color: var(--plan-muted); font-size: 13px; line-height: 1.45; }
 .merchant-plan-active, .merchant-plan-payment { margin: 0 0 20px; padding: clamp(15px, 3vw, 24px); border: 1px solid var(--plan-border); border-radius: 16px; background: #fff; }
 .merchant-plan-active { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border-color: #c6e6d6; background: #f2fbf6; }
 .merchant-plan-active > div { min-width: 0; flex: 1; }
@@ -71,11 +93,10 @@
 .merchant-plan-page .merchant-plan-payment-actions .secondary-submit { min-height: 40px; padding: 7px 12px; border: 1px solid #c9daf0; border-radius: 8px; background: #edf5ff; color: var(--plan-blue); font-size: 13px; font-weight: 700; }
 .merchant-plan-page .merchant-plan-payment-actions .merchant-plan-cancel { border-color: #efd4d4; background: #fff; color: #a12d32; }
 .merchant-plan-page :is(a, button):focus-visible { outline: 2px solid #357cd1; outline-offset: 3px; }
-.merchant-plan-card[data-tone="premium"] button:focus-visible { outline-color: #bce1ff; }
 
 @media (max-width: 540px) {
-  .merchant-plan-heading { text-align: start; }
-  .merchant-plan-symbol { width: 40px; height: 40px; }
+  .merchant-plan-grid { grid-template-columns: 1fr; }
+  .merchant-plan-card .merchant-plan-card-desc { min-height: 0; }
   .merchant-plan-payment .bank-transfer-box { grid-template-columns: 1fr; }
   .merchant-plan-payment .bank-transfer-qr { width: min(100%, 228px); justify-self: center; }
   .merchant-plan-active .merchant-plan-button { width: 100%; }
@@ -111,6 +132,13 @@
 .merchant-plan-vnpay .merchant-plan-button { font: inherit; font-size: 14px; font-weight: 750; }
 @keyframes merchant-plan-reveal { from { opacity: 0; transform: translateY(-4px); } }
 @media (max-width: 560px) { .merchant-plan-method-options { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .merchant-plan-assurances { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .merchant-plan-assurances { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .merchant-plan-method-panel { animation: none; } .merchant-plan-method { transition: none; } }
 .merchant-plan-method-icon.is-logo { width: 44px; height: 44px; padding: 2px; overflow: hidden; border: 1px solid #e3ebf5; background: #fff; }
 .merchant-plan-method-icon.is-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* Phones: the three header links stay on one line each instead of breaking mid-word. */
+@media (max-width: 540px) {
+  .merchant-plan-header { flex-wrap: wrap; }
+  .merchant-plan-back, .merchant-plan-signout { font-size: 13px; white-space: nowrap; }
+}
