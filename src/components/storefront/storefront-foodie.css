@@ -54,8 +54,11 @@
 .storefront-home .sf-dish-badges .product-label.new-label { background: #16a34a; }
 .storefront-home .sf-dish-badges .product-label.sold-out-label { background: #374151; color: #fff; }
 .storefront-home .product-sale-badge { top: 10px; right: 10px; padding: 4px 9px; border-radius: 999px; background: #dc2626; }
-.storefront-home .product-bottom { align-items: center; }
+.storefront-home .product-bottom { align-items: flex-end; }
 .storefront-home .product-bottom strong { color: var(--accent); font-size: clamp(15px, 1.7vw, 20px); font-weight: 800; }
+/* Price block: struck-through original price small, above the sale price. */
+.storefront-home .product-bottom > div { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; }
+.storefront-home .product-bottom .product-original-price { order: -1; margin: 0 0 1px; font-size: 12px; line-height: 1.2; }
 .storefront-home .add-button { display: grid; width: 42px; height: 42px; padding: 0; place-items: center; border-radius: 50%; }
 .storefront-home .add-button:not(:disabled) { border-color: var(--accent); background: var(--accent); box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 32%, transparent); }
 .storefront-home .add-button svg { width: 20px; height: 20px; stroke-width: 2.4; }
