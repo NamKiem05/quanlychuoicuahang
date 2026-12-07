@@ -5,9 +5,8 @@
    and shapes from the style variables (--store-style-*), so every colour and style still applies.
    ========================================================================== */
 
-/* White page: also behind the page (overscroll, short pages) and in the footer. */
+/* White page, also behind it (overscroll, short pages). The footer keeps its light theme tint. */
 body:has(main.storefront-home:not(.is-retail)) { background: #fff; }
-.storefront-home:not(.is-retail) > #footer.storefront-footer { background: #fff; }
 
 /* Header */
 .storefront-home > .site-header .cart-button { background: var(--theme-soft); color: var(--green); }
