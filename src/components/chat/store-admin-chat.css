@@ -79,6 +79,11 @@
 .store-admin-chat .store-admin-chat-launcher svg { width: 21px; height: 21px; }
 
 @media (max-width: 760px) {
+  /* Phones: a round icon-only launcher so it covers as little of the page as possible.
+     The text label (the only class-less span) is hidden; aria-label still names the button.
+     The page reserves room for it above the dock (dashboard-sidebar.css). */
+  .store-admin-chat .store-admin-chat-launcher { width: 48px; height: 48px; justify-content: center; padding: 0; }
+  .store-admin-chat .store-admin-chat-launcher > span:not([class]) { display: none; }
   .store-admin-chat .chat-widget { height: min(520px, calc(100dvh - 170px - env(safe-area-inset-bottom))); }
   .store-admin-chat .chat-widget-toolbar > span { display: none; }
 }
