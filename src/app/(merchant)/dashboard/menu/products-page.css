@@ -196,3 +196,8 @@
   .product-admin-card > .product-actions { top: 5px; right: 5px; }
   .product-admin-card > .product-actions .product-actions-trigger { width: 30px; height: 30px; }
 }
+
+/* Touch screens: the dish card menu button stays at least 36px. */
+@media (pointer: coarse) {
+  .product-admin-card > .product-actions .product-actions-trigger { width: 36px; height: 36px; }
+}

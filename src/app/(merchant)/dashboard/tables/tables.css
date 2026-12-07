@@ -52,7 +52,7 @@
 .tables-card h2 small { margin-left: 6px; color: var(--tables-muted); font-size: 13px; font-weight: 500; }
 .tables-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(90px, 1fr) auto; align-items: end; gap: 12px; }
 .tables-form label { display: grid; gap: 6px; color: var(--tables-muted); font-size: 13px; font-weight: 600; }
-.tables-form :is(input, select) { min-height: 40px; padding: 0 11px; border: 1px solid #d6ddd7; border-radius: 9px; background: #fff; color: var(--tables-ink); font: inherit; font-size: 14px; }
+.tables-form :is(input, select) { width: 100%; min-width: 0; min-height: 40px; padding: 0 11px; border: 1px solid #d6ddd7; border-radius: 9px; background: #fff; color: var(--tables-ink); font: inherit; font-size: 14px; }
 .tables-form :is(input, select):focus { border-color: #087647; outline: 3px solid #08764722; }
 .tables-form-compact { grid-template-columns: 1fr; }
 .tables-list-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
@@ -78,7 +78,7 @@
 .table-tile-danger { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--tables-line); }
 
 @media (max-width: 760px) {
-  .tables-form { grid-template-columns: 1fr 1fr; }
+  .tables-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tables-form > :first-child { grid-column: 1 / -1; }
   .tables-form .tables-button { grid-column: 1 / -1; }
   .tables-form-compact { grid-template-columns: 1fr; }

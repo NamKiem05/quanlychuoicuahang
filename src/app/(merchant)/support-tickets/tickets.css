@@ -128,7 +128,7 @@
 @media (max-width: 600px) {
   .tickets-heading { align-items: stretch; flex-direction: column; }
   .tickets-heading .ticket-create-link { width: 100%; }
-  .tickets-stats { display: flex; gap: 8px; margin: 0 -14px 16px; padding: 2px 14px; overflow-x: auto; scrollbar-width: none; }
+  .tickets-stats { display: flex; gap: 8px; margin: 0 -12px 16px; padding: 2px 12px; overflow-x: auto; scrollbar-width: none; }
   .tickets-stats::-webkit-scrollbar { display: none; }
   .tickets-stat { flex: 0 0 auto; min-width: 112px; padding: 11px 14px 11px 18px; }
   .tickets-stat strong { font-size: 20px; }

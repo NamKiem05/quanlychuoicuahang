@@ -228,3 +228,9 @@
 /* "Chờ nộp" / "Chủ quán đã nhận" of a closed shift (shift-records.tsx). */
 .cs-receipt { display: inline-block; margin-top: 2px; padding: 1px 8px; border-radius: 999px; background: #fff4dc; color: #8a5a00; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .cs-receipt[data-received] { background: #e6f6ec; color: #17794c; }
+
+/* Touch screens: the cashier taps these while counting cash, so 40px targets instead of 30px. */
+@media (pointer: coarse) {
+  .cs-bill-qty { grid-template-columns: 40px 46px 40px; }
+  .cs-bill-qty button { height: 40px; }
+}

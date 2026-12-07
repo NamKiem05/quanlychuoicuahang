@@ -170,3 +170,18 @@
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account-chevron { display: none; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account-avatar { width: 34px; height: 34px; }
 }
+
+/* Tablets and small laptops: the sidebar stays, so the header has ~500px. Icon-only buttons and the
+   avatar without name, as on phones; the search takes the room left. Without this the actions ran
+   14px past the screen at 768px (responsive audit 2026-12-07). */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search { width: auto; min-width: 0; max-width: 340px; flex: 1 1 auto; }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search kbd { display: none; }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-actions { flex: none; }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink { position: relative; width: 36px; justify-content: center; padding: 0; }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink > span { display: none; }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink b { position: absolute; top: -6px; right: -6px; }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder { width: 36px; justify-content: center; padding: 0; }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder > span { display: none; }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account-trigger-copy { display: none; }
+}
