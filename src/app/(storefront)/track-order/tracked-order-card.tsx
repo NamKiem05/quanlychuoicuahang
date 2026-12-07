@@ -22,6 +22,11 @@ export type OrderItem = {
 };
 export type TrackedOrder = {
   public_code: string;
+  /** Added by migration 202612080002; missing on older servers. */
+  customer_name?: string | null;
+  customer_phone?: string | null;
+  /** When the order first reached each status ({ confirmed: ISO time, … }), migration 202612080002. */
+  status_times?: Record<string, string>;
   status: string;
   store_name: string;
   created_at: string;
@@ -90,7 +95,7 @@ export function orderChanged(current: TrackedOrder, next: TrackedOrder) {
     || current.items.some((item, index) => item.review_status !== next.items[index]?.review_status);
 }
 
-function paymentStatusLabel(order: TrackedOrder) {
+export function paymentStatusLabel(order: TrackedOrder) {
   if (order.payment_status === "paid") return isClosedOrder(order.status) ? "Đã nhận tiền · đơn đã đóng" : "Đã xác nhận";
   return isClosedOrder(order.status) ? "Đơn đã đóng" : "Đang chờ xác nhận chuyển khoản";
 }

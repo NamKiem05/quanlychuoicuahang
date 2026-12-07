@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
   readOrderHistorySession, readRememberedOrders, rememberOrder, rememberedOrdersEvent, saveOrderHistorySession,
   type OrderHistorySession,
 } from "@/lib/remembered-orders";
-import TrackedOrderCard, { formatOrderPrice, isOrderLive, orderChanged, orderStatusLabel, type TrackedOrder } from "@/app/(storefront)/track-order/tracked-order-card";
+import { formatOrderPrice, isOrderLive, orderChanged, orderStatusLabel, type TrackedOrder } from "@/app/(storefront)/track-order/tracked-order-card";
 import "@/app/(storefront)/track-order/track-order.css";
 import Image from "next/image";
+import StoreOrderDetail from "./store-order-detail";
 import "./store-orders.css";
 
 type Entry = { order: TrackedOrder; phone: string };
@@ -19,6 +20,25 @@ const maskPhone = (phone: string) => {
   return digits.length > 6 ? `${digits.slice(0, 4)}***${digits.slice(-3)}` : digits;
 };
 const resendAfterMs = 60_000;
+/**
+ * The open order lives in the URL (?don=MO-…), so Back returns to the list and the link can be reloaded.
+ * Read straight from location: pushState below announces changes with an event, Back with popstate.
+ */
+const orderParam = "don";
+const orderUrlEvent = "growdesk:order-url";
+const subscribeOrderUrl = (onChange: () => void) => {
+  window.addEventListener("popstate", onChange);
+  window.addEventListener(orderUrlEvent, onChange);
+  return () => { window.removeEventListener("popstate", onChange); window.removeEventListener(orderUrlEvent, onChange); };
+};
+const readOrderUrl = () => new URLSearchParams(window.location.search).get(orderParam)?.toUpperCase() ?? null;
+function setOrderUrl(code: string | null, push: boolean) {
+  const url = new URL(window.location.href);
+  if (code) url.searchParams.set(orderParam, code); else url.searchParams.delete(orderParam);
+  window.history[push ? "pushState" : "replaceState"](null, "", url.pathname + url.search + url.hash);
+  window.dispatchEvent(new Event(orderUrlEvent));
+}
+
 /** Dish pictures on an order card; the rest show as "+N". */
 const maxThumbs = 3;
 
@@ -60,7 +80,9 @@ export default function StoreOrders({ storeId, storeSlug, storeName, menuHref, o
   const [verifyError, setVerifyError] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(0);
-  const [openCodes, setOpenCodes] = useState<Set<string>>(new Set());
+  const openCode = useSyncExternalStore(subscribeOrderUrl, readOrderUrl, () => null);
+  // True when this page pushed the ?don= entry, so "back" can pop it instead of adding another.
+  const pushedOrderRef = useRef(false);
   const [lookupError, setLookupError] = useState("");
   const [isLookingUp, setIsLookingUp] = useState(false);
 
@@ -161,11 +183,14 @@ export default function StoreOrders({ storeId, storeSlug, storeName, menuHref, o
       if (!entry) return current;
       return new Map(current).set(code, { ...entry, order: update(entry.order) });
     });
-  const toggle = (code: string) => setOpenCodes((current) => {
-    const next = new Set(current);
-    if (next.has(code)) next.delete(code); else next.add(code);
-    return next;
-  });
+  const openOrder = (code: string) => {
+    pushedOrderRef.current = true;
+    setOrderUrl(code, true);
+    window.scrollTo({ top: 0 });
+  };
+  const closeOrder = () => {
+    if (pushedOrderRef.current) { pushedOrderRef.current = false; window.history.back(); } else setOrderUrl(null, false);
+  };
 
   async function sendCode(phone: string, email: string) {
     setVerifyError("");
@@ -240,7 +265,7 @@ export default function StoreOrders({ storeId, storeSlug, storeName, menuHref, o
       }
       rememberOrder(storeId, order.public_code, phone);
       merge([{ order, phone }]);
-      setOpenCodes((current) => new Set(current).add(order.public_code));
+      openOrder(order.public_code);
       form.reset();
     } catch {
       setLookupError("Chưa tra cứu được. Hãy thử lại.");
@@ -255,14 +280,13 @@ export default function StoreOrders({ storeId, storeSlug, storeName, menuHref, o
   const resendIn = step.kind === "code" ? Math.max(0, Math.ceil((step.sentAt + resendAfterMs - now) / 1000)) : 0;
 
   /** One order as a card (type + code + date, store, dish pictures, total); tapping opens the details. */
-  const renderOrder = ({ order, phone }: Entry) => {
-    const open = openCodes.has(order.public_code);
+  const renderOrder = ({ order }: Entry) => {
     const isLive = isOrderLive(order);
     const count = order.items.reduce((sum, item) => sum + item.quantity, 0);
     const hidden = order.items.length - maxThumbs;
     return (
       <li key={order.public_code}>
-        <button type="button" className={`sf-order-card${isLive ? " is-live" : ""}`} aria-expanded={open} aria-controls={`order-${order.public_code}`} onClick={() => toggle(order.public_code)}>
+        <button type="button" className={`sf-order-card${isLive ? " is-live" : ""}`} aria-label={`Xem chi tiết đơn ${order.public_code}`} onClick={() => openOrder(order.public_code)}>
           <span className="sf-order-card-head">
             <span><b>{order.fulfillment === "delivery" ? "Giao hàng" : "Tự đến lấy"}</b> #{order.public_code}</span>
             <time dateTime={order.created_at}>{new Date(order.created_at).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" })}</time>
@@ -288,20 +312,27 @@ export default function StoreOrders({ storeId, storeSlug, storeName, menuHref, o
             </span>
             <span className="sf-order-card-total">
               <b>{formatOrderPrice(order.total_vnd)}</b>
-              <span>{count} món<span aria-hidden="true" className={open ? "is-open" : undefined}>›</span></span>
+              <span>{count} món<span aria-hidden="true">›</span></span>
             </span>
           </span>
         </button>
-        {open && <div id={`order-${order.public_code}`} className="sf-order-detail">
-          <TrackedOrderCard order={order} phone={phone} autoRefresh={isLive} onChange={updateOrder(order.public_code)}
-            heading={<div><h2>Chi tiết đơn</h2><span>Mã đơn <b>{order.public_code}</b></span></div>} />
-        </div>}
       </li>
     );
   };
 
+  const opened = openCode ? orders.get(openCode) : undefined;
+  if (opened) {
+    return (
+      <section className="sf-orders" aria-label={`Chi tiết đơn ${opened.order.public_code}`}>
+        <StoreOrderDetail order={opened.order} phone={opened.phone} onBack={closeOrder} onChange={updateOrder(opened.order.public_code)} />
+      </section>
+    );
+  }
+  if (openCode && loading) return <section className="sf-orders"><p className="sf-orders-loading" role="status">Đang tải đơn hàng…</p></section>;
+
   return (
     <section className="sf-orders" aria-labelledby="sf-orders-title">
+      {openCode && <p className="order-error" role="alert">Không tìm thấy đơn {openCode} trên thiết bị này. Hãy xác minh số điện thoại hoặc tra bằng mã đơn bên dưới.</p>}
       <div className="sf-orders-head">
         <h2 id="sf-orders-title">Đơn hàng của bạn</h2>
         <p>{session ? `Tất cả đơn của số ${session.label} tại ${storeName}.` : `Các đơn bạn đã đặt tại ${storeName}.`}</p>
