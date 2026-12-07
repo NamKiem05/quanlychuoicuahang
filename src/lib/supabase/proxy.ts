@@ -113,7 +113,8 @@ export async function updateSession(request: NextRequest) {
     }
   }
   if (path === "/login" || protectedPath || auth?.claims?.sub) response.headers.set("Cache-Control", "private, no-store");
-  if (path === "/" || /^\/pages\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path)) {
+  // On a store's own domain, /track-order is that store's tracking page; elsewhere it stays the platform one.
+  if (path === "/" || path === "/track-order" || /^\/pages\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path)) {
     const storeSlug = await resolveStoreSlug(request, supabase);
     if (storeSlug) {
       const destination = request.nextUrl.clone();

@@ -49,3 +49,9 @@
   .tracking-page .tracking-form { grid-template-columns: minmax(0, 1fr); }
   .tracking-page .tracking-form > .order-error { grid-row: auto; }
 }
+
+/* A store's own tracking page: its logo and name in the header. */
+.tracking-store-brand { min-width: 0; }
+.tracking-store-brand strong { overflow: hidden; font-size: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.tracking-store-logo { flex: none; width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+.tracking-store-brand + .tracking-home-link { flex: none; }

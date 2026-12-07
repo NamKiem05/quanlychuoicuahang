@@ -908,6 +908,9 @@ export default function StorefrontClient({ store, categories, products, bestsell
   }
 
   const covers = getStoreBannerUrls(store.banner_urls, store.banner_url);
+  // This store's own tracking page: /<slug>/track-order, or /track-order on the store's own domain.
+  const storeHome = storefrontHomeHref ?? `/${store.slug}`;
+  const trackOrderHref = storeHome === "/" ? "/track-order" : `${storeHome.replace(/\/$/, "")}/track-order`;
   const isRetail = merchandiseMode === "retail";
   const settings = store.managedTheme?.settings;
   const themeColumns = settings ? {
@@ -1212,7 +1215,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
           <nav aria-label="Đặt món">
             <b>Đặt món</b>
             <a href="#menu" onClick={() => resetMenu(true)}>Thực đơn</a>
-            <Link href="/track-order">Tra cứu đơn hàng</Link>
+            <Link href={trackOrderHref}>Tra cứu đơn hàng</Link>
           </nav>
           {(store.phone || store.zalo_url || store.facebook_url) && <nav aria-label="Liên hệ">
             <b>Liên hệ</b>
@@ -1239,7 +1242,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
         <a className={showFullMenu ? undefined : "is-active"} href="#top" onClick={() => resetMenu(false)}><SidebarIcon name="store" /><span>Trang chủ</span></a>
         <a className={showFullMenu ? "is-active" : undefined} href="#menu" onClick={() => resetMenu(true)}><SidebarIcon name="menu" /><span>Thực đơn</span></a>
         {promotionsEnabled && <a href="#promotions"><SidebarIcon name="promotions" /><span>Khuyến mãi</span></a>}
-        <Link href="/track-order"><SidebarIcon name="orders" /><span>Đơn hàng</span></Link>
+        <Link href={trackOrderHref}><SidebarIcon name="orders" /><span>Đơn hàng</span></Link>
         <button type="button" onClick={(event) => openCart(event.currentTarget)} aria-label={`Giỏ hàng, ${cartCount} món`}>
           <span className="sf-tabbar-icon"><SidebarIcon name="cart" />{cartCount > 0 && <b aria-hidden="true">{cartCount}</b>}</span><span>Giỏ hàng</span>
         </button>
@@ -1508,7 +1511,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
                     {qrPaymentStatus === "waiting" && <BankTransferQr details={orderPayment.details} />}
                   </>
                 )}
-                <Link className="primary-button checkout-button" href={isRetail ? "/customer/orders" : "/track-order"}>{isRetail ? "Xem đơn hàng của tôi" : "Tra cứu đơn hàng"} <span>→</span></Link>
+                <Link className="primary-button checkout-button" href={isRetail ? "/customer/orders" : trackOrderHref}>{isRetail ? "Xem đơn hàng của tôi" : "Tra cứu đơn hàng"} <span>→</span></Link>
                 <button className="success-return" type="button" onClick={closeOrderModal}>Quay lại cửa hàng</button>
               </div>
             )}

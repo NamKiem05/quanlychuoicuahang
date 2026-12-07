@@ -66,7 +66,8 @@ function paymentStatusLabel(order: TrackedOrder) {
   return isClosedOrder(order.status) ? "Đơn đã đóng" : "Đang chờ xác nhận chuyển khoản";
 }
 
-export default function TrackOrderForm() {
+/** storeName: set on a store's own tracking page, which then only shows that store's orders. */
+export default function TrackOrderForm({ storeName }: { storeName?: string } = {}) {
   const supabase = useMemo(() => createClient(), []);
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -145,8 +146,12 @@ export default function TrackOrderForm() {
         requested_customer_phone: String(formData.get("customerPhone") ?? "").trim(),
       });
 
-      if (error || !data) {
-        setErrorMessage("Không tìm thấy đơn với mã đơn và số điện thoại này.");
+      // A store's page lists only its own orders. Not a security boundary: the code and phone already
+      // identify the order, and the platform-wide /track-order shows any store's order.
+      if (error || !data || (storeName && (data as TrackedOrder).store_name !== storeName)) {
+        setErrorMessage(storeName
+          ? `Không tìm thấy đơn của ${storeName} với mã đơn và số điện thoại này.`
+          : "Không tìm thấy đơn với mã đơn và số điện thoại này.");
         return;
       }
       setTrackedPhone(String(formData.get("customerPhone") ?? "").trim());
