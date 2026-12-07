@@ -85,7 +85,6 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
         <div>
           <div className="products-kicker">{mode === "food" ? "CỬA HÀNG / THỰC ĐƠN" : "CỬA HÀNG / QUẢN LÝ SẢN PHẨM"}</div>
           <h1>{mode === "food" ? "Quản lý thực đơn" : "Quản lý sản phẩm"}</h1>
-          <p>{mode === "food" ? "Món ăn, đồ uống và tùy chọn của" : "Danh mục và sản phẩm của"} {store.name} ở cùng một nơi.</p>
         </div>
         <div className="products-hero-actions"><Link className="products-order-link" href="/dashboard/menu/order">Sắp xếp</Link>{mode === "food" && <Link className="products-import-link" href="/dashboard/menu/import">Nhập thực đơn</Link>}<CreateCatalogDialogs storeId={store.id} mode={mode} categories={categories ?? []} brands={brands.data ?? []} imagesAvailable={!categoryImagesUnavailable} showLowStockThreshold={!thresholdUnavailable} showSalePrice={!thresholdUnavailable} /></div>
       </header>

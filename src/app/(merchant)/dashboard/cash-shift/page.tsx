@@ -98,7 +98,6 @@ function Header({ open, now, action }: { open: Shift | null; now: Date; action?:
   return <header className="cs-head">
     <div>
       <h1>Đối soát ca &amp; Đếm tiền</h1>
-      <p>Kiểm tra doanh thu và đếm tiền thực tế trong ca làm việc</p>
     </div>
     <div className="cs-head-actions">
       <span className="cs-chip"><Icon name="clock" />{open ? `Ca từ ${clock.format(new Date(open.opened_at))} · ${shiftDuration(open.opened_at, now.toISOString())}` : `Hôm nay (${shortDate.format(now)})`}</span>

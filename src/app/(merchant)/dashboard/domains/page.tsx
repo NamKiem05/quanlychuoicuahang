@@ -59,7 +59,6 @@ export default async function StoreDomainsPage({ searchParams }: { searchParams:
         <div>
           <div className="dashboard-kicker"><span className="dashboard-live-dot" /> ĐỊA CHỈ WEBSITE</div>
           <h1 className="admin-page-title">Tên miền cửa hàng</h1>
-          <p className="dashboard-intro">Dùng địa chỉ phụ của nền tảng hoặc kết nối tên miền riêng của cửa hàng.</p>
         </div>
         <a className="merchant-heading-action" href={`/${store.slug}`} target="_blank" rel="noreferrer">Xem website <span>↗</span></a>
       </div>

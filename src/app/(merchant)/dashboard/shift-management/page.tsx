@@ -190,7 +190,6 @@ function Header() {
   return <header className="cs-head">
     <div>
       <h1>Quản lý ca</h1>
-      <p>Ai đang trong ca, ai chưa nộp tiền và kết quả đối soát của cả quán</p>
     </div>
     <div className="cs-head-actions">
       <Link className="cs-refresh" href="/dashboard/shift-management"><Icon name="refresh" /> Làm mới</Link>

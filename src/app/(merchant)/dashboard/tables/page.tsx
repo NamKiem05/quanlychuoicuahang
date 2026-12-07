@@ -42,7 +42,6 @@ export default async function StoreTablesPage({ searchParams }: { searchParams: 
     <main className="admin-content tables-page">
       <div className="dashboard-kicker">GỌI MÓN TẠI BÀN</div>
       <h1 className="admin-page-title">Bàn &amp; mã QR</h1>
-      <p className="dashboard-intro">Mỗi bàn có một mã QR riêng. Khách ngồi tại bàn quét mã để xem thực đơn và gọi món, không cần tài khoản hay số điện thoại. Mỗi lần gọi là một đơn mới gắn với bàn: bạn xác nhận, làm món như đơn thường và thu tiền cả bàn khi khách về.</p>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
       {loadError ? (

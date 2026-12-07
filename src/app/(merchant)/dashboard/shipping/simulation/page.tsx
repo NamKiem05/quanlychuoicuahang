@@ -12,7 +12,6 @@ export default function ShippingSimulationPage() {
       <header>
         <Link href="/dashboard/shipping">← Quay lại vận chuyển</Link>
         <h1>Mô phỏng vận chuyển GHN</h1>
-        <p>Dùng thông tin mẫu để thử quy trình. Dữ liệu tồn tại trong tab và được xóa khi tải lại trang.</p>
       </header>
       <Simulation />
     </main>

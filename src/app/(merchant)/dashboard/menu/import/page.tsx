@@ -34,7 +34,6 @@ export default async function MenuImportPage() {
       <header className="mi-head">
         <Link className="mi-back" href="/dashboard/menu">← Thực đơn</Link>
         <h1>Nhập thực đơn</h1>
-        <p>Thêm nhiều món một lúc từ file Excel{photosConfigured ? " hoặc ảnh chụp thực đơn" : ""}. Bạn được xem và sửa lại trước khi thêm.</p>
       </header>
       {usage?.error && <p className="admin-error" role="alert">{usage.error.code === "PGRST202"
         ? "Cần chạy migration 202612060011_ai_menu_import.sql trước khi nhập thực đơn."

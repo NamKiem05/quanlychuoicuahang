@@ -80,7 +80,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
 
 function Header({ exportHref }: { exportHref: string | null }) {
   return <header className="cu-head">
-    <div><h1>Khách hàng</h1><p>Ai hay đặt, chi bao nhiêu và đã lâu chưa quay lại</p></div>
+    <div><h1>Khách hàng</h1></div>
     {exportHref && <a className="cu-button is-ghost" href={exportHref} download><CustomerIcon name="download" /> Xuất CSV</a>}
   </header>;
 }

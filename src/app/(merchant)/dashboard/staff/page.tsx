@@ -55,7 +55,6 @@ export default async function StoreStaffPage({ searchParams }: { searchParams: P
     <header className="store-staff-header">
       <div className="dashboard-kicker">QUẢN LÝ CỬA HÀNG / NHÂN SỰ</div>
       <h1>Quản lý nhân viên</h1>
-      <p>Mời nhân viên, chọn vai trò và quản lý quyền truy cập của {store.name}.</p>
     </header>
     <Toast message={query.message ? messages[query.message] : undefined} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 

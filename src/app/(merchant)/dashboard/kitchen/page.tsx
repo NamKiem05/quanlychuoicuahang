@@ -111,7 +111,6 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
         <div>
           <span className="to-kicker">Bếp</span>
           <h1>Màn hình bếp</h1>
-          <p>Món quầy đã nhận từ mọi kênh, đơn cũ nhất trước. Bấm “Bắt đầu làm” khi nấu và “Món đã xong” để báo quầy mang ra hoặc giao. Trang tự cập nhật khi có đơn mới.</p>
         </div>
         <div className="kb-header-actions">
           {!dishesResult.error && dishes.length > 0 && <SoldOutDialog dishes={dialogDishes} />}

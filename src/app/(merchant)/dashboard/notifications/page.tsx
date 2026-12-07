@@ -83,7 +83,6 @@ export default async function MerchantNotifications({ searchParams }: { searchPa
         <div>
           <span className="mn-kicker">Tin từ nền tảng</span>
           <h1>Thông báo</h1>
-          <p>Cập nhật dịch vụ, chính sách và thanh toán dành cho cửa hàng của bạn.</p>
         </div>
         {unreadCount ? (
           <form action={markAllNoticesRead}>

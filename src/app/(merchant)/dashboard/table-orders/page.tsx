@@ -101,7 +101,6 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
         <div>
           <span className="to-kicker">Gọi món tại bàn</span>
           <h1>Đơn tại bàn</h1>
-          <p>Xác nhận món khách gọi, theo dõi bếp và thu tiền theo từng bàn. Trang tự cập nhật khi có món mới.</p>
         </div>
         <Link className="to-ghost" href="/dashboard/tables"><Icon name="qr" /> Bàn &amp; mã QR</Link>
       </header>

@@ -42,7 +42,6 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
     <main className="admin-content">
       <div className="dashboard-kicker">ƯU ĐÃI CHO KHÁCH HÀNG</div>
       <h1 className="admin-page-title">Khuyến mãi</h1>
-      <p className="dashboard-intro">Tạo mã giảm giá cho khách đặt hàng tại {store.name}. Mã và số tiền giảm được máy chủ xác thực khi tạo đơn; mã đã tạo có thể bật hoặc tắt.</p>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
       <section className="dashboard-card promotion-create-card">

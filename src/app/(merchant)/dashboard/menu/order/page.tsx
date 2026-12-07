@@ -32,7 +32,6 @@ export default async function MenuOrderPage({ searchParams }: { searchParams: Pr
       <header className="mo-head">
         <Link className="mo-back" href="/dashboard/menu">← Thực đơn</Link>
         <h1>Sắp xếp thực đơn</h1>
-        <p>Đổi thứ tự danh mục và thứ tự {noun} trong từng danh mục. Khách sẽ thấy đúng thứ tự này khi xem thực đơn và gọi món.</p>
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
       {migrationMissing ? <p className="admin-error" role="alert">Cần chạy migration 202612060012_menu_sort_order.sql trước khi sắp xếp thực đơn.</p>

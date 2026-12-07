@@ -52,7 +52,6 @@ export default async function StoreAppearancePage({ searchParams }: { searchPara
         <div>
           <div className="dashboard-kicker"><span className="dashboard-live-dot" /> THƯƠNG HIỆU CỬA HÀNG</div>
           <h1 className="admin-page-title">Tùy chỉnh giao diện</h1>
-          <p className="dashboard-intro">Thêm ảnh và màu sắc để website mang dấu ấn riêng của {appearance.name}.</p>
         </div>
         <a className="merchant-heading-action" href={`/${appearance.slug}`} target="_blank" rel="noreferrer">Xem website <span>↗</span></a>
       </div>

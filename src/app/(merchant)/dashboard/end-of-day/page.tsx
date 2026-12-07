@@ -38,7 +38,7 @@ export default async function EndOfDayPage({ searchParams }: { searchParams: Pro
       <div>
         <span className="eod-kicker">Báo cáo · {day.day === day.today ? "Hôm nay" : "Ngày đã qua"}</span>
         <h1>Báo cáo cuối ngày</h1>
-        <p>{title} · tính theo thời điểm nhận tiền, giờ Việt Nam</p>
+        <p>{title}</p>
       </div>
       <div className="eod-head-actions">
         <nav className="eod-days" aria-label="Chọn ngày">

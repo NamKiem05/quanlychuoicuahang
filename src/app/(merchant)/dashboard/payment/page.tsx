@@ -39,7 +39,6 @@ export default async function MerchantPaymentPage({ searchParams }: { searchPara
       <header className="pay-header">
         <div className="dashboard-kicker">CỬA HÀNG / THANH TOÁN</div>
         <h1 className="admin-page-title">Thanh toán</h1>
-        <p className="dashboard-intro">Tài khoản nhận tiền và cách xác nhận chuyển khoản cho {store.name}.</p>
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 

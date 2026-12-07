@@ -12,7 +12,6 @@ export default function DashboardAccountPage() {
       <div className="admin-page-heading">
         <div>
           <h1 className="admin-page-title">Đổi mật khẩu</h1>
-          <p className="dashboard-intro">Cập nhật mật khẩu tài khoản quản lý cửa hàng.</p>
         </div>
       </div>
       <section className="dashboard-card dashboard-account-password">

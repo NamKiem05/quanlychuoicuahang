@@ -158,9 +158,6 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
         <div>
           <span className="to-kicker">Đặt qua website</span>
           <h1>{delivery ? "Đơn cần giao" : "Đơn hàng Online"}</h1>
-          <p>{delivery
-            ? "Đơn giao tận nơi đã làm xong. Bấm “Đã giao cho tài xế” khi mang đơn đi và “Giao thành công” khi khách đã nhận (đơn trả tiền mặt được ghi nhận đã thu). Trang tự cập nhật."
-            : "Đơn khách đặt trên website (giao tận nơi hoặc tự đến lấy) cần xử lý. Trang tự cập nhật khi có đơn mới; đơn đã xong chuyển sang lịch sử."}</p>
         </div>
         {!delivery && <Link className="to-ghost" href="/dashboard/orders"><Icon name="history" /> Lịch sử đơn hàng</Link>}
       </header>

@@ -53,7 +53,6 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
       <header className="shop-header">
         <div className="dashboard-kicker">CỬA HÀNG / CẤU HÌNH</div>
         <h1 className="admin-page-title">Cấu hình cửa hàng</h1>
-        <p className="dashboard-intro">Thông tin quán, nhận đơn và vị trí của {store.name}.</p>
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 

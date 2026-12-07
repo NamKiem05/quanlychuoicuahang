@@ -78,7 +78,7 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
       <div>
         <span className="sa-kicker">Quản lý · {day.day === day.today ? "Hôm nay" : "Ngày đã qua"}</span>
         <h1>Hoạt động nhân viên</h1>
-        <p>{title} · ai đã xử lý đơn nào, thu bao nhiêu tiền</p>
+        <p>{title}</p>
       </div>
       <nav className="sa-days" aria-label="Chọn ngày">
         <Link href={href({ date: day.previous, staff: picked?.id })} aria-label="Ngày trước">←</Link>

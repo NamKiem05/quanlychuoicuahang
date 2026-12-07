@@ -123,7 +123,7 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
     <main className="admin-content merchant-orders-page">
       <header className="merchant-orders-header"><div className="dashboard-kicker">QUẢN LÝ BÁN HÀNG / LỊCH SỬ ĐƠN HÀNG</div>
       <h1 className="admin-page-title">Lịch sử đơn hàng</h1>
-      <p className="dashboard-intro">Tra cứu mọi đơn của {store.name}, cả đơn online lẫn đơn tại bàn. Trang này chỉ để xem; đơn cần xử lý nằm ở <Link href="/dashboard/online-orders">Đơn hàng Online</Link>{food && <> và <Link href="/dashboard/table-orders">Đơn tại bàn</Link></>}.</p></header>
+      </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
       {orderLoadError && <p className="order-error" role="alert">Chưa tải được danh sách đơn. Hãy kiểm tra quyền Supabase và chạy các migration cần thiết, gồm migration 020 cho yêu cầu hủy đơn.</p>}
       {details.refundsError && <p className="order-error" role="alert">Chưa tải được thông tin hoàn tiền. Hãy kiểm tra migration <code>202611160011_order_refunds.sql</code> trong Supabase rồi tải lại trang.</p>}

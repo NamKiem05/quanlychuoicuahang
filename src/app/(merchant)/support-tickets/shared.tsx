@@ -66,7 +66,6 @@ export async function TicketList({ supabase, admin, stores, storeId, message, pa
       <div>
         <div className="dashboard-kicker">{admin ? "CHĂM SÓC KHÁCH HÀNG / HỖ TRỢ" : "HỖ TRỢ"}</div>
         <h1 className="admin-page-title">Yêu cầu hỗ trợ</h1>
-        <p>{admin ? "Tiếp nhận, phân công và theo dõi yêu cầu của các cửa hàng." : "Gửi vấn đề cho đội ngũ GrowDesk và theo dõi trao đổi theo từng yêu cầu."}</p>
       </div>
       {canList && <a className="ticket-primary ticket-create-link" href="#new-ticket"><span aria-hidden="true">+</span> Tạo yêu cầu</a>}
     </header>
