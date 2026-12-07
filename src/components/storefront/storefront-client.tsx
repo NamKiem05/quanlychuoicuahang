@@ -1025,7 +1025,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
         {closedMessage}
       </div>}
 
-      {ordersView ? <StoreOrders storeId={store.id} storeSlug={store.slug} storeName={store.name} menuHref={pageLink("menu")} /> : <>
+      {ordersView ? <StoreOrders storeId={store.id} storeSlug={store.slug} storeName={store.name} storePhone={store.phone ?? null} storeAddress={store.address ?? null} menuHref={pageLink("menu")} /> : <>
       {isSectionVisible("hero") && (
         <div className="storefront-banner" style={{ order: contentOrder("hero") }}>
           {covers.length ? (<>

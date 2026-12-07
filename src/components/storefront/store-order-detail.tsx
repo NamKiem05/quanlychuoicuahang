@@ -74,16 +74,32 @@ const icons = {
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0",
   phone: "M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z",
   card: "M3 6h18v12H3z M3 10h18",
+  store: "M4 9l1.5-5h13L20 9 M4 9h16v2a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 11z M5 13v7h14v-7 M10 20v-4h4v4",
   back: "M15 5l-7 7 7 7",
 };
+
+/** Name, phone (tap to call) and address (optionally opening Google Maps) of one end of an order. */
+function ContactLines({ name, phone, address, mapLink }: { name: string | null; phone: string | null; address: string | null; mapLink?: boolean }) {
+  // mapLink marks the store side, which also gets the store icon.
+  return (
+    <ul className="sf-od-info">
+      {name && <li><SectionIcon d={mapLink ? icons.store : icons.user} /><b>{name}</b></li>}
+      {phone && <li><SectionIcon d={icons.phone} /><a href={`tel:${phone.replace(/[^0-9+]/g, "")}`}>{phone}</a></li>}
+      {address && <li><SectionIcon d={icons.pin} />{mapLink
+        ? <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noopener noreferrer">{address}</a>
+        : address}</li>}
+    </ul>
+  );
+}
 
 /**
  * One order on the store's own website, opened from its "Đơn hàng" page: status and progress,
  * delivery details, dishes and totals, transfer QR, and a cancel request (the store decides).
  */
-export default function StoreOrderDetail({ order, phone, onBack, onChange }: {
+export default function StoreOrderDetail({ order, phone, store, onBack, onChange }: {
   order: TrackedOrder;
   phone: string;
+  store: { name: string; phone: string | null; address: string | null };
   onBack: () => void;
   onChange: (update: (current: TrackedOrder) => TrackedOrder) => void;
 }) {
@@ -196,11 +212,25 @@ export default function StoreOrderDetail({ order, phone, onBack, onChange }: {
 
       <section className="sf-od-card">
         <h3><span className="sf-od-head-icon"><SectionIcon d={icons.pin} /></span>{delivery ? "Thông tin giao hàng" : "Thông tin nhận hàng"}</h3>
-        <ul className="sf-od-info">
-          {order.customer_name && <li><SectionIcon d={icons.user} />{order.customer_name}</li>}
-          <li><SectionIcon d={icons.phone} />{order.customer_phone ?? phone}</li>
-          <li><SectionIcon d={icons.pin} />{delivery ? order.delivery_address : `Tự đến lấy tại ${order.store_name}`}</li>
-        </ul>
+        {delivery ? (
+          <ol className="sf-od-route">
+            <li>
+              <span className="sf-od-route-mark is-from" aria-hidden="true"><SectionIcon d={icons.store} /></span>
+              <small>Từ</small>
+              <ContactLines name={store.name} phone={store.phone} address={store.address} mapLink />
+            </li>
+            <li>
+              <span className="sf-od-route-mark is-to" aria-hidden="true"><SectionIcon d={icons.pin} /></span>
+              <small>Đến</small>
+              <ContactLines name={order.customer_name ?? null} phone={order.customer_phone ?? phone} address={order.delivery_address} />
+            </li>
+          </ol>
+        ) : (
+          <div className="sf-od-pickup">
+            <small>Nhận tại quán</small>
+            <ContactLines name={store.name} phone={store.phone} address={store.address} mapLink />
+          </div>
+        )}
       </section>
 
       <section className="sf-od-card">

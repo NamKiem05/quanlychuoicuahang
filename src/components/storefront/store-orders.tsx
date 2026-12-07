@@ -63,10 +63,13 @@ function readEntries(value: unknown): Entry[] {
  * Orders still in progress stand out and refresh every 10 seconds; finished ones fold into a list and
  * open read-only. A single order can still be found by its code and phone.
  */
-export default function StoreOrders({ storeId, storeSlug, storeName, menuHref, onOpenMenu }: {
+export default function StoreOrders({ storeId, storeSlug, storeName, storePhone, storeAddress, menuHref, onOpenMenu }: {
   storeId: string;
   storeSlug: string;
   storeName: string;
+  /** The store's current phone and address, shown as pickup place or delivery origin on an order. */
+  storePhone: string | null;
+  storeAddress: string | null;
   menuHref: string;
   onOpenMenu?: () => void;
 }) {
@@ -324,7 +327,7 @@ export default function StoreOrders({ storeId, storeSlug, storeName, menuHref, o
   if (opened) {
     return (
       <section className="sf-orders" aria-label={`Chi tiết đơn ${opened.order.public_code}`}>
-        <StoreOrderDetail order={opened.order} phone={opened.phone} onBack={closeOrder} onChange={updateOrder(opened.order.public_code)} />
+        <StoreOrderDetail order={opened.order} phone={opened.phone} store={{ name: storeName, phone: storePhone, address: storeAddress }} onBack={closeOrder} onChange={updateOrder(opened.order.public_code)} />
       </section>
     );
   }
