@@ -79,7 +79,7 @@ function HeaderControls({ path, name, userId, permissions, roleName, avatarUrl, 
     })}</nav>
     <div className="gd-anchor gd-find"><button type="button" data-trigger="search" aria-expanded={panel === "search"} aria-label="Tìm kiếm nhanh" onClick={() => setPanel(panel === "search" ? null : "search")}><Icon name="search"/><span>{isStaff ? "Tìm trang…" : "Tìm trang, cửa hàng…"}</span><kbd>Ctrl / ⌘ K</kbd></button>
     {panel === "search" && <section className="gd-pop"><input ref={input} aria-label="Từ khóa tìm kiếm" placeholder={isStaff ? "Tìm trang…" : "Tìm trang, cửa hàng, đơn hàng…"} value={query} onChange={e => setQuery(e.target.value)} />
-      {matches.map(item => <Link key={item.href} href={item.href} onClick={() => setPanel(null)}>{item.label}</Link>)}
+      {matches.map(item => <Link key={`${item.href}:${item.label}`} href={item.href} onClick={() => setPanel(null)}>{item.label}</Link>)}
       {storeMatches.map(store => <Link key={store.id} href={`/admin/stores/${store.id}`}>{store.name}<small>Cửa hàng</small></Link>)}
       {storeError && term && <p role="status">Không tải được gợi ý cửa hàng. Bạn có thể tải lại trang để thử lại.</p>}
       {!matches.length && !storeMatches.length && <p role="status">Không tìm thấy kết quả gợi ý.</p>}

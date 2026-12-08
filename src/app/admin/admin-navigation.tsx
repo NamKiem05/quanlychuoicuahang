@@ -43,7 +43,8 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
     ] },
     { label: "Quản lý nội dung", icon: "pages", children: [
       { label: "Quản lý trang giới thiệu" },
-      { label: "Quản lý bảng giá" },
+      // Prices shown on the homepage come from the plan catalog, so this opens the plans page.
+      { label: "Quản lý bảng giá", href: "/admin/plans" },
       { label: "Quản lý bài viết" },
       { label: "Quản lý FAQ", href: "/admin/content/faq" },
       { label: "Dải thông báo trang chủ", href: "/admin/content/banner" },
