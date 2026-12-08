@@ -269,3 +269,53 @@ a.plan-checkout-pay { text-decoration: none; }
 .plan-checkout-back { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; color: var(--plan-blue); font-size: 14px; font-weight: 700; }
 .plan-checkout-back:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 540px) { .plan-checkout-qr .bank-transfer-box { grid-template-columns: 1fr; } }
+
+/* ==========================================================================
+   Pricing, round 3 (mock-up of 2026-12-08): pill with icon, blue words in the title, icon beside the
+   plan name, large blue price, blue ticks, featured card raised with a centred badge on its edge.
+   ========================================================================== */
+.merchant-plan-page { position: relative; overflow-x: clip; }
+/* Soft wave of colour at the top right, behind everything. */
+.merchant-plan-page::before { content: ""; position: absolute; z-index: 0; top: -120px; right: -160px; width: 620px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, #cfe2ff 0%, #e4efff 55%, transparent 100%); opacity: .8; pointer-events: none; }
+.merchant-plan-page > * { position: relative; z-index: 1; }
+.merchant-plan-kicker { display: inline-flex; align-items: center; gap: 7px; padding: 7px 15px; box-shadow: 0 4px 12px -8px #1d5fd166; }
+.merchant-plan-kicker svg { width: 16px; height: 16px; color: currentColor; stroke: currentColor; }
+.merchant-plan-page .merchant-plan-heading h1 { font-size: clamp(30px, 4.6vw, 46px); }
+.merchant-plan-heading h1 em { color: #1d63d8; font-style: normal; }
+.merchant-plan-heading > p { color: #475569; }
+
+.merchant-plan-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 350px)); gap: clamp(16px, 2.2vw, 24px); align-items: stretch; padding-top: 14px; }
+.merchant-plan-card { gap: 14px; padding: 28px 24px 24px; border-color: #e6edf6; border-radius: 20px; box-shadow: 0 14px 34px -20px #172b4640; }
+.merchant-plan-card-head { display: flex; align-items: flex-start; gap: 14px; min-height: 64px; }
+.merchant-plan-card-head > div { display: grid; gap: 4px; min-width: 0; }
+.merchant-plan-card .merchant-plan-card-icon { width: 54px; height: 54px; margin: 0; border-radius: 14px; }
+.merchant-plan-page .merchant-plan-card .merchant-plan-card-icon svg { width: 26px; height: 26px; }
+.merchant-plan-page .merchant-plan-card h2 { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.merchant-plan-card .merchant-plan-card-desc { margin: 0; color: #64748b; font-size: 13.5px; line-height: 1.45; }
+.merchant-plan-price { margin-top: 2px !important; gap: 8px; }
+.merchant-plan-price strong { color: #1d63d8; font-size: clamp(32px, 3.6vw, 40px); font-weight: 800; }
+.merchant-plan-price span { color: #64748b; font-size: 15px; }
+.merchant-plan-card ul { gap: 12px; margin: 0; padding-top: 18px; border-top: 1px solid #e3eaf3; }
+.merchant-plan-card li { padding-left: 28px; color: #1e293b; font-size: 14.5px; }
+.merchant-plan-card li::before { top: .28em; border-color: #1d63d8; }
+
+/* Featured: blue edge, light blue fill, a little taller; the badge sits centred on the top edge. */
+.merchant-plan-card[data-featured] { border: 1.5px solid #3b82f6; background: linear-gradient(180deg, #eaf2ff 0%, #f6f9ff 45%, #fff 100%); box-shadow: 0 24px 48px -22px #1d5fc266; }
+@media (min-width: 900px) { .merchant-plan-card[data-featured] { margin-block: -12px; padding-block: 36px 30px; } }
+.merchant-plan-badge { display: inline-flex; align-items: center; gap: 6px; top: 0; right: auto; left: 50%; padding: 6px 14px; border-radius: 999px; transform: translate(-50%, -50%); white-space: nowrap; box-shadow: 0 6px 14px -8px #1d5fd1; }
+.merchant-plan-card[data-featured] .merchant-plan-badge { background: #1d63d8; }
+.merchant-plan-badge svg { width: 14px; height: 14px; }
+
+.merchant-plan-card .merchant-plan-button { min-height: 50px; border: 1.5px solid #1d63d8; border-radius: 12px; color: #1d4ed8; font-size: 15.5px; }
+.merchant-plan-card[data-featured] .merchant-plan-button { background: #1d63d8; }
+.merchant-plan-card[data-featured] .merchant-plan-button:hover { background: #1853b8; }
+
+/* Period switch: "Thanh toán theo tháng / theo năm" as in the mock-up. */
+.merchant-plan-periods { margin-bottom: 26px; padding: 5px; }
+.merchant-plan-periods button { min-height: 44px; padding: 0 24px; font-size: 14.5px; }
+.merchant-plan-periods button[aria-selected="true"] { background: #1d63d8; box-shadow: 0 6px 14px -6px #1d63d8; }
+
+@media (max-width: 540px) {
+  .merchant-plan-page::before { width: 360px; height: 280px; right: -140px; }
+  .merchant-plan-card { padding: 26px 18px 20px; }
+}

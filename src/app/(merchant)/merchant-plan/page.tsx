@@ -6,6 +6,7 @@ import { signOut } from "@/app/(merchant)/dashboard/actions";
 import { getMerchantContext } from "@/app/(merchant)/dashboard/data";
 import { getMerchantPlanStatus, getMerchantTrial, getMerchantPlanWebhookSecret, getPlatformBankAccount, merchantPlanPaymentMethods } from "@/lib/merchant-billing";
 import { formatPlanAmount, isPlanFeature, loadServicePlans, monthlyPrice, planByCode, planFeatureLabel, planPeriodLabel, type ServicePlan } from "@/lib/merchant-plans";
+import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { invoiceCode, invoiceDay, invoiceMoney, invoiceStatusLabel } from "@/lib/admin/invoices";
 import { payMerchantPlanWithVnpay, requestMerchantPlan } from "./actions";
 import PaymentRefresh from "./payment-refresh";
@@ -40,7 +41,7 @@ const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
 
 export default async function MerchantPlanPage({ searchParams }: { searchParams: Promise<{ message?: string; feature?: string; pay?: string }> }) {
   const [{ supabase, userId, store, requestedPlan }, query] = await Promise.all([getMerchantContext(), searchParams]);
-  const [pending, planStatus, catalog, owner, cancellationSchema, methods, invoices, trial] = await Promise.all([
+  const [pending, planStatus, catalog, owner, cancellationSchema, methods, invoices, trial, { settings }] = await Promise.all([
     supabase.from("merchant_plan_payments").select("plan, amount_vnd, period_months, transfer_code, upgrade_amount_vnd, upgrade_expires_at").eq("user_id", userId).eq("status", "pending").maybeSingle(),
     getMerchantPlanStatus(supabase),
     // Plans on sale and retired ones (names of current or pending payments); drafts stay hidden.
@@ -50,6 +51,7 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
     merchantPlanPaymentMethods(supabase),
     supabase.rpc("my_service_invoices"),
     getMerchantTrial(supabase),
+    getPlatformSettings(),
   ]);
   const plans = catalog.plans;
   const onSale = plans.filter((option) => option.status === "active");
@@ -107,9 +109,9 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
         </div>
       ) : (
         <div className="merchant-plan-heading">
-          <span className="merchant-plan-kicker">Bảng giá dịch vụ</span>
-          <h1>{pending.data ? "Hoàn tất thanh toán gói dịch vụ" : plan ? "Gia hạn hoặc nâng cấp gói" : "Chọn gói dịch vụ phù hợp với bạn"}</h1>
-          {!pending.data && <p>Thanh toán theo kỳ, nâng cấp hoặc đổi gói bất cứ lúc nào.</p>}
+          <span className="merchant-plan-kicker"><SidebarIcon name="layers" /> Dịch vụ {(settings ?? defaultPlatformSettings).platform_name}</span>
+          <h1>{pending.data ? <>Hoàn tất thanh toán <em>gói dịch vụ</em></> : plan ? <>Gia hạn hoặc <em>nâng cấp gói</em></> : <>Bảng giá <em>dịch vụ</em></>}</h1>
+          {!pending.data && <p>{plan ? "Gia hạn, nâng cấp ngay hoặc chọn gói khác cho kỳ tiếp theo." : "Chọn gói phù hợp với nhu cầu của bạn và bắt đầu nhận đơn ngay hôm nay."}</p>}
         </div>
       )}
       {message && <p className="merchant-plan-notice" role="status">{message}</p>}
@@ -220,7 +222,7 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
             );
           })() : paymentReady ? (
             <section aria-label={plan ? "Gia hạn hoặc đổi gói" : "Chọn gói dịch vụ"}>
-              <p className="merchant-plan-intro">{plan ? "Gia hạn, nâng cấp ngay hoặc chọn gói khác cho kỳ tiếp theo." : store ? "Chọn gói dịch vụ để gia hạn cửa hàng." : "Chọn gói và thanh toán kỳ đầu tiên để mở quyền tạo gian hàng."}</p>
+              {!plan && !store && <p className="merchant-plan-intro">Chọn gói và thanh toán kỳ đầu tiên để mở quyền tạo gian hàng.</p>}
               {!plan && !onSale.length && <p className="merchant-plan-notice" role="status">Hiện chưa có gói nào đang mở bán. Vui lòng quay lại sau.</p>}
               <PlanCatalog entries={plan ? [
                 ...(renewal ? [{
@@ -333,16 +335,24 @@ function PlanCard({ option, tier, featured, badge, note, children }: {
   const lines = option.highlights.length ? option.highlights : option.features.map(planFeatureLabel);
   return (
     <article className="merchant-plan-card" data-plan={option.code} data-tier={tier} data-featured={featured || undefined}>
-      {badge && <span className="merchant-plan-badge">{badge}</span>}
-      <span className="merchant-plan-card-icon"><SidebarIcon name={planTiers[tier]} /></span>
-      <h2>{option.name}</h2>
-      {option.description && <p className="merchant-plan-card-desc">{option.description}</p>}
+      {badge && <span className="merchant-plan-badge">{featured && <StarIcon />}{badge}</span>}
+      <header className="merchant-plan-card-head">
+        <span className="merchant-plan-card-icon"><SidebarIcon name={planTiers[tier]} /></span>
+        <div>
+          <h2>{option.name}</h2>
+          {option.description && <p className="merchant-plan-card-desc">{option.description}</p>}
+        </div>
+      </header>
       <p className="merchant-plan-price" aria-label={`${formatPlanAmount(option.price_vnd)} ${planPeriodLabel(option.billing_months)}`}>
-        <strong>{option.price_vnd.toLocaleString("vi-VN")}<small>đ</small></strong><span>{option.billing_months === 1 ? "/tháng" : `/${option.billing_months} tháng`}</span>
+        <strong>{option.price_vnd.toLocaleString("vi-VN")}đ</strong><span>{option.billing_months === 1 ? "/ tháng" : `/ ${option.billing_months} tháng`}</span>
       </p>
       {lines.length > 0 && <ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul>}
       {note && <p className="merchant-plan-card-note">{note}</p>}
       {children}
     </article>
   );
+}
+
+function StarIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>;
 }
