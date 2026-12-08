@@ -1328,6 +1328,46 @@ html[data-theme="dark"] .admin-platform-shell .subscription-summary b { color: #
 html[data-theme="dark"] .admin-platform-shell .subscription-grant-form label { color: #c0cde0; }
 html[data-theme="dark"] .admin-platform-shell .subscription-grant-form :is(input, select) { border: 1px solid #30435c; background: #111b2c; color: #c7d7ed; }
 html[data-theme="dark"] .admin-platform-shell .subscriptions-page td small { color: #a1b1cc; }
+html[data-theme="dark"] .admin-platform-shell .subscription-hero { border: 1px solid #2a3b52; background: radial-gradient(circle at 92% 0%, #152b47 0, transparent 46%), linear-gradient(110deg, #111b2c 30%, #132640); }
+html[data-theme="dark"] .admin-platform-shell .subscription-hero-main h1 { color: #c2d4ef; }
+html[data-theme="dark"] .admin-platform-shell .subscription-hero-main p { color: #99aac8; }
+html[data-theme="dark"] .admin-platform-shell .subscription-hero-plan { border: 1px solid #2a3b51; background: rgb(17 27 44 / 80%); }
+html[data-theme="dark"] .admin-platform-shell .subscription-hero-plan-top b { color: #c2d4ef; }
+html[data-theme="dark"] .admin-platform-shell .subscription-hero-plan p { color: #a9b8d1; }
+html[data-theme="dark"] .admin-platform-shell .subscription-hero-plan p strong { color: #abf1c5; }
+html[data-theme="dark"] .admin-platform-shell .subscription-progress { background: #1f2c3c; }
+html[data-theme="dark"] .admin-platform-shell .subscription-hero-actions a { border: 1px solid #2c3e55; background: #111b2c; color: #8db4ed; }
+html[data-theme="dark"] .admin-platform-shell .subscription-hero-actions a:hover { border-color: #384e6c; }
+html[data-theme="dark"] .admin-platform-shell .subscription-pill { background: #222b35; color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .subscription-pill[data-tone="ok"] { background: #1f3e2b; color: #abf1c5; }
+html[data-theme="dark"] .admin-platform-shell .subscription-pill[data-tone="warn"] { background: #473615; color: #f7cf9d; }
+html[data-theme="dark"] .admin-platform-shell .subscription-pill[data-tone="bad"] { background: #421616; color: #e69991; }
+html[data-theme="dark"] .admin-platform-shell .subscription-summary article { border-color: #293950; }
+html[data-theme="dark"] .admin-platform-shell .subscription-summary article > span { background: #142643; color: #8db4ed; }
+html[data-theme="dark"] .admin-platform-shell .subscription-summary article[data-tone="green"] > span { background: #1f3e2b; color: #abf1c5; }
+html[data-theme="dark"] .admin-platform-shell .subscription-summary article[data-tone="violet"] > span { background: #1f1343; color: #8064f2; }
+html[data-theme="dark"] .admin-platform-shell .subscription-summary article[data-tone="amber"] > span { background: #473615; color: #f7d199; }
+html[data-theme="dark"] .admin-platform-shell .subscription-summary small { color: #a2b2cd; }
+html[data-theme="dark"] .admin-platform-shell .subscription-summary b { color: #c2d4ef; }
+html[data-theme="dark"] .admin-platform-shell .subscription-summary em { color: #99aac8; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-panel-icon { background: #142643; color: #8db4ed; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-panel-heading h2 { color: #c2d4ef; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-panel-heading p { color: #99aac8; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-panel-heading > a { border: 1px solid #2b3d53; color: #8db4ed; }
+html[data-theme="dark"] .admin-platform-shell .subscription-grant-form :is(input, select) { border-color: #2d4057; background: #12273d; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-page .subscriptions-scroll th { background: #192738; color: #a2b2cd; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-page .subscriptions-scroll td { color: #bccbde; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-page .subscriptions-scroll tbody tr:hover td { background: #12253e; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-plan-cell { color: #c2d4ef !important; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-page .subscriptions-scroll td.subscriptions-amount { color: #c2d4ef; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-page .subscriptions-scroll td code { background: #1e2937; color: #bccbde; }
+html[data-theme="dark"] .admin-platform-shell .subscription-type { background: #132341; color: #90b5ed; }
+html[data-theme="dark"] .admin-platform-shell .subscription-type[data-kind="upgrade"] { background: #1f1343; color: #8064f2; }
+html[data-theme="dark"] .admin-platform-shell .subscription-type[data-kind="trial"] { background: #1f3e2b; color: #abf1c5; }
+html[data-theme="dark"] .admin-platform-shell .subscription-type[data-kind="grant"] { background: #473615; color: #f7cf9d; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-page > p.subscriptions-note { background: #1e2835; color: #a9b8d1; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-page > p.subscriptions-note > span[aria-hidden] { color: #73a6f1; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-page > p.subscriptions-note a { color: #8db4ed; }
 
 /* src/app/admin/plan-payments/plan-payments.css */
 html[data-theme="dark"] .admin-platform-shell .plan-payments { --payments-muted: #aebcd3; --payments-border: #2b3c53; }

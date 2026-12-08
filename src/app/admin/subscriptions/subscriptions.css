@@ -1,4 +1,4 @@
-.subscriptions-page { max-width: 1500px; }
+.subscriptions-page { max-width: none; }
 .subscriptions-heading,.subscription-hero { display: flex; align-items: center; gap: 16px; }
 .subscriptions-heading > span,.subscription-hero > span { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 14px; background: #e8f1ff; color: #236ccf; font-size: 24px; font-weight: 800; }
 .subscriptions-heading > div,.subscription-hero > div { flex: 1; min-width: 0; }
@@ -48,3 +48,77 @@
 .subscriptions-page td small { display: block; max-width: 240px; overflow: hidden; color: #6b7f99; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 860px) { .subscription-grant-form { grid-template-columns: 1fr 1fr; } .subscription-grant-reason { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .subscription-grant-form { grid-template-columns: 1fr; } }
+
+/* ==========================================================================
+   Detail page (2026-12-08): hero with the plan state, four summary tiles with icons, coloured pills.
+   ========================================================================== */
+.subscription-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(320px, 420px) auto; align-items: center; gap: 22px; padding: 24px 26px; border: 1px solid #dbe7f7; border-radius: 18px; background: radial-gradient(circle at 92% 0%, #dcebff 0, transparent 46%), linear-gradient(110deg, #fff 30%, #f1f7ff); box-shadow: 0 14px 34px -26px #1d4f9a66; }
+.subscription-hero > span.subscription-hero-mark { width: 60px; height: 60px; border-radius: 16px; background: linear-gradient(135deg, #2f7bea, #1d56c4); color: #fff; font-size: 26px; box-shadow: 0 10px 22px -12px #1d56c4; }
+.subscription-hero-main h1 { margin: 4px 0 2px; color: #142b4d; font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
+.subscription-hero-main p { margin: 0; color: #7b8da6; font-size: 13px; }
+.subscription-hero-plan { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid #dfe9f6; border-radius: 14px; background: #ffffffcc; }
+.subscription-hero-plan-top { display: flex; align-items: center; gap: 10px; }
+.subscription-hero-plan-top b { color: #142b4d; font-size: 16px; }
+.subscription-hero-plan p { margin: 0; color: #5d6f88; font-size: 13px; }
+.subscription-hero-plan p strong { color: #15803d; }
+.subscription-progress { height: 7px; overflow: hidden; border-radius: 99px; background: #e5edf7; }
+.subscription-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #22c55e, #2f7bea); }
+.subscription-hero-actions { display: grid; gap: 8px; }
+.subscription-hero-actions a { display: grid; min-height: 40px; place-items: center; padding: 0 16px; border: 1px solid #d3e1f4; border-radius: 10px; background: #fff; color: #1f63c6; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.subscription-hero-actions a:hover { border-color: #9dbbe5; }
+.subscription-hero-actions a.is-primary { border-color: transparent; background: #1d63d8; color: #fff; box-shadow: 0 8px 18px -10px #1d63d8; }
+.subscription-hero-actions a.is-primary:hover { background: #1853b8; }
+
+/* Status pill (hero and history). */
+.subscription-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: #eef2f7; color: #64748b; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.subscription-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.subscription-pill[data-tone="ok"] { background: #e3f7eb; color: #15803d; }
+.subscription-pill[data-tone="warn"] { background: #fff3dc; color: #a15c07; }
+.subscription-pill[data-tone="bad"] { background: #fde8e8; color: #c0392b; }
+
+.subscription-summary { gap: 16px; margin: 18px 0; }
+.subscription-summary article { flex-direction: row; align-items: center; gap: 14px; padding: 18px 20px; border-color: #e3eaf4; border-radius: 14px; box-shadow: 0 8px 22px -20px #1d3a8a66; }
+.subscription-summary article > span { display: grid; flex: none; width: 46px; height: 46px; place-items: center; border-radius: 13px; background: #e8f1ff; color: #1f63c6; }
+.subscription-summary article > span svg { width: 22px; height: 22px; }
+.subscription-summary article[data-tone="green"] > span { background: #e3f7eb; color: #15803d; }
+.subscription-summary article[data-tone="violet"] > span { background: #efeaff; color: #6d4cf0; }
+.subscription-summary article[data-tone="amber"] > span { background: #fff3dc; color: #b26a00; }
+.subscription-summary article > div { display: grid; gap: 4px; min-width: 0; }
+.subscription-summary small { color: #6b7d95; font-size: 12px; font-weight: 600; }
+.subscription-summary b { color: #142b4d; font-size: 17px; font-weight: 800; }
+.subscription-summary em { color: #7b8da6; font-size: 12px; font-style: normal; }
+
+.subscriptions-page .subscriptions-panel { margin-bottom: 18px; border-radius: 16px; box-shadow: 0 8px 22px -20px #1d3a8a66; }
+.subscriptions-panel-heading { justify-content: flex-start; padding: 20px 22px; }
+.subscriptions-panel-heading > div { flex: 1; min-width: 0; }
+.subscriptions-panel-icon { display: grid; flex: none; width: 40px; height: 40px; place-items: center; border-radius: 11px; background: #e8f1ff; color: #1f63c6; }
+.subscriptions-panel-icon svg { width: 20px; height: 20px; }
+.subscriptions-panel-heading h2 { color: #142b4d; font-size: 17px; font-weight: 750; }
+.subscriptions-panel-heading p { color: #7b8da6; font-size: 12.5px; }
+.subscriptions-panel-heading > a { padding: 8px 12px; border: 1px solid #d8e5f5; border-radius: 9px; color: #1f63c6; font-size: 12.5px; font-weight: 700; }
+.subscription-grant-form { padding: 0 22px 22px; }
+.subscription-grant-form :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; border-color: #d3dfee; border-radius: 10px; background: #fbfdff; }
+.subscription-grant-form :is(input, select):focus { border-color: #2f7bea; outline: none; box-shadow: 0 0 0 3px #2f7bea26; }
+.subscription-grant-form button { min-height: 44px; padding: 0 20px; border-radius: 10px; background: #1d63d8; box-shadow: 0 8px 18px -10px #1d63d8; }
+.subscription-grant-form button:hover { background: #1853b8; }
+
+.subscriptions-page .subscriptions-scroll th { padding: 12px 22px; background: #f6f9fd; color: #6b7d95; font-size: 11.5px; letter-spacing: .02em; text-transform: uppercase; }
+.subscriptions-page .subscriptions-scroll td { padding: 15px 22px; color: #334a66; font-size: 13px; }
+.subscriptions-page .subscriptions-scroll tbody tr:hover td { background: #f8fbff; }
+.subscriptions-plan-cell { color: #142b4d !important; font-weight: 700; }
+.subscriptions-page .subscriptions-scroll td.subscriptions-amount { color: #142b4d; font-weight: 800; font-variant-numeric: tabular-nums; }
+.subscriptions-page .subscriptions-scroll td code { padding: 4px 8px; border-radius: 7px; background: #f1f5fa; color: #334a66; font-size: 12px; }
+.subscription-type { display: inline-block; padding: 3px 9px; border-radius: 7px; background: #eef4ff; color: #1f5fbf; font-size: 12px; font-weight: 650; }
+.subscription-type[data-kind="upgrade"] { background: #efeaff; color: #6d4cf0; }
+.subscription-type[data-kind="trial"] { background: #e3f7eb; color: #15803d; }
+.subscription-type[data-kind="grant"] { background: #fff3dc; color: #a15c07; }
+
+/* Limits of this page, as a quiet line at the end. */
+.subscriptions-page > p.subscriptions-note { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 0; padding: 12px 16px; border: 0; border-radius: 12px; background: #f4f7fb; color: #5d6f88; font-size: 12.5px; line-height: 1.6; }
+.subscriptions-page > p.subscriptions-note > span[aria-hidden] { color: #2f7bea; font-size: 15px; line-height: 1.3; }
+.subscriptions-page > p.subscriptions-note a { color: #1f63c6; font-weight: 700; }
+
+@media (max-width: 1280px) {
+  .subscription-hero { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .subscription-hero-plan { grid-column: 1 / -1; grid-row: 2; }
+}
