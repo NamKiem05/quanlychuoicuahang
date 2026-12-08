@@ -16,6 +16,7 @@ import RetailThemeBrand from "./retail-theme-brand";
 import RetailThemeNavigation from "./retail-theme-navigation";
 import ThemeHeader, { themeHeaderProps, usesThemeHeaderLayout } from "./theme-header";
 import {designStyle} from '@/lib/store-theme-design';
+import { brandColorStyle } from "@/lib/brand-color";
 import RetailStorefront from "@/components/storefront/retail-storefront";
 import RetailCart from "@/components/retail/retail-cart";
 import CheckoutAddressFields, { type CheckoutAddress } from "@/components/retail/checkout-address-fields";
@@ -90,6 +91,8 @@ export type StorefrontData = {
     banner_url: string | null;
     banner_urls?: string[];
     theme_preset: StoreThemePreset;
+    /** Free brand colour (#rrggbb) replacing the preset's colours; null or absent keeps the preset. */
+    brand_color?: string | null;
     storefront_style: StorefrontStyle;
     storefront_layout: StorefrontLayoutPreset;
     storefront_section_order: StorefrontSection[];
@@ -940,12 +943,15 @@ export default function StorefrontClient({ store, categories, products, bestsell
   const trackOrderHref = storeHome === "/" ? "/track-order" : `${storeHome.replace(/\/$/, "")}/track-order`;
   const isRetail = merchandiseMode === "retail";
   const settings = store.managedTheme?.settings;
-  const themeColumns = settings ? {
-    ...designStyle(settings.design),
-    "--store-theme-cols-desktop": settings.columns[0],
-    "--store-theme-cols-tablet": settings.columns[1],
-    "--store-theme-cols-mobile": settings.columns[2],
-  } as CSSProperties : undefined;
+  const themeColumns = {
+    ...brandColorStyle(store.brand_color),
+    ...(settings ? {
+      ...designStyle(settings.design),
+      "--store-theme-cols-desktop": settings.columns[0],
+      "--store-theme-cols-tablet": settings.columns[1],
+      "--store-theme-cols-mobile": settings.columns[2],
+    } : {}),
+  } as CSSProperties;
   return (
     <main className={`storefront-page storefront-home${isRetail ? " is-retail" : ""}`} id="top" data-theme={store.theme_preset} data-layout={store.storefront_layout} data-style={store.storefront_style} data-theme-density={store.managedTheme?.density}
       data-store-design={settings?.design?"enabled":undefined} data-header={settings?.design?.header} data-entrance={settings?.design?.entrance} data-hover={settings?.design?.hoverEffect} data-scroll={settings?.design?.scrollEffect} data-theme-font={settings?.font} data-theme-radius={settings?.radius} data-theme-width={settings?.width} style={themeColumns}

@@ -19,6 +19,7 @@ import { allowedStoreCategoryIds } from "@/lib/mvp-store-categories";
 import { normalizeFacebook, normalizeZalo } from "@/lib/store-social";
 import { isReservedStoreSlug } from "@/lib/reserved-store-slugs";
 import { findProvince, findWard } from "@/lib/vietnam-provinces";
+import { normalizeBrandColor } from "@/lib/brand-color";
 import { requireFeature } from "@/lib/mvp-features";
 import {
   getStoreBannerUrls,
@@ -337,6 +338,10 @@ export async function saveStoreAppearance(formData: FormData) {
   const slideshowSubmitted = formData.get("banner_slideshow") === "true";
   const submittedBanners = formData.getAll("banner_urls").map((value) => String(value).trim());
   const theme = formText(formData, "theme_preset");
+  // Free brand colour (migration 202612090005): only when the form showed the picker; empty = use the preset.
+  const hasBrandColor = formData.has("brand_color");
+  const brandColorText = formText(formData, "brand_color");
+  const brandColor = normalizeBrandColor(brandColorText);
   const style = formData.get("storefront_style");
   const layout = formText(formData, "storefront_layout");
   const sectionOrder = formData.getAll("storefront_section_order").map((value) => String(value));
@@ -372,7 +377,7 @@ export async function saveStoreAppearance(formData: FormData) {
     && bannerUrls.every((url) => url.length > 0 && url.length <= 2048
       && (previousBanners.includes(url) || Boolean(getOwnedStoreAppearanceAssetPath(url, store.id, "banner"))));
   if (
-    !validLogo || !validBanner || !isStoreThemePreset(theme) || (style !== null && !isStorefrontStyle(style)) || !isStorefrontLayoutPreset(layout) ||
+    !validLogo || !validBanner || !isStoreThemePreset(theme) || (hasBrandColor && brandColorText !== "" && !brandColor) || (style !== null && !isStorefrontStyle(style)) || !isStorefrontLayoutPreset(layout) ||
     !validOrder || !validHiddenSections
   ) {
     redirect("/dashboard/appearance?message=invalid-store-appearance");
@@ -385,6 +390,7 @@ export async function saveStoreAppearance(formData: FormData) {
       banner_url: bannerUrl,
       ...(slideshowSubmitted ? { banner_urls: bannerUrls } : {}),
       theme_preset: theme,
+      ...(hasBrandColor ? { brand_color: brandColor } : {}),
       ...(style === null ? {} : { storefront_style: style }),
       storefront_layout: layout,
       storefront_section_order: sectionOrder,

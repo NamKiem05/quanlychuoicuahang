@@ -22,7 +22,7 @@ export default async function StoreAppearancePage({ searchParams }: { searchPara
   if (membership.role !== "owner") redirect("/dashboard/store?message=owner-required");
   await requireMerchantFeature(supabase, store.id, "appearance");
 
-  const [{ data: appearance, error }, styleResult, bannerResult, { data: sampleProduct }] = await Promise.all([supabase
+  const [{ data: appearance, error }, styleResult, bannerResult, { data: sampleProduct }, brandResult] = await Promise.all([supabase
     .from("stores")
     .select("id, name, slug, logo_url, banner_url, theme_preset, storefront_layout, storefront_section_order, storefront_hidden_sections, updated_at")
     .eq("id", store.id)
@@ -31,6 +31,8 @@ export default async function StoreAppearancePage({ searchParams }: { searchPara
     supabase.from("stores").select("banner_urls").eq("id", store.id).maybeSingle(),
     supabase.from("products").select("name, price_vnd, image_url").eq("store_id", store.id)
       .eq("status", "active").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    // Separate query: before migration 202612090005 the column is missing and only the colour picker hides.
+    supabase.from("stores").select("brand_color").eq("id", store.id).maybeSingle(),
   ]);
 
   if (error || !appearance) redirect("/dashboard/store?message=appearance-migration-required");
@@ -57,7 +59,7 @@ export default async function StoreAppearancePage({ searchParams }: { searchPara
       </div>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
       <AppearanceForm
-        key={JSON.stringify([appearance, bannerResult.data])}
+        key={JSON.stringify([appearance, bannerResult.data, brandResult.data])}
         storeId={appearance.id}
         storeName={appearance.name}
         storeSlug={appearance.slug}
@@ -66,6 +68,7 @@ export default async function StoreAppearancePage({ searchParams }: { searchPara
         initialBannerUrls={getStoreBannerUrls(bannerResult.data?.banner_urls, appearance.banner_url)}
         bannerLimit={bannerResult.error ? 1 : 3}
         initialTheme={theme}
+        initialBrandColor={brandResult.error ? undefined : brandResult.data?.brand_color ?? null}
         initialStyle={styleResult.error ? null : isStorefrontStyle(styleResult.data?.storefront_style) ? styleResult.data.storefront_style : "original"}
         sampleProduct={sampleProduct ?? null}
         initialLayout={layout}

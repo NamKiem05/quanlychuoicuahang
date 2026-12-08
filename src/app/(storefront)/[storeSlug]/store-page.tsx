@@ -89,6 +89,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     { data: themeFamily },
     { data: saleRows },
     { data: socialLinks },
+    { data: brandColorRow },
   ] = await Promise.all([
     supabase
       .from("categories")
@@ -130,6 +131,8 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     supabase.from("products").select("id, sale_price_vnd").eq("store_id", store.id).eq("status", "active").not("sale_price_vnd", "is", null),
     // Separate query: before migration 202611300011 the columns are missing and the links are simply not shown.
     supabase.from("stores").select("zalo_url, facebook_url").eq("id", store.id).maybeSingle(),
+    // Separate query: before migration 202612090005 the column is missing and the preset colour is used.
+    supabase.from("stores").select("brand_color").eq("id", store.id).maybeSingle(),
   ]);
   const { data: categoryRows } = categoryResult.error?.code === "42703" || categoryResult.error?.code === "PGRST204"
     ? await supabase.from("categories").select("id, name").eq("store_id", store.id).eq("is_active", true).order("sort_order")
@@ -291,6 +294,8 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
         orderHours: (schedule?.order_hours ?? null) as OrderHours | null,
         zalo_url: socialLinks?.zalo_url ?? null,
         facebook_url: socialLinks?.facebook_url ?? null,
+        // A published Theme Studio theme keeps its own colour.
+        brand_color: publishedTheme ? null : brandColorRow?.brand_color ?? null,
         storefront_style: publishedTheme?.style ?? (isStorefrontStyle(styleSettings?.storefront_style) ? styleSettings.storefront_style : "original"),
       }}
       merchandiseMode={merchandiseMode === "retail" ? "retail" : "general"}

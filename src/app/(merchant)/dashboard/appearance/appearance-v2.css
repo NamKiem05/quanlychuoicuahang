@@ -85,3 +85,25 @@
   .appearance-page .appearance-image-logo .appearance-image-preview { width: 140px; max-width: 140px; }
   .appearance-page .appearance-save-button { align-self: stretch; }
 }
+
+/* "Màu tùy chỉnh": any colour (stores.brand_color), next to the preset colours. */
+.appearance-page .appearance-custom-color { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; align-items: end; gap: 10px 14px; margin-top: 12px; padding: 12px; border: 1px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; }
+.appearance-page .appearance-custom-color.selected { border: 1px solid #3b82f6; background: #eff6ff; box-shadow: 0 0 0 1px #3b82f6; }
+.appearance-page .appearance-custom-color-picker { display: flex; align-items: center; gap: 12px; min-width: 0; cursor: pointer; }
+.appearance-page .appearance-custom-color-picker input[type="color"] { flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: none; box-shadow: 0 0 0 1px #cbd5e1, 0 4px 10px -6px #0f172a66; cursor: pointer; }
+.appearance-page .appearance-custom-color-picker input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.appearance-page .appearance-custom-color-picker input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.appearance-page .appearance-custom-color-picker input[type="color"]::-moz-color-swatch { border: 0; border-radius: 50%; }
+.appearance-page .appearance-custom-color-picker > span { display: grid; gap: 2px; min-width: 0; }
+.appearance-page .appearance-custom-color-picker b { color: #0f172a; font-size: 13.5px; }
+.appearance-page .appearance-custom-color-picker small { color: #64748b; font-size: 12px; }
+.appearance-page .appearance-custom-color-hex { display: grid; gap: 4px; color: #475569; font-size: 12px; font-weight: 600; }
+.appearance-page .appearance-custom-color-hex input { box-sizing: border-box; width: 100%; height: 38px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: #0f172a; font: inherit; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; text-transform: lowercase; }
+.appearance-page .appearance-custom-color-hex input:focus { border-color: #3b82f6; outline: none; box-shadow: 0 0 0 3px #3b82f626; }
+.appearance-page .appearance-custom-color-reset { height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: #334155; font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; }
+.appearance-page .appearance-custom-color-reset:hover { border-color: #94a3b8; }
+.appearance-page .appearance-custom-color-warning { grid-column: 1 / -1; margin: 0; padding: 8px 10px; border-radius: 8px; background: #fff7e6; color: #8a5a00; font-size: 12.5px; }
+@media (max-width: 640px) {
+  .appearance-page .appearance-custom-color { grid-template-columns: 1fr auto; }
+  .appearance-page .appearance-custom-color-picker { grid-column: 1 / -1; }
+}

@@ -15,6 +15,7 @@ import {
   type StorefrontSection,
   type StorefrontStyle,
 } from "@/lib/store-appearance";
+import { brandColorStyle, normalizeBrandColor, whiteTextContrast } from "@/lib/brand-color";
 import { saveStoreAppearance } from "../actions";
 import "@/components/storefront/storefront-styles.css";
 import StoreBannerSlideshow from "@/components/storefront/store-banner-slideshow";
@@ -201,6 +202,7 @@ export default function AppearanceForm({
   initialBannerUrls,
   bannerLimit,
   initialTheme,
+  initialBrandColor,
   initialStyle,
   sampleProduct,
   initialLayout,
@@ -215,6 +217,8 @@ export default function AppearanceForm({
   initialBannerUrls: string[];
   bannerLimit: 1 | 3;
   initialTheme: StoreThemePreset;
+  /** stores.brand_color; undefined when the column could not be loaded (the picker is then hidden). */
+  initialBrandColor: string | null | undefined;
   initialStyle: StorefrontStyle | null;
   sampleProduct: { name: string; price_vnd: number; image_url: string | null } | null;
   initialLayout: StorefrontLayoutPreset;
@@ -224,6 +228,17 @@ export default function AppearanceForm({
   const [logoUrl, setLogoUrl] = useState(initialLogoUrl ?? "");
   const [bannerUrls, setBannerUrls] = useState(() => Array.from({ length: bannerLimit }, (_, index) => initialBannerUrls[index] ?? ""));
   const [theme, setTheme] = useState<StoreThemePreset>(initialTheme);
+  // A free colour replaces the preset's colours; picking a preset clears it.
+  const [brandColor, setBrandColor] = useState<string | null>(normalizeBrandColor(initialBrandColor));
+  const [hexDraft, setHexDraft] = useState(brandColor ?? "");
+  const customColorEnabled = initialBrandColor !== undefined;
+  const presetColor = storeThemes.find((option) => option.id === theme)?.color ?? "#156fec";
+  const pickColor = (value: string) => {
+    const hex = normalizeBrandColor(value);
+    if (!hex) return;
+    setBrandColor(hex);
+    setHexDraft(hex);
+  };
   const [style, setStyle] = useState(initialStyle);
   const [layout, setLayout] = useState<StorefrontLayoutPreset>(initialLayout);
   const [sectionOrder, setSectionOrder] = useState<StorefrontSection[]>(initialSectionOrder);
@@ -262,6 +277,7 @@ export default function AppearanceForm({
       {bannerLimit === 3 && <input type="hidden" name="banner_slideshow" value="true" />}
       {bannerLimit === 3 && bannerUrls.filter(Boolean).map((url, index) => <input type="hidden" name="banner_urls" key={index} value={url} />)}
       <input type="hidden" name="theme_preset" value={theme} />
+      {customColorEnabled && <input type="hidden" name="brand_color" value={brandColor ?? ""} />}
       {style && <input type="hidden" name="storefront_style" value={style} />}
       <input type="hidden" name="storefront_layout" value={layout} />
       {sectionOrder.map((section) => <input key={section} type="hidden" name="storefront_section_order" value={section} />)}
@@ -318,23 +334,40 @@ export default function AppearanceForm({
         <section className="dashboard-card appearance-card">
           <div className="dashboard-card-heading">
             <div><span className="card-number">02</span><h2>Màu thương hiệu</h2></div>
-            <p>Chọn màu dùng cho tiêu đề, nút đặt hàng và các điểm nhấn.</p>
+            <p>Chọn một màu gợi ý hoặc tự chọn màu bất kỳ cho tiêu đề, nút đặt hàng và các điểm nhấn.</p>
           </div>
           <div className="appearance-theme-options" role="group" aria-label="Chọn màu giao diện">
             {storeThemes.map((option) => (
               <button
-                aria-pressed={theme === option.id}
-                className={`appearance-theme-option${theme === option.id ? " selected" : ""}`}
+                aria-pressed={!brandColor && theme === option.id}
+                className={`appearance-theme-option${!brandColor && theme === option.id ? " selected" : ""}`}
                 key={option.id}
-                onClick={() => setTheme(option.id)}
+                onClick={() => { setTheme(option.id); setBrandColor(null); setHexDraft(""); }}
                 type="button"
               >
                 <span className="appearance-theme-swatch" style={{ backgroundColor: option.color }} />
                 <span><b>{option.label}</b><small>{option.description}</small></span>
-                {theme === option.id && <span className="appearance-theme-check" aria-hidden="true">✓</span>}
+                {!brandColor && theme === option.id && <span className="appearance-theme-check" aria-hidden="true">✓</span>}
               </button>
             ))}
           </div>
+          {customColorEnabled && (
+            <div className={`appearance-custom-color${brandColor ? " selected" : ""}`}>
+              <label className="appearance-custom-color-picker">
+                <input type="color" value={brandColor ?? presetColor} onChange={(event) => pickColor(event.target.value)} aria-label="Chọn màu tùy chỉnh" />
+                <span><b>Màu tùy chỉnh</b><small>{brandColor ? "Đang dùng màu bạn chọn" : "Bấm vào ô màu để chọn màu bất kỳ"}</small></span>
+              </label>
+              <label className="appearance-custom-color-hex">
+                <span>Mã màu</span>
+                <input value={hexDraft} placeholder={presetColor} maxLength={7} spellCheck={false}
+                  onChange={(event) => { setHexDraft(event.target.value); const hex = normalizeBrandColor(event.target.value); if (hex) setBrandColor(hex); }} />
+              </label>
+              {brandColor && <button type="button" className="appearance-custom-color-reset" onClick={() => { setBrandColor(null); setHexDraft(""); }}>Dùng màu gợi ý</button>}
+              {brandColor && whiteTextContrast(brandColor) < 4.5 && (
+                <p className="appearance-custom-color-warning" role="status">Màu này khá sáng: chữ trắng trên nút đặt hàng có thể khó đọc. Bạn nên chọn màu đậm hơn một chút.</p>
+              )}
+            </div>
+          )}
         </section>
         <section className="dashboard-card appearance-card appearance-layout-card">
           <div className="dashboard-card-heading">
@@ -388,7 +421,7 @@ export default function AppearanceForm({
 
       <aside className="appearance-preview-panel" aria-label="Xem trước giao diện cửa hàng">
         <div className="appearance-preview-heading"><span>BẢN XEM TRƯỚC</span><small>Thay đổi hiển thị sau khi lưu</small></div>
-        <div className="appearance-preview" data-theme={theme} data-layout={layout} data-style={style ?? "original"}>
+        <div className="appearance-preview" data-theme={theme} data-layout={layout} data-style={style ?? "original"} style={brandColorStyle(brandColor)}>
           <div className="appearance-preview-content">
             <div className="appearance-preview-brand">
               <span className="appearance-preview-logo">
