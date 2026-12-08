@@ -1,13 +1,13 @@
 import SessionTimeout from "@/components/ui/session-timeout";
 import { Suspense, type ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { connection } from "next/server";
 import LoadingScreen from "@/components/ui/loading-screen";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import DashboardAccountMenu from "./account-menu";
 import DashboardSidebar from "./dashboard-sidebar";
 import MenuToggleButton from "./menu-toggle-button";
+import PageTitle from "./page-title";
 import OrderNotificationBell from "./order-notification-bell";
 import { getMerchantContext } from "./data";
 import StoreAdminChat from "@/components/chat/store-admin-chat";
@@ -76,11 +76,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} initialOpenTables={openTables} planFeatures={planFeatures} permissions={permissions} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
-          {/* The menu button (hides the sidebar on computers, opens the menu on phones), then the store
-              name, shown on phones and when the sidebar (which carries the name) is hidden. */}
+          {/* The menu button (hides the sidebar on computers, opens the menu on phones), then the name of
+              the page being viewed. */}
           <div className="merchant-topbar-store">
             <MenuToggleButton />
-            <Link href="/dashboard" aria-label={`${store.name} - tổng quan cửa hàng`}><b>{store.name}</b></Link>
+            <PageTitle mode={mode} />
           </div>
           <div className="merchant-topbar-actions">
             {store && <OrderNotificationBell storeId={store.id} storeName={store.name} permissions={permissions} userId={userId} />}

@@ -408,12 +408,6 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
           <i className="order-notification-toast-timer" aria-hidden="true" />
         </div>
       )}
-      {!soundEnabled && (
-        <button className="order-sound-reminder" type="button" onClick={() => void enableSound(true)}
-          title="Âm báo đang tắt nên thông báo đơn hàng sẽ không có tiếng. Bấm để bật.">
-          <SidebarIcon name="bellOff" /><span>Bật âm báo</span>
-        </button>
-      )}
       <div className="order-notification-anchor">
         <button
           className="order-notification-bell"

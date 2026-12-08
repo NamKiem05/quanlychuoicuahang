@@ -70,6 +70,27 @@ const groups: { label: string; items: MenuItem[] }[] = [
 ];
 const items = groups.flatMap((group) => group.items);
 
+/** Pages reached from elsewhere (the account menu), not from the sidebar. */
+const otherPageTitles: Record<string, string> = { "/dashboard/account": "Tài khoản" };
+
+/**
+ * Title of the dashboard page at pathname, for the header (page-title.tsx): the label of the menu
+ * item it belongs to (the longest matching link, so /dashboard/menu/order is "Quản lý thực đơn"),
+ * "Tổng quan" for the overview, null for a page outside the menu.
+ */
+export function dashboardPageTitle(pathname: string, mode: MerchandiseMode): string | null {
+  if (pathname === "/dashboard") return "Tổng quan";
+  let best: { href: string; label: string } | null = null;
+  const links = [...items.flatMap((item) => item.href && !item.href.includes("#") ? [{ href: item.href, label: item.label }] : []),
+    ...Object.entries(otherPageTitles).map(([href, label]) => ({ href, label }))];
+  for (const link of links) {
+    if (link.href === "/dashboard" || !(pathname === link.href || pathname.startsWith(`${link.href}/`))) continue;
+    if (!best || link.href.length > best.href.length) best = link;
+  }
+  if (!best) return null;
+  return mode === "food" && best.href === "/dashboard/menu" ? "Quản lý thực đơn" : best.label;
+}
+
 export default function DashboardSidebar({ themePermissions,storeName, storeId, initialPendingOrders, initialOpenTables, planFeatures, platformName, brandsEnabled, mode, permissions }: {
   themePermissions:string[]|null;
   /** Store permissions of the member (staff roles); pages they cannot open are not listed. */

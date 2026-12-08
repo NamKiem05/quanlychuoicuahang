@@ -28,36 +28,16 @@
 }
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-count { top: 1px; right: 0; }
 
-/* Left of the header: the menu button, then the store name. The name shows on computers only while
-   the sidebar (which carries it) is hidden; phones always show it (rules below). */
+/* Left of the header: the menu button, then the name of the page being viewed (page-title.tsx). */
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: -8px; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store > a { display: none; }
-html[data-sidebar="collapsed"] .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store > a { display: flex; align-items: center; min-width: 0; color: #0f172a; text-decoration: none; }
-html[data-sidebar="collapsed"] .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store > a > b { overflow: hidden; font-size: 16px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-title { overflow: hidden; color: #0f172a; font-size: 17px; font-weight: 700; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(a, button, input):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
 
 @media (max-width: 760px) {
   .merchant-dashboard-shell.admin-platform-shell .admin-topbar.merchant-topbar { height: 56px; gap: 6px; padding: 0 10px; }
 }
 
-/* Sound-off reminder next to the order bell: missing the order chime means missed orders. */
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-wrap { display: flex; align-items: center; gap: 8px; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder {
-  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
-  border: 1px solid #fcd34d; border-radius: 8px; background: #fffbeb; color: #92400e;
-  font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
-  animation: order-sound-reminder-pulse 2s ease-in-out infinite;
-}
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder:hover { border-color: #f59e0b; background: #fef3c7; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder .admin-sidebar-icon { width: 17px; height: 17px; color: #b45309; }
-@keyframes order-sound-reminder-pulse { 50% { box-shadow: 0 0 0 4px rgb(245 158 11 / 22%); } }
-@media (prefers-reduced-motion: reduce) {
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder { animation: none; }
-}
-@media (max-width: 760px) {
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder { width: 36px; justify-content: center; padding: 0; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder > span { display: none; }
-}
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-wrap { display: flex; align-items: center; }
 
 /* Order notification popover: dashboard palette, readable sizes, one card per notice. */
 .merchant-topbar .order-notification-popover {
@@ -136,14 +116,8 @@ html[data-sidebar="collapsed"] .merchant-dashboard-shell.admin-platform-shell .m
   /* The menu button (opens the vertical menu) in place of a logo, then the store name. */
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store { flex: 1; gap: 4px; margin-left: -6px; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store .merchant-topbar-menu { color: #0f172a; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store > a { display: flex; align-items: center; min-width: 0; min-height: 40px; color: #0f172a; text-decoration: none; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store > a > b {
-    display: block; overflow: hidden; font-size: 16px; font-weight: 750; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap;
-  }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-title { font-size: 16px; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-actions { flex: none; gap: 4px; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder {
-    width: 38px; height: 38px; border-color: transparent; border-radius: 11px; background: #f1f5f9;
-  }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account { margin-left: 2px; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account-trigger { padding: 2px; border: 0; border-radius: 50%; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account-trigger:hover,
@@ -152,13 +126,11 @@ html[data-sidebar="collapsed"] .merchant-dashboard-shell.admin-platform-shell .m
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account-avatar { width: 34px; height: 34px; }
 }
 
-/* Tablets and small laptops: the sidebar stays, so the header has ~500px. Icon-only buttons and the
-   avatar without name, as on phones. Without this the actions ran 14px past the screen at 768px
+/* Tablets and small laptops: the sidebar stays, so the header has ~500px. The avatar without name,
+   as on phones. Without this the actions ran 14px past the screen at 768px
    (responsive audit 2026-12-07). */
 @media (min-width: 761px) and (max-width: 1100px) {
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-actions { flex: none; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder { width: 36px; justify-content: center; padding: 0; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder > span { display: none; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account-trigger-copy { display: none; }
 }
 
