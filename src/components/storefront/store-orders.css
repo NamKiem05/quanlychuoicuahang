@@ -168,7 +168,8 @@
 .sf-od-cancel-note a, .sf-od-call { color: var(--accent); font-weight: 700; text-decoration: none; }
 .sf-od-call { display: inline-flex; width: fit-content; margin-top: 4px; padding: 7px 14px; border: 1px solid currentColor; border-radius: 999px; font-size: 14px; }
 
-.sf-cancel-dialog { width: min(440px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 20px; color: var(--storefront-text); box-shadow: 0 30px 80px rgb(15 23 42 / 28%); }
+/* margin: auto centres the modal dialog (the CSS reset sets every margin to 0). */
+.sf-cancel-dialog { width: min(440px, calc(100% - 32px)); margin: auto; padding: 0; border: 0; border-radius: 20px; color: var(--storefront-text); box-shadow: 0 30px 80px rgb(15 23 42 / 28%); }
 .sf-cancel-dialog::backdrop { background: rgb(15 23 20 / 52%); backdrop-filter: blur(3px); }
 .sf-cancel-dialog form { display: grid; gap: 14px; padding: 22px; }
 .sf-cancel-dialog h2 { margin: 0; font-size: 19px; font-weight: 800; }
