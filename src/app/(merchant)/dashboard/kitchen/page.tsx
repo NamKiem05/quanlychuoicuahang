@@ -90,7 +90,7 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
       {ticket.fulfillment === "pickup" && ticket.estimated_ready_at && <p className="kb-ticket-due"><Icon name="clock" /> Hẹn khách lấy lúc {time(ticket.estimated_ready_at)}</p>}
       <ul className="to-items kb-items">{lines.map((item) => {
         const { name, options } = splitItemOptions(item.product_name_snapshot);
-        return <li key={item.id}><span>{name} <b className="to-item-qty">x{item.quantity}</b>{options.length > 0 && <small>{options.join(" · ")}</small>}</span></li>;
+        return <li key={item.id}><span>{name} <b className="to-item-qty">{item.quantity}</b>{options.length > 0 && <small>{options.join(" · ")}</small>}</span></li>;
       })}</ul>
       {itemsResult.error && <p className="to-note">Chưa tải được danh sách món.</p>}
       {ticket.customer_note && <p className="to-note"><Icon name="note" /> {ticket.customer_note}</p>}
@@ -147,7 +147,7 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
               <h2>Tổng món cần làm</h2>
               <ul>{summary.map(({ snapshot, quantity }) => {
                 const { name, options } = splitItemOptions(snapshot);
-                return <li key={snapshot}><span>{name} <b className="to-item-qty">x{quantity}</b>{options.length > 0 && <small>{options.join(" · ")}</small>}</span></li>;
+                return <li key={snapshot}><span>{name} <b className="to-item-qty">{quantity}</b>{options.length > 0 && <small>{options.join(" · ")}</small>}</span></li>;
               })}</ul>
             </section>}
             <div className="kb-columns">

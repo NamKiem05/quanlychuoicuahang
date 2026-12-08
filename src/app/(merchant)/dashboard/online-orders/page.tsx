@@ -117,8 +117,8 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
       {order.fulfillment === "delivery" && order.delivery_address && <p className="to-round-guest"><Icon name="pin" /> <span>{order.delivery_address}</span></p>}
       <ul className="to-items">{items.map((item) => {
         const { name, options } = splitItemOptions(item.product_name_snapshot);
-        // "Bún bò Huế x1": the quantity follows the dish name on the online board.
-        return <li key={item.id}><span>{name} <b className="to-item-qty">x{item.quantity}</b>{options.length > 0 && <small className="oo-options">{options.join(" · ")}</small>}</span></li>;
+        // "Bún bò Huế × 1": the quantity follows the dish name on the online board.
+        return <li key={item.id}><span>{name} <b className="to-item-qty">{item.quantity}</b>{options.length > 0 && <small className="oo-options">{options.join(" · ")}</small>}</span></li>;
       })}</ul>
       {details.itemsError && <p className="to-note">Chưa tải được danh sách món.</p>}
       {order.customer_note && <p className="to-note"><Icon name="note" /> {order.customer_note}</p>}

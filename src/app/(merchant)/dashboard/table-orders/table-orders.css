@@ -79,8 +79,9 @@
 .to-note { padding: 7px 10px; border-radius: 9px; background: #fff7e3; color: #7a4f0b; }
 .to-items { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .to-items li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 550; }
-/* "Bún bò Huế x2": the quantity follows the dish name (table orders, kitchen, online board). */
+/* "Bún bò Huế × 2": the quantity follows the dish name (table orders, kitchen, online board). */
 .to-item-qty { color: var(--to-ink); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.to-item-qty::before { content: "×"; margin-right: 4px; }
 
 .to-round-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--to-line); }
 .to-round-foot > b { margin-right: auto; font-size: 15px; font-variant-numeric: tabular-nums; }
