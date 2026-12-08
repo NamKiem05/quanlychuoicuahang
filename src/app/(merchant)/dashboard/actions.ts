@@ -11,6 +11,7 @@ import { isIP } from "node:net";
 import { domainToASCII } from "node:url";
 import { getBankByCode } from "@viet-qr/core";
 import { createClient } from "@/lib/supabase/server";
+import { createClient as createStatelessClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { getMerchantPlanStatus, requireMerchantFeature } from "@/lib/merchant-billing";
@@ -187,7 +188,7 @@ export async function changeAccountPassword(
   _previous: { error?: string; success?: boolean },
   formData: FormData,
 ): Promise<{ error?: string; success?: boolean }> {
-  const { supabase } = await getSessionUser();
+  const { supabase, userId } = await getSessionUser();
   const current = formData.get("current_password");
   const password = formData.get("new_password");
   const confirmation = formData.get("confirm_password");
@@ -197,6 +198,21 @@ export async function changeAccountPassword(
   }
   if (password !== confirmation) return { error: "Mật khẩu xác nhận chưa khớp." };
   if (password === current) return { error: "Mật khẩu mới phải khác mật khẩu hiện tại." };
+
+  // Supabase does not check current_password on updateUser unless the project enables it, so an
+  // open session alone could change the password (found 2026-12-09). Check it here: sign in with it
+  // on a throwaway client (no cookies), then end that extra session.
+  const { data: claims } = await supabase.auth.getClaims();
+  const email = claims?.claims.email;
+  if (typeof email !== "string" || !email) return { error: "Tài khoản này chưa có mật khẩu (đăng nhập bằng Google/Facebook)." };
+  const { url, publishableKey } = getSupabaseEnv();
+  const verifier = createStatelessClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  const check = await verifier.auth.signInWithPassword({ email, password: current });
+  if (check.error || check.data.user?.id !== userId) {
+    if (check.error?.code === "over_request_rate_limit") return { error: "Thử sai quá nhiều lần. Vui lòng đợi vài phút rồi thử lại." };
+    return { error: "Mật khẩu hiện tại chưa đúng." };
+  }
+  await verifier.auth.signOut({ scope: "local" }).catch(() => null);
 
   const { error } = await supabase.auth.updateUser({ password, current_password: current });
   if (error?.code === "reauthentication_needed") return { error: "Hãy đăng nhập lại rồi thử đổi mật khẩu." };

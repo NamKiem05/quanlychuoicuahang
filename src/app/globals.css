@@ -1574,8 +1574,6 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .admin-platform-shell .admin-content { width: 100%; max-width: none; }
 /* Pages fill the workspace; individual dialogs and forms keep their own sizing. */
 .admin-platform-shell .admin-page-content > .admin-content { width: 100%; max-width: none; min-width: 0; }
-.admin-platform-shell .admin-page-content .dashboard-profile-heading,
-.admin-platform-shell .admin-page-content .dashboard-profile-card { max-width: none; }
 .admin-platform-shell .dashboard-kicker { color: #3676d3; font-size: 11px; letter-spacing: .12em; }
 .admin-platform-shell .admin-page-title { margin: 7px 0 5px; color: #17243a; font-size: clamp(27px, 2.5vw, 34px); font-weight: 730; letter-spacing: -.9px; }
 .admin-platform-shell .dashboard-intro { margin: 0; color: #758198; font-size: 13.5px; line-height: 1.6; }
