@@ -157,10 +157,11 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     if (item.href && !canOpenDashboardPath(permissions, item.href)) return false;
     const entry=storeThemeMenu.find(v=>item.href==="/dashboard/themes/"+v.slug);return (!entry||hasThemePermission(themePermissions,entry.permission))&&(brandsEnabled||item.href!=="/dashboard/brands")}).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Quản lý thực đơn", icon: "menu" as const } : item) }));
   // Food stores get the dine-in board in the bottom bar; coupon codes move to the "Cài đặt" menu.
-  const mobileMainHrefs = ["/dashboard", "/dashboard/online-orders", "/dashboard/menu", mode === "food" ? "/dashboard/table-orders" : "/dashboard/promotions"];
+  // The store settings come last ("Cửa hàng"), for whoever may open them.
+  const mobileMainHrefs = ["/dashboard", "/dashboard/online-orders", "/dashboard/menu", mode === "food" ? "/dashboard/table-orders" : "/dashboard/promotions", "/dashboard/store"];
   // Kitchen staff open only the kitchen screen: keep it one tap away on a phone.
   if (mode === "food" && !canOpenDashboardPath(permissions, "/dashboard/table-orders") && canOpenDashboardPath(permissions, "/dashboard/kitchen")) mobileMainHrefs.push("/dashboard/kitchen");
-  const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter((item) => inMvpScope(item) && canOpenDashboardPath(permissions, item.href!)).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn", icon: "menu" as const } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item.href === "/dashboard/online-orders" ? { ...item, label: "Online" } : item) : items.slice(0, 1);
+  const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter((item) => inMvpScope(item) && canOpenDashboardPath(permissions, item.href!)).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn", icon: "menu" as const } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item.href === "/dashboard/online-orders" ? { ...item, label: "Online" } : item.href === "/dashboard/store" ? { ...item, label: "Cửa hàng" } : item) : items.slice(0, 1);
   const menuGroups = visibleGroups.filter((group) => group.items.length);
 
   function isActive(href: string) {

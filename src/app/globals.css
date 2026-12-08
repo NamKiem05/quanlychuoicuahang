@@ -2421,6 +2421,8 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
   .merchant-dashboard-shell.admin-platform-shell { flex-direction: column; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar { width: 100%; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid #2c3b52; background: #15253b; box-shadow: 0 -8px 24px #13243d24; }
   .merchant-dashboard-shell.admin-platform-shell .admin-sidebar-link { min-height: 53px; border-radius: 9px; color: #c5d0df; }
+  /* Bottom bar: as many equal columns as items (4 to 6 depending on role), always on one line. */
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .dashboard-sidebar-nav { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .merchant-dashboard-shell.admin-platform-shell .admin-sidebar-icon { color: #c5d0df; }
   .merchant-dashboard-shell.admin-platform-shell .admin-sidebar-link.active { background: #216cdb; color: #fff; }
 
