@@ -343,3 +343,12 @@ html[data-theme="dark"] .admin-platform-shell .order-notification-toast-body b,
 html[data-theme="dark"] .admin-platform-shell .order-notification-toast-body strong { color: var(--dk-ink) !important; }
 html[data-theme="dark"] .admin-platform-shell .order-notification-toast-body > span { color: var(--dk-ink-3) !important; }
 html[data-theme="dark"] .admin-platform-shell .order-notification-toast-body code { background: var(--dk-bg) !important; color: var(--dk-ink) !important; }
+/* Admin report: plan lifecycle. */
+html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-figures > div { background: #132640 !important; }
+html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-figures > div[data-tone="churn"] { background: #33191b !important; }
+html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-figures strong,
+html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-table tbody th { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.reports-lifecycle-figures small, .reports-lifecycle-figures p, .reports-lifecycle-table thead th) { color: var(--dk-ink-3) !important; }
+html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-table td { color: var(--dk-ink-2, var(--dk-ink)) !important; }
+html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-table :is(th, td) { border-color: var(--dk-line) !important; }
+html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-table tr[aria-current] > * { background: #132640 !important; }

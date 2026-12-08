@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { loadServicePlans } from "@/lib/merchant-plans";
 import { loadCurrentPlanMetrics, loadMonthPlanRevenue } from "@/lib/admin/plan-metrics";
+import PlanLifecyclePanel, { type PlanLifecycle } from "./plan-lifecycle";
 import "./reports.css";
 
 export const metadata = { title: "Báo cáo kinh doanh | Quản trị" };
@@ -27,16 +28,16 @@ export default async function BusinessReports({ searchParams }: { searchParams: 
   const result = await supabase.rpc("get_admin_business_report", { report_month: `${month}-01` });
   const data = result.data as Report | null;
   // Any number of catalog plans: current accounts and revenue per plan are computed from payments.
-  const [recurring, monthRevenue] = await Promise.all([loadCurrentPlanMetrics(supabase, plans), loadMonthPlanRevenue(supabase, plans, month)]);
+  const [recurring, monthRevenue, lifecycleResult] = await Promise.all([
+    loadCurrentPlanMetrics(supabase, plans),
+    loadMonthPlanRevenue(supabase, plans, month),
+    supabase.rpc("get_admin_plan_lifecycle", { report_month: `${month}-01` }),
+  ]);
+  const lifecycle = lifecycleResult.error ? null : lifecycleResult.data as PlanLifecycle | null;
   const estimatedMrr = recurring.totalMrr;
   const activeRatio = data && Number(data.total_stores) > 0 ? Number(data.active_stores) / Number(data.total_stores) : null;
   const series = data?.monthly_revenue ?? [];
   const peak = Math.max(1, ...series.map((item) => Number(item.amount)));
-  const unknowns = [
-    { label: "Tỷ lệ cửa hàng rời bỏ (Churn Rate)", description: "Chưa có lịch sử đăng ký và định nghĩa thời điểm rời bỏ." },
-    { label: "Chuyển đổi dùng thử sang trả phí", description: "Hệ thống chưa ghi nhận thời gian và kết quả dùng thử." },
-    { label: "Số lượng hủy gói", description: "Chưa có sự kiện hủy đăng ký; hủy mã thanh toán không đồng nghĩa hủy gói." },
-  ];
   return <main className="admin-content reports-page"><header className="reports-heading"><span aria-hidden="true">▥</span><div><div className="dashboard-kicker">BÁO CÁO NỀN TẢNG</div><h1 className="admin-page-title">Báo cáo kinh doanh</h1><p>Theo dõi cửa hàng và doanh thu gói dịch vụ.</p></div></header>
     <div className="reports-note"><strong>Phạm vi số liệu</strong><p>Doanh thu là phí gói đã xác nhận theo ngày nhận tiền, giờ Việt Nam; không bao gồm doanh thu bán hàng của cửa hàng hoặc giao dịch cần đối soát. Cửa hàng mới được tính từ dữ liệu còn tồn tại. Trạng thái hoạt động và số gói còn hạn được tính tại thời điểm xem.</p></div>
     <form className="reports-filter" method="get"><label>Tháng báo cáo<input type="month" name="month" min="2010-01" max={current} defaultValue={month} required /></label><button type="submit">Xem báo cáo</button></form>
@@ -49,7 +50,8 @@ export default async function BusinessReports({ searchParams }: { searchParams: 
         </div>
       </div>
       <section className="reports-panel reports-mrr"><div className="reports-panel-heading"><div><h2>Ước tính doanh thu theo gói còn hạn</h2><p>Tính tại thời điểm xem, không phụ thuộc tháng đang chọn.</p></div></div><div className="reports-recurring"><div><small>MRR THAM KHẢO</small><strong>{currency.format(estimatedMrr)}</strong></div><div><small>ARR THAM KHẢO</small><strong>{currency.format(estimatedMrr * 12)}</strong></div><div><small>GÓI CÒN HIỆU LỰC</small><strong>{number.format(recurring.paidAccounts)}</strong></div></div><p className="reports-explanation">Ước tính bằng tổng giá mỗi tháng mà các tài khoản đang có gói đã trả (giá lúc mua, chia theo số tháng của kỳ); không tính tài khoản đang dùng thử. ARR bằng 12 lần số này. Hệ thống gia hạn thủ công, nên đây không phải doanh thu định kỳ thực thu hoặc cam kết gia hạn. Không tính cửa hàng cũ chưa liên kết tài khoản thanh toán.</p></section>
-      <section className="reports-panel"><div className="reports-panel-heading"><div><h2>Chỉ số chưa đủ dữ liệu</h2><p>Không hiển thị số 0 khi hệ thống chưa ghi nhận được.</p></div></div><div className="reports-unknown">{unknowns.map((item) => <div key={item.label}><div><b>{item.label}</b><p>{item.description}</p></div><span>Chưa có dữ liệu</span></div>)}</div></section>
+      {lifecycle ? <PlanLifecyclePanel data={lifecycle} isCurrentMonth={month === current} />
+        : <p className="admin-error" role="alert">Chưa tải được vòng đời gói. Cần chạy migration 202612090002_admin_plan_lifecycle.sql.</p>}
     </>}
   </main>;
 }
