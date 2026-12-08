@@ -1,0 +1,46 @@
+/* Error group detail (built on overview.css tokens; dark theme comes from dashboard-theme.css). */
+.mon-errd-head { display: flex; align-items: center; justify-content: flex-start; gap: 14px; }
+.mon-errd-head .mon-err-code { flex: 0 0 56px; height: 44px; border-radius: 10px; font-size: 16px; }
+.mon-errd-head h1 { overflow-wrap: anywhere; }
+.mon-errd-head h1 code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .82em; }
+.mon-errd-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mon-errd-time { color: var(--mon-ink); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.mon-errd-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 16px; }
+.mon-errd-main { display: grid; gap: 16px; min-width: 0; }
+.mon-errd-table td { font-variant-numeric: tabular-nums; }
+.mon-errd-table code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; }
+.mon-errd-table small { color: var(--mon-ink-2); }
+
+.mon-errd-stack { margin-top: 12px; border-top: 1px solid var(--mon-grid); padding-top: 10px; }
+.mon-errd-stack > summary { color: var(--mon-ink); font-size: 13.5px; font-weight: 650; cursor: pointer; }
+.mon-errd-stack pre { max-height: 360px; margin: 10px 0 0; padding: 12px; overflow: auto; border-radius: 10px; background: var(--mon-plane); color: var(--mon-ink); font-size: 12px; line-height: 1.55; }
+
+.mon-errd-history { display: grid; margin: 0; padding: 0; list-style: none; }
+.mon-errd-history li { padding: 10px 0; border-top: 1px solid var(--mon-grid); }
+.mon-errd-history li:first-child { border-top: 0; }
+.mon-errd-history-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.mon-errd-history-head b { color: var(--mon-ink); font-size: 13.5px; font-weight: 650; }
+.mon-errd-history-head time { margin-left: auto; color: var(--mon-ink-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.mon-errd-history p { margin: 6px 0 0; color: var(--mon-ink-2); font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+
+.mon-errd-triage { position: sticky; top: 16px; }
+.mon-errd-triage form { display: grid; gap: 14px; }
+.mon-errd-triage fieldset { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
+.mon-errd-triage legend, .mon-errd-note { color: var(--mon-ink); font-size: 13px; font-weight: 650; }
+.mon-errd-triage legend { margin-bottom: 6px; }
+.mon-errd-option { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--mon-line); border-radius: 9px; color: var(--mon-ink); font-size: 13.5px; cursor: pointer; }
+.mon-errd-option:has(input:checked) { border-color: var(--mon-series-1); background: var(--mon-plane); }
+.mon-errd-option input { margin: 0; accent-color: var(--mon-series-1); }
+.mon-errd-note { display: grid; gap: 6px; }
+.mon-errd-note textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--mon-line); border-radius: 9px; background: var(--mon-surface); color: var(--mon-ink); font: inherit; font-size: 13.5px; font-weight: 400; resize: vertical; }
+.mon-errd-note small { color: var(--mon-ink-2); font-size: 12px; font-weight: 400; }
+.mon-errd-triage button { height: 38px; border: 0; border-radius: 9px; background: var(--mon-series-1); color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.mon-errd-triage button:hover { filter: brightness(1.08); }
+.mon-errd :is(button, textarea, input, summary, a):focus-visible { outline: 2px solid #80b3f6; outline-offset: 2px; }
+
+@media (max-width: 1100px) {
+  .mon-errd-grid { grid-template-columns: minmax(0, 1fr); }
+  .mon-errd-triage { position: static; }
+  .mon-errd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

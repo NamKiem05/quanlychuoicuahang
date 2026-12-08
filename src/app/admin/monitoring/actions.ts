@@ -52,8 +52,10 @@ export async function updateIncident(form: FormData) {
 }
 export async function triageError(form: FormData) {
  const actor=await requirePlatformAdminAccess(await createClient());
- const id=String(form.get('id'));
- const {error}=await createAdminClient().rpc('monitor_triage',{target:id,new_status:String(form.get('status')),comment_text:String(form.get('note')??''),actor_id:actor});
+ const id=String(form.get('id')??'');
+ const status=String(form.get('status')??'');
+ if(!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id)||!['new','investigating','resolved','ignored'].includes(status))throw Error('Dữ liệu xử lý lỗi không hợp lệ');
+ const {error}=await createAdminClient().rpc('monitor_triage',{target:id,new_status:status,comment_text:String(form.get('note')??'').trim().slice(0,500),actor_id:actor});
  if(error) throw Error('Không thể lưu lịch sử xử lý');
  revalidatePath('/admin/monitoring/errors');
  revalidatePath('/admin/monitoring/errors/'+id);
