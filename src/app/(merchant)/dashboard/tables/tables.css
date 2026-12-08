@@ -54,7 +54,6 @@
 .tables-form label { display: grid; gap: 6px; color: var(--tables-muted); font-size: 13px; font-weight: 600; }
 .tables-form :is(input, select) { width: 100%; min-width: 0; min-height: 40px; padding: 0 11px; border: 1px solid #d6ddd7; border-radius: 9px; background: #fff; color: var(--tables-ink); font: inherit; font-size: 14px; }
 .tables-form :is(input, select):focus { border-color: #087647; outline: 3px solid #08764722; }
-.tables-form-compact { grid-template-columns: 1fr; }
 .tables-list-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .tables-list-heading h2 { margin: 0; }
 .tables-empty { margin: 0; padding: 26px; border: 1px dashed var(--tables-line); border-radius: 12px; color: var(--tables-muted); text-align: center; font-size: 14px; }
@@ -72,16 +71,11 @@
 .table-tile-body .table-tile-status { justify-self: start; margin-top: 4px; padding: 2px 9px; border-radius: 999px; background: #e3f5ea; color: #0b6a40; font-size: 12px; font-weight: 700; }
 .table-tile-body .table-tile-status.is-off { background: #eceeec; color: #66706a; }
 .table-tile-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
-.table-tile-edit { flex: 1 1 100%; }
-.table-tile-edit summary { width: fit-content; color: #087647; font-size: 13.5px; font-weight: 650; cursor: pointer; }
-.table-tile-edit[open] summary { margin-bottom: 10px; }
-.table-tile-danger { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--tables-line); }
 
 @media (max-width: 760px) {
   .tables-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tables-form > :first-child { grid-column: 1 / -1; }
   .tables-form .tables-button { grid-column: 1 / -1; }
-  .tables-form-compact { grid-template-columns: 1fr; }
 }
 
 /* Print sheet */
@@ -120,6 +114,7 @@
 .tables-dialog::backdrop { background: rgba(15, 23, 42, .5); }
 .tables-dialog h2 { margin: 0 40px 4px 0; font-size: 19px; font-weight: 750; }
 .tables-dialog > p { margin: 0 0 16px; color: #65756c; font-size: 13.5px; line-height: 1.5; }
+.tables-dialog h2 + form { margin-top: 16px; }
 .tables-dialog-close { position: absolute; top: 14px; right: 14px; display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 10px; background: #eef3ef; color: #172b22; font-size: 22px; line-height: 1; cursor: pointer; }
 .tables-dialog-close:hover { background: #e0e9e2; }
 .tables-dialog .tables-form-dialog { grid-template-columns: minmax(0, 1fr) 110px; gap: 14px 12px; --tables-muted: #65756c; --tables-ink: #172b22; }
@@ -128,6 +123,8 @@
 .tables-dialog .tables-form-dialog label small { color: #8a978f; font-weight: 500; }
 .tables-dialog-actions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .tables-dialog-actions .tables-button { min-width: 96px; }
+/* New QR code and delete: below the form, apart from the save button. */
+.tables-dialog-danger { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e3e8e2; }
 @media (max-width: 760px) {
   .tables-dialog .tables-form-dialog { grid-template-columns: minmax(0, 1fr) 96px; }
   .tables-dialog .tables-form-dialog .tables-button { grid-column: auto; }

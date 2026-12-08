@@ -6,7 +6,7 @@ import { toastVariantForMessage } from "@/lib/toast";
 import { getAppOrigin, tableOrderUrl } from "@/lib/app-origin";
 import { deleteStoreTable, rotateStoreTableQr, saveStoreTable, updateDineInEnabled } from "../actions";
 import { dashboardMessages, requireDashboardPage } from "../data";
-import AddTableDialog from "./add-table-dialog";
+import AddTableDialog, { EditTableDialog } from "./add-table-dialog";
 import TableQr, { ConfirmButton } from "./table-qr";
 import "./tables.css";
 
@@ -86,27 +86,16 @@ export default async function StoreTablesPage({ searchParams }: { searchParams: 
                   <div className="table-tile-actions">
                     {table.is_active && <Link className="tables-link" href={`/dashboard/tables/print?table=${table.id}`}>In mã</Link>}
                     {table.is_active && <a className="tables-link" href={url} target="_blank" rel="noopener">Xem trang khách ↗</a>}
-                    {owner && <details className="table-tile-edit">
-                      <summary>Sửa</summary>
-                      <form action={saveStoreTable} className="tables-form tables-form-compact">
+                    {owner && <EditTableDialog action={saveStoreTable} table={table} dangerActions={<>
+                      <form action={rotateStoreTableQr}>
                         <input type="hidden" name="table_id" value={table.id} />
-                        <label>Tên bàn<input name="name" required maxLength={40} defaultValue={table.name} /></label>
-                        <label>Khu vực<input name="area" maxLength={40} defaultValue={table.area} /></label>
-                        <label>Thứ tự<input name="sort_order" type="number" min={0} max={9999} step={1} defaultValue={table.sort_order} required /></label>
-                        <label>Trạng thái<select name="is_active" defaultValue={table.is_active ? "true" : "false"}><option value="true">Đang mở</option><option value="false">Tắt (không nhận gọi món)</option></select></label>
-                        <button className="tables-button tables-button-primary" type="submit">Lưu</button>
+                        <ConfirmButton className="tables-link" message={`Tạo mã QR mới cho ${table.name}? Mã đang in trên bàn sẽ không dùng được nữa.`}>Tạo mã QR mới</ConfirmButton>
                       </form>
-                      <div className="table-tile-danger">
-                        <form action={rotateStoreTableQr}>
-                          <input type="hidden" name="table_id" value={table.id} />
-                          <ConfirmButton className="tables-link" message={`Tạo mã QR mới cho ${table.name}? Mã đang in trên bàn sẽ không dùng được nữa.`}>Tạo mã QR mới</ConfirmButton>
-                        </form>
-                        <form action={deleteStoreTable}>
-                          <input type="hidden" name="table_id" value={table.id} />
-                          <ConfirmButton className="tables-link is-danger" message={`Xóa ${table.name}? Bàn đã có đơn sẽ không xóa được, khi đó hãy tắt bàn.`}>Xóa bàn</ConfirmButton>
-                        </form>
-                      </div>
-                    </details>}
+                      <form action={deleteStoreTable}>
+                        <input type="hidden" name="table_id" value={table.id} />
+                        <ConfirmButton className="tables-link is-danger" message={`Xóa ${table.name}? Bàn đã có đơn sẽ không xóa được, khi đó hãy tắt bàn.`}>Xóa bàn</ConfirmButton>
+                      </form>
+                    </>} />}
                   </div>
                 </li>;
               })}
