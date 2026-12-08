@@ -40,6 +40,10 @@ type OrderEvent = { order_id?: string; event_type?: string; new_value?: string |
 
 /** Where a notice leads: kitchen work to the kitchen screen, dine-in rounds to the table board, the rest to the online board. */
 const noticeHref = (notice: OrderNotice) => notice.href ?? (notice.kind === "to_cook" ? "/dashboard/kitchen" : notice.table ? "/dashboard/table-orders" : "/dashboard/online-orders");
+/** Icon of the toast per kind (its colour comes from data-kind in globals.css). */
+const toastIcons: Record<NoticeKind, Parameters<typeof SidebarIcon>[0]["name"]> = {
+  new_order: "bag", cancellation_request: "info", to_cook: "kitchen", ready: "box", customer_cancelled: "close",
+};
 /** Second line: the guest's name, or "Gọi tại bàn" when the round carries only the table name. */
 const noticeMeta = (notice: OrderNotice) =>
   notice.table ? (notice.customer && notice.customer !== notice.table ? `Gọi tại bàn · ${notice.customer}` : "Gọi tại bàn") : notice.customer;
@@ -307,14 +311,19 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
   return (
     <div className="order-notification-wrap">
       {toast && (
-        <div className="order-notification-toast" role="status">
-          <span className="order-notification-toast-icon">♬</span>
-          <div><b>{toast.kind === "new_order" && !toast.table ? "Có đơn hàng mới" : noticeTitle(toast)} · {toast.code}</b><small>{noticeMeta(toast)} · {toast.total.toLocaleString("vi-VN")}₫</small></div>
-          <Link href={noticeHref(toast)} onClick={() => {
+        <div className="order-notification-toast" data-kind={toast.kind} role="status" key={toast.id}>
+          <span className="order-notification-toast-icon" aria-hidden="true"><SidebarIcon name={toastIcons[toast.kind]} /></span>
+          <div className="order-notification-toast-body">
+            <span><b>{toast.kind === "new_order" && !toast.table ? "Có đơn hàng mới" : noticeTitle(toast)}</b><strong>{toast.total.toLocaleString("vi-VN")}₫</strong></span>
+            <span><code>{toast.code}</code><small>{noticeMeta(toast)}</small></span>
+          </div>
+          <Link className="order-notification-toast-action" href={noticeHref(toast)} onClick={() => {
             saveNotices(noticesRef.current.map((notice) => notice.id === toast.id ? { ...notice, read: true } : notice));
             setToast(null);
           }}>{toast.kind === "to_cook" ? "Mở bếp" : toast.table ? "Xem bàn" : "Xem đơn"}</Link>
-          <button type="button" aria-label="Đóng thông báo" onClick={() => setToast(null)}>×</button>
+          <button className="order-notification-toast-close" type="button" aria-label="Đóng thông báo" onClick={() => setToast(null)}><SidebarIcon name="close" /></button>
+          {/* Runs for the 7 s the toast stays up (publishNotice); restarts with each new toast (key). */}
+          <i className="order-notification-toast-timer" aria-hidden="true" />
         </div>
       )}
       {!soundEnabled && (

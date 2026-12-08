@@ -943,15 +943,36 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 .order-notification-empty { margin: 0; padding: 23px 16px; color: #85877d; font-size: 10px; text-align: center; }
 .order-notification-popover > footer { display: flex; flex-wrap: wrap; gap: 9px 16px; padding: 11px 16px; background: #fbfaf6; }
 .order-notification-popover > footer span { color: #8a8c80; font-size: 8px; }
-.order-notification-toast { position: fixed; z-index: 60; top: 76px; right: 22px; width: min(440px, calc(100vw - 28px)); display: flex; align-items: center; gap: 10px; padding: 13px 14px; border: 1px solid #dfe6d8; border-radius: 7px; background: #fffefa; box-shadow: 0 12px 32px #1e281c24; }
-.order-notification-toast-icon { width: 30px; height: 30px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: #eaf4e9; color: #2f8445; font-size: 15px; }
-.order-notification-toast > div { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.order-notification-toast b { color: var(--green); font-size: 10px; }
-.order-notification-toast small { color: #85877d; font-size: 8px; }
-.order-notification-toast > a { color: #2f8445; font-size: 9px; font-weight: 700; white-space: nowrap; }
-.order-notification-toast > button { padding: 0 2px; border: 0; background: none; color: #898b80; font-size: 18px; cursor: pointer; }
+/* Order toast (order-notification-bell.tsx): tone and icon per kind, timer bar for the 7 s it stays up. */
+.order-notification-toast { --ont-tone: #1d64e8; --ont-soft: #e8f0fe; position: fixed; z-index: 60; top: 76px; right: 22px; width: min(420px, calc(100vw - 20px)); display: flex; align-items: center; gap: 12px; padding: 14px 12px 16px 14px; overflow: hidden; border: 1px solid #e2e8f0; border-left: 4px solid var(--ont-tone); border-radius: 14px; background: #fff; box-shadow: 0 18px 40px rgb(15 23 42 / 16%), 0 2px 6px rgb(15 23 42 / 6%); animation: ont-in .28s cubic-bezier(.2, .9, .3, 1.2); }
+.order-notification-toast[data-kind="customer_cancelled"] { --ont-tone: #dc2626; --ont-soft: #fde8e8; }
+.order-notification-toast[data-kind="cancellation_request"] { --ont-tone: #d97706; --ont-soft: #fef3c7; }
+.order-notification-toast[data-kind="to_cook"] { --ont-tone: #ea580c; --ont-soft: #ffedd5; }
+.order-notification-toast[data-kind="ready"] { --ont-tone: #16a34a; --ont-soft: #dcfce7; }
+.order-notification-toast-icon { display: grid; flex: none; width: 42px; height: 42px; place-items: center; border-radius: 12px; background: var(--ont-soft); color: var(--ont-tone); }
+/* The icons are the sidebar's (admin-sidebar-icon), which the dashboard tints pale: follow the toast's tone instead. */
+.merchant-dashboard-shell.admin-platform-shell .order-notification-toast .admin-sidebar-icon { color: inherit; stroke-width: 2.2; }
+.order-notification-toast-icon svg { width: 21px; height: 21px; }
+.order-notification-toast-body { display: grid; flex: 1; gap: 5px; min-width: 0; }
+.order-notification-toast-body > span { display: flex; align-items: center; gap: 7px; min-width: 0; color: #64748b; font-size: 12.5px; }
+.order-notification-toast-body b { overflow: hidden; color: #0f172a; font-size: 14.5px; font-weight: 750; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.order-notification-toast-body code { flex: none; padding: 1px 7px; border-radius: 6px; background: #f1f5f9; color: #334155; font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; }
+.order-notification-toast-body small { overflow: hidden; font-size: inherit; text-overflow: ellipsis; white-space: nowrap; }
+.order-notification-toast-body strong { flex: none; margin-left: auto; color: #0f172a; font-size: 13.5px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.order-notification-toast-action { flex: none; padding: 8px 13px; border-radius: 10px; background: var(--ont-soft); color: var(--ont-tone); font-size: 13px; font-weight: 750; white-space: nowrap; text-decoration: none; }
+.order-notification-toast-action:hover { background: var(--ont-tone); color: #fff; }
+.order-notification-toast-close { display: grid; flex: none; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; border-radius: 8px; background: none; color: #94a3b8; cursor: pointer; }
+.order-notification-toast-close:hover { background: #f1f5f9; color: #334155; }
+.order-notification-toast-close svg { width: 16px; height: 16px; }
+.order-notification-toast-timer { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--ont-tone); opacity: .35; transform-origin: left; animation: ont-timer 7s linear forwards; }
+@keyframes ont-in { from { opacity: 0; transform: translateX(24px); } }
+@keyframes ont-timer { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .order-notification-toast { animation: none; } .order-notification-toast-timer { display: none; } }
 @media (max-width: 520px) {
-  .order-notification-toast { top: 57px; right: 10px; }
+  .order-notification-toast { top: 57px; right: 10px; flex-wrap: wrap; row-gap: 10px; }
+  /* Phones: "Xem đơn" gets its own line under the text, so the title, total, code and name have room. */
+  .order-notification-toast-body { flex: 1 1 0; }
+  .order-notification-toast-action { order: 3; flex: 1 1 100%; margin-left: 54px; padding: 8px; text-align: center; }
   .order-notification-popover { right: -48px; }
 }
 .store-location-picker { display: flex; flex-direction: column; gap: 12px; }
