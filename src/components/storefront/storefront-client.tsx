@@ -22,7 +22,7 @@ import CheckoutAddressFields, { type CheckoutAddress } from "@/components/retail
 import RetailCheckout from "@/components/retail/retail-checkout";
 import type { RetailVariant } from "@/components/storefront/retail-variant-picker";
 import type { ThemeManifest } from "@/lib/theme-studio";
-import { getOrderHoursStatus, type OrderHours } from "@/lib/store-order-hours";
+import { getOrderHoursStatus, todayOrderHoursLabel, type OrderHours } from "@/lib/store-order-hours";
 import "./storefront-closed-notice.css";
 import "./storefront-styles.css";
 import "./storefront-home.css";
@@ -182,6 +182,19 @@ export default function StorefrontClient({ store, categories, products, bestsell
     return () => window.clearInterval(timer);
   }, [store.orderHours]);
   const hoursStatus = getOrderHoursStatus(store.orderHours, Math.max(timestamp, initialTimestamp));
+  // Info row under the hero: only facts from the store's own settings (delivery, hours, payment).
+  const todayHours = store.orderHours ? todayOrderHoursLabel(store.orderHours, Math.max(timestamp, initialTimestamp)) : null;
+  const infoTiles: { icon: Parameters<typeof SidebarIcon>[0]["name"]; title: string; detail: string }[] = [
+    store.delivery_enabled
+      ? { icon: "delivery", title: "Giao hàng", detail: [store.delivery_radius_m > 0 && `trong ${formatDistance(store.delivery_radius_m)}`, store.delivery_fee_vnd > 0 ? `phí ${formatPrice(store.delivery_fee_vnd)}` : "miễn phí giao"].filter(Boolean).join(" · ") }
+      : { icon: "store", title: "Tự đến lấy", detail: "nhận món tại quán" },
+    !store.accepts_orders ? { icon: "calendar", title: "Tạm ngưng", detail: "quán chưa nhận đơn" }
+      : !store.orderHours ? { icon: "calendar", title: "Nhận đơn", detail: "cả ngày" }
+      : todayHours ? { icon: "calendar", title: "Hôm nay", detail: todayHours }
+      : { icon: "calendar", title: "Hôm nay nghỉ", detail: hoursStatus.nextOpening ? `mở lại ${hoursStatus.nextOpening}` : "chưa có giờ nhận đơn" },
+    { icon: "payment", title: "Thanh toán", detail: store.bankTransfer ? "tiền mặt · chuyển khoản QR" : "tiền mặt khi nhận" },
+    { icon: "shield", title: "Đặt nhanh", detail: "không cần tài khoản" },
+  ];
   const acceptsOrders = store.accepts_orders && hoursStatus.open;
   const closedMessage = !store.accepts_orders ? "Cửa hàng tạm ngưng nhận đơn"
     : hoursStatus.nextOpening ? `Quán mở lại lúc ${hoursStatus.nextOpening}` : "Quán đang ngoài giờ nhận đơn";
@@ -1060,11 +1073,8 @@ export default function StorefrontClient({ store, categories, products, bestsell
         </div>
       )}
 
-      <ul className="storefront-services sf-info-row" aria-label="Cam kết của quán" style={{ order: contentOrder("hero") }}>
-        <li><SidebarIcon name="delivery" /><div><b>Giao nhanh</b><span>trong 30 phút</span></div></li>
-        <li><SidebarIcon name="shield" /><div><b>Đảm bảo</b><span>vệ sinh an toàn</span></div></li>
-        <li><SidebarIcon name="gift" /><div><b>Nhiều ưu đãi</b><span>hấp dẫn</span></div></li>
-        <li><SidebarIcon name="headset" /><div><b>Hỗ trợ 24/7</b><span>luôn sẵn sàng</span></div></li>
+      <ul className="storefront-services sf-info-row" aria-label="Thông tin đặt món" style={{ order: contentOrder("hero") }}>
+        {infoTiles.map((tile) => <li key={tile.title}><SidebarIcon name={tile.icon} /><div><b>{tile.title}</b><span>{tile.detail}</span></div></li>)}
       </ul>
 
       <section className="menu-section" id="menu" style={{ order: contentOrder("menu") }}>

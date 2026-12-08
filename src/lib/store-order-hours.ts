@@ -40,6 +40,13 @@ export function validateDayWindows(windows: OrderWindow[]): string | null {
   return null;
 }
 
+/** Today's order windows (Vietnam time) as "07:00–10:00 · 17:00–21:00"; null when the store takes no orders today. */
+export function todayOrderHoursLabel(hours: OrderHours, timestamp: number) {
+  const day = new Date(timestamp + 420 * minuteMs).getUTCDay();
+  const windows = dayWindows(hours[day]);
+  return windows.length ? windows.map(([opens, closes]) => `${formatOrderHour(opens)}–${formatOrderHour(closes)}`).join(" · ") : null;
+}
+
 export function getOrderHoursStatus(hours: OrderHours | null, timestamp: number) {
   if (!hours) return { open: true, nextOpening: null };
 
