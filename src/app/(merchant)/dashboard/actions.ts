@@ -18,6 +18,7 @@ import { requireMerchantAccount } from "@/lib/platform-account";
 import { allowedStoreCategoryIds } from "@/lib/mvp-store-categories";
 import { normalizeFacebook, normalizeZalo } from "@/lib/store-social";
 import { isReservedStoreSlug } from "@/lib/reserved-store-slugs";
+import { findProvince, findWard } from "@/lib/vietnam-provinces";
 import { requireFeature } from "@/lib/mvp-features";
 import {
   getStoreBannerUrls,
@@ -194,11 +195,14 @@ export async function createStore(formData: FormData) {
   const name = formText(formData, "name");
   const phone = formText(formData, "phone");
   const address = formText(formData, "address");
+  const province = findProvince(formText(formData, "province_code"));
+  const ward = findWard(province, formText(formData, "ward_code"));
   const slug = slugify(formText(formData, "slug") || name);
   const latitudeText = formText(formData, "latitude");
   const longitudeText = formText(formData, "longitude");
 
   if (name.length < 2 || name.length > 120 || !slug || slug.length > 80) redirect("/dashboard?message=invalid-store");
+  if (!province || !ward) redirect("/dashboard?message=invalid-store-province");
   if (isReservedStoreSlug(slug)) redirect("/dashboard?message=invalid-reserved-store-slug");
   if (Boolean(latitudeText) !== Boolean(longitudeText)) redirect("/dashboard?message=invalid-location");
 
@@ -222,6 +226,8 @@ export async function createStore(formData: FormData) {
     store_phone: phone || null,
     store_address: address || null,
     store_location: location,
+    store_province: province.code,
+    store_ward: ward.code,
   });
   if (error?.message === "invalid_business_category") redirect("/dashboard?message=invalid-business-category");
   if (error?.message === "reserved_store_slug") redirect("/dashboard?message=invalid-reserved-store-slug");
@@ -284,6 +290,11 @@ export async function updateStoreProfile(formData: FormData) {
   const facebook = normalizeFacebook(formText(formData, "facebook_url"));
   if (hasSocial && !zalo.ok) redirect("/dashboard/store?message=invalid-store-zalo");
   if (hasSocial && !facebook.ok) redirect("/dashboard/store?message=invalid-store-facebook");
+  // Province and ward (migration 202612090004): both required whenever the form showed them.
+  const hasArea = formData.has("province_code");
+  const province = findProvince(formText(formData, "province_code"));
+  const ward = findWard(province, formText(formData, "ward_code"));
+  if (hasArea && (!province || !ward)) redirect("/dashboard/store?message=invalid-store-province");
 
   const { data: matchingStore } = await supabase
     .from("stores")
@@ -303,6 +314,7 @@ export async function updateStoreProfile(formData: FormData) {
       // Left unchanged when the form could not show the field (store details failed to load).
       ...(formData.has("description") ? { description } : {}),
       ...(hasSocial && zalo.ok && facebook.ok ? { zalo_url: zalo.value, facebook_url: facebook.value } : {}),
+      ...(hasArea && province && ward ? { province_code: province.code, ward_code: ward.code } : {}),
     })
     .eq("id", membership.store_id);
 

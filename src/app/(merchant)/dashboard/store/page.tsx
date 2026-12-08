@@ -10,6 +10,8 @@ import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import { loadStoreCategoryOptions } from "@/lib/mvp-store-categories";
 import { storeUrlPrefix } from "@/lib/store-url";
+import { findProvince, findWard } from "@/lib/vietnam-provinces";
+import StoreAreaFields from "../store-area-fields";
 import type { OrderHours } from "@/lib/store-order-hours";
 import OrderHoursEditor from "./order-hours-editor";
 import DescriptionField from "./description-field";
@@ -25,11 +27,13 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
   const [{ supabase, membership, store }, query] = await Promise.all([requireDashboardPage("/dashboard/store"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   const owner = membership.role === "owner";
-  const [{ data: locationCoordinates }, { data: details, error: detailsError }, { data: social, error: socialError }, { data: planAllowsOrders }, { data: payment }, categories] = await Promise.all([
+  const [{ data: locationCoordinates }, { data: details, error: detailsError }, { data: social, error: socialError }, { data: provinceRow, error: provinceError }, { data: planAllowsOrders }, { data: payment }, categories] = await Promise.all([
     supabase.rpc("get_store_location_coordinates", { requested_store_id: store.id }).maybeSingle(),
     supabase.from("stores").select("order_hours, description, logo_url, business_category_id").eq("id", store.id).maybeSingle(),
     // Separate query: before migration 202611300011 the columns are missing and only these fields hide.
     supabase.from("stores").select("zalo_url, facebook_url").eq("id", store.id).maybeSingle(),
+    // Separate for the same reason (migration 202612090004).
+    supabase.from("stores").select("province_code, ward_code").eq("id", store.id).maybeSingle(),
     supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
     supabase.from("store_payment_methods").select("is_enabled").eq("store_id", store.id).maybeSingle(),
     loadStoreCategoryOptions(supabase),
@@ -37,6 +41,8 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
   const orderHours = (details?.order_hours ?? null) as OrderHours | null;
   const savedLocation = locationCoordinates as unknown as { latitude: number | null; longitude: number | null } | null;
   const hasLocation = savedLocation?.latitude != null && savedLocation?.longitude != null;
+  const province = findProvince(provinceRow?.province_code);
+  const ward = findWard(province, provinceRow?.ward_code);
   const categoryName = categories.options?.find((option) => option.id === details?.business_category_id)?.name ?? null;
   const message = query.message ? dashboardMessages[query.message] : undefined;
   const prefix = storeUrlPrefix();
@@ -107,13 +113,14 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
                 </>}
 
                 <h3 className="shop-group shop-wide">Liên hệ</h3>
+                {!provinceError && <StoreAreaFields fieldClassName="shop-field" labelClassName="shop-label" initialProvince={province?.code} initialWard={ward?.code} />}
                 <label className="shop-field">
                   <span className="shop-label">Số điện thoại</span>
                   <input name="phone" type="tel" maxLength={30} defaultValue={store.phone ?? ""} placeholder="090 123 4567" autoComplete="tel" />
                 </label>
                 <label className="shop-field">
                   <span className="shop-label">Địa chỉ</span>
-                  <input name="address" maxLength={255} defaultValue={store.address ?? ""} placeholder="Số nhà, đường, phường, quận" autoComplete="street-address" />
+                  <input name="address" maxLength={255} defaultValue={store.address ?? ""} placeholder="Số nhà, tên đường" autoComplete="street-address" />
                 </label>
                 {!socialError && <>
                   <label className="shop-field">
@@ -133,6 +140,7 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
                 <div><dt>Tên cửa hàng</dt><dd>{store.name}</dd></div>
                 <div><dt>Đường dẫn</dt><dd>/{store.slug}</dd></div>
                 <div><dt>Số điện thoại</dt><dd>{store.phone || "Chưa thêm"}</dd></div>
+                {!provinceError && <div><dt>Phường/Xã, Tỉnh/Thành phố</dt><dd>{province && ward ? `${ward.name}, ${province.name}` : "Chưa chọn"}</dd></div>}
                 <div><dt>Địa chỉ</dt><dd>{store.address || "Chưa thêm"}</dd></div>
                 <div><dt>Giới thiệu</dt><dd>{details?.description || "Chưa thêm"}</dd></div>
                 {!socialError && <div><dt>Zalo</dt><dd>{social?.zalo_url || "Chưa thêm"}</dd></div>}

@@ -120,6 +120,7 @@ export const dashboardMessages: Record<string, string> = {
   "table-bill-void-owner-required": "Chỉ chủ cửa hàng mới hủy được hóa đơn bàn.",
   "invalid-business-category": "Hãy chọn ngành hàng hợp lệ trước khi tạo cửa hàng.",
   "invalid-store": "Hãy nhập tên cửa hàng và địa chỉ trang hợp lệ.",
+  "invalid-store-province": "Hãy chọn tỉnh/thành phố và phường/xã của cửa hàng.",
   "invalid-store-profile": "Hãy nhập tên cửa hàng từ 2 đến 120 ký tự, đường dẫn hợp lệ và giới thiệu tối đa 500 ký tự.",
   "store-slug-taken": "Đường dẫn này đã được cửa hàng khác sử dụng. Hãy chọn đường dẫn khác.",
   "store-profile-update-failed": "Chưa lưu được thông tin cửa hàng. Hãy kiểm tra đường dẫn rồi thử lại.",

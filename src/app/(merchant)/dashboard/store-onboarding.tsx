@@ -3,6 +3,7 @@ import { createStore } from "./actions";
 import StoreLocationPicker from "./store/location-picker";
 import StoreNameFields from "./store-name-fields";
 import { storeUrlPrefix } from "@/lib/store-url";
+import StoreAreaFields from "./store-area-fields";
 
 type Category = { id: string; name: string };
 
@@ -59,15 +60,16 @@ export default function StoreOnboarding({ platformName, faviconUrl, categories, 
           </fieldset>
 
           <fieldset className="onboard-section" disabled={unavailable}>
-            <legend><span>02</span>Liên hệ <small>Không bắt buộc</small></legend>
+            <legend><span>02</span>Liên hệ</legend>
             <div className="onboard-grid">
+              <StoreAreaFields fieldClassName="onboard-field" labelClassName="onboard-label" />
+              <label className="onboard-field">
+                <span className="onboard-label">Địa chỉ</span>
+                <input name="address" maxLength={255} placeholder="Số nhà, tên đường" autoComplete="street-address" />
+              </label>
               <label className="onboard-field">
                 <span className="onboard-label">Số điện thoại</span>
                 <input name="phone" type="tel" maxLength={30} placeholder="090 123 4567" autoComplete="tel" />
-              </label>
-              <label className="onboard-field">
-                <span className="onboard-label">Địa chỉ</span>
-                <input name="address" maxLength={255} placeholder="Số nhà, đường, phường, quận" autoComplete="street-address" />
               </label>
             </div>
           </fieldset>

@@ -60,10 +60,12 @@
 .shop-field { position: relative; display: grid; gap: 7px; min-width: 0; }
 .shop-label { color: #334a66; font-size: 13px; font-weight: 650; }
 .shop-label small { margin-left: 6px; color: #94a3b8; font-size: 12px; font-weight: 500; }
+.shop-label b { color: #e15b62; }
+.shop-field select:disabled { color: #94a3b8; cursor: not-allowed; }
 .shop-hint { color: #7b8da3; font-size: 12.5px; line-height: 1.5; }
-.shop-field :is(input, textarea) { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid #d5e0ec; border-radius: 11px; background: #fbfdff; color: #0f172a; font: inherit; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
+.shop-field :is(input, select, textarea) { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid #d5e0ec; border-radius: 11px; background: #fbfdff; color: #0f172a; font: inherit; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
 .shop-field textarea { min-height: 104px; padding: 11px 13px; line-height: 1.55; resize: vertical; }
-.shop-field :is(input, textarea):focus { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
+.shop-field :is(input, select, textarea):focus { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
 .shop-field input[readonly] { background: #f1f5f9; color: #64748b; }
 .shop-field :is(input, textarea)::placeholder { color: #a3b1c2; }
 .shop-counter { position: absolute; right: 12px; bottom: 9px; color: #a3b1c2; font-size: 11.5px; pointer-events: none; }

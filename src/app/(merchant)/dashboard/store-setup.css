@@ -41,12 +41,13 @@
 .onboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 
 .onboard-field { display: grid; gap: 7px; min-width: 0; }
+.onboard-field select:disabled { color: #94a3b8; cursor: not-allowed; }
 .onboard-label { color: #334a66; font-size: 13px; font-weight: 650; }
 .onboard-label b { color: #e15b62; }
 .onboard-hint { margin: 0; color: #7b8da3; font-size: 12.5px; line-height: 1.5; }
-.onboard-field input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #d5e0ec; border-radius: 12px; background: #fbfdff; color: #0f172a; font-size: 15px; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
+.onboard-field :is(input, select) { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #d5e0ec; border-radius: 12px; background: #fbfdff; color: #0f172a; font-size: 15px; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
 .onboard-field input::placeholder { color: #a3b1c2; }
-.onboard-field input:focus { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
+.onboard-field :is(input, select):focus { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
 
 .onboard-slug { display: flex; align-items: stretch; overflow: hidden; border: 1px solid #d5e0ec; border-radius: 12px; background: #fbfdff; transition: border-color .15s, box-shadow .15s; }
 .onboard-slug:focus-within { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
