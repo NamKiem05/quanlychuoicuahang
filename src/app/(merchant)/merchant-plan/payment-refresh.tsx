@@ -3,7 +3,8 @@
 import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
-export default function PaymentRefresh() {
+/** Reloads the page every 8 s while a payment is pending; `silent` keeps the check without the button. */
+export default function PaymentRefresh({ silent = false }: { silent?: boolean }) {
   const router = useRouter();
   const [refreshing, startTransition] = useTransition();
 
@@ -14,6 +15,7 @@ export default function PaymentRefresh() {
     return () => window.clearInterval(interval);
   }, [refreshing, router]);
 
+  if (silent) return null;
   return (
     <button type="button" className="secondary-submit" onClick={() => startTransition(() => router.refresh())} disabled={refreshing}>
       {refreshing ? "Đang kiểm tra…" : "Kiểm tra thanh toán"}

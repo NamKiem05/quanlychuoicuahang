@@ -318,3 +318,10 @@ a.plan-checkout-pay { text-decoration: none; }
   .merchant-plan-page::before { width: 360px; height: 280px; right: -140px; }
   .merchant-plan-card { padding: 26px 18px 20px; }
 }
+
+/* "Muốn chọn gói khác? Đổi gói": the only way out of a pending payment, kept small. */
+.merchant-plan-page .plan-checkout-change-line { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; color: #64748b; font-size: 13px; }
+.plan-checkout-change-line form { display: inline; }
+.plan-checkout-change { padding: 0; border: 0; background: none; color: var(--plan-blue); font: inherit; font-weight: 700; cursor: pointer; }
+.plan-checkout-change:hover { text-decoration: underline; text-underline-offset: 3px; }
+.plan-checkout-change:disabled { color: #94a3b8; cursor: default; text-decoration: none; }

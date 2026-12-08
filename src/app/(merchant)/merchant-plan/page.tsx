@@ -198,6 +198,14 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
                 <div className="plan-checkout-total"><dt>Thành tiền</dt><dd>{formatPlanAmount(amount)}</dd></div>
               </dl>
             );
+            // Checkout: no visible box. The page still checks every few seconds (step 3 opens by itself),
+            // and a small link cancels the request so another plan can be chosen.
+            const checkoutFooter = <>
+              <PaymentRefresh silent />
+              {!cancellationSchema.error && (
+                <p className="plan-checkout-change-line">Muốn chọn gói khác? <CancelPayment paymentCode={pending.data.transfer_code} label="Đổi gói" /></p>
+              )}
+            </>;
             const footer = (
               <div className="plan-checkout-footer">
                 <p role="status">Đã thanh toán? Trang tự kiểm tra trạng thái mỗi vài giây.</p>
@@ -223,14 +231,14 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
                   <h2 className="plan-checkout-card-title"><ReceiptIcon /> Thông tin đơn hàng</h2>
                   {summary}
                   <p className="plan-checkout-secure"><ShieldIcon /> Giao dịch an toàn &amp; bảo mật</p>
-                  {footer}
+                  {checkoutFooter}
                 </aside>
               </div>
             );
             return methods.vnpay || (bank && existingPaymentReady) ? (
               <PaymentMethodPicker
                 summary={summary}
-                footer={footer}
+                footer={checkoutFooter}
                 vnpay={methods.vnpay ? (
                   <form action={payMerchantPlanWithVnpay}>
                     <input type="hidden" name="payment_code" value={pending.data.transfer_code} />
