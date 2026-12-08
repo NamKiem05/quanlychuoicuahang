@@ -67,6 +67,8 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
   const [toast, setToast] = useState<OrderNotice | null>(null);
   const noticesRef = useRef<OrderNotice[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Its own sound for an order the guest cancelled (donhuy.mp3), unlocked together with the order sound.
+  const cancelAudioRef = useRef<HTMLAudioElement | null>(null);
   const soundEnabledRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
   // A cancelled order has left the boards: the counter finds it in the order history, the kitchen on its screen.
@@ -83,7 +85,11 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
     try {
       const audio = audioRef.current ?? new Audio(ORDER_SOUND_URL);
       audioRef.current = audio;
+      const cancelAudio = cancelAudioRef.current ?? new Audio(CANCELLED_SOUND_URL);
+      cancelAudioRef.current = cancelAudio;
       await (preview ? restartSound(audio) : unlockSound(audio));
+      // Safari plays an element later only if it was started inside the same click: unlock it silently too.
+      await unlockSound(cancelAudio).catch(() => undefined);
       soundEnabledRef.current = true;
       setSoundEnabled(true);
       saveSoundPreference("on");
@@ -169,7 +175,8 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
       if (toastTimerRef.current != null) window.clearTimeout(toastTimerRef.current);
       toastTimerRef.current = window.setTimeout(() => setToast(null), 7000);
 
-      if (soundEnabledRef.current && audioRef.current) playSound(audioRef.current);
+      const sound = notice.kind === "customer_cancelled" ? cancelAudioRef.current ?? audioRef.current : audioRef.current;
+      if (soundEnabledRef.current && sound) playSound(sound);
       if (document.hidden && "Notification" in window && window.Notification.permission === "granted") {
         const browserNotice = new window.Notification(
           `${noticeTitle(notice)} · ${notice.code}`,
@@ -275,6 +282,7 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
       void supabase.removeChannel(channel);
       if (toastTimerRef.current != null) window.clearTimeout(toastTimerRef.current);
       audioRef.current?.pause();
+      cancelAudioRef.current?.pause();
     };
   }, [router, storeId, storeName, userId]);
 
@@ -389,6 +397,7 @@ function timeAgo(iso: string) {
 }
 
 const ORDER_SOUND_URL = "/sounds/thongbaodonhang.mp3";
+const CANCELLED_SOUND_URL = "/sounds/donhuy.mp3";
 const SOUND_PREFERENCE_KEY = "growdesk-order-sound";
 const TITLE_COUNT_PREFIX = /^\(\d+\+?\) /;
 
