@@ -77,7 +77,8 @@
 
 @media (max-width: 1100px) {
   .appearance-page .appearance-layout { grid-template-columns: 1fr; }
-  .appearance-page .appearance-preview-panel { position: static; }
+  /* One column: the preview comes first, above the settings, so it is seen before scrolling. */
+  .appearance-page .appearance-preview-panel { position: static; order: -1; }
 }
 @media (max-width: 640px) {
   .appearance-page .appearance-card { padding: 16px; }
