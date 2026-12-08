@@ -107,3 +107,52 @@
   .appearance-page .appearance-custom-color { grid-template-columns: 1fr auto; }
   .appearance-page .appearance-custom-color-picker { grid-column: 1 / -1; }
 }
+
+/* Preview: a small copy of the storefront. Colours come from the storefront variables of
+   .appearance-preview[data-theme] (globals.css) or the inline brand colour: --accent, --green, --theme-soft. */
+.appearance-page .appearance-preview { background: #fff; }
+.appearance-page .apv { display: grid; gap: 12px; padding: 12px 12px 14px; color: #1f2937; font-size: 12px; }
+.apv-header { display: flex; align-items: center; gap: 8px; padding: 2px 2px 10px; border-bottom: 1px solid #eef1f5; }
+.apv-logo { display: grid; flex: none; width: 28px; height: 28px; place-items: center; overflow: hidden; border-radius: 8px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; }
+.apv-logo img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+.apv-header > b { min-width: 0; overflow: hidden; color: var(--green); font-size: 13.5px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.apv-nav { display: flex; gap: 5px; margin-left: auto; }
+.apv-nav i { width: 18px; height: 5px; border-radius: 3px; background: #e5e7eb; }
+.apv-nav i.is-active { background: var(--accent); }
+.apv-cart { display: grid; flex: none; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: var(--theme-soft); color: var(--accent); }
+.apv-cart svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.apv-hero { display: grid; grid-template-columns: minmax(0, 1fr) 92px; align-items: center; gap: 8px; padding: 14px 12px; border-radius: 14px; background: linear-gradient(120deg, #fff 0%, var(--theme-soft) 70%); }
+.apv-hero-copy { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+.apv-open { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; background: #fff; color: #15803d; font-size: 10px; font-weight: 700; box-shadow: 0 2px 6px -3px #0f172a33; }
+.apv-open i { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+.apv-hero-copy strong { max-width: 100%; overflow: hidden; color: var(--green); font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; text-overflow: ellipsis; }
+.apv-hero-copy small { color: #64748b; font-size: 10.5px; line-height: 1.4; }
+.apv-button { margin-top: 2px; padding: 6px 12px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; box-shadow: 0 6px 12px -8px var(--accent); }
+.apv-hero-image { display: grid; width: 92px; height: 92px; place-items: center; overflow: hidden; border: 4px solid #fff; border-radius: 50%; background: color-mix(in srgb, var(--accent) 18%, #fff); box-shadow: 0 8px 18px -12px #0f172a66; }
+.apv-hero-image img { width: 100%; height: 100%; object-fit: cover; }
+.apv-hero-image em { color: var(--green); font-size: 10px; font-style: normal; font-weight: 700; }
+
+.apv-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+.apv-title b { color: #111827; font-size: 13.5px; font-weight: 800; }
+.apv-title span { color: var(--accent); font-size: 10.5px; font-weight: 700; }
+.apv-products { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.apv-product { display: grid; gap: 5px; padding: 6px 6px 8px; border: 1px solid #eef1f5; border-radius: 12px; background: #fff; box-shadow: 0 6px 14px -12px #0f172a55; }
+.apv-product-image { display: block; height: 58px; overflow: hidden; border-radius: 8px; background: var(--theme-soft); }
+.apv-product-image img { width: 100%; height: 100%; object-fit: cover; }
+.apv-product b { overflow: hidden; color: #111827; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.apv-product.is-placeholder b { color: #9ca3af; font-weight: 600; }
+.apv-product-foot { display: flex; justify-content: space-between; align-items: center; }
+.apv-product-foot strong { color: var(--accent); font-size: 11.5px; font-weight: 800; }
+.apv-product-foot i { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px; font-style: normal; font-weight: 700; line-height: 1; }
+.apv-review { display: grid; gap: 3px; padding: 9px 10px; border-radius: 10px; background: var(--theme-soft); }
+.apv-review span { color: #f59e0b; font-size: 11px; letter-spacing: 1px; }
+.apv-review small, .apv-story { color: #64748b; font-size: 10.5px; line-height: 1.45; }
+.apv-story { display: block; padding: 9px 10px; border-left: 3px solid var(--accent); border-radius: 4px 10px 10px 4px; background: #f8fafc; }
+
+/* "Hiện đại" style: rounder shapes, as on the storefront. */
+.appearance-preview[data-style="modern"] :is(.apv-hero, .apv-product) { border-radius: 18px; }
+.appearance-preview[data-style="modern"] .apv-hero-copy strong { font-size: 20px; }
+
+.appearance-page .appearance-open-store { color: #1d4ed8; font-size: 13px; }
+.appearance-page .appearance-open-store:hover { background: #f5f8ff; }

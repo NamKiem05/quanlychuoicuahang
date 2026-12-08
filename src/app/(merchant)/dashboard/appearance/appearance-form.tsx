@@ -18,7 +18,6 @@ import {
 import { brandColorStyle, normalizeBrandColor, whiteTextContrast } from "@/lib/brand-color";
 import { saveStoreAppearance } from "../actions";
 import "@/components/storefront/storefront-styles.css";
-import StoreBannerSlideshow from "@/components/storefront/store-banner-slideshow";
 import "./banner-images.css";
 import "./appearance-v2.css";
 
@@ -422,33 +421,48 @@ export default function AppearanceForm({
       <aside className="appearance-preview-panel" aria-label="Xem trước giao diện cửa hàng">
         <div className="appearance-preview-heading"><span>BẢN XEM TRƯỚC</span><small>Thay đổi hiển thị sau khi lưu</small></div>
         <div className="appearance-preview" data-theme={theme} data-layout={layout} data-style={style ?? "original"} style={brandColorStyle(brandColor)}>
-          <div className="appearance-preview-content">
-            <div className="appearance-preview-brand">
-              <span className="appearance-preview-logo">
-                {logoUrl ? <Image src={logoUrl} alt="" width={56} height={56} unoptimized /> : storeName.trim().charAt(0).toUpperCase()}
-              </span>
-              <span><b>{storeName}</b><small>Cửa hàng trực tuyến</small></span>
+          {/* A small copy of the storefront (header, hero, menu, reviews, about) in the chosen colours. */}
+          <div className="apv">
+            <div className="apv-header">
+              <span className="apv-logo">{logoUrl ? <Image src={logoUrl} alt="" width={28} height={28} unoptimized /> : storeName.trim().charAt(0).toUpperCase()}</span>
+              <b>{storeName}</b>
+              <span className="apv-nav" aria-hidden="true"><i className="is-active" /><i /><i /></span>
+              <span className="apv-cart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6" /><circle cx="9" cy="19" r="1.4" /><circle cx="17" cy="19" r="1.4" /></svg></span>
             </div>
-            <div className="appearance-preview-flow">
-              {sectionOrder.filter((section) => !hiddenSections.includes(section)).map((section) => (
-                <div className={`appearance-preview-section appearance-preview-section-${section}`} key={section}>
-                    {section === "hero" && (
-                      <div className="appearance-preview-banner">
-                        {bannerUrls.some(Boolean) ? <StoreBannerSlideshow key={bannerUrls.join("|")} urls={bannerUrls.filter(Boolean)} storeName={storeName} /> : <span>Ảnh bìa cửa hàng</span>}
-                      </div>
-                    )}
-                  {section === "menu" && <>
-                    <div className="appearance-preview-actions"><b>Sản phẩm nổi bật</b><span>Xem sản phẩm →</span></div>
-                    {sampleProduct ? <div className="appearance-preview-product">
-                      <span>{sampleProduct.image_url ? <Image src={sampleProduct.image_url} alt="" width={42} height={42} unoptimized /> : "🍲"}</span>
-                      <div><b>{sampleProduct.name}</b></div><strong>{Number(sampleProduct.price_vnd).toLocaleString("vi-VN")}₫</strong>
-                    </div> : <small>Chưa có sản phẩm đang bán để xem trước.</small>}
-                  </>}
-                  {section === "reviews" && <><b>Đánh giá sản phẩm</b><small>★★★★★ · Khách hàng của cửa hàng</small></>}
-                  {section === "story" && <><b>Giới thiệu cửa hàng</b><small>{storeName} · Khám phá sản phẩm và đặt hàng trực tiếp.</small></>}
-                </div>
-              ))}
-            </div>
+            {sectionOrder.filter((section) => !hiddenSections.includes(section)).map((section) => (
+              <div className={`apv-section apv-${section}`} key={section}>
+                {section === "hero" && <>
+                  <div className="apv-hero-copy">
+                    <span className="apv-open"><i />Đang nhận đơn</span>
+                    <strong>{storeName}</strong>
+                    <small>Chọn món yêu thích, quán giao tận nơi cho bạn.</small>
+                    <span className="apv-button">Đặt món ngay →</span>
+                  </div>
+                  <span className="apv-hero-image">{bannerUrls.find(Boolean) ? <Image src={bannerUrls.find(Boolean)!} alt="" width={120} height={120} unoptimized /> : <em>Ảnh bìa</em>}</span>
+                </>}
+                {section === "menu" && <>
+                  <div className="apv-title"><b>Thực đơn</b><span>Xem tất cả →</span></div>
+                  <div className="apv-products">
+                    {[0, 1].map((index) => {
+                      const product = index === 0 ? sampleProduct : null;
+                      return <div className={`apv-product${product ? "" : " is-placeholder"}`} key={index}>
+                        <span className="apv-product-image">{product?.image_url ? <Image src={product.image_url} alt="" width={90} height={68} unoptimized /> : null}</span>
+                        <b>{product?.name ?? (index === 0 ? "Món của bạn" : "Món khác")}</b>
+                        <span className="apv-product-foot"><strong>{product ? `${Number(product.price_vnd).toLocaleString("vi-VN")}₫` : "—"}</strong><i>+</i></span>
+                      </div>;
+                    })}
+                  </div>
+                </>}
+                {section === "reviews" && <>
+                  <div className="apv-title"><b>Khách nói gì</b></div>
+                  <div className="apv-review"><span>★★★★★</span><small>Đánh giá của khách hiển thị ở đây.</small></div>
+                </>}
+                {section === "story" && <>
+                  <div className="apv-title"><b>Về quán</b></div>
+                  <small className="apv-story">{storeName} · Khám phá món ăn và đặt trực tiếp với quán.</small>
+                </>}
+              </div>
+            ))}
           </div>
         </div>
         <a className="appearance-open-store" href={`/${storeSlug}`} target="_blank" rel="noreferrer">Mở website cửa hàng ↗</a>
