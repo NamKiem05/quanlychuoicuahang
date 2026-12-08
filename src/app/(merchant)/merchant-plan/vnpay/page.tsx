@@ -39,6 +39,10 @@ export default async function VnpayReturnPage({ searchParams }: { searchParams: 
   // The plan name for the summary; retired plans are listed too.
   const plans = payment ? (await loadServicePlans(supabase)).plans : [];
   const boughtPlan = payment ? planByCode(plans, payment.plan) : undefined;
+  // Invoices are issued by an admin, not by the payment: link to them only when this payment has one.
+  const invoiced = payment?.status === "approved" && paymentCode
+    ? ((await supabase.rpc("my_service_invoices")).data as { transfer_code: string }[] | null)?.some((invoice) => invoice.transfer_code === paymentCode) ?? false
+    : false;
   const refund = review?.find((row) => row.action === "refunded" && row.refunded_amount_vnd != null) as { refunded_amount_vnd: number } | undefined;
 
   let tone: "success" | "waiting" | "error";
@@ -107,7 +111,7 @@ export default async function VnpayReturnPage({ searchParams }: { searchParams: 
             ? <Link className="vnpay-result-primary" href="/dashboard">Mở quản lý cửa hàng</Link>
             : <Link className="vnpay-result-primary" href="/merchant-plan">{tone === "error" ? "Thử lại" : "Về trang gói dịch vụ"}</Link>}
         <Link className="vnpay-result-secondary" href="/">Về trang chủ</Link>
-        {userId && tone === "success" && <Link className="vnpay-result-link" href="/merchant-plan#hoa-don">Xem hóa đơn dịch vụ</Link>}
+        {userId && tone === "success" && invoiced && <Link className="vnpay-result-link" href="/merchant-plan#hoa-don">Xem hóa đơn dịch vụ</Link>}
       </>}
     />
   );

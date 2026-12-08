@@ -80,7 +80,8 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
         actions={<>
           <Link className="vnpay-result-primary" href="/dashboard">{store ? "Mở quản lý cửa hàng" : "Tạo gian hàng"}</Link>
           <Link className="vnpay-result-secondary" href="/merchant-plan">Về trang gói dịch vụ</Link>
-          <Link className="vnpay-result-link" href="/merchant-plan#hoa-don">Xem hóa đơn dịch vụ</Link>
+          {/* Invoices are issued by an admin; the link only when this payment has one. */}
+          {Array.isArray(invoices.data) && invoices.data.some((invoice) => invoice.transfer_code === paid.transfer_code) && <Link className="vnpay-result-link" href="/merchant-plan#hoa-don">Xem hóa đơn dịch vụ</Link>}
         </>}
       />
     );
