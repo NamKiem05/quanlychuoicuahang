@@ -279,7 +279,8 @@ html[data-theme="dark"] .admin-platform-shell :is(.status-badge.status-suspended
 /* Order boards (table orders, online orders, kitchen): --to-ink is both their text colour and the fill
    of a few dark chips, so the generator leaves it alone. Light text here, and those chips get their own fill. */
 html[data-theme="dark"] .admin-platform-shell .table-orders-page { --to-ink: var(--dk-ink); }
-html[data-theme="dark"] .admin-platform-shell .table-orders-page :is(.to-qty, .to-bill-badge, .kb-count) { background: var(--dk-accent-bg) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .table-orders-page :is(.to-bill-badge, .kb-count) { background: var(--dk-accent-bg) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell .to-item-qty { color: var(--dk-ink) !important; }
 html[data-theme="dark"] .admin-platform-shell .table-orders-page .to-settle { background: #2563eb !important; color: #fff !important; }
 html[data-theme="dark"] .admin-platform-shell .table-orders-page .to-settle:hover { background: #1d4ed8 !important; }
 

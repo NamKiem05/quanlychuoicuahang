@@ -142,7 +142,7 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
                       <small>{time(round.created_at)} · {round.public_code}</small>
                     </div>
                     {round.customer_name !== round.table_name_snapshot && <p className="to-round-guest"><Icon name="user" /> {round.customer_name}</p>}
-                    <ul className="to-items">{(itemsByOrder.get(round.id) ?? []).map((item, itemIndex) => <li key={itemIndex}><span className="to-qty">{item.quantity}</span><span>{item.product_name_snapshot}</span></li>)}</ul>
+                    <ul className="to-items">{(itemsByOrder.get(round.id) ?? []).map((item, itemIndex) => <li key={itemIndex}><span>{item.product_name_snapshot} <b className="to-item-qty">x{item.quantity}</b></span></li>)}</ul>
                     {round.customer_note && <p className="to-note"><Icon name="note" /> {round.customer_note}</p>}
                     <div className="to-round-foot">
                       <b>{formatPrice(Number(round.total_vnd))}</b>

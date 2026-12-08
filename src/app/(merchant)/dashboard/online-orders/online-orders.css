@@ -31,7 +31,6 @@
 .oo-tag.is-delivery { background: #e8f0fd; color: #1a56b0; }
 .oo-tag.is-pickup { background: #f1ecfd; color: #5a3cb8; }
 .oo-tag.is-payment[data-paid] { background: var(--to-green-soft); color: var(--to-green); }
-.oo-qty { color: var(--to-ink); font-weight: 800; white-space: nowrap; }
 .oo-options { display: block; color: var(--to-muted); font-size: 12px; font-weight: 500; }
 .oo-request { display: grid; gap: 8px; padding: 10px; border-radius: 10px; background: #fff4e5; color: #7a4f0b; font-size: 13px; }
 .oo-request p { display: flex; align-items: flex-start; gap: 6px; margin: 0; }
