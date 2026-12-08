@@ -255,3 +255,17 @@
   .plan-checkout-card .bank-transfer-qr { width: min(100%, 228px); justify-self: center; }
   .plan-checkout-footer > div { grid-template-columns: 1fr; }
 }
+
+/* MoMo: listed greyed out until it is integrated. The mark is drawn in CSS (no logo file). */
+.merchant-plan-method[data-soon] { cursor: not-allowed; opacity: .55; filter: grayscale(.35); }
+.merchant-plan-method[data-soon]:hover { border-color: var(--plan-border); }
+.merchant-plan-method-text b em { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #eef2f7; color: #64748b; font-size: 11.5px; font-style: normal; font-weight: 700; vertical-align: 2px; }
+.merchant-plan-method-icon.is-logo .merchant-plan-momo-mark { display: grid; width: 100%; height: 100%; place-items: center; border-radius: 8px; background: #a50064; color: #fff; font-size: 11px; font-weight: 800; line-height: .95; text-align: center; letter-spacing: .02em; }
+
+/* QR screen (?pay=qr) */
+a.plan-checkout-pay { text-decoration: none; }
+.plan-checkout-qr .bank-transfer-box { grid-template-columns: minmax(170px, 240px) minmax(0, 1fr); }
+.plan-checkout-qr-steps { display: grid; gap: 8px; margin: 16px 0 0; padding: 0 0 0 22px; list-style: decimal; color: #334155; font-size: 14px; line-height: 1.5; }
+.plan-checkout-back { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; color: var(--plan-blue); font-size: 14px; font-weight: 700; }
+.plan-checkout-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 540px) { .plan-checkout-qr .bank-transfer-box { grid-template-columns: 1fr; } }

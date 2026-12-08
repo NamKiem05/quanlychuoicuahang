@@ -10,7 +10,7 @@ import { invoiceCode, invoiceDay, invoiceMoney, invoiceStatusLabel } from "@/lib
 import { payMerchantPlanWithVnpay, requestMerchantPlan } from "./actions";
 import PaymentRefresh from "./payment-refresh";
 import CancelPayment from "./cancel-payment";
-import PaymentMethodPicker, { LockIcon, WalletIcon } from "./payment-method-picker";
+import PaymentMethodPicker, { LockIcon, ReceiptIcon, ShieldIcon, WalletIcon } from "./payment-method-picker";
 import PlanPeriodTabs from "./plan-period-tabs";
 import "./merchant-plan.css";
 
@@ -38,7 +38,7 @@ const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Ho_Chi_Minh",
 });
 
-export default async function MerchantPlanPage({ searchParams }: { searchParams: Promise<{ message?: string; feature?: string }> }) {
+export default async function MerchantPlanPage({ searchParams }: { searchParams: Promise<{ message?: string; feature?: string; pay?: string }> }) {
   const [{ supabase, userId, store, requestedPlan }, query] = await Promise.all([getMerchantContext(), searchParams]);
   const [pending, planStatus, catalog, owner, cancellationSchema, methods, invoices, trial] = await Promise.all([
     supabase.from("merchant_plan_payments").select("plan, amount_vnd, period_months, transfer_code, upgrade_amount_vnd, upgrade_expires_at").eq("user_id", userId).eq("status", "pending").maybeSingle(),
@@ -84,6 +84,8 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
   const switches = plan ? onSale.filter((option) => option.code !== plan.code && (trialActive || monthlyPrice(option) <= monthlyPrice(plan))) : [];
   // The pending payment is shown as a checkout (steps, methods, order summary) when it can be paid.
   const checkout = Boolean(billingAvailable && !linkedToDifferentAccount && pending.data && pendingPlan && !expiredQuote);
+  // "Thanh toán ngay" with the QR method opens ?pay=qr: the bank QR of the pending payment.
+  const qrScreen = checkout && query.pay === "qr" && Boolean(bank && existingPaymentReady);
   const trialDays = (option: ServicePlan) => trialAvailable && option.trial_days > 0 ? option.trial_days : 0;
 
   return (
@@ -101,7 +103,7 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
             <li><span>3</span>Hoàn tất</li>
           </ol>
           <h1><WalletIcon /> {upgrade ? "Nâng cấp gói dịch vụ" : "Thanh toán gói dịch vụ"}</h1>
-          <p>Chọn phương thức thanh toán phù hợp để hoàn tất {upgrade ? "nâng cấp" : "đăng ký"} gói.</p>
+          <p>{qrScreen ? "Quét mã bằng ứng dụng ngân hàng để" : "Chọn phương thức thanh toán phù hợp để"} hoàn tất {upgrade ? "nâng cấp" : "đăng ký"} gói.</p>
         </div>
       ) : (
         <div className="merchant-plan-heading">
@@ -172,6 +174,26 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
                 </div>
               </div>
             );
+            if (qrScreen && bank) return (
+              <div className="plan-checkout-grid">
+                <section className="plan-checkout-card plan-checkout-qr" aria-labelledby="plan-checkout-qr-title">
+                  <h2 id="plan-checkout-qr-title" className="plan-checkout-card-title"><WalletIcon /> Quét mã QR để thanh toán</h2>
+                  <BankTransferQr details={{ ...bank, amount, reference: pending.data.transfer_code }} />
+                  <ol className="plan-checkout-qr-steps">
+                    <li>Mở ứng dụng ngân hàng và chọn quét mã QR.</li>
+                    <li>Kiểm tra số tiền và nội dung chuyển khoản đã điền sẵn, rồi xác nhận.</li>
+                    <li>Gói tự kích hoạt khi hệ thống nhận được tiền, trang này tự cập nhật.</li>
+                  </ol>
+                  <Link className="plan-checkout-back" href="/merchant-plan"><span aria-hidden="true">←</span> Chọn phương thức khác</Link>
+                </section>
+                <aside className="plan-checkout-card plan-checkout-summary" aria-label="Thông tin đơn hàng">
+                  <h2 className="plan-checkout-card-title"><ReceiptIcon /> Thông tin đơn hàng</h2>
+                  {summary}
+                  <p className="plan-checkout-secure"><ShieldIcon /> Giao dịch an toàn &amp; bảo mật</p>
+                  {footer}
+                </aside>
+              </div>
+            );
             return methods.vnpay || (bank && existingPaymentReady) ? (
               <PaymentMethodPicker
                 summary={summary}
@@ -185,11 +207,10 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
                 ) : undefined}
                 transfer={bank && existingPaymentReady ? (
                   <>
-                    <BankTransferQr details={{ ...bank, amount, reference: pending.data.transfer_code }} />
-                    <p className="merchant-plan-method-note">Gói tự kích hoạt khi hệ thống xác nhận đúng số tiền và nội dung chuyển khoản.</p>
+                    <Link className="plan-checkout-pay" href="/merchant-plan?pay=qr"><LockIcon /> Thanh toán ngay</Link>
+                    <p className="plan-checkout-hint">Mã QR chuyển khoản sẽ hiện ở bước tiếp theo, đã điền sẵn số tiền và nội dung.</p>
                   </>
                 ) : undefined}
-                transferAction={<p className="plan-checkout-hint is-strong">Quét mã QR bên trái bằng ứng dụng ngân hàng. Trang tự chuyển khi nhận được tiền.</p>}
               />
             ) : (
               <section className="merchant-plan-payment">
