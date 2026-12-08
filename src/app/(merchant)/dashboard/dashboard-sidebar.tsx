@@ -70,6 +70,9 @@ const groups: { label: string; items: MenuItem[] }[] = [
 ];
 const items = groups.flatMap((group) => group.items);
 
+/** Phone dock, last item: the member's account (profile, with the password change one tap further). */
+const mobileAccountItem: MenuItem = { href: "/dashboard/account/profile", label: "Tài khoản", icon: "accounts" };
+
 /** Pages reached from elsewhere (the account menu), not from the sidebar. */
 const otherPageTitles: Record<string, string> = { "/dashboard/account": "Tài khoản" };
 
@@ -178,11 +181,11 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     if (item.href && !canOpenDashboardPath(permissions, item.href)) return false;
     const entry=storeThemeMenu.find(v=>item.href==="/dashboard/themes/"+v.slug);return (!entry||hasThemePermission(themePermissions,entry.permission))&&(brandsEnabled||item.href!=="/dashboard/brands")}).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Quản lý thực đơn", icon: "menu" as const } : item) }));
   // Food stores get the dine-in board in the bottom bar; coupon codes move to the "Cài đặt" menu.
-  // The store settings come last ("Cửa hàng"), for whoever may open them.
-  const mobileMainHrefs = ["/dashboard", "/dashboard/online-orders", "/dashboard/menu", mode === "food" ? "/dashboard/table-orders" : "/dashboard/promotions", "/dashboard/store"];
+  // The account comes last ("Tài khoản", every member); the store settings are in the ☰ menu.
+  const mobileMainHrefs = ["/dashboard", "/dashboard/online-orders", "/dashboard/menu", mode === "food" ? "/dashboard/table-orders" : "/dashboard/promotions"];
   // Kitchen staff open only the kitchen screen: keep it one tap away on a phone.
   if (mode === "food" && !canOpenDashboardPath(permissions, "/dashboard/table-orders") && canOpenDashboardPath(permissions, "/dashboard/kitchen")) mobileMainHrefs.push("/dashboard/kitchen");
-  const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter((item) => inMvpScope(item) && canOpenDashboardPath(permissions, item.href!)).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn", icon: "menu" as const } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item.href === "/dashboard/online-orders" ? { ...item, label: "Online" } : item.href === "/dashboard/store" ? { ...item, label: "Cửa hàng" } : item) : items.slice(0, 1);
+  const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter((item) => inMvpScope(item) && canOpenDashboardPath(permissions, item.href!)).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn", icon: "menu" as const } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item.href === "/dashboard/online-orders" ? { ...item, label: "Online" } : item).concat(mobileAccountItem) : items.slice(0, 1);
   const menuGroups = visibleGroups.filter((group) => group.items.length);
 
   function isActive(href: string) {
@@ -201,7 +204,8 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
         </span>
       );
     }
-    const active = !item.href.includes("#") && isActive(item.href);
+    // The account item stays lit on every account page (profile and password change).
+    const active = !item.href.includes("#") && (item === mobileAccountItem ? isActive("/dashboard/account") : isActive(item.href));
     const isOrders = item.href === "/dashboard/online-orders";
     const isTableOrders = item.href === "/dashboard/table-orders";
     return (
