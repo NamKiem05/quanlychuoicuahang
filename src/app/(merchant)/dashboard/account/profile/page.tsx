@@ -7,6 +7,7 @@ import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
 import { canOpenDashboardPath, deliversOnly, staffRoleLabels } from "@/lib/store-permissions";
 import { getMerchantContext } from "../../data";
 import { signOut } from "../../actions";
+import ProfileInfoCard, { type InfoRow } from "../profile-info-card";
 import "./account-hub.css";
 
 type IconName = Parameters<typeof SidebarIcon>[0]["name"];
@@ -65,10 +66,8 @@ export default async function AccountPage() {
   if (store) stats.push({ href: "/dashboard/notifications", icon: "bell", label: "Thông báo", value: count(unread?.error ? null : Number(unread?.data ?? 0)), tone: "rose" });
   if (showShift) stats.push({ href: "/dashboard/cash-shift", icon: "calendar", label: "Ca của tôi", value: openShift?.error ? "–" : openShift?.data?.length ? "Đang mở" : "Chưa mở", tone: "green" });
   const joined = profile.data?.created_at ? joinedFormat.format(new Date(profile.data.created_at)) : null;
-  const details: { icon: IconName; label: string; value: string }[] = [
-    { icon: "accounts", label: "Họ và tên", value: name || "Chưa cập nhật" },
+  const details: InfoRow[] = [
     { icon: "mail", label: "Email", value: email ?? "Chưa cập nhật" },
-    { icon: "mobile", label: "Số điện thoại", value: profile.data?.phone || "Chưa cập nhật" },
     { icon: "store", label: "Cửa hàng", value: store?.name ?? "Chưa có cửa hàng" },
     { icon: "shield", label: "Vai trò", value: role },
     ...(joined ? [{ icon: "calendar" as const, label: "Ngày tham gia", value: joined }] : []),
@@ -153,13 +152,7 @@ export default async function AccountPage() {
                 </div>
               </div>
             </section>
-            <section className="account-desk-card" aria-labelledby="account-desk-info">
-              <h2 className="account-desk-title" id="account-desk-info"><SidebarIcon name="accounts" />Thông tin cá nhân</h2>
-              {profile.error && <p className="dashboard-account-error" role="alert">Chưa tải được họ tên và số điện thoại.</p>}
-              <dl className="account-desk-details">
-                {details.map((row) => <div key={row.label}><dt><SidebarIcon name={row.icon} />{row.label}</dt><dd>{row.value}</dd></div>)}
-              </dl>
-            </section>
+            <ProfileInfoCard name={name} phone={profile.data?.phone ?? null} rows={details} loadError={!!profile.error} />
           </div>
           <div className="account-desk-col">
             {stats.length > 0 && (

@@ -1,8 +1,7 @@
 /* Account page (account/profile/page.tsx): blue head, figures row, shortcut lists, sign out. */
 /* SidebarIcon carries .admin-sidebar-icon, which the sidebar paints white with !important
    (dashboard-sidebar.css): the icon colours here need !important too. */
-.account-hub-app { display: grid; max-width: 720px; gap: 14px; }
-.admin-platform-shell .admin-page-content > .admin-content.account-hub { max-width: 1180px; }
+.account-hub-app { display: grid; gap: 14px; }
 .account-hub-head {
   position: relative; display: flex; align-items: center; gap: 16px; overflow: hidden;
   padding: 24px 20px 56px; border-radius: 20px; color: #fff;
@@ -158,3 +157,53 @@ html[data-theme="dark"] .account-desk-stats > :is(.is-blue, .is-amber, .is-rose,
 html[data-theme="dark"] .account-desk-cover { background: radial-gradient(90% 140% at 85% 0%, #2563eb 0%, transparent 55%), linear-gradient(120deg, #1e3a8a, #1d4ed8); }
 html[data-theme="dark"] .account-desk-linked { background: var(--dk-surface-2); color: var(--dk-ink-2); }
 html[data-theme="dark"] .account-desk-linked.is-on { background: #12351f; color: #86efac; }
+
+/* ==========================================================================
+   Personal details card with "Chỉnh sửa" (account/profile-info-card.tsx), on the computer account
+   page and on account/info (phones).
+   ========================================================================== */
+.account-info-page { display: grid; gap: 14px; }
+.account-info-back { justify-self: start; color: #2563eb; font-size: 14px; font-weight: 600; text-decoration: none; }
+.account-info-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 22px; }
+.account-info-edit {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px;
+  border: 1px solid #93c5fd; border-radius: 10px; background: #fff; color: #2563eb;
+  font: inherit; font-size: 14px; font-weight: 650; cursor: pointer;
+}
+.account-info-edit:hover { background: #eff6ff; }
+.account-info-edit .admin-sidebar-icon { width: 16px; height: 16px; color: currentColor !important; }
+.account-info-message { margin: 0 22px 8px; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.account-info-message.is-error { background: #fef2f2; color: #b91c1c; }
+.account-info-message.is-success { background: #f0fdf4; color: #15803d; }
+.account-info-form { display: grid; gap: 14px; padding: 4px 22px 18px; border-bottom: 1px solid #eef2f7; }
+.account-info-form label { display: grid; gap: 7px; }
+.account-info-form label > span { display: flex; align-items: center; gap: 10px; color: #475569; font-size: 14px; font-weight: 600; }
+.account-info-form label .admin-sidebar-icon { width: 18px; height: 18px; color: #64748b !important; }
+.account-info-form input {
+  width: 100%; height: 44px; padding: 0 14px; border: 1px solid #cbd5e1; border-radius: 10px;
+  background: #fff; color: #0f172a; font: inherit; font-size: 15px;
+}
+.account-info-form input:focus { border-color: #3b82f6; outline: 3px solid rgb(59 130 246 / 20%); }
+.account-info-form .account-info-message { margin: 0; }
+.account-info-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.account-info-actions button { height: 40px; padding: 0 18px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.account-info-cancel { border: 1px solid #e2e8f0; background: #fff; color: #334155; }
+.account-info-save { border: 0; background: #2563eb; color: #fff; }
+.account-info-save:hover { background: #1d4ed8; }
+.account-info-actions button:disabled { opacity: .6; cursor: default; }
+.account-info-card :is(a, button):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .account-info-head { padding-right: 16px; }
+  .account-info-card .account-desk-title { padding: 16px 16px 10px; }
+  .account-info-card :is(.account-desk-details, .account-info-form) { padding-right: 16px; padding-left: 16px; }
+  .account-info-message { margin-right: 16px; margin-left: 16px; }
+  .account-desk-details > div { grid-template-columns: minmax(120px, 42%) minmax(0, 1fr); }
+  .account-info-actions button { flex: 1; height: 44px; }
+}
+html[data-theme="dark"] .account-info-edit { border-color: #1e40af; background: transparent; color: #93c5fd; }
+html[data-theme="dark"] .account-info-form { border-color: var(--dk-line); }
+html[data-theme="dark"] .account-info-form label > span { color: var(--dk-ink-2); }
+html[data-theme="dark"] .account-info-form input { border-color: var(--dk-line); background: var(--dk-surface-2); color: var(--dk-ink); }
+html[data-theme="dark"] .account-info-cancel { border-color: var(--dk-line); background: transparent; color: var(--dk-ink); }
+html[data-theme="dark"] .account-info-message.is-error { background: #3a1418; color: #fca5a5; }
+html[data-theme="dark"] .account-info-message.is-success { background: #12351f; color: #86efac; }

@@ -33,7 +33,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     store && membership?.role === "staff"
       ? supabase.from("store_theme_staff_permissions").select("permissions").eq("store_id", store.id).eq("user_id", userId).maybeSingle()
       : null,
-    socialName ? supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle() : null,
+    // The account menu shows the member's saved name (editable on the account page).
+    supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle(),
   ]);
   const displayName = accountDisplayName(profile?.data?.display_name, email, socialName);
   const themePermissions:string[]|null=membership?.role==="owner"?null:themeGrants?.data?.permissions??[];

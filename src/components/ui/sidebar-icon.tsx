@@ -10,6 +10,7 @@ const paths = {
   layers: "m12 3 10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5",
   history: "M3 10a9 9 0 1 1 1 7 M3 4v6h6 M12 7v5l4 2",
   brush: "m10 13 8-10q2-2 3 0l-8 12z M10 14q-5-1-5 4 0 2-3 3 9 2 11-5",
+  pencil: "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
   components: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z m14.5-1 4.5 4.5-4.5 4.5-4.5-4.5z",
   key: "M14 4a5 5 0 1 1-1 8l-8 8H2v-3l8-8a5 5 0 0 1 4-5z M16 7h.01",
   headset: "M4 14v-3a8 8 0 0 1 16 0v6q0 4-5 4h-3 M4 12h3v6H4z M17 12h3v6h-3z",

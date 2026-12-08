@@ -1,42 +1,30 @@
 import Link from "next/link";
-import AccountAvatar from "@/components/ui/account-avatar";
 import { accountDisplayName } from "@/lib/auth/social-name";
+import { staffRoleLabels } from "@/lib/store-permissions";
 import { getMerchantContext } from "../../data";
+import ProfileInfoCard, { type InfoRow } from "../profile-info-card";
+import "../profile/account-hub.css";
 
-/** Personal details, opened from "Thông tin cá nhân" on the account page (../profile). */
+/**
+ * Personal details with "Chỉnh sửa" (name and phone), opened from "Thông tin cá nhân" on the phone
+ * account page (../profile). Computers show the same card on the account page itself.
+ */
 export default async function AccountInfoPage() {
-  const { supabase, userId, email, membership, store, avatarUrl, socialName } = await getMerchantContext();
+  const { supabase, userId, email, membership, store, staffRole, socialName } = await getMerchantContext();
   const { data: profile, error } = await supabase.from("profiles")
     .select("display_name, phone").eq("id", userId).maybeSingle();
-  const role = membership?.role === "owner" ? "Chủ cửa hàng" : membership?.role === "staff" ? "Nhân viên" : "Chưa có vai trò cửa hàng";
+  const role = membership?.role === "owner" ? "Chủ cửa hàng" : membership?.role === "staff" ? (staffRole ? staffRoleLabels[staffRole] : "Nhân viên") : "Chưa có vai trò cửa hàng";
   const name = accountDisplayName(profile?.display_name, email, socialName);
-  const initial = (name || email || "G").charAt(0).toLocaleUpperCase("vi-VN");
+  const rows: InfoRow[] = [
+    { icon: "mail", label: "Email", value: email ?? "Chưa cập nhật" },
+    { icon: "store", label: "Cửa hàng", value: store?.name ?? "Chưa có cửa hàng" },
+    { icon: "shield", label: "Vai trò", value: role },
+  ];
 
   return (
-    <main className="admin-content dashboard-profile">
-      <header className="dashboard-profile-heading">
-        <h1 className="admin-page-title">Thông tin tài khoản</h1>
-        <Link className="dashboard-profile-back" href="/dashboard/account/profile">← Về tài khoản</Link>
-      </header>
-      <section className="dashboard-profile-card" aria-labelledby="dashboard-profile-title">
-        <div className="dashboard-profile-banner">
-          <AccountAvatar className="dashboard-profile-avatar" initial={initial} url={avatarUrl} />
-          <div>
-            <h2 id="dashboard-profile-title">{name || email || "Tài khoản của bạn"}</h2>
-            <span className="dashboard-profile-role">{role}</span>
-          </div>
-        </div>
-        <div className="dashboard-profile-body">
-          {error && <p className="dashboard-account-error" role="alert">Chưa tải được họ tên và số điện thoại.</p>}
-          <dl className="dashboard-account-details">
-            <div><dt>Họ và tên</dt><dd>{name || "Chưa cập nhật"}</dd></div>
-            <div><dt>Email</dt><dd>{email ?? "Chưa cập nhật"}</dd></div>
-            <div><dt>Số điện thoại</dt><dd>{profile?.phone || "Chưa cập nhật"}</dd></div>
-            <div><dt>Cửa hàng</dt><dd>{store?.name ?? "Chưa có cửa hàng"}</dd></div>
-          </dl>
-          <Link className="dashboard-profile-password-link" href="/dashboard/account">Đổi mật khẩu <span aria-hidden="true">→</span></Link>
-        </div>
-      </section>
+    <main className="admin-content account-info-page">
+      <Link className="account-info-back" href="/dashboard/account/profile">← Về tài khoản</Link>
+      <ProfileInfoCard name={name} phone={profile?.phone ?? null} rows={rows} loadError={!!error} />
     </main>
   );
 }

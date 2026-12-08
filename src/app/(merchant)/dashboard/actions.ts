@@ -20,6 +20,7 @@ import { normalizeFacebook, normalizeZalo } from "@/lib/store-social";
 import { isReservedStoreSlug } from "@/lib/reserved-store-slugs";
 import { findProvince, findWard } from "@/lib/vietnam-provinces";
 import { normalizeBrandColor } from "@/lib/brand-color";
+import { parseAccountProfile } from "@/lib/account-profile";
 import { requireFeature } from "@/lib/mvp-features";
 import {
   getStoreBannerUrls,
@@ -160,6 +161,26 @@ export async function signOut() {
   if (!result || result.error) redirect("/auth/signout-failed");
   (await cookies()).delete(activeStoreCookie);
   redirect("/login");
+}
+
+/**
+ * The member's own name and phone (account page). RLS (profiles_update_self) and the column grant
+ * (display_name, phone) limit the write to the signed-in user's profile row; the row is matched by
+ * the session's user id, never by an id from the form.
+ */
+export async function updateAccountProfile(
+  _previous: { error?: string; savedAt?: number },
+  formData: FormData,
+): Promise<{ error?: string; savedAt?: number }> {
+  const { supabase, userId } = await getSessionUser();
+  const input = parseAccountProfile(formData.get("display_name"), formData.get("phone"));
+  if (!input.ok) return { error: input.error };
+  const { data, error } = await supabase.from("profiles")
+    .update({ display_name: input.displayName, phone: input.phone }).eq("id", userId).select("id");
+  if (error || !data?.length) return { error: "Chưa lưu được thông tin. Vui lòng thử lại." };
+  // The name shows in the header's account menu (dashboard layout) and on the account pages.
+  revalidatePath("/dashboard", "layout");
+  return { savedAt: Date.now() };
 }
 
 export async function changeAccountPassword(
