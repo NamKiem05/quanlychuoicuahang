@@ -1,0 +1,72 @@
+/* Account page (account/profile/page.tsx): blue head, figures row, shortcut lists, sign out. */
+/* SidebarIcon carries .admin-sidebar-icon, which the sidebar paints white with !important
+   (dashboard-sidebar.css): the icon colours here need !important too. */
+.account-hub { display: grid; max-width: 720px; gap: 14px; }
+.admin-platform-shell .admin-page-content > .admin-content.account-hub { max-width: 720px; }
+.account-hub-head {
+  position: relative; display: flex; align-items: center; gap: 16px; overflow: hidden;
+  padding: 24px 20px 56px; border-radius: 20px; color: #fff;
+  background: radial-gradient(120% 90% at 100% 0%, #60a5fa 0%, transparent 55%), linear-gradient(135deg, #1d4ed8, #3b82f6);
+}
+.account-hub-avatar {
+  display: grid; width: 76px; height: 76px; flex: none; place-items: center;
+  border: 3px solid #fff; border-radius: 50%; background: #dbeafe; color: #1d4ed8;
+  font-size: 30px; font-weight: 750; box-shadow: 0 8px 20px rgb(15 23 42 / 22%);
+}
+.account-hub-head > div { display: grid; min-width: 0; justify-items: start; gap: 4px; }
+.account-hub-head h1 { margin: 0; color: #fff; font-size: 22px; font-weight: 750; line-height: 1.25; overflow-wrap: anywhere; }
+.account-hub-head p { margin: 0; color: #dbeafe; font-size: 14px; overflow-wrap: anywhere; }
+.account-hub-role {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 5px 12px;
+  border-radius: 999px; background: rgb(255 255 255 / 18%); color: #fff; font-size: 13px; font-weight: 650;
+}
+.account-hub-role .admin-sidebar-icon { width: 15px; height: 15px; color: #fff !important; }
+
+/* Figures: a white card overlapping the bottom of the blue head. */
+.account-hub-stats {
+  position: relative; display: grid; margin: -48px 12px 0; padding: 14px 4px;
+  border-radius: 16px; background: #fff; box-shadow: 0 10px 28px -10px rgb(15 23 42 / 22%);
+}
+.account-hub-stats > a { display: grid; justify-items: center; gap: 6px; padding: 4px 6px; color: #0f172a; text-align: center; text-decoration: none; }
+.account-hub-stats > a + a { border-left: 1px solid #e2e8f0; }
+.account-hub-stats .admin-sidebar-icon { width: 26px; height: 26px; color: #2563eb !important; }
+.account-hub-stats span { color: #475569; font-size: 12.5px; line-height: 1.3; }
+.account-hub-stats b { font-size: 19px; font-weight: 750; }
+
+/* Shortcut lists */
+.account-hub-list { display: grid; padding: 4px 16px; border-radius: 16px; background: #fff; box-shadow: 0 4px 16px -8px rgb(15 23 42 / 16%); }
+.account-hub-list > a { display: flex; align-items: center; gap: 14px; min-height: 54px; color: #0f172a; text-decoration: none; }
+.account-hub-list > a + a { border-top: 1px solid #eef2f7; }
+.account-hub-list .admin-sidebar-icon { width: 24px; height: 24px; flex: none; color: #2563eb !important; }
+.account-hub-list span { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 550; }
+.account-hub-list small { overflow: hidden; max-width: 40%; color: #64748b; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.account-hub-chevron { width: 20px; height: 20px; flex: none; fill: none; stroke: #94a3b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.account-hub-list > a:hover span { color: #1d4ed8; }
+
+.account-hub-signout {
+  display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: center; gap: 10px;
+  border: 1px solid #fca5a5; border-radius: 14px; background: #fff1f2; color: #dc2626;
+  font: inherit; font-size: 16px; font-weight: 650; cursor: pointer;
+}
+.account-hub-signout:hover { background: #ffe4e6; }
+.account-hub-signout .admin-sidebar-icon { width: 22px; height: 22px; color: currentColor !important; }
+.account-hub :is(a, button):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .account-hub { gap: 12px; }
+  .account-hub-head { padding: 20px 16px 52px; border-radius: 18px; }
+  .account-hub-avatar { width: 68px; height: 68px; font-size: 26px; }
+  .account-hub-head h1 { font-size: 20px; }
+  .account-hub-stats { margin: -44px 8px 0; padding: 12px 2px; }
+  .account-hub-stats span { font-size: 11.5px; }
+  .account-hub-stats b { font-size: 17px; }
+}
+
+/* Dark theme (app/dashboard-theme.css tokens) */
+html[data-theme="dark"] .account-hub-head { background: radial-gradient(120% 90% at 100% 0%, #2563eb 0%, transparent 55%), linear-gradient(135deg, #1e3a8a, #1d4ed8); }
+html[data-theme="dark"] :is(.account-hub-stats, .account-hub-list) { background: var(--dk-surface); box-shadow: none; outline: 1px solid var(--dk-line); }
+html[data-theme="dark"] :is(.account-hub-stats > a, .account-hub-list > a) { color: var(--dk-ink); }
+html[data-theme="dark"] :is(.account-hub-stats span, .account-hub-list small) { color: var(--dk-ink-2); }
+html[data-theme="dark"] .account-hub-stats > a + a, html[data-theme="dark"] .account-hub-list > a + a { border-color: var(--dk-line); }
+html[data-theme="dark"] :is(.account-hub-stats, .account-hub-list) .admin-sidebar-icon { color: #60a5fa !important; }
+html[data-theme="dark"] .account-hub-signout { border-color: #7f1d1d; background: #2a1215; color: #fca5a5; }

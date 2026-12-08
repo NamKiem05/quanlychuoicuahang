@@ -56,7 +56,7 @@ export default function DashboardAccountMenu({ storeName, email, role, staffRole
           <div><strong>{name}</strong>{email && <span>{email}</span>}<small>{roleLabel}</small></div>
         </div>
         <div className="dashboard-account-group">
-          <Link href="/dashboard/account/profile" onClick={() => setOpen(false)}><SidebarIcon name="accounts" />Thông tin tài khoản</Link>
+          <Link href="/dashboard/account/profile" onClick={() => setOpen(false)}><SidebarIcon name="accounts" />Tài khoản của tôi</Link>
           <Link href="/dashboard/account" onClick={() => setOpen(false)}><SidebarIcon name="key" />Đổi mật khẩu</Link>
         </div>
         <div className="dashboard-account-group">
