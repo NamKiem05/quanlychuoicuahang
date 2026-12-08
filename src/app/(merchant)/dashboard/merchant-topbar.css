@@ -8,35 +8,17 @@
   border-bottom: 1px solid #e2e8f0; background: #fff; box-shadow: none; backdrop-filter: none;
 }
 
-/* Search */
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search {
-  width: min(340px, 34vw); height: 36px; gap: 8px; padding: 0 10px;
-  border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #64748b;
-}
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search:hover { border-color: #cbd5e1; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search:focus-within { border-color: #3b82f6; background: #fff; box-shadow: 0 0 0 3px rgb(59 130 246 / 15%); }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search .admin-sidebar-icon { width: 17px; height: 17px; flex: none; color: #64748b; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search input { color: #0f172a; font-size: 13.5px; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search input::placeholder { color: #94a3b8; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search kbd {
-  padding: 2px 6px; border: 1px solid #e2e8f0; border-radius: 5px; background: #fff; color: #64748b;
-  font: 500 11px/1.4 ui-sans-serif, system-ui, sans-serif;
-}
-
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-actions { gap: 8px; margin-left: auto; }
-/* margin-left: auto keeps the actions on the right when the search is hidden (roles without order history: kitchen, shipper). */
+/* margin-left: auto keeps the actions on the right (the header has no search). */
 
-/* Icon buttons: order notifications and platform notices */
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(.order-notification-bell, .platform-notice-toplink) {
-  height: 36px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #475569;
+/* Icon button: the notification bell (orders and platform notices) */
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-bell {
+  width: 36px; height: 36px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #475569;
 }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-bell { width: 36px; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink { gap: 6px; padding: 0 10px; font-size: 13px; font-weight: 500; text-decoration: none; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(.order-notification-bell, .platform-notice-toplink):hover,
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-bell:hover,
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-bell[aria-expanded="true"] { border-color: #cbd5e1; background: #f8fafc; color: #0f172a; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-bell svg { width: 18px; height: 18px; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink .admin-sidebar-icon { width: 18px; height: 18px; color: inherit; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(.order-notification-count, .platform-notice-toplink b) {
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-count {
   min-width: 18px; height: 18px; padding: 0 5px; border: 2px solid #fff; border-radius: 99px; background: #e11d48; font-size: 10.5px; font-weight: 700;
 }
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-count { top: -6px; right: -6px; }
@@ -44,11 +26,6 @@
 
 @media (max-width: 760px) {
   .merchant-dashboard-shell.admin-platform-shell .admin-topbar.merchant-topbar { height: 56px; gap: 6px; padding: 0 10px; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search { width: auto; min-width: 0; flex: 1; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search kbd { display: none; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink { width: 36px; justify-content: center; padding: 0; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink > span { display: none; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink b { position: absolute; top: -6px; right: -6px; }
 }
 
 /* Sound-off reminder next to the order bell: missing the order chime means missed orders. */
@@ -136,8 +113,7 @@
 .merchant-topbar .order-notification-icon.ready { background: #dbeafe; color: #1d4ed8; }
 
 /* ==========================================================================
-   Mobile header: store name instead of the search (orders keep their own search
-   on the order pages), sticky while scrolling, compact icon buttons.
+   Mobile header: menu button and store name, sticky while scrolling, compact icon buttons.
    ========================================================================== */
 .merchant-topbar-store { display: none; }
 @media (max-width: 760px) {
@@ -146,7 +122,6 @@
     height: calc(58px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0 14px;
     border-bottom: 1px solid #e8edf4; background: #fff;
   }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search { display: none; }
   /* The menu button (opens the vertical menu) in place of a logo, then the store name. */
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store .merchant-topbar-menu {
@@ -161,7 +136,7 @@
     display: block; overflow: hidden; font-size: 16px; font-weight: 750; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap;
   }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-actions { flex: none; gap: 4px; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(.order-notification-bell, .platform-notice-toplink, .order-sound-reminder) {
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(.order-notification-bell, .order-sound-reminder) {
     width: 38px; height: 38px; border-color: transparent; border-radius: 11px; background: #f1f5f9;
   }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account { margin-left: 2px; }
@@ -173,15 +148,10 @@
 }
 
 /* Tablets and small laptops: the sidebar stays, so the header has ~500px. Icon-only buttons and the
-   avatar without name, as on phones; the search takes the room left. Without this the actions ran
-   14px past the screen at 768px (responsive audit 2026-12-07). */
+   avatar without name, as on phones. Without this the actions ran 14px past the screen at 768px
+   (responsive audit 2026-12-07). */
 @media (min-width: 761px) and (max-width: 1100px) {
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search { width: auto; min-width: 0; max-width: 340px; flex: 1 1 auto; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-search kbd { display: none; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-actions { flex: none; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink { position: relative; width: 36px; justify-content: center; padding: 0; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink > span { display: none; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .platform-notice-toplink b { position: absolute; top: -6px; right: -6px; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder { width: 36px; justify-content: center; padding: 0; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-sound-reminder > span { display: none; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account-trigger-copy { display: none; }
@@ -195,6 +165,35 @@
     display: flex; flex-direction: column; width: auto;
     max-height: calc(100dvh - 58px - env(safe-area-inset-top) - 110px - env(safe-area-inset-bottom));
   }
+  .merchant-dashboard-shell .merchant-topbar .notice-center-panel { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
   .merchant-dashboard-shell .merchant-topbar .order-notification-list { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
-  .merchant-dashboard-shell .merchant-topbar .order-notification-popover > :is(header, footer) { flex: none; }
+  .merchant-dashboard-shell .merchant-topbar :is(.order-notification-popover, .notice-center-panel) > :is(header, footer, .notice-center-status) { flex: none; }
 }
+
+/* Notification centre: one bell, tabs "Đơn hàng" and "Nền tảng" (order-notification-bell.tsx). */
+.merchant-topbar .order-notification-popover > header.notice-center-head { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 12px; padding: 14px 16px 0; }
+/* "header > div" is a column in the older popover rules (globals.css); these two rows are horizontal. */
+.merchant-topbar .order-notification-popover > header > .notice-center-title { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; }
+.merchant-topbar .order-notification-popover > header > .notice-center-tabs { flex-direction: row; gap: 4px; margin: 0 -4px; }
+.merchant-topbar .notice-center-tabs button {
+  display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; margin-bottom: -1px;
+  border: 0; border-bottom: 2px solid transparent; background: none; color: #64748b;
+  font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer;
+}
+.merchant-topbar .notice-center-tabs button:hover { color: #0f172a; }
+.merchant-topbar .notice-center-tabs button[aria-selected="true"] { border-bottom-color: #2563eb; color: #1d4ed8; }
+.merchant-topbar .notice-center-tabs button > span { min-width: 20px; padding: 1px 6px; border-radius: 99px; background: #fee2e2; color: #b91c1c; font-size: 11.5px; font-weight: 750; text-align: center; }
+.merchant-topbar .notice-center-status { padding: 10px 18px 2px; }
+.merchant-topbar .platform-notice-icon { background: #eef2ff; color: #4338ca; }
+.merchant-topbar .platform-notice-icon.is-maintenance { background: #fef3c7; color: #b45309; }
+.merchant-topbar .platform-notice-icon.is-payment, .merchant-topbar .platform-notice-icon.is-expiry { background: #fee2e2; color: #b91c1c; }
+.merchant-topbar .platform-notice-icon.is-feature { background: #dcfce7; color: #15803d; }
+.merchant-topbar .platform-notice-icon .admin-sidebar-icon { width: 20px; height: 20px; }
+.merchant-topbar .platform-notice-text { display: -webkit-box; overflow: hidden; color: #475569; font-size: 13px; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.merchant-topbar .order-notification-popover .platform-notice-kind { justify-self: start; width: auto; margin-top: 2px; padding: 2px 8px; border-radius: 99px; background: #f1f5f9; color: #64748b; font-size: 11.5px; font-weight: 600; }
+.merchant-topbar .platform-notice-item { align-items: start; }
+.merchant-topbar .order-notification-empty .admin-sidebar-icon { width: 24px; height: 24px; color: #64748b; opacity: 1; }
+.merchant-topbar .notice-center-panel > footer { display: flex; justify-content: center; padding: 12px 16px; border-top: 1px solid #eef2f7; background: #f8fafc; }
+.merchant-topbar .notice-center-all { color: #2563eb; font-size: 13px; font-weight: 650; text-decoration: none; }
+.merchant-topbar .notice-center-all:hover { text-decoration: underline; }
+.merchant-topbar :is(.notice-center-tabs button, .notice-center-all, .order-notification-item):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }

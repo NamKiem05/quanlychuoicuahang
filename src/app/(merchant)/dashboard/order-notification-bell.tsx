@@ -6,6 +6,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { noticeKindForStatus, wantsOrderNotice, type NoticeKind } from "@/lib/order-notices";
+import { platformNoticeCategories } from "@/lib/platform-notice-categories";
 
 type OrderNotice = {
   id: string;
@@ -35,6 +36,12 @@ type RealtimeOrder = {
   table_name_snapshot?: string | null;
   status?: string | null;
 };
+/** A platform notice sent to this store (platform_notifications), read or not by this member. */
+type PlatformNotice = { id: string; title: string; body: string; category: string; createdAt: string; read: boolean };
+type NoticeTab = "orders" | "platform";
+/** How many platform notices the bell's "Nền tảng" tab lists; the notices page has the rest. */
+const PLATFORM_LIST_SIZE = 8;
+
 /** A row of store_order_events (status changes, published by migration 202612060005). */
 type OrderEvent = { order_id?: string; event_type?: string; new_value?: string | null; actor_id?: string | null; created_at?: string | null };
 
@@ -56,9 +63,12 @@ const noticeTitle = (notice: OrderNotice) => {
 };
 
 /**
- * Order bell of the dashboard header. What it announces follows the member's role (src/lib/order-notices.ts):
- * new orders and cancellation requests for the counter, orders to cook for the kitchen, finished dishes
- * for whoever hands them over or delivers them. Steps the member took themselves are not announced.
+ * Notification bell of the dashboard header, with two tabs:
+ * - "Đơn hàng": live order notices. What it announces follows the member's role (src/lib/order-notices.ts):
+ *   new orders and cancellation requests for the counter, orders to cook for the kitchen, finished dishes
+ *   for whoever hands them over or delivers them. Steps the member took themselves are not announced.
+ * - "Nền tảng": the latest notices from GrowDesk (platform_notifications), unread per member.
+ * The badge counts both.
  */
 export default function OrderNotificationBell({ storeId, storeName, permissions, userId }: { storeId: string | null; storeName: string; permissions: readonly string[]; userId: string }) {
   const router = useRouter();
@@ -69,6 +79,10 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
   const [connection, setConnection] = useState("connecting");
   const [toast, setToast] = useState<OrderNotice | null>(null);
+  const [tab, setTab] = useState<NoticeTab>("orders");
+  const [platformUnread, setPlatformUnread] = useState<number | null>(null);
+  const [platformNotices, setPlatformNotices] = useState<PlatformNotice[] | null>(null);
+  const [platformFailed, setPlatformFailed] = useState(false);
   const noticesRef = useRef<OrderNotice[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // Its own sound for an order the guest cancelled (donhuy.mp3), unlocked together with the order sound.
@@ -81,6 +95,7 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
     if (["/dashboard", "/dashboard/orders", "/dashboard/online-orders", "/dashboard/kitchen"].includes(pathname)) router.refresh();
   });
   const unreadCount = notices.filter((notice) => !notice.read).length;
+  const badgeCount = unreadCount + (platformUnread ?? 0);
 
   /** Turns the order sound on. preview plays it once (a deliberate click); otherwise it only unlocks audio silently. */
   const enableSound = async (preview: boolean) => {
@@ -121,6 +136,45 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
       document.removeEventListener("keydown", arm, options);
     };
   }, [storeId]);
+
+  // Unread platform notices: checked on load, every 30 s and when the tab becomes visible again.
+  const fetchPlatformUnread = async () => {
+    if (!storeId || document.hidden) return;
+    const result = await createClient().rpc("count_unread_platform_notifications", { requested_store: storeId });
+    setPlatformUnread(result.error ? null : Number(result.data));
+  };
+  const refreshPlatformUnread = useEffectEvent(() => void fetchPlatformUnread());
+  useEffect(() => {
+    if (!storeId) return;
+    const refresh = () => refreshPlatformUnread();
+    refresh();
+    const interval = window.setInterval(refresh, 30000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.clearInterval(interval); document.removeEventListener("visibilitychange", refresh); };
+  }, [storeId]);
+
+  /** The latest platform notices of the store, marked read for this member (RLS limits both reads to the store). */
+  const fetchPlatformNotices = async () => {
+    if (!storeId) return;
+    const supabase = createClient();
+    const [list, reads] = await Promise.all([
+      supabase.from("platform_notifications").select("id, title, body, category, created_at, platform_notification_recipients!inner(store_id)")
+        .eq("platform_notification_recipients.store_id", storeId).order("created_at", { ascending: false }).order("id").limit(PLATFORM_LIST_SIZE),
+      supabase.from("platform_notification_reads").select("notification_id").eq("store_id", storeId).eq("user_id", userId),
+    ]);
+    if (list.error || reads.error) {
+      setPlatformFailed(true);
+      return;
+    }
+    const read = new Set((reads.data ?? []).map((row) => row.notification_id as string));
+    setPlatformFailed(false);
+    setPlatformNotices((list.data ?? []).map((row) => ({ id: row.id, title: row.title, body: row.body, category: row.category, createdAt: row.created_at, read: read.has(row.id) })));
+  };
+  /** Shows the "Nền tảng" tab; its list is fetched each time it is shown, so it is never stale. */
+  const showPlatformTab = () => {
+    setTab("platform");
+    void fetchPlatformNotices();
+  };
 
   // New orders show in the tab title, e.g. "(2) Đơn hàng | …", so a merchant on another tab notices them.
   // Next.js rewrites the title on navigation, so a MutationObserver re-applies the count.
@@ -308,6 +362,34 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
 
   const markAllRead = () => saveNotices(noticesRef.current.map((notice) => ({ ...notice, read: true })));
 
+  /** Marks one platform notice read (the RPC checks membership), then opens the notices page. */
+  const openPlatformNotice = async (notice: PlatformNotice) => {
+    if (!notice.read) {
+      const { error } = await createClient().rpc("mark_platform_notification_read", { requested_notice: notice.id, requested_store: storeId });
+      if (!error) {
+        setPlatformNotices((items) => items?.map((item) => item.id === notice.id ? { ...item, read: true } : item) ?? items);
+        setPlatformUnread((count) => count === null ? count : Math.max(0, count - 1));
+      }
+    }
+    setOpen(false);
+    router.push("/dashboard/notifications");
+  };
+  /** Marks every unread platform notice of the store read for this member, like "Đánh dấu tất cả đã đọc" on the notices page. */
+  const markAllPlatformRead = async () => {
+    const supabase = createClient();
+    const [list, reads] = await Promise.all([
+      supabase.from("platform_notifications").select("id, platform_notification_recipients!inner(store_id)")
+        .eq("platform_notification_recipients.store_id", storeId).order("created_at", { ascending: false }).limit(500),
+      supabase.from("platform_notification_reads").select("notification_id").eq("store_id", storeId).eq("user_id", userId),
+    ]);
+    if (list.error || reads.error) return;
+    const read = new Set((reads.data ?? []).map((row) => row.notification_id as string));
+    await Promise.all((list.data ?? []).filter((row) => !read.has(row.id)).map((row) =>
+      supabase.rpc("mark_platform_notification_read", { requested_notice: row.id, requested_store: storeId })));
+    await Promise.all([fetchPlatformNotices(), fetchPlatformUnread()]);
+    router.refresh();
+  };
+
   return (
     <div className="order-notification-wrap">
       {toast && (
@@ -336,27 +418,42 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
         <button
           className="order-notification-bell"
           type="button"
-          aria-label={unreadCount ? `${unreadCount} thông báo đơn hàng chưa xem` : "Thông báo đơn hàng"}
+          aria-label={badgeCount ? `${badgeCount} thông báo chưa xem` : "Thông báo"}
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={() => {
             if ("Notification" in window) setPermission(window.Notification.permission);
             else setPermission("unsupported");
+            // Open on the tab that has something new: orders first, platform notices when only they are unread.
+            if (!open) {
+              if (unreadCount === 0 && (platformUnread ?? 0) > 0) showPlatformTab();
+              else setTab("orders");
+            }
             setOpen((value) => !value);
           }}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
-          {unreadCount > 0 && <span className="order-notification-count">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+          {badgeCount > 0 && <span className="order-notification-count">{badgeCount > 99 ? "99+" : badgeCount}</span>}
         </button>
         {open && (
-          <section className="order-notification-popover" role="dialog" aria-label="Thông báo đơn hàng">
-            <header>
-              <div>
-                <b>Thông báo đơn hàng{unreadCount > 0 && <span className="order-notification-unread">{unreadCount} mới</span>}</b>
-                <small className={`order-notification-connection ${connection}`}><span />{connection === "connected" ? "Đang nhận đơn mới" : connection === "error" ? "Mất kết nối, đang thử lại" : "Đang kết nối…"}</small>
+          <section className="order-notification-popover" role="dialog" aria-label="Thông báo">
+            <header className="notice-center-head">
+              <div className="notice-center-title">
+                <b>Thông báo</b>
+                {tab === "orders" && unreadCount > 0 && <button type="button" className="order-notification-mark" onClick={markAllRead}>Đánh dấu đã xem</button>}
+                {tab === "platform" && (platformUnread ?? 0) > 0 && <button type="button" className="order-notification-mark" onClick={() => void markAllPlatformRead()}>Đánh dấu đã đọc</button>}
               </div>
-              {unreadCount > 0 && <button type="button" className="order-notification-mark" onClick={markAllRead}>Đánh dấu đã xem</button>}
+              <div className="notice-center-tabs" role="tablist" aria-label="Loại thông báo">
+                <button type="button" role="tab" id="notice-tab-orders" aria-controls="notice-panel" aria-selected={tab === "orders"} onClick={() => setTab("orders")}>
+                  Đơn hàng{unreadCount > 0 && <span>{unreadCount > 99 ? "99+" : unreadCount}</span>}
+                </button>
+                <button type="button" role="tab" id="notice-tab-platform" aria-controls="notice-panel" aria-selected={tab === "platform"} onClick={showPlatformTab}>
+                  Nền tảng{(platformUnread ?? 0) > 0 && <span>{(platformUnread ?? 0) > 99 ? "99+" : platformUnread}</span>}
+                </button>
+              </div>
             </header>
+            {tab === "orders" ? <div className="notice-center-panel" id="notice-panel" role="tabpanel" aria-labelledby="notice-tab-orders">
+            <small className={`order-notification-connection notice-center-status ${connection}`}><span />{connection === "connected" ? "Đang nhận đơn mới" : connection === "error" ? "Mất kết nối, đang thử lại" : "Đang kết nối…"}</small>
             <div className="order-notification-list">
               {notices.length ? notices.map((notice) => (
                 <Link
@@ -380,13 +477,40 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
                 </Link>
               )) : <div className="order-notification-empty"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg></span><b>Chưa có thông báo</b><small>Đơn mới, món cần làm hay món đã xong sẽ hiện ở đây ngay khi có.</small></div>}
             </div>
-            <footer>
+            </div> : <div className="notice-center-panel" id="notice-panel" role="tabpanel" aria-labelledby="notice-tab-platform">
+              <div className="order-notification-list">
+                {platformNotices === null && !platformFailed ? <div className="order-notification-empty"><small>Đang tải thông báo…</small></div>
+                  : platformFailed ? <div className="order-notification-empty"><b>Chưa tải được thông báo</b><small>Kiểm tra kết nối mạng rồi mở lại.</small></div>
+                    : platformNotices?.length ? platformNotices.map((notice) => {
+                      const kind = platformNoticeCategories[notice.category] ?? { label: notice.category, icon: "bell" as const };
+                      return <Link
+                        className={`order-notification-item platform-notice-item${notice.read ? "" : " unread"}`}
+                        href="/dashboard/notifications"
+                        key={notice.id}
+                        onClick={(event) => { event.preventDefault(); void openPlatformNotice(notice); }}
+                      >
+                        <span className={`order-notification-icon platform-notice-icon is-${notice.category}`} aria-hidden="true"><SidebarIcon name={kind.icon} /></span>
+                        <span className="order-notification-body">
+                          <span className="order-notification-title"><b>{notice.title}</b></span>
+                          <span className="platform-notice-text">{notice.body}</span>
+                          <small className="platform-notice-kind">{kind.label}</small>
+                        </span>
+                        <time className="order-notification-time" dateTime={notice.createdAt} title={new Date(notice.createdAt).toLocaleString("vi-VN")}>{timeAgo(notice.createdAt)}</time>
+                        {!notice.read && <span className="order-notification-dot" aria-label="Chưa đọc" />}
+                      </Link>;
+                    }) : <div className="order-notification-empty"><span aria-hidden="true"><SidebarIcon name="megaphone" /></span><b>Chưa có thông báo nền tảng</b><small>Tin bảo trì, tính năng mới hay nhắc gia hạn từ GrowDesk sẽ hiện ở đây.</small></div>}
+              </div>
+              <footer>
+                <Link href="/dashboard/notifications" className="notice-center-all" onClick={() => setOpen(false)}>Xem tất cả thông báo</Link>
+              </footer>
+            </div>}
+            {tab === "orders" && <footer>
               <button type="button" className={`order-notification-sound${soundEnabled ? " on" : ""}`} aria-pressed={soundEnabled} onClick={toggleSound}><span aria-hidden="true">{soundEnabled ? "🔔" : "🔕"}</span>{soundEnabled ? "Âm báo đang bật" : "Âm báo đang tắt"}</button>
               {permission === "default" && <button type="button" onClick={() => void enableBrowserNotifications()}>Bật thông báo trình duyệt</button>}
               {permission === "granted" && <span>Thông báo trình duyệt đã bật</span>}
               {permission === "denied" && <span>Thông báo trình duyệt đang bị chặn</span>}
               {permission === "unsupported" && <span>Trình duyệt không hỗ trợ thông báo</span>}
-            </footer>
+            </footer>}
           </section>
         )}
       </div>

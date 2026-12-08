@@ -1,20 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SidebarIcon, { type SidebarIconName } from "@/components/ui/sidebar-icon";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import { platformNoticeCategories } from "@/lib/platform-notice-categories";
 import { getMerchantContext } from "../data";
 import { markAllNoticesRead, markNoticeRead } from "./actions";
 import "./notifications.css";
 
 export const metadata: Metadata = { title: "Thông báo | GrowDesk" };
 
-const categories: Record<string, { label: string; icon: SidebarIconName }> = {
-  general: { label: "Thông báo chung", icon: "bell" },
-  maintenance: { label: "Bảo trì", icon: "settings" },
-  feature: { label: "Tính năng mới", icon: "layers" },
-  payment: { label: "Thanh toán", icon: "payment" },
-  expiry: { label: "Hết hạn dịch vụ", icon: "calendar" },
-  legal: { label: "Chính sách & điều khoản", icon: "pages" },
-};
+const categories = platformNoticeCategories;
 const pageSize = 20;
 const timeFormat = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" });
 const dayKey = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });

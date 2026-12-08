@@ -13,14 +13,12 @@ import { getMerchantContext } from "./data";
 import StoreAdminChat from "@/components/chat/store-admin-chat";
 import { getStorePlanFeatures } from "@/lib/merchant-billing";
 import type { PlanFeature } from "@/lib/merchant-plans";
-import PlatformNoticeLink from "./platform-notice-link";
 import "@/components/admin/platform-notifications.css";
 import ActiveStoreFormGuard from "./active-store-form-guard";
 import { isMerchandiseMode } from "@/lib/merchandise-mode";
 import { accountDisplayName } from "@/lib/auth/social-name";
 import { canOpenDashboardPath, deliversOnly } from "@/lib/store-permissions";
 import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
-import SidebarIcon from "@/components/ui/sidebar-icon";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import "./merchant-topbar.css";
 import "../../dashboard-theme.generated.css";
@@ -53,7 +51,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const mode = isMerchandiseMode(modeResult.data) ? modeResult.data : "general";
   const pendingOrderCount = orderCount;
 
-  // No store yet: a focused first-run screen (welcome + create-store form) without sidebar or search.
+  // No store yet: a focused first-run screen (welcome + create-store form) without sidebar.
   if (!store) {
     return (
       <div className="merchant-onboarding-shell">
@@ -78,19 +76,13 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} initialOpenTables={openTables} planFeatures={planFeatures} permissions={permissions} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
-          {/* Phones only (the search and sidebar are hidden there): the menu button and the store being managed. */}
+          {/* Phones only (the sidebar is hidden there): the menu button and the store being managed. */}
           <div className="merchant-topbar-store">
             <MobileMenuButton />
             <Link href="/dashboard" aria-label={`${store.name} - tổng quan cửa hàng`}><b>{store.name}</b></Link>
           </div>
-          {canOpenDashboardPath(permissions, "/dashboard/orders") && <form className="admin-topbar-search merchant-topbar-search" action="/dashboard/orders" role="search">
-            <SidebarIcon name="search" />
-            <input aria-label="Tìm kiếm đơn hàng" type="search" name="q" placeholder="Tìm kiếm đơn hàng, khách hàng..." />
-            <kbd>Enter</kbd>
-          </form>}
           <div className="merchant-topbar-actions">
             {store && <OrderNotificationBell storeId={store.id} storeName={store.name} permissions={permissions} userId={userId} />}
-            {store && <PlatformNoticeLink storeId={store.id} />}
             <ThemeToggle className="merchant-theme-toggle" />
             <DashboardAccountMenu storeName={store?.name ?? null} email={email} role={membership?.role ?? null} staffRole={staffRole} avatarUrl={avatarUrl} displayName={displayName} />
           </div>
