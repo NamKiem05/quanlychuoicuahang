@@ -4,6 +4,7 @@ import { myPlatformPermissions, requirePlatformPermission } from "@/lib/platform
 import { hasPermission } from "@/lib/platform-permissions";
 import { formatPlanAmount, loadServicePlans, planFeatureLabel, planFeatures, planPeriodLabel, planStatusLabels, type ServicePlan } from "@/lib/merchant-plans";
 import { changeServicePlanStatus, saveServicePlan } from "./actions";
+import PlanDialog from "./plan-dialog";
 import "./plans.css";
 
 const notices: Record<string, { text: string; ok?: boolean }> = {
@@ -52,7 +53,7 @@ function PlanForm({ plan }: { plan?: ServicePlan }) {
       <p>Để trống nếu không giới hạn. Khi đạt giới hạn, quán không thêm được món hay mời thêm nhân viên, và khách không đặt được đơn mới tới hết tháng (đơn bị từ chối hoặc hủy không tính). Đơn và món đã có không bị ảnh hưởng.</p>
       <div className="plan-form-grid plan-form-grid-3">{limitFields.map(([key, label]) => <label key={key}>{label}<input type="number" name={key} min="0" max="10000000" defaultValue={plan?.[key] ?? ""} placeholder="Không giới hạn" /></label>)}</div>
     </fieldset>
-    <button className="plan-primary-button" type="submit">{plan ? "Lưu thay đổi" : "Tạo gói (bản nháp)"}</button>
+    <div className="plan-form-actions"><button className="plan-primary-button" type="submit">{plan ? "Lưu thay đổi" : "Tạo gói (bản nháp)"}</button></div>
   </form>;
 }
 
@@ -83,34 +84,49 @@ export default async function AdminPlans({ searchParams }: { searchParams: Promi
   const notice = query.message ? notices[query.message] : undefined;
   const onSale = plans.filter((plan) => plan.status === "active").length;
 
+  const counts = { draft: 0, retired: 0 };
+  for (const plan of plans) if (plan.status === "draft" || plan.status === "retired") counts[plan.status] += 1;
+  const summary = [`${onSale} gói đang bán`, counts.draft && `${counts.draft} bản nháp`, counts.retired && `${counts.retired} ngừng bán`].filter(Boolean).join(" · ");
+
   return <main className="admin-content plans-page">
-    <header className="plans-heading"><span aria-hidden="true">◇</span><div><div className="dashboard-kicker">QUẢN LÝ KINH DOANH</div><h1 className="admin-page-title">Gói dịch vụ</h1><p>Tạo, định giá và mở bán gói cho chủ cửa hàng. {onSale} gói đang bán.</p></div><a href="#new-plan" className="plan-primary-button">+ Tạo gói</a></header>
-    <div className="plans-notice"><strong>Cách đổi giá an toàn</strong><p>Quán đã trả tiền giữ nguyên thời hạn, thanh toán đang chờ giữ giá lúc tạo. Giá và chu kỳ mới áp dụng từ lần mua hoặc gia hạn tiếp theo. Gói đã có người mua chỉ có thể ngừng bán, không xóa được.</p></div>
+    <header className="plans-heading">
+      <span aria-hidden="true">◇</span>
+      <div><div className="dashboard-kicker">QUẢN LÝ KINH DOANH</div><h1 className="admin-page-title">Gói dịch vụ</h1><p>Tạo, định giá và mở bán gói cho chủ cửa hàng. {summary}.</p></div>
+      {canEdit && <PlanDialog trigger="+ Tạo gói" triggerClassName="plan-primary-button" title="Tạo gói dịch vụ" note="Gói mới ở trạng thái Bản nháp: chủ quán chưa thấy cho tới khi bạn bấm “Mở bán”.">
+        <PlanForm key={plans.length} />
+      </PlanDialog>}
+    </header>
+    <p className="plans-notice"><span aria-hidden="true">i</span><span><b>Đổi giá an toàn:</b> quán đã trả tiền giữ nguyên thời hạn, thanh toán đang chờ giữ giá lúc tạo. Giá và chu kỳ mới áp dụng từ lần mua hoặc gia hạn tiếp theo. Gói đã có người mua chỉ ngừng bán được, không xóa được.</span></p>
     {notice && <p className={notice.ok ? "plans-success" : "admin-error"} role="status">{notice.text}{query.message === "failed" && query.detail && <> Mã lỗi cơ sở dữ liệu: <code>{query.detail.slice(0, 40)}</code></>}</p>}
     {error && <p className="admin-error" role="alert">Chưa tải được danh mục gói. Cần chạy migration 202611300007_service_plan_catalog.sql.</p>}
 
     {plans.length ? <div className="plans-grid">{plans.map((plan) => {
       const use = usageByCode.get(plan.code);
+      const stats: [string, string][] = [
+        ["Dùng thử", plan.trial_days ? `${plan.trial_days} ngày` : "Không"],
+        ...limitFields.map(([key, label]): [string, string] => [label, plan[key] === null ? "Không giới hạn" : Number(plan[key]).toLocaleString("vi-VN")]),
+      ];
       return <article className={`plan-card is-${plan.status}`} key={plan.code} id={`plan-${plan.code}`}>
-        <header><div><span className="plan-card-icon" aria-hidden="true">◇</span><div><h3>{plan.name}</h3><code>{plan.code}</code></div></div><span className={`plan-status is-${plan.status}`}>{planStatusLabels[plan.status]}</span></header>
-        <strong className="plan-price">{formatPlanAmount(plan.price_vnd)} <small>{planPeriodLabel(plan.billing_months)}</small></strong>
-        <p>{plan.description || "Chưa có mô tả."}</p>
+        <header>
+          <span className={`plan-status is-${plan.status}`}>{planStatusLabels[plan.status]}</span>
+          <code title="Mã gói">{plan.code}</code>
+        </header>
+        <h3>{plan.name}</h3>
+        <p className="plan-price"><strong>{formatPlanAmount(plan.price_vnd)}</strong> <span>{planPeriodLabel(plan.billing_months)}</span></p>
+        <p className="plan-description">{plan.description || "Chưa có mô tả."}</p>
         <div className="plan-feature-tags">{plan.features.length ? plan.features.map((feature) => <span key={feature}>{planFeatureLabel(feature)}</span>) : <span className="is-empty">Không mở khóa tính năng trả phí</span>}</div>
-        <ul>
-          <li><span>Đang dùng</span><b>{use?.subscribers ?? 0} tài khoản</b></li>
-          {limitFields.map(([key, label]) => <li key={key}><span>{label}</span><b>{plan[key] === null ? "Không giới hạn" : Number(plan[key]).toLocaleString("vi-VN")}</b></li>)}
-          <li><span>Dùng thử</span><b>{plan.trial_days ? `${plan.trial_days} ngày` : "Không"}</b></li>
-        </ul>
-        {canEdit && <details className="plan-edit"><summary>Chỉnh sửa gói</summary><PlanForm plan={plan} /></details>}
+        <div className="plan-subscribers"><b>{(use?.subscribers ?? 0).toLocaleString("vi-VN")}</b> tài khoản đang dùng</div>
+        <dl className="plan-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         <div className="plan-card-actions">
+          {canEdit && <PlanDialog trigger="Chỉnh sửa" triggerClassName="plan-secondary-button" title={`Sửa ${plan.name}`} note="Giá và chu kỳ mới áp dụng từ lần mua hoặc gia hạn tiếp theo.">
+            <PlanForm key={JSON.stringify(plan)} plan={plan} />
+          </PlanDialog>}
           {plan.status !== "active" && <StatusButton code={plan.code} operation="publish" label={plan.status === "draft" ? "Mở bán" : "Mở bán lại"} />}
           {plan.status === "active" && <StatusButton code={plan.code} operation="retire" label="Ngừng bán" danger />}
           {plan.status === "retired" && !use?.used && <StatusButton code={plan.code} operation="draft" label="Chuyển về bản nháp" />}
-          {canEdit && plan.status === "draft" && !use?.used && <details><summary className="plan-delete">Xóa bản nháp</summary><form action={changeServicePlanStatus}><input type="hidden" name="code" value={plan.code} /><label><input type="checkbox" name="confirm_delete" value="yes" required /> Xác nhận xóa gói này</label><button className="plan-delete" name="operation" value="delete" type="submit">Xóa vĩnh viễn</button></form></details>}
+          {canEdit && plan.status === "draft" && !use?.used && <details className="plan-delete-draft"><summary className="plan-delete">Xóa bản nháp</summary><form action={changeServicePlanStatus}><input type="hidden" name="code" value={plan.code} /><label><input type="checkbox" name="confirm_delete" value="yes" required /> Xác nhận xóa gói này</label><button className="plan-delete" name="operation" value="delete" type="submit">Xóa vĩnh viễn</button></form></details>}
         </div>
       </article>;
-    })}</div> : !error && <div className="plans-empty">Chưa có gói nào. Tạo gói đầu tiên ở bên dưới.</div>}
-
-    {canEdit && <section className="plans-create" id="new-plan"><div><h2>Tạo gói dịch vụ</h2><p>Gói mới ở trạng thái Bản nháp: chủ quán chưa thấy cho tới khi bạn bấm “Mở bán”.</p></div><PlanForm /></section>}
+    })}</div> : !error && <div className="plans-empty">Chưa có gói nào. Bấm “+ Tạo gói” để tạo gói đầu tiên.</div>}
   </main>;
 }

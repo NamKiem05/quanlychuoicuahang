@@ -78,6 +78,8 @@ const groups = allGroups.map((group) => ({ ...group, items: group.items.flatMap(
 }) }));
 export const adminHeaderRoutes = groups.flatMap(group => group.items.flatMap(item => item.children ?? [item])).flatMap(item => item.href ? [{ href: item.href, label: item.label }] : []);
 const items = groups.flatMap((group) => group.items);
+/** Pages that have their own top-level entry: a submenu shortcut to one of them is never shown as current. */
+const topLevelHrefs = new Set(items.flatMap((item) => item.href ? [item.href] : []));
 
 const unreadBadgeStyle: CSSProperties = {
   width: 24,
@@ -124,11 +126,12 @@ export default function AdminNavigation({ permissions, platformName }: { permiss
 
   function renderLink(item: MenuItem) {
     if (item.children) {
-      const active = item.children.some((child) => child.href && isActive(child.href));
+      const childActive = (href: string) => !topLevelHrefs.has(href) && isActive(href);
+      const active = item.children.some((child) => child.href && childActive(child.href));
       return <details className="admin-sidebar-submenu" key={`${item.label}:${active}`} open={active || undefined}>
       <summary className={`admin-sidebar-link${active ? " active" : ""}`}><SidebarIcon name={item.icon} /><span>{item.label}</span><span className="admin-sidebar-submenu-arrow" aria-hidden="true"><SidebarIcon name="chevronDown" /></span></summary>
       <div className="admin-sidebar-submenu-items">{item.children.map((child) => child.href
-        ? <Link key={child.label} href={child.href} className={`admin-sidebar-submenu-link${isActive(child.href) ? " active" : ""}`} aria-current={isActive(child.href) ? "page" : undefined} onClick={() => setSettingsOpen(false)}>{child.icon ? <span className="admin-theme-sublink"><SidebarIcon name={child.icon} />{child.label}</span> : child.label}</Link>
+        ? <Link key={child.label} href={child.href} className={`admin-sidebar-submenu-link${childActive(child.href) ? " active" : ""}`} aria-current={childActive(child.href) ? "page" : undefined} onClick={() => setSettingsOpen(false)}>{child.icon ? <span className="admin-theme-sublink"><SidebarIcon name={child.icon} />{child.label}</span> : child.label}</Link>
         : <span key={child.label} className="admin-sidebar-submenu-link is-unavailable" aria-disabled="true" title="Chức năng chưa được triển khai">{child.label}<small>Sắp có</small></span>)}</div>
     </details>;
     }

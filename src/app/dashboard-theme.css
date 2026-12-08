@@ -355,3 +355,11 @@ html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-table tr[aria-c
 html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-summary { background: #132640 !important; color: var(--dk-ink-2, var(--dk-ink)) !important; }
 html[data-theme="dark"] .admin-platform-shell :is(.reports-lifecycle-summary b, .reports-lifecycle-help h3, .reports-lifecycle-help b) { color: var(--dk-ink) !important; }
 html[data-theme="dark"] .admin-platform-shell :is(.reports-lifecycle-help, .reports-lifecycle-table thead th small) { color: var(--dk-ink-3) !important; }
+
+/* Admin plan catalog (/admin/plans). */
+html[data-theme="dark"] .admin-platform-shell :is(.plan-card, .plan-dialog, .plan-card-actions form button:not([value="publish"]), .plan-secondary-button, .plan-form :is(input:not([type=checkbox]), textarea)) { border-color: var(--dk-line) !important; background: var(--dk-surface) !important; box-shadow: none !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.plan-subscribers, .plan-stats > div, .plan-dialog-close, .plan-form input[readonly], .plan-fieldset, .plan-delete-draft form) { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.plan-card h3, .plan-subscribers b, .plan-stats dd, .plan-dialog h2, .plan-dialog-close, .plan-form label, .plan-fieldset legend) { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.plans-heading p, .plan-card header code, .plan-price, .plan-description, .plan-subscribers, .plan-stats dt, .plan-dialog-note, .plan-fieldset p, .plan-form label small) { color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.plan-price strong, .plan-secondary-button, .plan-card-actions form button:not(.plan-delete)) { color: var(--dk-accent) !important; }
+html[data-theme="dark"] .admin-platform-shell .plans-notice { background: #3a2c10 !important; color: #f3d9a4 !important; }
