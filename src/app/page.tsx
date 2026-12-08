@@ -7,6 +7,8 @@ import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-set
 import { createClient } from "@/lib/supabase/server";
 import { formatPlanAmount, loadServicePlans, monthlyPrice, planFeatureLabel, planPeriodLabel, type ServicePlan } from "@/lib/merchant-plans";
 import { LandingPreviewTilt, LandingTheme, LandingThemeButton } from "@/components/platform/landing-interactions";
+import LandingAnnouncement from "@/components/platform/landing-announcement";
+import { announcementColumns, homepageFaqs, type PlatformAnnouncement } from "@/lib/platform-content";
 
 const signupHref = "/login?mode=signup";
 
@@ -31,46 +33,6 @@ const sampleStats = [
   { label: "Thời gian hoạt động", text: "99,9%", value: 99.9, decimals: 1, suffix: "%" },
   { label: "Mẫu giao diện có sẵn", text: "150+", value: 150, decimals: 0, suffix: "+" },
 ];
-
-/** Frequently asked questions; the trial answer depends on the plans on sale. */
-function faqItems(trialDays: number) {
-  return [
-    {
-      question: "Nền tảng phù hợp với loại cửa hàng nào?",
-      answer: "Hiện nền tảng dành cho quán ăn và quán đồ uống: thực đơn có ảnh, tùy chọn món (size, topping), giờ nhận đơn, giao hàng hoặc nhận tại quán.",
-    },
-    {
-      question: "Tôi có cần biết thiết kế hay lập trình không?",
-      answer: "Không. Bạn chọn mẫu giao diện và màu sắc, thêm logo và món ăn, rồi chia sẻ đường dẫn cho khách. Mọi thứ đều chỉnh trong trang quản lý.",
-    },
-    {
-      question: "Có được dùng thử miễn phí không?",
-      answer: trialDays > 0
-        ? `Có. Mỗi tài khoản được dùng thử miễn phí tối đa ${trialDays} ngày với gói có ưu đãi dùng thử. Trước khi hết hạn, hệ thống sẽ nhắc bạn chọn gói.`
-        : "Bạn có thể tạo tài khoản và thiết lập cửa hàng trước, rồi chọn gói khi sẵn sàng nhận đơn.",
-    },
-    {
-      question: "Khách thanh toán thế nào? Tiền về đâu?",
-      answer: "Khách trả tiền mặt khi nhận món hoặc chuyển khoản bằng mã QR. Tiền chuyển khoản về thẳng tài khoản ngân hàng của quán, nền tảng không giữ tiền. Khi kết nối SePay, đơn chuyển khoản được tự xác nhận.",
-    },
-    {
-      question: "Khách có cần tạo tài khoản để đặt món không?",
-      answer: "Không. Khách chỉ cần nhập tên, số điện thoại và email. Sau khi đặt, khách nhận mã đơn để tra cứu trạng thái bằng mã đơn và số điện thoại.",
-    },
-    {
-      question: "Quán có giao hàng được không?",
-      answer: "Có. Bạn bật giao hàng, đặt bán kính và phí giao; khách ngoài bán kính có thể chọn nhận tại quán. Bạn cũng đặt được giờ nhận đơn theo từng ngày, tối đa 3 khung giờ.",
-    },
-    {
-      question: "Tôi đổi hoặc nâng cấp gói được không?",
-      answer: "Được. Nâng cấp có hiệu lực ngay và bạn chỉ trả phần chênh lệch cho thời gian còn lại. Chuyển sang gói thấp hơn sẽ áp dụng từ kỳ tiếp theo.",
-    },
-    {
-      question: "Hết hạn gói thì cửa hàng có bị xóa không?",
-      answer: "Không. Cửa hàng chỉ tạm ngưng nhận đơn mới và các tính năng của gói bị khóa; thực đơn, đơn hàng và khách hàng vẫn được giữ nguyên. Gia hạn là hoạt động lại ngay.",
-    },
-  ];
-}
 
 /** Lines on a pricing card: the admin's highlights (or unlocked features), then any limits. */
 function planLines(plan: ServicePlan) {
@@ -116,11 +78,17 @@ function WebsitePreview() {
 
 export default async function HomePage() {
   await connection();
-  const [{ settings }, catalog] = await Promise.all([
+  const supabase = await createClient();
+  const [{ settings }, catalog, faqResult, announcementResult] = await Promise.all([
     getPlatformSettings(),
     // Plans on sale, as admins set them in /admin/plans (public read, no sign-in needed).
-    createClient().then((supabase) => loadServicePlans(supabase, { onSale: true })),
+    loadServicePlans(supabase, { onSale: true }),
+    // Admin content (/admin/content): the policies return only published questions and a bar that is
+    // switched on and inside its time window, whoever is signed in.
+    supabase.from("platform_faqs").select("question, answer").eq("is_published", true).order("sort_order").order("created_at").order("id"),
+    supabase.from("platform_announcement").select(announcementColumns).eq("is_enabled", true).maybeSingle(),
   ]);
+  const announcement = announcementResult.data as PlatformAnnouncement | null;
   const current = settings ?? defaultPlatformSettings;
   const plans = catalog.plans;
   // Highlight the plan that unlocks the most (ties: the pricier one).
@@ -128,10 +96,12 @@ export default async function HomePage() {
     ? [...plans].sort((a, b) => b.features.length - a.features.length || monthlyPrice(b) - monthlyPrice(a))[0].code
     : undefined;
   const anyTrial = plans.some((plan) => plan.trial_days > 0);
-  const faqs = faqItems(Math.max(0, ...plans.map((plan) => plan.trial_days)));
+  const faqs = homepageFaqs(faqResult.data ?? [], Math.max(0, ...plans.map((plan) => plan.trial_days)));
 
   return (
     <LandingTheme>
+      {announcement && <LandingAnnouncement message={announcement.message} tone={announcement.tone}
+        linkUrl={announcement.link_url} linkLabel={announcement.link_label} version={announcement.updated_at} />}
       <header className="landing-header">
         <div className="landing-container landing-header-inner">
           <Link className="landing-brand" href="/" aria-label={current.platform_name}>
@@ -143,7 +113,7 @@ export default async function HomePage() {
             <a href="#tinh-nang">Tính năng</a>
             <a href="#cach-hoat-dong">Cách hoạt động</a>
             <a href="#bang-gia">Bảng giá</a>
-            <a href="#cau-hoi">Hỏi đáp</a>
+            {faqs.length > 0 && <a href="#cau-hoi">Hỏi đáp</a>}
           </nav>
           <div className="landing-header-actions">
             <LandingThemeButton />
@@ -249,14 +219,14 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section id="cau-hoi" className="landing-container landing-section landing-faq">
+        {faqs.length > 0 && <section id="cau-hoi" className="landing-container landing-section landing-faq">
           <div className="landing-heading">
             <h2 data-landing-reveal>Câu hỏi thường gặp</h2>
             <p>Những điều chủ quán hay hỏi trước khi bắt đầu.</p>
           </div>
           <div className="landing-faq-list">
-            {faqs.map(({ question, answer }) => (
-              <details className="landing-faq-item" key={question} data-landing-reveal>
+            {faqs.map(({ question, answer }, index) => (
+              <details className="landing-faq-item" key={`${index}-${question}`} data-landing-reveal>
                 <summary>{question}<span aria-hidden="true" /></summary>
                 <p>{answer}</p>
               </details>
@@ -266,7 +236,7 @@ export default async function HomePage() {
             Vẫn còn thắc mắc?{" "}
             {current.contact_email ? <a href={`mailto:${current.contact_email}`}>Gửi email cho chúng tôi</a> : current.support_phone ? <a href={`tel:${current.support_phone}`}>Gọi cho chúng tôi</a> : <Link href={signupHref}>Tạo tài khoản và hỏi trong mục hỗ trợ</Link>}
           </p>
-        </section>
+        </section>}
       </main>
 
       <footer className="landing-footer">
@@ -285,7 +255,7 @@ export default async function HomePage() {
             <a href="#tinh-nang">Tính năng</a>
             <a href="#cach-hoat-dong">Cách hoạt động</a>
             <a href="#bang-gia">Bảng giá</a>
-            <a href="#cau-hoi">Câu hỏi thường gặp</a>
+            {faqs.length > 0 && <a href="#cau-hoi">Câu hỏi thường gặp</a>}
           </nav>
           <nav aria-label="Tài khoản">
             <b>Tài khoản</b>

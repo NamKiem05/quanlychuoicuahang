@@ -275,7 +275,7 @@
 #platform-home .landing-faq-item summary > span::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform .25s; }
 #platform-home .landing-faq-item[open] summary > span { background: var(--landing-tint); }
 #platform-home .landing-faq-item[open] summary > span::after { transform: translate(-50%, -50%) rotate(0deg); }
-#platform-home .landing-faq-item p { margin: 0; padding: 0 22px 20px; color: var(--landing-muted); font-size: 16px; line-height: 1.7; }
+#platform-home .landing-faq-item p { margin: 0; padding: 0 22px 20px; white-space: pre-line; color: var(--landing-muted); font-size: 16px; line-height: 1.7; }
 #platform-home .landing-faq-more { margin: 28px 0 0; color: var(--landing-muted); text-align: center; }
 #platform-home .landing-faq-more a { color: var(--landing-accent); font-weight: 650; }
 
@@ -302,3 +302,15 @@
 @media (prefers-reduced-motion: reduce) {
   #platform-home .landing-faq-item summary > span, #platform-home .landing-faq-item summary > span::after { transition: none; }
 }
+
+/* Announcement bar set in /admin/content/banner (landing-announcement.tsx). */
+#platform-home .landing-announcement { --ann-bg: #1561cc; --ann-ink: #fff; background: var(--ann-bg); color: var(--ann-ink); }
+#platform-home .landing-announcement[data-tone="promo"] { --ann-bg: #e8590c; }
+#platform-home .landing-announcement[data-tone="warning"] { --ann-bg: #fcd34d; --ann-ink: #422006; }
+#platform-home .landing-announcement-inner { display: flex; align-items: center; gap: 12px; padding-block: 9px; }
+#platform-home .landing-announcement p { flex: 1; margin: 0; color: inherit; font-size: 14px; font-weight: 600; line-height: 1.45; text-align: center; }
+#platform-home .landing-announcement a { margin-left: 10px; color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+#platform-home .landing-announcement button { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+#platform-home .landing-announcement button:hover { background: rgb(0 0 0 / 12%); }
+#platform-home .landing-announcement :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 640px) { #platform-home .landing-announcement p { font-size: 13px; text-align: left; } #platform-home .landing-announcement a { display: inline-block; margin-left: 6px; } }
