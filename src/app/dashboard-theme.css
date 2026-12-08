@@ -29,11 +29,10 @@ html[data-theme="dark"]:has(.admin-platform-shell) body { background: var(--dk-b
 /* Theme switch (both headers) */
 .theme-toggle { display: inline-grid; place-items: center; padding: 0; cursor: pointer; }
 .theme-toggle svg { display: block; }
-.merchant-dashboard-shell .merchant-topbar .merchant-theme-toggle { width: 36px; height: 36px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #475569; }
-.merchant-dashboard-shell .merchant-topbar .merchant-theme-toggle:hover { border-color: #cbd5e1; background: #f8fafc; color: #0f172a; }
-@media (max-width: 760px) {
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-theme-toggle { width: 38px; height: 38px; border-color: transparent; border-radius: 11px; background: #f1f5f9; }
-}
+/* Merchant header: icon only, like the bell and menu button (merchant-topbar.css). */
+.merchant-dashboard-shell .merchant-topbar .merchant-theme-toggle { width: 40px; height: 40px; flex: none; border: 0; border-radius: 10px; background: transparent; color: #475569; transition: color .15s; }
+.merchant-dashboard-shell .merchant-topbar .merchant-theme-toggle:hover { background: transparent; color: #0f172a; }
+.merchant-dashboard-shell .merchant-topbar .merchant-theme-toggle svg { width: 23px; height: 23px; }
 
 /* ---- Shell ------------------------------------------------------------- */
 html[data-theme="dark"] .admin-platform-shell,
@@ -70,10 +69,11 @@ html[data-theme="dark"] .admin-platform-shell .gd-pop .gd-signout { color: #ff8a
 
 /* ---- Merchant header --------------------------------------------------- */
 html[data-theme="dark"] .merchant-dashboard-shell .admin-topbar.merchant-topbar { border-bottom-color: var(--dk-line) !important; background: var(--dk-surface) !important; }
-html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar :is(.order-notification-bell, .merchant-theme-toggle) { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
-html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar :is(.order-notification-bell, .merchant-theme-toggle):hover { background: var(--dk-hover) !important; color: var(--dk-ink) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar :is(.order-notification-bell, .merchant-theme-toggle, .merchant-topbar-menu) { border: 0 !important; background: transparent !important; color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar :is(.order-notification-bell, .merchant-theme-toggle, .merchant-topbar-menu):hover,
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .order-notification-bell[aria-expanded="true"] { color: var(--dk-ink) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .order-notification-count { border-color: var(--dk-surface) !important; }
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-store > a > b { color: var(--dk-ink) !important; }
-html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-menu { background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; }
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .order-sound-reminder { border-color: #7a5a14 !important; background: #2b2210 !important; color: #f8cf6a !important; }
 html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-trigger:hover,
 html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-trigger[aria-expanded="true"] { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; }

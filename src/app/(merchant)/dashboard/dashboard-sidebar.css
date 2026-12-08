@@ -219,3 +219,17 @@
 @media (prefers-reduced-motion: reduce) {
   .merchant-dashboard-shell .merchant-mobile-drawer, .merchant-dashboard-shell .merchant-mobile-drawer-backdrop { animation: none !important; }
 }
+
+/* Computers: the header's menu button hides the sidebar (<html data-sidebar="collapsed">, see
+   menu-toggle-button.tsx). It slides out to the left and the page takes the full width; visibility
+   flips after the slide so hidden links leave the tab order. Phones keep the bottom dock. */
+@media (min-width: 761px) {
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar { transition: margin-left .2s ease, visibility 0s; }
+  html[data-sidebar="collapsed"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar {
+    margin-left: -252px; visibility: hidden; transition: margin-left .2s ease, visibility 0s .2s;
+  }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) {
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar,
+  html[data-sidebar="collapsed"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar { transition: none; }
+}

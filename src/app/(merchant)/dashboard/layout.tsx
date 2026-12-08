@@ -7,7 +7,7 @@ import LoadingScreen from "@/components/ui/loading-screen";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import DashboardAccountMenu from "./account-menu";
 import DashboardSidebar from "./dashboard-sidebar";
-import MobileMenuButton from "./mobile-menu-button";
+import MenuToggleButton from "./menu-toggle-button";
 import OrderNotificationBell from "./order-notification-bell";
 import { getMerchantContext } from "./data";
 import StoreAdminChat from "@/components/chat/store-admin-chat";
@@ -76,9 +76,10 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} initialOpenTables={openTables} planFeatures={planFeatures} permissions={permissions} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
-          {/* Phones only (the sidebar is hidden there): the menu button and the store being managed. */}
+          {/* The menu button (hides the sidebar on computers, opens the menu on phones), then the store
+              name, shown on phones and when the sidebar (which carries the name) is hidden. */}
           <div className="merchant-topbar-store">
-            <MobileMenuButton />
+            <MenuToggleButton />
             <Link href="/dashboard" aria-label={`${store.name} - tổng quan cửa hàng`}><b>{store.name}</b></Link>
           </div>
           <div className="merchant-topbar-actions">

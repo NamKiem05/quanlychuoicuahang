@@ -86,7 +86,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   planFeatures: PlanFeature[];
 }) {
   const pathname = usePathname();
-  // Phones: the vertical menu opened by the header's menu button (mobile-menu-button.tsx).
+  // Phones: the vertical menu opened by the header's menu button (menu-toggle-button.tsx).
   const [menuOpen, setMenuOpen] = useState(false);
   const menuClose = useRef<HTMLButtonElement>(null);
   const [livePendingOrders, setLivePendingOrders] = useState<number | null>(null);
@@ -203,7 +203,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   }
 
   return (
-    <aside className={`admin-sidebar${menuOpen ? " is-menu-open" : ""}`}>
+    <aside id="dashboard-sidebar" className={`admin-sidebar${menuOpen ? " is-menu-open" : ""}`}>
       {/* Wordmark is the active store's name; before a store is chosen, fall back to the platform name. */}
       <Link className="brand admin-sidebar-brand" href={storeName ? "/dashboard" : "/"} aria-label={storeName ? `${storeName} - tổng quan cửa hàng` : `${platformName} - trang giới thiệu`} title={storeName ?? platformName}>
         <span className="admin-sidebar-wordmark">{storeName ?? platformName}</span>
