@@ -10,7 +10,7 @@ import { invoiceCode, invoiceDay, invoiceMoney, invoiceStatusLabel } from "@/lib
 import { payMerchantPlanWithVnpay, requestMerchantPlan } from "./actions";
 import PaymentRefresh from "./payment-refresh";
 import CancelPayment from "./cancel-payment";
-import PaymentMethodPicker from "./payment-method-picker";
+import PaymentMethodPicker, { LockIcon, WalletIcon } from "./payment-method-picker";
 import PlanPeriodTabs from "./plan-period-tabs";
 import "./merchant-plan.css";
 
@@ -82,6 +82,8 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
   const renewal = plan?.status === "active" ? plan : undefined;
   const upgrades = plan && !trialActive ? onSale.filter((option) => option.code !== plan.code && monthlyPrice(option) > monthlyPrice(plan)) : [];
   const switches = plan ? onSale.filter((option) => option.code !== plan.code && (trialActive || monthlyPrice(option) <= monthlyPrice(plan))) : [];
+  // The pending payment is shown as a checkout (steps, methods, order summary) when it can be paid.
+  const checkout = Boolean(billingAvailable && !linkedToDifferentAccount && pending.data && pendingPlan && !expiredQuote);
   const trialDays = (option: ServicePlan) => trialAvailable && option.trial_days > 0 ? option.trial_days : 0;
 
   return (
@@ -91,11 +93,23 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
         <Link className="merchant-plan-back" href="/staff-invitations">Lời mời cửa hàng</Link>
         <form action={signOut}><button className="merchant-plan-signout">Đăng xuất</button></form>
       </header>
-      <div className="merchant-plan-heading">
-        <span className="merchant-plan-kicker">Bảng giá dịch vụ</span>
-        <h1>{pending.data ? "Hoàn tất thanh toán gói dịch vụ" : plan ? "Gia hạn hoặc nâng cấp gói" : "Chọn gói dịch vụ phù hợp với bạn"}</h1>
-        {!pending.data && <p>Thanh toán theo kỳ, nâng cấp hoặc đổi gói bất cứ lúc nào.</p>}
-      </div>
+      {checkout ? (
+        <div className="plan-checkout-heading">
+          <ol className="plan-checkout-steps" aria-label="Các bước đăng ký gói">
+            <li data-state="done"><span aria-hidden="true">✓</span>Chọn gói dịch vụ</li>
+            <li data-state="current" aria-current="step"><span>2</span>Thanh toán</li>
+            <li><span>3</span>Hoàn tất</li>
+          </ol>
+          <h1><WalletIcon /> {upgrade ? "Nâng cấp gói dịch vụ" : "Thanh toán gói dịch vụ"}</h1>
+          <p>Chọn phương thức thanh toán phù hợp để hoàn tất {upgrade ? "nâng cấp" : "đăng ký"} gói.</p>
+        </div>
+      ) : (
+        <div className="merchant-plan-heading">
+          <span className="merchant-plan-kicker">Bảng giá dịch vụ</span>
+          <h1>{pending.data ? "Hoàn tất thanh toán gói dịch vụ" : plan ? "Gia hạn hoặc nâng cấp gói" : "Chọn gói dịch vụ phù hợp với bạn"}</h1>
+          {!pending.data && <p>Thanh toán theo kỳ, nâng cấp hoặc đổi gói bất cứ lúc nào.</p>}
+        </div>
+      )}
       {message && <p className="merchant-plan-notice" role="status">{message}</p>}
       {Array.isArray(invoices.data) && invoices.data.length > 0 && <section id="hoa-don" className="merchant-plan-payment">
         <details><summary>Hóa đơn dịch vụ của tài khoản</summary><ul>
@@ -119,7 +133,7 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
         <p className="merchant-plan-notice">{owner.data?.billing_owner_id ? "Chủ tài khoản đã đăng ký gói sẽ quản lý thanh toán cho cửa hàng." : "Cửa hàng của bạn đang sử dụng quyền truy cập hiện có."}</p>
       ) : (
         <>
-          {plan && status?.current_until && (
+          {plan && status?.current_until && !checkout && (
             <section className="merchant-plan-active" aria-label="Gói đang hoạt động">
               <span className="merchant-plan-active-icon" aria-hidden="true">✓</span>
               <div>
@@ -132,42 +146,58 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
             </section>
           )}
           {expiredQuote && <p className="merchant-plan-notice" role="status">Mã nâng cấp đã hết hạn. Nếu đã chuyển khoản, hãy liên hệ hỗ trợ để đối soát.</p>}
-          {pending.data && pendingPlan && !expiredQuote ? (
-            <section className="merchant-plan-payment">
-              <header className="merchant-plan-payment-header">
-                <h2>{upgrade ? `Nâng cấp lên ${pendingPlan.name}` : `Thanh toán ${pendingPlan.name} · ${pending.data.period_months} tháng`}</h2>
-                <span className="merchant-plan-pending">Chờ thanh toán</span>
-              </header>
-              {upgrade && <p>Chuyển khoản trước {dateFormatter.format(new Date(upgrade.upgrade_expires_at))}. Sau khi nâng cấp, ngày hết hạn vẫn giữ nguyên.</p>}
-              {methods.vnpay || (bank && existingPaymentReady) ? (
-                <PaymentMethodPicker
-                  amountLabel={formatPlanAmount(upgrade?.upgrade_amount_vnd ?? pending.data.amount_vnd)}
-                  vnpay={methods.vnpay ? (
-                    <form className="merchant-plan-vnpay" action={payMerchantPlanWithVnpay}>
-                      <input type="hidden" name="payment_code" value={pending.data.transfer_code} />
-                      <p>Bạn sẽ được chuyển sang cổng VNPay để thanh toán. Gói kích hoạt ngay khi VNPay xác nhận.</p>
-                      <button type="submit" className="merchant-plan-button">Thanh toán qua VNPay <span aria-hidden="true">→</span></button>
-                    </form>
-                  ) : undefined}
-                  transfer={bank && existingPaymentReady ? (
-                    <>
-                      <BankTransferQr details={{ ...bank, amount: upgrade?.upgrade_amount_vnd ?? pending.data.amount_vnd, reference: pending.data.transfer_code }} />
-                      <p className="merchant-plan-method-note">Gói tự kích hoạt khi hệ thống xác nhận đúng số tiền và nội dung chuyển khoản.</p>
-                    </>
-                  ) : undefined}
-                />
-              ) : (
-                <p>Thông tin thanh toán hiện chưa sẵn sàng. Nếu đã chuyển khoản, hãy kiểm tra trạng thái bên dưới.</p>
-              )}
-              <div className="merchant-plan-payment-actions">
+          {pending.data && pendingPlan && !expiredQuote ? (() => {
+            const amount = upgrade?.upgrade_amount_vnd ?? pending.data.amount_vnd;
+            const summary = (
+              <dl className="plan-checkout-lines">
+                <div><dt>Gói dịch vụ</dt><dd><span className="plan-checkout-plan">{pendingPlan.name}</span></dd></div>
+                {upgrade ? <>
+                  <div><dt>Giá gói mới</dt><dd>{formatPlanAmount(pending.data.amount_vnd)} {planPeriodLabel(pending.data.period_months)}</dd></div>
+                  <div><dt>Áp dụng đến</dt><dd>{dateFormatter.format(new Date(upgrade.upgrade_expires_at))}</dd></div>
+                  <div className="plan-checkout-note"><dt className="sr-only">Cách tính</dt><dd>Phần chênh lệch giữa hai gói, tính theo số ngày còn lại. Ngày hết hạn giữ nguyên.</dd></div>
+                </> : <>
+                  <div><dt>Thời hạn</dt><dd>{pending.data.period_months} tháng</dd></div>
+                  <div><dt>Giá gói</dt><dd><b>{formatPlanAmount(pending.data.amount_vnd)}</b></dd></div>
+                </>}
+                <div><dt>Mã thanh toán</dt><dd><code>{pending.data.transfer_code}</code></dd></div>
+                <div className="plan-checkout-total"><dt>Thành tiền</dt><dd>{formatPlanAmount(amount)}</dd></div>
+              </dl>
+            );
+            const footer = (
+              <div className="plan-checkout-footer">
                 <p role="status">Đã thanh toán? Trang tự kiểm tra trạng thái mỗi vài giây.</p>
                 <div>
                   <PaymentRefresh />
                   {!cancellationSchema.error && <CancelPayment paymentCode={pending.data.transfer_code} />}
                 </div>
               </div>
-            </section>
-          ) : paymentReady ? (
+            );
+            return methods.vnpay || (bank && existingPaymentReady) ? (
+              <PaymentMethodPicker
+                summary={summary}
+                footer={footer}
+                vnpay={methods.vnpay ? (
+                  <form action={payMerchantPlanWithVnpay}>
+                    <input type="hidden" name="payment_code" value={pending.data.transfer_code} />
+                    <button type="submit" className="plan-checkout-pay"><LockIcon /> Thanh toán ngay</button>
+                    <p className="plan-checkout-hint">Bạn sẽ được chuyển sang cổng VNPay. Gói kích hoạt ngay khi VNPay xác nhận.</p>
+                  </form>
+                ) : undefined}
+                transfer={bank && existingPaymentReady ? (
+                  <>
+                    <BankTransferQr details={{ ...bank, amount, reference: pending.data.transfer_code }} />
+                    <p className="merchant-plan-method-note">Gói tự kích hoạt khi hệ thống xác nhận đúng số tiền và nội dung chuyển khoản.</p>
+                  </>
+                ) : undefined}
+                transferAction={<p className="plan-checkout-hint is-strong">Quét mã QR bên trái bằng ứng dụng ngân hàng. Trang tự chuyển khi nhận được tiền.</p>}
+              />
+            ) : (
+              <section className="merchant-plan-payment">
+                <p>Thông tin thanh toán hiện chưa sẵn sàng. Nếu đã chuyển khoản, hãy kiểm tra trạng thái bên dưới.</p>
+                {footer}
+              </section>
+            );
+          })() : paymentReady ? (
             <section aria-label={plan ? "Gia hạn hoặc đổi gói" : "Chọn gói dịch vụ"}>
               <p className="merchant-plan-intro">{plan ? "Gia hạn, nâng cấp ngay hoặc chọn gói khác cho kỳ tiếp theo." : store ? "Chọn gói dịch vụ để gia hạn cửa hàng." : "Chọn gói và thanh toán kỳ đầu tiên để mở quyền tạo gian hàng."}</p>
               {!plan && !onSale.length && <p className="merchant-plan-notice" role="status">Hiện chưa có gói nào đang mở bán. Vui lòng quay lại sau.</p>}
