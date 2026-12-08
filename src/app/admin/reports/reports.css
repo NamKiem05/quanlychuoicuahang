@@ -8,6 +8,8 @@
 @media (max-width: 600px) { .reports-recurring { grid-template-columns: 1fr; }.reports-cards article { padding: 13px; } }
 
 /* Plan lifecycle (plan-lifecycle.tsx). */
+.reports-lifecycle-summary { margin: 16px 0 0; padding: 13px 15px; border-left: 3px solid #2870d2; border-radius: 8px; background: #f4f8fe; color: #34465e; font-size: 13.5px; line-height: 1.6; }
+.reports-lifecycle-summary b { color: #1b2d45; }
 .reports-lifecycle-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 17px; }
 .reports-lifecycle-figures > div { min-width: 0; padding: 15px; border-radius: 10px; background: #f4f8fe; }
 .reports-lifecycle-figures > div[data-tone="churn"] { background: #fff5f3; }
@@ -17,11 +19,16 @@
 .reports-lifecycle-table { margin-top: 16px; overflow-x: auto; }
 .reports-lifecycle-table table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .reports-lifecycle-table :is(th, td) { padding: 9px 10px; border-bottom: 1px solid #edf1f6; text-align: right; white-space: nowrap; }
-.reports-lifecycle-table thead th { color: #7a8ea7; font-size: 11.5px; font-weight: 700; }
+.reports-lifecycle-table thead th { color: #4b5e77; font-size: 12px; font-weight: 700; vertical-align: bottom; }
+.reports-lifecycle-table thead th small { display: block; margin-top: 2px; color: #8c9bac; font-size: 10.5px; font-weight: 500; }
 .reports-lifecycle-table :is(thead th, tbody th):first-child { text-align: left; }
 .reports-lifecycle-table tbody th { color: #1b2d45; font-weight: 700; }
 .reports-lifecycle-table td { color: #34465e; }
 .reports-lifecycle-table td small { color: #b45309; font-size: 11px; }
 .reports-lifecycle-table tr[aria-current] > * { background: #f1f7ff; }
+.reports-lifecycle-help { margin-top: 16px; color: #6d8098; font-size: 12px; line-height: 1.6; }
+.reports-lifecycle-help h3 { margin: 0 0 6px; color: #34465e; font-size: 13px; font-weight: 700; }
+.reports-lifecycle-help ul { display: grid; gap: 4px; margin: 0; padding-left: 18px; }
+.reports-lifecycle-help b { color: #34465e; }
 @media (max-width: 1100px) { .reports-lifecycle-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .reports-lifecycle-figures > div { padding: 12px; } .reports-lifecycle-figures strong { font-size: 21px; } }
