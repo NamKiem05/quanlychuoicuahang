@@ -86,6 +86,8 @@ export default function StoreOrders({ storeId, storeSlug, storeName, storePhone,
   const openCode = useSyncExternalStore(subscribeOrderUrl, readOrderUrl, () => null);
   // True when this page pushed the ?don= entry, so "back" can pop it instead of adding another.
   const pushedOrderRef = useRef(false);
+  // Tab chosen by the guest; until then "Lịch sử" opens by itself when nothing is in progress.
+  const [tab, setTab] = useState<"new" | "history" | null>(null);
   const [lookupError, setLookupError] = useState("");
   const [isLookingUp, setIsLookingUp] = useState(false);
 
@@ -333,6 +335,36 @@ export default function StoreOrders({ storeId, storeSlug, storeName, storePhone,
   }
   if (openCode && loading) return <section className="sf-orders"><p className="sf-orders-loading" role="status">Đang tải đơn hàng…</p></section>;
 
+  const hasOrders = entries.length > 0;
+  // Verifying by email: first thing on the page with no orders yet, under the list otherwise.
+  const verifyBox = !session && sessionLoaded ? (
+      <div className="sf-orders-verify">
+        <div>
+          <b>Xem tất cả đơn đã đặt</b>
+          <p>{step.kind === "form" ? "Nhập số điện thoại và email bạn dùng khi đặt món. Chúng tôi sẽ gửi mã xác nhận tới email đó." : verifyMessage}</p>
+        </div>
+        {step.kind === "form" ? (
+          <form key="contact" className="tracking-form sf-verify-form" onSubmit={requestCode}>
+            <label>Số điện thoại<input name="phone" type="tel" inputMode="tel" autoComplete="tel" pattern="[0-9+\(\) .\-]{9,16}" placeholder="Số điện thoại đặt hàng" required /></label>
+            <label>Email<input name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} placeholder="Email đã dùng khi đặt" required /></label>
+            <button className="tracking-submit" type="submit" disabled={busy}>{busy ? "Đang gửi…" : "Gửi mã"}<span aria-hidden="true">→</span></button>
+          </form>
+        ) : (
+          <form key="code" className="tracking-form sf-verify-form is-code" onSubmit={verifyCode}>
+            <label>Mã 6 số trong email<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} placeholder="••••••" required autoFocus /></label>
+            <button className="tracking-submit" type="submit" disabled={busy}>{busy ? "Đang kiểm tra…" : "Xác nhận"}<span aria-hidden="true">→</span></button>
+            <div className="sf-verify-actions">
+              <button type="button" disabled={busy || resendIn > 0} onClick={() => void sendCode(step.phone, step.email)}>{resendIn > 0 ? `Gửi lại mã sau ${resendIn} giây` : "Gửi lại mã"}</button>
+              <button type="button" onClick={() => { setStep({ kind: "form" }); setVerifyError(""); setVerifyMessage(""); }}>Đổi số điện thoại hoặc email</button>
+            </div>
+          </form>
+        )}
+        {verifyError && <p className="order-error" role="alert">{verifyError}</p>}
+      </div>
+  ) : null;
+  const shownTab = tab ?? (live.length === 0 && past.length > 0 ? "history" : "new");
+  const shown = shownTab === "new" ? live : past;
+
   return (
     <section className="sf-orders" aria-labelledby="sf-orders-title">
       {openCode && <p className="order-error" role="alert">Không tìm thấy đơn {openCode} trên thiết bị này. Hãy xác minh số điện thoại hoặc tra bằng mã đơn bên dưới.</p>}
@@ -343,43 +375,30 @@ export default function StoreOrders({ storeId, storeSlug, storeName, storePhone,
 
       {session ? (
         <p className="sf-orders-session"><span aria-hidden="true">✓</span> Đã xác minh số {session.label}<button type="button" onClick={endSession}>Thoát</button></p>
-      ) : sessionLoaded && (
-        <div className="sf-orders-verify">
-          <div>
-            <b>Xem tất cả đơn đã đặt</b>
-            <p>{step.kind === "form" ? "Nhập số điện thoại và email bạn dùng khi đặt món. Chúng tôi sẽ gửi mã xác nhận tới email đó." : verifyMessage}</p>
-          </div>
-          {step.kind === "form" ? (
-            <form key="contact" className="tracking-form sf-verify-form" onSubmit={requestCode}>
-              <label>Số điện thoại<input name="phone" type="tel" inputMode="tel" autoComplete="tel" pattern="[0-9+\(\) .\-]{9,16}" placeholder="Số điện thoại đặt hàng" required /></label>
-              <label>Email<input name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} placeholder="Email đã dùng khi đặt" required /></label>
-              <button className="tracking-submit" type="submit" disabled={busy}>{busy ? "Đang gửi…" : "Gửi mã"}<span aria-hidden="true">→</span></button>
-            </form>
-          ) : (
-            <form key="code" className="tracking-form sf-verify-form is-code" onSubmit={verifyCode}>
-              <label>Mã 6 số trong email<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} placeholder="••••••" required autoFocus /></label>
-              <button className="tracking-submit" type="submit" disabled={busy}>{busy ? "Đang kiểm tra…" : "Xác nhận"}<span aria-hidden="true">→</span></button>
-              <div className="sf-verify-actions">
-                <button type="button" disabled={busy || resendIn > 0} onClick={() => void sendCode(step.phone, step.email)}>{resendIn > 0 ? `Gửi lại mã sau ${resendIn} giây` : "Gửi lại mã"}</button>
-                <button type="button" onClick={() => { setStep({ kind: "form" }); setVerifyError(""); setVerifyMessage(""); }}>Đổi số điện thoại hoặc email</button>
-              </div>
-            </form>
-          )}
-          {verifyError && <p className="order-error" role="alert">{verifyError}</p>}
-        </div>
-      )}
+      ) : null}
+
+      {!hasOrders && verifyBox}
 
       {loading && <p className="sf-orders-loading" role="status">Đang tải đơn hàng…</p>}
 
-      {live.length > 0 && <div className="sf-orders-group">
-        <h3>Đang xử lý <span>{live.length}</span></h3>
-        <ul className="sf-orders-list">{live.map(renderOrder)}</ul>
-      </div>}
-
-      {past.length > 0 && <div className="sf-orders-group">
-        <h3>Đơn trước đây</h3>
-        <ul className="sf-orders-list">{past.map(renderOrder)}</ul>
-      </div>}
+      {hasOrders && <>
+        <div className="sf-orders-tabs" role="tablist" aria-label="Đơn hàng">
+          {([["new", "Đơn mới", live.length], ["history", "Lịch sử", past.length]] as const).map(([key, label, count]) => (
+            <button key={key} type="button" role="tab" id={`sf-orders-tab-${key}`} aria-controls="sf-orders-panel" aria-selected={shownTab === key}
+              onClick={() => setTab(key)}>{label}{count > 0 && <span>{count}</span>}</button>
+          ))}
+        </div>
+        <div id="sf-orders-panel" role="tabpanel" aria-labelledby={`sf-orders-tab-${shownTab}`}>
+          {shown.length > 0
+            ? <ul className="sf-orders-list">{shown.map(renderOrder)}</ul>
+            : <div className="sf-orders-empty is-tab">
+              <b>{shownTab === "new" ? "Không có đơn nào đang xử lý" : "Chưa có đơn nào trong lịch sử"}</b>
+              <p>{shownTab === "new" ? "Đơn bạn vừa đặt sẽ hiện ở đây cho tới khi hoàn tất." : "Đơn đã hoàn tất hoặc đã hủy sẽ nằm ở đây."}</p>
+              {shownTab === "new" && <a className="primary-button" href={menuHref} onClick={onOpenMenu}>Đặt món <span aria-hidden="true">→</span></a>}
+            </div>}
+        </div>
+        {verifyBox}
+      </>}
 
       {!loading && entries.length === 0 && <div className="sf-orders-empty">
         <b>{session ? "Chưa có đơn nào" : "Chưa có đơn nào trên thiết bị này"}</b>
