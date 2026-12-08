@@ -9,6 +9,7 @@
     "lint": "eslint",
     "theme:dark": "node scripts/dark-theme/generate.mjs",
     "db:drift-sql": "node scripts/db-drift-sql.mjs",
+    "db:backup-prod": "wsl.exe -d Ubuntu -- bash scripts/backup-prod.sh",
     "test:unit": "node --no-warnings --test \"tests/*.test.mjs\"",
     "audit:responsive": "node scripts/responsive-audit.mjs"
   },
