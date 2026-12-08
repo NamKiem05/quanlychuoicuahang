@@ -6,6 +6,7 @@ import { toastVariantForMessage } from "@/lib/toast";
 import { getAppOrigin, tableOrderUrl } from "@/lib/app-origin";
 import { deleteStoreTable, rotateStoreTableQr, saveStoreTable, updateDineInEnabled } from "../actions";
 import { dashboardMessages, requireDashboardPage } from "../data";
+import AddTableDialog from "./add-table-dialog";
 import TableQr, { ConfirmButton } from "./table-qr";
 import "./tables.css";
 
@@ -62,23 +63,16 @@ export default async function StoreTablesPage({ searchParams }: { searchParams: 
           </form>}
         </section>
 
-        {owner && <section className="tables-card">
-          <h2>Thêm bàn</h2>
-          <form action={saveStoreTable} className="tables-form">
-            <label>Tên bàn<input name="name" required maxLength={40} placeholder="Ví dụ: Bàn 1, A3, Phòng VIP" /></label>
-            <label>Khu vực<input name="area" maxLength={40} placeholder="Không bắt buộc, ví dụ: Tầng 1" /></label>
-            <label>Thứ tự<input name="sort_order" type="number" min={0} max={9999} step={1} defaultValue={nextSortOrder} required /></label>
-            <button className="tables-button tables-button-primary" type="submit">+ Thêm bàn</button>
-          </form>
-        </section>}
-
         <section className="tables-card">
           <div className="tables-list-heading">
             <h2>Danh sách bàn <small>{tables.length} bàn</small></h2>
-            {tables.some((table) => table.is_active) && <Link className="tables-button" href="/dashboard/tables/print">In tất cả mã QR</Link>}
+            <div className="tables-list-actions">
+              {tables.some((table) => table.is_active) && <Link className="tables-button" href="/dashboard/tables/print">In tất cả mã QR</Link>}
+              {owner && <AddTableDialog action={saveStoreTable} nextSortOrder={nextSortOrder} />}
+            </div>
           </div>
           {tables.length === 0
-            ? <p className="tables-empty">{owner ? "Chưa có bàn nào. Thêm bàn ở trên để tạo mã QR." : "Chưa có bàn nào. Chủ cửa hàng cần thêm bàn trước."}</p>
+            ? <p className="tables-empty">{owner ? "Chưa có bàn nào. Bấm “+ Thêm bàn” để tạo bàn và mã QR." : "Chưa có bàn nào. Chủ cửa hàng cần thêm bàn trước."}</p>
             : <ul className="tables-grid">
               {tables.map((table) => {
                 const url = tableOrderUrl(origin, table.qr_token);
