@@ -329,3 +329,9 @@ html[data-theme="dark"] .admin-platform-shell .cu-page .cu-segment[aria-current=
 
 /* Menu: the yellow "Nhập thực đơn" button keeps black text (the generator lightens dark text). */
 html[data-theme="dark"] .admin-platform-shell .products-page .products-import-link { --import-ink: #111827; }
+/* Menu page: dishes / categories tab bar. */
+html[data-theme="dark"] .admin-platform-shell .products-section-tabs { border-color: var(--dk-line) !important; background: var(--dk-bg) !important; }
+html[data-theme="dark"] .admin-platform-shell .products-section-tabs button { color: var(--dk-ink-3) !important; }
+html[data-theme="dark"] .admin-platform-shell .products-section-tabs button span { background: var(--dk-line) !important; color: var(--dk-ink-3) !important; }
+html[data-theme="dark"] .admin-platform-shell .products-section-tabs button[aria-selected="true"] { background: var(--dk-surface) !important; color: #8ab4ff !important; }
+html[data-theme="dark"] .admin-platform-shell .products-section-tabs button[aria-selected="true"] span { background: #1e3a66 !important; color: #8ab4ff !important; }

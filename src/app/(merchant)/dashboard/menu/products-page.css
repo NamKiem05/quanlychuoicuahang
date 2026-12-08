@@ -203,3 +203,15 @@
 @media (pointer: coarse) {
   .product-admin-card > .product-actions .product-actions-trigger { width: 36px; height: 36px; }
 }
+
+/* Dishes / categories tab bar (menu-sections.tsx): only where the two lists would stack. */
+.products-section-tabs { display: none; }
+@media (max-width: 1100px) {
+  .products-section-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 14px; padding: 4px; border: 1px solid #e2e8f0; border-radius: 13px; background: #f1f5f9; }
+  .products-section-tabs button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 10px; background: transparent; color: #475569; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+  .products-section-tabs button span { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: #e2e8f0; color: #64748b; font-size: 12px; font-weight: 750; }
+  .products-section-tabs button[aria-selected="true"] { background: #fff; color: #1d5fd1; box-shadow: 0 1px 4px rgb(15 23 42 / 12%); }
+  .products-section-tabs button[aria-selected="true"] span { background: #e3edfd; color: #1d5fd1; }
+  .products-content-grid[data-tab="items"] > .products-category-card,
+  .products-content-grid[data-tab="categories"] > .merchant-page-card { display: none; }
+}

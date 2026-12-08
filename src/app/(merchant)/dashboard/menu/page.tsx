@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { dashboardMessages, requireDashboardPage } from "../data";
 import CategoryForm from "./category-form";
 import CreateCatalogDialogs from "./create-catalog-dialogs";
+import MenuSections from "./menu-sections";
 import ProductAdminList from "./product-admin-list";
 import Toast from "@/components/ui/toast";
 import "./products-page.css";
@@ -103,8 +104,8 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
       {mode !== "food" && thresholdUnavailable && <p className="dashboard-help" role="status">Cài đặt ngưỡng cảnh báo tồn kho sẽ xuất hiện sau khi cập nhật cơ sở dữ liệu.</p>}
 
-      <div className="products-content-grid">
-      <section className="dashboard-card merchant-page-card">
+      <MenuSections itemsLabel={mode === "food" ? "Món ăn" : "Sản phẩm"} itemCount={products?.length ?? 0} categoryCount={categories?.length ?? 0} items={
+      <section className="dashboard-card merchant-page-card" id="products-list" role="tabpanel" aria-labelledby="products-tab-items">
         <div className="products-card-heading">
           <h2>{mode === "food" ? "Danh sách món" : "Danh sách sản phẩm"}</h2>
           {!productsError && <p>{mode === "food" ? "Bấm vào món để sửa giá, ảnh, số phần và tùy chọn." : "Bấm vào sản phẩm để chỉnh sửa hoặc quản lý."}</p>}
@@ -134,8 +135,8 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
             soldOutToday: soldOutTodayIds.has(product.id),
           }))}
         />}
-      </section>
-      <section className="dashboard-card products-category-card" id="categories">
+      </section>} categories={
+      <section className="dashboard-card products-category-card" id="categories" role="tabpanel" aria-labelledby="products-tab-categories">
           <div className="products-card-heading">
             <h2>Danh mục</h2>
             <p>{mode === "food" ? "Nhóm món giúp khách tìm nhanh trên thực đơn." : "Nhóm sản phẩm để khách dễ tìm."}</p>
@@ -161,9 +162,7 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
             })}
             {!categories?.length && <li className="empty-row">Chưa có danh mục. Chọn “Thêm danh mục” ở đầu trang.</li>}
           </ul>
-        </section>
-
-      </div>
+        </section>} />
 
     </main>
   );
