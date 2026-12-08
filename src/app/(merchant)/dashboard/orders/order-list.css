@@ -323,3 +323,26 @@
     display: block; max-width: none; padding: 40px 20px; border: 0; color: #64748b; font-size: 14px; line-height: 1.5; text-align: center;
   }
 }
+
+/* Order cards on narrow screens, shorter: code + status, customer + how, the dishes (with their price),
+   then the total and the detail button on one last line. */
+@media (max-width: 1100px) {
+  .merchant-order-results .food-order-table tbody > .food-order-row {
+    grid-template-areas: "code status" "customer fulfillment" "items items" "total actions";
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 12px 14px;
+  }
+  /* The desktop table rule (padding 16px 14px on every cell) is stronger than the card rule: undo it here. */
+  .merchant-dashboard-shell .merchant-orders-page .merchant-order-results .food-order-table .food-order-row > td { padding: 0; border: 0; }
+  .merchant-order-results .food-order-table .food-order-row > :is(.food-cell-code, .food-cell-status) { padding-bottom: 0; border-bottom: 0; }
+  .merchant-order-results .food-order-table .food-order-row > .food-cell-items { margin-top: 2px; padding: 8px 10px; border-radius: 9px; background: #f5f8fc; }
+  .merchant-order-results .food-order-table .food-order-row > .food-cell-items small.food-order-more { margin-top: 4px; background: #e6eef9; }
+  .merchant-dashboard-shell .merchant-order-results .food-order-table .food-order-row > .food-cell-total {
+    grid-column: auto; grid-template-columns: max-content max-content; justify-content: start; align-self: center; column-gap: 8px; padding-top: 2px !important;
+  }
+  .merchant-order-results .food-order-table .food-order-row > .food-cell-total > strong { justify-self: start; }
+  .merchant-dashboard-shell .merchant-order-results .food-order-table .food-order-row > .food-cell-actions { width: auto; align-self: center; }
+  .merchant-order-results .food-cell-actions .merchant-order-row-actions { display: flex; width: auto; }
+  .merchant-order-results .food-cell-actions .merchant-order-row-actions > .order-details-trigger { width: auto; min-width: 92px; min-height: 38px; padding: 6px 16px; }
+}
