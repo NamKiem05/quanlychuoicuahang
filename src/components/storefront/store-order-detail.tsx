@@ -288,10 +288,10 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
       </section>
 
       {canCancel && <button type="button" className="sf-od-cancel" onClick={openCancel}>Hủy đơn</button>}
-      {["confirmed", "preparing", "ready", "out_for_delivery"].includes(order.status) && order.cancellation_request_status !== "pending" && (
-        <p className="sf-od-cancel-note">Cửa hàng đã nhận đơn nên bạn không thể tự hủy. Nếu cần hủy hoặc thay đổi đơn, hãy gọi quán
-          {callStore ? <>: <a href={callStore}>{store.phone}</a></> : "."}</p>
-      )}
+      {["confirmed", "preparing", "ready", "out_for_delivery"].includes(order.status) && order.cancellation_request_status !== "pending" && (callStore ? <>
+        <a className="sf-od-cancel" href={callStore}><SectionIcon d={icons.phone} />Liên hệ quán để hủy đơn</a>
+        <p className="sf-od-cancel-note">Cửa hàng đã nhận đơn nên bạn không thể tự hủy. Bấm để gọi {store.phone}.</p>
+      </> : <p className="sf-od-cancel-note">Cửa hàng đã nhận đơn nên bạn không thể tự hủy. Nếu cần hủy hoặc thay đổi đơn, hãy liên hệ cửa hàng.</p>)}
 
       <dialog ref={dialogRef} className="sf-cancel-dialog" aria-labelledby="sf-cancel-title" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <form onSubmit={submitCancel}>
