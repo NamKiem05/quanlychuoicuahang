@@ -125,6 +125,7 @@ export default async function AlertsPage({ hours }: { hours: number }) {
             </form>
           </li>;
         })}</ul>
+        <p className="mon-footnote">Tỷ lệ lỗi API chỉ tính lỗi máy chủ (5xx); yêu cầu bị từ chối (4xx) như webhook sai khóa không tính. Tỷ lệ lỗi và thời gian phản hồi API chỉ được đánh giá khi có ít nhất 5 yêu cầu trong khung thời gian; riêng 3 lỗi 5xx trở lên vẫn báo dù ít yêu cầu.</p>
         <details className="mon-rule-new">
           <summary>+ Thêm quy tắc</summary>
           <RuleFields />

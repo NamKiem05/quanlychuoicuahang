@@ -25,6 +25,8 @@ Nếu pg_cron đã bật khi áp dụng migration, lịch đánh giá cảnh bá
 
 Migration tạo 5 quy tắc mặc định nếu bảng `monitor_rules` đang trống: tỷ lệ lỗi API trên 25 %, API chậm hơn 3 giây, database chậm hơn 1,5 giây, có tác vụ pg_cron thất bại, kiểm tra dịch vụ ngoài thất bại quá 2 lần. Các ngưỡng đo trong 15 phút (tác vụ nền: 10 phút) và chỉnh được tại Cấu hình cảnh báo.
 
+Từ migration `202612090007`: tỷ lệ lỗi API chỉ tính lỗi 5xx (4xx như webhook sai khóa, form không hợp lệ, giới hạn tần suất là hệ thống từ chối đúng; 401 vẫn có ở chỉ số từ chối đăng nhập). Tỷ lệ lỗi và thời gian phản hồi API chỉ được đánh giá khi có ít nhất 5 yêu cầu trong khung thời gian, để một yêu cầu đơn lẻ không mở sự cố; riêng từ 3 lỗi 5xx trở lên vẫn báo dù ít yêu cầu.
+
 pg_cron tạo sự cố mỗi phút. Khi có tiến trình gọi `POST /api/monitoring/collect`, endpoint chờ ghi các mẫu vừa đo, đánh giá quy tắc rồi gửi cảnh báo tới email của các tài khoản trong `platform_admins`. Hệ thống dùng SMTP của nền tảng hoặc cấu hình `GMAIL_USER` / `GMAIL_APP_PASSWORD`. Lỗi gửi có thể được thử lại vào lượt sau, tối đa 5 lần. Khi lưu kết quả gửi lỗi, collector thử lại thao tác ghi mà không gửi email lần nữa trong cùng lượt. Nếu vẫn không ghi được, API trả `alerts.unconfirmed`. Lượt sau có thể gửi lại sau khi hết thời gian giữ quyền xử lý.
 
 ### Thử trên máy

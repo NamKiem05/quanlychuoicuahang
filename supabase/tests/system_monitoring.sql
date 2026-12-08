@@ -9,7 +9,8 @@ begin
  insert into public.monitor_rules(name,metric,threshold,window_minutes,cooldown_minutes,severity)
  values('Integration test','api_latency',0,5,10,'high') returning id into rule;
  insert into public.monitor_samples(kind,source,method,status,duration_ms) values
- ('api','test-route','GET',503,50),('api','test-route','GET',503,25);
+ ('api','test-route','GET',503,50),('api','test-route','GET',503,25),
+ ('api','test-route','GET',200,10),('api','test-route','GET',200,10),('api','test-route','GET',200,10); -- the API rules need 5 requests (202612090007)
  if not exists(select from public.monitor_errors where source='test-route' and occurrences>=2) then raise exception 'Error grouping failed';end if;
  perform public.monitor_evaluate();
  perform public.monitor_evaluate();
