@@ -32,9 +32,9 @@
 /* Plan cards: white, one featured card with a violet edge and a badge on its corner. */
 .merchant-plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 300px)); justify-content: center; gap: clamp(12px, 2vw, 20px); }
 .merchant-plan-card { position: relative; display: flex; min-width: 0; flex-direction: column; gap: 10px; padding: 24px 22px 22px; border: 1px solid #e3eaf4; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px -14px #172b4626; }
-.merchant-plan-card[data-featured] { border: 1.5px solid #8b7cf6; background: linear-gradient(180deg, #f6f4ff, #fff 42%); box-shadow: 0 18px 40px -16px #5b4cf04d; }
+.merchant-plan-card[data-featured] { border: 1.5px solid #6fa3ea; background: linear-gradient(180deg, #f0f6ff, #fff 42%); box-shadow: 0 18px 40px -16px #1d5fc24d; }
 .merchant-plan-badge { position: absolute; top: -1px; right: 18px; padding: 5px 12px; border-radius: 0 0 10px 10px; background: #eef5ff; color: #1d5fd1; font-size: 12px; font-weight: 700; }
-.merchant-plan-card[data-featured] .merchant-plan-badge { background: linear-gradient(135deg, #7c6cf6, #5b4cf0); color: #fff; }
+.merchant-plan-card[data-featured] .merchant-plan-badge { background: #236bd0; color: #fff; }
 .merchant-plan-card[data-tier="0"] .merchant-plan-card-icon { background: #e6f7ee; color: #16a34a; }
 .merchant-plan-card[data-tier="1"] .merchant-plan-card-icon { background: #e8f0ff; color: #2563eb; }
 .merchant-plan-card[data-tier="2"] .merchant-plan-card-icon { background: #efeaff; color: #6d4cf0; }
@@ -56,8 +56,8 @@
 .merchant-plan-card .merchant-plan-button { width: 100%; min-height: 46px; justify-content: center; border-color: #2563eb; background: #fff; color: #1d4ed8; }
 .merchant-plan-card .merchant-plan-button:hover { filter: none; background: #f1f6ff; }
 .merchant-plan-card .merchant-plan-button > span { display: none; }
-.merchant-plan-card[data-featured] .merchant-plan-button { border-color: transparent; background: linear-gradient(135deg, #3b6cf6, #5b4cf0); color: #fff; box-shadow: 0 8px 18px -8px #4f46e5; }
-.merchant-plan-card[data-featured] .merchant-plan-button:hover { background: linear-gradient(135deg, #2f5ee6, #4e3fe0); }
+.merchant-plan-card[data-featured] .merchant-plan-button { border-color: transparent; background: #236bd0; color: #fff; box-shadow: 0 8px 18px -8px #1d5fc2; }
+.merchant-plan-card[data-featured] .merchant-plan-button:hover { background: #1b58ad; }
 
 /* Monthly / yearly switch (plan-period-tabs.tsx), only when plans of several lengths are on sale. */
 .merchant-plan-periods { display: flex; width: fit-content; max-width: 100%; margin: 0 auto 22px; padding: 5px; overflow-x: auto; border: 1px solid #e3eaf4; border-radius: 999px; background: #fff; box-shadow: 0 6px 18px -10px #172b4633; }

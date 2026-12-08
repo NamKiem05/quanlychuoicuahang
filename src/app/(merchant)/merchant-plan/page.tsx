@@ -93,7 +93,7 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
       </header>
       <div className="merchant-plan-heading">
         <span className="merchant-plan-kicker">Bảng giá dịch vụ</span>
-        <h1>{pending.data ? "Hoàn tất thanh toán gói dịch vụ" : "Chọn gói dịch vụ phù hợp với bạn"}</h1>
+        <h1>{pending.data ? "Hoàn tất thanh toán gói dịch vụ" : plan ? "Gia hạn hoặc nâng cấp gói" : "Chọn gói dịch vụ phù hợp với bạn"}</h1>
         {!pending.data && <p>Thanh toán theo kỳ, nâng cấp hoặc đổi gói bất cứ lúc nào.</p>}
       </div>
       {message && <p className="merchant-plan-notice" role="status">{message}</p>}
@@ -252,7 +252,7 @@ function PlanAssurances() {
     { icon: "lock", title: "Bảo mật dữ liệu", text: "Dữ liệu mỗi cửa hàng tách riêng, kết nối được mã hóa." },
     { icon: "pulse", title: "Kích hoạt ngay", text: "Gói mở ngay khi hệ thống xác nhận thanh toán." },
     { icon: "swap", title: "Linh hoạt nâng cấp", text: "Nâng cấp ngay hoặc đổi gói từ kỳ sau." },
-    { icon: "headset", title: "Hỗ trợ qua chat", text: "Nhắn đội ngũ GrowDesk ngay trong trang quản lý." },
+    { icon: "headset", title: "Hỗ trợ qua chat", text: "Nhắn đội ngũ hỗ trợ ngay trong trang quản lý." },
   ] as const;
   return (
     <ul className="merchant-plan-assurances" aria-label="Quyền lợi chung của các gói">
