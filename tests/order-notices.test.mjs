@@ -23,6 +23,10 @@ test("new orders and cancellation requests go to whoever takes orders", () => {
   assert.deepEqual(who("cancellation_request", "delivery"), ["owner", "cashier", "waiter"]);
 });
 
+test("a guest cancelling alone reaches the counter and the kitchen, not the shipper", () => {
+  assert.deepEqual(who("customer_cancelled", "delivery"), ["owner", "cashier", "waiter", "kitchen"]);
+});
+
 test("orders to cook go to the kitchen only (the counter confirmed them itself)", () => {
   assert.deepEqual(who("to_cook", "dine_in"), ["kitchen"]);
 });

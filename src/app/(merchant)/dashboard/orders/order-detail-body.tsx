@@ -62,9 +62,10 @@ export default function OrderDetailBody({ order, details, food, actions }: { ord
       <ol className="order-history"><li><b>Đơn hàng được tạo</b><time dateTime={order.created_at}>{createdAt}</time></li>{!details.historyError && (details.eventsByOrder.get(order.id) ?? []).map((event) => <li key={event.id}><b>{describeEvent(event)}</b><time dateTime={event.created_at}>{vnTime(event.created_at)}</time></li>)}</ol>
       {details.historyError ? <p className="order-modal-note" role="alert">Chưa tải được lịch sử. Hãy chạy migration 202611180019_order_processing_history.sql.</p> : <p className="order-modal-note">Các thay đổi được ghi nhận từ khi bật tính năng; lịch sử trước đó không được lưu.</p>}
     </section>
-    {(cancellationPending || order.cancellation_request_status === "declined" || refund || cancelReason) && <section className="order-modal-section"><h3>Thông tin xử lý</h3>
+    {(cancellationPending || order.cancellation_request_status === "declined" || order.customer_cancelled_at || refund || cancelReason) && <section className="order-modal-section"><h3>Thông tin xử lý</h3>
       {cancellationPending && <p className="order-modal-note">Khách yêu cầu hủy{order.cancellation_requested_at ? ` · ${vnTime(order.cancellation_requested_at)}` : ""}: {order.cancellation_request_reason || "Không có lý do."}</p>}
       {order.cancellation_request_status === "declined" && <p className="order-modal-note">Yêu cầu hủy gần nhất đã bị từ chối.</p>}
+      {order.customer_cancelled_at && <p className="order-modal-note">Khách tự hủy đơn · {vnTime(order.customer_cancelled_at)}: {order.customer_cancel_reason || "Không có lý do."}</p>}
       {cancelReason && <p className="order-modal-note">Quán hủy đơn: {cancelReason}</p>}
       {refund && <p className="order-modal-note">{refund.refunded_at ? `Đã ghi nhận hoàn ${formatPrice(Number(refund.refund_amount_vnd))} lúc ${vnTime(refund.refunded_at)}.` : `Chờ hoàn ${formatPrice(Number(order.total_vnd))}.`}</p>}
     </section>}

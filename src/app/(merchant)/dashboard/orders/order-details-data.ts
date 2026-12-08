@@ -11,7 +11,7 @@ import { formatPrice, orderStatusLabels } from "../data";
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 /** Columns of an order shown in a list row and in its detail dialog. */
-export const orderColumns = "id, public_code, customer_name, customer_phone, customer_note, status, fulfillment, delivery_address, delivery_latitude, delivery_longitude, delivery_distance_m, delivery_fee_vnd, payment_method, payment_status, payment_reference, promotion_code, discount_vnd, cancellation_request_status, cancellation_request_reason, cancellation_requested_at, cancellation_decided_at, subtotal_vnd, total_vnd, created_at";
+export const orderColumns = "id, public_code, customer_name, customer_phone, customer_note, status, fulfillment, delivery_address, delivery_latitude, delivery_longitude, delivery_distance_m, delivery_fee_vnd, payment_method, payment_status, payment_reference, promotion_code, discount_vnd, cancellation_request_status, cancellation_request_reason, cancellation_requested_at, cancellation_decided_at, customer_cancelled_at, customer_cancel_reason, subtotal_vnd, total_vnd, created_at";
 
 export type OrderRow = {
   id: string; public_code: string; customer_name: string; customer_phone: string | null; customer_note: string | null;
@@ -19,7 +19,9 @@ export type OrderRow = {
   delivery_longitude: number | null; delivery_distance_m: number | null; delivery_fee_vnd: number;
   payment_method: string; payment_status: string; payment_reference: string | null; promotion_code: string | null;
   discount_vnd: number | null; cancellation_request_status: string; cancellation_request_reason: string | null;
-  cancellation_requested_at: string | null; cancellation_decided_at: string | null; subtotal_vnd: number; total_vnd: number;
+  cancellation_requested_at: string | null; cancellation_decided_at: string | null;
+  /** Set when the guest cancelled the order alone (migration 202612090001). */
+  customer_cancelled_at: string | null; customer_cancel_reason: string | null; subtotal_vnd: number; total_vnd: number;
   created_at: string;
 };
 

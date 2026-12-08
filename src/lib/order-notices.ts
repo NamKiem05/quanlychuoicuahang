@@ -5,10 +5,11 @@
  *   to_cook (an order reaches the kitchen: confirmed) -> kitchen staff (orders.kitchen without orders.process;
  *            the counter confirmed it themselves, so they do not need it)
  *   ready (dishes done) -> whoever hands over (orders.handover); for a delivery also the shipper (orders.deliver)
+ *   customer_cancelled (the guest cancelled alone, 202612090001) -> the counter and the kitchen, so cooking stops
  * Nobody is told about a step they took themselves (checked by the bell with the event's actor).
  * No imports, so the unit tests load this file directly.
  */
-export type NoticeKind = "new_order" | "cancellation_request" | "to_cook" | "ready";
+export type NoticeKind = "new_order" | "cancellation_request" | "to_cook" | "ready" | "customer_cancelled";
 
 /** The notice a status change leads to, if any. */
 export function noticeKindForStatus(status: string | null | undefined): NoticeKind | null {
@@ -27,6 +28,8 @@ export function wantsOrderNotice(permissions: readonly string[], kind: NoticeKin
       return has("orders.kitchen") && !has("orders.process");
     case "ready":
       return has("orders.handover") || (fulfillment === "delivery" && has("orders.deliver"));
+    case "customer_cancelled":
+      return has("orders.process") || has("orders.kitchen");
   }
 }
 

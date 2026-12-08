@@ -18,6 +18,8 @@ type OrderNotice = {
   /** Table name for a dine-in round (QR ordering); such notices open the table board. */
   table?: string | null;
   fulfillment?: string | null;
+  /** Where the notice leads, when not decided by its kind (see noticeHref). */
+  href?: string;
 };
 
 type RealtimeOrder = {
@@ -28,6 +30,7 @@ type RealtimeOrder = {
   created_at?: string | null;
   cancellation_request_status?: string | null;
   cancellation_requested_at?: string | null;
+  customer_cancelled_at?: string | null;
   fulfillment?: string | null;
   table_name_snapshot?: string | null;
   status?: string | null;
@@ -36,12 +39,13 @@ type RealtimeOrder = {
 type OrderEvent = { order_id?: string; event_type?: string; new_value?: string | null; actor_id?: string | null; created_at?: string | null };
 
 /** Where a notice leads: kitchen work to the kitchen screen, dine-in rounds to the table board, the rest to the online board. */
-const noticeHref = (notice: OrderNotice) => notice.kind === "to_cook" ? "/dashboard/kitchen" : notice.table ? "/dashboard/table-orders" : "/dashboard/online-orders";
+const noticeHref = (notice: OrderNotice) => notice.href ?? (notice.kind === "to_cook" ? "/dashboard/kitchen" : notice.table ? "/dashboard/table-orders" : "/dashboard/online-orders");
 /** Second line: the guest's name, or "Gọi tại bàn" when the round carries only the table name. */
 const noticeMeta = (notice: OrderNotice) =>
   notice.table ? (notice.customer && notice.customer !== notice.table ? `Gọi tại bàn · ${notice.customer}` : "Gọi tại bàn") : notice.customer;
 const noticeTitle = (notice: OrderNotice) => {
   if (notice.kind === "cancellation_request") return "Khách yêu cầu hủy";
+  if (notice.kind === "customer_cancelled") return "Khách đã hủy đơn";
   if (notice.kind === "to_cook") return notice.table ? `${notice.table} · cần làm` : "Đơn cần làm";
   if (notice.kind === "ready") return notice.table ? `${notice.table} · món đã xong` : notice.fulfillment === "delivery" ? "Đơn giao đã sẵn sàng" : "Món đã xong, chờ khách lấy";
   return notice.table ? `${notice.table} gọi món` : "Đơn mới";
@@ -65,9 +69,12 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const soundEnabledRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
+  // A cancelled order has left the boards: the counter finds it in the order history, the kitchen on its screen.
+  const cancelledHref = useEffectEvent(() => permissions.includes("orders.process") ? "/dashboard/orders" : "/dashboard/kitchen");
   const wants = useEffectEvent((kind: NoticeKind, fulfillment: string | null | undefined) => wantsOrderNotice(permissions, kind, fulfillment));
   const refreshOrderViews = useEffectEvent(() => {
-    if (pathname === "/dashboard" || pathname === "/dashboard/orders") router.refresh();
+    // Order boards follow changes live, so a guest cancelling also takes the ticket off the kitchen screen.
+    if (["/dashboard", "/dashboard/orders", "/dashboard/online-orders", "/dashboard/kitchen"].includes(pathname)) router.refresh();
   });
   const unreadCount = notices.filter((notice) => !notice.read).length;
 
@@ -216,6 +223,13 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
           noticesRef.current = noticesRef.current.map(upgrade);
           setNotices(noticesRef.current);
           setToast((current) => current ? upgrade(current) : current);
+        }
+        if (row.id && row.status === "cancelled" && row.customer_cancelled_at && wants("customer_cancelled", row.fulfillment)) {
+          const id = `${row.id}:customer_cancelled`;
+          if (!noticesRef.current.some((item) => item.id === id)) {
+            publishNotice({ ...toNotice({ ...row, id: row.id }), id, kind: "customer_cancelled", createdAt: row.customer_cancelled_at, href: cancelledHref() });
+          }
+          return;
         }
         if (!row.id || row.cancellation_request_status !== "pending" || !row.cancellation_requested_at || !wants("cancellation_request", row.fulfillment)) return;
         const notice: OrderNotice = {

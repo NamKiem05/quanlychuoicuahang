@@ -27,6 +27,11 @@ export type TrackedOrder = {
   customer_phone?: string | null;
   /** When the order first reached each status ({ confirmed: ISO time, … }), migration 202612080002. */
   status_times?: Record<string, string>;
+  /** Set when the guest cancelled the order themselves (migration 202612090001). */
+  customer_cancelled_at?: string | null;
+  customer_cancel_reason?: string | null;
+  /** From when a confirmed or preparing order is late enough for the guest to cancel it alone. */
+  self_cancel_after?: string | null;
   status: string;
   store_name: string;
   created_at: string;

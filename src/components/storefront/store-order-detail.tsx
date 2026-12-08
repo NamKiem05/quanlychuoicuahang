@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import BankTransferQr, { type BankTransferDetails } from "@/components/retail/bank-transfer-qr";
@@ -93,8 +93,27 @@ function ContactLines({ name, phone, address, mapLink }: { name: string | null; 
 }
 
 /**
+ * What "Hủy đơn" does for this order:
+ *   now     – the guest cancels alone: the store has not confirmed it, or a confirmed/preparing order is
+ *             late (self_cancel_after, checked again by guest_cancel_order);
+ *   request – a confirmed/preparing order not late yet, with no request so far: the store decides;
+ *   none    – no button (ready or later, closed, or a request already sent or decided).
+ * Without self_cancel_after (an older server) only requests are offered, as before. Dine-in orders never
+ * reach this page (guest_cancel_order refuses them anyway).
+ */
+function cancelMode(order: TrackedOrder, now: number): "now" | "request" | "none" {
+  if (order.self_cancel_after === undefined) {
+    return ["pending", "confirmed"].includes(order.status) && order.cancellation_request_status === "none" ? "request" : "none";
+  }
+  if (order.status === "pending") return "now";
+  if (!["confirmed", "preparing"].includes(order.status)) return "none";
+  if (order.self_cancel_after && now > 0 && now >= Date.parse(order.self_cancel_after)) return "now";
+  return order.cancellation_request_status === "none" ? "request" : "none";
+}
+
+/**
  * One order on the store's own website, opened from its "Đơn hàng" page: status and progress,
- * delivery details, dishes and totals, transfer QR, and a cancel request (the store decides).
+ * delivery details, dishes and totals, transfer QR, and cancelling (rules in cancelMode).
  */
 export default function StoreOrderDetail({ order, phone, store, onBack, onChange }: {
   order: TrackedOrder;
@@ -108,13 +127,23 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
   const [reason, setReason] = useState("");
   const [cancelError, setCancelError] = useState("");
   const [cancelling, setCancelling] = useState(false);
+  // Clock for "late enough to cancel alone"; 0 until mounted, so the first render matches the server.
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const first = window.setTimeout(tick, 0);
+    const timer = window.setInterval(tick, 30_000);
+    return () => { window.clearTimeout(first); window.clearInterval(timer); };
+  }, []);
 
   const closed = isClosedOrder(order.status);
   const { steps, current } = orderProgress(order);
   const delivery = order.fulfillment === "delivery";
   const subtotal = order.items.reduce((sum, item) => sum + item.unit_price_vnd * item.quantity, 0);
   const refundStatus = orderRefundStatus(order);
-  const canCancel = (order.status === "pending" || order.status === "confirmed") && order.cancellation_request_status === "none";
+  const mode = cancelMode(order, now);
+  const lateAt = order.self_cancel_after && ["confirmed", "preparing"].includes(order.status) && mode !== "now" ? order.self_cancel_after : null;
+  const callStore = store.phone ? `tel:${store.phone.replace(/[^0-9+]/g, "")}` : null;
   const tone = closed ? "is-closed" : order.status === "completed" ? "is-done" : "is-live";
 
   function openCancel() {
@@ -133,6 +162,10 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
     }
     setCancelError("");
     setCancelling(true);
+    if (mode === "now") {
+      await cancelNow(text);
+      return;
+    }
     try {
       const { data, error } = await supabase.rpc("request_guest_order_cancellation", {
         requested_public_code: order.public_code, requested_customer_phone: phone, requested_reason: text,
@@ -162,6 +195,38 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
     }
   }
 
+  async function cancelNow(text: string) {
+    try {
+      const { data, error } = await supabase.rpc("guest_cancel_order", {
+        requested_public_code: order.public_code, requested_customer_phone: phone, requested_reason: text,
+      });
+      const response = data as { status?: string; cancelled_at?: string | null } | null;
+      if (error || response?.status !== "cancelled") {
+        const detail = error?.message ?? "";
+        setCancelError(detail.includes("not yet allowed")
+          ? "Đơn chưa quá thời gian dự kiến nên cần cửa hàng duyệt. Hãy tải lại trang rồi gửi yêu cầu hủy."
+          : detail.includes("cancellation unavailable")
+            ? "Món đã xong hoặc đang được giao nên không thể hủy nữa. Hãy gọi quán nếu cần hỗ trợ."
+            : "Chưa hủy được đơn. Hãy thử lại.");
+        return;
+      }
+      const cancelledAt = response.cancelled_at ?? new Date().toISOString();
+      onChange((currentOrder) => ({
+        ...currentOrder,
+        status: "cancelled",
+        customer_cancelled_at: cancelledAt,
+        customer_cancel_reason: text,
+        status_times: { ...currentOrder.status_times, cancelled: cancelledAt },
+        cancellation_request_status: currentOrder.cancellation_request_status === "pending" ? "approved" : currentOrder.cancellation_request_status,
+      }));
+      dialogRef.current?.close();
+    } catch {
+      setCancelError("Chưa hủy được đơn. Hãy kiểm tra kết nối rồi thử lại.");
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   return (
     <div className="sf-order-detail-page">
       <button type="button" className="sf-order-back" onClick={onBack}><SectionIcon d={icons.back} />Đơn hàng của bạn</button>
@@ -179,8 +244,9 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
         </header>
         {closed ? (
           <p className="sf-od-closed-note">
-            {order.status === "rejected" ? "Cửa hàng không thể nhận đơn này." : "Đơn hàng đã được hủy."}
+            {order.status === "rejected" ? "Cửa hàng không thể nhận đơn này." : order.customer_cancelled_at ? "Bạn đã hủy đơn này." : "Đơn hàng đã được hủy."}
             {order.status_times?.[order.status] && <> Lúc <time dateTime={order.status_times[order.status]}>{formatTime(order.status_times[order.status])}</time>.</>}
+            {order.customer_cancel_reason && <> Lý do: {order.customer_cancel_reason}.</>}
           </p>
         ) : (
           <ol className="sf-od-steps" aria-label="Tiến trình đơn hàng">
@@ -207,8 +273,8 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
         <small>Cửa hàng đang xem xét yêu cầu của bạn.</small>
         {order.payment_method === "bank_transfer" && <small>Nếu bạn đã chuyển khoản, cửa hàng sẽ hoàn tiền sau khi chấp nhận hủy.</small>}
       </div>}
-      {order.cancellation_request_status === "approved" && <div className="tracked-cancellation is-approved" role="status"><b>Cửa hàng đã chấp nhận yêu cầu hủy</b><span>Đơn hàng đã được đóng.</span></div>}
-      {order.cancellation_request_status === "declined" && <div className="tracked-cancellation is-declined" role="status"><b>Cửa hàng chưa chấp nhận yêu cầu hủy</b><span>Liên hệ cửa hàng nếu bạn cần hỗ trợ thêm.</span></div>}
+      {order.cancellation_request_status === "approved" && !order.customer_cancelled_at && <div className="tracked-cancellation is-approved" role="status"><b>Cửa hàng đã chấp nhận yêu cầu hủy</b><span>Đơn hàng đã được đóng.</span></div>}
+      {order.cancellation_request_status === "declined" && <div className="tracked-cancellation is-declined" role="status"><b>Cửa hàng chưa chấp nhận yêu cầu hủy</b><span>Liên hệ cửa hàng nếu bạn cần hỗ trợ thêm.</span>{callStore && <a className="sf-od-call" href={callStore}>Gọi quán {store.phone}</a>}</div>}
 
       <section className="sf-od-card">
         <h3><span className="sf-od-head-icon"><SectionIcon d={icons.pin} /></span>{delivery ? "Thông tin giao hàng" : "Thông tin nhận hàng"}</h3>
@@ -275,12 +341,19 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
         {!refundStatus && closed && order.payment_status === "paid" && <p className="sf-od-note">Cửa hàng đã nhận tiền nhưng đơn đã đóng. Hãy liên hệ cửa hàng để trao đổi việc hoàn tiền.</p>}
       </section>
 
-      {canCancel && <button type="button" className="sf-od-cancel" onClick={openCancel}>Hủy đơn</button>}
+      {mode !== "none" && <button type="button" className="sf-od-cancel" onClick={openCancel}>{mode === "now" ? "Hủy đơn" : "Gửi yêu cầu hủy đơn"}</button>}
+      {lateAt && <p className="sf-od-cancel-note">Nếu đơn chưa xong lúc <time dateTime={lateAt}>{formatTime(lateAt, false)}</time>, bạn có thể tự hủy ngay tại đây mà không cần chờ cửa hàng.</p>}
+      {mode === "none" && ["ready", "out_for_delivery"].includes(order.status) && callStore && (
+        <p className="sf-od-cancel-note">Món đã xong nên không thể hủy trên trang. Cần hỗ trợ? <a href={callStore}>Gọi quán {store.phone}</a></p>
+      )}
 
       <dialog ref={dialogRef} className="sf-cancel-dialog" aria-labelledby="sf-cancel-title" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <form onSubmit={submitCancel}>
           <h2 id="sf-cancel-title">Bạn muốn hủy đơn {order.public_code}?</h2>
-          <p>Chọn lý do để cửa hàng biết. Cửa hàng sẽ xác nhận yêu cầu hủy của bạn.</p>
+          <p>{mode === "now"
+            ? `${order.status === "pending" ? "Cửa hàng chưa nhận đơn" : "Đơn đã quá thời gian dự kiến"} nên đơn sẽ được hủy ngay. Chọn lý do để cửa hàng biết.`
+            : "Chọn lý do để cửa hàng biết. Cửa hàng sẽ xem xét và xác nhận yêu cầu hủy của bạn."}
+            {mode === "now" && order.payment_method === "bank_transfer" && order.payment_status === "paid" && " Cửa hàng sẽ hoàn lại tiền chuyển khoản cho bạn."}</p>
           <fieldset>
             <legend>Lý do hủy đơn</legend>
             {[...cancelReasons, otherReason].map((option) => (
@@ -294,7 +367,7 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
           {cancelError && <p className="order-error" role="alert">{cancelError}</p>}
           <div className="sf-cancel-actions">
             <button type="button" onClick={() => dialogRef.current?.close()}>Không hủy</button>
-            <button type="submit" className="is-danger" disabled={cancelling || !reason}>{cancelling ? "Đang gửi…" : "Gửi yêu cầu hủy"}</button>
+            <button type="submit" className="is-danger" disabled={cancelling || !reason}>{cancelling ? "Đang gửi…" : mode === "now" ? "Hủy đơn" : "Gửi yêu cầu hủy"}</button>
           </div>
         </form>
       </dialog>

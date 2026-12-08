@@ -164,6 +164,9 @@
 
 .sf-od-cancel { width: 100%; min-height: 48px; border: 1px solid #fecaca; border-radius: var(--store-style-action, 12px); background: #fef2f2; color: var(--od-red); font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer; }
 .sf-od-cancel:hover { background: #fee2e2; }
+.sf-od-cancel-note { margin: -4px 0 0; color: var(--storefront-muted); font-size: 13.5px; line-height: 1.5; text-align: center; }
+.sf-od-cancel-note a, .sf-od-call { color: var(--accent); font-weight: 700; text-decoration: none; }
+.sf-od-call { display: inline-flex; width: fit-content; margin-top: 4px; padding: 7px 14px; border: 1px solid currentColor; border-radius: 999px; font-size: 14px; }
 
 .sf-cancel-dialog { width: min(440px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 20px; color: var(--storefront-text); box-shadow: 0 30px 80px rgb(15 23 42 / 28%); }
 .sf-cancel-dialog::backdrop { background: rgb(15 23 20 / 52%); backdrop-filter: blur(3px); }
