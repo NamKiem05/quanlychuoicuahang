@@ -16,18 +16,13 @@ import {
   type StorefrontStyle,
 } from "@/lib/store-appearance";
 import { brandColorStyle, normalizeBrandColor, whiteTextContrast } from "@/lib/brand-color";
+import { formatBytes, maxInputBytes, prepareImageUpload, uploadTypes } from "@/lib/image-compress";
 import { saveStoreAppearance } from "../actions";
 import "@/components/storefront/storefront-styles.css";
 import "./banner-images.css";
 import "./appearance-v2.css";
 
 const bucketName = "product-images";
-const maxFileSize = 5 * 1024 * 1024;
-const allowedTypes: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
 
 function describeUploadFailure(error: unknown) {
   const details = error && typeof error === "object"
@@ -112,31 +107,37 @@ function AppearanceImageField({
   const [error, setError] = useState(false);
 
   async function upload(file: File) {
-    const extension = allowedTypes[file.type];
-    if (!extension) {
+    if (!uploadTypes[file.type]) {
       setMessage("Chỉ nhận ảnh JPG, PNG hoặc WebP.");
       setError(true);
       return;
     }
-    if (file.size > maxFileSize) {
-      setMessage("Ảnh cần nhỏ hơn 5 MB.");
+    if (file.size > maxInputBytes) {
+      setMessage("Ảnh cần nhỏ hơn 20 MB.");
       setError(true);
       return;
     }
 
     setUploading(true);
     onUploadingChange(true);
-    setMessage("Đang tải ảnh lên...");
+    setMessage("Đang nén và tải ảnh lên...");
     setError(false);
     try {
+      // Logo is shown at most ~180 px; the banner spans the page width.
+      const prepared = await prepareImageUpload(file, { maxSide: kind === "logo" ? 512 : 1920 });
+      if (!prepared) {
+        setMessage("Ảnh quá lớn và trình duyệt chưa nén được. Hãy chọn ảnh nhỏ hơn 5 MB.");
+        setError(true);
+        return;
+      }
       const supabase = createClient();
       const randomId = typeof crypto.randomUUID === "function"
         ? crypto.randomUUID()
         : Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(36)).join("-");
-      const objectPath = `${storeId}/branding-${kind}-${randomId}.${extension}`;
-      const { error: uploadError } = await supabase.storage.from(bucketName).upload(objectPath, file, {
+      const objectPath = `${storeId}/branding-${kind}-${randomId}.${prepared.extension}`;
+      const { error: uploadError } = await supabase.storage.from(bucketName).upload(objectPath, prepared.blob, {
         cacheControl: "3600",
-        contentType: file.type,
+        contentType: prepared.type,
         upsert: false,
       });
       if (uploadError) throw uploadError;
@@ -144,7 +145,7 @@ function AppearanceImageField({
       const { data } = supabase.storage.from(bucketName).getPublicUrl(objectPath);
       if (value && !savedUrls.includes(value)) removeTemporaryImage(value, storeId, kind);
       onChange(data.publicUrl);
-      setMessage("Đã tải ảnh lên. Bấm Lưu giao diện để áp dụng.");
+      setMessage(`Đã tải ảnh lên${prepared.compressed ? ` (đã nén từ ${formatBytes(file.size)} còn ${formatBytes(prepared.blob.size)})` : ""}. Bấm Lưu giao diện để áp dụng.`);
     } catch (uploadError) {
       console.error("Store appearance image upload failed", uploadError);
       setMessage(describeUploadFailure(uploadError));
@@ -327,7 +328,7 @@ export default function AppearanceForm({
               ))}
             </div>
           </div>
-          <p className="dashboard-help">Dùng ảnh JPG, PNG hoặc WebP, tối đa 5 MB mỗi ảnh. Ảnh được lưu trong kho của cửa hàng.</p>
+          <p className="dashboard-help">Dùng ảnh JPG, PNG hoặc WebP (tối đa 20 MB); ảnh được tự động thu nhỏ và nén trước khi lưu vào kho của cửa hàng.</p>
         </section>
 
         <section className="dashboard-card appearance-card">

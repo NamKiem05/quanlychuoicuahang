@@ -20,7 +20,7 @@ export default function CategoryForm({ storeId, imagesAvailable, category }: { s
         </label>
         {imagesAvailable ? (
           <fieldset className="product-image-form-field" disabled={pending}>
-            <legend>Ảnh danh mục <span className="field-hint">Không bắt buộc · JPG, PNG hoặc WebP · tối đa 5 MB</span></legend>
+            <legend>Ảnh danh mục <span className="field-hint">Không bắt buộc · JPG, PNG hoặc WebP · tự động nén</span></legend>
             <ProductImageField storeId={storeId} initialUrl={category?.image ?? ""} kind="category" onUploadingChange={setUploading} />
           </fieldset>
         ) : (

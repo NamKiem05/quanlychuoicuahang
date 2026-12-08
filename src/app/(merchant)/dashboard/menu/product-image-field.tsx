@@ -2,16 +2,11 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { formatBytes, maxInputBytes, prepareImageUpload, uploadTypes } from "@/lib/image-compress";
 import { createClient } from "@/lib/supabase/client";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 const bucketName = "product-images";
-const maxFileSize = 5 * 1024 * 1024;
-const allowedTypes: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
 
 function getManagedObjectPath(url: string, storageUrl: string, storeId: string) {
   const prefix = storageUrl.replace(/\/$/, "") + "/storage/v1/object/public/" + bucketName + "/";
@@ -56,34 +51,41 @@ export default function ProductImageField({
   }
 
   async function uploadSelectedFile(file: File) {
-    const extension = allowedTypes[file.type];
-    if (!extension) {
+    if (!uploadTypes[file.type]) {
       setMessage("Chỉ nhận ảnh JPG, PNG hoặc WebP.");
       setMessageIsError(true);
       if (fileInput.current) fileInput.current.value = "";
       return;
     }
-    if (file.size > maxFileSize) {
-      setMessage("Ảnh cần nhỏ hơn 5 MB.");
+    if (file.size > maxInputBytes) {
+      setMessage("Ảnh cần nhỏ hơn 20 MB.");
       setMessageIsError(true);
       if (fileInput.current) fileInput.current.value = "";
       return;
     }
 
     const previousUrl = imageUrl;
-    const localPreview = URL.createObjectURL(file);
-    setPreviewUrl(localPreview);
-    setMessage("Đang tải ảnh lên...");
+    setPreviewUrl(URL.createObjectURL(file));
+    setMessage("Đang nén và tải ảnh lên...");
     setMessageIsError(false);
     setUploadState(true);
 
     try {
+      // A logo is shown small; dishes and categories up to a large card or a detail view.
+      const upload = await prepareImageUpload(file, { maxSide: kind === "brand" ? 512 : 1200 });
+      if (!upload) {
+        setPreviewUrl(previousUrl);
+        setMessage("Ảnh quá lớn và trình duyệt chưa nén được. Hãy chọn ảnh nhỏ hơn 5 MB.");
+        setMessageIsError(true);
+        if (fileInput.current) fileInput.current.value = "";
+        return;
+      }
       const supabase = createClient();
       const prefix = kind === "brand" ? "brand-" : kind === "category" ? "category-" : "";
-      const objectPath = `${storeId}/${prefix}${crypto.randomUUID()}.${extension}`;
-      const { error: uploadError } = await supabase.storage.from(bucketName).upload(objectPath, file, {
+      const objectPath = `${storeId}/${prefix}${crypto.randomUUID()}.${upload.extension}`;
+      const { error: uploadError } = await supabase.storage.from(bucketName).upload(objectPath, upload.blob, {
         cacheControl: "3600",
-        contentType: file.type,
+        contentType: upload.type,
         upsert: false,
       });
       if (uploadError) throw uploadError;
@@ -101,7 +103,8 @@ export default function ProductImageField({
         cleanupFailed = Boolean(error);
       }
 
-      setMessage(cleanupFailed ? "Ảnh mới đã tải lên; ảnh vừa chọn trước đó chưa được dọn khỏi kho." : `Đã tải ảnh lên. Bấm ${saveLabel} để áp dụng.`);
+      const sizeNote = upload.compressed ? ` (đã nén từ ${formatBytes(file.size)} còn ${formatBytes(upload.blob.size)})` : "";
+      setMessage(cleanupFailed ? "Ảnh mới đã tải lên; ảnh vừa chọn trước đó chưa được dọn khỏi kho." : `Đã tải ảnh lên${sizeNote}. Bấm ${saveLabel} để áp dụng.`);
       setMessageIsError(cleanupFailed);
       if (fileInput.current) fileInput.current.value = "";
     } catch {
