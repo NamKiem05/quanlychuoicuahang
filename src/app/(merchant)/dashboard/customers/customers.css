@@ -156,5 +156,20 @@
   .cu-list .cu-spent { order: 6; margin-left: auto; }
   .cu-list :is(.cu-orders, .cu-last)::before { content: "·"; margin-right: 10px; color: var(--cu-muted); }
   .cu-list .cu-m-only { display: inline; }
+
+  /* Order history on the customer page: one card per order.
+     Code + status, then time and how it was received/paid, total on the right. */
+  .cu-history, .cu-history tbody { display: block; }
+  .cu-history thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cu-history tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "code status" "when total" "how total"; gap: 3px 12px; padding: 12px 2px; border-bottom: 1px solid #eef2f7; }
+  .cu-history tr:last-child { border-bottom: 0; }
+  .cu-history td { padding: 0; border: 0; }
+  .cu-history .cu-o-code { grid-area: code; }
+  .cu-history .cu-o-status { grid-area: status; justify-self: end; }
+  .cu-history .cu-when { grid-area: when; font-size: 13px; }
+  .cu-history .cu-o-how { grid-area: how; color: var(--cu-muted); font-size: 13px; }
+  .cu-history .cu-o-how small { display: inline; margin: 0; font-size: inherit; }
+  .cu-history .cu-o-how small::before { content: " · "; }
+  .cu-history .cu-o-total { grid-area: total; align-self: end; }
   .cu-who b { overflow-wrap: anywhere; }
 }

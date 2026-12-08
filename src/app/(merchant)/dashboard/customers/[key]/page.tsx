@@ -63,14 +63,14 @@ export default async function CustomerPage({ params }: { params: Promise<{ key: 
 
         <section className="cu-card" aria-labelledby="cu-orders-title">
           <h2 id="cu-orders-title" className="cu-card-title"><CustomerIcon name="bag" /> Đơn gần đây <small>{customer.recent.length < customer.orders + customer.cancelled ? "50 đơn mới nhất" : `${customer.recent.length} đơn`}</small></h2>
-          <div className="cu-table-wrap"><table className="cu-table">
+          <div className="cu-table-wrap"><table className="cu-table cu-history">
             <thead><tr><th scope="col">Đơn</th><th scope="col">Thời gian</th><th scope="col">Cách nhận · thanh toán</th><th scope="col">Trạng thái</th><th scope="col" className="is-num">Tổng</th></tr></thead>
             <tbody>{customer.recent.map((order) => <tr key={order.id}>
-              <td><Link className="cu-code" href={`/dashboard/orders/${order.id}`}>{order.public_code}</Link></td>
+              <td className="cu-o-code"><Link className="cu-code" href={`/dashboard/orders/${order.id}`}>{order.public_code}</Link></td>
               <td className="cu-when">{dateTime.format(new Date(order.created_at))}</td>
-              <td>{fulfillmentLabels[order.fulfillment] ?? order.fulfillment}<small>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</small></td>
-              <td><span className="cu-status" data-status={order.status}>{orderStatusLabels[order.status] ?? order.status}</span></td>
-              <td className="is-num"><b>{formatPrice(Number(order.total_vnd))}</b><small>{order.payment_status === "paid" ? "Đã thanh toán" : "Chưa thanh toán"}</small></td>
+              <td className="cu-o-how">{fulfillmentLabels[order.fulfillment] ?? order.fulfillment}<small>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</small></td>
+              <td className="cu-o-status"><span className="cu-status" data-status={order.status}>{orderStatusLabels[order.status] ?? order.status}</span></td>
+              <td className="is-num cu-o-total"><b>{formatPrice(Number(order.total_vnd))}</b><small>{order.payment_status === "paid" ? "Đã thanh toán" : "Chưa thanh toán"}</small></td>
             </tr>)}</tbody>
           </table></div>
         </section>
