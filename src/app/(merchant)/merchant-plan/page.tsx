@@ -204,7 +204,8 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
             const checkoutFooter = <>
               <PaymentRefresh silent />
               {!cancellationSchema.error && (
-                <p className="plan-checkout-change-line">Muốn chọn gói khác? <CancelPayment paymentCode={pending.data.transfer_code} label="Đổi gói" /></p>
+                // A div, not a p: CancelPayment renders a <form>, which HTML does not allow inside <p>.
+                <div className="plan-checkout-change-line">Muốn chọn gói khác? <CancelPayment paymentCode={pending.data.transfer_code} label="Đổi gói" /></div>
               )}
             </>;
             const footer = (
