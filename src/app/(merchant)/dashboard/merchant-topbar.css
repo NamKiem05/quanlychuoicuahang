@@ -30,7 +30,7 @@
 
 /* Left of the header: the menu button, then the name of the page being viewed (page-title.tsx). */
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: -8px; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-title { overflow: hidden; color: #0f172a; font-size: 17px; font-weight: 700; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-title { overflow: hidden; color: #0f172a; font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(a, button, input):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
 
 @media (max-width: 760px) {
@@ -116,7 +116,7 @@
   /* The menu button (opens the vertical menu) in place of a logo, then the store name. */
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store { flex: 1; gap: 4px; margin-left: -6px; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store .merchant-topbar-menu { color: #0f172a; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-title { font-size: 16px; }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-title { font-size: 18px; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-actions { flex: none; gap: 4px; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account { margin-left: 2px; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account-trigger { padding: 2px; border: 0; border-radius: 50%; }
