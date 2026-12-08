@@ -1,5 +1,5 @@
 /* Admin plan catalog (/admin/plans, migration 202611300007). */
-.admin-platform-shell .admin-content.plans-page { max-width: 1180px; }
+/* Full width: the cards grow to fill each row. */
 
 .plans-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; }
 .plans-heading > div { flex: 1 1 260px; }
@@ -19,8 +19,8 @@
 .plans-empty { margin-top: 18px; padding: 28px; border: 1px dashed #cfdbeb; border-radius: 12px; color: #6b7d93; text-align: center; font-size: 13px; }
 
 /* Plan cards: at most three a row. */
-.plans-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: stretch; margin-top: 18px; }
-.plan-card { display: flex; flex-direction: column; min-width: 0; padding: 20px; border: 1px solid #e1e9f3; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgb(16 42 84 / 4%); scroll-margin-top: 80px; }
+.plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: stretch; margin-top: 18px; }
+.plan-card { display: flex; flex-direction: column; min-width: 0; container-type: inline-size; padding: 20px; border: 1px solid #e1e9f3; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgb(16 42 84 / 4%); scroll-margin-top: 80px; }
 .plan-card.is-active { border-color: #a9c9f2; }
 .plan-card.is-retired { background: #fafbfc; }
 .plan-card.is-retired :is(h3, .plan-price strong) { color: #64748b; }
@@ -41,6 +41,8 @@
 .plan-subscribers b { color: #1b2d45; font-size: 17px; font-variant-numeric: tabular-nums; }
 .plan-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
 .plan-stats > div { min-width: 0; padding: 9px 11px; border: 1px solid #edf1f6; border-radius: 10px; }
+/* A wide card shows the four figures on one row, a narrow one 2 x 2: never a lone tile. */
+@container (min-width: 620px) { .plan-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .plan-stats dt { color: #7a8ea7; font-size: 11.5px; }
 .plan-stats dd { margin: 2px 0 0; color: #1b2d45; font-size: 13.5px; font-weight: 700; }
 .plan-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 16px; }
