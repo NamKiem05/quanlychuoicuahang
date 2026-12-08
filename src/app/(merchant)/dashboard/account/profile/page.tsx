@@ -63,8 +63,11 @@ export default async function AccountPage() {
     { href: "/staff-invitations", icon: "mail", label: "Lời mời cửa hàng" },
   ];
 
+  // Group headings show on computers only (account-hub.css); phones keep the plain app-style lists.
   const list = (rows: Row[], label: string) => rows.length > 0 && (
-    <nav className="account-hub-list" aria-label={label}>
+    <section className="account-hub-group" aria-label={label}>
+      <h2>{label}</h2>
+      <nav className="account-hub-list" aria-label={label}>
       {rows.map((row) => (
         <Link key={row.href} href={row.href}>
           <SidebarIcon name={row.icon} />
@@ -73,7 +76,8 @@ export default async function AccountPage() {
           <Chevron />
         </Link>
       ))}
-    </nav>
+      </nav>
+    </section>
   );
 
   return (
@@ -102,7 +106,7 @@ export default async function AccountPage() {
       {list(work, "Công việc")}
       {list(account, "Tài khoản")}
 
-      <form action={signOut}>
+      <form className="account-hub-signout-form" action={signOut}>
         <button className="account-hub-signout" type="submit"><SidebarIcon name="logout" />Đăng xuất</button>
       </form>
     </main>
