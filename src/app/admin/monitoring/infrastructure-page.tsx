@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { infrastructure } from "@/lib/monitoring/infrastructure";
+import { serverlessHost, supabaseDashboardLinks } from "@/lib/monitoring/hosting";
+import { getSupabaseEnv } from "@/lib/supabase/env";
 import { probeDataApi, probeSupabase } from "@/lib/monitoring/probes";
 import { series as loadSeries } from "@/lib/monitoring/service";
 import { Sparkline, TimeChart } from "./charts";
@@ -11,7 +13,8 @@ import "./overview.css";
 /*
  * Infrastructure monitoring. Two kinds of sources:
  *  - the application server's CPU, RAM, disk, network and uptime, read from Prometheus when the
- *    operator configured it (MONITOR_PROMETHEUS_URL + MONITOR_PROMQL_*); otherwise a setup guide;
+ *    operator configured it (MONITOR_PROMETHEUS_URL + MONITOR_PROMQL_*); otherwise a setup guide, or on
+ *    Vercel (no fixed server to measure) links to the Vercel and Supabase dashboards;
  *  - Supabase, measured directly: database size and connections (monitor_db_stats), and a live
  *    check of the Data API, Auth and Storage on every visit (recorded, so history builds up).
  */
@@ -51,10 +54,15 @@ export default async function InfrastructurePage({ hours }: { hours: number }) {
   ]);
 
   const configured = Boolean(process.env.MONITOR_PROMETHEUS_URL);
+  // On Vercel without Prometheus the server tiles can never fill: show where to look instead.
+  const serverless = !configured && serverlessHost(process.env) === "vercel";
+  const supabaseLinks = supabaseDashboardLinks(getSupabaseEnv().url);
   const missingQueries = envNames.filter((name) => !process.env[`MONITOR_PROMQL_${name}`]);
   const available = metrics.filter((m) => m.latest);
   const unavailable = metrics.filter((m) => !m.latest);
-  const banner: { tone: Tone; title: string; detail: string } = !configured
+  const banner: { tone: Tone; title: string; detail: string } = serverless
+    ? { tone: "neutral", title: "Ứng dụng chạy trên Vercel (serverless)", detail: "Không có máy chủ ứng dụng cố định để đo CPU, RAM, ổ đĩa: Vercel tự cấp và thu hồi tài nguyên cho từng yêu cầu. Xem tài nguyên tại bảng điều khiển của Vercel và Supabase (liên kết bên dưới). Database và dịch vụ Supabase vẫn được đo trực tiếp trên trang này." }
+    : !configured
     ? { tone: "neutral", title: "Chưa kết nối nguồn đo máy chủ", detail: "CPU, RAM, ổ đĩa và mạng của máy chủ ứng dụng cần Prometheus (hướng dẫn bên dưới). Database và dịch vụ Supabase vẫn được đo trực tiếp." }
     : unavailable.length ? { tone: "warning", title: `${available.length}/${metrics.length} chỉ số có dữ liệu`, detail: unavailable.map((m) => `${m.label}: ${m.state}`).join(" · ") }
       : { tone: "good", title: "Đang nhận số liệu máy chủ từ Prometheus", detail: "Có dữ liệu cho tất cả chỉ số trong khoảng thời gian đã chọn." };
@@ -79,7 +87,15 @@ export default async function InfrastructurePage({ hours }: { hours: number }) {
       <StatusBanner tone={banner.tone} title={banner.title}>{banner.detail}</StatusBanner>
 
       <h2 className="mon-section-title">Máy chủ ứng dụng</h2>
-      <section className="mon-tiles mon-tiles-5" aria-label="Tài nguyên máy chủ">
+      {serverless ? <section className="mon-panel mon-sources mon-hosting" aria-labelledby="mon-hosting">
+        <header><h2 id="mon-hosting">Xem tài nguyên ở đâu</h2></header>
+        <ul className="mon-list">
+          <li><div><b>Vercel · ứng dụng web</b><small>Thời gian phản hồi, lỗi, nhật ký và mức dùng của các hàm: mở dự án → Observability, Logs, Usage.</small></div>
+            <a className="mon-hosting-link" href="https://vercel.com/dashboard" target="_blank" rel="noreferrer">Mở Vercel ↗</a></li>
+          <li><div><b>Supabase · máy chủ database</b><small>CPU, RAM, ổ đĩa và số kết nối của database: mục Reports của project{supabaseLinks.found ? "" : " (chọn project trong danh sách)"}.</small></div>
+            <a className="mon-hosting-link" href={supabaseLinks.reports} target="_blank" rel="noreferrer">Mở Supabase Reports ↗</a></li>
+        </ul>
+      </section> : <section className="mon-tiles mon-tiles-5" aria-label="Tài nguyên máy chủ">
         {serverMetrics.map((def) => {
           const metric = metrics.find((m) => m.label === def.key);
           const points = metric?.points ?? [];
@@ -99,7 +115,7 @@ export default async function InfrastructurePage({ hours }: { hours: number }) {
             {def.format !== "percent" && points.length > 1 && <Sparkline values={points.map((p) => p.value)} label={`Xu hướng ${def.label}`} />}
           </article>;
         })}
-      </section>
+      </section>}
 
       {available.length > 0 && <><div className="mon-grid">
         {serverMetrics.filter((def) => def.format !== "duration").map((def) => {
@@ -112,8 +128,8 @@ export default async function InfrastructurePage({ hours }: { hours: number }) {
         })}
       </div><p className="mon-footnote">Đường biểu đồ ngắt ở những mốc Prometheus không trả về số đo.</p></>}
 
-      {(!configured || missingQueries.length > 0) && <details className="mon-panel mon-setup" open={!configured}>
-        <summary>{configured ? `Còn thiếu ${missingQueries.length} truy vấn Prometheus` : "Cách kết nối số liệu máy chủ"}</summary>
+      {(!configured || missingQueries.length > 0) && <details className="mon-panel mon-setup" open={!configured && !serverless}>
+        <summary>{configured ? `Còn thiếu ${missingQueries.length} truy vấn Prometheus` : serverless ? "Khi tự thuê máy chủ (VPS): cách kết nối Prometheus" : "Cách kết nối số liệu máy chủ"}</summary>
         <p>Cần một máy chủ Prometheus (hoặc dịch vụ tương thích, ví dụ Grafana Cloud) đang thu số liệu của máy chạy ứng dụng, thường qua <code>node_exporter</code>. Khi ứng dụng chạy trên nền tảng serverless (như Vercel) thì không có một máy chủ cố định để đo CPU/RAM; khi đó theo dõi qua bảng điều khiển của nền tảng.</p>
         <p>Đặt các biến môi trường phía máy chủ rồi khởi động lại ứng dụng. Mỗi truy vấn phải trả về đúng một chuỗi dữ liệu:</p>
         <div className="mon-table-scroll"><table>
