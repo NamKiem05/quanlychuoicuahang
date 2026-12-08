@@ -31,7 +31,7 @@ export default function PaymentMethodPicker({ vnpay, transfer, summary, footer }
     },
     {
       key: "momo", title: "Thanh toán qua MoMo", detail: "Ví điện tử MoMo. Hiện chưa tích hợp, sẽ có trong thời gian tới.",
-      icon: <span className="merchant-plan-momo-mark">mo<br />mo</span>, soon: true,
+      icon: <Image src="/payments/momo.webp" alt="" width={44} height={44} />, soon: true,
     },
   ];
 
