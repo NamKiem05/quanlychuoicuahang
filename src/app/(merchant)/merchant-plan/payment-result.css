@@ -1,0 +1,107 @@
+/* Plan payment result (payment-result.tsx): step 3 of the checkout, one card in the centre.
+   data-tone (success | waiting | error) sets the accent colour. Steps come from merchant-plan.css. */
+.vnpay-result-page {
+  --vr-ink: #101c3d;
+  --vr-muted: #5c6b85;
+  --vr-blue: #1d63d8;
+  --vr-accent: #1e9e55;
+  --vr-accent-soft: #dcf4e6;
+  --vr-accent-ink: #157a41;
+  position: relative;
+  display: grid;
+  min-height: 100dvh;
+  place-items: start center;
+  overflow-x: clip;
+  padding: clamp(24px, 6vh, 56px) 16px 48px;
+  background: radial-gradient(ellipse at top, #e3eeff 0%, transparent 620px), #f5f8ff;
+  color: var(--vr-ink);
+}
+.vnpay-result-page[data-tone="waiting"] { --vr-accent: #d9921c; --vr-accent-soft: #fbeed5; --vr-accent-ink: #94600c; }
+.vnpay-result-page[data-tone="error"] { --vr-accent: #d64545; --vr-accent-soft: #fbe1e1; --vr-accent-ink: #a52f2f; }
+/* Soft wave of colour at the top right, as on the pricing page. */
+.vnpay-result-page::before { content: ""; position: absolute; top: -140px; right: -180px; width: 640px; height: 440px; border-radius: 50%; background: radial-gradient(closest-side, #cfe2ff 0%, #e4efff 55%, transparent 100%); opacity: .75; pointer-events: none; }
+
+.vnpay-result { position: relative; display: grid; width: min(100%, 560px); }
+.vnpay-result .plan-checkout-steps { width: 100%; margin-bottom: clamp(20px, 3.5vw, 30px); }
+/* Every reached step joins the previous one with a blue line. */
+.vnpay-result .plan-checkout-steps li[data-state] + li[data-state]::before { background: #1d63d8; }
+.vnpay-result .plan-checkout-steps li[data-state="done"]:last-child span { border-color: var(--vr-accent); background: var(--vr-accent); }
+.vnpay-result .plan-checkout-steps li[data-state="done"]:last-child { color: var(--vr-accent-ink); font-weight: 750; }
+
+.payment-result-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: clamp(28px, 4vw, 40px) clamp(18px, 4vw, 34px) clamp(22px, 3vw, 30px);
+  overflow: hidden;
+  border: 1px solid #e3eaf5;
+  border-radius: 24px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--vr-accent-soft) 70%, #fff) 0, #fff 190px);
+  box-shadow: 0 24px 56px -30px #1d3a8a55;
+  text-align: center;
+}
+
+/* Check badge: two soft rings around a filled circle. */
+.vnpay-result-badge { display: grid; width: 112px; height: 112px; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--vr-accent) 12%, transparent); }
+.vnpay-result-badge > span { display: grid; width: 86px; height: 86px; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--vr-accent) 22%, transparent); }
+.vnpay-result-badge svg { box-sizing: content-box; width: 30px; height: 30px; padding: 17px; border-radius: 50%; background: var(--vr-accent); box-shadow: 0 10px 24px -10px var(--vr-accent); color: #fff; }
+
+.vnpay-result-confetti { position: absolute; inset: 0 0 auto; height: 170px; pointer-events: none; }
+.vnpay-result-confetti i { position: absolute; display: block; width: 8px; height: 8px; border-radius: 50%; }
+.vnpay-result-confetti i:nth-child(1) { top: 14%; left: 14%; background: #3466f0; }
+.vnpay-result-confetti i:nth-child(2) { top: 52%; left: 9%; width: 12px; height: 5px; border-radius: 3px; background: #22a35a; transform: rotate(-25deg); }
+.vnpay-result-confetti i:nth-child(3) { top: 30%; left: 25%; width: 7px; height: 7px; border-radius: 2px; background: #f5a524; }
+.vnpay-result-confetti i:nth-child(4) { top: 16%; right: 15%; width: 9px; height: 9px; background: #f5a524; }
+.vnpay-result-confetti i:nth-child(5) { top: 40%; right: 25%; width: 12px; height: 5px; border-radius: 3px; background: #3466f0; transform: rotate(35deg); }
+.vnpay-result-confetti i:nth-child(6) { top: 60%; right: 10%; width: 7px; height: 7px; border-radius: 2px; background: #22a35a; }
+.vnpay-result-confetti i:nth-child(7) { top: 8%; left: 50%; width: 6px; height: 6px; background: #8b5cf6; opacity: .7; }
+.vnpay-result-confetti i:nth-child(8) { top: 70%; left: 20%; width: 6px; height: 6px; background: #ec4899; opacity: .7; }
+.vnpay-result-confetti i:nth-child(9) { top: 24%; right: 6%; width: 10px; height: 4px; border-radius: 3px; background: #8b5cf6; transform: rotate(-40deg); }
+
+.vnpay-result-page h1 { margin: 20px 0 6px; font-size: clamp(24px, 5vw, 30px); font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+.vnpay-result-amount { display: inline-flex; align-items: baseline; gap: 3px; margin: 0; color: var(--vr-blue); font-size: clamp(36px, 9vw, 44px); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.vnpay-result-amount small { font-size: .6em; }
+.vnpay-result-detail { max-width: 400px; margin: 10px 0 0; color: var(--vr-muted); font-size: 14.5px; line-height: 1.6; }
+
+/* The plan bought: name and the period it covers. */
+.payment-result-plan { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 14px; width: 100%; margin-top: 22px; padding: 14px 16px; border: 1px solid #d6e4fb; border-radius: 16px; background: linear-gradient(135deg, #eef5ff, #f8fbff); text-align: left; }
+.payment-result-plan-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 12px; background: #1d63d8; color: #fff; box-shadow: 0 8px 18px -10px #1d63d8; }
+.payment-result-plan-icon svg { width: 22px; height: 22px; }
+.payment-result-plan > div { display: grid; gap: 2px; min-width: 0; }
+.payment-result-plan small { color: #64748b; font-size: 12px; font-weight: 600; }
+.payment-result-plan b { color: #0f2a55; font-size: 17px; font-weight: 800; }
+.payment-result-plan p { display: grid; gap: 2px; margin: 0; color: #1e3a62; font-size: 13.5px; font-weight: 700; text-align: right; white-space: nowrap; }
+
+/* Details: a receipt with a dashed top edge. */
+.vnpay-result-ticket { width: 100%; margin-top: 18px; padding: 16px 0 4px; border-top: 1.5px dashed #d5ddef; text-align: left; }
+.vnpay-result-page .vnpay-result-ticket h2 { margin: 0 0 12px; color: #334155; font-size: 13px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.vnpay-result-ticket dl { display: grid; gap: 12px; margin: 0; }
+.vnpay-result-ticket dl > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
+.vnpay-result-ticket dt { color: var(--vr-muted); }
+.vnpay-result-ticket dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.vnpay-result-status { display: inline-block; padding: 4px 11px; border-radius: 999px; background: var(--vr-accent-soft); color: var(--vr-accent-ink); font-size: 13px; font-weight: 700; }
+.vnpay-result-ticket .merchant-plan-vnpay-check { margin-top: 14px; padding: 12px; border-radius: 12px; background: #f7f9fd; }
+
+.vnpay-result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 24px; }
+.vnpay-result-primary, .vnpay-result-secondary { display: grid; min-height: 50px; place-items: center; border-radius: 13px; font-size: 15px; font-weight: 750; text-decoration: none; }
+.vnpay-result-primary { background: #1d63d8; box-shadow: 0 12px 24px -12px #1d63d8; color: #fff; }
+.vnpay-result-primary:hover { background: #1853b8; }
+.vnpay-result-secondary { border: 1.5px solid #d3ddef; background: #fff; color: var(--vr-ink); }
+.vnpay-result-secondary:hover { border-color: #aebde0; }
+.vnpay-result-link { grid-column: 1 / -1; justify-self: center; margin-top: 4px; color: var(--vr-blue); font-size: 14px; font-weight: 700; }
+.vnpay-result-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.vnpay-result-page :is(a, button):focus-visible { outline: 3px solid #1d63d866; outline-offset: 3px; }
+
+@media (max-width: 480px) {
+  .vnpay-result-actions { grid-template-columns: 1fr; }
+  .payment-result-plan { grid-template-columns: auto 1fr; }
+  .payment-result-plan p { grid-column: 1 / -1; grid-template-columns: auto 1fr; gap: 8px; padding-top: 10px; border-top: 1px solid #dbe6f7; text-align: left; white-space: normal; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vnpay-result-badge { animation: vnpay-result-pop .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+  .vnpay-result-confetti i { animation: vnpay-result-fall .9s .15s ease-out both; }
+}
+@keyframes vnpay-result-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes vnpay-result-fall { from { transform: translateY(-14px); opacity: 0; } }
+/* A failed payment's amount is information, not money received. */
+.vnpay-result-page[data-tone="error"] .vnpay-result-amount { color: var(--vr-muted); }

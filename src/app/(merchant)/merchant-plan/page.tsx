@@ -13,7 +13,9 @@ import PaymentRefresh from "./payment-refresh";
 import CancelPayment from "./cancel-payment";
 import PaymentMethodPicker, { LockIcon, ReceiptIcon, ShieldIcon, WalletIcon } from "./payment-method-picker";
 import PlanPeriodTabs from "./plan-period-tabs";
+import PaymentResult from "./payment-result";
 import "./merchant-plan.css";
+import "./payment-result.css";
 
 export const metadata: Metadata = { title: "Gói dịch vụ | Gần Đây" };
 export const instant = false;
@@ -54,6 +56,35 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
     getPlatformSettings(),
   ]);
   const plans = catalog.plans;
+
+  // Back on the QR screen once the transfer was matched (the page refreshes itself): step 3.
+  if (query.pay === "qr" && !pending.data && !pending.error) {
+    const { data: paid } = await supabase.from("merchant_plan_payments")
+      .select("plan, amount_vnd, upgrade_amount_vnd, received_amount_vnd, transfer_code, paid_at, valid_from, valid_until")
+      .eq("user_id", userId).eq("status", "approved").not("sepay_transaction_id", "is", null)
+      .gte("paid_at", recentPaymentSince()).order("paid_at", { ascending: false }).limit(1).maybeSingle();
+    const paidPlan = paid ? planByCode(plans, paid.plan) : undefined;
+    if (paid) return (
+      <PaymentResult
+        tone="success"
+        title="Thanh toán thành công"
+        detail="Hệ thống đã nhận tiền chuyển khoản và kích hoạt gói dịch vụ. Cảm ơn bạn!"
+        amountVnd={paid.received_amount_vnd ?? paid.upgrade_amount_vnd ?? paid.amount_vnd}
+        plan={paidPlan ? { name: paidPlan.name, validFrom: paid.valid_from, validUntil: paid.valid_until } : null}
+        statusLabel="Đã kích hoạt"
+        rows={[
+          { label: "Mã thanh toán", value: paid.transfer_code },
+          ...(paid.paid_at ? [{ label: "Thời gian", value: dateFormatter.format(new Date(paid.paid_at)) }] : []),
+          { label: "Phương thức", value: "Chuyển khoản QR" },
+        ]}
+        actions={<>
+          <Link className="vnpay-result-primary" href="/dashboard">{store ? "Mở quản lý cửa hàng" : "Tạo gian hàng"}</Link>
+          <Link className="vnpay-result-secondary" href="/merchant-plan">Về trang gói dịch vụ</Link>
+          <Link className="vnpay-result-link" href="/merchant-plan#hoa-don">Xem hóa đơn dịch vụ</Link>
+        </>}
+      />
+    );
+  }
   const onSale = plans.filter((option) => option.status === "active");
   const status = planStatus.status;
   const upgrade = pending.data?.upgrade_expires_at ? pending.data : null;
@@ -355,4 +386,9 @@ function PlanCard({ option, tier, featured, badge, note, children }: {
 
 function StarIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>;
+}
+
+/** Transfers matched in the last two hours count as "just paid" on the QR screen. */
+function recentPaymentSince() {
+  return new Date(Date.now() - 2 * 3_600_000).toISOString();
 }
