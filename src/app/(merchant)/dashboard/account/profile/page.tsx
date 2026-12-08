@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AccountAvatar from "@/components/ui/account-avatar";
+import GoogleLogo from "@/components/ui/google-logo";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { accountDisplayName } from "@/lib/auth/social-name";
 import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
@@ -9,26 +10,39 @@ import { signOut } from "../../actions";
 import "./account-hub.css";
 
 type IconName = Parameters<typeof SidebarIcon>[0]["name"];
-type Stat = { href: string; icon: IconName; label: string; value: string };
+type Stat = { href: string; icon: IconName; label: string; value: string; tone: "blue" | "amber" | "rose" | "green" };
 type Row = { href: string; icon: IconName; label: string; note?: string };
+
+/** Whether the account can sign in with a provider (read-only: linking is not offered yet). */
+function Linked({ on }: { on: boolean }) {
+  return <small className={`account-desk-linked${on ? " is-on" : ""}`}>{on ? "Đã liên kết" : "Chưa liên kết"}</small>;
+}
 
 function Chevron() {
   return <svg className="account-hub-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>;
 }
 
+const joinedFormat = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" });
+
 /**
  * Account page (the "Tài khoản" tab of the phone dock, "Thông tin tài khoản" in the account menu):
  * who is signed in, live figures of the store they may see, shortcuts and sign out. Every figure is
  * read for the store of the session and shown only to members allowed to open the page behind it.
+ * Two layouts of the same data: an app-style list on phones and tablets, cards in two columns on
+ * computers (account-hub.css switches at 1024px).
  */
 export default async function AccountPage() {
   const { supabase, userId, email, membership, store, staffRole, permissions, avatarUrl, socialName } = await getMerchantContext();
   const owner = membership?.role === "owner";
   const can = (path: string) => canOpenDashboardPath(permissions, path);
-  const [profile, modeResult] = await Promise.all([
-    supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle(),
+  const [profile, modeResult, claims] = await Promise.all([
+    supabase.from("profiles").select("display_name, phone, created_at").eq("id", userId).maybeSingle(),
     store ? supabase.rpc("get_store_merchandise_mode", { target_store: store.id }) : null,
+    supabase.auth.getClaims(),
   ]);
+  // Sign-in methods of the account (Supabase app_metadata.providers: "email", "google", "facebook").
+  const providersValue: unknown = claims.data?.claims.app_metadata?.providers;
+  const providers = new Set(Array.isArray(providersValue) ? providersValue.filter((value): value is string => typeof value === "string") : []);
   const food = modeResult?.data === "food";
   const showOnline = !!store && can("/dashboard/online-orders");
   const showTables = !!store && food && can("/dashboard/table-orders");
@@ -46,10 +60,19 @@ export default async function AccountPage() {
   const count = (value: number | null | undefined) => value === null || value === undefined ? "–" : value.toLocaleString("vi-VN");
 
   const stats: Stat[] = [];
-  if (showOnline) stats.push({ href: "/dashboard/online-orders", icon: "bag", label: deliversOnly(permissions) ? "Đơn cần giao" : "Đơn online", value: count(onlineCount) });
-  if (showTables) stats.push({ href: "/dashboard/table-orders", icon: "orders", label: "Bàn đang mở", value: count(tableCount) });
-  if (store) stats.push({ href: "/dashboard/notifications", icon: "bell", label: "Thông báo", value: count(unread?.error ? null : Number(unread?.data ?? 0)) });
-  if (showShift) stats.push({ href: "/dashboard/cash-shift", icon: "calendar", label: "Ca của tôi", value: openShift?.error ? "–" : openShift?.data?.length ? "Đang mở" : "Chưa mở" });
+  if (showOnline) stats.push({ href: "/dashboard/online-orders", icon: "bag", label: deliversOnly(permissions) ? "Đơn cần giao" : "Đơn online", value: count(onlineCount), tone: "blue" });
+  if (showTables) stats.push({ href: "/dashboard/table-orders", icon: "orders", label: "Bàn đang mở", value: count(tableCount), tone: "amber" });
+  if (store) stats.push({ href: "/dashboard/notifications", icon: "bell", label: "Thông báo", value: count(unread?.error ? null : Number(unread?.data ?? 0)), tone: "rose" });
+  if (showShift) stats.push({ href: "/dashboard/cash-shift", icon: "calendar", label: "Ca của tôi", value: openShift?.error ? "–" : openShift?.data?.length ? "Đang mở" : "Chưa mở", tone: "green" });
+  const joined = profile.data?.created_at ? joinedFormat.format(new Date(profile.data.created_at)) : null;
+  const details: { icon: IconName; label: string; value: string }[] = [
+    { icon: "accounts", label: "Họ và tên", value: name || "Chưa cập nhật" },
+    { icon: "mail", label: "Email", value: email ?? "Chưa cập nhật" },
+    { icon: "mobile", label: "Số điện thoại", value: profile.data?.phone || "Chưa cập nhật" },
+    { icon: "store", label: "Cửa hàng", value: store?.name ?? "Chưa có cửa hàng" },
+    { icon: "shield", label: "Vai trò", value: role },
+    ...(joined ? [{ icon: "calendar" as const, label: "Ngày tham gia", value: joined }] : []),
+  ];
 
   const work: Row[] = [];
   if (showShift) work.push({ href: "/dashboard/cash-shift", icon: "payment", label: "Ca làm của tôi" });
@@ -63,10 +86,8 @@ export default async function AccountPage() {
     { href: "/staff-invitations", icon: "mail", label: "Lời mời cửa hàng" },
   ];
 
-  // Group headings show on computers only (account-hub.css); phones keep the plain app-style lists.
   const list = (rows: Row[], label: string) => rows.length > 0 && (
     <section className="account-hub-group" aria-label={label}>
-      <h2>{label}</h2>
       <nav className="account-hub-list" aria-label={label}>
       {rows.map((row) => (
         <Link key={row.href} href={row.href}>
@@ -82,6 +103,7 @@ export default async function AccountPage() {
 
   return (
     <main className="admin-content account-hub">
+      <div className="account-hub-app">
       <header className="account-hub-head">
         <AccountAvatar className="account-hub-avatar" initial={initial} url={avatarUrl} />
         <div>
@@ -109,6 +131,68 @@ export default async function AccountPage() {
       <form className="account-hub-signout-form" action={signOut}>
         <button className="account-hub-signout" type="submit"><SidebarIcon name="logout" />Đăng xuất</button>
       </form>
+      </div>
+
+      <div className="account-desk">
+        <header className="account-desk-heading">
+          <span><SidebarIcon name="accounts" /></span>
+          <div>
+            <h1>Thông tin tài khoản</h1>
+            <p>Quản lý thông tin cá nhân và cài đặt tài khoản của bạn.</p>
+          </div>
+        </header>
+        <div className="account-desk-grid">
+          <div className="account-desk-col">
+            <section className="account-desk-card account-desk-profile" aria-label="Hồ sơ">
+              <div className="account-desk-cover" />
+              <div className="account-desk-identity">
+                <AccountAvatar className="account-desk-avatar" initial={initial} url={avatarUrl} />
+                <div>
+                  <div className="account-desk-name"><h2>{name || email || "Tài khoản của bạn"}</h2><span><SidebarIcon name="shield" />{role}</span></div>
+                  {email && <p><SidebarIcon name="mail" />{email}</p>}
+                </div>
+              </div>
+            </section>
+            <section className="account-desk-card" aria-labelledby="account-desk-info">
+              <h2 className="account-desk-title" id="account-desk-info"><SidebarIcon name="accounts" />Thông tin cá nhân</h2>
+              {profile.error && <p className="dashboard-account-error" role="alert">Chưa tải được họ tên và số điện thoại.</p>}
+              <dl className="account-desk-details">
+                {details.map((row) => <div key={row.label}><dt><SidebarIcon name={row.icon} />{row.label}</dt><dd>{row.value}</dd></div>)}
+              </dl>
+            </section>
+          </div>
+          <div className="account-desk-col">
+            {stats.length > 0 && (
+              <section className="account-desk-card" aria-labelledby="account-desk-stats">
+                <h2 className="account-desk-title" id="account-desk-stats"><SidebarIcon name="chart" />Thống kê cửa hàng</h2>
+                <div className="account-desk-stats">
+                  {stats.map((stat) => (
+                    <Link key={stat.label} className={`is-${stat.tone}`} href={stat.href}>
+                      <SidebarIcon name={stat.icon} /><b>{stat.value}</b><span>{stat.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+            <section className="account-desk-card" aria-labelledby="account-desk-security">
+              <h2 className="account-desk-title" id="account-desk-security"><SidebarIcon name="shield" />Bảo mật tài khoản</h2>
+              <div className="account-desk-rows">
+                <Link href="/dashboard/account"><SidebarIcon name="key" /><span>Đổi mật khẩu</span><Chevron /></Link>
+                <form action={signOut}>
+                  <button type="submit"><SidebarIcon name="logout" /><span>Đăng xuất khỏi mọi thiết bị</span><Chevron /></button>
+                </form>
+              </div>
+            </section>
+            <section className="account-desk-card" aria-labelledby="account-desk-links">
+              <h2 className="account-desk-title" id="account-desk-links"><SidebarIcon name="swap" />Liên kết tài khoản</h2>
+              <ul className="account-desk-rows account-desk-providers">
+                <li><span className="account-desk-brand"><GoogleLogo size={20} /></span><span>Google</span><Linked on={providers.has("google")} /></li>
+                <li><span className="account-desk-brand is-facebook" aria-hidden="true">f</span><span>Facebook</span><Linked on={providers.has("facebook")} /></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
     </main>
   );
 }
