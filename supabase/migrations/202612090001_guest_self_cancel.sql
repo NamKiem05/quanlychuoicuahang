@@ -1,10 +1,8 @@
--- Guests may cancel an online food order themselves, without the store deciding (2026-12-09):
---   * while the store has not confirmed it yet (status 'pending');
---   * when a confirmed or preparing order is late: 15 minutes past the ready time the store gave, or,
---     without one, 45 minutes after it was placed (public.order_self_cancel_after).
--- Otherwise a confirmed or preparing order still goes through a cancellation request the store decides;
--- requests are now accepted while preparing too. Ready, out-for-delivery and finished orders cannot be
--- cancelled by the guest. Dine-in orders and retail stores are not covered.
+-- Cancelling an online food order as a guest (decided 2026-12-08):
+--   * while the store has not confirmed it (status 'pending') the guest cancels it at once, no approval;
+--   * once the store has confirmed it, the guest can no longer cancel or ask to: they call the store, and the
+--     store cancels it from its dashboard. Requests already open stay for the store to decide.
+-- Dine-in orders and retail stores are not covered.
 --
 -- A guest cancellation does what a store cancellation does (dish stock comes back) and records who
 -- cancelled and why (orders.customer_cancelled_at, customer_cancel_reason). A paid bank transfer then
@@ -17,14 +15,6 @@ alter table public.orders
 alter table public.orders drop constraint if exists orders_customer_cancel_reason_length_check;
 alter table public.orders add constraint orders_customer_cancel_reason_length_check
   check (customer_cancel_reason is null or char_length(customer_cancel_reason) between 5 and 500);
-
--- From when a confirmed or preparing order counts as late. One definition for the guest page and the check.
-create or replace function public.order_self_cancel_after(placed_at timestamptz, estimated_ready_at timestamptz)
-returns timestamptz language sql immutable set search_path = '' as $$
-  select coalesce(estimated_ready_at + interval '15 minutes', placed_at + interval '45 minutes');
-$$;
-revoke all on function public.order_self_cancel_after(timestamptz, timestamptz) from public;
-grant execute on function public.order_self_cancel_after(timestamptz, timestamptz) to anon, authenticated, service_role;
 
 -- Puts dish stock back for a cancelled order (same as store_update_order_status_base does on cancel).
 create or replace function public.restore_order_stock(requested_store_id uuid, requested_order_id uuid)
@@ -55,8 +45,8 @@ $$;
 revoke all on function public.restore_order_stock(uuid, uuid) from public, anon, authenticated;
 
 -- The guest cancels the order now. Proven like every guest action: order code + the phone it was placed with.
--- Errors: 'order not found', 'invalid cancellation reason', 'cancellation unavailable' (ready or later,
--- dine-in), 'cancellation not yet allowed' (confirmed or preparing and not late yet).
+-- Errors: 'order not found', 'invalid cancellation reason', 'cancellation unavailable' (the store has
+-- confirmed it already, it is closed, or it is a dine-in order).
 create or replace function public.guest_cancel_order(requested_public_code text, requested_customer_phone text, requested_reason text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -79,11 +69,8 @@ begin
     raise exception 'order not found' using errcode = 'P0002';
   end if;
 
-  if v_order.fulfillment = 'dine_in' or v_order.status not in ('pending', 'confirmed', 'preparing') then
+  if v_order.fulfillment = 'dine_in' or v_order.status <> 'pending' then
     raise exception 'cancellation unavailable' using errcode = '22023';
-  end if;
-  if v_order.status <> 'pending' and v_now < public.order_self_cancel_after(v_order.created_at, v_order.estimated_ready_at) then
-    raise exception 'cancellation not yet allowed' using errcode = '22023';
   end if;
 
   perform public.restore_order_stock(v_order.store_id, v_order.id);
@@ -102,7 +89,8 @@ $$;
 revoke all on function public.guest_cancel_order(text, text, text) from public;
 grant execute on function public.guest_cancel_order(text, text, text) to anon, authenticated;
 
--- Cancellation requests: now also while preparing (the store may still stop the kitchen).
+-- Cancellation requests: no longer once the store has confirmed the order (the guest calls the store instead).
+-- A pending order is cancelled with guest_cancel_order; a request on it is still accepted for older pages.
 create or replace function public.request_guest_order_cancellation(requested_public_code text, requested_customer_phone text, requested_reason text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -132,7 +120,7 @@ begin
     raise exception 'order not found' using errcode = 'P0002';
   end if;
 
-  if v_order.status not in ('pending', 'confirmed', 'preparing') then
+  if v_order.status <> 'pending' then
     raise exception 'cancellation unavailable' using errcode = '22023';
   end if;
 
@@ -164,44 +152,7 @@ begin
 end;
 $$;
 
--- The store decides requests on preparing orders too (preparing → cancelled is already a valid transition).
-create or replace function public.store_decide_order_cancellation_base(requested_store_id uuid, requested_order_id uuid, accept_request boolean)
-returns text language plpgsql security definer set search_path = '' as $$
-declare
-  v_order public.orders%rowtype;
-begin
-  if not (select public.has_store_role(requested_store_id)) then
-    raise exception 'not authorized' using errcode = '42501';
-  end if;
-
-  select * into v_order
-  from public.orders
-  where id = requested_order_id and store_id = requested_store_id
-  for update;
-  if not found then
-    raise exception 'order not found' using errcode = 'P0002';
-  end if;
-
-  if v_order.cancellation_request_status <> 'pending'
-    or v_order.status not in ('pending', 'confirmed', 'preparing') then
-    raise exception 'cancellation request is not pending' using errcode = '22023';
-  end if;
-
-  if accept_request then
-    perform public.store_update_order_status(requested_store_id, requested_order_id, 'cancelled');
-    return 'approved';
-  end if;
-
-  update public.orders
-  set cancellation_request_status = 'declined',
-      cancellation_decided_at = now()
-  where id = requested_order_id;
-
-  return 'declined';
-end;
-$$;
-
--- The guest page needs who cancelled and from when the guest may cancel a late order.
+-- The guest page needs to know that the guest cancelled the order, and why.
 create or replace function public.track_guest_order(
   requested_public_code text,
   requested_customer_phone text
@@ -242,7 +193,6 @@ as $$
     'cancellation_decided_at', o.cancellation_decided_at,
     'customer_cancelled_at', o.customer_cancelled_at,
     'customer_cancel_reason', o.customer_cancel_reason,
-    'self_cancel_after', public.order_self_cancel_after(o.created_at, o.estimated_ready_at),
     'status_times', coalesce((
       select jsonb_object_agg(e.new_value, e.reached_at)
       from (

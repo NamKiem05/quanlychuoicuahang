@@ -30,8 +30,6 @@ export type TrackedOrder = {
   /** Set when the guest cancelled the order themselves (migration 202612090001). */
   customer_cancelled_at?: string | null;
   customer_cancel_reason?: string | null;
-  /** From when a confirmed or preparing order is late enough for the guest to cancel it alone. */
-  self_cancel_after?: string | null;
   status: string;
   store_name: string;
   created_at: string;
@@ -159,7 +157,7 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
     }
   }
 
-  async function requestCancellation(event: FormEvent<HTMLFormElement>) {
+  async function cancelOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setCancellationError("");
     if (!phone) return;
@@ -167,32 +165,32 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
     setIsSubmittingCancellation(true);
     const formData = new FormData(event.currentTarget);
     try {
-      const { data, error } = await supabase.rpc("request_guest_order_cancellation", {
+      // Only while the store has not confirmed the order; afterwards the guest calls the store (202612090001).
+      const reason = String(formData.get("reason") ?? "").trim();
+      const { data, error } = await supabase.rpc("guest_cancel_order", {
         requested_public_code: order.public_code,
         requested_customer_phone: phone,
-        requested_reason: String(formData.get("reason") ?? "").trim(),
+        requested_reason: reason,
       });
-      const response = data as { status?: string; reason?: string | null; requested_at?: string | null } | null;
+      const response = data as { status?: string; cancelled_at?: string | null } | null;
 
-      if (error || response?.status !== "pending") {
-        const detail = error?.message ?? "";
-        setCancellationError(detail.includes("cancellation unavailable")
-          ? "Đơn không còn ở trạng thái có thể gửi yêu cầu hủy."
-          : detail.includes("already decided")
-            ? "Yêu cầu hủy đơn này đã được cửa hàng xử lý."
-            : "Chưa gửi được yêu cầu hủy. Hãy tải lại đơn rồi thử lại.");
+      if (error || response?.status !== "cancelled") {
+        setCancellationError(error?.message.includes("cancellation unavailable")
+          ? "Cửa hàng đã nhận đơn nên bạn không thể tự hủy. Hãy liên hệ cửa hàng nếu cần hủy."
+          : "Chưa hủy được đơn. Hãy tải lại đơn rồi thử lại.");
         return;
       }
 
+      const cancelledAt = response.cancelled_at ?? new Date().toISOString();
       onChange((current) => ({
         ...current,
-        cancellation_request_status: "pending",
-        cancellation_request_reason: response.reason ?? String(formData.get("reason") ?? "").trim(),
-        cancellation_requested_at: response.requested_at ?? new Date().toISOString(),
-        cancellation_decided_at: null,
+        status: "cancelled",
+        customer_cancelled_at: cancelledAt,
+        customer_cancel_reason: reason,
+        cancellation_request_status: current.cancellation_request_status === "pending" ? "approved" : current.cancellation_request_status,
       }));
     } catch {
-      setCancellationError("Chưa gửi được yêu cầu hủy. Hãy tải lại đơn rồi thử lại.");
+      setCancellationError("Chưa hủy được đơn. Hãy tải lại đơn rồi thử lại.");
     } finally {
       setIsSubmittingCancellation(false);
     }
@@ -215,7 +213,7 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
         <small>Cửa hàng đang xem xét yêu cầu của bạn.</small>
         {order.payment_method === "bank_transfer" && <small>Nếu bạn đã chuyển khoản, cửa hàng sẽ xử lý việc hoàn tiền thủ công sau khi quyết định.</small>}
       </div>}
-      {order.cancellation_request_status === "approved" && <div className="tracked-cancellation is-approved" role="status">
+      {order.cancellation_request_status === "approved" && !order.customer_cancelled_at && <div className="tracked-cancellation is-approved" role="status">
         <b>Cửa hàng đã chấp nhận yêu cầu hủy</b>
         <span>Đơn hàng đã được đóng.</span>
       </div>}
@@ -224,10 +222,18 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
         <span>Liên hệ cửa hàng nếu bạn cần hỗ trợ thêm.</span>
       </div>}
       {cancellationError && <p className="order-error" role="alert">{cancellationError}</p>}
-      {order.status === "pending" || order.status === "confirmed" ? order.cancellation_request_status === "none" && <form className="tracked-cancel-form" onSubmit={requestCancellation}>
-        <label>Lý do yêu cầu hủy<textarea name="reason" rows={2} minLength={5} maxLength={500} required placeholder="Cho cửa hàng biết lý do bạn muốn hủy đơn" /></label>
-        <button className="secondary-submit" type="submit" disabled={isSubmittingCancellation}>{isSubmittingCancellation ? "Đang gửi..." : "Gửi yêu cầu hủy đơn"}</button>
-      </form> : null}
+      {order.customer_cancelled_at && <div className="tracked-cancellation is-declined" role="status">
+        <b>Bạn đã hủy đơn này</b>
+        {order.customer_cancel_reason && <span>Lý do: {order.customer_cancel_reason}</span>}
+      </div>}
+      {order.status === "pending" && <form className="tracked-cancel-form" onSubmit={cancelOrder}>
+        <label>Lý do hủy đơn<textarea name="reason" rows={2} minLength={5} maxLength={500} required placeholder="Cho cửa hàng biết lý do bạn muốn hủy đơn" /></label>
+        <small>Cửa hàng chưa nhận đơn nên đơn sẽ được hủy ngay.</small>
+        <button className="secondary-submit" type="submit" disabled={isSubmittingCancellation}>{isSubmittingCancellation ? "Đang hủy..." : "Hủy đơn"}</button>
+      </form>}
+      {["confirmed", "preparing", "ready", "out_for_delivery"].includes(order.status) && order.cancellation_request_status !== "pending" && (
+        <p className="tracked-store">Cửa hàng đã nhận đơn nên bạn không thể tự hủy. Nếu cần hủy hoặc thay đổi đơn, hãy liên hệ cửa hàng.</p>
+      )}
       {order.fulfillment === "delivery" && (
         <div className="tracked-delivery-summary">
           <b>Giao tận nơi</b>

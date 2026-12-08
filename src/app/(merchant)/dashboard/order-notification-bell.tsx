@@ -71,11 +71,9 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
   const cancelAudioRef = useRef<HTMLAudioElement | null>(null);
   const soundEnabledRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
-  // A cancelled order has left the boards: the counter finds it in the order history, the kitchen on its screen.
-  const cancelledHref = useEffectEvent(() => permissions.includes("orders.process") ? "/dashboard/orders" : "/dashboard/kitchen");
   const wants = useEffectEvent((kind: NoticeKind, fulfillment: string | null | undefined) => wantsOrderNotice(permissions, kind, fulfillment));
   const refreshOrderViews = useEffectEvent(() => {
-    // Order boards follow changes live, so a guest cancelling also takes the ticket off the kitchen screen.
+    // Order boards follow changes live: a new, cancelled or moved order shows up without reloading.
     if (["/dashboard", "/dashboard/orders", "/dashboard/online-orders", "/dashboard/kitchen"].includes(pathname)) router.refresh();
   });
   const unreadCount = notices.filter((notice) => !notice.read).length;
@@ -234,7 +232,7 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
         if (row.id && row.status === "cancelled" && row.customer_cancelled_at && wants("customer_cancelled", row.fulfillment)) {
           const id = `${row.id}:customer_cancelled`;
           if (!noticesRef.current.some((item) => item.id === id)) {
-            publishNotice({ ...toNotice({ ...row, id: row.id }), id, kind: "customer_cancelled", createdAt: row.customer_cancelled_at, href: cancelledHref() });
+            publishNotice({ ...toNotice({ ...row, id: row.id }), id, kind: "customer_cancelled", createdAt: row.customer_cancelled_at, href: "/dashboard/orders" });
           }
           return;
         }
