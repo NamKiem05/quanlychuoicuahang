@@ -93,7 +93,7 @@ function Kpi({ tone, icon, label, value, note }: { tone: string; icon: Parameter
 }
 
 function CustomerTable({ rows }: { rows: CustomerRow[] }) {
-  return <div className="cu-table-wrap"><table className="cu-table">
+  return <div className="cu-table-wrap"><table className="cu-table cu-list">
     <thead><tr><th scope="col">Khách hàng</th><th scope="col">Số điện thoại</th><th scope="col" className="is-num">Số đơn</th>
       <th scope="col" className="is-num">Tổng chi</th><th scope="col">Đơn gần nhất</th><th scope="col"><span className="cu-sr">Xem</span></th></tr></thead>
     <tbody>{rows.map((row) => <tr key={row.key}>
@@ -105,9 +105,9 @@ function CustomerTable({ rows }: { rows: CustomerRow[] }) {
           {row.has_account && <span className="cu-tag">Có tài khoản</span>}
         </span></span></Link></td>
       <td className="cu-phone"><a href={`tel:${row.key}`}>{row.phone}</a></td>
-      <td className="is-num">{row.orders}</td>
-      <td className="is-num"><b>{formatPrice(Number(row.spent))}</b></td>
-      <td><span className="cu-when">{relativeDay(row.last_at)}</span></td>
+      <td className="is-num cu-orders">{row.orders}<span className="cu-m-only"> đơn</span></td>
+      <td className="is-num cu-spent"><b>{formatPrice(Number(row.spent))}</b></td>
+      <td className="cu-last"><span className="cu-when">{relativeDay(row.last_at)}</span></td>
       <td className="cu-go"><Link href={`/dashboard/customers/${row.key}`} aria-label={`Xem ${row.name}`}>›</Link></td>
     </tr>)}</tbody>
   </table></div>;

@@ -116,9 +116,45 @@
   .cu-detail-grid { grid-template-columns: 1fr; }
 }
 
+.cu-m-only { display: none; }
+
 @media (max-width: 640px) {
-  .cu-kpis { grid-template-columns: 1fr; }
+  .cu-page { gap: 14px; }
+  /* Four figures in two short columns instead of four tall rows. */
+  .cu-kpis { gap: 10px; }
+  .cu-kpi { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; border-radius: 14px; }
+  .cu-kpi b { font-size: 19px; }
+  .cu-kpi small { font-size: 12px; }
+  .cu-kpi-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .cu-kpi-icon svg { width: 19px; height: 19px; }
+  .cu-card { padding: 14px; border-radius: 16px; }
   .cu-profile { align-items: flex-start; }
-  .cu-sort { flex: 1 1 100%; }
-  .cu-page .cu-sort select { flex: 1; }
+
+  /* Groups scroll sideways on one line. */
+  .cu-segments { flex-wrap: nowrap; margin: 0 -14px 12px; padding: 0 14px 2px; overflow-x: auto; scrollbar-width: none; }
+  .cu-segments::-webkit-scrollbar { display: none; }
+  .cu-segment { flex: none; padding: 7px 12px; font-size: 13.5px; white-space: nowrap; }
+
+  /* Search on its own line; sort and the button share the next. */
+  .cu-search { flex: 1 1 100%; }
+  .cu-sort { flex: 1 1 0; min-width: 0; }
+  .cu-sort > span { display: none; }
+  .cu-page .cu-sort select { flex: 1; width: 100%; min-width: 0; }
+
+  /* Customer list: one card per customer instead of a wide table.
+     Line 1: avatar, name, tags, ›. Line 2: phone · orders · last order, total on the right. */
+  .cu-list, .cu-list tbody { display: block; }
+  .cu-list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cu-list tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 2px; border-bottom: 1px solid #eef2f7; }
+  .cu-list tr:last-child { border-bottom: 0; }
+  .cu-list td { padding: 0; border: 0; }
+  .cu-list td:first-child { flex: 1 1 calc(100% - 50px); min-width: 0; order: 1; }
+  .cu-list .cu-go { order: 2; }
+  .cu-list .cu-phone { order: 3; padding-left: 50px; font-size: 13px; }
+  .cu-list .cu-orders { order: 4; color: var(--cu-muted); font-size: 13px; }
+  .cu-list .cu-last { order: 5; font-size: 13px; }
+  .cu-list .cu-spent { order: 6; margin-left: auto; }
+  .cu-list :is(.cu-orders, .cu-last)::before { content: "·"; margin-right: 10px; color: var(--cu-muted); }
+  .cu-list .cu-m-only { display: inline; }
+  .cu-who b { overflow-wrap: anywhere; }
 }
