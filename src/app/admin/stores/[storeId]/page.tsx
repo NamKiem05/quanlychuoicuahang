@@ -8,6 +8,7 @@ import { loadServicePlans, planByCode } from "@/lib/merchant-plans";
 import Toast from "@/components/ui/toast";
 import { setStoreModule, resetStoreModule } from "../module-actions";
 import { featureEnabled } from "@/lib/mvp-features";
+import PasswordHelp from "./password-help";
 import "./store-detail.css";
 
 export const metadata = { title: "Chi tiết cửa hàng | Quản trị" };
@@ -94,6 +95,7 @@ export default async function AdminStoreDetail({ params, searchParams }: { param
           {plan.error ? <p className="store-detail-muted">Không tải được thông tin gói.</p> : <><div className="store-detail-plan"><strong>{planName}</strong>{planRow && <span className={planActive ? "is-active" : "is-expired"}>{planActive ? "Còn hiệu lực" : "Đã hết hạn"}</span>}</div>
             <dl className="store-detail-fields store-detail-plan-fields"><div><dt>Thanh toán gần nhất</dt><dd>{date(planRow?.paid_at)}</dd></div><div><dt>Ngày hết hạn</dt><dd>{date(planRow?.valid_until)}</dd></div><div><dt>Ngày bắt đầu sử dụng</dt><dd>Chưa được lưu riêng</dd></div></dl></>}
         </section>
+        <PasswordHelp email={emailUnavailable ? null : email} />
         {featureEnabled("customDomains") && <section className="store-detail-card"><div className="store-detail-card-heading"><div><h2>Tên miền</h2><p>Tên miền đã đăng ký cho cửa hàng</p></div><span aria-hidden="true">◎</span></div>
           {domains.error ? <p className="store-detail-muted">Không tải được tên miền.</p> : domains.data?.length ? <ul className="store-detail-domains">{domains.data.map((domain) => <li key={domain.id}><span>{domain.hostname}</span><small>{domainStatuses[domain.verification_status] ?? domain.verification_status}</small></li>)}</ul> : <p className="store-detail-muted">Chưa có tên miền được đăng ký.</p>}
           <Link className="store-detail-text-link" href="/admin/domains">Quản lý tên miền →</Link>

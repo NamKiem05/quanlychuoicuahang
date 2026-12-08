@@ -46,7 +46,7 @@ export default function StoreActions({ storeId, storeName, status, search, filte
         {status !== "suspended" && action("suspended", "Tạm khóa", true)}
       </>}
       {canDelete && <Link className="store-action-danger" href={`/admin/stores/${storeId}/delete`} onClick={() => setOpen(false)}>Xóa cửa hàng</Link>}
-      <span className="store-action-unavailable" title="Chưa thiết lập quy trình khôi phục mật khẩu">Đặt lại mật khẩu · Sắp có</span>
+      <Link href={`/admin/stores/${storeId}#dat-lai-mat-khau`} onClick={() => setOpen(false)}>Hướng dẫn đặt lại mật khẩu</Link>
       <span className="store-action-unavailable" title="Chưa thiết lập quyền hỗ trợ và nhật ký truy cập">Đăng nhập hỗ trợ · Sắp có</span>
     </div>}
   </div>;
