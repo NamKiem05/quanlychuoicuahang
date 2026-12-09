@@ -206,7 +206,7 @@ Icon xanh sáng lên thành #60a5fa. Nền trạng thái nhạt đổi thành s�
 - **Topbar title** (700, 20px; điện thoại 18px): tên mục menu đang xem, cạnh nút ☰.
 - **Title** (700, 17px): tiêu đề thẻ ("Thông tin cá nhân", "Bảo mật tài khoản") và tiêu đề popover.
 - **Body** (400, 14px; dòng danh sách và ô nhập trên điện thoại 15–16px): nội dung, dòng danh sách, chữ trong form.
-- **Label** (600, 11px, 0.08em, chữ hoa): nhãn nhóm trên thanh menu và nhãn đầu mục, màu Slate Muted.
+- **Label** (600, 11px, 0.08em, chữ hoa): nhãn đầu mục màu Slate Muted; nhãn nhóm trên thanh menu tối dùng `#8190a6` (Slate Muted chỉ đạt 3.7:1 trên nền menu, chưa đủ 4.5:1).
 - **Caption** (500, 12px): thời gian, chữ hướng dẫn, chữ trong chip.
 
 ### Named Rules

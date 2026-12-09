@@ -1,9 +1,9 @@
 /* Admin › Quản lý tài khoản. Scoped to .accounts-overview: shared admin list classes are not used here. */
 .admin-platform-shell .accounts-overview { max-width: 1440px; }
 .admin-platform-shell .accounts-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 4px 0 22px; }
-.admin-platform-shell .accounts-page-heading .dashboard-kicker { margin-bottom: 9px; color: #6380a6; font-size: 11px; letter-spacing: .1em; }
+.admin-platform-shell .accounts-page-heading .dashboard-kicker { margin-bottom: 9px; color: #5a779d; font-size: 11px; letter-spacing: .1em; }
 .admin-platform-shell .accounts-page-heading .admin-page-title { margin: 0; color: #172d4d; font-size: clamp(26px, 3vw, 32px); letter-spacing: -.035em; }
-.admin-platform-shell .accounts-page-heading .dashboard-intro { margin: 8px 0 0; color: #71839c; font-size: 13px; }
+.admin-platform-shell .accounts-page-heading .dashboard-intro { margin: 8px 0 0; color: #657790; font-size: 13px; }
 .admin-platform-shell .accounts-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .admin-platform-shell .accounts-create-button,
 .admin-platform-shell .accounts-secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 17px; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
@@ -28,13 +28,13 @@
 .admin-platform-shell .accounts-stat.is-orange .accounts-stat-icon { background: #fff0e2; color: #e6841e; }
 .admin-platform-shell .accounts-stat.is-red .accounts-stat-icon { background: #ffebee; color: #ce4e61; }
 .admin-platform-shell .accounts-stat-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
-.admin-platform-shell .accounts-stat-copy small { overflow: hidden; color: #6b7f98; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.admin-platform-shell .accounts-stat-copy small { overflow: hidden; color: #62768f; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .admin-platform-shell .accounts-stat-copy strong { color: #1d2d47; font-size: 26px; line-height: 1.1; }
-.admin-platform-shell .accounts-stat-copy > span { overflow: hidden; color: #98a5b6; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-platform-shell .accounts-stat-copy > span { overflow: hidden; color: #697585; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Unverified e-mail notice */
 .admin-platform-shell .accounts-callout { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border: 1px solid #f6dfbf; border-radius: 12px; background: #fffaf2; }
-.admin-platform-shell .accounts-callout > span { display: grid; flex: none; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: #ffe9c9; color: #b4660f; font-size: 13px; font-weight: 800; }
+.admin-platform-shell .accounts-callout > span { display: grid; flex: none; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: #ffe9c9; color: #a45700; font-size: 13px; font-weight: 800; }
 .admin-platform-shell .accounts-callout p { flex: 1; margin: 0; color: #7a5a30; font-size: 12px; line-height: 1.5; }
 .admin-platform-shell .accounts-callout b { color: #6b4515; }
 .admin-platform-shell .accounts-callout a { flex: none; color: #a65a0c; font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -46,7 +46,7 @@
 .admin-platform-shell .accounts-filters :is(input, select):focus { border-color: #86b3ef; outline: 0; box-shadow: 0 0 0 3px #2878e817; }
 .admin-platform-shell .accounts-filters select:disabled { background: #f5f7fa; color: #9aa7b7; }
 .admin-platform-shell .accounts-search-field { position: relative; display: block; }
-.admin-platform-shell .accounts-search-field > span { position: absolute; top: 50%; left: 13px; color: #8a9bb1; font-size: 17px; transform: translateY(-52%); pointer-events: none; }
+.admin-platform-shell .accounts-search-field > span { position: absolute; top: 50%; left: 13px; color: #67778c; font-size: 17px; transform: translateY(-52%); pointer-events: none; }
 .admin-platform-shell .accounts-search-field input { padding-left: 36px; }
 .admin-platform-shell .accounts-filter-actions { display: flex; align-items: center; gap: 14px; }
 .admin-platform-shell .accounts-filter-submit { height: 42px; padding: 0 22px; border: 0; border-radius: 10px; background: #256bd0; color: #fff; box-shadow: 0 6px 15px #246ac823; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -57,42 +57,42 @@
 .admin-platform-shell .accounts-results { border: 1px solid #e3ebf5; border-radius: 15px; background: #fff; box-shadow: 0 6px 25px #263f600d; }
 .admin-platform-shell .accounts-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px; border-bottom: 1px solid #edf1f6; }
 .admin-platform-shell .accounts-results-heading h2 { margin: 0; color: #203654; font-size: 17px; font-weight: 720; }
-.admin-platform-shell .accounts-results-heading p { margin: 4px 0 0; color: #8494a8; font-size: 12px; }
-.admin-platform-shell .accounts-results-heading > span { flex: none; padding: 6px 10px; border-radius: 8px; background: #f0f5fb; color: #617d9f; font-size: 11px; font-weight: 700; }
+.admin-platform-shell .accounts-results-heading p { margin: 4px 0 0; color: #677689; font-size: 12px; }
+.admin-platform-shell .accounts-results-heading > span { flex: none; padding: 6px 10px; border-radius: 8px; background: #f0f5fb; color: #567193; font-size: 11px; font-weight: 700; }
 .admin-platform-shell .accounts-rows { margin: 0; padding: 0; list-style: none; }
 .admin-platform-shell .accounts-row { display: grid; grid-template-columns: minmax(230px, 2.3fr) 120px minmax(120px, 1.2fr) 120px 130px 100px 40px; align-items: center; gap: 16px; padding: 14px 22px; border-bottom: 1px solid #f0f3f8; transition: background .15s; }
 .admin-platform-shell .accounts-rows .accounts-row:hover { background: #f9fbff; }
 .admin-platform-shell .accounts-rows .accounts-row:last-child { border-bottom: 0; }
 .admin-platform-shell .accounts-row:has(.store-actions-trigger[aria-expanded="true"]) { position: relative; z-index: 6; background: #f9fbff; }
-.admin-platform-shell .accounts-row-head { padding-top: 11px; padding-bottom: 11px; background: #f8fafd; color: #8393a8; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.admin-platform-shell .accounts-row-head { padding-top: 11px; padding-bottom: 11px; background: #f8fafd; color: #637286; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 
 .admin-platform-shell .accounts-person { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .admin-platform-shell .accounts-person > div { display: grid; gap: 2px; min-width: 0; }
 .admin-platform-shell .accounts-person a { overflow: hidden; color: #1f3452; font-size: 14px; font-weight: 700; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .admin-platform-shell .accounts-person a:hover { color: #1f66c7; }
 .admin-platform-shell .accounts-person span { overflow: hidden; color: #5f7590; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.admin-platform-shell .accounts-person small { color: #94a3b5; font-size: 11px; }
+.admin-platform-shell .accounts-person small { color: #687687; font-size: 11px; }
 .admin-platform-shell .accounts-avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 12px; background: #edf5ff; color: #3b70b5; font-size: 16px; font-weight: 800; }
 .admin-platform-shell .accounts-avatar.is-suspended { background: #fff0f2; color: #c4485b; }
 
 .admin-platform-shell .accounts-roles { display: flex; flex-wrap: wrap; gap: 5px; }
 .admin-platform-shell .accounts-role { padding: 4px 9px; border-radius: 7px; background: #f1f4f8; color: #5b6b80; font-size: 11px; font-weight: 700; white-space: nowrap; }
-.admin-platform-shell .accounts-role.is-owner { background: #e5f6ee; color: #18805a; }
+.admin-platform-shell .accounts-role.is-owner { background: #e5f6ee; color: #127d57; }
 .admin-platform-shell .accounts-role.is-staff { background: #f0eaff; color: #7050c0; }
 .admin-platform-shell .accounts-stores { display: grid; gap: 3px; min-width: 0; }
 .admin-platform-shell .accounts-stores a { overflow: hidden; color: #2f5d97; font-size: 13px; font-weight: 600; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .admin-platform-shell .accounts-stores a:hover { color: #1f66c7; text-decoration: underline; }
-.admin-platform-shell .accounts-stores small { color: #94a3b5; font-size: 11px; }
+.admin-platform-shell .accounts-stores small { color: #687687; font-size: 11px; }
 .admin-platform-shell .accounts-muted { color: #a3afbe; font-size: 12px; }
 .admin-platform-shell .accounts-verify { font-size: 12px; font-weight: 650; white-space: nowrap; }
 .admin-platform-shell .accounts-verify.is-ok { color: #18805a; }
-.admin-platform-shell .accounts-verify.is-pending { padding: 4px 9px; border-radius: 7px; background: #fff3e2; color: #b4660f; }
+.admin-platform-shell .accounts-verify.is-pending { padding: 4px 9px; border-radius: 7px; background: #fff3e2; color: #a75a00; }
 .admin-platform-shell .accounts-verify.is-none { color: #a3afbe; font-weight: 500; }
 .admin-platform-shell .accounts-activity { display: grid; gap: 3px; color: #3d5370; font-size: 13px; }
-.admin-platform-shell .accounts-activity small { color: #94a3b5; font-size: 11px; }
+.admin-platform-shell .accounts-activity small { color: #687687; font-size: 11px; }
 .admin-platform-shell .accounts-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .admin-platform-shell .accounts-status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
-.admin-platform-shell .accounts-status.is-active { background: #e3f6ee; color: #14835a; }
+.admin-platform-shell .accounts-status.is-active { background: #e3f6ee; color: #047d54; }
 .admin-platform-shell .accounts-status.is-suspended { background: #ffecee; color: #c23d52; }
 .admin-platform-shell .accounts-overview .store-actions { position: relative; }
 .admin-platform-shell .account-actions-copied { position: absolute; z-index: 7; top: 50%; right: calc(100% + 8px); padding: 5px 9px; border-radius: 7px; background: #1f3452; color: #fff; font-size: 11px; white-space: nowrap; transform: translateY(-50%); }
@@ -101,10 +101,10 @@
 .admin-platform-shell .accounts-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 48px 16px; text-align: center; }
 .admin-platform-shell .accounts-empty > span { display: grid; width: 52px; height: 52px; margin-bottom: 6px; place-items: center; border-radius: 15px; background: #edf5ff; color: #3b70b5; font-size: 22px; }
 .admin-platform-shell .accounts-empty b { color: #24385a; font-size: 16px; }
-.admin-platform-shell .accounts-empty p { margin: 0; color: #8494a8; font-size: 13px; }
+.admin-platform-shell .accounts-empty p { margin: 0; color: #677689; font-size: 13px; }
 .admin-platform-shell .accounts-empty a { margin-top: 8px; color: #1f66c7; font-size: 13px; font-weight: 650; }
 .admin-platform-shell .accounts-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-top: 1px solid #edf1f6; }
-.admin-platform-shell .accounts-pagination p { margin: 0; color: #7d8ca0; font-size: 12px; }
+.admin-platform-shell .accounts-pagination p { margin: 0; color: #69778b; font-size: 12px; }
 .admin-platform-shell .accounts-pagination > div { display: flex; align-items: center; gap: 6px; }
 .admin-platform-shell .accounts-pagination :is(a, span) { padding: 7px 12px; border: 1px solid #dce5f0; border-radius: 8px; color: #2f4867; font-size: 12px; font-weight: 650; text-decoration: none; }
 .admin-platform-shell .accounts-pagination a:hover { border-color: #b6cfee; color: #1f66c7; }

@@ -24,7 +24,7 @@
     --sb-bg: #0f172a;
     --sb-edge: #1e293b;
     --sb-text: #cbd5e1;
-    --sb-muted: #64748b;
+    --sb-muted: #8190a6; /* 5.5:1 on --sb-bg (#0f172a) */
     --sb-icon: #94a3b8;
     --sb-hover: rgb(255 255 255 / 6%);
     --sb-active: rgb(255 255 255 / 9%);

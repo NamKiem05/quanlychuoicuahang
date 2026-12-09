@@ -27,7 +27,7 @@
 .content-card-heading > span:not(.content-badge) { color: var(--content-muted); font-size: 12.5px; }
 .content-side > p { margin: 6px 0 14px; color: var(--content-muted); font-size: 13px; line-height: 1.5; }
 .content-empty { margin: 14px 0 0; color: var(--content-muted); font-size: 13px; }
-.content-meta { display: block; color: #8193a8; font-size: 11.5px; }
+.content-meta { display: block; color: #67788c; font-size: 11.5px; }
 .content-note { display: block; margin-top: 6px; color: #9a5b05; font-size: 12px; }
 .content-status { margin: 8px 0 14px; color: var(--content-muted); font-size: 13px; }
 
@@ -40,7 +40,7 @@
 .content-form label { display: grid; gap: 6px; color: var(--content-ink); font-size: 13px; font-weight: 600; }
 .content-form :is(input:not([type="checkbox"], [type="radio"]), textarea) { width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #cfdbe8; border-radius: 9px; background: #fff; color: var(--content-ink); font: inherit; font-size: 14px; font-weight: 400; }
 .content-form textarea { resize: vertical; line-height: 1.5; }
-.content-form label small { color: #8193a8; font-size: 11.5px; font-weight: 400; }
+.content-form label small { color: #67788c; font-size: 11.5px; font-weight: 400; }
 .content-form .content-check { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .content-form .content-check input { width: 17px; height: 17px; accent-color: var(--content-blue); }
 .content-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -62,9 +62,9 @@
 /* FAQ list */
 .content-faq-list { display: grid; gap: 0; margin: 12px 0 0; padding: 0; list-style: none; }
 .content-faq-row { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid #edf1f6; scroll-margin-top: 90px; }
-.content-faq-row[data-hidden] .content-faq-body > :is(.content-faq-title h3, p) { color: #8193a8; }
+.content-faq-row[data-hidden] .content-faq-body > :is(.content-faq-title h3, p) { color: #67788c; }
 .content-faq-order { display: grid; flex: none; justify-items: center; align-content: start; gap: 4px; width: 34px; }
-.content-faq-order > span { color: #8193a8; font-size: 12px; font-weight: 700; }
+.content-faq-order > span { color: #67788c; font-size: 12px; font-weight: 700; }
 .content-faq-order button { display: grid; width: 30px; height: 28px; place-items: center; padding: 0; border: 1px solid var(--content-line); border-radius: 7px; background: #fff; color: var(--content-blue); cursor: pointer; }
 .content-faq-order button:disabled { opacity: .35; cursor: default; }
 .content-page .content-faq-order button svg { width: 15px; height: 15px; color: inherit; }

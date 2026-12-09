@@ -1,38 +1,38 @@
 /* Admin › Vai trò và phân quyền */
 .roles-page { max-width: 1440px; }
 .roles-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 4px 0 18px; }
-.roles-heading .dashboard-kicker { margin-bottom: 8px; color: #6380a6; font-size: 11px; letter-spacing: .1em; }
+.roles-heading .dashboard-kicker { margin-bottom: 8px; color: #5a779d; font-size: 11px; letter-spacing: .1em; }
 .roles-heading .admin-page-title { margin: 0; color: #172d4d; font-size: clamp(26px, 3vw, 32px); letter-spacing: -.035em; }
-.roles-heading p { margin: 8px 0 0; color: #6f8299; font-size: 14px; }
+.roles-heading p { margin: 8px 0 0; color: #63768d; font-size: 14px; }
 .roles-secondary { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1px solid #d5e1ef; border-radius: 10px; background: #fff; color: #2f4867; font-size: 13.5px; font-weight: 700; text-decoration: none; }
 .roles-secondary:hover { border-color: #a9c8f2; color: #1d5fd1; }
 
 .roles-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
 .roles-steps > div { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #e3ebf5; border-radius: 13px; background: #fff; }
 .roles-steps b { display: grid; flex: none; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: #e8f0ff; color: #1d5fd1; font-size: 13px; }
-.roles-steps p { margin: 0; color: #6f8299; font-size: 12.5px; line-height: 1.5; }
+.roles-steps p { margin: 0; color: #63768d; font-size: 12.5px; line-height: 1.5; }
 .roles-steps strong { display: block; margin-bottom: 2px; color: #1f3452; font-size: 13.5px; }
 
 .roles-panel { margin-bottom: 18px; border: 1px solid #e3ebf5; border-radius: 15px; background: #fff; box-shadow: 0 6px 24px #1c40600b; }
 .roles-panel-heading { padding: 20px 22px 12px; }
 .roles-panel-heading h2 { margin: 0; color: #172f4f; font-size: 17px; font-weight: 720; }
-.roles-panel-heading p { margin: 4px 0 0; color: #7d8fa5; font-size: 13px; line-height: 1.5; }
+.roles-panel-heading p { margin: 4px 0 0; color: #66778c; font-size: 13px; line-height: 1.5; }
 .roles-grant .admin-admin-grant-form { padding: 0 22px 20px; }
-.roles-empty { margin: 0; padding: 26px; color: #7d8fa5; font-size: 13.5px; text-align: center; }
+.roles-empty { margin: 0; padding: 26px; color: #66778c; font-size: 13.5px; text-align: center; }
 
 .roles-table-wrap { overflow-x: auto; }
 .roles-matrix { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 13px; }
 .roles-matrix thead th { padding: 12px 10px; border-block: 1px solid #edf1f6; background: #f8fafd; color: #3a5070; font-size: 12px; font-weight: 700; text-align: center; vertical-align: bottom; }
 .roles-matrix thead th:first-child { text-align: left; }
 .roles-matrix thead th span { display: block; }
-.roles-matrix thead th small { display: block; margin-top: 2px; color: #94a3b5; font-size: 11px; font-weight: 500; }
+.roles-matrix thead th small { display: block; margin-top: 2px; color: #687687; font-size: 11px; font-weight: 500; }
 .roles-matrix tbody th { padding: 11px 16px 11px 22px; border-bottom: 1px solid #f0f3f8; text-align: left; font-weight: 400; }
 .roles-matrix tbody th b { display: block; color: #1f3452; font-size: 13.5px; }
-.roles-matrix tbody th small { color: #8494a8; font-size: 12px; }
+.roles-matrix tbody th small { color: #677689; font-size: 12px; }
 .roles-matrix td { padding: 8px; border-bottom: 1px solid #f0f3f8; text-align: center; }
 .roles-matrix tbody tr:hover { background: #f9fbff; }
-.roles-yes { display: inline-grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: #e3f6ee; color: #14835a; font-weight: 800; }
-.roles-no { color: #c2cad6; }
-.roles-admin-only td { color: #6f8299; font-size: 12.5px; font-style: italic; }
+.roles-yes { display: inline-grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: #e3f6ee; color: #047d54; font-weight: 800; }
+.roles-no { color: #707782; }
+.roles-admin-only td { color: #63768d; font-size: 12.5px; font-style: italic; }
 
 @media (max-width: 900px) { .roles-steps { grid-template-columns: 1fr; } }

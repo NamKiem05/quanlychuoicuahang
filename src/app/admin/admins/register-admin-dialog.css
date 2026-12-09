@@ -31,23 +31,23 @@
 .admin-registration-heading-main { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
 .admin-registration-heading-icon { display: grid; flex: 0 0 48px; width: 48px; height: 48px; place-items: center; border: 1px solid #d8e8ff; border-radius: 14px; background: #eaf3ff; color: #2c70ce; }
 .admin-registration-heading-icon svg { width: 25px; height: 25px; }
-.admin-registration-eyebrow { display: block; margin: 1px 0 5px; color: #7290b5; font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+.admin-registration-eyebrow { display: block; margin: 1px 0 5px; color: #5b789c; font-size: 11px; font-weight: 800; letter-spacing: .1em; }
 .admin-registration-heading h2 { color: #1d3454; font-size: 22px; letter-spacing: -.03em; }
-.admin-registration-heading p { margin-top: 6px; color: #7b8da4; font-size: 12px; line-height: 1.5; }
-.admin-registration-close { width: 34px; height: 34px; border: 1px solid #e3eaf3; border-radius: 10px; background: #fff; color: #8394aa; font-size: 22px; }
+.admin-registration-heading p { margin-top: 6px; color: #67788e; font-size: 12px; line-height: 1.5; }
+.admin-registration-close { width: 34px; height: 34px; border: 1px solid #e3eaf3; border-radius: 10px; background: #fff; color: #66768b; font-size: 22px; }
 .admin-registration-close:hover { background: #f0f5fb; color: #365a86; }
 .admin-registration-content form { padding: 23px 28px 25px; }
 .admin-registration-fields { gap: 16px; }
 .admin-registration-section-heading { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin-bottom: 1px; }
-.admin-registration-section-heading > span { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: #edf4ff; color: #497bc0; font-size: 11px; font-weight: 800; }
-.admin-registration-section-heading > div { display: grid; gap: 3px; }.admin-registration-section-heading strong { color: #2b4160; font-size: 13px; }.admin-registration-section-heading small { color: #94a3b5; font-size: 11px; }
+.admin-registration-section-heading > span { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: #edf4ff; color: #3d6fb3; font-size: 11px; font-weight: 800; }
+.admin-registration-section-heading > div { display: grid; gap: 3px; }.admin-registration-section-heading strong { color: #2b4160; font-size: 13px; }.admin-registration-section-heading small { color: #687687; font-size: 11px; }
 .admin-registration-section-heading.admin-registration-security { margin-top: 3px; padding-top: 19px; border-top: 1px solid #edf1f6; }
 .admin-registration-fields label { gap: 8px; color: #435a77; font-size: 12px; font-weight: 700; }
 .admin-registration-fields :is(input, select) { min-height: 44px; padding: 10px 12px; border: 1px solid #dce5f0; border-radius: 10px; color: #263d5d; font-size: 13px; transition: border-color .15s, box-shadow .15s; }
 .admin-registration-fields :is(input, select)::placeholder { color: #a5b2c2; }.admin-registration-fields :is(input, select):focus { border-color: #75a8ed; box-shadow: 0 0 0 3px #eaf3ff; }
 .admin-registration-full { grid-column: 1 / -1; }
-.admin-registration-help { display: flex; align-items: flex-start; gap: 10px; padding: 12px 13px; border: 1px solid #deebfa; border-radius: 10px; background: #f4f8ff; color: #5e799d; }
-.admin-registration-help > span { display: grid; flex: 0 0 17px; width: 17px; height: 17px; place-items: center; border: 1px solid #84a9d7; border-radius: 50%; color: #5c8bc7; font-size: 11px; font-weight: 700; }.admin-registration-help p { margin: 0; font-size: 11px; line-height: 1.6; }
-.admin-registration-email-note { margin: -5px 0 0; color: #90a0b3; font-size: 11px; line-height: 1.5; }
+.admin-registration-help { display: flex; align-items: flex-start; gap: 10px; padding: 12px 13px; border: 1px solid #deebfa; border-radius: 10px; background: #f4f8ff; color: #587397; }
+.admin-registration-help > span { display: grid; flex: 0 0 17px; width: 17px; height: 17px; place-items: center; border: 1px solid #84a9d7; border-radius: 50%; color: #4876b0; font-size: 11px; font-weight: 700; }.admin-registration-help p { margin: 0; font-size: 11px; line-height: 1.6; }
+.admin-registration-email-note { margin: -5px 0 0; color: #677688; font-size: 11px; line-height: 1.5; }
 .admin-registration-actions { margin-top: 22px; padding-top: 19px; border-top: 1px solid #edf1f6; }.admin-registration-actions button { min-height: 42px; padding-inline: 19px; border-radius: 9px; }
 @media (max-width: 520px) { .admin-registration-heading { padding: 20px 18px; }.admin-registration-heading-icon { flex-basis: 42px; width: 42px; height: 42px; }.admin-registration-content form { padding: 20px 18px; }.admin-registration-fields { gap: 14px; }.admin-registration-fields :is(input, select) { font-size: 16px; }.admin-registration-actions button { flex: 1; } }

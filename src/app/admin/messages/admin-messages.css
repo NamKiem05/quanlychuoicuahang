@@ -78,7 +78,7 @@
 .msg-row.is-own .msg-bubble { background: #e5efff; }
 .msg-sender { display: block; margin-bottom: 2px; color: var(--msg-muted); font-size: 12px; }
 .msg-bubble p { margin: 0; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; }
-.msg-bubble time { display: block; margin-top: 3px; color: #9ca3af; font-size: 11px; }
+.msg-bubble time { display: block; margin-top: 3px; color: #6f7681; font-size: 11px; }
 .msg-row.is-own .msg-bubble time { text-align: right; }
 .msg-bubble .chat-file-link button { font-size: 13px; }
 

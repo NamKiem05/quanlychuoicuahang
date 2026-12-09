@@ -1,9 +1,9 @@
 /* Admin › Bảo mật */
 .security-page { max-width: 1440px; }
 .security-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 4px 0 20px; }
-.security-heading .dashboard-kicker { margin-bottom: 8px; color: #6380a6; font-size: 11px; letter-spacing: .1em; }
+.security-heading .dashboard-kicker { margin-bottom: 8px; color: #5a779d; font-size: 11px; letter-spacing: .1em; }
 .security-heading .admin-page-title { margin: 0; color: #172d4d; font-size: clamp(26px, 3vw, 32px); letter-spacing: -.035em; }
-.security-heading p { margin: 8px 0 0; color: #6f8299; font-size: 14px; }
+.security-heading p { margin: 8px 0 0; color: #63768d; font-size: 14px; }
 .security-secondary { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1px solid #d5e1ef; border-radius: 10px; background: #fff; color: #2f4867; font-size: 13.5px; font-weight: 700; text-decoration: none; }
 .security-secondary:hover { border-color: #a9c8f2; color: #1d5fd1; }
 
@@ -12,25 +12,25 @@
 .security-stats > a:hover { border-color: #b6cfee; }
 .security-stats small { color: #61768f; font-size: 12.5px; font-weight: 650; }
 .security-stats strong { color: #172f4f; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.security-stats span { color: #98a6b7; font-size: 12px; }
+.security-stats span { color: #697686; font-size: 12px; }
 
 .security-panel { margin-top: 18px; padding: 20px 22px; border: 1px solid #e3ebf5; border-radius: 15px; background: #fff; box-shadow: 0 6px 24px #1c40600b; scroll-margin-top: 90px; }
 .security-panel > header { margin-bottom: 12px; }
 .security-panel h2 { margin: 0; color: #172f4f; font-size: 17px; font-weight: 720; }
-.security-panel header p { margin: 4px 0 0; color: #7d8fa5; font-size: 13px; }
+.security-panel header p { margin: 4px 0 0; color: #66778c; font-size: 13px; }
 
 .security-protections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .security-protections li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "mark copy state" "mark copy more"; align-items: center; gap: 4px 12px; padding: 12px 14px; border: 1px solid #e8eef5; border-radius: 12px; background: #fbfcfe; }
-.security-mark { display: grid; grid-area: mark; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #e3f6ee; color: #14835a; font-size: 14px; font-weight: 800; }
+.security-mark { display: grid; grid-area: mark; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #e3f6ee; color: #047d54; font-size: 14px; font-weight: 800; }
 .security-protections li > div { display: grid; grid-area: copy; gap: 3px; min-width: 0; }
 .security-protections b { color: #1f3452; font-size: 14px; }
-.security-protections small { color: #6f8299; font-size: 12.5px; line-height: 1.45; }
-.security-state { grid-area: state; justify-self: end; padding: 3px 9px; border-radius: 99px; background: #e3f6ee; color: #14835a; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.security-protections small { color: #63768d; font-size: 12.5px; line-height: 1.45; }
+.security-state { grid-area: state; justify-self: end; padding: 3px 9px; border-radius: 99px; background: #e3f6ee; color: #047d54; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .security-more { grid-area: more; justify-self: end; color: #1d5fd1; font-size: 12.5px; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .security-more:hover { text-decoration: underline; }
 .security-protections li[data-state="provider"] :is(.security-mark, .security-state) { background: #e8f0ff; color: #1d5fd1; }
 .security-protections li[data-state="off"] { border-style: dashed; background: #fff; }
-.security-protections li[data-state="off"] :is(.security-mark, .security-state) { background: #fff3e2; color: #b4660f; }
+.security-protections li[data-state="off"] :is(.security-mark, .security-state) { background: #fff3e2; color: #a75a00; }
 
 .security-tabs { display: flex; gap: 6px; margin-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
 .security-tabs a { flex: none; padding: 7px 14px; border: 1px solid #dfe7f1; border-radius: 99px; color: #3a5070; font-size: 13px; font-weight: 650; text-decoration: none; }
@@ -50,11 +50,11 @@
 .security-log-copy b { overflow: hidden; color: #1f3452; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .security-log-copy b a { color: inherit; text-decoration: none; }
 .security-log-copy b a:hover { color: #1d5fd1; text-decoration: underline; }
-.security-log-copy small { overflow: hidden; color: #6f8299; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
-.security-log-meta { display: grid; justify-items: end; gap: 2px; color: #7d8fa5; font-size: 12px; text-align: right; }
+.security-log-copy small { overflow: hidden; color: #63768d; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.security-log-meta { display: grid; justify-items: end; gap: 2px; color: #66778c; font-size: 12px; text-align: right; }
 .security-log-meta span { max-width: 220px; overflow: hidden; color: #2f4867; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.security-empty { margin: 8px 0; padding: 26px; border-radius: 12px; background: #f7faff; color: #7d8fa5; font-size: 13.5px; text-align: center; }
-.security-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; color: #71849d; font-size: 13px; }
+.security-empty { margin: 8px 0; padding: 26px; border-radius: 12px; background: #f7faff; color: #637489; font-size: 13.5px; text-align: center; }
+.security-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; color: #657891; font-size: 13px; }
 .security-pagination > div { display: flex; gap: 8px; }
 .security-pagination a { padding: 6px 12px; border: 1px solid #dce5f0; border-radius: 8px; color: #2f4867; font-weight: 650; text-decoration: none; }
 .security-page :is(a, button):focus-visible { outline: 2px solid #80b3f6; outline-offset: 2px; }

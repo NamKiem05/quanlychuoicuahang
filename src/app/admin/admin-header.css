@@ -6,7 +6,7 @@
 .gd-header :is(button,a):hover { background:#edf3fb; }
 .gd-crumb { display:flex; min-width:0; overflow:hidden; align-items:center; flex:1; font-size:13px; }
 .gd-crumb span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.gd-crumb i { margin:0 7px; color:#8a96a9; }
+.gd-crumb i { margin:0 7px; color:#6a7587; }
 .gd-crumb a,.gd-pop small { color:#536783; }
 .gd-anchor { position:relative; }
 .gd-find>button { background:#f4f7fb; border:1px solid #dee6f1; padding:0 12px; font-size:13px; color:#4e617b; }
@@ -79,9 +79,9 @@
   font-weight: 650;
 }
 .gd-header .gd-crumb b[aria-current="page"] { color: #1c2f49; }
-.gd-header .gd-crumb a { color: #718198; font-weight: 550; text-decoration: none; }
+.gd-header .gd-crumb a { color: #65758c; font-weight: 550; text-decoration: none; }
 .gd-header .gd-crumb a:hover { color: #216bd0; }
-.gd-header .gd-crumb i { margin-inline: 9px; color: #b6c1cf; font-style: normal; }
+.gd-header .gd-crumb i { margin-inline: 9px; color: #6d7784; font-style: normal; }
 .gd-header .gd-find > button {
   width: min(320px, 27vw);
   min-height: 40px;
@@ -89,7 +89,7 @@
   border-color: #e2e9f2;
   border-radius: 11px;
   background: #f7f9fc;
-  color: #718198;
+  color: #637289;
   transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
 }
 .gd-header .gd-find > button:hover {
@@ -105,7 +105,7 @@
   color: #8795a7;
   box-shadow: 0 1px 0 #dce3ed;
 }
-.gd-header .gd-quick { border-color: transparent; background: transparent; color: #718198; }
+.gd-header .gd-quick { border-color: transparent; background: transparent; color: #65758c; }
 .gd-header .gd-account {
   max-width: 225px;
   min-height: 44px;
@@ -125,7 +125,7 @@
   box-shadow: 0 2px 5px #214d7c12;
 }
 .gd-header .gd-account b { color: #293d58; font-size: 12px; }
-.gd-header .gd-account small { margin-top: 2px; color: #8290a3; font-size: 11px; }
+.gd-header .gd-account small { margin-top: 2px; color: #687588; font-size: 11px; }
 .gd-header .gd-icon sup {
   top: 2px;
   right: 1px;

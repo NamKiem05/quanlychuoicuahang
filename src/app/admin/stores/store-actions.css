@@ -8,5 +8,5 @@
 .admin-platform-shell .store-actions-menu a:hover, .admin-platform-shell .store-actions-menu button:hover { background: #f1f6fd; }
 .admin-platform-shell .store-actions-menu .store-action-danger { color: #c43a4c; }
 .admin-platform-shell .store-actions-menu .store-action-danger:hover { background: #fff1f2; }
-.admin-platform-shell .store-actions-menu .store-action-unavailable { display: block; padding: 10px 11px; color: #9da9b8; font-size: 11px; }
+.admin-platform-shell .store-actions-menu .store-action-unavailable { display: block; padding: 10px 11px; color: #6a7684; font-size: 11px; }
 .admin-platform-shell .store-actions-menu.is-up { top: auto; bottom: calc(100% + 5px); }

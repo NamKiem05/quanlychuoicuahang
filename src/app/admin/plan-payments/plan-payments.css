@@ -64,7 +64,7 @@
 .plan-review { display: grid; gap: 14px; margin-bottom: 22px; padding: 20px; border: 1px solid #f1d9a6; border-radius: 16px; background: #fffaf0; scroll-margin-top: 90px; }
 .plan-review-heading h2 { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--payments-ink); font-size: 18px; }
 .plan-review-heading p { max-width: 760px; margin: 6px 0 0; color: var(--payments-muted); font-size: 13.5px; line-height: 1.5; }
-.plan-review-count { display: inline-grid; min-width: 28px; height: 26px; place-items: center; padding: 0 8px; border-radius: 999px; background: #e8a33a; color: #fff; font-size: 13px; font-weight: 800; }
+.plan-review-count { display: inline-grid; min-width: 28px; height: 26px; place-items: center; padding: 0 8px; border-radius: 999px; background: #e8a33a; color: #424242; font-size: 13px; font-weight: 800; }
 .plan-review-count[data-empty] { background: #d1dbe8; color: var(--payments-muted); }
 .plan-review-empty { margin: 0; color: var(--payments-muted); font-size: 14px; }
 .plan-review-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }

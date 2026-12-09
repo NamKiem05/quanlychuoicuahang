@@ -13,7 +13,7 @@
 .mon-err-list li[data-status="resolved"], .mon-err-list li[data-status="ignored"] { opacity: .7; }
 .mon-err-main { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; }
 .mon-err-main:hover code { color: #1d5fd1; }
-.mon-err-code { display: grid; flex: 0 0 46px; height: 32px; place-items: center; border-radius: 8px; background: #fff4e2; color: #b4660f; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mon-err-code { display: grid; flex: 0 0 46px; height: 32px; place-items: center; border-radius: 8px; background: #fff4e2; color: #aa5d00; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .mon-err-code[data-tone="critical"] { background: #ffecee; color: #c23d52; }
 .mon-err-copy { display: grid; gap: 3px; min-width: 0; }
 .mon-err-copy code { overflow: hidden; color: var(--mon-ink); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }

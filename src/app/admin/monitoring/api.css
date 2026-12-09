@@ -2,9 +2,9 @@
 .mon-api-route { display: inline-flex; align-items: center; gap: 8px; max-width: 420px; min-width: 0; }
 .mon-api-route code { overflow: hidden; color: var(--mon-ink); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; text-overflow: ellipsis; }
 .mon-api-method { flex: none; min-width: 48px; padding: 2px 7px; border-radius: 6px; background: #e8f0ff; color: #1d5fd1; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; font-weight: 800; text-align: center; }
-.mon-api-method[data-method="GET"] { background: #e3f6ee; color: #14835a; }
+.mon-api-method[data-method="GET"] { background: #e3f6ee; color: #047d54; }
 .mon-api-method[data-method="DELETE"] { background: #ffecee; color: #c23d52; }
-.mon-api-method[data-method="PUT"], .mon-api-method[data-method="PATCH"] { background: #fff3e2; color: #b4660f; }
+.mon-api-method[data-method="PUT"], .mon-api-method[data-method="PATCH"] { background: #fff3e2; color: #a75a00; }
 .mon-api-5xx { color: var(--mon-critical); }
 .mon-api-time { color: var(--mon-ink-2); }
 .mon-api-empty { color: var(--mon-ink-2); font-size: 13.5px; line-height: 1.6; }
