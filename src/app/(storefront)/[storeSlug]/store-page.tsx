@@ -203,7 +203,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     variants: (variantRows ?? []).filter((variant: { product_id: string }) => variant.product_id === product.id).map((variant: { id: string; attributes: Record<string, string>; price_vnd: number; stock_quantity: number }) => ({ id: variant.id, attributes: variant.attributes, price: Number(variant.price_vnd), stock: variant.stock_quantity })),
     };
   });
-  // MVP: reviews are switched off, so the storefront shows none.
+  // Shown only while the reviews feature is on (src/lib/mvp-features.ts).
   const reviews: StorefrontReview[] = (featureEnabled("reviews") ? reviewRows ?? [] : []).map((review) => ({
     id: review.id,
     productId: review.product_id,
@@ -213,6 +213,18 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     body: review.body,
     createdAt: review.created_at,
   }));
+  // Published reviews per star (index 0 = 1 star) for the summary above the list. Only the newest
+  // 100 are loaded, so a store with more gets each star counted on the server instead.
+  const reviewCounts = [1, 2, 3, 4, 5].map((star) => reviews.filter((review) => review.rating === star).length);
+  if (reviews.length >= 100) {
+    const starCounts = await Promise.all([1, 2, 3, 4, 5].map((star) => supabase
+      .from("reviews")
+      .select("id", { count: "exact", head: true })
+      .eq("store_id", store.id)
+      .eq("status", "published")
+      .eq("rating", star)));
+    starCounts.forEach(({ count, error }, index) => { if (!error && count !== null) reviewCounts[index] = count; });
+  }
 
   // MVP: food stores deliver themselves for a flat fee, never through GHN.
   const { data: ghnCheckoutEnabled } = store.delivery_enabled && featureEnabled("ghn")
@@ -305,6 +317,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
       products={products}
       bestsellerIds={bestsellerIds ?? []}
       reviews={reviews}
+      reviewCounts={reviewCounts}
       themeSections={useThemeLayout ? sections : null}
       themeEntry={{ category, search, productId: product?.id, cart: page?.kind === "cart", fullMenu: Boolean(themePage || category || inputs?.catalog === "1") }}
       initialTimestamp={new Date().getTime()}

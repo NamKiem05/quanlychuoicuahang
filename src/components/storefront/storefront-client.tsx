@@ -116,6 +116,8 @@ export type StorefrontData = {
   products: StorefrontProduct[];
   bestsellerIds?: string[];
   reviews: StorefrontReview[];
+  /** Published reviews per star, index 0 = 1 star (all of them, not only the loaded list). */
+  reviewCounts?: number[];
   initialTimestamp: number;
   themeSections?: ReactNode;
   storefrontHomeHref?: string;
@@ -175,7 +177,7 @@ function StoreClosedNotice({ paused, nextOpening, onDismiss }: {
   );
 }
 
-export default function StorefrontClient({ store, categories, products, bestsellerIds = [], reviews, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry, cartAppearance, detailAppearance, retailNavigation, retailBrand, retailCartIcon, storefrontHomeHref, view }: StorefrontData) {
+export default function StorefrontClient({ store, categories, products, bestsellerIds = [], reviews, reviewCounts, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry, cartAppearance, detailAppearance, retailNavigation, retailBrand, retailCartIcon, storefrontHomeHref, view }: StorefrontData) {
   const ordersView = view === "orders";
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
@@ -1197,6 +1199,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
             <h2>Đánh giá khách hàng</h2>
             {reviews.length > 1 && <button className="storefront-section-link" type="button" aria-expanded={showAllReviews} aria-controls="storefront-review-list" onClick={() => setShowAllReviews((expanded) => !expanded)}>{showAllReviews ? "Thu gọn" : "Xem thêm"} <span aria-hidden="true">{showAllReviews ? "↑" : "→"}</span></button>}
           </div>
+          {reviews.length > 0 && <ReviewSummary counts={reviewCounts ?? [1, 2, 3, 4, 5].map((star) => reviews.filter((review) => review.rating === star).length)} />}
           {reviews.length > 0 ? (
             <div className="review-grid" id="storefront-review-list">
               {reviews.slice(0, showAllReviews ? 12 : 1).map((review) => {
@@ -1562,5 +1565,36 @@ export default function StorefrontClient({ store, categories, products, bestsell
         </div>
       )}
     </main>
+  );
+}
+
+/** Average, total and the share of each star above the review list. */
+function ReviewSummary({ counts }: { counts: number[] }) {
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  if (!total) return null;
+  const average = counts.reduce((sum, count, index) => sum + count * (index + 1), 0) / total;
+  const rounded = Math.round(average * 10) / 10;
+  return (
+    <div className="review-summary">
+      <div className="review-summary-score">
+        <strong>{rounded.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
+        <span className="review-summary-stars" aria-hidden="true">
+          <span className="review-summary-stars-fill" style={{ width: `${(average / 5) * 100}%` }}>★★★★★</span>★★★★★
+        </span>
+        <small>{total.toLocaleString("vi-VN")} đánh giá</small>
+      </div>
+      <ul className="review-summary-bars" aria-label={`Trung bình ${rounded} trên 5 sao từ ${total} đánh giá`}>
+        {[5, 4, 3, 2, 1].map((star) => {
+          const share = Math.round((counts[star - 1] / total) * 100);
+          return (
+            <li key={star} aria-label={`${star} sao: ${share}% (${counts[star - 1]} đánh giá)`}>
+              <span aria-hidden="true">{star} ★</span>
+              <span className="review-summary-track" aria-hidden="true"><span style={{ width: `${share}%` }} /></span>
+              <span aria-hidden="true">{share}%</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

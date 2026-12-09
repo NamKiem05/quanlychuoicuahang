@@ -99,6 +99,18 @@
 .storefront-home .public-review-card p { margin: 4px 0; color: var(--storefront-muted); font-size: 13px; }
 .storefront-home .public-review-card footer { min-height: 0; flex-wrap: wrap; justify-content: flex-start; gap: 4px 8px; padding: 5px 0 0; color: var(--storefront-muted); font-size: 11px; }
 .storefront-home .public-review-card time { color: inherit; }
+/* Review summary: average + stars + total on the left, share of each star on the right. */
+.storefront-home .review-summary { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; margin-bottom: 14px; padding: 14px 16px; border: 1px solid var(--storefront-line); border-radius: var(--store-style-radius, 12px); background: #fff; }
+.storefront-home .review-summary-score { display: grid; justify-items: center; gap: 4px; min-width: 92px; }
+.storefront-home .review-summary-score strong { color: var(--storefront-text); font-size: 36px; font-weight: 800; line-height: 1; }
+.storefront-home .review-summary-score small { color: var(--storefront-muted); font-size: 12px; white-space: nowrap; }
+.storefront-home .review-summary-stars { position: relative; display: inline-block; color: #d6dbe3; font-size: 16px; line-height: 1; letter-spacing: .04em; white-space: nowrap; }
+.storefront-home .review-summary-stars-fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: #f5a524; }
+.storefront-home .review-summary-bars { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.storefront-home .review-summary-bars li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 36px; align-items: center; gap: 8px; color: var(--storefront-muted); font-size: 12px; }
+.storefront-home .review-summary-bars li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.storefront-home .review-summary-track { height: 8px; overflow: hidden; border-radius: 999px; background: #eef1f5; }
+.storefront-home .review-summary-track > span { display: block; height: 100%; border-radius: inherit; background: #f5a524; }
 .storefront-review-image { width: clamp(54px, 8vw, 88px); height: auto; flex: none; aspect-ratio: 1; border-radius: 8px; object-fit: cover; }
 .storefront-home > .story-strip { min-height: 0; flex-wrap: wrap; margin-inline: var(--storefront-gutter); padding: 18px; border: 0; background: transparent; }
 .storefront-home .story-strip h2 { margin: 0; color: var(--green); font-size: clamp(17px, 2.5vw, 21px); font-weight: 700; }
