@@ -286,7 +286,8 @@ Màu của website khách do quán quyết định. CSS không bao giờ viết 
 |---|---|---|
 | `--accent` | nút đặt món, nút thêm món, giá món, huy hiệu "Bán chạy", mục đang chọn, viền focus của ô tìm kiếm | `sf-preset-accent` #16863f |
 | `--green` | tông đậm của màu quán: chữ tiêu đề có màu, icon, nút tròn giỏ hàng, nền dải khuyến mãi, viền focus chung | `sf-preset-dark` #0b3d1d |
-| `--theme-soft` | nền nhạt: hero, ô ảnh danh mục, ô ảnh món khi chưa có ảnh, nút tròn trên header | `sf-preset-soft` #e9fbf0 |
+| `--theme-soft` | nền nhạt: hero, ô ảnh danh mục, ô ảnh món khi chưa có ảnh | `sf-preset-soft` #e9fbf0 |
+| `--accent-ink` | chữ và icon trên header (header tô nền `--accent`); nút tròn trên header là `--accent-ink` 18% | trắng; màu tự chọn dưới 3:1 với chữ trắng thì #111827 |
 
 - **10 màu có sẵn** (`data-theme` trong `globals.css`): green, orange, blue, rose, red, amber, teal, purple, brown, charcoal. Mỗi màu đã được chỉnh để chữ trắng trên `--accent` đạt từ 4.5:1.
 - **Màu tự chọn** (`stores.brand_color`): `src/lib/brand-color.ts` suy ra `--green` (pha 55% với đen) và `--theme-soft` (pha 90% với trắng), rồi gán inline để thắng màu có sẵn. Form cảnh báo khi chữ trắng trên màu đó dưới 4.5:1, nhưng vẫn cho quán lưu.

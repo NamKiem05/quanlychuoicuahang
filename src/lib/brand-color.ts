@@ -37,6 +37,14 @@ export function whiteTextContrast(hex: string) {
   return 1.05 / (luminance + 0.05);
 }
 
+/**
+ * Text colour for a brand-colour header: white while it keeps 3:1 (the header text is bold and
+ * saturated mid-tones such as orange look cleaner with white), near-black on light colours.
+ */
+export function brandInkColor(hex: string) {
+  return whiteTextContrast(hex) >= 3 ? "#ffffff" : "#111827";
+}
+
 /** Inline CSS variables for a brand colour, or nothing when the store uses a preset. */
 export function brandColorStyle(value: string | null | undefined): CSSProperties {
   const hex = normalizeBrandColor(value);
@@ -45,5 +53,6 @@ export function brandColorStyle(value: string | null | undefined): CSSProperties
     "--accent": hex,
     "--green": mix(hex, 0, 0.55),
     "--theme-soft": mix(hex, 255, 0.9),
+    "--accent-ink": brandInkColor(hex),
   } as CSSProperties;
 }

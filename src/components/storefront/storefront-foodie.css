@@ -12,6 +12,19 @@ body:has(main.storefront-home:not(.is-retail)) { background: #fff; }
 .storefront-home > .site-header .cart-button { background: var(--theme-soft); color: var(--green); }
 .storefront-home > .site-header .cart-button:hover { background: color-mix(in srgb, var(--accent) 16%, white); }
 .storefront-home > .site-header .cart-count { top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid #fff; border-radius: 999px; background: #e11d2a; color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+/* Header in the shop's colour. Text and icons use --accent-ink: white for the presets (all tuned to
+   4.5:1 with white), white or near-black for a custom colour (src/lib/brand-color.ts). */
+.storefront-home > header.site-header, .storefront-home > header.site-header.is-scrolled { background: var(--accent); color: var(--accent-ink, #fff); backdrop-filter: none; }
+.storefront-home > header.site-header.is-scrolled { box-shadow: 0 6px 20px rgb(15 23 42 / 16%); }
+.storefront-home > header.site-header .brand-name { color: inherit; }
+.storefront-home > header.site-header .brand-mark { background: var(--accent-ink, #fff); color: var(--accent); }
+.storefront-home > header.site-header .main-nav, .storefront-home > header.site-header .main-nav a.nav-active { color: inherit; }
+.storefront-home > header.site-header .main-nav a:is(.nav-active, :hover) { text-decoration: underline 2px; text-underline-offset: 6px; }
+.storefront-home > header.site-header :is(.cart-button, .sf-search-toggle) { background: color-mix(in srgb, var(--accent-ink, #fff) 18%, transparent); color: inherit; }
+.storefront-home > header.site-header :is(.cart-button, .sf-search-toggle):hover { background: color-mix(in srgb, var(--accent-ink, #fff) 28%, transparent); }
+.storefront-home > header.site-header .cart-count { border-color: var(--accent); }
+.storefront-home > header.site-header .search-box { background: #fff; color: var(--storefront-text); }
+.storefront-home > header.site-header :is(a, button):focus-visible { outline-color: var(--accent-ink, #fff); }
 .storefront-home .main-nav a.nav-active { color: var(--accent); }
 /* Search: one focus ring on the pill, not a second box around the input inside it. */
 .storefront-home .search-box input:focus-visible { outline: none; }

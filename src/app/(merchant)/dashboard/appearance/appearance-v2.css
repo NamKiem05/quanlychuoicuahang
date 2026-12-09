@@ -121,6 +121,13 @@
 .apv-nav { display: flex; gap: 5px; margin-left: auto; }
 .apv-nav i { width: 18px; height: 5px; border-radius: 3px; background: #e5e7eb; }
 .apv-nav i.is-active { background: var(--accent); }
+/* Mirrors the storefront header in the shop's colour. */
+.apv-header { margin: -2px -2px 0; padding: 8px 8px 8px; border-bottom: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink, #fff); }
+.apv-header > b { color: inherit; }
+.apv-header .apv-logo { background: var(--accent-ink, #fff); color: var(--accent); }
+.apv-header .apv-nav i { background: color-mix(in srgb, var(--accent-ink, #fff) 35%, transparent); }
+.apv-header .apv-nav i.is-active { background: var(--accent-ink, #fff); }
+.apv-header .apv-cart { background: color-mix(in srgb, var(--accent-ink, #fff) 18%, transparent); color: inherit; }
 .apv-cart { display: grid; flex: none; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: var(--theme-soft); color: var(--accent); }
 .apv-cart svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
