@@ -50,3 +50,7 @@ next-env.d.ts
 
 # Responsive audit screenshots and reports
 /audit-output
+
+# Impeccable: per-machine consent and session cache
+.impeccable/config.local.json
+.impeccable/hook.cache.json
