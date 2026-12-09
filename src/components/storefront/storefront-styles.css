@@ -69,8 +69,9 @@
   --store-style-bg: linear-gradient(180deg, var(--theme-soft) 0, #fff 420px); --store-style-card: #fff; --store-style-radius: 26px;
   --store-style-cover: 28px; --store-style-action: 999px; --store-style-weight: 700; --store-style-shadow: 0 10px 30px rgb(15 23 42 / 7%);
 }
+/* Truyền thống: the page takes a pale tint of the shop colour over ivory; cards stay ivory so they lift off it. */
 :is(.storefront-page, .appearance-preview)[data-style="classic"] {
-  --store-style-bg: #fffaf0; --store-style-card: #fffdf8; --store-style-radius: 4px; --store-style-cover: 4px;
+  --store-style-bg: color-mix(in srgb, var(--accent) 12%, #fffaf0); --store-style-card: #fffdf8; --store-style-radius: 4px; --store-style-cover: 4px;
   --store-style-action: 4px; --store-style-weight: 700; --store-style-heading: Georgia, "Times New Roman", serif; --store-style-shadow: none;
 }
 :is(.storefront-page, .appearance-preview)[data-style="fresh"] { background: var(--store-style-bg); }
