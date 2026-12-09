@@ -1,5 +1,6 @@
 import SessionTimeout from "@/components/ui/session-timeout";
 import { Suspense, type ReactNode } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { connection } from "next/server";
 import LoadingScreen from "@/components/ui/loading-screen";
@@ -24,6 +25,18 @@ import "./merchant-topbar.css";
 import "../../dashboard-theme.generated.css";
 import "../../dashboard-theme.css";
 import "./store-setup.css";
+import PwaSetup from "./pwa-setup";
+
+/** The store-management pages install as the "GrowDesk" app (manifest and icons in public/pwa). */
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getPlatformSettings();
+  return {
+    manifest: "/pwa/dashboard.webmanifest",
+    appleWebApp: { capable: true, title: "GrowDesk", statusBarStyle: "default" },
+    // Setting icons here replaces the root layout's, so the platform favicon is repeated.
+    icons: { icon: settings?.favicon_url || "/default-favicon.ico", apple: "/pwa/apple-touch-icon.png" },
+  };
+}
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   // Per-request: the plan feature check (getStorePlanFeatures) compares against the current time.
@@ -91,6 +104,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         </header>
         <div className="admin-page-content"><SessionTimeout /><Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>
       </div>
+      <PwaSetup />
       {store && <StoreAdminChat mode="merchant" theme="admin" storeId={store.id} storeName={store.name} />}
     </div>
   );

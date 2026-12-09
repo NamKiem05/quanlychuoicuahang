@@ -1,0 +1,19 @@
+/* iPhone "add to home screen" hint (pwa-setup.tsx): a card floating above the phone dock. */
+.pwa-ios-hint {
+  position: fixed; right: 10px; bottom: calc(86px + env(safe-area-inset-bottom)); left: 10px; z-index: 40;
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: start; gap: 12px;
+  padding: 12px 8px 12px 12px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff;
+  box-shadow: 0 24px 56px -20px #0f172a59, 0 4px 12px -6px #0f172a1f;
+}
+.pwa-ios-hint img { width: 40px; height: 40px; border-radius: 10px; }
+.pwa-ios-hint p { display: grid; gap: 2px; margin: 0; color: #475569; font-size: 13.5px; line-height: 1.5; }
+.pwa-ios-hint p > b:first-child { color: #0f172a; font-size: 14.5px; }
+.pwa-ios-hint .pwa-ios-hint-step { display: inline; color: #0f172a; }
+.pwa-ios-share { display: inline-block; margin: 0 2px; color: #2563eb; vertical-align: -2px; }
+.pwa-ios-hint button { width: 40px; height: 40px; margin-top: -6px; border: 0; border-radius: 10px; background: none; color: #64748b; font-size: 22px; line-height: 1; cursor: pointer; }
+.pwa-ios-hint button:hover { background: #f1f5f9; color: #0f172a; }
+.pwa-ios-hint button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+/* Wider screens (iPad) have no dock. */
+@media (min-width: 761px) {
+  .pwa-ios-hint { right: 24px; bottom: 24px; left: auto; width: 380px; }
+}

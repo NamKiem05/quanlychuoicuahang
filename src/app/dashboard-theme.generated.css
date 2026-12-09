@@ -1506,6 +1506,15 @@ html[data-theme="dark"] .admin-platform-shell .mrv-empty { border: 1px dashed #2
 html[data-theme="dark"] .admin-platform-shell .mrv-empty b { color: #d3dbef; }
 html[data-theme="dark"] .admin-platform-shell .mrv-empty p { color: #a7b6cf; }
 
+/* src/app/(merchant)/dashboard/pwa-setup.css */
+html[data-theme="dark"] .admin-platform-shell .pwa-ios-hint { border: 1px solid #2e3c4e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .pwa-ios-hint p { color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .pwa-ios-hint p > b:first-child { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .pwa-ios-hint .pwa-ios-hint-step { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .pwa-ios-share { color: #769df2; }
+html[data-theme="dark"] .admin-platform-shell .pwa-ios-hint button { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .pwa-ios-hint button:hover { background: #202b35; color: #d3dbef; }
+
 /* src/app/admin/plan-payments/plan-payments.css */
 html[data-theme="dark"] .admin-platform-shell .plan-payments { --payments-muted: #aebcd3; --payments-border: #2b3c53; }
 html[data-theme="dark"] .admin-platform-shell .plan-payments-icon { background: #142844; }
