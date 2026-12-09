@@ -1521,6 +1521,11 @@ html[data-theme="dark"] .admin-platform-shell .order-push-prompt p { color: #b8c
 html[data-theme="dark"] .admin-platform-shell .order-push-prompt .order-push-prompt-error { color: #ef9292; }
 html[data-theme="dark"] .admin-platform-shell .order-push-prompt-actions button { border: 1px solid #31415e; background: #111b2c; color: #c3cddf; }
 html[data-theme="dark"] .admin-platform-shell .order-push-prompt.is-done { border-color: #305c3f; background: #173d23; color: #b7efcd; }
+html[data-theme="dark"] .admin-platform-shell .order-push-switch-text b { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .order-push-switch-text small { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .order-push-switch-text .order-push-switch-error { color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .order-push-switch.order-push-switch > button.order-push-switch-track { background: #1f314f; }
+html[data-theme="dark"] .admin-platform-shell .order-push-switch-track > span { background: #111b2c; }
 
 /* src/app/admin/plan-payments/plan-payments.css */
 html[data-theme="dark"] .admin-platform-shell .plan-payments { --payments-muted: #aebcd3; --payments-border: #2b3c53; }

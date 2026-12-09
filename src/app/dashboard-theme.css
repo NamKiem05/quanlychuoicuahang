@@ -367,3 +367,13 @@ html[data-theme="dark"] .admin-platform-shell :is(.plan-card h3, .plan-subscribe
 html[data-theme="dark"] .admin-platform-shell :is(.plans-heading p, .plan-card header code, .plan-price, .plan-description, .plan-subscribers, .plan-stats dt, .plan-dialog-note, .plan-fieldset p, .plan-form label small) { color: var(--dk-ink-2) !important; }
 html[data-theme="dark"] .admin-platform-shell :is(.plan-price strong, .plan-secondary-button, .plan-card-actions form button:not(.plan-delete)) { color: var(--dk-accent) !important; }
 html[data-theme="dark"] .admin-platform-shell .plans-notice { background: #3a2c10 !important; color: #f3d9a4 !important; }
+
+/* "Thông báo khi khóa máy" switch (order-push-toggle.tsx): the bell footer paints every button dark
+   (above), so the track keeps its own colours; the knob stays white. The account page has no dark
+   cards yet, so the switch there keeps its light colours. */
+html[data-theme="dark"] .admin-platform-shell .order-push-switch-track > span { background: #fff !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .order-notification-popover footer .order-push-switch > button.order-push-switch-track { border: 0 !important; background: var(--dk-line-strong) !important; }
+html[data-theme="dark"] .merchant-dashboard-shell .order-notification-popover footer .order-push-switch > button.order-push-switch-track[aria-checked="true"] { background: #2563eb !important; }
+html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch-text b { color: #0f172a !important; }
+html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch-text small { color: #64748b !important; }
+html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch > button.order-push-switch-track:not([aria-checked="true"]) { background: #cbd5e1 !important; }

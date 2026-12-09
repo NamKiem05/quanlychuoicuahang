@@ -4,10 +4,12 @@ import GoogleLogo from "@/components/ui/google-logo";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { accountDisplayName } from "@/lib/auth/social-name";
 import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
+import { wantsOrderNotice } from "@/lib/order-notices";
 import { canOpenDashboardPath, deliversOnly, staffRoleLabels } from "@/lib/store-permissions";
 import { getMerchantContext } from "../../data";
 import { signOut } from "../../actions";
 import ProfileInfoCard, { type InfoRow } from "../profile-info-card";
+import OrderPushToggle from "../../order-push-toggle";
 import "./account-hub.css";
 
 type IconName = Parameters<typeof SidebarIcon>[0]["name"];
@@ -48,6 +50,8 @@ export default async function AccountPage() {
   const showOnline = !!store && can("/dashboard/online-orders");
   const showTables = !!store && food && can("/dashboard/table-orders");
   const showShift = !!store && food && can("/dashboard/cash-shift");
+  // Same rule as the bell: members who take orders choose new-order pushes for this device.
+  const showPush = !!store && wantsOrderNotice(permissions, "new_order", null);
   const [onlineCount, tableCount, unread, openShift] = await Promise.all([
     showOnline ? countOpenOnlineOrders(supabase, store!.id, deliversOnly(permissions)) : null,
     showTables ? countOpenTables(supabase, store!.id) : null,
@@ -125,6 +129,11 @@ export default async function AccountPage() {
       )}
 
       {list(work, "Công việc")}
+      {showPush && (
+        <section className="account-hub-group account-hub-push" aria-label="Thông báo trên máy này">
+          <OrderPushToggle storeId={store!.id} />
+        </section>
+      )}
       {list(account, "Tài khoản")}
 
       <form className="account-hub-signout-form" action={signOut}>
@@ -165,6 +174,12 @@ export default async function AccountPage() {
                     </Link>
                   ))}
                 </div>
+              </section>
+            )}
+            {showPush && (
+              <section className="account-desk-card" aria-labelledby="account-desk-push">
+                <h2 className="account-desk-title" id="account-desk-push"><SidebarIcon name="bell" />Thông báo trên máy này</h2>
+                <OrderPushToggle storeId={store!.id} className="account-desk-push" />
               </section>
             )}
             <section className="account-desk-card" aria-labelledby="account-desk-security">

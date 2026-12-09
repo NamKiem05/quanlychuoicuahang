@@ -25,6 +25,27 @@ function hasOptedOut(storeId: string) {
   try { return localStorage.getItem(optOutKey(storeId)) === "1"; } catch { return false; }
 }
 
+/** The invite at the top of the dashboard (order-push-prompt.tsx) waits this long after "Để sau" or turning off. */
+const snoozeDays = 3;
+const snoozeKey = (storeId: string) => `growdesk-order-push-snooze:${storeId}`;
+
+export function snoozeOrderPushPrompt(storeId: string) {
+  try { localStorage.setItem(snoozeKey(storeId), String(Date.now() + snoozeDays * 86_400_000)); } catch { /* private mode */ }
+}
+
+export function orderPushPromptSnoozed(storeId: string) {
+  try { return Number(localStorage.getItem(snoozeKey(storeId)) ?? 0) > Date.now(); } catch { return false; }
+}
+
+/** Fired after this device is turned on or off for a store, so every switch on the page follows. */
+export const orderPushEvent = "growdesk:order-push";
+export type OrderPushEventDetail = { storeId: string; state: PushState };
+
+function announce(storeId: string, state: PushState) {
+  window.dispatchEvent(new CustomEvent<OrderPushEventDetail>(orderPushEvent, { detail: { storeId, state } }));
+  return state;
+}
+
 export function isIos() {
   return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
@@ -59,9 +80,9 @@ export async function orderPushState(storeId: string): Promise<PushState> {
 /** Asks for permission, subscribes this device and saves it for the store. Returns the new state. */
 export async function enableOrderPush(storeId: string): Promise<PushState> {
   const permission = await Notification.requestPermission();
-  if (permission !== "granted") return permission === "denied" ? "denied" : "off";
+  if (permission !== "granted") return announce(storeId, permission === "denied" ? "denied" : "off");
   setOptOut(storeId, false);
-  return subscribeAndSave(storeId);
+  return announce(storeId, await subscribeAndSave(storeId));
 }
 
 /**
@@ -116,5 +137,7 @@ export async function disableOrderPush(storeId: string): Promise<PushState> {
     if (error) throw new Error("push_delete_failed");
   }
   setOptOut(storeId, true);
-  return "off";
+  // Turned off on purpose: the invite comes back only after a few days, as a reminder.
+  snoozeOrderPushPrompt(storeId);
+  return announce(storeId, "off");
 }

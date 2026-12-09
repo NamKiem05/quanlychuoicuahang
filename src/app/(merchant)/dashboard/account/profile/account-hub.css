@@ -207,3 +207,7 @@ html[data-theme="dark"] .account-info-form input { border-color: var(--dk-line);
 html[data-theme="dark"] .account-info-cancel { border-color: var(--dk-line); background: transparent; color: var(--dk-ink); }
 html[data-theme="dark"] .account-info-message.is-error { background: #3a1418; color: #fca5a5; }
 html[data-theme="dark"] .account-info-message.is-success { background: #12351f; color: #86efac; }
+
+/* "Thông báo khi khóa máy" switch (order-push-toggle.tsx, styles in pwa-setup.css). */
+.account-hub-push { padding: 14px 16px; border-radius: 16px; background: #fff; box-shadow: 0 4px 16px -8px rgb(15 23 42 / 16%); }
+.account-desk-push { padding: 2px 22px 20px; }

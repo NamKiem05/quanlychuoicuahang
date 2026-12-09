@@ -1,47 +1,66 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { disableOrderPush, enableOrderPush, orderPushState, type PushState } from "@/lib/push/order-push-client";
+import { useEffect, useId, useState } from "react";
+import { disableOrderPush, enableOrderPush, orderPushEvent, orderPushState, type OrderPushEventDetail, type PushState } from "@/lib/push/order-push-client";
+import "./pwa-setup.css";
+
+const notes: Record<PushState, string> = {
+  on: "Đang bật: máy báo đơn mới kể cả lúc khóa màn hình",
+  off: "Đang tắt trên máy này",
+  denied: "Thông báo đang bị chặn trong cài đặt máy",
+  "ios-install": "Cài GrowDesk ra màn hình chính để dùng",
+  unsupported: "Trình duyệt này không nhận được thông báo",
+};
 
 /**
- * "Thông báo khi khóa màn hình" in the bell (for members who take orders): Web Push for new orders
- * on this device, which also turns on the in-page browser notifications.
+ * "Thông báo khi khóa máy" switch (members who take orders): Web Push for new orders on this device.
+ * Used in the bell and on the account page; every copy follows the others through orderPushEvent.
  */
-export default function OrderPushToggle({ storeId }: { storeId: string }) {
+export default function OrderPushToggle({ storeId, className = "" }: { storeId: string; className?: string }) {
   const [state, setState] = useState<PushState | "loading">("loading");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const labelId = useId();
 
   useEffect(() => {
     let active = true;
     orderPushState(storeId).then((next) => { if (active) setState(next); }).catch(() => { if (active) setState("unsupported"); });
-    return () => { active = false; };
+    function follow(event: Event) {
+      const detail = (event as CustomEvent<OrderPushEventDetail>).detail;
+      if (detail.storeId === storeId) setState(detail.state);
+    }
+    window.addEventListener(orderPushEvent, follow);
+    return () => { active = false; window.removeEventListener(orderPushEvent, follow); };
   }, [storeId]);
 
   async function toggle() {
     setBusy(true);
     setError("");
     try {
-      setState(state === "on" ? await disableOrderPush(storeId) : await enableOrderPush(storeId));
+      if (state === "on") await disableOrderPush(storeId);
+      else await enableOrderPush(storeId);
     } catch {
-      setError("Chưa bật được. Hãy thử lại sau ít phút.");
+      setError("Chưa đổi được. Hãy thử lại sau ít phút.");
     } finally {
       setBusy(false);
     }
   }
 
   if (state === "loading") return null;
-  if (state === "unsupported") return <span>Trình duyệt này không nhận được thông báo đẩy</span>;
-  if (state === "ios-install") return <span>Cài GrowDesk ra màn hình chính để nhận thông báo khi khóa máy</span>;
-  if (state === "denied") return <span>Thông báo đang bị chặn trong cài đặt trình duyệt</span>;
+  const on = state === "on";
+  const usable = state === "on" || state === "off";
 
   return (
-    <>
-      <button type="button" className={`order-notification-push${state === "on" ? " on" : ""}`} aria-pressed={state === "on"} disabled={busy} onClick={() => void toggle()}>
-        <span aria-hidden="true">{state === "on" ? "📲" : "📵"}</span>
-        {busy ? "Đang xử lý…" : state === "on" ? "Báo khi khóa máy: bật" : "Bật báo khi khóa máy"}
+    <div className={`order-push-switch ${className}`.trim()}>
+      <span className="order-push-switch-text">
+        <b id={labelId}>Thông báo khi khóa máy</b>
+        <small>{busy ? "Đang xử lý…" : notes[state]}</small>
+        {error && <small className="order-push-switch-error" role="alert">{error}</small>}
+      </span>
+      <button type="button" role="switch" className="order-push-switch-track" aria-checked={on} aria-labelledby={labelId}
+        disabled={!usable || busy} onClick={() => void toggle()}>
+        <span aria-hidden="true" />
       </button>
-      {error && <span role="alert">{error}</span>}
-    </>
+    </div>
   );
 }
