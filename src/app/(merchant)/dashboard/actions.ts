@@ -1269,6 +1269,13 @@ export async function confirmBankTransfer(formData: FormData) {
 // Reviews are public as soon as a guest sends them (migration 202612090009). The store can reply in
 // public or report a review that breaks the rules; only a platform admin can hide one.
 const reviewReportReasons = ["offensive", "spam", "personal_info", "not_customer", "other"];
+// The list filter the owner was on (reviews/page.tsx), so a reply or report returns to the same view.
+const reviewViews = ["unanswered", "low", "reported"];
+function reviewsUrl(formData: FormData, message: string, reviewId: string) {
+  const view = formText(formData, "view");
+  const query = reviewViews.includes(view) ? `view=${view}&` : "";
+  return `/dashboard/reviews?${query}message=${message}${reviewId ? `#review-${reviewId}` : ""}`;
+}
 
 export async function replyToReview(formData: FormData) {
   requireFeature("reviews");
@@ -1276,12 +1283,12 @@ export async function replyToReview(formData: FormData) {
   await getManagedStoreId(supabase, userId);
   const reviewId = formText(formData, "review_id");
   const reply = formText(formData, "intent") === "remove" ? "" : formText(formData, "reply");
-  if (!reviewId || reply.length > 1000) redirect("/dashboard/reviews?message=review-reply-failed");
+  if (!reviewId || reply.length > 1000) redirect(reviewsUrl(formData, "review-reply-failed", reviewId));
 
   // reply_store_review checks marketing.manage on the review's own store; an empty reply removes it.
   const { error } = await supabase.rpc("reply_store_review", { target_review: reviewId, reply });
   revalidatePath("/", "layout");
-  redirect(`/dashboard/reviews?message=${error ? "review-reply-failed" : reply ? "review-reply-saved" : "review-reply-removed"}#review-${reviewId}`);
+  redirect(reviewsUrl(formData, error ? "review-reply-failed" : reply ? "review-reply-saved" : "review-reply-removed", reviewId));
 }
 
 export async function reportReview(formData: FormData) {
@@ -1292,11 +1299,11 @@ export async function reportReview(formData: FormData) {
   const reason = formText(formData, "reason");
   const note = formText(formData, "note");
   if (!reviewId || !reviewReportReasons.includes(reason) || note.length > 500 || (reason === "other" && !note)) {
-    redirect(`/dashboard/reviews?message=review-report-invalid#review-${reviewId}`);
+    redirect(reviewsUrl(formData, "review-report-invalid", reviewId));
   }
 
   const { error } = await supabase.rpc("report_store_review", { target_review: reviewId, reason, note });
-  redirect(`/dashboard/reviews?message=${error ? "review-report-failed" : "review-reported"}#review-${reviewId}`);
+  redirect(reviewsUrl(formData, error ? "review-report-failed" : "review-reported", reviewId));
 }
 
 function normalizeHostname(value: string) {

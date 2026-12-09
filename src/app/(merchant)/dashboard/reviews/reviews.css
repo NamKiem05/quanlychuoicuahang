@@ -1,61 +1,110 @@
-/* Merchant "Đánh giá" page: stats, then one card per review with a public reply and a report form. */
-.merchant-reviews-intro { max-width: 72ch; margin: 6px 0 18px; color: #475569; font-size: 14px; line-height: 1.6; }
-.merchant-reviews-error { margin: 0 0 14px; color: #dc2626; font-size: 14px; }
+/* Merchant "Đánh giá" page (reviews/page.tsx, review-actions.tsx).
+   Desktop: score summary in a sticky left column, filter tabs and the review list on the right.
+   Phone: one column, the tabs scroll sideways. */
+.merchant-reviews .mrv-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.merchant-reviews-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-.merchant-reviews-stats > div { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); }
-.merchant-reviews-stats span { color: #64748b; font-size: 13px; }
-.merchant-reviews-stats b { color: #0f172a; font-size: 24px; font-weight: 750; line-height: 1.2; }
-.merchant-reviews-stats small { color: #64748b; font-size: 14px; font-weight: 600; }
+.mrv-layout { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); align-items: start; gap: 20px; }
+.mrv-side { position: sticky; top: 80px; }
 
-.merchant-reviews-list { display: grid; gap: 12px; }
-.merchant-review { display: grid; gap: 10px; padding: 18px 20px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); scroll-margin-top: 80px; }
-.merchant-review > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
-.merchant-review > header > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
-.merchant-review > header b { color: #0f172a; font-size: 15px; font-weight: 700; }
-.merchant-review > header small { color: #64748b; font-size: 13px; }
-.merchant-review-stars { color: #f5a524; font-size: 17px; letter-spacing: .05em; }
-.merchant-review-stars > span { color: #d6dbe3; }
-.merchant-review-body { margin: 0; color: #334155; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-.merchant-review-body em { color: #64748b; }
-.merchant-review-liked { margin: 0; color: #334155; font-size: 13px; }
-.merchant-review-liked span { color: #64748b; }
+/* Summary: score, star share bars (each a filter link), one line about the rules. */
+.mrv-summary { display: grid; gap: 16px; padding: 22px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); }
+.mrv-score { display: flex; align-items: center; gap: 14px; }
+.mrv-score > b { color: #0f172a; font-size: 44px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.mrv-score > div { display: grid; gap: 4px; }
+.mrv-score > div > span:last-child { color: #64748b; font-size: 13px; }
+.mrv-stars { color: #f5a524; font-size: 16px; letter-spacing: .06em; white-space: nowrap; }
+.mrv-stars > span { color: #d6dbe3; }
 
-.merchant-review-report { margin: 0; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
-.merchant-review-report.is-pending { background: #fff7ed; color: #9a3412; }
-.merchant-review-report.is-kept { background: #f1f5f9; color: #334155; }
-.merchant-review-report.is-hidden { background: #fef2f2; color: #b91c1c; }
+.mrv-bars { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.mrv-bars a { display: grid; grid-template-columns: 34px minmax(0, 1fr) 32px; align-items: center; gap: 10px; min-height: 32px; padding: 0 8px; margin: 0 -8px; border-radius: 8px; color: #475569; font-size: 13px; text-decoration: none; }
+.mrv-bars a:hover { background: #f1f5f9; }
+.mrv-bars a.is-active { background: #eff6ff; color: #1d4ed8; font-weight: 650; }
+.mrv-bar { height: 8px; overflow: hidden; border-radius: 99px; background: #eef2f7; }
+.mrv-bar > span { display: block; height: 100%; border-radius: inherit; background: #f5a524; }
+.mrv-bar-count { text-align: right; font-variant-numeric: tabular-nums; }
+.mrv-summary-note { margin: 0; padding-top: 14px; border-top: 1px solid #eef2f7; color: #64748b; font-size: 13px; line-height: 1.55; }
 
-.merchant-review-reply { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; padding-top: 10px; border-top: 1px solid #eef2f7; }
-.merchant-review-reply label { display: grid; flex: 1 1 320px; gap: 6px; }
-.merchant-review-reply label > span { color: #475569; font-size: 13px; font-weight: 600; }
-.merchant-review :is(textarea) { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
-.merchant-review textarea:focus-visible { border-color: #3b82f6; outline: 2px solid #3b82f6; outline-offset: 0; }
-.merchant-review-primary { min-height: 40px; padding: 0 18px; border: 0; border-radius: 8px; background: #1b66d3; color: #fff; font-size: 14px; font-weight: 650; cursor: pointer; }
-.merchant-review-primary:hover { background: #1458bd; }
-.merchant-review-outline { justify-self: start; min-height: 36px; padding: 0 16px; border: 1px solid #bfdbfe; border-radius: 10px; background: #fff; color: #2563eb; font-size: 14px; font-weight: 600; cursor: pointer; }
-.merchant-review-outline:hover { background: #eff6ff; }
-.merchant-review-text-button { min-height: 40px; padding: 0 8px; border: 0; background: none; color: #64748b; font-size: 14px; cursor: pointer; }
-.merchant-review-text-button:hover { color: #dc2626; text-decoration: underline; }
-.merchant-review :is(button, summary):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+/* Filter tabs: text tabs with a Signal Blue underline, count chips; "Chưa trả lời" count is the to-do. */
+.mrv-main { display: grid; gap: 12px; min-width: 0; }
+.mrv-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid #e2e8f0; scrollbar-width: none; }
+.mrv-tabs::-webkit-scrollbar { display: none; }
+.mrv-tabs a { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: #64748b; font-size: 14px; font-weight: 600; text-decoration: none; }
+.mrv-tabs a:hover { color: #0f172a; }
+.mrv-tabs a.is-active { border-bottom-color: #3b82f6; color: #1d4ed8; }
+.mrv-tabs a > span { min-width: 22px; padding: 1px 7px; border-radius: 99px; background: #f1f5f9; color: #475569; font-size: 12px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.mrv-tabs a > span.is-todo { background: #fee2e2; color: #b91c1c; }
+.mrv-filter-chip { display: flex; align-items: center; gap: 10px; margin: 0; color: #475569; font-size: 13px; }
+.mrv-filter-chip a { color: #2563eb; font-weight: 600; }
+.mrv-error { margin: 0; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-size: 14px; }
 
-.merchant-review-report-form > summary { width: fit-content; color: #64748b; font-size: 13px; cursor: pointer; }
-.merchant-review-report-form > summary:hover { color: #b91c1c; }
-.merchant-review-report-form form { display: grid; gap: 10px; margin-top: 10px; padding: 14px; border: 1px solid #eef2f7; border-radius: 12px; background: #f8fafc; }
-.merchant-review-report-form fieldset { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
-.merchant-review-report-form legend { margin-bottom: 4px; color: #334155; font-size: 13px; font-weight: 650; }
-.merchant-review-report-form fieldset label { display: flex; align-items: center; gap: 8px; color: #334155; font-size: 14px; }
-.merchant-review-note { display: grid; gap: 6px; }
-.merchant-review-note > span { color: #334155; font-size: 13px; font-weight: 600; }
-.merchant-review-note small { color: #64748b; font-weight: 400; }
-.merchant-review-report-form p { margin: 0; color: #64748b; font-size: 13px; line-height: 1.5; }
+/* One review. */
+.mrv-list { display: grid; gap: 12px; }
+.mrv-item { display: grid; gap: 8px; padding: 18px 22px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); scroll-margin-top: 84px; }
+.mrv-item.is-hidden { background: #f8fafc; }
+.mrv-item > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mrv-tag { padding: 2px 8px; border-radius: 99px; background: #fff7ed; color: #9a3412; font-size: 12px; font-weight: 650; }
+.mrv-tag.is-muted { background: #f1f5f9; color: #475569; }
+.mrv-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; }
+.mrv-who b { color: #0f172a; font-size: 15px; font-weight: 700; }
+.mrv-who span { color: #64748b; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mrv-body { max-width: 72ch; margin: 2px 0 0; color: #1e293b; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.mrv-body.is-empty { color: #64748b; font-size: 14px; font-style: italic; }
+.mrv-liked { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.mrv-liked li { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; background: #f1f5f9; color: #334155; font-size: 13px; }
+.mrv-note { margin: 0; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
+.mrv-note.is-pending { background: #fff7ed; color: #9a3412; }
+.mrv-note.is-kept { background: #f1f5f9; color: #334155; }
+.mrv-note.is-hidden { background: #fef2f2; color: #b91c1c; }
+.mrv-reply { display: grid; gap: 4px; max-width: 72ch; margin-top: 4px; padding: 12px 14px; border-radius: 12px; background: #f1f5f9; }
+.mrv-reply > span { color: #475569; font-size: 12.5px; font-weight: 650; }
+.mrv-reply > p { margin: 0; color: #1e293b; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
 
-.merchant-reviews-empty { display: grid; gap: 4px; padding: 28px; border: 1px dashed #e2e8f0; border-radius: 16px; background: #fff; text-align: center; }
-.merchant-reviews-empty b { color: #0f172a; font-size: 15px; }
-.merchant-reviews-empty p { margin: 0; color: #64748b; font-size: 14px; }
+/* Actions under a review and the reply / report panel they open. */
+.mrv-actions { margin-top: 4px; }
+.mrv-action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.mrv-action-row form { display: contents; }
+.mrv-report-toggle { margin-left: auto; }
+.mrv-primary { min-height: 40px; padding: 0 18px; border: 0; border-radius: 8px; background: #1b66d3; color: #fff; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.mrv-primary:hover { background: #1458bd; }
+.mrv-outline { min-height: 36px; padding: 0 16px; border: 1px solid #bfdbfe; border-radius: 10px; background: #fff; color: #2563eb; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.mrv-outline:hover { background: #eff6ff; }
+.mrv-text-button { min-height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: #475569; font: inherit; font-size: 13.5px; cursor: pointer; }
+.mrv-text-button:hover { color: #0f172a; background: #f1f5f9; }
+.mrv-text-button.is-danger:hover, .mrv-report-toggle:hover { color: #b91c1c; background: #fef2f2; }
+.mrv-item :is(button, a):disabled { opacity: .6; cursor: progress; }
+.merchant-reviews :is(button, a, textarea, input):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
 
-@media (max-width: 640px) {
-  .merchant-reviews-stats { grid-template-columns: minmax(0, 1fr); }
-  .merchant-review { padding: 16px; }
-  .merchant-review-primary { width: 100%; min-height: 48px; }
+.mrv-panel { display: grid; gap: 12px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+.mrv-field { display: grid; gap: 6px; }
+.mrv-field > span { color: #334155; font-size: 13px; font-weight: 650; }
+.mrv-field small { color: #64748b; font-weight: 400; }
+.mrv-field textarea { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #e1e7ef; border-radius: 8px; background: #fff; color: #0f172a; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
+.mrv-field textarea:focus-visible { border-color: #86b3ef; outline: none; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18); }
+.mrv-reasons { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; }
+.mrv-reasons legend { margin-bottom: 6px; color: #334155; font-size: 13px; font-weight: 650; }
+.mrv-reasons label { display: flex; align-items: center; gap: 8px; min-height: 32px; color: #334155; font-size: 14px; }
+.mrv-panel-hint { margin: 0; color: #64748b; font-size: 13px; line-height: 1.5; }
+.mrv-panel-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.mrv-empty { display: grid; gap: 4px; padding: 32px 22px; border: 1px dashed #e2e8f0; border-radius: 16px; background: #fff; text-align: center; }
+.mrv-empty b { color: #0f172a; font-size: 15px; }
+.mrv-empty p { margin: 0; color: #64748b; font-size: 14px; }
+
+@media (max-width: 1100px) {
+  .mrv-layout { grid-template-columns: minmax(0, 1fr); }
+  .mrv-side { position: static; }
+  .mrv-summary { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 28px; }
+  .mrv-summary-note { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .mrv-layout { gap: 12px; }
+  .mrv-summary { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .mrv-score > b { font-size: 38px; }
+  .mrv-item { padding: 16px; }
+  .mrv-tabs a { min-height: 44px; }
+  .mrv-bars a { min-height: 36px; }
+  .mrv-action-row > .mrv-outline { min-height: 44px; }
+  .mrv-primary { flex: 1 1 100%; min-height: 48px; }
+  .mrv-report-toggle { margin-left: 0; }
 }

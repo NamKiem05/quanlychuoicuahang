@@ -1,10 +1,11 @@
 import { requireFeature } from "@/lib/mvp-features";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { replyToReview, reportReview } from "../actions";
 import { dashboardMessages, requireDashboardPage, reviewReportReasons } from "../data";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
+import ReviewActions from "./review-actions";
 import "./reviews.css";
 
 export const metadata: Metadata = { title: "Đánh giá | Quản lý cửa hàng" };
@@ -25,7 +26,24 @@ type ReviewRow = {
   report_reason: string | null;
 };
 
-const formatDate = (iso: string) => new Date(iso).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+/** List filters; "all" can be narrowed further to one star value. */
+const views = [
+  { id: "all", label: "Tất cả" },
+  { id: "unanswered", label: "Chưa trả lời" },
+  { id: "low", label: "1–2 sao" },
+  { id: "reported", label: "Đã báo cáo" },
+] as const;
+type View = (typeof views)[number]["id"];
+
+const isUnanswered = (review: ReviewRow) => review.status === "published" && !review.owner_reply;
+const matchesView = (review: ReviewRow, view: View) =>
+  view === "unanswered" ? isUnanswered(review)
+    : view === "low" ? review.rating <= 2
+      : view === "reported" ? review.report_status !== "none" || review.status === "hidden"
+        : true;
+
+const formatDate = (iso: string) => new Date(iso).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" });
+const formatScore = (value: number) => value.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** What the store sees about its report on a review. */
 function reportNote(review: ReviewRow) {
@@ -35,89 +53,133 @@ function reportNote(review: ReviewRow) {
   return null;
 }
 
-export default async function MerchantReviewsPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
+function Stars({ rating, className }: { rating: number; className: string }) {
+  return <span className={className} role="img" aria-label={`${rating} trên 5 sao`}>{"★".repeat(rating)}<span aria-hidden="true">{"★".repeat(5 - rating)}</span></span>;
+}
+
+export default async function MerchantReviewsPage({ searchParams }: { searchParams: Promise<{ message?: string; view?: string; star?: string }> }) {
   requireFeature("reviews");
   const [{ supabase, store }, query] = await Promise.all([requireDashboardPage("/dashboard/reviews"), searchParams]);
   if (!store) redirect("/dashboard");
 
   const { data, error } = await supabase.from("reviews")
     .select("id, orders(public_code), review_liked_items(product_name_snapshot), display_name, rating, body, status, created_at, owner_reply, owner_replied_at, report_status, report_reason")
-    .eq("store_id", store.id).order("created_at", { ascending: false }).limit(100);
+    .eq("store_id", store.id).order("created_at", { ascending: false }).limit(300);
   // orders(...) is many-to-one, so PostgREST returns one object, not the array the inferred type says.
   const reviews = (data ?? []) as unknown as ReviewRow[];
-  const counted = reviews.filter((review) => review.status === "published");
-  const average = counted.length ? counted.reduce((sum, review) => sum + review.rating, 0) / counted.length : 0;
-  const unanswered = counted.filter((review) => !review.owner_reply).length;
+
+  const view: View = views.some((item) => item.id === query.view) ? query.view as View : "all";
+  const star = view === "all" && /^[1-5]$/.test(query.star ?? "") ? Number(query.star) : null;
+  const shown = reviews.filter((review) => matchesView(review, view) && (star === null || review.rating === star));
+
+  const published = reviews.filter((review) => review.status === "published");
+  const average = published.length ? published.reduce((sum, review) => sum + review.rating, 0) / published.length : 0;
+  const starCounts = [5, 4, 3, 2, 1].map((value) => ({ value, count: published.filter((review) => review.rating === value).length }));
+  const viewCounts = Object.fromEntries(views.map((item) => [item.id, reviews.filter((review) => matchesView(review, item.id)).length])) as Record<View, number>;
   const message = query.message ? dashboardMessages[query.message] : undefined;
 
   return (
     <main className="admin-content merchant-reviews">
       <div className="dashboard-kicker">PHẢN HỒI KHÁCH HÀNG</div>
       <h1 className="admin-page-title">Đánh giá</h1>
-      <p className="merchant-reviews-intro">Đánh giá của khách được đăng ngay và luôn tính vào điểm của quán. Bạn có thể trả lời công khai, hoặc báo cáo đánh giá vi phạm để GrowDesk xem xét.</p>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
-      {error && <p className="merchant-reviews-error" role="alert">Chưa đọc được đánh giá. Hãy tải lại trang.</p>}
 
-      <div className="merchant-reviews-stats">
-        <div><span>Điểm trung bình</span><b>{counted.length ? average.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "—"}<small> / 5</small></b></div>
-        <div><span>Đánh giá đang hiển thị</span><b>{counted.length}</b></div>
-        <div><span>Chưa trả lời</span><b>{unanswered}</b></div>
+      <div className="mrv-layout">
+        <aside className="mrv-side">
+          <section className="mrv-summary" aria-label="Tổng quan đánh giá">
+            <div className="mrv-score">
+              <b>{published.length ? formatScore(average) : "—"}</b>
+              <div>
+                <Stars rating={Math.round(average)} className="mrv-stars" />
+                <span>{published.length} đánh giá đang hiển thị</span>
+              </div>
+            </div>
+            <ul className="mrv-bars">
+              {starCounts.map(({ value, count }) => {
+                const share = published.length ? Math.round((count / published.length) * 100) : 0;
+                const active = star === value;
+                return (
+                  <li key={value}>
+                    <Link href={active ? "/dashboard/reviews" : `/dashboard/reviews?star=${value}`} className={active ? "is-active" : undefined}
+                      aria-current={active ? "true" : undefined} aria-label={`${value} sao: ${count} đánh giá${active ? ", đang lọc" : ""}`}>
+                      <span>{value} ★</span>
+                      <span className="mrv-bar"><span style={{ width: `${share}%` }} /></span>
+                      <span className="mrv-bar-count">{count}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mrv-summary-note">Đánh giá được đăng ngay và luôn tính vào điểm. Quán trả lời công khai, hoặc báo cáo đánh giá vi phạm để GrowDesk xem xét.</p>
+          </section>
+        </aside>
+
+        <section className="mrv-main" aria-labelledby="mrv-list-title">
+          <h2 id="mrv-list-title" className="mrv-visually-hidden">Danh sách đánh giá</h2>
+          <nav className="mrv-tabs" aria-label="Lọc đánh giá">
+            {views.map((item) => {
+              const active = view === item.id && star === null;
+              return (
+                <Link key={item.id} href={item.id === "all" ? "/dashboard/reviews" : `/dashboard/reviews?view=${item.id}`}
+                  className={active ? "is-active" : undefined} aria-current={active ? "page" : undefined}>
+                  {item.label}
+                  {viewCounts[item.id] > 0 && <span className={item.id === "unanswered" ? "is-todo" : undefined}>{viewCounts[item.id]}</span>}
+                </Link>
+              );
+            })}
+          </nav>
+          {star !== null && (
+            <p className="mrv-filter-chip">Đang xem đánh giá {star} sao <Link href="/dashboard/reviews">Bỏ lọc</Link></p>
+          )}
+          {error && <p className="mrv-error" role="alert">Chưa đọc được đánh giá. Hãy tải lại trang.</p>}
+
+          <div className="mrv-list">
+            {shown.map((review) => {
+              const note = reportNote(review);
+              const liked = [...new Set((review.review_liked_items ?? []).map((item) => item.product_name_snapshot))];
+              return (
+                <article className={`mrv-item${review.status === "hidden" ? " is-hidden" : ""}`} id={`review-${review.id}`} key={review.id}>
+                  <header>
+                    <Stars rating={review.rating} className="mrv-stars" />
+                    {isUnanswered(review) && <span className="mrv-tag">Chưa trả lời</span>}
+                    {review.status === "hidden" && <span className="mrv-tag is-muted">Đã ẩn</span>}
+                  </header>
+                  <p className="mrv-who">
+                    <b>{review.display_name}</b>
+                    <span>{review.orders ? `Đơn ${review.orders.public_code}` : "Đơn hàng"} · <time dateTime={review.created_at}>{formatDate(review.created_at)}</time></span>
+                  </p>
+                  {review.body ? <p className="mrv-body">{review.body}</p> : <p className="mrv-body is-empty">Khách chỉ chấm sao, không viết nhận xét.</p>}
+                  {liked.length > 0 && (
+                    <ul className="mrv-liked" aria-label="Món khách khen ngon">
+                      {liked.map((name) => <li key={name}><span aria-hidden="true">👍</span>{name}</li>)}
+                    </ul>
+                  )}
+                  {note && <p className={`mrv-note ${note.tone}`}>{note.text}</p>}
+                  {review.owner_reply && (
+                    <div className="mrv-reply">
+                      <span>Quán đã trả lời · {formatDate(review.owner_replied_at ?? review.created_at)}</span>
+                      <p>{review.owner_reply}</p>
+                    </div>
+                  )}
+                  <ReviewActions reviewId={review.id} reply={review.owner_reply} view={view === "all" ? "" : view}
+                    canReply={review.status === "published"}
+                    canReport={review.status === "published" && review.report_status === "none"}
+                    reasons={reviewReportReasons} />
+                </article>
+              );
+            })}
+            {!shown.length && !error && (
+              <div className="mrv-empty">
+                {reviews.length ? (
+                  <><b>Không có đánh giá nào ở mục này</b><p>{view === "unanswered" ? "Bạn đã trả lời hết đánh giá của khách." : "Thử chọn mục khác ở phía trên."}</p></>
+                ) : (
+                  <><b>Chưa có đánh giá</b><p>Khi đơn chuyển sang Hoàn tất, khách có thể chấm sao cho đơn và chọn món mình thấy ngon. Đánh giá sẽ hiện ở đây.</p></>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
       </div>
-
-      <section className="merchant-reviews-list" aria-label="Đánh giá của khách">
-        {reviews.map((review) => {
-          const note = reportNote(review);
-          const canReport = review.status === "published" && review.report_status === "none";
-          return (
-            <article className="merchant-review" id={`review-${review.id}`} key={review.id}>
-              <header>
-                <div>
-                  <span className="merchant-review-stars" aria-label={`${review.rating} trên 5 sao`}>{"★".repeat(review.rating)}<span>{"★".repeat(5 - review.rating)}</span></span>
-                  <b>{review.orders ? `Đơn ${review.orders.public_code}` : "Đơn hàng"}</b>
-                </div>
-                <small>{review.display_name} · {formatDate(review.created_at)}</small>
-              </header>
-              <p className="merchant-review-body">{review.body || <em>Khách chỉ chấm sao, không viết nhận xét.</em>}</p>
-              {Boolean(review.review_liked_items?.length) && <p className="merchant-review-liked"><span>Khen ngon:</span> {[...new Set(review.review_liked_items!.map((item) => item.product_name_snapshot))].join(", ")}</p>}
-              {note && <p className={`merchant-review-report ${note.tone}`}>{note.text}</p>}
-
-              {review.status === "published" && (
-                <form action={replyToReview} className="merchant-review-reply">
-                  <input type="hidden" name="review_id" value={review.id} />
-                  <label>
-                    <span>{review.owner_reply ? `Câu trả lời của quán · ${formatDate(review.owner_replied_at ?? review.created_at)}` : "Trả lời công khai"}</span>
-                    <textarea name="reply" rows={2} maxLength={1000} defaultValue={review.owner_reply ?? ""} placeholder="Cảm ơn khách, hoặc giải thích và hướng khắc phục. Khách khác cũng thấy câu trả lời này." />
-                  </label>
-                  <button type="submit" className="merchant-review-primary">{review.owner_reply ? "Cập nhật trả lời" : "Đăng trả lời"}</button>
-                  {review.owner_reply && <button type="submit" name="intent" value="remove" className="merchant-review-text-button">Xóa trả lời</button>}
-                </form>
-              )}
-
-              {canReport && (
-                <details className="merchant-review-report-form">
-                  <summary>Báo cáo vi phạm</summary>
-                  <form action={reportReview}>
-                    <input type="hidden" name="review_id" value={review.id} />
-                    <fieldset>
-                      <legend>Đánh giá này vi phạm vì</legend>
-                      {Object.entries(reviewReportReasons).map(([value, label]) => (
-                        <label key={value}><input type="radio" name="reason" value={value} required /> {label}</label>
-                      ))}
-                    </fieldset>
-                    <label className="merchant-review-note">
-                      <span>Ghi chú cho GrowDesk <small>(bắt buộc khi chọn Lý do khác)</small></span>
-                      <textarea name="note" rows={2} maxLength={500} />
-                    </label>
-                    <p>Đánh giá chê món hoặc chấm ít sao không phải là vi phạm. GrowDesk chỉ ẩn đánh giá xúc phạm, spam, lộ thông tin cá nhân hoặc không phải của khách thật.</p>
-                    <button type="submit" className="merchant-review-outline">Gửi báo cáo</button>
-                  </form>
-                </details>
-              )}
-            </article>
-          );
-        })}
-        {!reviews.length && !error && <div className="merchant-reviews-empty"><b>Chưa có đánh giá</b><p>Khi đơn chuyển sang Hoàn tất, khách có thể chấm sao cho đơn và chọn món mình thấy ngon. Đánh giá sẽ hiện ở đây.</p></div>}
-      </section>
     </main>
   );
 }
