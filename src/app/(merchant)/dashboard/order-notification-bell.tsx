@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { noticeKindForStatus, wantsOrderNotice, type NoticeKind } from "@/lib/order-notices";
 import { platformNoticeCategories } from "@/lib/platform-notice-categories";
+import OrderPushToggle from "./order-push-toggle";
 
 type OrderNotice = {
   id: string;
@@ -500,10 +501,14 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
             </div>}
             {tab === "orders" && <footer>
               <button type="button" className={`order-notification-sound${soundEnabled ? " on" : ""}`} aria-pressed={soundEnabled} onClick={toggleSound}><span aria-hidden="true">{soundEnabled ? "🔔" : "🔕"}</span>{soundEnabled ? "Âm báo đang bật" : "Âm báo đang tắt"}</button>
-              {permission === "default" && <button type="button" onClick={() => void enableBrowserNotifications()}>Bật thông báo trình duyệt</button>}
-              {permission === "granted" && <span>Thông báo trình duyệt đã bật</span>}
-              {permission === "denied" && <span>Thông báo trình duyệt đang bị chặn</span>}
-              {permission === "unsupported" && <span>Trình duyệt không hỗ trợ thông báo</span>}
+              {/* Members who take orders get Web Push for new orders (migration 202612090015); the others keep
+                  the in-page browser notifications. */}
+              {wantsOrderNotice(permissions, "new_order", null) ? <OrderPushToggle storeId={storeId} /> : <>
+                {permission === "default" && <button type="button" onClick={() => void enableBrowserNotifications()}>Bật thông báo trình duyệt</button>}
+                {permission === "granted" && <span>Thông báo trình duyệt đã bật</span>}
+                {permission === "denied" && <span>Thông báo trình duyệt đang bị chặn</span>}
+                {permission === "unsupported" && <span>Trình duyệt không hỗ trợ thông báo</span>}
+              </>}
             </footer>}
           </section>
         )}

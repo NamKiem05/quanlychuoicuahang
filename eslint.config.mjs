@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     ".next-test/**",
     ".next-build-check/**",
+    // Supabase Edge Functions run on Deno (npm: imports, Deno globals), outside the Next.js build.
+    "supabase/functions/**",
     // Temporary build output folders (.next-pb, .next-s, ...), also excluded by .gitignore.
     ".next-*/**",
   ]),

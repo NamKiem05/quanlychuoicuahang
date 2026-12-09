@@ -99,6 +99,8 @@
 .merchant-topbar .order-notification-popover > footer button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; color: #334155; font-size: 12.5px; font-weight: 650; }
 .merchant-topbar .order-notification-popover > footer button:hover { border-color: #cbd5e1; background: #f1f5f9; }
 .merchant-topbar .order-notification-popover > footer .order-notification-sound.on { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+.merchant-topbar .order-notification-popover > footer .order-notification-push.on { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+.merchant-topbar .order-notification-popover > footer button:disabled { opacity: .6; cursor: progress; }
 .merchant-topbar .order-notification-popover > footer > span { color: #64748b; font-size: 12px; }
 .merchant-topbar .order-notification-icon.dine_in { background: #ffedd5; color: #c2410c; }
 .merchant-topbar .order-notification-icon.to_cook { background: #fef3c7; color: #b45309; }

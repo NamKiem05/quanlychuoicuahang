@@ -1,0 +1,86 @@
+"use client";
+
+import { createClient } from "@/lib/supabase/client";
+
+/**
+ * Browser side of Web Push for new orders (migration 202612090015, Edge Function order-push).
+ * A device subscribes once per store: the service worker gets a push subscription with the
+ * VAPID public key from the function, then save_push_subscription stores it for this member.
+ */
+export type PushState = "unsupported" | "ios-install" | "denied" | "off" | "on";
+
+const swUrl = "/dashboard-sw.js";
+const swScope = "/dashboard/";
+
+function isIos() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function isStandalone() {
+  return (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+}
+
+async function registration() {
+  return (await navigator.serviceWorker.getRegistration(swScope)) ?? navigator.serviceWorker.register(swUrl, { scope: swScope });
+}
+
+/** VAPID key from base64url to the bytes PushManager.subscribe expects. */
+function keyBytes(base64url: string) {
+  const base64 = (base64url + "=".repeat((4 - (base64url.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+}
+
+/** Whether this device gets pushes for the store right now. */
+export async function orderPushState(storeId: string): Promise<PushState> {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    // iPhone Safari only offers Web Push once GrowDesk is installed on the home screen (iOS 16.4+).
+    return isIos() && !isStandalone() ? "ios-install" : "unsupported";
+  }
+  if (Notification.permission === "denied") return "denied";
+  const subscription = await (await registration()).pushManager.getSubscription();
+  if (!subscription || Notification.permission !== "granted") return "off";
+  const { data } = await createClient().from("push_subscriptions").select("id").eq("store_id", storeId).eq("endpoint", subscription.endpoint).maybeSingle();
+  return data ? "on" : "off";
+}
+
+/** Asks for permission, subscribes this device and saves it for the store. Returns the new state. */
+export async function enableOrderPush(storeId: string): Promise<PushState> {
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") return permission === "denied" ? "denied" : "off";
+
+  const supabase = createClient();
+  const { data: keyData, error: keyError } = await supabase.functions.invoke<{ publicKey?: string }>("order-push", { method: "GET" });
+  if (keyError || !keyData?.publicKey) throw new Error("push_not_configured");
+
+  const reg = await registration();
+  await navigator.serviceWorker.ready;
+  let subscription = await reg.pushManager.getSubscription();
+  // A subscription made with another key (keys rotated) cannot receive our pushes: make a new one.
+  const currentKey = subscription?.options.applicationServerKey;
+  if (subscription && currentKey && btoa(String.fromCharCode(...new Uint8Array(currentKey))) !== btoa(String.fromCharCode(...keyBytes(keyData.publicKey)))) {
+    await subscription.unsubscribe();
+    subscription = null;
+  }
+  subscription ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(keyData.publicKey) });
+
+  const json = subscription.toJSON();
+  const { error } = await supabase.rpc("save_push_subscription", {
+    target_store: storeId,
+    sub_endpoint: subscription.endpoint,
+    sub_p256dh: json.keys?.p256dh ?? "",
+    sub_auth: json.keys?.auth ?? "",
+    sub_user_agent: navigator.userAgent,
+  });
+  if (error) throw new Error("push_save_failed");
+  return "on";
+}
+
+/** Stops pushes for this store on this device (the browser subscription stays for other stores). */
+export async function disableOrderPush(storeId: string): Promise<PushState> {
+  const subscription = await (await registration()).pushManager.getSubscription();
+  if (subscription) {
+    const { error } = await createClient().rpc("delete_push_subscription", { target_store: storeId, sub_endpoint: subscription.endpoint });
+    if (error) throw new Error("push_delete_failed");
+  }
+  return "off";
+}
