@@ -55,7 +55,7 @@
 .mon-alert { margin: 0 0 14px; padding: 12px 14px; border: 1px solid #f3cfc8; border-radius: 12px; background: #fff4f2; color: #a33a26; font-size: 14px; }
 
 /* Status banner: icon + label, never colour alone. */
-.mon-status { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding: 14px 18px; border: 1px solid var(--mon-line); border-left: 4px solid var(--tone); border-radius: 14px; background: var(--mon-surface); }
+.mon-status { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--tone) 40%, var(--mon-line)); border-radius: 14px; background: color-mix(in srgb, var(--tone) 6%, var(--mon-surface)); }
 .mon-status[data-tone="good"] { --tone: var(--mon-good); }
 .mon-status[data-tone="serious"] { --tone: var(--mon-serious); }
 .mon-status[data-tone="critical"] { --tone: var(--mon-critical); }

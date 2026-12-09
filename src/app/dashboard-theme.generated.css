@@ -1404,7 +1404,9 @@ html[data-theme="dark"] .admin-platform-shell .plan-payments-status:is([data-sta
 html[data-theme="dark"] .admin-platform-shell .plan-review { border: 1px solid #655634; background: #413113; }
 html[data-theme="dark"] .admin-platform-shell .plan-review-count { color: #c4cedf; }
 html[data-theme="dark"] .admin-platform-shell .plan-review-count[data-empty] { background: #2b3441; }
-html[data-theme="dark"] .admin-platform-shell .plan-review-item { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .plan-review-item { border: 1px solid #635233; background: #403013; }
+html[data-theme="dark"] .admin-platform-shell .plan-review-item[data-kind="vnpay_unmatched"],
+html[data-theme="dark"] .admin-platform-shell .plan-review-item[data-kind="sepay_unmatched"] { border-color: #5c312f; background: #3e1212; }
 html[data-theme="dark"] .admin-platform-shell .plan-review-facts small[data-warn] { color: #e69f97; }
 html[data-theme="dark"] .admin-platform-shell .plan-review-warning { background: #411a16; color: #e8aa9e; }
 html[data-theme="dark"] .admin-platform-shell .plan-review-blocked { color: #f5d1a5; }
@@ -1511,7 +1513,7 @@ html[data-theme="dark"] .admin-platform-shell .reports-explanation { color: #a6b
 html[data-theme="dark"] .admin-platform-shell .reports-recurring > div { background: #14253d; }
 html[data-theme="dark"] .admin-platform-shell .reports-recurring small { color: #a7b6d0; }
 html[data-theme="dark"] .admin-platform-shell .reports-recurring strong { color: #a0c1e8; }
-html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-summary { background: #14253d; color: #c0cbdd; }
+html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-summary { border: 1px solid #2b3c53; background: #14253d; color: #c0cbdd; }
 html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-summary b { color: #c8d7ea; }
 html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-figures > div { background: #14253d; }
 html[data-theme="dark"] .admin-platform-shell .reports-lifecycle-figures > div[data-tone="churn"] { background: #3f1a12; }
@@ -1679,7 +1681,7 @@ html[data-theme="dark"] .admin-platform-shell .backups-banner p { color: #b5c2d7
 html[data-theme="dark"] .admin-platform-shell .backups-banner.is-problem { border-color: #5f4d31; background: #413013; }
 html[data-theme="dark"] .admin-platform-shell .backups-banner.is-problem b { color: #f9d9b2; }
 html[data-theme="dark"] .admin-platform-shell .backups-banner.is-problem p { color: #e1cdb2; }
-html[data-theme="dark"] .admin-platform-shell .backups-status article { border: 1px solid #293a50; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .backups-status article { border: 1px solid color-mix(in srgb, var(--tone, #293a50) 35%, #293a50); background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .backups-status small { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .backups-status strong { color: #c2d5ed; }
 html[data-theme="dark"] .admin-platform-shell .backups-status span { color: #a6b5cf; }
@@ -1687,6 +1689,7 @@ html[data-theme="dark"] .admin-platform-shell .backups-panel { border: 1px solid
 html[data-theme="dark"] .admin-platform-shell .backups-panel h2 { color: #c2d5ed; }
 html[data-theme="dark"] .admin-platform-shell .backups-panel header p { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .backups-list > li { border: 1px solid #293a4e; background: #192336; }
+html[data-theme="dark"] .admin-platform-shell .backups-list > li[data-result="failed"] { border-color: #5a2f2f; background: #3e1212; }
 html[data-theme="dark"] .admin-platform-shell .backups-kind { background: #222b35; color: #afbdd4; }
 html[data-theme="dark"] .admin-platform-shell .backups-row-top h3 { color: #c3d2e8; }
 html[data-theme="dark"] .admin-platform-shell .backups-result { background: #203d31; color: #acf8de; }

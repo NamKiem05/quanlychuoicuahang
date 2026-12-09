@@ -8,7 +8,7 @@
 @media (max-width: 600px) { .reports-recurring { grid-template-columns: 1fr; }.reports-cards article { padding: 13px; } }
 
 /* Plan lifecycle (plan-lifecycle.tsx). */
-.reports-lifecycle-summary { margin: 16px 0 0; padding: 13px 15px; border-left: 3px solid #2870d2; border-radius: 8px; background: #f4f8fe; color: #34465e; font-size: 13.5px; line-height: 1.6; }
+.reports-lifecycle-summary { margin: 16px 0 0; padding: 13px 15px; border: 1px solid #d7e5f8; border-radius: 8px; background: #f4f8fe; color: #34465e; font-size: 13.5px; line-height: 1.6; }
 .reports-lifecycle-summary b { color: #1b2d45; }
 .reports-lifecycle-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 17px; }
 .reports-lifecycle-figures > div { min-width: 0; padding: 15px; border-radius: 10px; background: #f4f8fe; }

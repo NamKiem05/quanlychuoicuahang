@@ -12,7 +12,6 @@
 /* KPI cards */
 .ov-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
 .ov-kpi { --tone: #1d5fd1; --tone-soft: #e8f1ff; position: relative; display: grid; gap: 10px; min-width: 0; padding: 18px 18px 16px; overflow: hidden; border: 1px solid #e3ebf5; border-radius: 15px; background: #fff; box-shadow: 0 4px 18px #263f600c; }
-.ov-kpi::before { position: absolute; inset: 0 0 auto; height: 3px; background: var(--tone); content: ""; }
 .ov-kpi.is-green { --tone: #17945f; --tone-soft: #e5f6ee; }
 .ov-kpi.is-violet { --tone: #6a4fd3; --tone-soft: #eeeafd; }
 .ov-kpi.is-orange { --tone: #d9731a; --tone-soft: #fff0e2; }

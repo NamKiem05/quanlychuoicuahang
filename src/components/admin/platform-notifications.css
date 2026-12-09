@@ -149,16 +149,6 @@
   border-color: #d6e6fb;
   background: linear-gradient(105deg, #f3f8ff, #fff 78%);
 }
-.platform-notices .platform-notice-item.is-unread::before {
-  position: absolute;
-  top: 14px;
-  bottom: 14px;
-  left: 0;
-  width: 3px;
-  border-radius: 0 4px 4px 0;
-  background: #4686dc;
-  content: "";
-}
 .platform-notices .platform-notice-item-header { align-items: center; }
 .platform-notices .platform-notice-item-header h3 {
   margin-top: 9px;

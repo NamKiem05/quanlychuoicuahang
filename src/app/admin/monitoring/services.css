@@ -1,7 +1,7 @@
 /* Service monitoring: one card per service (built on overview.css tokens). */
 .mon-svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 8px; }
 .mon-svc { position: relative; display: grid; gap: 12px; min-width: 0; padding: 16px; overflow: hidden; border: 1px solid var(--mon-line); border-radius: 14px; background: var(--mon-surface); }
-.mon-svc::before { position: absolute; top: 0; right: 0; left: 0; height: 3px; background: var(--tone, var(--mon-axis)); content: ""; }
+.mon-svc:is([data-tone="warning"], [data-tone="critical"]) { border-color: color-mix(in srgb, var(--tone) 45%, var(--mon-line)); }
 .mon-svc[data-tone="good"] { --tone: var(--mon-good); }
 .mon-svc[data-tone="warning"] { --tone: var(--mon-warning); }
 .mon-svc[data-tone="critical"] { --tone: var(--mon-critical); }
