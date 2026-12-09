@@ -1266,26 +1266,37 @@ export async function confirmBankTransfer(formData: FormData) {
   redirect(orderListRedirect(formData, "payment-confirmed"));
 }
 
-export async function updateReviewStatus(formData: FormData) {
+// Reviews are public as soon as a guest sends them (migration 202612090009). The store can reply in
+// public or report a review that breaks the rules; only a platform admin can hide one.
+const reviewReportReasons = ["offensive", "spam", "personal_info", "not_customer", "other"];
+
+export async function replyToReview(formData: FormData) {
   requireFeature("reviews");
   const { supabase, userId } = await getSessionUser(formData);
-  const storeId = await getManagedStoreId(supabase, userId);
+  await getManagedStoreId(supabase, userId);
   const reviewId = formText(formData, "review_id");
-  const status = formText(formData, "status");
+  const reply = formText(formData, "intent") === "remove" ? "" : formText(formData, "reply");
+  if (!reviewId || reply.length > 1000) redirect("/dashboard/reviews?message=review-reply-failed");
 
-  if (!reviewId || !["published", "hidden"].includes(status)) {
-    redirect("/dashboard/reviews?message=invalid-review-status");
+  // reply_store_review checks marketing.manage on the review's own store; an empty reply removes it.
+  const { error } = await supabase.rpc("reply_store_review", { target_review: reviewId, reply });
+  revalidatePath("/", "layout");
+  redirect(`/dashboard/reviews?message=${error ? "review-reply-failed" : reply ? "review-reply-saved" : "review-reply-removed"}#review-${reviewId}`);
+}
+
+export async function reportReview(formData: FormData) {
+  requireFeature("reviews");
+  const { supabase, userId } = await getSessionUser(formData);
+  await getManagedStoreId(supabase, userId);
+  const reviewId = formText(formData, "review_id");
+  const reason = formText(formData, "reason");
+  const note = formText(formData, "note");
+  if (!reviewId || !reviewReportReasons.includes(reason) || note.length > 500 || (reason === "other" && !note)) {
+    redirect(`/dashboard/reviews?message=review-report-invalid#review-${reviewId}`);
   }
 
-  const { data: review, error } = await supabase
-    .from("reviews")
-    .update({ status })
-    .eq("id", reviewId)
-    .eq("store_id", storeId)
-    .select("id")
-    .maybeSingle();
-
-  redirect(error || !review ? "/dashboard/reviews?message=review-status-failed" : "/dashboard/reviews?message=review-status-updated");
+  const { error } = await supabase.rpc("report_store_review", { target_review: reviewId, reason, note });
+  redirect(`/dashboard/reviews?message=${error ? "review-report-failed" : "review-reported"}#review-${reviewId}`);
 }
 
 function normalizeHostname(value: string) {

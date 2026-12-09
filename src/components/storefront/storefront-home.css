@@ -99,6 +99,8 @@
 .storefront-home .public-review-card p { margin: 4px 0; color: var(--storefront-muted); font-size: 13px; }
 .storefront-home .public-review-card footer { min-height: 0; flex-wrap: wrap; justify-content: flex-start; gap: 4px 8px; padding: 5px 0 0; color: var(--storefront-muted); font-size: 11px; }
 .storefront-home .public-review-card time { color: inherit; }
+.storefront-home .public-review-reply { display: grid; gap: 2px; margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--accent) 6%, white); color: var(--storefront-text); font-size: 13px; line-height: 1.5; }
+.storefront-home .public-review-reply b { color: var(--accent); font-size: 12px; }
 /* Review summary: average + stars + total on the left, share of each star on the right. */
 .storefront-home .review-summary { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; margin-bottom: 14px; padding: 14px 16px; border: 1px solid var(--storefront-line); border-radius: var(--store-style-radius, 12px); background: #fff; }
 .storefront-home .review-summary-score { display: grid; justify-items: center; gap: 4px; min-width: 92px; }

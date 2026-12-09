@@ -73,6 +73,8 @@ export type StorefrontReview = {
   rating: number;
   body: string;
   createdAt: string;
+  /** The store's public reply (migration 202612090009). */
+  ownerReply?: string | null;
 };
 
 export type StorefrontData = {
@@ -1211,6 +1213,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
                       <b>{review.productName}</b>
                       {review.body && <p>{review.body}</p>}
                       <footer><span>{review.displayName}</span><time dateTime={review.createdAt}>{new Date(review.createdAt).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time></footer>
+                      {review.ownerReply && <p className="public-review-reply"><b>Phản hồi từ {store.name}</b>{review.ownerReply}</p>}
                     </div>
                     {image && <Image className="storefront-review-image" src={image} width={88} height={88} alt="" unoptimized />}
                   </article>

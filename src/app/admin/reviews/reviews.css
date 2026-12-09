@@ -1,0 +1,30 @@
+/* /admin/reviews: reported reviews first, then every review. Desktop only, full width. */
+.admin-platform-shell .admin-reviews-tabs { display: flex; gap: 8px; margin: 4px 0 16px; }
+.admin-platform-shell .admin-reviews-tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; color: #334155; font-size: 14px; font-weight: 600; text-decoration: none; }
+.admin-platform-shell .admin-reviews-tabs a:hover { background: #eff6ff; }
+.admin-platform-shell .admin-reviews-tabs a[aria-current="page"] { border-color: #1b66d3; background: #1b66d3; color: #fff; }
+.admin-platform-shell .admin-reviews-tabs a span { min-width: 20px; padding: 0 6px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+
+.admin-platform-shell .admin-reviews-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.admin-platform-shell .admin-review { display: grid; align-content: start; gap: 10px; padding: 18px 20px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); }
+.admin-platform-shell .admin-review > header { display: grid; gap: 4px; }
+.admin-platform-shell .admin-review > header > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.admin-platform-shell .admin-review > header b { color: #0f172a; font-size: 15px; font-weight: 700; }
+.admin-platform-shell .admin-review > header small { color: #64748b; font-size: 13px; }
+.admin-platform-shell .admin-review-stars { color: #f5a524; font-size: 17px; letter-spacing: .05em; }
+.admin-platform-shell .admin-review-stars > span { color: #d6dbe3; }
+.admin-platform-shell .admin-review-body { margin: 0; color: #334155; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-platform-shell .admin-review-body em { color: #64748b; }
+.admin-platform-shell .admin-review-reply { margin: 0; padding: 9px 12px; border-left: 3px solid #e2e8f0; color: #475569; font-size: 13px; line-height: 1.5; }
+.admin-platform-shell .admin-review-report { display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; background: #f1f5f9; color: #334155; font-size: 13px; line-height: 1.5; }
+.admin-platform-shell .admin-review-report.is-pending { background: #fff7ed; color: #9a3412; }
+.admin-platform-shell .admin-review-report q { font-style: italic; }
+.admin-platform-shell .admin-review > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid #eef2f7; }
+.admin-platform-shell .admin-review > footer > div { display: flex; gap: 8px; }
+.admin-platform-shell .admin-review-status { padding: 3px 10px; border-radius: 999px; background: #ecfdf5; color: #15803d; font-size: 12px; font-weight: 650; }
+.admin-platform-shell .admin-review-status.is-hidden { background: #fef2f2; color: #b91c1c; }
+.admin-platform-shell .admin-review-primary { min-height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: #1b66d3; color: #fff; font-size: 14px; font-weight: 650; cursor: pointer; }
+.admin-platform-shell .admin-review-primary:hover { background: #1458bd; }
+.admin-platform-shell .admin-review-outline { min-height: 36px; padding: 0 16px; border: 1px solid #bfdbfe; border-radius: 10px; background: #fff; color: #2563eb; font-size: 14px; font-weight: 600; cursor: pointer; }
+.admin-platform-shell .admin-review-outline:hover { background: #eff6ff; }
+.admin-platform-shell .admin-review :is(button):focus-visible, .admin-platform-shell .admin-reviews-tabs a:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }

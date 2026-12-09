@@ -6,9 +6,10 @@ import type { OrderItem, TrackedOrder } from "@/app/(storefront)/track-order/tra
 
 const ratingWords = ["", "Không hài lòng", "Chưa hài lòng", "Bình thường", "Ngon", "Rất ngon"];
 
-const reviewStateText = (status: NonNullable<OrderItem["review_status"]>) => status === "published"
-  ? "Đánh giá của bạn đã được đăng."
-  : status === "pending" ? "Đã gửi, đang chờ cửa hàng duyệt." : "Đánh giá đã gửi tới cửa hàng.";
+// Reviews go live at once (migration 202612090009); "hidden" means GrowDesk removed it for breaking the rules.
+const reviewStateText = (status: NonNullable<OrderItem["review_status"]>) => status === "hidden"
+  ? "Đánh giá đã được gửi."
+  : "Cảm ơn bạn! Đánh giá đã được đăng.";
 
 /** One dish of a completed order: five tappable stars, an optional comment, then create_guest_review. */
 function ReviewItem({ order, phone, item, onChange }: {
@@ -42,13 +43,13 @@ function ReviewItem({ order, phone, item, onChange }: {
       if (rpcError) {
         // 23505: this dish was already reviewed (another tab or device).
         if (rpcError.code === "23505") {
-          onChange((current) => ({ ...current, items: current.items.map((line) => line.order_item_id === item.order_item_id ? { ...line, review_status: "pending" } : line) }));
+          onChange((current) => ({ ...current, items: current.items.map((line) => line.order_item_id === item.order_item_id ? { ...line, review_status: "published" } : line) }));
           return;
         }
         setError("Chưa gửi được đánh giá. Hãy thử lại sau ít phút.");
         return;
       }
-      onChange((current) => ({ ...current, items: current.items.map((line) => line.order_item_id === item.order_item_id ? { ...line, review_status: "pending" } : line) }));
+      onChange((current) => ({ ...current, items: current.items.map((line) => line.order_item_id === item.order_item_id ? { ...line, review_status: "published" } : line) }));
     } catch {
       setError("Chưa gửi được đánh giá. Hãy kiểm tra kết nối mạng rồi thử lại.");
     } finally {
@@ -91,7 +92,7 @@ export default function StoreOrderReviews({ order, phone, onChange }: {
   return (
     <section className="sf-od-card sf-review-card" aria-labelledby="sf-review-title">
       <h3 id="sf-review-title">Đánh giá món</h3>
-      <p className="sf-review-intro">{waiting ? "Món ăn thế nào? Đánh giá của bạn giúp quán phục vụ tốt hơn. Quán sẽ duyệt trước khi đăng." : "Cảm ơn bạn đã đánh giá các món trong đơn này."}</p>
+      <p className="sf-review-intro">{waiting ? "Món ăn thế nào? Đánh giá của bạn được đăng ngay và giúp khách khác chọn món." : "Cảm ơn bạn đã đánh giá các món trong đơn này."}</p>
       <ul>
         {order.items.map((item) => <ReviewItem key={item.order_item_id} order={order} phone={phone} item={item} onChange={onChange} />)}
       </ul>

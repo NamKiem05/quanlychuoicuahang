@@ -1437,6 +1437,59 @@ html[data-theme="dark"] .admin-platform-shell .subscription-detail .subscription
 html[data-theme="dark"] .admin-platform-shell .subscription-detail .subscription-grant-form :is(input, select):focus { border-color: #3a5171; }
 html[data-theme="dark"] .admin-platform-shell .subscription-detail .subscriptions-amount { color: #d3dbef; }
 
+/* src/app/admin/reviews/reviews.css */
+html[data-theme="dark"] .admin-platform-shell .admin-reviews-tabs a { border: 1px solid #2e3c4e; background: #111b2c; color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .admin-reviews-tabs a:hover { background: #132741; }
+html[data-theme="dark"] .admin-platform-shell .admin-review { border: 1px solid #2e3c4e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .admin-review > header b { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .admin-review > header small { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-stars { color: #f3c171; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-body { color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-body em { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-reply { border-left: 3px solid #2e3c4e; color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-report { background: #202b35; color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-report.is-pending { background: #422d13; color: #f4b49e; }
+html[data-theme="dark"] .admin-platform-shell .admin-review > footer { border-top: 1px solid #29374a; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-status { background: #16402c; color: #abf1c5; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-status.is-hidden { background: #3f1414; color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-outline { border: 1px solid #2e4159; background: #111b2c; color: #769df2; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-outline:hover { background: #132741; }
+
+/* src/app/(merchant)/dashboard/reviews/reviews.css */
+html[data-theme="dark"] .admin-platform-shell .merchant-reviews-intro { color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .merchant-reviews-error { color: #eb8383; }
+html[data-theme="dark"] .admin-platform-shell .merchant-reviews-stats > div { border: 1px solid #2e3c4e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .merchant-reviews-stats span { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-reviews-stats b { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .merchant-reviews-stats small { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review { border: 1px solid #2e3c4e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review > header b { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review > header small { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-stars { color: #f3c171; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-body { color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-body em { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-report.is-pending { background: #422d13; color: #f4b49e; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-report.is-kept { background: #202b35; color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-report.is-hidden { background: #3f1414; color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-reply { border-top: 1px solid #29374a; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-reply label > span { color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review :is(textarea) { border: 1px solid #2e3c4e; background: #111b2c; color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-outline { border: 1px solid #2e4159; background: #111b2c; color: #769df2; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-outline:hover { background: #132741; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-text-button { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-text-button:hover { color: #eb8383; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-report-form > summary { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-report-form > summary:hover { color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-report-form form { border: 1px solid #29374a; background: #1f2832; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-report-form legend { color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-report-form fieldset label { color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-note > span { color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-note small { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-review-report-form p { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .merchant-reviews-empty { border: 1px dashed #2e3c4e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .merchant-reviews-empty b { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .merchant-reviews-empty p { color: #a7b6cf; }
+
 /* src/app/admin/plan-payments/plan-payments.css */
 html[data-theme="dark"] .admin-platform-shell .plan-payments { --payments-muted: #aebcd3; --payments-border: #2b3c53; }
 html[data-theme="dark"] .admin-platform-shell .plan-payments-icon { background: #142844; }

@@ -1,65 +1,118 @@
 import { requireFeature } from "@/lib/mvp-features";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { updateReviewStatus } from "../actions";
-import { dashboardMessages, reviewStatusLabels, requireDashboardPage } from "../data";
+import { replyToReview, reportReview } from "../actions";
+import { dashboardMessages, requireDashboardPage, reviewReportReasons } from "../data";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
+import "./reviews.css";
 
 export const metadata: Metadata = { title: "Đánh giá | Quản lý cửa hàng" };
+
+type ReviewRow = {
+  id: string;
+  product_name_snapshot: string;
+  display_name: string;
+  rating: number;
+  body: string;
+  status: string;
+  created_at: string;
+  owner_reply: string | null;
+  owner_replied_at: string | null;
+  report_status: string;
+  report_reason: string | null;
+};
+
+const formatDate = (iso: string) => new Date(iso).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+
+/** What the store sees about its report on a review. */
+function reportNote(review: ReviewRow) {
+  if (review.status === "hidden") return { tone: "is-hidden", text: "GrowDesk đã ẩn đánh giá này vì vi phạm quy định. Số sao không còn được tính." };
+  if (review.report_status === "pending") return { tone: "is-pending", text: `Đã báo cáo: ${reviewReportReasons[review.report_reason ?? ""] ?? "vi phạm"}. GrowDesk đang xem xét.` };
+  if (review.report_status === "dismissed") return { tone: "is-kept", text: "GrowDesk đã xem báo cáo và giữ nguyên đánh giá này." };
+  return null;
+}
 
 export default async function MerchantReviewsPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
   requireFeature("reviews");
   const [{ supabase, store }, query] = await Promise.all([requireDashboardPage("/dashboard/reviews"), searchParams]);
   if (!store) redirect("/dashboard");
 
-  const { data: reviews } = await supabase.from("reviews")
-    .select("id, order_item_id, display_name, rating, body, status, created_at")
+  const { data, error } = await supabase.from("reviews")
+    .select("id, product_name_snapshot, display_name, rating, body, status, created_at, owner_reply, owner_replied_at, report_status, report_reason")
     .eq("store_id", store.id).order("created_at", { ascending: false }).limit(100);
-  const { data: reviewItems } = reviews?.length
-    ? await supabase.from("order_items").select("id, product_name_snapshot").eq("store_id", store.id).in("id", reviews.map((review) => review.order_item_id))
-    : { data: [] };
+  const reviews = (data ?? []) as ReviewRow[];
+  const counted = reviews.filter((review) => review.status === "published");
+  const average = counted.length ? counted.reduce((sum, review) => sum + review.rating, 0) / counted.length : 0;
+  const unanswered = counted.filter((review) => !review.owner_reply).length;
   const message = query.message ? dashboardMessages[query.message] : undefined;
 
   return (
-    <main className="admin-content">
+    <main className="admin-content merchant-reviews">
       <div className="dashboard-kicker">PHẢN HỒI KHÁCH HÀNG</div>
       <h1 className="admin-page-title">Đánh giá</h1>
+      <p className="merchant-reviews-intro">Đánh giá của khách được đăng ngay và luôn tính vào điểm của quán. Bạn có thể trả lời công khai, hoặc báo cáo đánh giá vi phạm để GrowDesk xem xét.</p>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
-      <section className="dashboard-card review-admin-card merchant-page-card">
-        <div className="dashboard-card-heading">
-          <div><span className="card-number">★</span><h2>Đánh giá của khách</h2></div>
-          <p>{reviews?.length ?? 0} đánh giá gần đây</p>
-        </div>
-        <div className="review-admin-list">
-          {reviews?.map((review) => {
-            const reviewItem = reviewItems?.find((item) => item.id === review.order_item_id);
-            const actions = review.status === "published"
-              ? [{ label: "Ẩn đánh giá", status: "hidden" }]
-              : review.status === "hidden"
-                ? [{ label: "Đăng đánh giá", status: "published" }]
-                : [{ label: "Duyệt và đăng", status: "published" }, { label: "Ẩn", status: "hidden" }];
-            return (
-              <article className="review-admin-row" key={review.id}>
-                <div className="review-admin-top">
-                  <div><b>{reviewItem?.product_name_snapshot ?? "Sản phẩm đã đặt"}</b><span>{review.display_name} · {new Date(review.created_at).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</span></div>
-                  <span className={"status-badge status-" + review.status}>{reviewStatusLabels[review.status] ?? review.status}</span>
+      {error && <p className="merchant-reviews-error" role="alert">Chưa đọc được đánh giá. Hãy tải lại trang.</p>}
+
+      <div className="merchant-reviews-stats">
+        <div><span>Điểm trung bình</span><b>{counted.length ? average.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "—"}<small> / 5</small></b></div>
+        <div><span>Đánh giá đang hiển thị</span><b>{counted.length}</b></div>
+        <div><span>Chưa trả lời</span><b>{unanswered}</b></div>
+      </div>
+
+      <section className="merchant-reviews-list" aria-label="Đánh giá của khách">
+        {reviews.map((review) => {
+          const note = reportNote(review);
+          const canReport = review.status === "published" && review.report_status === "none";
+          return (
+            <article className="merchant-review" id={`review-${review.id}`} key={review.id}>
+              <header>
+                <div>
+                  <span className="merchant-review-stars" aria-label={`${review.rating} trên 5 sao`}>{"★".repeat(review.rating)}<span>{"★".repeat(5 - review.rating)}</span></span>
+                  <b>{review.product_name_snapshot}</b>
                 </div>
-                <div className="review-admin-stars" aria-label={review.rating + " trên 5 sao"}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</div>
-                <p className="review-admin-body">{review.body || "Khách chỉ chấm sao."}</p>
-                <div className="review-admin-actions">
-                  {actions.map((action) => (
-                    <form action={updateReviewStatus} key={action.status}>
-                      <input type="hidden" name="review_id" value={review.id} />
-                      <button className="order-action" type="submit" name="status" value={action.status}>{action.label}</button>
-                    </form>
-                  ))}
-                </div>
-              </article>
-            );
-          })}
-          {!reviews?.length && <div className="empty-row">Chưa có đánh giá. Đánh giá từ đơn đã hoàn tất sẽ xuất hiện tại đây.</div>}
-        </div>
+                <small>{review.display_name} · {formatDate(review.created_at)}</small>
+              </header>
+              <p className="merchant-review-body">{review.body || <em>Khách chỉ chấm sao, không viết nhận xét.</em>}</p>
+              {note && <p className={`merchant-review-report ${note.tone}`}>{note.text}</p>}
+
+              {review.status === "published" && (
+                <form action={replyToReview} className="merchant-review-reply">
+                  <input type="hidden" name="review_id" value={review.id} />
+                  <label>
+                    <span>{review.owner_reply ? `Câu trả lời của quán · ${formatDate(review.owner_replied_at ?? review.created_at)}` : "Trả lời công khai"}</span>
+                    <textarea name="reply" rows={2} maxLength={1000} defaultValue={review.owner_reply ?? ""} placeholder="Cảm ơn khách, hoặc giải thích và hướng khắc phục. Khách khác cũng thấy câu trả lời này." />
+                  </label>
+                  <button type="submit" className="merchant-review-primary">{review.owner_reply ? "Cập nhật trả lời" : "Đăng trả lời"}</button>
+                  {review.owner_reply && <button type="submit" name="intent" value="remove" className="merchant-review-text-button">Xóa trả lời</button>}
+                </form>
+              )}
+
+              {canReport && (
+                <details className="merchant-review-report-form">
+                  <summary>Báo cáo vi phạm</summary>
+                  <form action={reportReview}>
+                    <input type="hidden" name="review_id" value={review.id} />
+                    <fieldset>
+                      <legend>Đánh giá này vi phạm vì</legend>
+                      {Object.entries(reviewReportReasons).map(([value, label]) => (
+                        <label key={value}><input type="radio" name="reason" value={value} required /> {label}</label>
+                      ))}
+                    </fieldset>
+                    <label className="merchant-review-note">
+                      <span>Ghi chú cho GrowDesk <small>(bắt buộc khi chọn Lý do khác)</small></span>
+                      <textarea name="note" rows={2} maxLength={500} />
+                    </label>
+                    <p>Đánh giá chê món hoặc chấm ít sao không phải là vi phạm. GrowDesk chỉ ẩn đánh giá xúc phạm, spam, lộ thông tin cá nhân hoặc không phải của khách thật.</p>
+                    <button type="submit" className="merchant-review-outline">Gửi báo cáo</button>
+                  </form>
+                </details>
+              )}
+            </article>
+          );
+        })}
+        {!reviews.length && !error && <div className="merchant-reviews-empty"><b>Chưa có đánh giá</b><p>Khi đơn chuyển sang Hoàn tất, khách có thể chấm sao từng món. Đánh giá sẽ hiện ở đây.</p></div>}
       </section>
     </main>
   );

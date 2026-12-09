@@ -1,0 +1,59 @@
+/* Merchant "Đánh giá" page: stats, then one card per review with a public reply and a report form. */
+.merchant-reviews-intro { max-width: 72ch; margin: 6px 0 18px; color: #475569; font-size: 14px; line-height: 1.6; }
+.merchant-reviews-error { margin: 0 0 14px; color: #dc2626; font-size: 14px; }
+
+.merchant-reviews-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.merchant-reviews-stats > div { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); }
+.merchant-reviews-stats span { color: #64748b; font-size: 13px; }
+.merchant-reviews-stats b { color: #0f172a; font-size: 24px; font-weight: 750; line-height: 1.2; }
+.merchant-reviews-stats small { color: #64748b; font-size: 14px; font-weight: 600; }
+
+.merchant-reviews-list { display: grid; gap: 12px; }
+.merchant-review { display: grid; gap: 10px; padding: 18px 20px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); scroll-margin-top: 80px; }
+.merchant-review > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.merchant-review > header > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.merchant-review > header b { color: #0f172a; font-size: 15px; font-weight: 700; }
+.merchant-review > header small { color: #64748b; font-size: 13px; }
+.merchant-review-stars { color: #f5a524; font-size: 17px; letter-spacing: .05em; }
+.merchant-review-stars > span { color: #d6dbe3; }
+.merchant-review-body { margin: 0; color: #334155; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.merchant-review-body em { color: #64748b; }
+
+.merchant-review-report { margin: 0; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
+.merchant-review-report.is-pending { background: #fff7ed; color: #9a3412; }
+.merchant-review-report.is-kept { background: #f1f5f9; color: #334155; }
+.merchant-review-report.is-hidden { background: #fef2f2; color: #b91c1c; }
+
+.merchant-review-reply { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; padding-top: 10px; border-top: 1px solid #eef2f7; }
+.merchant-review-reply label { display: grid; flex: 1 1 320px; gap: 6px; }
+.merchant-review-reply label > span { color: #475569; font-size: 13px; font-weight: 600; }
+.merchant-review :is(textarea) { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
+.merchant-review textarea:focus-visible { border-color: #3b82f6; outline: 2px solid #3b82f6; outline-offset: 0; }
+.merchant-review-primary { min-height: 40px; padding: 0 18px; border: 0; border-radius: 8px; background: #1b66d3; color: #fff; font-size: 14px; font-weight: 650; cursor: pointer; }
+.merchant-review-primary:hover { background: #1458bd; }
+.merchant-review-outline { justify-self: start; min-height: 36px; padding: 0 16px; border: 1px solid #bfdbfe; border-radius: 10px; background: #fff; color: #2563eb; font-size: 14px; font-weight: 600; cursor: pointer; }
+.merchant-review-outline:hover { background: #eff6ff; }
+.merchant-review-text-button { min-height: 40px; padding: 0 8px; border: 0; background: none; color: #64748b; font-size: 14px; cursor: pointer; }
+.merchant-review-text-button:hover { color: #dc2626; text-decoration: underline; }
+.merchant-review :is(button, summary):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+
+.merchant-review-report-form > summary { width: fit-content; color: #64748b; font-size: 13px; cursor: pointer; }
+.merchant-review-report-form > summary:hover { color: #b91c1c; }
+.merchant-review-report-form form { display: grid; gap: 10px; margin-top: 10px; padding: 14px; border: 1px solid #eef2f7; border-radius: 12px; background: #f8fafc; }
+.merchant-review-report-form fieldset { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
+.merchant-review-report-form legend { margin-bottom: 4px; color: #334155; font-size: 13px; font-weight: 650; }
+.merchant-review-report-form fieldset label { display: flex; align-items: center; gap: 8px; color: #334155; font-size: 14px; }
+.merchant-review-note { display: grid; gap: 6px; }
+.merchant-review-note > span { color: #334155; font-size: 13px; font-weight: 600; }
+.merchant-review-note small { color: #64748b; font-weight: 400; }
+.merchant-review-report-form p { margin: 0; color: #64748b; font-size: 13px; line-height: 1.5; }
+
+.merchant-reviews-empty { display: grid; gap: 4px; padding: 28px; border: 1px dashed #e2e8f0; border-radius: 16px; background: #fff; text-align: center; }
+.merchant-reviews-empty b { color: #0f172a; font-size: 15px; }
+.merchant-reviews-empty p { margin: 0; color: #64748b; font-size: 14px; }
+
+@media (max-width: 640px) {
+  .merchant-reviews-stats { grid-template-columns: minmax(0, 1fr); }
+  .merchant-review { padding: 16px; }
+  .merchant-review-primary { width: 100%; min-height: 48px; }
+}

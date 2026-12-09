@@ -109,7 +109,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     }),
     supabase
       .from("reviews")
-      .select("id, product_id, product_name_snapshot, display_name, rating, body, created_at")
+      .select("id, product_id, product_name_snapshot, display_name, rating, body, created_at, owner_reply")
       .eq("store_id", store.id)
       .eq("status", "published")
       .order("created_at", { ascending: false })
@@ -212,6 +212,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     rating: review.rating,
     body: review.body,
     createdAt: review.created_at,
+    ownerReply: review.owner_reply ?? null,
   }));
   // Published reviews per star (index 0 = 1 star) for the summary above the list. Only the newest
   // 100 are loaded, so a store with more gets each star counted on the server instead.

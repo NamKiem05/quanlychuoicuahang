@@ -71,29 +71,42 @@ export async function deleteAdminStore(formData: FormData) {
   redirect("/admin/stores?message=store-deleted");
 }
 
+/**
+ * Platform admin decision on a review. "hide" / "keep" answer a store's report (hide also sets the
+ * report as upheld); "show" puts a hidden review back. Stores cannot hide reviews themselves.
+ */
 export async function updateAdminReviewStatus(formData: FormData) {
   requireFeature("reviews");
   const supabase = await createClient();
   await requirePlatformPermission(supabase, "content.manage");
 
   const reviewId = String(formData.get("review_id") ?? "").trim();
-  const status = String(formData.get("status") ?? "").trim();
-  if (!reviewId || !["published", "hidden"].includes(status)) {
-    redirect("/admin/reviews?message=invalid-review-status");
+  const decision = String(formData.get("decision") ?? "").trim();
+  const view = String(formData.get("view") ?? "").trim() === "all" ? "&view=all" : "";
+  if (!reviewId || !["hide", "keep", "show"].includes(decision)) {
+    redirect(`/admin/reviews?message=invalid-review-status${view}`);
   }
+
+  const { data: current } = await supabase.from("reviews").select("report_status").eq("id", reviewId).maybeSingle();
+  const reported = current?.report_status === "pending";
+  const update = decision === "hide"
+    ? { status: "hidden", ...(reported ? { report_status: "upheld", report_resolved_at: new Date().toISOString() } : {}) }
+    : decision === "keep"
+      ? { report_status: "dismissed", report_resolved_at: new Date().toISOString() }
+      : { status: "published" };
 
   const { data: review, error } = await supabase
     .from("reviews")
-    .update({ status })
+    .update(update)
     .eq("id", reviewId)
     .select("id")
     .maybeSingle();
 
-  if (error || !review) redirect("/admin/reviews?message=review-status-failed");
+  if (error || !review) redirect(`/admin/reviews?message=review-status-failed${view}`);
   revalidatePath("/admin");
   revalidatePath("/admin/reviews");
-  revalidatePath("/");
-  redirect("/admin/reviews?message=review-status-updated");
+  revalidatePath("/", "layout");
+  redirect(`/admin/reviews?message=review-status-updated${view}`);
 }
 
 export async function removeAdminStoreDomain(formData: FormData) {

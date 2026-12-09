@@ -146,10 +146,10 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
       onChange((current) => ({
         ...current,
         items: current.items.map((currentItem) => currentItem.order_item_id === item.order_item_id
-          ? { ...currentItem, review_status: "pending" }
+          ? { ...currentItem, review_status: "published" }
           : currentItem),
       }));
-      setReviewMessages((current) => ({ ...current, [item.order_item_id]: "Đánh giá đã gửi và đang chờ cửa hàng duyệt." }));
+      setReviewMessages((current) => ({ ...current, [item.order_item_id]: "Cảm ơn bạn! Đánh giá đã được đăng." }));
     } catch {
       setReviewErrors((current) => ({ ...current, [item.order_item_id]: "Chưa gửi được đánh giá. Hãy tải lại đơn rồi thử lại." }));
     } finally {
@@ -254,7 +254,7 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
                 <button className="secondary-submit review-submit" type="submit" disabled={submittingReviewId === item.order_item_id}>{submittingReviewId === item.order_item_id ? "Đang gửi..." : "Gửi đánh giá"}</button>
               </form>
             )}
-            {reviewsEnabled && item.review_status && <p className="review-state">{reviewMessages[item.order_item_id] || (item.review_status === "published" ? "Đánh giá đã được đăng." : item.review_status === "pending" ? "Đánh giá đang chờ cửa hàng duyệt." : "Đánh giá đã gửi tới cửa hàng.")}</p>}
+            {reviewsEnabled && item.review_status && <p className="review-state">{reviewMessages[item.order_item_id] || (item.review_status === "hidden" ? "Đánh giá đã được gửi." : "Đánh giá đã được đăng.")}</p>}
           </li>
         ))}
       </ul>

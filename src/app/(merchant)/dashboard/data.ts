@@ -80,11 +80,7 @@ export const orderStatusLabels: Record<string, string> = {
   rejected: "Đã từ chối",
 };
 
-export const reviewStatusLabels: Record<string, string> = {
-  pending: "Chờ duyệt",
-  published: "Đã đăng",
-  hidden: "Đã ẩn",
-};
+export { reviewReportReasons } from "@/lib/review-reports";
 
 export const dashboardMessages: Record<string, string> = {
   "store-changed": "Cửa hàng đang làm việc đã thay đổi. Hãy kiểm tra lại thông tin trước khi thực hiện thao tác.",
@@ -220,8 +216,11 @@ export const dashboardMessages: Record<string, string> = {
   "cash-shift-required": "Bạn cần mở ca trước khi thu tiền. Vào trang Đối soát ca, đếm tiền đầu ca và bấm mở ca rồi thử lại.",
   "order-refund-failed": "Chưa ghi nhận được hoàn tiền. Hãy kiểm tra trạng thái đơn và quyền chủ cửa hàng.",
   "order-refund-recorded": "Đã ghi nhận hoàn tiền cho đơn hàng.",
-  "invalid-review-status": "Trạng thái đánh giá không hợp lệ.",
-  "review-status-failed": "Chưa cập nhật được đánh giá. Hãy tải lại trang rồi thử lại.",
-  "review-status-updated": "Đã cập nhật trạng thái đánh giá.",
+  "review-reply-saved": "Đã đăng câu trả lời của quán.",
+  "review-reply-removed": "Đã xóa câu trả lời của quán.",
+  "review-reply-failed": "Chưa lưu được câu trả lời. Hãy thử lại.",
+  "review-reported": "Đã gửi báo cáo. GrowDesk sẽ xem xét và phản hồi trên trang này.",
+  "review-report-invalid": "Hãy chọn lý do báo cáo (lý do khác cần ghi rõ).",
+  "review-report-failed": "Chưa gửi được báo cáo. Đánh giá này có thể đã được báo cáo trước đó.",
   "verification-failed": "Liên kết xác nhận không hợp lệ hoặc đã hết hạn. Hãy thử đăng nhập lại.",
 };

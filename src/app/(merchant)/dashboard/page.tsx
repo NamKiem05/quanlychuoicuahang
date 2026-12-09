@@ -45,7 +45,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const { data: planAllowsOrders, error: planStatusError } = await supabase.rpc("merchant_plan_allows_orders", { target_store: store.id });
 
   const [
-    { count: pendingReviewCount, error: reviewCountError },
+    { count: unansweredReviewCount, error: reviewCountError },
     { data: latestOrders, error: latestOrdersError },
     overviewResult,
     { count: activeDishCount },
@@ -56,7 +56,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     ownerTrial,
     insightsResult,
   ] = await Promise.all([
-    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "pending"),
+    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "published").is("owner_reply", null),
     supabase.from("orders").select("id, public_code, customer_name, status, total_vnd, created_at, order_items(product_name_snapshot)").eq("store_id", store.id).order("created_at", { ascending: false }).limit(6),
     supabase.rpc("get_merchant_overview", { p_store_id: store.id }),
     // "Sẵn sàng bán hàng" checklist inputs.
@@ -101,7 +101,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     { key: "new", label: "Đơn chờ xác nhận", value: overviewReady ? Number(overview.new_orders) : null, href: "/dashboard/online-orders", tone: "amber", hint: "Xác nhận để quán bắt đầu làm" },
     { key: "processing", label: "Đơn đang thực hiện", value: overviewReady ? Number(overview.processing_orders) : null, href: "/dashboard/online-orders", tone: "blue", hint: "Đang chuẩn bị hoặc đang giao" },
     ...(showLowStock ? [{ key: "stock", label: "Món sắp hết hàng", value: overviewReady ? Number(overview.low_stock) : null, href: "/dashboard/menu", tone: "red", hint: "Cập nhật số lượng còn lại" }] : []),
-    ...(featureEnabled("reviews") ? [{ key: "reviews", label: "Đánh giá chờ duyệt", value: reviewCountError ? null : pendingReviewCount ?? 0, href: "/dashboard/reviews", tone: "blue", hint: "Duyệt trước khi hiển thị" }] : []),
+    ...(featureEnabled("reviews") ? [{ key: "reviews", label: "Đánh giá chưa trả lời", value: reviewCountError ? null : unansweredReviewCount ?? 0, href: "/dashboard/reviews", tone: "blue", hint: "Trả lời để khách thấy quán lắng nghe" }] : []),
   ];
   const todayLabel = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" })
     .format(new Date()).replace(/^./, (letter) => letter.toLocaleUpperCase("vi-VN"));

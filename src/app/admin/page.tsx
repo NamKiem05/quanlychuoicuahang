@@ -79,7 +79,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
     supabase.from("orders").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("payment_status", "awaiting_payment"),
-    reviewsOn ? supabase.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending") : skipped,
+    reviewsOn ? supabase.from("reviews").select("id", { count: "exact", head: true }).eq("report_status", "pending") : skipped,
     domainsOn ? supabase.from("store_domains").select("id", { count: "exact", head: true }).eq("verification_status", "pending") : skipped,
     supabase.from("support_tickets").select("id", { count: "exact", head: true }).in("status", ["open", "in_progress"]),
     supabase.from("monitor_incidents").select("id", { count: "exact", head: true }).neq("status", "resolved"),
@@ -108,7 +108,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
     { key: "tickets", label: "Ticket hỗ trợ đang mở", count: optionalCount(openTickets), href: "/admin/tickets", tone: "blue", icon: "support" },
     { key: "incidents", label: "Sự cố hệ thống chưa xử lý", count: optionalCount(openIncidents), href: "/admin/monitoring/alerts", tone: "red", icon: "pulse" },
     { key: "qr", label: "Đơn chờ thanh toán QR", count: optionalCount(pendingQr), href: "/admin/orders?payment_status=awaiting_payment", tone: "amber", icon: "qr" },
-    ...(reviewsOn ? [{ key: "reviews", label: "Đánh giá chờ duyệt", count: optionalCount(pendingReviews), href: "/admin/reviews", tone: "amber", icon: "reviews" }] : []),
+    ...(reviewsOn ? [{ key: "reviews", label: "Đánh giá bị báo cáo", count: optionalCount(pendingReviews), href: "/admin/reviews", tone: "amber", icon: "reviews" }] : []),
     ...(domainsOn ? [{ key: "domains", label: "Tên miền chờ xác minh", count: optionalCount(pendingDomains), href: "/admin/domains", tone: "blue", icon: "domains" }] : []),
   ] as Task[]).filter((task): task is Task & { count: number | null } => task.count !== undefined);
   const openTasks = tasks.filter((task) => task.count === null || task.count > 0);
