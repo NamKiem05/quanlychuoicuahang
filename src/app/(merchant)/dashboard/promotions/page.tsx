@@ -8,7 +8,7 @@ import { toastVariantForMessage } from "@/lib/toast";
 import { requireMerchantFeature } from "@/lib/merchant-billing";
 import "./promotions.css";
 
-export const metadata: Metadata = { title: "Khuyến mãi | Quản lý cửa hàng" };
+export const metadata: Metadata = { title: "Mã giảm giá | Quản lý cửa hàng" };
 
 function vietnamToday() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -42,7 +42,7 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
   return (
     <main className="admin-content promotions-page">
       <div className="dashboard-kicker">ƯU ĐÃI CHO KHÁCH HÀNG</div>
-      <h1 className="admin-page-title">Khuyến mãi</h1>
+      <h1 className="admin-page-title">Mã giảm giá</h1>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
       <section className="dashboard-card promotion-create-card">
@@ -51,7 +51,7 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
           <p>Mã gồm 3–24 ký tự chữ, số hoặc dấu gạch ngang.</p>
         </div>
         <form action={createPromotion} className="dashboard-form promotion-create-form">
-          <label>Mã khuyến mãi<input name="code" required minLength={3} maxLength={24} pattern="[A-Za-z0-9][A-Za-z0-9-]{2,23}" placeholder="Ví dụ: ANNGON20" /></label>
+          <label>Mã giảm giá<input name="code" required minLength={3} maxLength={24} pattern="[A-Za-z0-9][A-Za-z0-9-]{2,23}" placeholder="Ví dụ: ANNGON20" /></label>
           <label>Hình thức giảm<select name="discount_type" defaultValue="percent"><option value="percent">Theo phần trăm</option><option value="fixed">Số tiền cố định</option></select></label>
           <label>Mức giảm<input name="discount_value" type="number" min="1" max="1000000000" step="1" required placeholder="Ví dụ: 20" /></label>
           <label>Đơn tối thiểu (₫)<input name="minimum_subtotal_vnd" type="number" min="0" max="1000000000000" step="1000" defaultValue="0" required /></label>
@@ -59,7 +59,7 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
           <label>Ngày hết hạn<input name="ends_on" type="date" /></label>
           <label>Giới hạn lượt dùng<input name="usage_limit" type="number" min="1" max="1000000" step="1" placeholder="Để trống nếu không giới hạn" /></label>
           <p className="promotion-form-help">Ngày bắt đầu để trống nghĩa là bắt đầu từ hôm nay. Mức giảm phần trăm tối đa là 100% và chỉ áp dụng trên tiền sản phẩm, không trừ phí giao hàng.</p>
-          <button className="secondary-submit" type="submit">+ Tạo mã khuyến mãi</button>
+          <button className="secondary-submit" type="submit">+ Tạo mã giảm giá</button>
         </form>
       </section>
 

@@ -1,5 +1,5 @@
-/* Readable sizes for the promotions page. The old base rules in globals.css set 9–10px on these
-   elements; this file only raises sizes and keeps colours, so the dark theme rules still apply. */
+/* Promotions page: readable sizes and the slate colours from DESIGN.md. The old base rules in globals.css
+   set 9–10px and olive/warm-grey colours on these elements. */
 .promotions-page .dashboard-card-heading p { font-size: 13px; }
 .promotions-page .promotion-create-form > label { font-size: 13px; }
 .promotions-page .promotion-create-form :is(input, select) { min-height: 42px; font-size: 14px; }
@@ -16,3 +16,16 @@
 @media (max-width: 760px) {
   .promotions-page .promotion-create-form :is(input, select) { font-size: 16px; }
 }
+
+/* Colours: slate text in place of the old olive green and warm greys. */
+.promotions-page .promotion-create-form .promotion-form-help,
+.promotions-page .promotion-admin-main small,
+.promotions-page .empty-row { color: #64748b; }
+.promotions-page .promotion-admin-main p { color: #334155; }
+.promotions-page .promotion-admin-row { border-top-color: #eef2f7; }
+
+html[data-theme="dark"] .promotions-page .promotion-create-form .promotion-form-help,
+html[data-theme="dark"] .promotions-page .promotion-admin-main small,
+html[data-theme="dark"] .promotions-page .empty-row { color: var(--dk-ink-2); }
+html[data-theme="dark"] .promotions-page .promotion-admin-main p { color: var(--dk-ink); }
+html[data-theme="dark"] .promotions-page .promotion-admin-row { border-top-color: var(--dk-line); }
