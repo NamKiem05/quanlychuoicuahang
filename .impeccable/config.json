@@ -17,6 +17,11 @@
         "rule": "design-system-font",
         "value": "cascadia mono",
         "createdAt": "2026-12-09T06:18:03.687Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "georgia",
+        "createdAt": "2026-12-09T07:32:52.562Z"
       }
     ]
   }
