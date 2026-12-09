@@ -34,12 +34,16 @@ export default function OrderPushToggle({ storeId, className = "" }: { storeId: 
   }, [storeId]);
 
   async function toggle() {
+    const previous = state;
+    // The switch moves at once; subscribing (push service, database) finishes behind it.
+    setState(previous === "on" ? "off" : "on");
     setBusy(true);
     setError("");
     try {
-      if (state === "on") await disableOrderPush(storeId);
+      if (previous === "on") await disableOrderPush(storeId);
       else await enableOrderPush(storeId);
     } catch {
+      setState(previous);
       setError("Chưa đổi được. Hãy thử lại sau ít phút.");
     } finally {
       setBusy(false);
@@ -54,11 +58,11 @@ export default function OrderPushToggle({ storeId, className = "" }: { storeId: 
     <div className={`order-push-switch ${className}`.trim()}>
       <span className="order-push-switch-text">
         <b id={labelId}>Thông báo khi khóa máy</b>
-        <small>{busy ? "Đang xử lý…" : notes[state]}</small>
+        <small>{busy ? (state === "on" ? "Đang bật…" : "Đang tắt…") : notes[state]}</small>
         {error && <small className="order-push-switch-error" role="alert">{error}</small>}
       </span>
       <button type="button" role="switch" className="order-push-switch-track" aria-checked={on} aria-labelledby={labelId}
-        disabled={!usable || busy} onClick={() => void toggle()}>
+        aria-busy={busy} disabled={!usable} onClick={() => { if (!busy) void toggle(); }}>
         <span aria-hidden="true" />
       </button>
     </div>

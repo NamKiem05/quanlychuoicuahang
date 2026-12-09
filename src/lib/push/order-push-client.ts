@@ -101,21 +101,43 @@ export function orderPushOptedOut(storeId: string) {
   return hasOptedOut(storeId);
 }
 
-async function subscribeAndSave(storeId: string): Promise<PushState> {
-  const supabase = createClient();
-  const { data: keyData, error: keyError } = await supabase.functions.invoke<{ publicKey?: string }>("order-push", { method: "GET" });
-  if (keyError || !keyData?.publicKey) throw new Error("push_not_configured");
+/** The VAPID public key (public by design) is kept on the device so turning on does not wait for the function. */
+const publicKeyCache = "growdesk-order-push-key";
 
+async function fetchPublicKey(supabase: ReturnType<typeof createClient>) {
+  const { data, error } = await supabase.functions.invoke<{ publicKey?: string }>("order-push", { method: "GET" });
+  if (error || !data?.publicKey) throw new Error("push_not_configured");
+  try { localStorage.setItem(publicKeyCache, data.publicKey); } catch { /* private mode */ }
+  return data.publicKey;
+}
+
+/** The cached key at once (checked again in the background, in case the keys were ever rotated), else the function. */
+async function publicKey(supabase: ReturnType<typeof createClient>) {
+  let cached: string | null = null;
+  try { cached = localStorage.getItem(publicKeyCache); } catch { /* private mode */ }
+  if (!cached) return fetchPublicKey(supabase);
+  void fetchPublicKey(supabase).catch(() => undefined);
+  return cached;
+}
+
+async function readyRegistration() {
   const reg = await registration();
   await navigator.serviceWorker.ready;
+  return reg;
+}
+
+async function subscribeAndSave(storeId: string): Promise<PushState> {
+  const supabase = createClient();
+  // The key and the service worker are independent: wait for both at once.
+  const [key, reg] = await Promise.all([publicKey(supabase), readyRegistration()]);
   let subscription = await reg.pushManager.getSubscription();
   // A subscription made with another key (keys rotated) cannot receive our pushes: make a new one.
   const currentKey = subscription?.options.applicationServerKey;
-  if (subscription && currentKey && btoa(String.fromCharCode(...new Uint8Array(currentKey))) !== btoa(String.fromCharCode(...keyBytes(keyData.publicKey)))) {
+  if (subscription && currentKey && btoa(String.fromCharCode(...new Uint8Array(currentKey))) !== btoa(String.fromCharCode(...keyBytes(key)))) {
     await subscription.unsubscribe();
     subscription = null;
   }
-  subscription ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(keyData.publicKey) });
+  subscription ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) });
 
   const json = subscription.toJSON();
   const { error } = await supabase.rpc("save_push_subscription", {
