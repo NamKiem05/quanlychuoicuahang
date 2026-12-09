@@ -74,6 +74,11 @@ export const sources = [
   "src/app/(merchant)/dashboard/menu/order/menu-order.css",
   "src/app/(merchant)/dashboard/tables/tables.css",
   "src/app/(merchant)/dashboard/shipping/shipping.css",
+  // Appearance page: its own CSS plus the older .appearance-* rules of globals.css. The storefront
+  // preview keeps its light look in dark mode (it shows the website as customers see it).
+  { path: "src/app/(merchant)/dashboard/appearance/appearance-v2.css", only: /^(?!.*(appearance-preview|apv|store-banner))/ },
+  { path: "src/app/(merchant)/dashboard/appearance/banner-images.css", only: /^(?!.*(appearance-preview|apv|store-banner))/ },
+  { path: "src/app/globals.css", only: /^(?!.*(appearance-preview|apv|store-banner|admin-platform-shell|merchant-dashboard-shell))[^{]*\.(appearance-|mini-section)/ },
   "src/components/admin/platform-notifications.css",
   "src/components/chat/store-admin-chat.css",
   "src/components/chat/chat-attachment.css",

@@ -2391,6 +2391,93 @@ html[data-theme="dark"] .admin-platform-shell .shipping-delivery-summary dl > di
 html[data-theme="dark"] .admin-platform-shell .shipping-delivery-summary dt { color: #98a9c7; }
 html[data-theme="dark"] .admin-platform-shell .shipping-delivery-summary dd { color: #bcd0e4; }
 
+/* src/app/(merchant)/dashboard/appearance/appearance-v2.css */
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-card { border: 1px solid #2e3c4e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-card .dashboard-card-heading h2 { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-card .dashboard-card-heading p,
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-card .dashboard-help { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-image-copy b { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-image-copy span { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-image-preview { border: 1px dashed #31415e; background: #1f2832; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-banner-images .appearance-image-field { border-color: #2e3c4e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-style-option,
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-theme-option { border: 1px solid #2e3c4e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-style-option:has(input:checked),
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-theme-option.selected { background: #132741; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-style-option strong,
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-theme-option b { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-style-option small,
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-theme-option small { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-theme-swatch { box-shadow: inset 0 0 0 2px rgb(35 47 67 / 60%); }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-theme-check { color: #85a1ef; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-copy b { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-copy small { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color { border: 1px dashed #31415e; background: #1f2832; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color.selected { background: #132741; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-picker input[type="color"] { border: 2px solid #232f43; box-shadow: 0 0 0 1px #31415e, 0 4px 10px -6px #0f172a66; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-picker b { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-picker small { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-hex { color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-hex input { border: 1px solid #31415e; background: #111b2c; color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-reset { border: 1px solid #31415e; background: #111b2c; color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-warning { background: #443514; color: #f8dca8; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-open-store { color: #85a1ef; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-open-store:hover { background: #12203f; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-layout-preset { border-color: #2e3c4e; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-layout-preset:not(.selected):hover { border-color: #2e4159; background: #12253e; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-layout-preset.selected { background: #132741; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-row { border-top-color: #29374a; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-position { background: #132741; color: #769df2; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-required { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-visibility { border-color: #2e4159; background: #132741; color: #85a1ef; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-row.is-hidden .appearance-section-visibility { border-color: #2e3c4e; background: #1f2832; color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-move button { border-color: #2e3c4e; color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-layout-mini { border-color: #2e3c4e; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .mini-section { background: #272f39; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .mini-section-menu { background: #183252; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .mini-section-reviews { background: #272f39; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .mini-section-story { background: #1f314f; }
+
+/* src/app/(merchant)/dashboard/appearance/banner-images.css */
+html[data-theme="dark"] .admin-platform-shell .appearance-banner-images .appearance-image-field { border: 1px solid #2b3c53; background: #12253e; }
+html[data-theme="dark"] .admin-platform-shell .appearance-banner-images .appearance-image-copy b { color: #bdcde6; }
+html[data-theme="dark"] .admin-platform-shell .appearance-banner-images .appearance-image-copy span { color: #aebcd3; }
+html[data-theme="dark"] .admin-platform-shell .appearance-banner-images .appearance-image-preview { background: #111b2c; }
+
+/* src/app/globals.css */
+html[data-theme="dark"] .admin-platform-shell .appearance-card { border-color: #2b3a53; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .appearance-card .dashboard-card-heading h2 { color: #c8d1e1; }
+html[data-theme="dark"] .admin-platform-shell .appearance-card .dashboard-card-heading p { color: #9eaecb; }
+html[data-theme="dark"] .admin-platform-shell .appearance-image-copy b { color: #c5cee0; }
+html[data-theme="dark"] .admin-platform-shell .appearance-image-copy span { color: #9bacc9; }
+html[data-theme="dark"] .admin-platform-shell .appearance-image-preview { border: 1px dashed #30405c; background: #141f33; color: #9aabc9; }
+html[data-theme="dark"] .admin-platform-shell .appearance-image-field .product-image-status { color: #a8b6d0; }
+html[data-theme="dark"] .admin-platform-shell .appearance-image-field .product-image-status.is-error { color: #dcaba1; }
+html[data-theme="dark"] .admin-platform-shell .appearance-theme-option { border: 1px solid #2b3a53; background: #111b2c; color: #c5cee0; }
+html[data-theme="dark"] .admin-platform-shell .appearance-theme-option:hover { border-color: #334462; background: #28341c; }
+html[data-theme="dark"] .admin-platform-shell .appearance-theme-option.selected { background: #263420; }
+html[data-theme="dark"] .admin-platform-shell .appearance-theme-option small { color: #9cacc9; }
+html[data-theme="dark"] .admin-platform-shell .appearance-theme-check { color: #b2d7b7; }
+html[data-theme="dark"] .admin-platform-shell .appearance-upload-warning { color: #d6c9ad; }
+html[data-theme="dark"] .admin-platform-shell .appearance-open-store { border-top: 1px solid #28364e; color: #b3ddbb; }
+html[data-theme="dark"] .admin-platform-shell .appearance-open-store:hover { background: #253121; }
+html[data-theme="dark"] .admin-platform-shell .appearance-layout-preset { border: 1px solid #2b3a53; background: #111b2c; color: #c5cee0; }
+html[data-theme="dark"] .admin-platform-shell .appearance-layout-preset:hover { border-color: #334462; background: #28341c; }
+html[data-theme="dark"] .admin-platform-shell .appearance-layout-preset.selected { background: #263420; }
+html[data-theme="dark"] .admin-platform-shell .appearance-layout-preset small { color: #9cacc9; }
+html[data-theme="dark"] .admin-platform-shell .appearance-layout-mini { border: 1px solid #2b3a53; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .mini-section { background: #1c2b46; }
+html[data-theme="dark"] .admin-platform-shell .mini-section-reviews { background: #333d2a; }
+html[data-theme="dark"] .admin-platform-shell .mini-section-story { background: #213453; }
+html[data-theme="dark"] .admin-platform-shell .appearance-section-row { border-top: 1px solid #29374f; }
+html[data-theme="dark"] .admin-platform-shell .appearance-section-position { background: #162237; color: #aab8d1; }
+html[data-theme="dark"] .admin-platform-shell .appearance-section-copy b { color: #c5cee0; }
+html[data-theme="dark"] .admin-platform-shell .appearance-section-copy small { color: #9cacc9; }
+html[data-theme="dark"] .admin-platform-shell .appearance-section-required { color: #a3b2cd; }
+html[data-theme="dark"] .admin-platform-shell .appearance-section-visibility { border: 1px solid #2d3d57; background: #273320; color: #b5c2d7; }
+html[data-theme="dark"] .admin-platform-shell .appearance-section-row.is-hidden .appearance-section-visibility { border-color: #2c3b55; background: #141f33; color: #a2b2cd; }
+html[data-theme="dark"] .admin-platform-shell .appearance-section-move button { border: 1px solid #2c3b55; background: #111b2c; color: #aab9d1; }
+
 /* src/components/admin/platform-notifications.css */
 html[data-theme="dark"] .admin-platform-shell .platform-notice-heading > span { background: #142643; color: #89b3eb; }
 html[data-theme="dark"] .admin-platform-shell .platform-notice-heading p,

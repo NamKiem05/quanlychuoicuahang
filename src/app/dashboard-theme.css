@@ -271,6 +271,8 @@ html[data-theme="dark"] .admin-platform-shell .recent-order-status.status-comple
 html[data-theme="dark"] .admin-platform-shell .recent-order-status.status-out_for_delivery { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
 html[data-theme="dark"] .admin-platform-shell .recent-order-status:is(.status-cancelled, .status-rejected) { background: #3d1820 !important; color: #ff8a9a !important; }
 html[data-theme="dark"] .admin-platform-shell .dashboard-help { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
+/* Appearance page: help lines are plain text there (no box in light mode), so no box in dark either. */
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-card .dashboard-help { background: transparent !important; }
 
 /* Status pills used on both overviews (globals .status-badge) */
 html[data-theme="dark"] .admin-platform-shell .status-badge { background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
