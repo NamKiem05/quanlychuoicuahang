@@ -24,8 +24,9 @@ export type MvpFeature =
   | "comingSoon";
 
 // "promotions" (coupon codes) stays on: food stores run discounts too.
+// "reviews" turned back on 2026-12-09: guests review dishes of completed orders, the store approves them.
 const disabledInMvp: ReadonlySet<MvpFeature> = new Set<MvpFeature>([
-  "retail", "ghn", "customDomains", "themeStudio", "reviews", "comingSoon",
+  "retail", "ghn", "customDomains", "themeStudio", "comingSoon",
 ]);
 
 export function featureEnabled(feature: MvpFeature) {

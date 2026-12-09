@@ -4,6 +4,8 @@ import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import BankTransferQr, { type BankTransferDetails } from "@/components/retail/bank-transfer-qr";
+import StoreOrderReviews from "@/components/storefront/store-order-reviews";
+import { featureEnabled } from "@/lib/mvp-features";
 import {
   formatOrderPrice, isClosedOrder, orderRefundStatus, orderStatusLabel, paymentStatusLabel, type TrackedOrder,
 } from "@/app/(storefront)/track-order/tracked-order-card";
@@ -98,6 +100,7 @@ function ContactLines({ name, phone, address, mapLink }: { name: string | null; 
  * never reach this page.
  */
 const canGuestCancel = (order: TrackedOrder) => order.status === "pending";
+const reviewsEnabled = featureEnabled("reviews");
 
 /**
  * One order on the store's own website, opened from its "Đơn hàng" page: status and progress,
@@ -267,6 +270,8 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
           <div className="sf-od-grand"><dt>Tổng thanh toán</dt><dd>{formatOrderPrice(order.total_vnd)}</dd></div>
         </dl>
       </section>
+
+      {reviewsEnabled && order.status === "completed" && order.items.length > 0 && <StoreOrderReviews order={order} phone={phone} onChange={onChange} />}
 
       <section className="sf-od-card">
         <h3><span className="sf-od-head-icon"><SectionIcon d={icons.card} /></span>Thanh toán</h3>

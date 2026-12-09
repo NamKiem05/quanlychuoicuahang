@@ -95,7 +95,7 @@
 .storefront-home .review-grid { grid-template-columns: 1fr; }
 .storefront-home .public-review-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-color: var(--storefront-line); border-radius: var(--store-style-radius, 10px); background: var(--store-style-card, #fff); font-size: 14px; }
 .storefront-home .public-review-card > div { min-width: 0; overflow-wrap: anywhere; }
-.storefront-home .public-review-stars { margin-bottom: 4px; color: #a76108; letter-spacing: .09em; }
+.storefront-home .public-review-stars { margin-bottom: 6px; color: #f5a524; font-size: 18px; line-height: 1; letter-spacing: .06em; }
 .storefront-home .public-review-card p { margin: 4px 0; color: var(--storefront-muted); font-size: 13px; }
 .storefront-home .public-review-card footer { min-height: 0; flex-wrap: wrap; justify-content: flex-start; gap: 4px 8px; padding: 5px 0 0; color: var(--storefront-muted); font-size: 11px; }
 .storefront-home .public-review-card time { color: inherit; }

@@ -8,7 +8,7 @@ import { isRefundableOrder } from "@/lib/order-refunds";
 import BankTransferQr, { type BankTransferDetails } from "@/components/retail/bank-transfer-qr";
 import { featureEnabled } from "@/lib/mvp-features";
 
-// MVP: reviews are switched off, so completed orders show no review form.
+// Completed orders show a review form per dish while reviews are enabled (src/lib/mvp-features.ts).
 const reviewsEnabled = featureEnabled("reviews");
 
 export type OrderItem = {
