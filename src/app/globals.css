@@ -142,7 +142,7 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 .dashboard-intro { margin: 0 0 24px; color: #818479; font-size: 13.5px; line-height: 1.55; }
 /* Page message toast (components/ui/toast.tsx): white card, coloured accent, time-left bar. */
 .toast-notification { --toast-accent: #16a34a; --toast-soft: #dcfce7; position: fixed; z-index: 120; top: 82px; right: 22px; width: min(400px, calc(100vw - 32px)); display: grid; grid-template-columns: 34px minmax(0, 1fr) 28px; align-items: start; gap: 12px; padding: 14px 12px 16px 16px; overflow: hidden; border: 1px solid #e5eaf0; border-radius: 14px; background: #fff; box-shadow: 0 18px 42px #0f172a1f, 0 2px 6px #0f172a0d; color: #0f172a; animation: toast-enter .32s cubic-bezier(.2, .9, .25, 1.15); }
-.toast-notification::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--toast-accent); }
+.toast-notification { border-color: color-mix(in srgb, var(--toast-accent) 35%, #e5eaf0); }
 .toast-error { --toast-accent: #dc2626; --toast-soft: #fee2e2; }
 .toast-warning { --toast-accent: #d97706; --toast-soft: #fef3c7; }
 .toast-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--toast-accent); box-shadow: 0 0 0 5px var(--toast-soft); color: #fff; }
@@ -944,7 +944,7 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 .order-notification-popover > footer { display: flex; flex-wrap: wrap; gap: 9px 16px; padding: 11px 16px; background: #fbfaf6; }
 .order-notification-popover > footer span { color: #8a8c80; font-size: 8px; }
 /* Order toast (order-notification-bell.tsx): tone and icon per kind, timer bar for the 7 s it stays up. */
-.order-notification-toast { --ont-tone: #1d64e8; --ont-soft: #e8f0fe; position: fixed; z-index: 60; top: 76px; right: 22px; width: min(420px, calc(100vw - 20px)); display: flex; align-items: center; gap: 12px; padding: 14px 12px 16px 14px; overflow: hidden; border: 1px solid #e2e8f0; border-left: 4px solid var(--ont-tone); border-radius: 14px; background: #fff; box-shadow: 0 18px 40px rgb(15 23 42 / 16%), 0 2px 6px rgb(15 23 42 / 6%); animation: ont-in .28s cubic-bezier(.2, .9, .3, 1.2); }
+.order-notification-toast { --ont-tone: #1d64e8; --ont-soft: #e8f0fe; position: fixed; z-index: 60; top: 76px; right: 22px; width: min(420px, calc(100vw - 20px)); display: flex; align-items: center; gap: 12px; padding: 14px 12px 16px 14px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ont-tone) 35%, #e2e8f0); border-radius: 14px; background: #fff; box-shadow: 0 18px 40px rgb(15 23 42 / 16%), 0 2px 6px rgb(15 23 42 / 6%); animation: ont-in .28s cubic-bezier(.2, .9, .3, 1.2); }
 .order-notification-toast[data-kind="customer_cancelled"] { --ont-tone: #dc2626; --ont-soft: #fde8e8; }
 .order-notification-toast[data-kind="cancellation_request"] { --ont-tone: #d97706; --ont-soft: #fef3c7; }
 .order-notification-toast[data-kind="to_cook"] { --ont-tone: #ea580c; --ont-soft: #ffedd5; }

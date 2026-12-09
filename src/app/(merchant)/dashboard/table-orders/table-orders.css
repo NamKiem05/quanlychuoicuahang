@@ -60,7 +60,7 @@
 
 /* Rounds */
 .to-rounds { display: grid; gap: 10px; margin: 0; padding: 14px; list-style: none; background: var(--to-soft); }
-.to-round { --round-accent: #94a3b8; display: grid; gap: 10px; padding: 12px 14px 12px 16px; border: 1px solid var(--to-line); border-left: 4px solid var(--round-accent); border-radius: 12px; background: #fff; }
+.to-round { --round-accent: #94a3b8; display: grid; gap: 10px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--round-accent) 45%, var(--to-line)); border-radius: 12px; background: #fff; }
 .to-round[data-status="pending"] { --round-accent: #e8a33a; }
 .to-round[data-status="confirmed"], .to-round[data-status="preparing"] { --round-accent: var(--to-blue); }
 .to-round[data-status="ready"] { --round-accent: #7c5cdb; }

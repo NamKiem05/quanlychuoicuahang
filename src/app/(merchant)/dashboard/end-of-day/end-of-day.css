@@ -23,7 +23,6 @@
 /* KPI */
 .eod-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
 .eod-kpi { --tone: #1d5fd1; position: relative; display: grid; gap: 6px; min-width: 0; padding: 18px; overflow: hidden; border: 1px solid #e3ebf5; border-radius: 15px; background: #fff; box-shadow: 0 4px 18px #263f600c; }
-.eod-kpi::before { position: absolute; inset: 0 0 auto; height: 3px; background: var(--tone); content: ""; }
 .eod-kpi.is-total { --tone: #172d4d; background: linear-gradient(150deg, #f3f7fd, #fff 70%); }
 .eod-kpi.is-cash { --tone: #17945f; }.eod-kpi.is-transfer { --tone: #1d5fd1; }.eod-kpi.is-unknown { --tone: #d48a12; }.eod-kpi.is-extra { --tone: #8a9ab0; }
 .eod-kpi > span { color: #5a6f8a; font-size: 13px; font-weight: 700; }

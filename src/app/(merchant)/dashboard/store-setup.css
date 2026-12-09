@@ -31,7 +31,6 @@
 
 /* Form card */
 .onboard-card { position: relative; overflow: hidden; border: 1px solid #e1e9f3; border-radius: 22px; background: #fff; box-shadow: 0 1px 2px #17325a0d, 0 24px 56px #17325a14; }
-.onboard-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, #1f63d0, #18a06b); }
 .onboard-section { display: grid; gap: 18px; min-width: 0; margin: 0; padding: 30px 36px; border: 0; border-bottom: 1px solid #edf1f6; }
 .onboard-section:disabled { opacity: .6; }
 .onboard-section legend { float: left; display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 0; color: #12294a; font-size: 16px; font-weight: 750; }

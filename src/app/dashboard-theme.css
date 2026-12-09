@@ -340,7 +340,7 @@ html[data-theme="dark"] .admin-platform-shell .products-section-tabs button span
 html[data-theme="dark"] .admin-platform-shell .products-section-tabs button[aria-selected="true"] { background: var(--dk-surface) !important; color: #8ab4ff !important; }
 html[data-theme="dark"] .admin-platform-shell .products-section-tabs button[aria-selected="true"] span { background: #1e3a66 !important; color: #8ab4ff !important; }
 /* Order toast. */
-html[data-theme="dark"] .admin-platform-shell .order-notification-toast { border-color: var(--dk-line) !important; border-left-color: var(--ont-tone) !important; background: var(--dk-surface) !important; box-shadow: 0 18px 40px rgb(0 0 0 / 45%) !important; }
+html[data-theme="dark"] .admin-platform-shell .order-notification-toast { border-color: color-mix(in srgb, var(--ont-tone) 45%, var(--dk-line)) !important; background: var(--dk-surface) !important; box-shadow: 0 18px 40px rgb(0 0 0 / 45%) !important; }
 html[data-theme="dark"] .admin-platform-shell .order-notification-toast-icon,
 html[data-theme="dark"] .admin-platform-shell .order-notification-toast-action { background: color-mix(in srgb, var(--ont-tone) 22%, transparent) !important; color: color-mix(in srgb, var(--ont-tone) 55%, white) !important; }
 html[data-theme="dark"] .admin-platform-shell .order-notification-toast-body b,

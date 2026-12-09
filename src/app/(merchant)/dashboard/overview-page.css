@@ -38,7 +38,6 @@
 /* KPI cards */
 .mo-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
 .mo-kpi { --tone: #1d5fd1; position: relative; display: grid; gap: 6px; min-width: 0; padding: 18px; overflow: hidden; border: 1px solid #e3ebf5; border-radius: 15px; background: #fff; box-shadow: 0 4px 18px #263f600c; }
-.mo-kpi::before { position: absolute; inset: 0 0 auto; height: 3px; background: var(--tone); content: ""; }
 .mo-kpi.is-green { --tone: #17945f; }.mo-kpi.is-violet { --tone: #6a4fd3; }.mo-kpi.is-orange { --tone: #d9731a; }
 .mo-kpi > span { color: #5a6f8a; font-size: 13px; font-weight: 700; }
 .mo-kpi > strong { color: #172d4d; font-size: clamp(22px, 2.2vw, 28px); font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
