@@ -175,3 +175,13 @@ body:has(main.storefront-home:not(.is-retail)) { background: #fff; }
   .storefront-home .product-grid.sf-dish-scroller::-webkit-scrollbar { display: none; }
   .storefront-home .product-grid.sf-dish-scroller > * { flex-basis: calc((100% - 2 * var(--sf-scroller-gap)) / 2.2); }
 }
+
+/* Full-width banner (2026-12-09): the banner runs edge to edge under the header, like the header itself.
+   Its text keeps the page gutter so it lines up with the logo; picture banners stop growing on very wide screens. */
+.storefront-home > .storefront-banner .store-banner-frame { border-radius: 0; }
+.storefront-home > .storefront-banner .store-banner-picture { max-height: min(560px, 62vh); }
+.storefront-home > .storefront-banner .storefront-banner-fallback,
+.storefront-home > .storefront-banner .storefront-banner-fallback.sf-hero { border-radius: 0; padding-inline: var(--storefront-gutter); }
+@media (max-width: 640px) {
+  .storefront-home > .storefront-banner .storefront-banner-fallback.sf-hero { padding-block: 16px 22px; }
+}

@@ -9,7 +9,7 @@
   color: var(--storefront-text);
 }
 
-.storefront-home > :is(.announcement, .site-header, .storefront-banner, .menu-section, .storefront-extras, .story-strip, #footer) { padding-inline: var(--storefront-gutter); }
+.storefront-home > :is(.announcement, .site-header, .menu-section, .storefront-extras, .story-strip, #footer) { padding-inline: var(--storefront-gutter); }
 .storefront-home :is(#menu, #promotions, #reviews, #footer, .section-heading h2) { scroll-margin-top: 16px; }
 .storefront-home svg.admin-sidebar-icon { flex: none; width: 18px; height: 18px; color: currentColor; }
 .storefront-home > .announcement { height: auto; min-height: 36px; padding-block: 6px; background: color-mix(in srgb, var(--green) 8%, white); color: var(--green); font-size: 12px; }
@@ -39,7 +39,7 @@
 .storefront-home .cart-button svg { width: 25px; height: 25px; }
 .storefront-home .cart-count { position: absolute; top: 0; right: 0; }
 
-.storefront-home > .storefront-banner { padding-block: 6px 0; }
+/* The banner runs edge to edge (storefront-foodie.css, "Full-width banner"). */
 .storefront-banner-fallback { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; padding: clamp(22px, 5vw, 56px); border-radius: var(--store-style-radius, 12px); background: var(--theme-soft); color: var(--green); }
 .storefront-banner-fallback h2 { margin: 0; font-size: clamp(24px, 4vw, 42px); font-weight: var(--store-style-weight, 750); overflow-wrap: anywhere; }
 .storefront-banner-fallback p { max-width: 56ch; margin: 8px 0 0; color: var(--storefront-muted); }
