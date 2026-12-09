@@ -28,6 +28,20 @@ colors:
   dark-ink: "#e6edf7"
   dark-ink-2: "#9fb0c7"
   dark-accent: "#6aa5ff"
+  sf-ink: "#202221"
+  sf-muted: "#565f5a"
+  sf-preset-dark: "#0b3d1d"
+  sf-preset-accent: "#16863f"
+  sf-preset-soft: "#e9fbf0"
+  sf-sale-red: "#dc2626"
+  sf-new-green: "#16a34a"
+  sf-sold-out: "#374151"
+  sf-cart-count: "#e11d2a"
+  sf-strike: "#646962"
+  sf-rating: "#825217"
+  sf-cozy-paper: "#fbf4e9"
+  sf-classic-paper: "#fffaf0"
+  sf-bold-ink: "#111111"
 typography:
   headline:
     fontFamily: "system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif"
@@ -59,12 +73,44 @@ typography:
     fontFamily: "system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif"
     fontSize: "12px"
     fontWeight: 500
+  sf-hero:
+    fontFamily: "var(--store-style-heading, system-ui)"
+    fontSize: "56px"
+    fontWeight: 750
+    lineHeight: 1.08
+    letterSpacing: "-0.03em"
+  sf-section:
+    fontFamily: "var(--store-style-heading, system-ui)"
+    fontSize: "32px"
+    fontWeight: 750
+    letterSpacing: "-0.02em"
+  sf-dish-name:
+    fontFamily: "var(--store-style-heading, system-ui)"
+    fontSize: "19px"
+    fontWeight: 700
+    lineHeight: 1.3
+  sf-price:
+    fontFamily: "system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif"
+    fontSize: "23px"
+    fontWeight: 800
+  sf-body:
+    fontFamily: "system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.45
+  sf-badge:
+    fontFamily: "system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif"
+    fontSize: "11px"
+    fontWeight: 700
 rounded:
   sm: "8px"
   md: "10px"
   lg: "12px"
   xl: "16px"
   pill: "999px"
+  sf-card: "16px"
+  sf-hero: "24px"
+  sf-dialog: "22px"
 spacing:
   xs: "6px"
   sm: "8px"
@@ -120,6 +166,36 @@ components:
     textColor: "{colors.surface}"
     rounded: "{rounded.pill}"
     height: "18px"
+  sf-add-button:
+    backgroundColor: "var(--accent)"
+    textColor: "#ffffff"
+    rounded: "50%"
+    size: "42px"
+  sf-dish-card:
+    backgroundColor: "var(--store-style-card, #ffffff)"
+    rounded: "{rounded.sf-card}"
+  sf-dish-badge:
+    backgroundColor: "var(--accent)"
+    textColor: "#ffffff"
+    rounded: "{rounded.pill}"
+    padding: "4px 9px"
+  sf-sale-badge:
+    backgroundColor: "{colors.sf-sale-red}"
+    textColor: "#ffffff"
+    rounded: "{rounded.pill}"
+    padding: "4px 9px"
+  sf-cart-count:
+    backgroundColor: "{colors.sf-cart-count}"
+    textColor: "#ffffff"
+    rounded: "{rounded.pill}"
+    height: "20px"
+  sf-dialog:
+    backgroundColor: "#ffffff"
+    rounded: "{rounded.sf-dialog}"
+  sf-search:
+    backgroundColor: "color-mix(in srgb, var(--green) 6%, white)"
+    rounded: "{rounded.pill}"
+    height: "42px"
 ---
 
 # Design System: GrowDesk
@@ -136,9 +212,17 @@ Khu quản trị cửa hàng được dùng trên điện thoại nhiều hơn m
 
 Khu quản trị nền tảng chỉ dùng trên máy tính, trải hết chiều ngang.
 
-Các khu khác giữ thế giới giao diện riêng, ở đây chỉ ghi ràng buộc:
-- **Website cửa hàng:** màu nhấn lấy theo màu thương hiệu quán chọn (`--accent`, kèm `--green` và `--theme-soft` suy ra từ nó).
-- **Trang gọi món tại bàn** (`/ban/[token]`): tông kem và cam ấm.
+**Creative North Star cho website cửa hàng: "The Shop's Own Menu" (Thực đơn của chính quán)**
+
+Website khách (`/[slug]`, trang chủ của từng quán) là thực đơn của quán, không phải của GrowDesk. Ảnh món ăn và màu thương hiệu của quán dẫn dắt; GrowDesk lùi hẳn ra sau. Khách phần lớn mở trang trên điện thoại từ link Zalo, Facebook hoặc mã QR, xem món, thêm vào giỏ và đặt trong vài phút. Mỗi màn hình phục vụ đúng việc đó: ảnh món to, giá rõ, nút thêm món luôn trong tầm ngón cái.
+
+Quán tự chọn hai thứ ở `/dashboard/appearance`, và mọi quy tắc của website khách phải đúng với mọi tổ hợp:
+- **Màu thương hiệu:** một trong 10 màu có sẵn hoặc màu tự chọn. Từ đó suy ra ba biến `--accent`, `--green`, `--theme-soft`.
+- **Phong cách** (`data-style`): Nguyên bản, Hiện đại, Ấm cúng, Tối giản, Năng động, Tươi mát, Truyền thống. Phong cách đổi hình khối, bóng và font tiêu đề, không đổi màu.
+
+Mỗi phần bên dưới có mục **Website cửa hàng** riêng. Các khu còn lại giữ thế giới giao diện riêng, ở đây chỉ ghi ràng buộc:
+- **Trang gọi món tại bàn** (`/ban/[token]`): tông kem và cam ấm, bộ token `--di-*` riêng (nền #fbf7f2, cam #e4572e), font Be Vietnam Pro.
+- **Trang tài khoản và đơn hàng của khách** (`/customer/*`): nền #f6f8fc, chữ navy; hiện dùng Arial, chưa thống nhất với website cửa hàng.
 - **Trang giới thiệu:** font Be Vietnam Pro và bộ token `--landing-*` riêng.
 
 Không đưa màu xanh của khu quản trị vào các khu đó, và ngược lại.
@@ -195,6 +279,32 @@ Icon xanh sáng lên thành #60a5fa. Nền trạng thái nhạt đổi thành s�
 
 **The Red Means Count Rule.** Màu đỏ chỉ xuất hiện ở huy hiệu đếm nhỏ hoặc thao tác phá hủy, không dùng để trang trí hay làm màu cho cả một khu.
 
+### Website cửa hàng
+Màu của website khách do quán quyết định. CSS không bao giờ viết thẳng màu thương hiệu; mọi chỗ mang màu quán đều đọc ba biến sau (đặt trên `main.storefront-page`):
+
+| Biến | Vai trò | Ví dụ màu có sẵn "Xanh lá" |
+|---|---|---|
+| `--accent` | nút đặt món, nút thêm món, giá món, huy hiệu "Bán chạy", mục đang chọn, viền focus của ô tìm kiếm | `sf-preset-accent` #16863f |
+| `--green` | tông đậm của màu quán: chữ tiêu đề có màu, icon, nút tròn giỏ hàng, nền dải khuyến mãi, viền focus chung | `sf-preset-dark` #0b3d1d |
+| `--theme-soft` | nền nhạt: hero, ô ảnh danh mục, ô ảnh món khi chưa có ảnh, nút tròn trên header | `sf-preset-soft` #e9fbf0 |
+
+- **10 màu có sẵn** (`data-theme` trong `globals.css`): green, orange, blue, rose, red, amber, teal, purple, brown, charcoal. Mỗi màu đã được chỉnh để chữ trắng trên `--accent` đạt từ 4.5:1.
+- **Màu tự chọn** (`stores.brand_color`): `src/lib/brand-color.ts` suy ra `--green` (pha 55% với đen) và `--theme-soft` (pha 90% với trắng), rồi gán inline để thắng màu có sẵn. Form cảnh báo khi chữ trắng trên màu đó dưới 4.5:1, nhưng vẫn cho quán lưu.
+- **Biến phụ** (`storefront-home.css`), cũng suy ra từ màu quán:
+  - `--storefront-line`: `--green` pha 12% với trắng;
+  - `--storefront-tint`: `--green` pha 6% với trắng.
+
+**Màu cố định** (không đổi theo quán, vì mang nghĩa):
+- **Ink** (`sf-ink`): chữ nội dung và tên món. **Muted** (`sf-muted`): mô tả món, chú thích, chân trang.
+- **Sale Red** (`sf-sale-red`): huy hiệu giảm giá trên ảnh món. **Strike** (`sf-strike`): giá gốc gạch ngang (đạt 4.5:1 trên trắng).
+- **New Green** (`sf-new-green`): huy hiệu "Mới" và dấu đặt món thành công. **Sold Out** (`sf-sold-out`): huy hiệu "Hết hàng".
+- **Cart Count** (`sf-cart-count`): số món trên nút giỏ hàng. **Rating** (`sf-rating`): số sao đánh giá.
+- Quán tạm nghỉ: nền #fff1e6, chữ #754725. Nút Zalo #0068ff, Facebook #1877f2 (màu thương hiệu của hai nền tảng đó).
+
+**The Shop's Colour Rule.** Mọi chỗ mang màu quán dùng `var(--accent)`, `var(--green)`, `var(--theme-soft)` hoặc `color-mix()` từ chúng. Không viết thẳng mã màu thương hiệu, không dùng màu xanh của khu quản trị.
+
+**The Meaning Colours Stay Fixed Rule.** Giảm giá luôn đỏ, món mới luôn xanh lá, hết món luôn xám đậm, dù màu quán là gì. Khách nhận ra nghĩa của huy hiệu nhờ màu này ở mọi quán.
+
 ## Typography
 
 **Body Font:** system-ui (dự phòng "Segoe UI", "Noto Sans", Arial, sans-serif)
@@ -211,6 +321,21 @@ Icon xanh sáng lên thành #60a5fa. Nền trạng thái nhạt đổi thành s�
 
 ### Named Rules
 **The Readable Input Rule.** Chữ trong ô nhập tối thiểu 14px (trên điện thoại 16px, để iPhone không tự phóng to khi bấm vào). Nhãn nằm trên ô nhập, cỡ 14–16px, độ đậm 600–700.
+
+### Website cửa hàng
+Chữ nội dung vẫn là font hệ thống. Tiêu đề (hero, tên mục, tên món, tiêu đề hộp thoại) đọc hai biến của phong cách:
+- `--store-style-heading`: font tiêu đề. Ấm cúng khai báo "Playfair Display" nhưng font này chưa được tải, nên thực tế hiện Georgia; Truyền thống dùng Georgia. Các phong cách khác dùng font hệ thống.
+- `--store-style-weight`: độ đậm tiêu đề, từ 600 (Tối giản) đến 900 (Năng động); mặc định 750.
+
+Các cỡ chữ đều co giãn theo màn hình bằng `clamp()`; số trong ngoặc là cỡ lớn nhất trên máy tính:
+- **Hero** (`sf-hero`, 32–56px; điện thoại 26–34px): tên quán hoặc lời chào trên hero, dòng cao 1.08.
+- **Tên mục** (`sf-section`, 22–32px): "Thực đơn", tên từng danh mục, "Đánh giá".
+- **Tên món** (`sf-dish-name`, 15–19px, 700): tối đa vài dòng, xuống dòng tự do.
+- **Giá** (`sf-price`, 17–23px, 800, màu `--accent`): con số to nhất trên thẻ món.
+- **Mô tả món** (`sf-body`, 13px; điện thoại 12px, màu Muted): cắt sau 2 dòng.
+- **Huy hiệu và nhãn thanh dưới** (`sf-badge`, 11px, 700): cỡ nhỏ nhất được phép.
+
+**The 11px Floor Rule.** 11px chỉ dành cho huy hiệu trên ảnh, nhãn thanh dưới và chú thích ngày giờ. Chữ nội dung tối thiểu 12px; ô nhập trong giỏ hàng và thanh toán luôn 16px.
 
 ## Layout
 
@@ -230,6 +355,19 @@ Icon xanh sáng lên thành #60a5fa. Nền trạng thái nhạt đổi thành s�
 
 **Bước khoảng cách** đang dùng: 6, 8, 12, 16, 20 và 22px (đệm trong thẻ). Dùng các bước này, tránh giá trị lẻ.
 
+### Website cửa hàng
+- **Lề hai bên** (`--storefront-gutter`): `max(clamp(14px, 2.5vw, 38px), (100% - 1340px) / 2)`, nên nội dung rộng tối đa 1340px và luôn cách mép ít nhất 14px. Mọi khối chính dùng chung lề này.
+- **Thứ tự trang:** thông báo → header → hero → hàng thông tin (giờ mở cửa, giao hàng, liên hệ) → danh mục → thực đơn → khuyến mãi và đánh giá → giới thiệu → chân trang.
+- **Lưới món:** 4 cột trên máy tính, 3 cột từ 960px trở xuống, 2 cột từ 640px trở xuống; khoảng cách 10–20px.
+- **Hero:** hai cột (chữ 1.1fr, ảnh món tròn 0.9fr). Trên điện thoại xếp một cột, ảnh lên trước với tỷ lệ 16:9.
+- **Header:**
+  - máy tính: một hàng gồm logo, menu, ô tìm kiếm, nút giỏ hàng;
+  - từ 960px trở xuống: menu xuống hàng thứ hai;
+  - từ 640px trở xuống: menu ẩn, thay bằng thanh dưới; ô tìm kiếm ẩn sau nút kính lúp.
+- **Thanh dưới (điện thoại):** cố định ở đáy, chừa `env(safe-area-inset-bottom)` cho iPhone; trang chừa khoảng trống để món cuối không bị che.
+
+**The Thumb Reach Rule.** Trên điện thoại, mọi thao tác đặt món (thêm món, giỏ hàng, thanh toán) nằm trong nửa dưới màn hình hoặc trên thẻ món, với vùng bấm từ 36px (nút thêm món) đến 48px (mục thanh dưới).
+
 ## Elevation & Depth
 
 Phần lớn là phẳng. Chiều sâu đến từ ba lớp màu (menu navy, nền Cool Paper, thẻ trắng) cùng viền Mist Line 1px. Bóng đổ rất nhẹ, gần như không thấy; chỉ lớp nổi (popover, menu thả xuống) mới có bóng rõ.
@@ -242,6 +380,15 @@ Phần lớn là phẳng. Chiều sâu đến từ ba lớp màu (menu navy, n�
 
 ### Named Rules
 **The Flat-By-Default Rule.** Thẻ ở trạng thái nghỉ thì phẳng, có viền mảnh. Hiệu ứng nhấc lên (dịch 2px kèm bóng đậm hơn) chỉ dùng khi hover các ô bấm được.
+
+### Website cửa hàng
+Bóng của thẻ món và hero do phong cách quyết định (`--store-style-shadow`, xem bảng ở Shapes). Các bóng cố định:
+- **Hộp thoại** (chọn món, giỏ hàng, thanh toán): `0 30px 80px rgb(15 23 42 / 28%)` trên lớp phủ `rgb(15 23 20 / 52%)` làm mờ 4px.
+- **Nút thêm món và nút đặt món trên hero:** bóng cùng màu `--accent` (pha 30–32%), để nút như nổi lên từ màu quán.
+- **Ảnh món tròn trên hero:** viền trắng 10px, bóng `--green` pha 22%.
+- **Ô ảnh danh mục:** `0 6px 16px rgb(15 23 42 / 9%)`, đậm hơn và nhấc 2px khi hover; mục đang chọn có viền `--accent` và vòng sáng 3px.
+
+**Chuyển động:** ngắn (0.15–0.26s) và chỉ để báo trạng thái: hộp thoại trượt lên, giỏ hàng trượt từ đáy trên điện thoại, dấu thành công hiện ra. Dùng đường cong ease-out `cubic-bezier(.2, .8, .2, 1)`, không nảy quá đích. Phong cách Năng động tắt hiệu ứng dịch thẻ khi người dùng bật giảm chuyển động.
 
 ## Shapes
 
@@ -256,6 +403,26 @@ Bo góc nhẹ; chỉ chip và huy hiệu mới bo tròn hẳn:
 | Thanh menu dưới trên điện thoại | 22px |
 
 Ảnh đại diện là hình tròn. Huy hiệu đếm là viên tròn có viền trắng 2px.
+
+### Website cửa hàng
+Hình khối do phong cách quyết định, qua các biến `--store-style-*` trong `storefront-styles.css` (`bg` nền, `radius` thẻ, `cover` ảnh bìa, `action` nút, `weight` độ đậm tiêu đề, `shadow` bóng thẻ):
+
+| Phong cách | Nền | Thẻ | Nút | Bóng thẻ | Dấu hiệu riêng |
+|---|---|---|---|---|---|
+| Nguyên bản (`original`) | trắng | 16px | tròn | không, chỉ viền mảnh `--storefront-line` | giao diện gốc, không đặt biến |
+| Hiện đại (`modern`) | #f5f7fb | 18px | viên tròn | `0 8px 26px #172b4614` | thẻ không viền, chip danh mục tô `--accent` khi chọn |
+| Ấm cúng (`cozy`) | `sf-cozy-paper` | 22px | viên tròn | `0 8px 24px #5f362012` | nền kem, tiêu đề serif, viền ấm #eadbc4, gạch đứt dưới tên mục |
+| Tối giản (`minimal`) | trắng | 3px | 4px | không | viền mảnh #e5e7eb, tên mục chữ hoa nhỏ, nút thêm món dạng viền |
+| Năng động (`bold`) | `--theme-soft` | 6px | 6px | `4px 4px 0 #111` | viền đen 2px, bóng cứng lệch, chữ hoa, nhãn vàng #ffd23f |
+| Tươi mát (`fresh`) | `--theme-soft` nhạt dần sang trắng | 26px | viên tròn | `0 10px 30px rgb(15 23 42 / 7%)` | ảnh món lọt trong thẻ, bo 20px |
+| Truyền thống (`classic`) | `sf-classic-paper` | 4px | 4px | không | Georgia, tên mục căn giữa kẹp giữa hai gạch "—", khung viền kép 3px #d9cbb0 |
+
+Nền trang là màu nền phong cách pha 25% với trắng. Các phần không thuộc phong cách:
+- Hộp thoại bo 22px (trên điện thoại chỉ bo hai góc trên, như tấm trượt từ đáy).
+- Huy hiệu, ô tìm kiếm và số đếm giỏ hàng là viên tròn.
+- Nút thêm món mặc định là hình tròn 42px (điện thoại 36px).
+
+**The Style Changes Shape Rule.** Phong cách chỉ đổi hình khối, bóng và font tiêu đề; màu vẫn là của quán. Thành phần mới phải đọc `--store-style-radius`, `--store-style-action`, `--store-style-shadow` và `--store-style-heading` (kèm giá trị dự phòng), để cả 7 phong cách tự áp dụng mà không cần viết riêng từng cái.
 
 ## Components
 
@@ -306,6 +473,42 @@ Các dòng ngăn bằng đường Hairline, không đóng khung từng dòng.
 - **Máy tính:** đặt trên nền nhạt nhiều màu (xanh, vàng, hồng, xanh lá), nhấc lên 2px khi hover.
 - **Điện thoại:** cùng nằm trong một thẻ trắng, ngăn bằng đường kẻ dọc.
 
+### Website cửa hàng
+CSS nằm ở `src/components/storefront/` (`storefront-home.css` khung chung, `storefront-foodie.css` bố cục món ăn, `storefront-styles.css` 7 phong cách, `storefront-dialogs.css` hộp thoại). Mọi luật bắt đầu bằng `.storefront-home` để thắng các luật cũ trong `globals.css`.
+
+- **Header:**
+  - logo 44px bo 11px (hoặc ô chữ cái nền `--accent`), tên quán 15–23px;
+  - ô tìm kiếm dạng viên tròn cao 42px, nền `--storefront-tint`; khi focus nền trắng, viền `--accent` kèm vòng sáng 3px;
+  - nút giỏ hàng tròn 44px nền `--theme-soft`, icon `--green`, số đếm Cart Count có viền trắng 2px.
+- **Hero:**
+  - nền chuyển từ `--theme-soft` sang trắng, có vòng tròn `--accent` mờ phía sau ảnh;
+  - ảnh món tròn tối đa 400px;
+  - nút đặt món tô `--accent`, chữ trắng.
+- **Hàng thông tin:** 4 cột căn giữa, ngăn bằng đường kẻ dọc `--storefront-line`, icon `--accent` 28–34px. Không đóng khung, không nền.
+- **Danh mục:**
+  - ô ảnh vuông 66–90px bo theo phong cách, tên bên dưới 12–13px;
+  - trên điện thoại cuộn ngang tràn mép;
+  - mục đang chọn có chữ `--accent` và viền `--accent`.
+- **Thẻ món:**
+  - ảnh 4:3, nền `--theme-soft` khi chưa có ảnh;
+  - huy hiệu xếp dọc ở góc trên trái ("Bán chạy" nền `--accent`, "Mới" New Green, "Hết hàng" Sold Out); huy hiệu giảm giá Sale Red ở góc trên phải;
+  - dưới ảnh: tên món, mô tả 2 dòng, rồi hàng giá. Giá gốc gạch ngang nhỏ nằm trên giá bán.
+- **Nút thêm món:**
+  - hình tròn 42px (điện thoại 36px), nền `--accent`, icon dấu cộng trắng, bóng màu `--accent`;
+  - khi hết món thì nền #f3f4f6, icon #9ca3af và không bấm được.
+- **Dải khuyến mãi:** nền chuyển từ `--green` sang `--accent`, chữ trắng, nhãn nhỏ chữ hoa trên nền trắng 18%, nút trắng chữ `--accent`, ảnh tròn mờ bên phải.
+- **Hộp thoại** (chọn món, giỏ hàng, thanh toán, đặt thành công):
+  - nền trắng bo 22px; trên điện thoại trượt từ đáy, chỉ bo hai góc trên;
+  - nút đóng tròn 40px nền `--storefront-tint`;
+  - nút thanh toán cao 52px, chữ 15px đậm 700;
+  - ô nhập chữ 16px.
+- **Thanh dưới (từ 640px trở xuống):**
+  - năm mục: Trang chủ, Thực đơn, Khuyến mãi, Đơn hàng, Giỏ hàng;
+  - nền trắng 96%, viền trên `--storefront-line`;
+  - mỗi mục cao 48px, icon 22px, nhãn 11px; mục đang mở màu `--accent`;
+  - số món trong giỏ hiện trên icon Giỏ hàng.
+- **Xem trước ở `/dashboard/appearance`:** bản thu nhỏ dùng chung biến và `data-style` với website thật (`.appearance-preview`). Bản này luôn ở giao diện sáng, kể cả khi khu quản trị đang ở chế độ tối.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -314,10 +517,18 @@ Các dòng ngăn bằng đường Hairline, không đóng khung từng dòng.
 - **Do** thiết kế mỗi màn hình quản trị cửa hàng cho điện thoại trước (thanh menu dưới, một cột, vùng bấm từ 44px), rồi mới mở rộng ra hết vùng làm việc trên máy tính.
 - **Do** làm đủ hai giao diện: mỗi màu mới cần một màu tương ứng trong `html[data-theme="dark"]` lấy từ bộ token `--dk-*`.
 - **Do** chỉ hiện số liệu mà vai trò của người dùng được xem; ẩn hẳn ô hoặc dòng thay vì hiện dấu gạch.
+- **Do** (website cửa hàng) kiểm tra mỗi thay đổi với ít nhất hai màu quán (một sáng như amber, một tối như charcoal) và ba phong cách khác nhau (Tối giản, Năng động, Ấm cúng), trên điện thoại 375px.
+- **Do** (website cửa hàng) làm chung cho bản xem trước ở `/dashboard/appearance`: thay đổi nào khách thấy được thì bản xem trước cũng phải thể hiện.
+- **Do** (website cửa hàng) để ảnh món làm phần lớn nhất của thẻ món; khi chưa có ảnh thì hiện nền `--theme-soft` kèm icon mờ, không dùng ảnh minh họa giả.
 
 ### Don't:
 - **Don't** thêm một màu xanh mới. Khu quản trị đã có vài màu xanh gần giống nhau (#1d5fd1, #1f63d0, #205eb3, #2563eb) từ các lần làm trước; việc mới dùng các token ở trên.
-- **Don't** để chữ trong ô nhập dưới 14px. Trang `/dashboard/promotions` vẫn còn ô nhập 10px từ lớp CSS cũ nhất.
+- **Don't** để chữ trong ô nhập dưới 14px. Lớp CSS cũ nhất ở đầu `globals.css` còn nhiều cỡ 9–10px; trang mới phải ghi đè lại, không kế thừa các cỡ đó.
 - **Don't** dùng lại các token xanh lá cũ ở đầu `globals.css` (`--green`, `--accent`, `--paper`) cho khu quản trị. Chúng thuộc về website cửa hàng, nơi được gán lại theo màu thương hiệu từng quán.
 - **Don't** đặt một vạch màu chạy dọc một cạnh của thẻ bo góc để làm điểm nhấn; dùng viền đầy đủ, nền nhạt hoặc icon đứng đầu.
 - **Don't** thêm điều khiển không có chức năng thật phía sau (tải ảnh đại diện, công tắc 2FA, danh sách thiết bị) chỉ để giống bản mẫu.
+- **Don't** (website cửa hàng) viết thẳng mã màu thương hiệu hay dùng màu xanh của khu quản trị; mọi màu của quán đi qua `--accent`, `--green`, `--theme-soft`.
+- **Don't** (website cửa hàng) viết luật cho một phong cách cụ thể khi biến `--store-style-*` đã đủ diễn đạt; chỉ thêm luật `[data-style="..."]` cho dấu hiệu riêng của phong cách đó.
+- **Don't** (website cửa hàng) đổi màu huy hiệu giảm giá, món mới, hết hàng theo màu quán.
+- **Don't** (website cửa hàng) dùng chuyển động nảy quá đích hay hiệu ứng trang trí kéo dài; khách đang đói và muốn đặt nhanh.
+- **Don't** (website cửa hàng) dùng chế độ tối: website khách chỉ có giao diện sáng, và khu quản trị tối không được làm tối bản xem trước.

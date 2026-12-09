@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T07:49:29.106Z",
+  "generatedAt": "2026-12-09T08:47:48.174Z",
   "title": "Design System: GrowDesk",
   "extensions": {
     "colorMeta": {
@@ -393,6 +393,230 @@
           "#b4cbec",
           "#e6effe"
         ]
+      },
+      "sf-ink": {
+        "role": "neutral",
+        "displayName": "Storefront Ink",
+        "canonical": "#202221",
+        "purpose": "Chữ nội dung và tên món trên website cửa hàng.",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#252726",
+          "#434644",
+          "#646765",
+          "#878a89",
+          "#acaead",
+          "#d0d1d1",
+          "#eeefee"
+        ]
+      },
+      "sf-muted": {
+        "role": "neutral",
+        "displayName": "Storefront Muted",
+        "canonical": "#565f5a",
+        "purpose": "Mô tả món, chú thích, chân trang website cửa hàng.",
+        "tonalRamp": [
+          "#090c0a",
+          "#222825",
+          "#3f4743",
+          "#5f6964",
+          "#838c87",
+          "#a9b0ac",
+          "#cdd2d0",
+          "#ecefed"
+        ]
+      },
+      "sf-preset-dark": {
+        "role": "primary",
+        "displayName": "Preset Dark (--green)",
+        "canonical": "#0b3d1d",
+        "purpose": "Tông đậm của màu quán; ví dụ màu có sẵn Xanh lá. Thực tế đọc var(--green).",
+        "tonalRamp": [
+          "#010f04",
+          "#0f2e18",
+          "#245030",
+          "#43734f",
+          "#6a9574",
+          "#97b89d",
+          "#c1d8c5",
+          "#e4f3e7"
+        ]
+      },
+      "sf-preset-accent": {
+        "role": "primary",
+        "displayName": "Preset Accent (--accent)",
+        "canonical": "#16863f",
+        "purpose": "Màu thương hiệu của quán cho nút, giá, mục đang chọn; ví dụ Xanh lá. Thực tế đọc var(--accent).",
+        "tonalRamp": [
+          "#001200",
+          "#003304",
+          "#005715",
+          "#007b35",
+          "#469f5d",
+          "#81c08d",
+          "#b3deba",
+          "#dcf7e0"
+        ]
+      },
+      "sf-preset-soft": {
+        "role": "neutral",
+        "displayName": "Preset Soft (--theme-soft)",
+        "canonical": "#e9fbf0",
+        "purpose": "Nền nhạt suy ra từ màu quán; ví dụ Xanh lá. Thực tế đọc var(--theme-soft).",
+        "tonalRamp": [
+          "#070d09",
+          "#1f2923",
+          "#3b4941",
+          "#5b6a61",
+          "#7f8d84",
+          "#a6b1aa",
+          "#cbd3ce",
+          "#ebf0ed"
+        ]
+      },
+      "sf-sale-red": {
+        "role": "signal",
+        "displayName": "Sale Red",
+        "canonical": "#dc2626",
+        "purpose": "Huy hiệu giảm giá trên ảnh món; cố định ở mọi quán.",
+        "tonalRamp": [
+          "#2a0000",
+          "#5d0000",
+          "#950000",
+          "#c40009",
+          "#e84a41",
+          "#fd867a",
+          "#ffb8ad",
+          "#ffdfd7"
+        ]
+      },
+      "sf-new-green": {
+        "role": "signal",
+        "displayName": "New Green",
+        "canonical": "#16a34a",
+        "purpose": "Huy hiệu \"Mới\" và dấu đặt món thành công.",
+        "tonalRamp": [
+          "#001300",
+          "#003400",
+          "#005a00",
+          "#007f26",
+          "#30a252",
+          "#77c286",
+          "#ade0b5",
+          "#d8f9dd"
+        ]
+      },
+      "sf-sold-out": {
+        "role": "signal",
+        "displayName": "Sold Out",
+        "canonical": "#374151",
+        "purpose": "Huy hiệu \"Hết hàng\".",
+        "tonalRamp": [
+          "#080b12",
+          "#202731",
+          "#3c4655",
+          "#5c6778",
+          "#7f8a9a",
+          "#a6aebb",
+          "#ccd1db",
+          "#ebeff5"
+        ]
+      },
+      "sf-cart-count": {
+        "role": "signal",
+        "displayName": "Cart Count",
+        "canonical": "#e11d2a",
+        "purpose": "Số món trên nút giỏ hàng.",
+        "tonalRamp": [
+          "#2b0000",
+          "#5e0000",
+          "#970000",
+          "#c7000e",
+          "#eb4443",
+          "#ff847b",
+          "#ffb6ae",
+          "#ffded8"
+        ]
+      },
+      "sf-strike": {
+        "role": "neutral",
+        "displayName": "Strike",
+        "canonical": "#646962",
+        "purpose": "Giá gốc gạch ngang (4.5:1 trên trắng).",
+        "tonalRamp": [
+          "#0a0c09",
+          "#242723",
+          "#424740",
+          "#636861",
+          "#868b84",
+          "#abafaa",
+          "#cfd2ce",
+          "#edefed"
+        ]
+      },
+      "sf-rating": {
+        "role": "signal",
+        "displayName": "Rating",
+        "canonical": "#825217",
+        "purpose": "Số sao đánh giá.",
+        "tonalRamp": [
+          "#180600",
+          "#3c1e00",
+          "#653900",
+          "#8a5a21",
+          "#ad7e4e",
+          "#cba682",
+          "#e6ccb3",
+          "#fcebdb"
+        ]
+      },
+      "sf-cozy-paper": {
+        "role": "neutral",
+        "displayName": "Cozy Paper",
+        "canonical": "#fbf4e9",
+        "purpose": "Nền phong cách Ấm cúng.",
+        "tonalRamp": [
+          "#0d0b08",
+          "#2a2620",
+          "#4a443c",
+          "#6b655c",
+          "#8e887f",
+          "#b2ada6",
+          "#d4d0cb",
+          "#f0eeeb"
+        ]
+      },
+      "sf-classic-paper": {
+        "role": "neutral",
+        "displayName": "Classic Paper",
+        "canonical": "#fffaf0",
+        "purpose": "Nền phong cách Truyền thống.",
+        "tonalRamp": [
+          "#0c0b08",
+          "#292621",
+          "#48453d",
+          "#6a665d",
+          "#8d8980",
+          "#b1aea7",
+          "#d3d1cc",
+          "#f0eeeb"
+        ]
+      },
+      "sf-bold-ink": {
+        "role": "neutral",
+        "displayName": "Bold Ink",
+        "canonical": "#111111",
+        "purpose": "Viền 2px và bóng cứng của phong cách Năng động.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
       }
     },
     "typographyMeta": {
@@ -419,6 +643,30 @@
       "caption": {
         "displayName": "Caption",
         "purpose": "Thời gian, chữ hướng dẫn, chip."
+      },
+      "sf-hero": {
+        "displayName": "Storefront Hero",
+        "purpose": "Tên quán hoặc lời chào trên hero; 32–56px, điện thoại 26–34px; font và độ đậm theo phong cách."
+      },
+      "sf-section": {
+        "displayName": "Storefront Section",
+        "purpose": "Tên mục: Thực đơn, danh mục, Đánh giá; 22–32px."
+      },
+      "sf-dish-name": {
+        "displayName": "Dish Name",
+        "purpose": "Tên món trên thẻ; 15–19px."
+      },
+      "sf-price": {
+        "displayName": "Price",
+        "purpose": "Giá món, màu --accent, 17–23px đậm 800."
+      },
+      "sf-body": {
+        "displayName": "Storefront Body",
+        "purpose": "Mô tả món 13px (điện thoại 12px), cắt sau 2 dòng."
+      },
+      "sf-badge": {
+        "displayName": "Storefront Badge",
+        "purpose": "Huy hiệu trên ảnh và nhãn thanh dưới; 11px là cỡ nhỏ nhất."
       }
     },
     "shadows": [
@@ -441,6 +689,21 @@
         "name": "focus-ring",
         "value": "0 0 0 3px rgba(59, 130, 246, 0.18)",
         "purpose": "Ô nhập đang nhập và focus bàn phím."
+      },
+      {
+        "name": "sf-dialog",
+        "value": "0 30px 80px rgb(15 23 42 / 28%)",
+        "purpose": "Hộp thoại chọn món, giỏ hàng, thanh toán trên website cửa hàng."
+      },
+      {
+        "name": "sf-accent-glow",
+        "value": "0 6px 14px color-mix(in srgb, var(--accent) 32%, transparent)",
+        "purpose": "Nút thêm món và nút đặt món, bóng cùng màu quán."
+      },
+      {
+        "name": "sf-category-tile",
+        "value": "0 6px 16px rgb(15 23 42 / 9%)",
+        "purpose": "Ô ảnh danh mục; đậm hơn và nhấc 2px khi hover."
       }
     ],
     "motion": [
@@ -453,6 +716,11 @@
         "name": "sidebar-slide",
         "value": "margin-left 200ms ease",
         "purpose": "Ẩn/hiện thanh menu bằng nút ☰; tắt khi prefers-reduced-motion."
+      },
+      {
+        "name": "sf-ease-out",
+        "value": "cubic-bezier(.2, .8, .2, 1) 150–260ms",
+        "purpose": "Hộp thoại trượt lên, giỏ hàng trượt từ đáy, dấu thành công; không nảy quá đích."
       }
     ],
     "breakpoints": [
@@ -467,6 +735,14 @@
       {
         "name": "wide",
         "value": "1280px"
+      },
+      {
+        "name": "sf-phone",
+        "value": "640px"
+      },
+      {
+        "name": "sf-tablet",
+        "value": "960px"
       }
     ]
   },
@@ -532,11 +808,35 @@
       "description": "Ô số liệu dẫn tới trang tương ứng, nền nhạt theo loại.",
       "html": "<div class=\"ds-stats\"><a class=\"is-blue\" href=\"#\"><b>1</b><span>Đơn online</span></a><a class=\"is-rose\" href=\"#\"><b>0</b><span>Thông báo</span></a></div>",
       "css": ".ds-stats{display:grid;grid-template-columns:repeat(2,140px);gap:12px;font-family:system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif}.ds-stats a{display:grid;justify-items:center;gap:4px;padding:16px 8px;border-radius:14px;color:#0f172a;text-decoration:none;transition:transform .15s,box-shadow .15s}.ds-stats a:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(15,23,42,.35)}.ds-stats b{font-size:22px;font-weight:750}.ds-stats span{color:#475569;font-size:13px}.ds-stats .is-blue{background:#eff6ff}.ds-stats .is-rose{background:#fff1f2}"
+    },
+    {
+      "name": "Storefront Add Button",
+      "kind": "button",
+      "refersTo": "sf-add-button",
+      "description": "Nút thêm món tròn trên thẻ món, màu của quán; hết món thì xám và không bấm được.",
+      "html": "<button class=\"ds-sf-add\" aria-label=\"Thêm món\">+</button>",
+      "css": ".ds-sf-add{--accent:#16863f;display:grid;width:42px;height:42px;place-items:center;border:0;border-radius:50%;background:var(--accent);color:#fff;font:700 22px system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif;box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 32%,transparent);cursor:pointer}.ds-sf-add:hover{filter:brightness(.87)}.ds-sf-add:focus-visible{outline:2px solid #0b3d1d;outline-offset:2px}"
+    },
+    {
+      "name": "Dish Badges",
+      "kind": "custom",
+      "refersTo": "sf-dish-badge",
+      "description": "Huy hiệu trên ảnh món: Bán chạy theo màu quán; Mới, Hết hàng và giảm giá có màu cố định.",
+      "html": "<div class=\"ds-sf-badges\"><span class=\"ds-sf-badge\">Bán chạy</span><span class=\"ds-sf-badge is-new\">Mới</span><span class=\"ds-sf-badge is-out\">Hết hàng</span><span class=\"ds-sf-badge is-sale\">-20%</span></div>",
+      "css": ".ds-sf-badges{--accent:#16863f;display:flex;flex-wrap:wrap;gap:5px}.ds-sf-badge{padding:4px 9px;border-radius:999px;background:var(--accent);color:#fff;font:700 11px system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif}.ds-sf-badge.is-new{background:#16a34a}.ds-sf-badge.is-out{background:#374151}.ds-sf-badge.is-sale{background:#dc2626}"
+    },
+    {
+      "name": "Dish Card",
+      "kind": "card",
+      "refersTo": "sf-dish-card",
+      "description": "Thẻ món: ảnh 4:3, tên, mô tả 2 dòng, giá gốc gạch ngang trên giá bán màu quán, nút thêm món.",
+      "html": "<article class=\"ds-sf-card\"><div class=\"ds-sf-card-img\"></div><div class=\"ds-sf-card-body\"><h3>Cơm tấm sườn bì</h3><p>Sườn nướng than, bì, chả trứng, mỡ hành.</p><div class=\"ds-sf-card-foot\"><div><s>55.000đ</s><strong>45.000đ</strong></div><button aria-label=\"Thêm món\">+</button></div></div></article>",
+      "css": ".ds-sf-card{--accent:#16863f;--green:#0b3d1d;--theme-soft:#e9fbf0;width:240px;overflow:hidden;border:1px solid color-mix(in srgb,var(--green) 12%,white);border-radius:16px;background:#fff;font-family:system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif;color:#202221}.ds-sf-card-img{aspect-ratio:4/3;background:var(--theme-soft)}.ds-sf-card-body{display:flex;flex-direction:column;padding:14px}.ds-sf-card h3{margin:0 0 4px;font-size:17px;font-weight:700;line-height:1.3}.ds-sf-card p{margin:0;color:#565f5a;font-size:13px;line-height:1.45}.ds-sf-card-foot{display:flex;align-items:flex-end;justify-content:space-between;padding-top:10px}.ds-sf-card-foot>div{display:flex;flex-direction:column}.ds-sf-card s{color:#646962;font-size:12px}.ds-sf-card strong{color:var(--accent);font-size:20px;font-weight:800}.ds-sf-card button{width:42px;height:42px;border:0;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;cursor:pointer}"
     }
   ],
   "narrative": {
-    "northStar": "The Tidy Control Panel",
-    "overview": "Các khu vận hành của GrowDesk, gồm khu quản trị cửa hàng (`/dashboard`) và khu quản trị nền tảng (`/admin`), hoạt động như một bảng điều khiển ngăn nắp: phẳng, gọn và yên tĩnh. Nhờ vậy, việc cần chú ý (đơn mới, bàn chưa thanh toán, gói sắp hết hạn) là thứ duy nhất nổi bật. Màu dành cho thao tác và tín hiệu, không dùng để trang trí. Thanh menu xanh navy đậm neo mép trái; vùng làm việc có nền trắng ngà lạnh với các thẻ trắng; một màu xanh dương tự tin dùng cho mọi nút chính.\n\nKhu quản trị cửa hàng được dùng trên điện thoại nhiều hơn máy tính: nhân viên xử lý đơn trên điện thoại trong giờ bán, chủ quán thiết lập trên máy tính. Vì vậy mỗi màn hình có hai dạng:\n- **Điện thoại:** thanh menu thành thanh nổi dưới đáy (Dashboard, Online, Món ăn, Tại bàn, Tài khoản) kèm ngăn kéo ☰; trang thành một cột, vùng bấm lớn.\n- **Máy tính:** ẩn được thanh menu bằng nút ☰; trang dùng hết chiều ngang vùng làm việc.\n\nKhu quản trị nền tảng chỉ dùng trên máy tính, trải hết chiều ngang.\n\nCác khu khác giữ thế giới giao diện riêng, ở đây chỉ ghi ràng buộc:\n- **Website cửa hàng:** màu nhấn lấy theo màu thương hiệu quán chọn (`--accent`, kèm `--green` và `--theme-soft` suy ra từ nó).\n- **Trang gọi món tại bàn** (`/ban/[token]`): tông kem và cam ấm.\n- **Trang giới thiệu:** font Be Vietnam Pro và bộ token `--landing-*` riêng.\n\nKhông đưa màu xanh của khu quản trị vào các khu đó, và ngược lại.",
+    "northStar": "The Tidy Control Panel (khu quản trị) · The Shop's Own Menu (website cửa hàng)",
+    "overview": "Các khu vận hành của GrowDesk, gồm khu quản trị cửa hàng (`/dashboard`) và khu quản trị nền tảng (`/admin`), hoạt động như một bảng điều khiển ngăn nắp: phẳng, gọn và yên tĩnh. Nhờ vậy, việc cần chú ý (đơn mới, bàn chưa thanh toán, gói sắp hết hạn) là thứ duy nhất nổi bật. Màu dành cho thao tác và tín hiệu, không dùng để trang trí. Thanh menu xanh navy đậm neo mép trái; vùng làm việc có nền trắng ngà lạnh với các thẻ trắng; một màu xanh dương tự tin dùng cho mọi nút chính.\n\nKhu quản trị cửa hàng được dùng trên điện thoại nhiều hơn máy tính: nhân viên xử lý đơn trên điện thoại trong giờ bán, chủ quán thiết lập trên máy tính. Vì vậy mỗi màn hình có hai dạng:\n- **Điện thoại:** thanh menu thành thanh nổi dưới đáy (Dashboard, Online, Món ăn, Tại bàn, Tài khoản) kèm ngăn kéo ☰; trang thành một cột, vùng bấm lớn.\n- **Máy tính:** ẩn được thanh menu bằng nút ☰; trang dùng hết chiều ngang vùng làm việc.\n\nKhu quản trị nền tảng chỉ dùng trên máy tính, trải hết chiều ngang.\n\n**Creative North Star cho website cửa hàng: \"The Shop's Own Menu\" (Thực đơn của chính quán)**\n\nWebsite khách (`/[slug]`, trang chủ của từng quán) là thực đơn của quán, không phải của GrowDesk. Ảnh món ăn và màu thương hiệu của quán dẫn dắt; GrowDesk lùi hẳn ra sau. Khách phần lớn mở trang trên điện thoại từ link Zalo, Facebook hoặc mã QR, xem món, thêm vào giỏ và đặt trong vài phút. Mỗi màn hình phục vụ đúng việc đó: ảnh món to, giá rõ, nút thêm món luôn trong tầm ngón cái.\n\nQuán tự chọn hai thứ ở `/dashboard/appearance`, và mọi quy tắc của website khách phải đúng với mọi tổ hợp:\n- **Màu thương hiệu:** một trong 10 màu có sẵn hoặc màu tự chọn. Từ đó suy ra ba biến `--accent`, `--green`, `--theme-soft`.\n- **Phong cách** (`data-style`): Nguyên bản, Hiện đại, Ấm cúng, Tối giản, Năng động, Tươi mát, Truyền thống. Phong cách đổi hình khối, bóng và font tiêu đề, không đổi màu.\n\nMỗi phần bên dưới có mục **Website cửa hàng** riêng. Các khu còn lại giữ thế giới giao diện riêng, ở đây chỉ ghi ràng buộc:\n- **Trang gọi món tại bàn** (`/ban/[token]`): tông kem và cam ấm, bộ token `--di-*` riêng (nền #fbf7f2, cam #e4572e), font Be Vietnam Pro.\n- **Trang tài khoản và đơn hàng của khách** (`/customer/*`): nền #f6f8fc, chữ navy; hiện dùng Arial, chưa thống nhất với website cửa hàng.\n- **Trang giới thiệu:** font Be Vietnam Pro và bộ token `--landing-*` riêng.\n\nKhông đưa màu xanh của khu quản trị vào các khu đó, và ngược lại.",
     "keyCharacteristics": [
       "Bề mặt phẳng, tách nhau bằng đường kẻ mảnh và bóng gần như không thấy; chiều sâu đến từ ba lớp navy, nền trắng ngà và thẻ trắng.",
       "Một màu xanh cho thao tác; đỏ chỉ cho số đếm và thao tác phá hủy; xanh lá cho trạng thái thành công.",
@@ -556,14 +856,39 @@
         "section": "colors"
       },
       {
+        "name": "The Shop's Colour Rule",
+        "body": "Mọi chỗ mang màu quán dùng `var(--accent)`, `var(--green)`, `var(--theme-soft)` hoặc `color-mix()` từ chúng. Không viết thẳng mã màu thương hiệu, không dùng màu xanh của khu quản trị.",
+        "section": "colors"
+      },
+      {
+        "name": "The Meaning Colours Stay Fixed Rule",
+        "body": "Giảm giá luôn đỏ, món mới luôn xanh lá, hết món luôn xám đậm, dù màu quán là gì. Khách nhận ra nghĩa của huy hiệu nhờ màu này ở mọi quán.",
+        "section": "colors"
+      },
+      {
         "name": "The Readable Input Rule",
         "body": "Chữ trong ô nhập tối thiểu 14px (trên điện thoại 16px, để iPhone không tự phóng to khi bấm vào). Nhãn nằm trên ô nhập, cỡ 14–16px, độ đậm 600–700.",
         "section": "typography"
       },
       {
+        "name": "The 11px Floor Rule",
+        "body": "11px chỉ dành cho huy hiệu trên ảnh, nhãn thanh dưới và chú thích ngày giờ. Chữ nội dung tối thiểu 12px; ô nhập trong giỏ hàng và thanh toán luôn 16px.",
+        "section": "typography"
+      },
+      {
+        "name": "The Thumb Reach Rule",
+        "body": "Trên điện thoại, mọi thao tác đặt món (thêm món, giỏ hàng, thanh toán) nằm trong nửa dưới màn hình hoặc trên thẻ món, với vùng bấm từ 36px (nút thêm món) đến 48px (mục thanh dưới).",
+        "section": "layout"
+      },
+      {
         "name": "The Flat-By-Default Rule",
         "body": "Thẻ ở trạng thái nghỉ thì phẳng, có viền mảnh. Hiệu ứng nhấc lên (dịch 2px kèm bóng đậm hơn) chỉ dùng khi hover các ô bấm được.",
         "section": "elevation"
+      },
+      {
+        "name": "The Style Changes Shape Rule",
+        "body": "Phong cách chỉ đổi hình khối, bóng và font tiêu đề; màu vẫn là của quán. Thành phần mới phải đọc `--store-style-radius`, `--store-style-action`, `--store-style-shadow` và `--store-style-heading` (kèm giá trị dự phòng), để cả 7 phong cách tự áp dụng mà không cần viết riêng từng cái.",
+        "section": "shapes"
       }
     ],
     "dos": [
@@ -571,14 +896,22 @@
       "**Do** giữ nút trên header chỉ có icon (vùng bấm 40px, icon 24px) và hiện số đếm bằng huy hiệu Alert Rose nhỏ.",
       "**Do** thiết kế mỗi màn hình quản trị cửa hàng cho điện thoại trước (thanh menu dưới, một cột, vùng bấm từ 44px), rồi mới mở rộng ra hết vùng làm việc trên máy tính.",
       "**Do** làm đủ hai giao diện: mỗi màu mới cần một màu tương ứng trong `html[data-theme=\"dark\"]` lấy từ bộ token `--dk-*`.",
-      "**Do** chỉ hiện số liệu mà vai trò của người dùng được xem; ẩn hẳn ô hoặc dòng thay vì hiện dấu gạch."
+      "**Do** chỉ hiện số liệu mà vai trò của người dùng được xem; ẩn hẳn ô hoặc dòng thay vì hiện dấu gạch.",
+      "**Do** (website cửa hàng) kiểm tra mỗi thay đổi với ít nhất hai màu quán (một sáng như amber, một tối như charcoal) và ba phong cách khác nhau (Tối giản, Năng động, Ấm cúng), trên điện thoại 375px.",
+      "**Do** (website cửa hàng) làm chung cho bản xem trước ở `/dashboard/appearance`: thay đổi nào khách thấy được thì bản xem trước cũng phải thể hiện.",
+      "**Do** (website cửa hàng) để ảnh món làm phần lớn nhất của thẻ món; khi chưa có ảnh thì hiện nền `--theme-soft` kèm icon mờ, không dùng ảnh minh họa giả."
     ],
     "donts": [
       "**Don't** thêm một màu xanh mới. Khu quản trị đã có vài màu xanh gần giống nhau (#1d5fd1, #1f63d0, #205eb3, #2563eb) từ các lần làm trước; việc mới dùng các token ở trên.",
-      "**Don't** để chữ trong ô nhập dưới 14px. Trang `/dashboard/promotions` vẫn còn ô nhập 10px từ lớp CSS cũ nhất.",
+      "**Don't** để chữ trong ô nhập dưới 14px. Lớp CSS cũ nhất ở đầu `globals.css` còn nhiều cỡ 9–10px; trang mới phải ghi đè lại, không kế thừa các cỡ đó.",
       "**Don't** dùng lại các token xanh lá cũ ở đầu `globals.css` (`--green`, `--accent`, `--paper`) cho khu quản trị. Chúng thuộc về website cửa hàng, nơi được gán lại theo màu thương hiệu từng quán.",
       "**Don't** đặt một vạch màu chạy dọc một cạnh của thẻ bo góc để làm điểm nhấn; dùng viền đầy đủ, nền nhạt hoặc icon đứng đầu.",
-      "**Don't** thêm điều khiển không có chức năng thật phía sau (tải ảnh đại diện, công tắc 2FA, danh sách thiết bị) chỉ để giống bản mẫu."
+      "**Don't** thêm điều khiển không có chức năng thật phía sau (tải ảnh đại diện, công tắc 2FA, danh sách thiết bị) chỉ để giống bản mẫu.",
+      "**Don't** (website cửa hàng) viết thẳng mã màu thương hiệu hay dùng màu xanh của khu quản trị; mọi màu của quán đi qua `--accent`, `--green`, `--theme-soft`.",
+      "**Don't** (website cửa hàng) viết luật cho một phong cách cụ thể khi biến `--store-style-*` đã đủ diễn đạt; chỉ thêm luật `[data-style=\"...\"]` cho dấu hiệu riêng của phong cách đó.",
+      "**Don't** (website cửa hàng) đổi màu huy hiệu giảm giá, món mới, hết hàng theo màu quán.",
+      "**Don't** (website cửa hàng) dùng chuyển động nảy quá đích hay hiệu ứng trang trí kéo dài; khách đang đói và muốn đặt nhanh.",
+      "**Don't** (website cửa hàng) dùng chế độ tối: website khách chỉ có giao diện sáng, và khu quản trị tối không được làm tối bản xem trước."
     ]
   }
 }
