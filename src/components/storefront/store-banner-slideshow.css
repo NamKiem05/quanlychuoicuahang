@@ -10,6 +10,9 @@
 .store-banner-arrow.is-next { right: 10px; }
 .store-banner-arrow:hover { background: #fff; }
 .store-banner-slideshow :is(a, button):focus-visible { outline: 2px solid var(--green); outline-offset: -3px; }
+@media (max-width: 640px) {
+  .store-banner-picture { aspect-ratio: var(--banner-phone-ratio, 2); }
+}
 @media (prefers-reduced-motion: reduce) {
   .store-banner-track { transition: none; }
 }

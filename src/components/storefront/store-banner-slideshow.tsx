@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import Image from "next/image";
 import "./store-banner-slideshow.css";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
+// On phones the frame takes the first banner's own shape (between 16:9 and 10:3), so the photo
+// fills the frame instead of shrinking into a thin strip between blurred bands.
+const TALLEST_PHONE_RATIO = 16 / 9;
+const WIDEST_PHONE_RATIO = 10 / 3;
 
 function subscribeMotionPreference(onChange: () => void) {
   const query = window.matchMedia(motionQuery);
@@ -22,6 +26,7 @@ export default function StoreBannerSlideshow({ urls, storeName, href, onOpenMenu
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [phoneRatio, setPhoneRatio] = useState<number | null>(null);
   const touchStart = useRef<number | null>(null);
   const reducedMotion = useSyncExternalStore(subscribeMotionPreference, () => window.matchMedia(motionQuery).matches, () => false);
   const multiple = urls.length > 1;
@@ -52,6 +57,7 @@ export default function StoreBannerSlideshow({ urls, storeName, href, onOpenMenu
     >
       <div
         className="store-banner-frame"
+        style={phoneRatio ? { "--banner-phone-ratio": phoneRatio } as CSSProperties : undefined}
         onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }}
         onTouchEnd={(event) => {
           const end = event.changedTouches[0]?.clientX;
@@ -68,7 +74,10 @@ export default function StoreBannerSlideshow({ urls, storeName, href, onOpenMenu
               <div className="store-banner-slide" key={url} aria-hidden={index !== active} inert={index !== active}>
                 <Picture className="store-banner-picture" href={href} onClick={onOpenMenu} aria-label={href ? (linkLabel ?? `Xem thực đơn của ${storeName}`) : undefined}>
                   <Image className="store-banner-backdrop" src={url} alt="" fill unoptimized />
-                  <Image className="store-banner-image" src={url} alt={`Banner ${index + 1} của ${storeName}`} fill sizes="(max-width: 1400px) 100vw, 1340px" loading={index === 0 ? "eager" : "lazy"} unoptimized />
+                  <Image className="store-banner-image" src={url} alt={`Banner ${index + 1} của ${storeName}`} fill sizes="(max-width: 1400px) 100vw, 1340px" loading={index === 0 ? "eager" : "lazy"} unoptimized onLoad={index === 0 ? (event) => {
+                    const { naturalWidth, naturalHeight } = event.currentTarget;
+                    if (naturalWidth > 0 && naturalHeight > 0) setPhoneRatio(Math.min(WIDEST_PHONE_RATIO, Math.max(TALLEST_PHONE_RATIO, naturalWidth / naturalHeight)));
+                  } : undefined} />
                 </Picture>
               </div>
             );
