@@ -119,3 +119,19 @@
   .shop-form { grid-template-columns: 1fr; }
   .shop-card-heading { flex-wrap: wrap; }
 }
+
+/* Map controls and the chosen-position line: slate in place of the old olive base rules (globals.css). */
+.shop-location .store-location-zoom,
+.shop-location .store-location-current { border-color: #e2e8f0; box-shadow: 0 2px 8px rgba(15, 23, 42, .12); }
+.shop-location .store-location-zoom button,
+.shop-location .store-location-current { background: #fff; color: #334155; }
+.shop-location .store-location-zoom button + button { border-top-color: #e2e8f0; }
+.shop-location .store-location-zoom button:hover,
+.shop-location .store-location-current:hover { background: #f1f5f9; }
+.shop-location .store-location-attribution { background: rgba(255, 255, 255, .92); color: #475569; font-size: 10px; }
+.shop-location .store-location-selected > span { color: #64748b; }
+.shop-location .store-location-selected > span > i { background: #cbd5e1; }
+.shop-location .store-location-selected > span.is-selected { color: #15803d; }
+.shop-location .store-location-selected > span.is-selected > i { background: #16a34a; }
+.shop-location .store-location-selected code { color: #64748b; }
+.shop-location .store-location-message { color: #475569; }

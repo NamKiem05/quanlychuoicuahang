@@ -190,11 +190,11 @@
   .product-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .product-admin-card:hover { transform: none; }
   .product-admin-card-body { gap: 3px; padding: 9px 10px 11px; }
-  .product-admin-card-body > small { font-size: 10.5px; }
+  .product-admin-card-body > small { font-size: 11px; }
   .product-admin-card-body > b { font-size: 14px; }
   .product-admin-card-price strong { font-size: 14.5px; }
   .product-admin-card-meta { font-size: 11.5px; }
-  .product-admin-card-media .status-badge { top: 7px; left: 7px; padding: 3px 7px; font-size: 10px; }
+  .product-admin-card-media .status-badge { top: 7px; left: 7px; padding: 3px 7px; font-size: 11px; }
   .product-admin-card > .product-actions { top: 5px; right: 5px; }
   .product-admin-card > .product-actions .product-actions-trigger { width: 30px; height: 30px; }
 }

@@ -135,7 +135,7 @@
 .cs-field { display: grid; gap: 6px; min-width: 0; }
 .cs-field.is-wide { grid-column: 1 / -1; }
 .cs-field > span { color: var(--cs-ink); font-size: 13px; font-weight: 700; }
-.cs-field > span small { color: var(--cs-muted); font-weight: 550; }
+.cs-field > span small { color: var(--cs-muted); font-size: 12px; font-weight: 550; }
 .cs-page .cs-field input, .cs-page .cs-field textarea { width: 100%; padding: 0 12px; border: 1px solid #cfdaeb; border-radius: 10px; background: #fff; color: var(--cs-ink); font: inherit; font-size: 14px; }
 .cs-page .cs-field input { height: 40px; }
 .cs-page .cs-field input.cs-amount { font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; }

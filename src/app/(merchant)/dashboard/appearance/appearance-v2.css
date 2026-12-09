@@ -157,3 +157,24 @@
 
 .appearance-page .appearance-open-store { color: #1d4ed8; font-size: 13px; }
 .appearance-page .appearance-open-store:hover { background: #f5f8ff; }
+
+/* ---- Slate and blue in place of the old green-grey base rules (globals.css), readable sizes ---- */
+.appearance-page .appearance-layout-preset { border-color: #e2e8f0; }
+.appearance-page .appearance-layout-preset:not(.selected):hover { border-color: #bfdbfe; background: #f8fbff; }
+.appearance-page .appearance-layout-preset.selected { background: #eff6ff; }
+.appearance-page .appearance-section-row { border-top-color: #eef2f7; }
+.appearance-page .appearance-section-position { background: #eff6ff; color: #2563eb; font-size: 12px; }
+.appearance-page .appearance-section-required { color: #64748b; font-size: 12px; }
+.appearance-page .appearance-section-visibility { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+.appearance-page .appearance-section-row.is-hidden .appearance-section-visibility { border-color: #e2e8f0; background: #f8fafc; color: #64748b; }
+.appearance-page .appearance-section-move button { border-color: #e2e8f0; color: #475569; }
+.appearance-page .appearance-preview-heading { border-bottom-color: #eef2f7; }
+.appearance-page .appearance-preview-heading span { color: #475569; }
+.appearance-page .appearance-preview-heading small { color: #64748b; }
+/* Layout preset thumbnails: blue tints instead of the old greens; the banner block is the strongest. */
+.appearance-page .appearance-layout-mini { border-color: #e2e8f0; }
+.appearance-page .mini-section { background: #e2e8f0; }
+.appearance-page .mini-section-hero { background: #93c5fd; }
+.appearance-page .mini-section-menu { background: #bfdbfe; }
+.appearance-page .mini-section-reviews { background: #e2e8f0; }
+.appearance-page .mini-section-story { background: #cbd5e1; }

@@ -2465,6 +2465,34 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
   .merchant-dashboard-shell.admin-platform-shell .admin-page-content { padding-right: 12px; padding-left: 12px; }
 }
 
+/* Store dashboard type floor (DESIGN.md: form text 14px, help and captions 12–13px). The base rules
+   near the top of this file set 8–10px, and the /admin layer sets 9px on shared buttons. In the selectors below
+   this block carries the shell class once and :where() adds nothing for the merchant class, so it ties the
+   /admin rules (.admin-platform-shell .secondary-submit …) and wins by coming later, while page files (loaded after
+   globals.css, e.g. .products-page …) still win their ties. */
+.admin-platform-shell:where(.merchant-dashboard-shell) .dashboard-card-heading p { font-size: 13px; }
+.admin-platform-shell:where(.merchant-dashboard-shell) .dashboard-form > label,
+.admin-platform-shell:where(.merchant-dashboard-shell) .form-row > label,
+.admin-platform-shell:where(.merchant-dashboard-shell) .dashboard-form legend { font-size: 13px; }
+.admin-platform-shell:where(.merchant-dashboard-shell) .dashboard-form input,
+.admin-platform-shell:where(.merchant-dashboard-shell) .dashboard-form select,
+.admin-platform-shell:where(.merchant-dashboard-shell) .dashboard-form textarea { font-size: 14px; }
+.admin-platform-shell:where(.merchant-dashboard-shell) .field-hint { font-size: 12px; font-weight: 400; }
+.admin-platform-shell:where(.merchant-dashboard-shell) .secondary-submit,
+.admin-platform-shell:where(.merchant-dashboard-shell) .danger-submit { padding: 10px 16px; font-size: 14px; }
+.admin-platform-shell:where(.merchant-dashboard-shell) .status-badge { padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 650; }
+.admin-platform-shell:where(.merchant-dashboard-shell) .empty-row { font-size: 14px; }
+.admin-platform-shell:where(.merchant-dashboard-shell) .merchant-section-heading > div > span,
+.admin-platform-shell:where(.merchant-dashboard-shell) .merchant-section-eyebrow { font-size: 11px; }
+/* Slate in place of the old warm greys; anchored on the shell so the dark theme generator maps them. */
+.merchant-dashboard-shell.admin-platform-shell .field-hint,
+.merchant-dashboard-shell.admin-platform-shell .empty-row,
+.merchant-dashboard-shell.admin-platform-shell .merchant-section-heading > div > span { color: #64748b; }
+/* Phones zoom into inputs under 16px when focused. */
+@media (max-width: 760px) {
+  .admin-platform-shell:where(.merchant-dashboard-shell) .dashboard-form :is(input, select, textarea) { font-size: 16px; }
+}
+
 .admin-platform-shell .admin-content.admin-accounts-page .admin-accounts-stats { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: stretch; overflow-x: auto; }
 .admin-platform-shell .admin-content.admin-accounts-page .admin-accounts-stats > article { min-width: 0; flex: 1 1 0; }
 .admin-platform-shell .admin-account-filters { grid-template-columns: minmax(260px, 1.5fr) minmax(170px, .7fr) auto; }
