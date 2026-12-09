@@ -22,6 +22,11 @@
         "rule": "design-system-font",
         "value": "georgia",
         "createdAt": "2026-12-09T07:32:52.562Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "be vietnam pro",
+        "createdAt": "2026-12-09T08:29:22.045Z"
       }
     ]
   }
