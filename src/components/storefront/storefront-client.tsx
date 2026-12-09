@@ -122,8 +122,8 @@ export type StorefrontData = {
   reviews: StorefrontReview[];
   /** Published reviews per star, index 0 = 1 star (all of them, not only the loaded list). */
   reviewCounts?: number[];
-  /** Guests who marked each dish as tasty, by product id (get_public_dish_likes). */
-  dishLikes?: Record<string, number>;
+  /** Average stars per dish from the order reviews that included it (get_public_dish_ratings). */
+  dishRatings?: Record<string, { rating: number; reviews: number }>;
   initialTimestamp: number;
   themeSections?: ReactNode;
   storefrontHomeHref?: string;
@@ -183,7 +183,7 @@ function StoreClosedNotice({ paused, nextOpening, onDismiss }: {
   );
 }
 
-export default function StorefrontClient({ store, categories, products, bestsellerIds = [], reviews, reviewCounts, dishLikes = {}, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry, cartAppearance, detailAppearance, retailNavigation, retailBrand, retailCartIcon, storefrontHomeHref, view }: StorefrontData) {
+export default function StorefrontClient({ store, categories, products, bestsellerIds = [], reviews, reviewCounts, dishRatings = {}, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry, cartAppearance, detailAppearance, retailNavigation, retailBrand, retailCartIcon, storefrontHomeHref, view }: StorefrontData) {
   const ordersView = view === "orders";
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
@@ -1130,7 +1130,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
                 {items.map((product) => {
                   const productCartQuantity = cart.filter((line) => line.productId === product.id).reduce((sum, line) => sum + line.quantity, 0);
                   const productAtStockLimit = product.stock_quantity !== null && productCartQuantity >= product.stock_quantity;
-                  const likes = dishLikes[product.id] ?? 0;
+                  const dishRating = dishRatings[product.id];
 
                   return (
                     <article className="product-card" key={product.id}>
@@ -1150,7 +1150,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
                           <div>
                             <strong>{product.optionGroups.length > 0 ? `Từ ${formatPrice(product.price)}` : formatPrice(product.price)}</strong>
                             {product.originalPrice !== undefined && <s className="product-original-price">{formatPrice(product.originalPrice)}</s>}
-                            {likes > 0 && <div className="product-rating"><span aria-hidden="true">👍</span> {likes} khách khen ngon</div>}
+                            {dishRating && <div className="product-rating" aria-label={`${dishRating.rating.toLocaleString("vi-VN")} trên 5 sao, ${dishRating.reviews} đánh giá`}><span aria-hidden="true">★</span> {dishRating.rating.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} <small>({dishRating.reviews})</small></div>}
                             {product.stock_quantity !== null && product.stock_quantity > 0 && <small className="product-stock">Còn {product.stock_quantity} món</small>}
                           </div>
                           <button className={`add-button${addedProduct === product.id ? " added" : ""}`} onClick={(event) => addToCart(product.id, event.currentTarget)} type="button" disabled={!acceptsOrders || product.stock_quantity === 0 || productAtStockLimit} aria-label={product.stock_quantity === 0 ? `${product.name} đã hết hàng` : productAtStockLimit ? `Đã đạt số lượng tồn kho của ${product.name}` : !acceptsOrders ? "Cửa hàng tạm ngưng nhận đơn" : `Chọn món ${product.name}`}>
