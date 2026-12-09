@@ -69,6 +69,8 @@ export type StorefrontProduct = {
 export type StorefrontReview = {
   id: string;
   displayName: string;
+  /** Dishes of the reviewed order (get_public_review_dishes). */
+  dishes: string[];
   rating: number;
   body: string;
   createdAt: string;
@@ -1187,7 +1189,6 @@ export default function StorefrontClient({ store, categories, products, bestsell
         {isSectionVisible("reviews") && <section className="reviews-section" id="reviews">
           <div className="reviews-heading">
             <h2>Đánh giá khách hàng</h2>
-            {reviews.length > 1 && <button className="storefront-section-link" type="button" aria-expanded={showAllReviews} aria-controls="storefront-review-list" onClick={() => setShowAllReviews((expanded) => !expanded)}>{showAllReviews ? "Thu gọn" : "Xem thêm"} <span aria-hidden="true">{showAllReviews ? "↑" : "→"}</span></button>}
           </div>
           {reviews.length > 0 && <ReviewSummary counts={reviewCounts ?? [1, 2, 3, 4, 5].map((star) => reviews.filter((review) => review.rating === star).length)} />}
           {reviews.length > 0 ? (
@@ -1197,6 +1198,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
                   <article className="public-review-card" key={review.id}>
                     <div>
                       <div className="public-review-stars" aria-label={`${review.rating} trên 5 sao`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</div>
+                      {review.dishes.length > 0 && <p className="public-review-dishes"><span>Đã gọi:</span> {review.dishes.join(", ")}</p>}
                       {review.body && <p>{review.body}</p>}
                       <footer><span>{review.displayName}</span><time dateTime={review.createdAt}>{new Date(review.createdAt).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time></footer>
                       {review.ownerReply && <p className="public-review-reply"><b>Phản hồi từ {store.name}</b>{review.ownerReply}</p>}
@@ -1207,6 +1209,11 @@ export default function StorefrontClient({ store, categories, products, bestsell
             </div>
           ) : (
             <div className="reviews-empty">Cửa hàng chưa có đánh giá được công khai.</div>
+          )}
+          {reviews.length > 1 && (
+            <button className="public-review-toggle" type="button" aria-expanded={showAllReviews} aria-controls="storefront-review-list" onClick={() => setShowAllReviews((expanded) => !expanded)}>
+              {showAllReviews ? "Thu gọn" : `Xem thêm ${Math.min(reviews.length, 12) - 1} đánh giá`}
+            </button>
           )}
         </section>}
       </div>

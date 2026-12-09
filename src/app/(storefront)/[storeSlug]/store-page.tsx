@@ -140,7 +140,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     : categoryResult;
 
   const productIds = (productRows ?? []).map((product) => product.id);
-  const [{ data: optionGroupRows }, { data: bestsellerIds }, soldOutIds, { data: dishPurchaseRows }] = await Promise.all([
+  const [{ data: optionGroupRows }, { data: bestsellerIds }, soldOutIds, { data: dishPurchaseRows }, { data: reviewDishRows }] = await Promise.all([
     productIds.length
       ? supabase.from("product_option_groups").select("id, product_id, name, selection_mode, min_selections, max_selections, sort_order").in("product_id", productIds).order("sort_order")
       : { data: [] },
@@ -153,7 +153,12 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     productIds.length && merchandiseMode !== "retail"
       ? supabase.rpc("get_public_dish_purchases", { target_store: store.id })
       : { data: [] },
+    // Dish names of the order behind each review ("Đã gọi: …"), migration 202612090014.
+    featureEnabled("reviews") && reviewRows?.length
+      ? supabase.rpc("get_public_review_dishes", { target_store: store.id })
+      : { data: [] },
   ]);
+  const reviewDishes = new Map(((reviewDishRows ?? []) as { review_id: string; dishes: string[] }[]).map((row) => [row.review_id, row.dishes ?? []]));
   const dishPurchases: Record<string, number> = Object.fromEntries(
     ((dishPurchaseRows ?? []) as { product_id: string; purchases: number }[]).map((row) => [row.product_id, Number(row.purchases)]),
   );
@@ -214,6 +219,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
   const reviews: StorefrontReview[] = (featureEnabled("reviews") ? reviewRows ?? [] : []).map((review) => ({
     id: review.id,
     displayName: review.display_name,
+    dishes: reviewDishes.get(review.id) ?? [],
     rating: review.rating,
     body: review.body,
     createdAt: review.created_at,
