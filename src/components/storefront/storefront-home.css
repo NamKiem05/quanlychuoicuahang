@@ -59,7 +59,7 @@
 .storefront-home .product-image { display: grid; height: auto; aspect-ratio: 3 / 2; place-items: center; background-color: var(--theme-soft); color: var(--green); }
 .storefront-home .product-image img { object-fit: cover; }
 .storefront-home .product-image svg { width: 26px; height: 26px; opacity: .65; }
-.storefront-home .product-label { z-index: 1; background: var(--theme-soft); color: var(--green); font-size: 10px; }
+.storefront-home .product-label { z-index: 1; background: var(--theme-soft); color: var(--green); font-size: 11px; }
 .storefront-home .product-label.sold-out-label { background: #fff1e6; color: #754725; }
 .storefront-home .product-info { display: flex; flex: 1; flex-direction: column; padding: clamp(10px, 2vw, 16px); }
 .storefront-home .product-card .product-info h3 { margin: 0 0 4px; color: var(--storefront-text); font-size: clamp(15px, 1.6vw, 19px); font-weight: var(--store-style-weight, 700); line-height: 1.3; overflow-wrap: anywhere; white-space: normal; }
@@ -158,11 +158,11 @@
 }
 
 /* Dish on sale: struck-through base price next to the sale price, and a discount badge on the photo. */
-.product-original-price { margin-left: 6px; color: #8a8f88; font-size: .82em; font-weight: 500; text-decoration: line-through; }
+.product-original-price { margin-left: 6px; color: #646962; font-size: .82em; font-weight: 500; text-decoration: line-through; }
 .storefront-home .product-bottom .product-original-price { display: inline-block; }
 .storefront-home .product-sale-badge { position: absolute; z-index: 1; top: 11px; right: 11px; padding: 4px 7px; border-radius: 4px; background: #d92d20; color: #fff; font-size: 11px; font-weight: 700; }
 @media (max-width: 640px) {
-  .storefront-home .product-sale-badge { top: 6px; right: 6px; padding: 3px 5px; font-size: 10px; }
+  .storefront-home .product-sale-badge { top: 6px; right: 6px; padding: 3px 5px; font-size: 11px; }
 }
 
 /* Zalo / Facebook buttons (about section). */
@@ -285,13 +285,13 @@
 .cart-fly { position: fixed; z-index: 1000; border: 3px solid #fff; border-radius: 50%; background: var(--green, #2f8445); box-shadow: 0 10px 26px rgb(15 23 42 / 28%); object-fit: cover; pointer-events: none; will-change: transform, opacity; }
 
 /* Cart button bump when the dish lands. */
-.storefront-home .cart-button.is-bumped { animation: sf-cart-bump .5s cubic-bezier(.3, 1.6, .5, 1); }
-.storefront-home .cart-button.is-bumped .cart-count { animation: sf-badge-pop .5s cubic-bezier(.3, 1.8, .5, 1); }
+.storefront-home .cart-button.is-bumped { animation: sf-cart-bump .5s cubic-bezier(.2, .8, .2, 1); }
+.storefront-home .cart-button.is-bumped .cart-count { animation: sf-badge-pop .5s cubic-bezier(.2, .8, .2, 1); }
 @keyframes sf-cart-bump { 0% { transform: scale(1); } 35% { transform: scale(1.22) rotate(-8deg); } 65% { transform: scale(.94) rotate(4deg); } 100% { transform: none; } }
 @keyframes sf-badge-pop { 0% { transform: scale(.4); } 60% { transform: scale(1.35); } 100% { transform: none; } }
 
 /* "Đã thêm …" toast */
-.cart-added-toast { position: fixed; z-index: 60; left: 50%; bottom: 24px; display: flex; align-items: center; gap: 12px; max-width: min(92vw, 460px); padding: 10px 10px 10px 14px; border-radius: 16px; background: #111827; box-shadow: 0 16px 40px rgb(15 23 42 / 30%); color: #fff; font-size: 14px; transform: translateX(-50%); animation: sf-toast-in .3s cubic-bezier(.2, .9, .3, 1.2), sf-toast-out .3s ease-in 2.3s forwards; }
+.cart-added-toast { position: fixed; z-index: 60; left: 50%; bottom: 24px; display: flex; align-items: center; gap: 12px; max-width: min(92vw, 460px); padding: 10px 10px 10px 14px; border-radius: 16px; background: #111827; box-shadow: 0 16px 40px rgb(15 23 42 / 30%); color: #fff; font-size: 14px; transform: translateX(-50%); animation: sf-toast-in .3s cubic-bezier(.2, .8, .2, 1), sf-toast-out .3s ease-in 2.3s forwards; }
 .cart-added-toast > span { display: grid; flex: none; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: #16a34a; font-size: 14px; font-weight: 800; }
 .cart-added-toast b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .cart-added-toast button { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: #111827; font-size: 13.5px; font-weight: 700; cursor: pointer; }
