@@ -1128,7 +1128,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
             </div>
 
             {items.length > 0 ? (
-              <div className="product-grid">
+              <div className={`product-grid${key === "bestsellers" ? " sf-dish-scroller" : ""}`}>
                 {items.map((product) => {
                   const productCartQuantity = cart.filter((line) => line.productId === product.id).reduce((sum, line) => sum + line.quantity, 0);
                   const productAtStockLimit = product.stock_quantity !== null && productCartQuantity >= product.stock_quantity;
