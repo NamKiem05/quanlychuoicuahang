@@ -130,7 +130,8 @@ body:has(main.storefront-home:not(.is-retail)) { background: #fff; }
   .storefront-home .sf-info-row b { font-size: 12px; }
   .storefront-home .sf-info-row :is(span, li > div > a) { font-size: 12px; line-height: 1.35; }
 
-  .storefront-home .sf-category-tiles { flex-wrap: nowrap; margin-inline: calc(var(--storefront-gutter) * -1); padding-inline: var(--storefront-gutter); scrollbar-width: none; }
+  /* width: auto beats the old phone rule .category-list { width: 100% } (globals.css), which cut the row 2 gutters short on the right. */
+  .storefront-home .sf-category-tiles { width: auto; flex-wrap: nowrap; margin-inline: calc(var(--storefront-gutter) * -1); padding-inline: var(--storefront-gutter); scrollbar-width: none; }
   .storefront-home .sf-category-tiles::-webkit-scrollbar { display: none; }
   .storefront-home .sf-category-tiles .category-chip { width: 66px; font-size: 12px; }
 
