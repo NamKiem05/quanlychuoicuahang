@@ -8,7 +8,7 @@ import { getSupabaseEnv } from "@/lib/supabase/env";
 import {
   layoutPresets,
   storeThemes,
-  storefrontStyles,
+  selectableStorefrontStyles,
   storefrontSections,
   type StoreThemePreset,
   type StorefrontLayoutPreset,
@@ -291,7 +291,7 @@ export default function AppearanceForm({
           </div>
           {style === null ? <p className="dashboard-help">Mẫu giao diện sẽ xuất hiện sau khi cập nhật cơ sở dữ liệu.</p> : (
             <fieldset className="appearance-style-options" aria-label="Mẫu giao diện">
-              {storefrontStyles.map((option) => (
+              {selectableStorefrontStyles.map((option) => (
                 <label key={option.id} className="appearance-style-option">
                   <input type="radio" name="style_choice" checked={style === option.id} onChange={() => setStyle(option.id)} />
                   <span><strong>{option.label}</strong><small>{option.description}</small></span>

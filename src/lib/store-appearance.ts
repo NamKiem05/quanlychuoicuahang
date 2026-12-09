@@ -42,6 +42,15 @@ export function isStorefrontStyle(value: unknown): value is StorefrontStyle {
   return storefrontStyles.some((style) => style.id === value);
 }
 
+/**
+ * Styles a shop owner can pick on the Giao diện page (decided 2026-12-09). The other styles still
+ * render for a store that already has one, but can no longer be chosen or saved.
+ */
+export const selectableStorefrontStyles = storefrontStyles.filter((style) => style.id === "original" || style.id === "classic");
+export function isSelectableStorefrontStyle(value: unknown): value is StorefrontStyle {
+  return selectableStorefrontStyles.some((style) => style.id === value);
+}
+
 /** Styles a Theme Studio manifest may use: the database manifest validators list only these four. */
 export const themeStudioStyles = storefrontStyles.filter((style) => ["original", "modern", "cozy", "minimal"].includes(style.id));
 export function isThemeStudioStyle(value: unknown): value is StorefrontStyle {

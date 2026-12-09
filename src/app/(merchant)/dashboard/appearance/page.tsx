@@ -5,7 +5,7 @@ import { toastVariantForMessage } from "@/lib/toast";
 import {
   isStoreThemePreset,
   isStorefrontLayoutPreset,
-  isStorefrontStyle,
+  isSelectableStorefrontStyle,
   normalizeHiddenSections,
   normalizeSectionOrder,
   getStoreBannerUrls,
@@ -69,7 +69,7 @@ export default async function StoreAppearancePage({ searchParams }: { searchPara
         bannerLimit={bannerResult.error ? 1 : 3}
         initialTheme={theme}
         initialBrandColor={brandResult.error ? undefined : brandResult.data?.brand_color ?? null}
-        initialStyle={styleResult.error ? null : isStorefrontStyle(styleResult.data?.storefront_style) ? styleResult.data.storefront_style : "original"}
+        initialStyle={styleResult.error ? null : isSelectableStorefrontStyle(styleResult.data?.storefront_style) ? styleResult.data.storefront_style : "original"}
         sampleProduct={sampleProduct ?? null}
         initialLayout={layout}
         initialSectionOrder={normalizeSectionOrder(appearance.storefront_section_order)}

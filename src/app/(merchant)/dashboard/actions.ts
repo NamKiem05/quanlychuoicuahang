@@ -28,7 +28,7 @@ import {
   isStoreThemePreset,
   isStorefrontLayoutPreset,
   isStorefrontSection,
-  isStorefrontStyle,
+  isSelectableStorefrontStyle,
   storefrontSectionIds,
 } from "@/lib/store-appearance";
 import { sendOrderCompletionNotice } from "@/lib/email/order-status";
@@ -414,7 +414,7 @@ export async function saveStoreAppearance(formData: FormData) {
     && bannerUrls.every((url) => url.length > 0 && url.length <= 2048
       && (previousBanners.includes(url) || Boolean(getOwnedStoreAppearanceAssetPath(url, store.id, "banner"))));
   if (
-    !validLogo || !validBanner || !isStoreThemePreset(theme) || (hasBrandColor && brandColorText !== "" && !brandColor) || (style !== null && !isStorefrontStyle(style)) || !isStorefrontLayoutPreset(layout) ||
+    !validLogo || !validBanner || !isStoreThemePreset(theme) || (hasBrandColor && brandColorText !== "" && !brandColor) || (style !== null && !isSelectableStorefrontStyle(style)) || !isStorefrontLayoutPreset(layout) ||
     !validOrder || !validHiddenSections
   ) {
     redirect("/dashboard/appearance?message=invalid-store-appearance");
