@@ -7,8 +7,9 @@ import { createClient } from "@/lib/supabase/client";
 import { isRefundableOrder } from "@/lib/order-refunds";
 import BankTransferQr, { type BankTransferDetails } from "@/components/retail/bank-transfer-qr";
 import { featureEnabled } from "@/lib/mvp-features";
+import StoreOrderReviews from "@/components/storefront/store-order-reviews";
 
-// Completed orders show a review form per dish while reviews are enabled (src/lib/mvp-features.ts).
+// Completed orders show a review form (one per order) while reviews are enabled (src/lib/mvp-features.ts).
 const reviewsEnabled = featureEnabled("reviews");
 
 export type OrderItem = {
@@ -16,9 +17,16 @@ export type OrderItem = {
   name: string;
   quantity: number;
   unit_price_vnd: number;
-  review_status: "pending" | "published" | "hidden" | null;
   /** Current picture of the ordered dish (migration 202612080001); missing on older servers. */
   image_url?: string | null;
+};
+/** The guest's review of the whole order (migration 202612090010). */
+export type OrderReview = {
+  rating: number;
+  body: string;
+  status: "pending" | "published" | "hidden";
+  owner_reply: string | null;
+  liked_item_ids: string[];
 };
 export type TrackedOrder = {
   public_code: string;
@@ -55,6 +63,8 @@ export type TrackedOrder = {
   cancellation_requested_at: string | null;
   cancellation_decided_at: string | null;
   items: OrderItem[];
+  /** Missing on servers before migration 202612090010. */
+  review?: OrderReview | null;
 };
 
 const statusLabels: Record<string, string> = {
@@ -95,7 +105,8 @@ export function orderChanged(current: TrackedOrder, next: TrackedOrder) {
     || current.cancellation_request_reason !== next.cancellation_request_reason
     || current.cancellation_decided_at !== next.cancellation_decided_at
     || current.items.length !== next.items.length
-    || current.items.some((item, index) => item.review_status !== next.items[index]?.review_status);
+    || (current.review?.status ?? null) !== (next.review?.status ?? null)
+    || (current.review?.owner_reply ?? null) !== (next.review?.owner_reply ?? null);
 }
 
 export function paymentStatusLabel(order: TrackedOrder) {
@@ -116,46 +127,9 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
   heading?: ReactNode;
 }) {
   const supabase = useMemo(() => createClient(), []);
-  const [reviewMessages, setReviewMessages] = useState<Record<string, string>>({});
-  const [reviewErrors, setReviewErrors] = useState<Record<string, string>>({});
-  const [submittingReviewId, setSubmittingReviewId] = useState<string | null>(null);
   const [isSubmittingCancellation, setIsSubmittingCancellation] = useState(false);
   const [cancellationError, setCancellationError] = useState("");
   const refundStatus = orderRefundStatus(order);
-
-  async function submitReview(event: FormEvent<HTMLFormElement>, item: OrderItem) {
-    event.preventDefault();
-    setReviewErrors((current) => ({ ...current, [item.order_item_id]: "" }));
-    setSubmittingReviewId(item.order_item_id);
-    const formData = new FormData(event.currentTarget);
-
-    try {
-      const { error } = await supabase.rpc("create_guest_review", {
-        requested_public_code: order.public_code,
-        requested_customer_phone: phone,
-        requested_order_item_id: item.order_item_id,
-        requested_rating: Number(formData.get("rating")),
-        requested_body: String(formData.get("body") ?? "").trim(),
-      });
-
-      if (error) {
-        setReviewErrors((current) => ({ ...current, [item.order_item_id]: "Chưa gửi được đánh giá. Hãy tải lại đơn rồi thử lại." }));
-        return;
-      }
-
-      onChange((current) => ({
-        ...current,
-        items: current.items.map((currentItem) => currentItem.order_item_id === item.order_item_id
-          ? { ...currentItem, review_status: "published" }
-          : currentItem),
-      }));
-      setReviewMessages((current) => ({ ...current, [item.order_item_id]: "Cảm ơn bạn! Đánh giá đã được đăng." }));
-    } catch {
-      setReviewErrors((current) => ({ ...current, [item.order_item_id]: "Chưa gửi được đánh giá. Hãy tải lại đơn rồi thử lại." }));
-    } finally {
-      setSubmittingReviewId(null);
-    }
-  }
 
   async function cancelOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -246,18 +220,10 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
         {order.items.map((item) => (
           <li className="tracked-item" key={item.order_item_id}>
             <div className="tracked-item-row"><span>{item.name} × {item.quantity}</span><b>{formatOrderPrice(item.unit_price_vnd * item.quantity)}</b></div>
-            {reviewsEnabled && order.status === "completed" && item.review_status === null && (
-              <form className="review-form" onSubmit={(event) => submitReview(event, item)}>
-                <label>Đánh giá món<select name="rating" defaultValue="5"><option value="5">★★★★★ · Rất ngon</option><option value="4">★★★★☆ · Ngon</option><option value="3">★★★☆☆ · Bình thường</option><option value="2">★★☆☆☆ · Chưa hài lòng</option><option value="1">★☆☆☆☆ · Không hài lòng</option></select></label>
-                <label>Chia sẻ trải nghiệm <span className="optional-label">Không bắt buộc</span><textarea name="body" rows={2} maxLength={1000} placeholder="Món ăn có hợp khẩu vị của bạn không?" /></label>
-                {reviewErrors[item.order_item_id] && <p className="order-error" role="alert">{reviewErrors[item.order_item_id]}</p>}
-                <button className="secondary-submit review-submit" type="submit" disabled={submittingReviewId === item.order_item_id}>{submittingReviewId === item.order_item_id ? "Đang gửi..." : "Gửi đánh giá"}</button>
-              </form>
-            )}
-            {reviewsEnabled && item.review_status && <p className="review-state">{reviewMessages[item.order_item_id] || (item.review_status === "hidden" ? "Đánh giá đã được gửi." : "Đánh giá đã được đăng.")}</p>}
           </li>
         ))}
       </ul>
+      {reviewsEnabled && order.status === "completed" && order.items.length > 0 && <StoreOrderReviews className="tracked-review" order={order} phone={phone} onChange={onChange} />}
       {order.payment_method === "bank_transfer" && (
         <section className="tracked-payment" aria-live="polite">
           <div className="tracked-payment-heading">

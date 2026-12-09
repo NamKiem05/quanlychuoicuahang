@@ -65,10 +65,12 @@ export type StorefrontProduct = {
   variants?: RetailVariant[];
 };
 
+/** One guest's review of a whole order (migration 202612090010). */
 export type StorefrontReview = {
   id: string;
-  productId: string | null;
-  productName: string;
+  /** Dishes the guest marked as tasty, still on the menu or not. */
+  likedProductIds: string[];
+  likedDishes: string[];
   displayName: string;
   rating: number;
   body: string;
@@ -120,6 +122,8 @@ export type StorefrontData = {
   reviews: StorefrontReview[];
   /** Published reviews per star, index 0 = 1 star (all of them, not only the loaded list). */
   reviewCounts?: number[];
+  /** Guests who marked each dish as tasty, by product id (get_public_dish_likes). */
+  dishLikes?: Record<string, number>;
   initialTimestamp: number;
   themeSections?: ReactNode;
   storefrontHomeHref?: string;
@@ -179,7 +183,7 @@ function StoreClosedNotice({ paused, nextOpening, onDismiss }: {
   );
 }
 
-export default function StorefrontClient({ store, categories, products, bestsellerIds = [], reviews, reviewCounts, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry, cartAppearance, detailAppearance, retailNavigation, retailBrand, retailCartIcon, storefrontHomeHref, view }: StorefrontData) {
+export default function StorefrontClient({ store, categories, products, bestsellerIds = [], reviews, reviewCounts, dishLikes = {}, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry, cartAppearance, detailAppearance, retailNavigation, retailBrand, retailCartIcon, storefrontHomeHref, view }: StorefrontData) {
   const ordersView = view === "orders";
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
@@ -474,16 +478,6 @@ export default function StorefrontClient({ store, categories, products, bestsell
       }),
     [activeCategory, products, search],
   );
-  const reviewsByProduct = useMemo(() => {
-    const grouped = new Map<string, StorefrontReview[]>();
-    for (const review of reviews) {
-      if (!review.productId) continue;
-      const productReviews = grouped.get(review.productId) ?? [];
-      productReviews.push(review);
-      grouped.set(review.productId, productReviews);
-    }
-    return grouped;
-  }, [reviews]);
   const bestsellerSet = new Set(bestsellerIds);
   // Hero picture when the store has no banner: its best-selling dish with a photo, else the first
   // photo in menu order (first category first, so a main dish rather than a drink).
@@ -1136,10 +1130,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
                 {items.map((product) => {
                   const productCartQuantity = cart.filter((line) => line.productId === product.id).reduce((sum, line) => sum + line.quantity, 0);
                   const productAtStockLimit = product.stock_quantity !== null && productCartQuantity >= product.stock_quantity;
-                  const productReviews = reviewsByProduct.get(product.id) ?? [];
-                  const average = productReviews.length
-                    ? productReviews.reduce((sum, review) => sum + review.rating, 0) / productReviews.length
-                    : 0;
+                  const likes = dishLikes[product.id] ?? 0;
 
                   return (
                     <article className="product-card" key={product.id}>
@@ -1159,7 +1150,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
                           <div>
                             <strong>{product.optionGroups.length > 0 ? `Từ ${formatPrice(product.price)}` : formatPrice(product.price)}</strong>
                             {product.originalPrice !== undefined && <s className="product-original-price">{formatPrice(product.originalPrice)}</s>}
-                            {productReviews.length > 0 && <div className="product-rating"><span aria-hidden="true">★</span> {average.toFixed(1)} <small>({productReviews.length} đánh giá)</small></div>}
+                            {likes > 0 && <div className="product-rating"><span aria-hidden="true">👍</span> {likes} khách khen ngon</div>}
                             {product.stock_quantity !== null && product.stock_quantity > 0 && <small className="product-stock">Còn {product.stock_quantity} món</small>}
                           </div>
                           <button className={`add-button${addedProduct === product.id ? " added" : ""}`} onClick={(event) => addToCart(product.id, event.currentTarget)} type="button" disabled={!acceptsOrders || product.stock_quantity === 0 || productAtStockLimit} aria-label={product.stock_quantity === 0 ? `${product.name} đã hết hàng` : productAtStockLimit ? `Đã đạt số lượng tồn kho của ${product.name}` : !acceptsOrders ? "Cửa hàng tạm ngưng nhận đơn" : `Chọn món ${product.name}`}>
@@ -1205,12 +1196,12 @@ export default function StorefrontClient({ store, categories, products, bestsell
           {reviews.length > 0 ? (
             <div className="review-grid" id="storefront-review-list">
               {reviews.slice(0, showAllReviews ? 12 : 1).map((review) => {
-                const image = products.find((product) => product.id === review.productId)?.image;
+                const image = review.likedProductIds.map((id) => products.find((product) => product.id === id)?.image).find(Boolean);
                 return (
                   <article className="public-review-card" key={review.id}>
                     <div>
                       <div className="public-review-stars" aria-label={`${review.rating} trên 5 sao`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</div>
-                      <b>{review.productName}</b>
+                      {review.likedDishes.length > 0 && <b className="public-review-liked">Khen ngon: {review.likedDishes.join(", ")}</b>}
                       {review.body && <p>{review.body}</p>}
                       <footer><span>{review.displayName}</span><time dateTime={review.createdAt}>{new Date(review.createdAt).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time></footer>
                       {review.ownerReply && <p className="public-review-reply"><b>Phản hồi từ {store.name}</b>{review.ownerReply}</p>}

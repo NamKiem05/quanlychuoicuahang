@@ -1,0 +1,45 @@
+/* "Đánh giá đơn hàng" on a completed order (store-order-reviews.tsx).
+   Used on the store's Đơn hàng page and on /track-order, so colours fall back when the storefront variables are absent. */
+.sf-review-card { display: grid; gap: 14px; color: var(--storefront-text, #202221); }
+.sf-review-card > h3 { margin: 0; font-size: 17px; font-weight: 750; }
+.sf-review-intro { margin: -6px 0 0; color: var(--storefront-muted, #565f5a); font-size: 14px; line-height: 1.5; }
+.sf-review-form { display: grid; gap: 12px; }
+.sf-review-stars { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; border: 0; }
+.sf-review-stars label { position: relative; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 10px; color: #d6dbe3; font-size: 30px; line-height: 1; cursor: pointer; transition: color .12s, transform .12s; }
+.sf-review-stars label.is-on { color: #f5a524; }
+.sf-review-stars label:active { transform: scale(.92); }
+.sf-review-stars input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.sf-review-stars label:has(input:focus-visible) { outline: 2px solid var(--accent, #2563eb); outline-offset: -2px; }
+.sf-review-stars small { margin-left: 8px; color: var(--storefront-muted, #565f5a); font-size: 13px; white-space: nowrap; }
+
+.sf-review-likes { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.sf-review-likes legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 650; }
+.sf-review-likes legend span { color: var(--storefront-muted, #565f5a); font-weight: 400; }
+.sf-review-likes div { display: flex; flex-wrap: wrap; gap: 8px; }
+.sf-review-likes label { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 12px; border: 1px solid var(--storefront-line, #dfe3e8); border-radius: 999px; background: #fff; font-size: 14px; cursor: pointer; transition: background-color .12s, border-color .12s; }
+.sf-review-likes label span { width: 14px; color: var(--storefront-muted, #565f5a); font-weight: 700; text-align: center; }
+.sf-review-likes label.is-on { border-color: var(--accent, #2563eb); background: color-mix(in srgb, var(--accent, #2563eb) 10%, white); font-weight: 650; }
+.sf-review-likes label.is-on span { color: var(--accent, #2563eb); }
+.sf-review-likes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.sf-review-likes label:has(input:focus-visible) { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
+
+.sf-review-form textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--storefront-line, #dfe3e8); border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 16px; resize: vertical; }
+.sf-review-form textarea:focus-visible { border-color: var(--accent, #2563eb); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #2563eb) 18%, transparent); }
+.sf-review-form button { justify-self: start; min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--store-style-action, 999px); background: var(--accent, #2563eb); color: var(--accent-ink, #fff); font-size: 15px; font-weight: 700; cursor: pointer; }
+.sf-review-form button:disabled { opacity: .6; cursor: progress; }
+.sf-review-error { margin: 0; color: #b42318; font-size: 14px; }
+
+.sf-review-done { display: grid; gap: 6px; }
+.sf-review-state { margin: 0; color: #15803d; font-size: 14px; font-weight: 600; }
+.sf-review-done-stars { color: #f5a524; font-size: 20px; letter-spacing: 1px; }
+.sf-review-done-stars span { color: #d6dbe3; }
+.sf-review-done-body { margin: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.sf-review-done-liked { margin: 0; font-size: 14px; }
+.sf-review-done-liked span { color: var(--storefront-muted, #565f5a); }
+.sf-review-done-reply { display: grid; gap: 2px; margin: 4px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent, #2563eb); border-radius: 8px; background: color-mix(in srgb, var(--accent, #2563eb) 6%, white); font-size: 14px; line-height: 1.5; }
+.sf-review-done-reply b { font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-review-stars label, .sf-review-likes label { transition: none; }
+  .sf-review-stars label:active { transform: none; }
+}

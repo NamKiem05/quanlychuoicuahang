@@ -49,7 +49,7 @@ const detailSample = {
   ],
 };
 const detailSampleReviews = Array.from({ length: 10 }, (_, index) => ({
-  id: `sample-review-${index}`, productId: detailSample.id, productName: detailSample.name,
+  id: `sample-review-${index}`, likedProductIds: [detailSample.id], likedDishes: [detailSample.name],
   displayName: `Khách hàng mẫu ${index + 1}`, rating: index % 2 === 0 ? 5 : 4,
   body: "Nội dung đánh giá minh họa.", createdAt: "",
 }));

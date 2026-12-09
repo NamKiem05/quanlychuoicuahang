@@ -109,7 +109,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     }),
     supabase
       .from("reviews")
-      .select("id, product_id, product_name_snapshot, display_name, rating, body, created_at, owner_reply")
+      .select("id, display_name, rating, body, created_at, owner_reply, review_liked_items(product_id, product_name_snapshot)")
       .eq("store_id", store.id)
       .eq("status", "published")
       .order("created_at", { ascending: false })
@@ -140,7 +140,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     : categoryResult;
 
   const productIds = (productRows ?? []).map((product) => product.id);
-  const [{ data: optionGroupRows }, { data: bestsellerIds }, soldOutIds] = await Promise.all([
+  const [{ data: optionGroupRows }, { data: bestsellerIds }, soldOutIds, { data: dishLikeRows }] = await Promise.all([
     productIds.length
       ? supabase.from("product_option_groups").select("id, product_id, name, selection_mode, min_selections, max_selections, sort_order").in("product_id", productIds).order("sort_order")
       : { data: [] },
@@ -149,7 +149,14 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
       : { data: [] },
     // Dishes the kitchen marked sold out for today show as an empty stock.
     loadSoldOutDishIds(supabase, [store.id]),
+    // "N khách khen ngon" on dish cards: guests who ticked the dish in their order review.
+    productIds.length && featureEnabled("reviews") && merchandiseMode !== "retail"
+      ? supabase.rpc("get_public_dish_likes", { target_store: store.id })
+      : { data: [] },
   ]);
+  const dishLikes: Record<string, number> = Object.fromEntries(
+    ((dishLikeRows ?? []) as { product_id: string; likes: number }[]).map((row) => [row.product_id, Number(row.likes)]),
+  );
   const optionGroupIds = (optionGroupRows ?? []).map((group) => group.id);
   const { data: optionRows } = optionGroupIds.length
     ? await supabase.from("product_options").select("id, group_id, name, price_adjustment_vnd, sort_order").in("group_id", optionGroupIds).order("sort_order")
@@ -206,8 +213,8 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
   // Shown only while the reviews feature is on (src/lib/mvp-features.ts).
   const reviews: StorefrontReview[] = (featureEnabled("reviews") ? reviewRows ?? [] : []).map((review) => ({
     id: review.id,
-    productId: review.product_id,
-    productName: review.product_name_snapshot,
+    likedProductIds: (review.review_liked_items ?? []).flatMap((item) => item.product_id ? [item.product_id] : []),
+    likedDishes: [...new Set((review.review_liked_items ?? []).map((item) => item.product_name_snapshot))],
     displayName: review.display_name,
     rating: review.rating,
     body: review.body,
@@ -319,6 +326,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
       bestsellerIds={bestsellerIds ?? []}
       reviews={reviews}
       reviewCounts={reviewCounts}
+      dishLikes={dishLikes}
       themeSections={useThemeLayout ? sections : null}
       themeEntry={{ category, search, productId: product?.id, cart: page?.kind === "cart", fullMenu: Boolean(themePage || category || inputs?.catalog === "1") }}
       initialTimestamp={new Date().getTime()}

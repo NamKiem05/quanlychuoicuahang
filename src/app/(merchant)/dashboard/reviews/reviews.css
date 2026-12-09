@@ -18,6 +18,8 @@
 .merchant-review-stars > span { color: #d6dbe3; }
 .merchant-review-body { margin: 0; color: #334155; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .merchant-review-body em { color: #64748b; }
+.merchant-review-liked { margin: 0; color: #334155; font-size: 13px; }
+.merchant-review-liked span { color: #64748b; }
 
 .merchant-review-report { margin: 0; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
 .merchant-review-report.is-pending { background: #fff7ed; color: #9a3412; }

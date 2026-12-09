@@ -11,7 +11,9 @@ export const metadata: Metadata = { title: "Đánh giá | Quản lý cửa hàng
 
 type ReviewRow = {
   id: string;
-  product_name_snapshot: string;
+  /** One review per order (migration 202612090010): the order code and the dishes the guest liked. */
+  orders: { public_code: string } | null;
+  review_liked_items: { product_name_snapshot: string }[] | null;
   display_name: string;
   rating: number;
   body: string;
@@ -39,9 +41,10 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
   if (!store) redirect("/dashboard");
 
   const { data, error } = await supabase.from("reviews")
-    .select("id, product_name_snapshot, display_name, rating, body, status, created_at, owner_reply, owner_replied_at, report_status, report_reason")
+    .select("id, orders(public_code), review_liked_items(product_name_snapshot), display_name, rating, body, status, created_at, owner_reply, owner_replied_at, report_status, report_reason")
     .eq("store_id", store.id).order("created_at", { ascending: false }).limit(100);
-  const reviews = (data ?? []) as ReviewRow[];
+  // orders(...) is many-to-one, so PostgREST returns one object, not the array the inferred type says.
+  const reviews = (data ?? []) as unknown as ReviewRow[];
   const counted = reviews.filter((review) => review.status === "published");
   const average = counted.length ? counted.reduce((sum, review) => sum + review.rating, 0) / counted.length : 0;
   const unanswered = counted.filter((review) => !review.owner_reply).length;
@@ -70,11 +73,12 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
               <header>
                 <div>
                   <span className="merchant-review-stars" aria-label={`${review.rating} trên 5 sao`}>{"★".repeat(review.rating)}<span>{"★".repeat(5 - review.rating)}</span></span>
-                  <b>{review.product_name_snapshot}</b>
+                  <b>{review.orders ? `Đơn ${review.orders.public_code}` : "Đơn hàng"}</b>
                 </div>
                 <small>{review.display_name} · {formatDate(review.created_at)}</small>
               </header>
               <p className="merchant-review-body">{review.body || <em>Khách chỉ chấm sao, không viết nhận xét.</em>}</p>
+              {Boolean(review.review_liked_items?.length) && <p className="merchant-review-liked"><span>Khen ngon:</span> {[...new Set(review.review_liked_items!.map((item) => item.product_name_snapshot))].join(", ")}</p>}
               {note && <p className={`merchant-review-report ${note.tone}`}>{note.text}</p>}
 
               {review.status === "published" && (
@@ -112,7 +116,7 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
             </article>
           );
         })}
-        {!reviews.length && !error && <div className="merchant-reviews-empty"><b>Chưa có đánh giá</b><p>Khi đơn chuyển sang Hoàn tất, khách có thể chấm sao từng món. Đánh giá sẽ hiện ở đây.</p></div>}
+        {!reviews.length && !error && <div className="merchant-reviews-empty"><b>Chưa có đánh giá</b><p>Khi đơn chuyển sang Hoàn tất, khách có thể chấm sao cho đơn và chọn món mình thấy ngon. Đánh giá sẽ hiện ở đây.</p></div>}
       </section>
     </main>
   );

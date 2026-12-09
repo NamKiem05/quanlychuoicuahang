@@ -39,9 +39,9 @@
 :is(.tracking-page, .sf-orders) .tracked-order ul { border-color: var(--tracking-line); }
 :is(.tracking-page, .sf-orders) .tracked-item { color: var(--tracking-ink); font-size: 14px; }
 :is(.tracking-page, .sf-orders) .tracked-item-row > span { overflow-wrap: anywhere; }
-:is(.tracking-page, .sf-orders) :is(.tracked-payment, .tracked-delivery-summary, .review-form) { border-color: var(--tracking-line); border-radius: 10px; background: #f7faff; }
-:is(.tracking-page, .sf-orders) :is(.tracked-payment-heading b, .review-form label, .tracked-cancel-form label, .tracked-cancellation) { font-size: 13px; }
-:is(.tracking-page, .sf-orders) :is(.review-form textarea, .review-form select, .tracked-cancel-form textarea) { font-size: 16px; }
+:is(.tracking-page, .sf-orders) :is(.tracked-payment, .tracked-delivery-summary) { border-color: var(--tracking-line); border-radius: 10px; background: #f7faff; }
+:is(.tracking-page, .sf-orders) :is(.tracked-payment-heading b, .tracked-cancel-form label, .tracked-cancellation) { font-size: 13px; }
+:is(.tracking-page, .sf-orders) :is(.tracked-cancel-form textarea) { font-size: 16px; }
 :is(.tracking-page, .sf-orders) .tracked-total { align-items: baseline; font-size: 15px; }
 :is(.tracking-page, .sf-orders) .tracked-total strong { color: #174e9d; font-size: clamp(20px, 5vw, 26px); }
 
@@ -49,3 +49,6 @@
   :is(.tracking-page, .sf-orders) .tracking-form { grid-template-columns: minmax(0, 1fr); }
   :is(.tracking-page, .sf-orders) .tracking-form > .order-error { grid-row: auto; }
 }
+
+/* Order review on /track-order (store-order-reviews.tsx). */
+.tracked-review { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--tracking-line, #e5e7eb); }

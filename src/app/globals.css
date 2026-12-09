@@ -733,14 +733,6 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 .tracked-item { color: #73776c; font-size: 10px; }
 .tracked-item-row { display: flex; justify-content: space-between; gap: 12px; }
 .tracked-item-row b { flex: none; color: var(--green); }
-.review-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding: 12px; border: 1px solid #e9e5db; border-radius: 5px; background: #fbf9f3; }
-.review-form label { display: flex; flex-direction: column; gap: 6px; color: var(--green); font-size: 9px; font-weight: 600; }
-.review-form select, .review-form textarea { width: 100%; padding: 9px 10px; border: 1px solid #e2ded4; border-radius: 4px; outline: 0; background: #fffefa; color: var(--ink); font-size: 10px; font-weight: 400; }
-.review-form select:focus, .review-form textarea:focus { border-color: #98a287; box-shadow: 0 0 0 3px #52683f13; }
-.review-form textarea { resize: vertical; }
-.review-submit { align-self: flex-start; }
-.review-submit:disabled { opacity: .6; cursor: wait; }
-.review-state { margin: 10px 0 0; color: #617753; font-size: 9px; line-height: 1.6; }
 .tracked-total { display: flex; align-items: center; justify-content: space-between; margin-top: 13px; color: #73776c; font-size: 10px; }
 .tracked-total strong { color: var(--green); font-family: inherit; font-size: 19px; }
 .tracked-promotion { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 13px; color: #567243; font-size: 10px; }

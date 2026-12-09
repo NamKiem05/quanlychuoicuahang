@@ -271,7 +271,7 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
         </dl>
       </section>
 
-      {reviewsEnabled && order.status === "completed" && order.items.length > 0 && <StoreOrderReviews order={order} phone={phone} onChange={onChange} />}
+      {reviewsEnabled && order.status === "completed" && order.items.length > 0 && <StoreOrderReviews className="sf-od-card" order={order} phone={phone} onChange={onChange} />}
 
       <section className="sf-od-card">
         <h3><span className="sf-od-head-icon"><SectionIcon d={icons.card} /></span>Thanh toán</h3>
