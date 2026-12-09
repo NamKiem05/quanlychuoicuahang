@@ -7,4 +7,3 @@
 .appearance-banner-images input:focus-visible { outline: 2px solid #175fce; outline-offset: 2px; }
 .appearance-banner-images .appearance-file-button:focus-within { outline: 2px solid #175fce; outline-offset: 2px; }
 .appearance-preview-banner:has(.store-banner-slideshow) { display: block; height: auto; aspect-ratio: auto; background: transparent; }
-.appearance-preview .store-banner-arrow { width: 26px; height: 26px; min-width: 26px; font-size: 18px; }

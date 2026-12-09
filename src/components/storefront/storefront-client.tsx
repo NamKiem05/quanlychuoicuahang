@@ -1089,7 +1089,6 @@ export default function StorefrontClient({ store, categories, products, bestsell
           <>
             <div className="section-heading sf-category-heading">
               <h2>Danh mục món ăn</h2>
-              <button className="storefront-section-link" type="button" onClick={() => { resetMenu(true); menuHeadingRef.current?.scrollIntoView({ block: "start" }); }}>Xem tất cả <span aria-hidden="true">→</span></button>
             </div>
             <div className="category-list sf-category-tiles" role="group" aria-label="Lọc theo danh mục">
               <button

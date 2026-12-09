@@ -5,11 +5,7 @@
 .store-banner-picture { position: relative; display: block; width: 100%; aspect-ratio: 10 / 3; overflow: hidden; }
 .store-banner-slideshow .store-banner-backdrop { object-fit: cover; filter: blur(34px) brightness(.75); transform: scale(1.15); }
 .store-banner-slideshow .store-banner-image { object-fit: contain; }
-.store-banner-arrow { position: absolute; top: 50%; display: grid; width: 36px; height: 36px; place-items: center; transform: translateY(-50%); border: 1px solid #ffffff9c; border-radius: 50%; background: #ffffffed; color: #25332d; font-size: 27px; line-height: 1; box-shadow: 0 2px 8px #0002; cursor: pointer; }
-.store-banner-arrow.is-previous { left: 10px; }
-.store-banner-arrow.is-next { right: 10px; }
-.store-banner-arrow:hover { background: #fff; }
-.store-banner-slideshow :is(a, button):focus-visible { outline: 2px solid var(--green); outline-offset: -3px; }
+.store-banner-slideshow a:focus-visible { outline: 2px solid var(--green); outline-offset: -3px; }
 @media (max-width: 640px) {
   .store-banner-picture { aspect-ratio: var(--banner-phone-ratio, 2); }
 }

@@ -83,15 +83,9 @@ export default function StoreBannerSlideshow({ urls, storeName, href, onOpenMenu
             );
           })}
         </div>
-        {multiple && (
-          <>
-            <button className="store-banner-arrow is-previous" type="button" aria-label="Banner trước" onClick={() => moveSlide(-1)}>‹</button>
-            <button className="store-banner-arrow is-next" type="button" aria-label="Banner tiếp theo" onClick={() => moveSlide(1)}>›</button>
-          </>
-        )}
       </div>
-      {/* No dot row under the banner: arrows and swipe change slides; hover, focus or using them
-          pauses the rotation, and reduced-motion users never get auto-rotation. */}
+      {/* No arrows or dots: slides rotate every 5 seconds and swipe on touch screens; hover or focus
+          pauses the rotation, a swipe stops it, and reduced-motion users never get auto-rotation. */}
     </div>
   );
 }
