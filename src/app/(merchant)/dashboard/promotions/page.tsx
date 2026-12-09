@@ -6,6 +6,7 @@ import { dashboardMessages, formatPrice, requireDashboardPage } from "../data";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import { requireMerchantFeature } from "@/lib/merchant-billing";
+import "./promotions.css";
 
 export const metadata: Metadata = { title: "Khuyến mãi | Quản lý cửa hàng" };
 
@@ -39,7 +40,7 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
   const today = vietnamToday();
 
   return (
-    <main className="admin-content">
+    <main className="admin-content promotions-page">
       <div className="dashboard-kicker">ƯU ĐÃI CHO KHÁCH HÀNG</div>
       <h1 className="admin-page-title">Khuyến mãi</h1>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />

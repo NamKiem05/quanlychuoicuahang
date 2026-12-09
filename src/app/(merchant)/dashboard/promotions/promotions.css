@@ -1,0 +1,18 @@
+/* Readable sizes for the promotions page. The old base rules in globals.css set 9–10px on these
+   elements; this file only raises sizes and keeps colours, so the dark theme rules still apply. */
+.promotions-page .dashboard-card-heading p { font-size: 13px; }
+.promotions-page .promotion-create-form > label { font-size: 13px; }
+.promotions-page .promotion-create-form :is(input, select) { min-height: 42px; font-size: 14px; }
+.promotions-page .promotion-create-form .promotion-form-help { font-size: 13px; line-height: 1.55; }
+.promotions-page .promotion-create-form .secondary-submit { min-height: 42px; font-size: 14px; }
+.promotions-page .promotion-code-heading > b { font-size: 15px; }
+.promotions-page .promotion-code-heading .status-badge { font-size: 12px; }
+.promotions-page .promotion-admin-main p { font-size: 14px; }
+.promotions-page .promotion-admin-main small { font-size: 12.5px; }
+.promotions-page .promotion-admin-row .order-action { font-size: 13px; }
+.promotions-page .empty-row { font-size: 14px; }
+
+/* Phones zoom into inputs under 16px when focused. */
+@media (max-width: 760px) {
+  .promotions-page .promotion-create-form :is(input, select) { font-size: 16px; }
+}
