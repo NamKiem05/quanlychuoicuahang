@@ -66,19 +66,22 @@ export default function StoreLocationPicker({
   embedded = false,
   delivery = false,
   onPin,
+  mapCenter,
 }: {
   initialLatitude: number | null;
   initialLongitude: number | null;
   embedded?: boolean;
   delivery?: boolean;
   onPin?: (position: Position) => void;
+  /** Where the map opens when there is no pin yet, e.g. the store for a delivery address. */
+  mapCenter?: Position | null;
 }) {
   const initialPosition: Position | null = initialLatitude == null || initialLongitude == null
     ? null
     : { latitude: initialLatitude, longitude: initialLongitude };
   const [position, setPosition] = useState<Position | null>(initialPosition);
-  const [center, setCenter] = useState<Position>(initialPosition ?? DEFAULT_CENTER);
-  const [zoom, setZoom] = useState(initialPosition ? 16 : 13);
+  const [center, setCenter] = useState<Position>(initialPosition ?? mapCenter ?? DEFAULT_CENTER);
+  const [zoom, setZoom] = useState(initialPosition ? 16 : mapCenter ? 15 : 13);
   const [viewport, setViewport] = useState({ width: 760, height: 350 });
   const [message, setMessage] = useState("");
   const [tilesFailed, setTilesFailed] = useState(false);

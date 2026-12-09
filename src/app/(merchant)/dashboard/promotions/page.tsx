@@ -51,7 +51,7 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
           <p>Mã gồm 3–24 ký tự chữ, số hoặc dấu gạch ngang.</p>
         </div>
         <form action={createPromotion} className="dashboard-form promotion-create-form">
-          <label>Mã giảm giá<input name="code" required minLength={3} maxLength={24} pattern="[A-Za-z0-9][A-Za-z0-9-]{2,23}" placeholder="Ví dụ: ANNGON20" /></label>
+          <label>Mã giảm giá<input name="code" required minLength={3} maxLength={24} pattern="[A-Za-z0-9][A-Za-z0-9\-]{2,23}" placeholder="Ví dụ: ANNGON20" /></label>
           <label>Hình thức giảm<select name="discount_type" defaultValue="percent"><option value="percent">Theo phần trăm</option><option value="fixed">Số tiền cố định</option></select></label>
           <label>Mức giảm<input name="discount_value" type="number" min="1" max="1000000000" step="1" required placeholder="Ví dụ: 20" /></label>
           <label>Đơn tối thiểu (₫)<input name="minimum_subtotal_vnd" type="number" min="0" max="1000000000000" step="1000" defaultValue="0" required /></label>

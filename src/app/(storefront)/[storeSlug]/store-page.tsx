@@ -20,6 +20,7 @@ import ThemeSections from "@/components/storefront/theme-sections";
 import type { OrderHours } from "@/lib/store-order-hours";
 import { featureEnabled } from "@/lib/mvp-features";
 import { loadSoldOutDishIds, stockForGuests } from "@/lib/dish-sold-out";
+import { parseGeoPoint } from "@/lib/geo-point";
 import {
   isStoreThemePreset,
   isStorefrontLayoutPreset,
@@ -67,7 +68,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
 
   const { data: store, error: storeError } = await supabase
     .from("stores")
-    .select("id, name, slug, description, phone, address, logo_url, banner_url, theme_preset, storefront_layout, storefront_section_order, storefront_hidden_sections, accepts_orders, delivery_enabled, delivery_radius_m, delivery_fee_vnd")
+    .select("id, name, slug, description, phone, address, logo_url, banner_url, theme_preset, storefront_layout, storefront_section_order, storefront_hidden_sections, accepts_orders, delivery_enabled, delivery_radius_m, delivery_fee_vnd, location")
     .eq("slug", storeSlug)
     .eq("status", "active")
     .maybeSingle();
@@ -288,6 +289,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
         storefront_hidden_sections: publishedTheme?.hidden ?? normalizeHiddenSections(store.storefront_hidden_sections),
         managedTheme: publishedTheme ? { headline: publishedTheme.headline, density: publishedTheme.density, settings: publishedTheme.settings } : undefined,
         delivery_radius_m: Number(store.delivery_radius_m),
+        location: parseGeoPoint(store.location),
         delivery_fee_vnd: Number(store.delivery_fee_vnd),
         ghnCheckoutEnabled: ghnCheckoutEnabled === true,
         bankTransfer: paymentSettings ?? null,

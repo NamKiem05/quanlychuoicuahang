@@ -102,6 +102,7 @@ export type StorefrontData = {
     orderHours: OrderHours | null;
     delivery_enabled: boolean;
     delivery_radius_m: number;
+    location?: { latitude: number; longitude: number } | null;
     delivery_fee_vnd: number;
     ghnCheckoutEnabled?: boolean;
     bankTransfer: null | {
@@ -1460,7 +1461,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
                 <button className="storefront-return-to-cart" type="button" onClick={() => { changeCheckoutAddress(null); setOrderError(""); if (isRetail) { setActivePanel(null); setRetailCartView(true); } else setActivePanel("cart"); }}>← Về giỏ hàng</button>
                 <div className="pickup-note"><span aria-hidden="true"><SidebarIcon name={fulfillmentMethod === "delivery" ? "delivery" : "store"} /></span><div><b>{fulfillmentMethod === "delivery" ? "Giao tận nơi" : "Nhận tại cửa hàng"}</b><small>{fulfillmentMethod === "delivery" ? (ghnDelivery ? "Phí giao tính theo địa chỉ nhận hàng." : `Cửa hàng giao trong bán kính ${formatDistance(store.delivery_radius_m)}.`) : `${store.name} sẽ xác nhận đơn và thời gian ${isRetail ? "nhận hàng" : "nhận món"}.`}</small></div></div>
                 <label>Họ và tên<input name="customerName" autoComplete="name" placeholder="Tên người nhận" required /></label>
-                <label>Số điện thoại<input name="customerPhone" type="tel" autoComplete="tel" inputMode="tel" pattern="[0-9+() .-]{9,16}" placeholder="Ví dụ: 090 123 4567" required /></label>
+                <label>Số điện thoại<input name="customerPhone" type="tel" autoComplete="tel" inputMode="tel" pattern="[0-9+\(\) .\-]{9,16}" placeholder="Ví dụ: 090 123 4567" required /></label>
                 <label>Email nhận mã đơn<input name="customerEmail" type="email" autoComplete="email" maxLength={254} placeholder="ban@example.com" required /></label>
                 <fieldset className="payment-method-options fulfillment-options">
                   <legend>{isRetail ? "Cách nhận hàng" : "Cách nhận món"}</legend>
@@ -1478,7 +1479,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
                 {fulfillmentMethod === "delivery" && (
                   <div className="delivery-address-fields">
                     <h3>Địa chỉ giao hàng</h3>
-                    <CheckoutAddressFields onChange={changeCheckoutAddress} />
+                    <CheckoutAddressFields onChange={changeCheckoutAddress} mapCenter={store.location} />
                     {quoteStatus}
                   </div>
                 )}

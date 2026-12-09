@@ -7,7 +7,7 @@ import provinces from "@/lib/vietnam-checkout-addresses.json";
 
 export type CheckoutAddress = { province: number; ward: number; detail: string };
 
-export default function CheckoutAddressFields({ onChange }: { onChange: (address: CheckoutAddress | null) => void }) {
+export default function CheckoutAddressFields({ onChange, mapCenter }: { onChange: (address: CheckoutAddress | null) => void; mapCenter?: { latitude: number; longitude: number } | null }) {
   const [provinceCode, setProvinceCode] = useState("");
   const [wardCode, setWardCode] = useState("");
   const [street, setStreet] = useState("");
@@ -47,7 +47,7 @@ export default function CheckoutAddressFields({ onChange }: { onChange: (address
 
   return (
     <>
-      <StoreLocationPicker initialLatitude={null} initialLongitude={null} embedded delivery onPin={selectPin} />
+      <StoreLocationPicker initialLatitude={null} initialLongitude={null} embedded delivery mapCenter={mapCenter} onPin={selectPin} />
       {locationMessage && <p className="store-location-message" role="status">{locationMessage}</p>}
       <div className="checkout-address-fields wide">
       <label>
