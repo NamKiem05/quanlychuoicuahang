@@ -11,8 +11,21 @@ export type PushState = "unsupported" | "ios-install" | "denied" | "off" | "on";
 
 const swUrl = "/dashboard-sw.js";
 const swScope = "/dashboard/";
+/** Set when the member turns pushes off for a store, so opening the app does not turn them back on. */
+const optOutKey = (storeId: string) => `growdesk-order-push-off:${storeId}`;
 
-function isIos() {
+function setOptOut(storeId: string, off: boolean) {
+  try {
+    if (off) localStorage.setItem(optOutKey(storeId), "1");
+    else localStorage.removeItem(optOutKey(storeId));
+  } catch { /* private mode */ }
+}
+
+function hasOptedOut(storeId: string) {
+  try { return localStorage.getItem(optOutKey(storeId)) === "1"; } catch { return false; }
+}
+
+export function isIos() {
   return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
@@ -47,7 +60,27 @@ export async function orderPushState(storeId: string): Promise<PushState> {
 export async function enableOrderPush(storeId: string): Promise<PushState> {
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return permission === "denied" ? "denied" : "off";
+  setOptOut(storeId, false);
+  return subscribeAndSave(storeId);
+}
 
+/**
+ * On opening the app: when this device already allows notifications and the member has not turned
+ * pushes off for the store, subscribe again without asking (new store, or a subscription the
+ * browser or the server dropped). Returns the state afterwards.
+ */
+export async function resumeOrderPush(storeId: string): Promise<PushState> {
+  const state = await orderPushState(storeId);
+  if (state !== "off" || Notification.permission !== "granted" || hasOptedOut(storeId)) return state;
+  return subscribeAndSave(storeId);
+}
+
+/** Whether the member turned pushes off for this store on this device. */
+export function orderPushOptedOut(storeId: string) {
+  return hasOptedOut(storeId);
+}
+
+async function subscribeAndSave(storeId: string): Promise<PushState> {
   const supabase = createClient();
   const { data: keyData, error: keyError } = await supabase.functions.invoke<{ publicKey?: string }>("order-push", { method: "GET" });
   if (keyError || !keyData?.publicKey) throw new Error("push_not_configured");
@@ -82,5 +115,6 @@ export async function disableOrderPush(storeId: string): Promise<PushState> {
     const { error } = await createClient().rpc("delete_push_subscription", { target_store: storeId, sub_endpoint: subscription.endpoint });
     if (error) throw new Error("push_delete_failed");
   }
+  setOptOut(storeId, true);
   return "off";
 }

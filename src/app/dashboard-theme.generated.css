@@ -1514,6 +1514,13 @@ html[data-theme="dark"] .admin-platform-shell .pwa-ios-hint .pwa-ios-hint-step {
 html[data-theme="dark"] .admin-platform-shell .pwa-ios-share { color: #769df2; }
 html[data-theme="dark"] .admin-platform-shell .pwa-ios-hint button { color: #a7b6cf; }
 html[data-theme="dark"] .admin-platform-shell .pwa-ios-hint button:hover { background: #202b35; color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .order-push-prompt { border: 1px solid #2e4159; background: #132741; }
+html[data-theme="dark"] .admin-platform-shell .order-push-prompt.is-denied { border-color: #6b6037; background: #423913; }
+html[data-theme="dark"] .admin-platform-shell .order-push-prompt b { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .order-push-prompt p { color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .order-push-prompt .order-push-prompt-error { color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .order-push-prompt-actions button { border: 1px solid #31415e; background: #111b2c; color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .order-push-prompt.is-done { border-color: #305c3f; background: #173d23; color: #b7efcd; }
 
 /* src/app/admin/plan-payments/plan-payments.css */
 html[data-theme="dark"] .admin-platform-shell .plan-payments { --payments-muted: #aebcd3; --payments-border: #2b3c53; }
