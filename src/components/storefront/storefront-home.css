@@ -15,7 +15,7 @@
 .storefront-home > .announcement { height: auto; min-height: 36px; padding-block: 6px; background: color-mix(in srgb, var(--green) 8%, white); color: var(--green); font-size: 12px; }
 .storefront-home .announcement-paused { background: #fff1e6; color: #754725; }
 .storefront-home .announcement-paused .announcement-dot { background: #a85d31; }
-.storefront-home > .site-header { min-height: 72px; height: auto; gap: clamp(12px, 2vw, 26px); padding-block: 12px; border: 0; }
+.storefront-home > .site-header { min-height: 60px; height: auto; gap: clamp(12px, 2vw, 26px); padding-block: 8px; border: 0; }
 .storefront-brand-heading { display: flex; min-width: 0; margin: 0; }
 .storefront-home .site-header .brand { min-width: 0; max-width: 100%; }
 .storefront-home .site-header .brand-mark { flex: none; }
@@ -23,7 +23,7 @@
 /* An uploaded logo replaces the name: keep its own shape, capped so the header actions still fit. */
 .storefront-home .brand-logo-full { display: block; flex: none; width: auto; height: clamp(60px, 5.6vw, 76px); max-width: min(320px, 62vw); object-fit: contain; object-position: left center; }
 /* A tall logo would make the sticky header heavy, so the header trims its own padding around it. */
-.storefront-home > .site-header:has(.brand-logo-full) { padding-block: 6px; }
+.storefront-home > .site-header:has(.brand-logo-full) { padding-block: 4px; }
 .storefront-home .storefront-footer .brand-logo-full { height: 48px; max-width: 220px; }
 .storefront-home .main-nav { gap: clamp(14px, 2vw, 28px); color: var(--storefront-text); font-size: 14px; }
 .storefront-home .main-nav a { white-space: nowrap; }
@@ -140,7 +140,7 @@
 .storefront-home :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 @media (max-width: 960px) {
-  .storefront-home > .site-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 240px) auto; row-gap: 4px; padding-block: 10px 4px; }
+  .storefront-home > .site-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 240px) auto; row-gap: 4px; padding-block: 6px 2px; }
   .storefront-home .main-nav { grid-column: 1 / -1; grid-row: 2; margin: 0; overflow-x: auto; }
   .storefront-home .search-box { width: 100%; }
   .storefront-home .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
