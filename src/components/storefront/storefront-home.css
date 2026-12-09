@@ -21,8 +21,8 @@
 .storefront-home .site-header .brand-mark { flex: none; }
 .storefront-home .site-header .brand-name { overflow: hidden; font-size: clamp(15px, 2.4vw, 23px); text-overflow: ellipsis; white-space: nowrap; }
 /* An uploaded logo replaces the name: keep its own shape, capped so the header actions still fit. */
-.storefront-home .brand-logo-full { display: block; flex: none; width: auto; height: 44px; max-width: min(220px, 52vw); object-fit: contain; object-position: left center; }
-.storefront-home .storefront-footer .brand-logo-full { height: 36px; max-width: 180px; }
+.storefront-home .brand-logo-full { display: block; flex: none; width: auto; height: clamp(52px, 5vw, 64px); max-width: min(300px, 58vw); object-fit: contain; object-position: left center; }
+.storefront-home .storefront-footer .brand-logo-full { height: 48px; max-width: 220px; }
 .storefront-home .main-nav { gap: clamp(14px, 2vw, 28px); color: var(--storefront-text); font-size: 14px; }
 .storefront-home .main-nav a { white-space: nowrap; }
 .storefront-home .search-box { width: clamp(148px, 19vw, 250px); min-height: 42px; gap: 5px; padding: 0 12px 0 5px; border: 1px solid transparent; border-radius: 999px; background: var(--storefront-tint); color: var(--green); }
