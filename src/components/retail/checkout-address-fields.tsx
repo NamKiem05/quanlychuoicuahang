@@ -16,7 +16,7 @@ export default function CheckoutAddressFields({ onChange, mapCenter }: { onChang
   const streetValue = useRef("");
   const province = provinces.find((item) => String(item.code) === provinceCode);
   const ward = province?.wards.find((item) => String(item.code) === wardCode);
-  const address = province && ward ? [street.trim(), ward.name, province.name].join(", ") : "";
+  const address = province && ward ? [street.trim(), ward.name, province.name].filter(Boolean).join(", ") : "";
 
   useEffect(() => () => lookup.current?.abort(), []);
 

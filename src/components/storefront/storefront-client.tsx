@@ -844,6 +844,10 @@ export default function StorefrontClient({ store, categories, products, bestsell
         }
         setOrderError(errorDetail.includes("retail_customer_login_required")
           ? "Phiên đăng nhập đã hết hạn hoặc email chưa được xác minh. Hãy quay lại giỏ hàng và đăng nhập lại."
+          : errorDetail.includes("too many pending orders")
+          ? "Số điện thoại này đang có 3 đơn chờ quán xác nhận. Bạn vui lòng đợi quán xác nhận, hoặc gọi quán để đặt thêm."
+          : errorDetail.includes("too many orders from this network")
+          ? "Có quá nhiều đơn vừa được gửi tới quán từ mạng này. Bạn vui lòng thử lại sau ít phút hoặc gọi quán."
           : errorDetail.includes("store_monthly_order_limit")
           ? "Quán đã nhận đủ số đơn trực tuyến của tháng này. Bạn vui lòng liên hệ trực tiếp với quán để đặt món."
           : errorDetail.includes("outside order hours")
