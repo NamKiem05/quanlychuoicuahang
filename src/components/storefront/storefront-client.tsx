@@ -1092,6 +1092,15 @@ export default function StorefrontClient({ store, categories, products, bestsell
               <button className="storefront-section-link" type="button" onClick={() => { resetMenu(true); menuHeadingRef.current?.scrollIntoView({ block: "start" }); }}>Xem tất cả <span aria-hidden="true">→</span></button>
             </div>
             <div className="category-list sf-category-tiles" role="group" aria-label="Lọc theo danh mục">
+              <button
+                className={`category-chip sf-category-all${showFullMenu && !activeCategory ? " selected" : ""}`}
+                onClick={() => { setActiveCategory(null); setShowFullMenu(true); }}
+                aria-pressed={showFullMenu && !activeCategory}
+                type="button"
+              >
+                <span className="storefront-category-picture"><SidebarIcon name="overview" /></span>
+                <span>Tất cả</span>
+              </button>
               {categoryNames.map((category) => {
                 const image = categoryImages.get(category);
                 const selected = activeCategory === category;

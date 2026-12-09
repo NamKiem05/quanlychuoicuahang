@@ -48,6 +48,9 @@ body:has(main.storefront-home:not(.is-retail)) { background: #fff; }
 .storefront-home .sf-category-tiles .category-chip:is(.selected, :hover) { background: transparent; }
 .storefront-home .sf-category-tiles .category-chip.selected { color: var(--accent); }
 .storefront-home .sf-category-tiles .category-chip.selected .storefront-category-picture { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+/* "Tất cả" tile: the shop colour stands in for a photo. */
+.storefront-home .sf-category-tiles .sf-category-all .storefront-category-picture { background: color-mix(in srgb, var(--accent) 12%, white); color: var(--accent); }
+.storefront-home .sf-category-tiles .sf-category-all .storefront-category-picture svg { width: 38%; height: 38%; }
 
 /* Dish cards */
 .storefront-home .product-card { border-radius: var(--store-style-radius, 16px); }
