@@ -31,7 +31,7 @@
 .admin-registration-heading-main { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
 .admin-registration-heading-icon { display: grid; flex: 0 0 48px; width: 48px; height: 48px; place-items: center; border: 1px solid #d8e8ff; border-radius: 14px; background: #eaf3ff; color: #2c70ce; }
 .admin-registration-heading-icon svg { width: 25px; height: 25px; }
-.admin-registration-eyebrow { display: block; margin: 1px 0 5px; color: #7290b5; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.admin-registration-eyebrow { display: block; margin: 1px 0 5px; color: #7290b5; font-size: 11px; font-weight: 800; letter-spacing: .1em; }
 .admin-registration-heading h2 { color: #1d3454; font-size: 22px; letter-spacing: -.03em; }
 .admin-registration-heading p { margin-top: 6px; color: #7b8da4; font-size: 12px; line-height: 1.5; }
 .admin-registration-close { width: 34px; height: 34px; border: 1px solid #e3eaf3; border-radius: 10px; background: #fff; color: #8394aa; font-size: 22px; }
@@ -39,7 +39,7 @@
 .admin-registration-content form { padding: 23px 28px 25px; }
 .admin-registration-fields { gap: 16px; }
 .admin-registration-section-heading { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin-bottom: 1px; }
-.admin-registration-section-heading > span { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: #edf4ff; color: #497bc0; font-size: 10px; font-weight: 800; }
+.admin-registration-section-heading > span { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: #edf4ff; color: #497bc0; font-size: 11px; font-weight: 800; }
 .admin-registration-section-heading > div { display: grid; gap: 3px; }.admin-registration-section-heading strong { color: #2b4160; font-size: 13px; }.admin-registration-section-heading small { color: #94a3b5; font-size: 11px; }
 .admin-registration-section-heading.admin-registration-security { margin-top: 3px; padding-top: 19px; border-top: 1px solid #edf1f6; }
 .admin-registration-fields label { gap: 8px; color: #435a77; font-size: 12px; font-weight: 700; }

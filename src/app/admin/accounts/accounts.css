@@ -1,7 +1,7 @@
 /* Admin › Quản lý tài khoản. Scoped to .accounts-overview: shared admin list classes are not used here. */
 .admin-platform-shell .accounts-overview { max-width: 1440px; }
 .admin-platform-shell .accounts-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 4px 0 22px; }
-.admin-platform-shell .accounts-page-heading .dashboard-kicker { margin-bottom: 9px; color: #6380a6; font-size: 10px; letter-spacing: .1em; }
+.admin-platform-shell .accounts-page-heading .dashboard-kicker { margin-bottom: 9px; color: #6380a6; font-size: 11px; letter-spacing: .1em; }
 .admin-platform-shell .accounts-page-heading .admin-page-title { margin: 0; color: #172d4d; font-size: clamp(26px, 3vw, 32px); letter-spacing: -.035em; }
 .admin-platform-shell .accounts-page-heading .dashboard-intro { margin: 8px 0 0; color: #71839c; font-size: 13px; }
 .admin-platform-shell .accounts-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -64,7 +64,7 @@
 .admin-platform-shell .accounts-rows .accounts-row:hover { background: #f9fbff; }
 .admin-platform-shell .accounts-rows .accounts-row:last-child { border-bottom: 0; }
 .admin-platform-shell .accounts-row:has(.store-actions-trigger[aria-expanded="true"]) { position: relative; z-index: 6; background: #f9fbff; }
-.admin-platform-shell .accounts-row-head { padding-top: 11px; padding-bottom: 11px; background: #f8fafd; color: #8393a8; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.admin-platform-shell .accounts-row-head { padding-top: 11px; padding-bottom: 11px; background: #f8fafd; color: #8393a8; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 
 .admin-platform-shell .accounts-person { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .admin-platform-shell .accounts-person > div { display: grid; gap: 2px; min-width: 0; }

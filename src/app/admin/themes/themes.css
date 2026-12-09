@@ -28,11 +28,11 @@
 .theme-card-body { padding: 18px; }
 .theme-card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .theme-card-title h3 { margin: 0; color: #263b59; font-size: 15px; overflow-wrap: anywhere; }
-.theme-card-title > span { flex: none; padding: 5px 8px; border-radius: 20px; background: #f1f3f6; color: #8390a0; font-size: 9px; font-weight: 700; }
+.theme-card-title > span { flex: none; padding: 5px 8px; border-radius: 20px; background: #f1f3f6; color: #8390a0; font-size: 11px; font-weight: 700; }
 .theme-card-title > span.is-enabled { background: #e7f8ef; color: #16814c; }
 .theme-card-body > p { min-height: 32px; color: #8999ab; font-size: 11px; line-height: 1.5; }
 .theme-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
-.theme-tags span { padding: 5px 7px; border-radius: 6px; background: #f0f5fc; color: #617c9e; font-size: 10px; }
+.theme-tags span { padding: 5px 7px; border-radius: 6px; background: #f0f5fc; color: #617c9e; font-size: 11px; }
 .theme-edit { padding-top: 12px; border-top: 1px solid #edf1f6; }
 .theme-edit summary { color: #256cc9; font-size: 12px; font-weight: 700; cursor: pointer; }
 .theme-delete { margin-top: 12px; color: #c04c58; font-size: 11px; }

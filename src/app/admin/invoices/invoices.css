@@ -15,11 +15,11 @@
 .invoices-panel > header a { color: #216aca; font-size: 11px; font-weight: 700; }
 .invoice-table-wrap { overflow-x: auto; }
 .invoice-table-wrap table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
-.invoice-table-wrap th { padding: 12px 16px; border-block: 1px solid #edf1f6; background: #f8fafd; color: #8191a7; font-size: 10px; white-space: nowrap; }
+.invoice-table-wrap th { padding: 12px 16px; border-block: 1px solid #edf1f6; background: #f8fafd; color: #8191a7; font-size: 11px; white-space: nowrap; }
 .invoice-table-wrap td { padding: 15px 16px; border-bottom: 1px solid #eef2f6; color: #4a5e79; white-space: nowrap; }
 .invoice-table-wrap td a { color: #276bc4; }
 .invoice-table-wrap small { display: block; margin-top: 5px; color: #9aa8b8; }
-.invoice-status { display: inline-block; padding: 6px 9px; border-radius: 20px; background: #f1f4f7; color: #798a9e; font-size: 10px; font-weight: 700; }
+.invoice-status { display: inline-block; padding: 6px 9px; border-radius: 20px; background: #f1f4f7; color: #798a9e; font-size: 11px; font-weight: 700; }
 .invoice-status.is-paid { background: #e7f8ef; color: #18814c; }
 .invoice-status.is-unpaid { background: #fff5e5; color: #bd7923; }
 .invoice-status.is-review { background: #fff0ed; color: #c45b49; }
@@ -31,7 +31,7 @@
 .invoice-card h1 { margin: 0; color: #223a59; font-size: 22px; }
 .invoice-card p { color: #8999ab; font-size: 12px; line-height: 1.6; }
 .invoice-document-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; padding-bottom: 20px; border-bottom: 1px solid #e8eef5; }
-.invoice-document-heading > div > span:first-child { color: #7793b5; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+.invoice-document-heading > div > span:first-child { color: #7793b5; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
 .invoice-document-heading strong { color: #276ac5; font-size: 17px; }
 .invoice-fields { margin: 20px 0; }
 .invoice-fields > div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eef2f6; font-size: 12px; }

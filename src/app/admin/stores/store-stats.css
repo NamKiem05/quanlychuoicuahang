@@ -1,7 +1,7 @@
 /* Admin › Quản lý cửa hàng. Everything is scoped to .stores-page: the shared admin list classes are used by other pages. */
 .admin-platform-shell .stores-page { max-width: 1440px; }
 .admin-platform-shell .stores-page-heading { margin: 4px 0 22px; }
-.admin-platform-shell .stores-page-heading .dashboard-kicker { margin-bottom: 9px; color: #6380a6; font-size: 10px; letter-spacing: .1em; }
+.admin-platform-shell .stores-page-heading .dashboard-kicker { margin-bottom: 9px; color: #6380a6; font-size: 11px; letter-spacing: .1em; }
 .admin-platform-shell .stores-page-heading .admin-page-title { margin: 0; color: #172d4d; font-size: clamp(26px, 3vw, 32px); letter-spacing: -.035em; }
 .admin-platform-shell .stores-page-heading .dashboard-intro { margin: 8px 0 0; color: #71839c; font-size: 13px; }
 
@@ -47,7 +47,7 @@
 .admin-platform-shell .stores-rows .stores-row:last-child { border-bottom: 0; border-radius: 0 0 15px 15px; }
 .admin-platform-shell .stores-rows .stores-row:hover { background: #f9fbff; }
 .admin-platform-shell .stores-row:has(.store-actions-trigger[aria-expanded="true"]) { position: relative; z-index: 6; background: #f9fbff; }
-.admin-platform-shell .stores-row-head { padding-top: 11px; padding-bottom: 11px; background: #f8fafd; color: #8393a8; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.admin-platform-shell .stores-row-head { padding-top: 11px; padding-bottom: 11px; background: #f8fafd; color: #8393a8; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 
 .admin-platform-shell .stores-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .admin-platform-shell .stores-identity > div { display: grid; gap: 3px; min-width: 0; }

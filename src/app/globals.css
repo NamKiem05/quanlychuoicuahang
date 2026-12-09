@@ -1502,8 +1502,8 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 }
 .admin-platform-shell .admin-sidebar-brand .brand-name { color: #fff; font-size: 19px; letter-spacing: -.5px; line-height: 1.15; }
 .admin-platform-shell .admin-sidebar-brand .brand-name > span { color: #69aaff; }
-.admin-platform-shell .admin-brand-subtitle { display: block; margin-top: 4px; color: #9cabc0; font-size: 9px; font-weight: 500; letter-spacing: .02em; }
-.admin-platform-shell .admin-sidebar-caption { padding: 0 10px 12px; color: #8192aa; font-size: 8px; letter-spacing: .13em; }
+.admin-platform-shell .admin-brand-subtitle { display: block; margin-top: 4px; color: #9cabc0; font-size: 11px; font-weight: 500; letter-spacing: .02em; }
+.admin-platform-shell .admin-sidebar-caption { padding: 0 10px 12px; color: #8192aa; font-size: 11px; letter-spacing: .13em; }
 .admin-platform-shell .admin-sidebar-nav { gap: 6px; }
 .admin-platform-shell .admin-sidebar-link {
   min-height: 43px;
@@ -1562,13 +1562,13 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .admin-platform-shell .admin-topbar-search input::placeholder { color: #8692a5; }
 .admin-platform-shell .admin-topbar-search kbd { padding: 3px 5px; border: 1px solid #e0e5ed; border-radius: 5px; background: #fff; color: #7c8798; font-size: 8px; }
 .admin-platform-shell .admin-topbar-actions { display: flex; align-items: center; gap: 21px; }
-.admin-platform-shell .admin-topbar-store-link { color: #52627a; font-size: 10px; }
+.admin-platform-shell .admin-topbar-store-link { color: #52627a; font-size: 11px; }
 .admin-platform-shell .admin-topbar-store-link:hover { color: #175fce; }
 .admin-platform-shell .admin-topbar-profile { display: flex; align-items: center; gap: 9px; padding-left: 17px; border-left: 1px solid #e9edf3; }
 .admin-platform-shell .admin-topbar-avatar { width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid #e8effa; border-radius: 50%; background: #dceaff; color: #175fce; font-size: 13px; font-weight: 750; }
 .admin-platform-shell .admin-topbar-profile > span:last-child { display: flex; flex-direction: column; gap: 3px; }
-.admin-platform-shell .admin-topbar-profile b { color: #202d43; font-size: 10px; }
-.admin-platform-shell .admin-topbar-profile small { color: #8792a3; font-size: 8px; }
+.admin-platform-shell .admin-topbar-profile b { color: #202d43; font-size: 11px; }
+.admin-platform-shell .admin-topbar-profile small { color: #8792a3; font-size: 11px; }
 .admin-platform-shell .admin-page-content { padding: 27px clamp(18px, 2.5vw, 36px) 54px; }
 .admin-platform-shell main.admin-content { margin: 0; background: transparent; }
 .admin-platform-shell .admin-content { width: 100%; max-width: none; }
@@ -1623,15 +1623,15 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .admin-platform-shell .admin-list-heading { min-height: 62px; padding: 14px 17px; border-bottom: 1px solid #edf0f5; }
 .admin-platform-shell .admin-list-heading > div { display: flex; flex-direction: column; gap: 4px; }
 .admin-platform-shell .admin-list-heading h2 { color: #22314a; font-size: 14px; font-weight: 720; }
-.admin-platform-shell .admin-list-heading p { margin: 0; color: #8893a4; font-size: 9px; }
-.admin-platform-shell .admin-list-heading > span { color: #7c889a; font-size: 9px; }
-.admin-platform-shell .admin-list-heading a { color: #216bd0; font-size: 9px; font-weight: 650; }
+.admin-platform-shell .admin-list-heading p { margin: 0; color: #8893a4; font-size: 11px; }
+.admin-platform-shell .admin-list-heading > span { color: #7c889a; font-size: 11px; }
+.admin-platform-shell .admin-list-heading a { color: #216bd0; font-size: 11px; font-weight: 650; }
 .admin-platform-shell .admin-overview-store-row { min-height: 58px; padding: 11px 17px; border-bottom-color: #edf0f5; }
 .admin-platform-shell .admin-overview-store-row b { color: #26364f; font-size: 11px; font-weight: 700; }
-.admin-platform-shell .admin-overview-store-row > div > span { color: #8a95a6; font-size: 8px; }
+.admin-platform-shell .admin-overview-store-row > div > span { color: #8a95a6; font-size: 11px; }
 .admin-platform-shell .admin-store-status-row { padding: 13px 17px 0; }
-.admin-platform-shell .admin-store-status-row > div:first-child { display: flex; align-items: center; gap: 8px; color: #68768d; font-size: 9px; }
-.admin-platform-shell .admin-store-status-row > div:first-child b { margin-left: auto; color: #293952; font-size: 10px; }
+.admin-platform-shell .admin-store-status-row > div:first-child { display: flex; align-items: center; gap: 8px; color: #68768d; font-size: 11px; }
+.admin-platform-shell .admin-store-status-row > div:first-child b { margin-left: auto; color: #293952; font-size: 11px; }
 .admin-platform-shell .admin-status-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #2878e8; }
 .admin-platform-shell .admin-status-dot.orange { background: #f39435; }
 .admin-platform-shell .admin-status-dot.gray { background: #8a96a8; }
@@ -1641,7 +1641,7 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .admin-platform-shell .admin-store-status-track > span.orange { background: #f39435; }
 .admin-platform-shell .admin-store-status-track > span.gray { background: #8a96a8; }
 .admin-platform-shell .admin-store-status-track > span.red { background: #e45a62; }
-.admin-platform-shell .admin-health-footer { display: flex; justify-content: space-between; gap: 10px; margin: 16px 17px 14px; padding-top: 12px; border-top: 1px solid #edf0f5; color: #818da0; font-size: 8px; }
+.admin-platform-shell .admin-health-footer { display: flex; justify-content: space-between; gap: 10px; margin: 16px 17px 14px; padding-top: 12px; border-top: 1px solid #edf0f5; color: #818da0; font-size: 11px; }
 .admin-platform-shell .admin-health-footer a { color: #216bd0; font-weight: 650; }
 .admin-platform-shell .admin-order-filters {
   display: grid;
@@ -1656,17 +1656,17 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
   box-shadow: 0 4px 14px #17243a06;
 }
 .admin-platform-shell .admin-order-filters > label,
-.admin-platform-shell .dashboard-form > label { gap: 6px; color: #56647b; font-size: 9px; font-weight: 650; }
+.admin-platform-shell .dashboard-form > label { gap: 6px; color: #56647b; font-size: 11px; font-weight: 650; }
 .admin-platform-shell .admin-order-filters input,
 .admin-platform-shell .admin-order-filters select,
 .admin-platform-shell .dashboard-form input,
-.admin-platform-shell .dashboard-form select { height: 39px; border-color: #e1e7ef; border-radius: 8px; background: #fff; color: #26344b; font-size: 10px; }
+.admin-platform-shell .dashboard-form select { height: 39px; border-color: #e1e7ef; border-radius: 8px; background: #fff; color: #26344b; font-size: 11px; }
 .admin-platform-shell .admin-order-filters input:focus,
 .admin-platform-shell .admin-order-filters select:focus,
 .admin-platform-shell .dashboard-form input:focus,
 .admin-platform-shell .dashboard-form select:focus { border-color: #86b3ef; box-shadow: 0 0 0 3px #2878e817; }
 .admin-platform-shell .merchant-order-filter-actions { display: flex; align-items: center; gap: 10px; }
-.admin-platform-shell .merchant-order-filter-actions a { color: #3478d2; font-size: 9px; }
+.admin-platform-shell .merchant-order-filter-actions a { color: #3478d2; font-size: 11px; }
 .admin-platform-shell .secondary-submit,
 .admin-platform-shell .approve-button,
 .admin-platform-shell .order-action {
@@ -1676,21 +1676,21 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
   border-radius: 8px;
   background: #1b66d3;
   color: #fff;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 650;
 }
 .admin-platform-shell .secondary-submit:hover,
 .admin-platform-shell .approve-button:hover,
 .admin-platform-shell .order-action:hover { border-color: #1458bd; background: #1458bd; color: #fff; }
-.admin-platform-shell .quiet-action { min-height: 35px; padding: 0 12px; border: 1px solid #dce4ef; border-radius: 8px; background: #fff; color: #46617f; font-size: 9px; }
+.admin-platform-shell .quiet-action { min-height: 35px; padding: 0 12px; border: 1px solid #dce4ef; border-radius: 8px; background: #fff; color: #46617f; font-size: 11px; }
 .admin-platform-shell .danger-action { border-color: #f0d4d4; color: #b7474e; }
 .admin-platform-shell .admin-store-row { min-height: 84px; padding: 16px 18px; border-bottom-color: #edf0f5; }
 .admin-platform-shell .admin-store-row:hover { background: #f9fbfe; }
 .admin-platform-shell .admin-store-title > b { color: #24334b; font-size: 13px; font-weight: 700; }
 .admin-platform-shell .admin-store-slug,
-.admin-platform-shell .admin-store-meta { color: #7d899c; font-size: 9px; }
+.admin-platform-shell .admin-store-meta { color: #7d899c; font-size: 11px; }
 .admin-platform-shell .admin-store-actions { gap: 8px; }
-.admin-platform-shell .status-badge { padding: 5px 9px; border-radius: 99px; font-size: 8px; font-weight: 650; }
+.admin-platform-shell .status-badge { padding: 5px 9px; border-radius: 99px; font-size: 11px; font-weight: 650; }
 .admin-platform-shell .status-active,
 .admin-platform-shell .status-published,
 .admin-platform-shell .payment-paid-badge { background: #e2f7ec; color: #178652; }
@@ -1715,55 +1715,55 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .admin-platform-shell .review-admin-actions .order-action { min-height: 34px; }
 .admin-platform-shell .admin-domain-stats { gap: 13px; margin: 18px 0; }
 .admin-platform-shell .admin-domain-stats article { gap: 7px; padding: 16px; }
-.admin-platform-shell .admin-domain-stats small { color: #758198; font-size: 8px; }
+.admin-platform-shell .admin-domain-stats small { color: #758198; font-size: 11px; }
 .admin-platform-shell .admin-domain-stats b { color: #1d5fc0; font-size: 25px; }
 .admin-platform-shell .admin-domain-row { align-items: center; }
 .admin-platform-shell .admin-domain-store { color: #77849a; }
 .admin-platform-shell .admin-domain-store > b { color: #34445c; }
-.admin-platform-shell .admin-domain-store > .status-badge { font-size: 8px; }
+.admin-platform-shell .admin-domain-store > .status-badge { font-size: 11px; }
 .admin-platform-shell .admin-error { border-color: #f0d4d4; border-radius: 9px; background: #fff3f2; color: #ad4147; }
 .admin-platform-shell .admin-empty { color: #758198; }
 .admin-platform-shell .admin-empty b { color: #293952; }
 .admin-platform-shell .admin-empty p { color: #8792a3; }
 .admin-platform-shell .admin-table-scroll { width: 100%; overflow-x: auto; }
 .admin-platform-shell .admin-data-table { width: 100%; min-width: 1120px; border-collapse: separate; border-spacing: 0; }
-.admin-platform-shell .admin-data-table th { padding: 12px 13px; border-bottom: 1px solid #e9edf3; background: #f8fafd; color: #6e7b90; font-size: 8px; font-weight: 700; text-align: left; white-space: nowrap; }
-.admin-platform-shell .admin-data-table td { max-width: 240px; padding: 13px; border-bottom: 1px solid #edf0f5; color: #34435a; font-size: 9px; vertical-align: middle; }
+.admin-platform-shell .admin-data-table th { padding: 12px 13px; border-bottom: 1px solid #e9edf3; background: #f8fafd; color: #6e7b90; font-size: 11px; font-weight: 700; text-align: left; white-space: nowrap; }
+.admin-platform-shell .admin-data-table td { max-width: 240px; padding: 13px; border-bottom: 1px solid #edf0f5; color: #34435a; font-size: 11px; vertical-align: middle; }
 .admin-platform-shell .admin-data-table tbody tr:last-child td { border-bottom: 0; }
 .admin-platform-shell .admin-data-table tbody tr:hover { background: #fafcff; }
-.admin-platform-shell .admin-data-table td > small { display: block; margin-top: 4px; color: #8d98a9; font-size: 8px; }
+.admin-platform-shell .admin-data-table td > small { display: block; margin-top: 4px; color: #8d98a9; font-size: 11px; }
 .admin-platform-shell .admin-order-results { margin-top: 17px; }
 .admin-platform-shell .admin-order-results .admin-list-heading { min-height: 68px; }
 .admin-platform-shell:not(.merchant-dashboard-shell) .admin-order-results .admin-data-table :is(th, td) { font-size: 12px; }
 .admin-platform-shell:not(.merchant-dashboard-shell) .admin-order-results .admin-data-table :is(.admin-order-code, .admin-order-total, .admin-table-store b, .admin-table-customer b) { font-size: 13px; }
 .admin-platform-shell:not(.merchant-dashboard-shell) .admin-order-results .admin-data-table :is(td > small, .status-badge, .admin-table-store a, .admin-table-customer a, .admin-table-products span, .admin-table-products small, .admin-table-payment > span, .admin-table-payment small, .admin-order-time, .order-details-trigger) { font-size: 11px; }
 .admin-platform-shell .admin-order-code,
-.admin-platform-shell .admin-order-total { color: #23334c; font-size: 9px; font-weight: 750; white-space: nowrap; }
+.admin-platform-shell .admin-order-total { color: #23334c; font-size: 11px; font-weight: 750; white-space: nowrap; }
 .admin-platform-shell .admin-table-store,
 .admin-platform-shell .admin-table-customer,
 .admin-platform-shell .admin-table-products,
 .admin-platform-shell .admin-table-payment { min-width: 100px; display: flex; flex-direction: column; gap: 5px; }
 .admin-platform-shell .admin-table-store b,
-.admin-platform-shell .admin-table-customer b { color: #2b3a52; font-size: 9px; }
+.admin-platform-shell .admin-table-customer b { color: #2b3a52; font-size: 11px; }
 .admin-platform-shell .admin-table-store a,
-.admin-platform-shell .admin-table-customer a { color: #3676d3; font-size: 8px; }
+.admin-platform-shell .admin-table-customer a { color: #3676d3; font-size: 11px; }
 .admin-platform-shell .admin-table-products span,
-.admin-platform-shell .admin-table-payment > span { display: -webkit-box; overflow: hidden; color: #54637a; font-size: 8px; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.admin-platform-shell .admin-table-payment > span { display: -webkit-box; overflow: hidden; color: #54637a; font-size: 11px; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .admin-platform-shell .admin-table-products small,
-.admin-platform-shell .admin-table-payment small { color: #8490a2; font-size: 8px; }
+.admin-platform-shell .admin-table-payment small { color: #8490a2; font-size: 11px; }
 .admin-platform-shell .admin-table-payment small.is-paid { color: #178652; }
 .admin-platform-shell .admin-table-payment small.is-unpaid { color: #c2771e; }
-.admin-platform-shell .admin-order-time { color: #69778d; font-size: 8px; white-space: nowrap; }
+.admin-platform-shell .admin-order-time { color: #69778d; font-size: 11px; white-space: nowrap; }
 .admin-platform-shell .admin-order-details { position: relative; }
-.admin-platform-shell .admin-order-details summary { padding: 6px 9px; border: 1px solid #d7e5fb; border-radius: 7px; background: #f2f7ff; color: #216bd0; font-size: 8px; cursor: pointer; list-style: none; white-space: nowrap; }
+.admin-platform-shell .admin-order-details summary { padding: 6px 9px; border: 1px solid #d7e5fb; border-radius: 7px; background: #f2f7ff; color: #216bd0; font-size: 11px; cursor: pointer; list-style: none; white-space: nowrap; }
 .admin-platform-shell .admin-order-details summary::-webkit-details-marker { display: none; }
 .admin-platform-shell .admin-order-details[open] summary { border-color: #b5cff2; background: #e9f2ff; }
 .admin-platform-shell .admin-order-details-panel { width: min(330px, 72vw); display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding: 13px; border: 1px solid #e0e7f1; border-radius: 10px; background: #fff; box-shadow: 0 10px 28px #17243a20; }
 .admin-platform-shell .admin-order-details-panel > div { display: flex; flex-direction: column; gap: 4px; }
-.admin-platform-shell .admin-order-details-panel small { color: #8792a3; font-size: 8px; }
-.admin-platform-shell .admin-order-details-panel b { color: #35445b; font-size: 9px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-platform-shell .admin-order-details-panel small { color: #8792a3; font-size: 11px; }
+.admin-platform-shell .admin-order-details-panel b { color: #35445b; font-size: 11px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .admin-platform-shell .admin-order-detail-items ul { display: flex; flex-direction: column; gap: 6px; margin: 3px 0 0; padding: 0; list-style: none; }
-.admin-platform-shell .admin-order-detail-items li { display: flex; justify-content: space-between; gap: 12px; color: #5e6c81; font-size: 8px; }
+.admin-platform-shell .admin-order-detail-items li { display: flex; justify-content: space-between; gap: 12px; color: #5e6c81; font-size: 11px; }
 .admin-platform-shell .admin-order-detail-items li b { flex: none; color: #24334b; }
 .admin-platform-shell .admin-table-empty { padding: 45px 15px !important; color: #8994a4 !important; text-align: center; }
 .admin-platform-shell .admin-locked { border-color: #e1e8f2; border-radius: 14px; background: #fff; }
@@ -1813,11 +1813,11 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
   .admin-platform-shell .admin-primary-stat-grid > article { min-height: 100px; gap: 9px; padding: 12px 10px; border-radius: 11px; }
   .admin-platform-shell .admin-primary-stat-grid > article > span { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; }
   .admin-platform-shell .admin-primary-stat-grid b { font-size: 22px; }
-  .admin-platform-shell .admin-primary-stat-grid small { font-size: 10px; }
+  .admin-platform-shell .admin-primary-stat-grid small { font-size: 11px; }
   .admin-platform-shell .admin-primary-stat-grid em { font-size: 11px; }
   .admin-platform-shell .admin-secondary-stat-grid { gap: 8px; }
   .admin-platform-shell .admin-secondary-stat-grid > a { padding: 11px; }
-  .admin-platform-shell .admin-secondary-stat-grid > a > span { font-size: 10px; line-height: 1.35; }
+  .admin-platform-shell .admin-secondary-stat-grid > a > span { font-size: 11px; line-height: 1.35; }
   .admin-platform-shell .admin-secondary-stat-grid > a > em { font-size: 11px; }
   .admin-platform-shell .admin-secondary-stat-grid > a > b { font-size: 18px; }
   .admin-platform-shell .admin-order-filters { grid-template-columns: 1fr; }
@@ -2270,7 +2270,7 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .order-details-modal-backdrop.is-admin .status-ready,
 .order-details-modal-backdrop.is-admin .status-out_for_delivery { background: #e6f2ff; color: #3178cb; }
 .order-details-modal-backdrop.is-admin .status-completed { background: #e2f7ec; color: #178652; }
-.admin-platform-shell .order-cancellation-flag { display: block; margin-top: 5px; color: #b4533c; font-size: 8px; font-weight: 700; }
+.admin-platform-shell .order-cancellation-flag { display: block; margin-top: 5px; color: #b4533c; font-size: 11px; font-weight: 700; }
 
 @media (max-width: 760px) {
   .order-details-modal-backdrop { padding: 14px; }
@@ -2506,19 +2506,19 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .admin-platform-shell .admin-account-identity,
 .admin-platform-shell .admin-account-stores,
 .admin-platform-shell .admin-account-access { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
-.admin-platform-shell .admin-account-identity b { color: #26364f; font-size: 10px; }
-.admin-platform-shell .admin-account-identity span { overflow-wrap: anywhere; color: #53647c; font-size: 9px; }
-.admin-platform-shell .admin-account-identity small { overflow-wrap: anywhere; color: #8995a6; font-size: 7px; }
+.admin-platform-shell .admin-account-identity b { color: #26364f; font-size: 11px; }
+.admin-platform-shell .admin-account-identity span { overflow-wrap: anywhere; color: #53647c; font-size: 11px; }
+.admin-platform-shell .admin-account-identity small { overflow-wrap: anywhere; color: #8995a6; font-size: 11px; }
 .admin-platform-shell .admin-account-badges { display: flex; flex-wrap: wrap; gap: 5px; }
-.admin-platform-shell .account-role-badge { padding: 4px 7px; border: 1px solid #e3eaf3; border-radius: 99px; background: #f5f8fc; color: #58677c; font-size: 8px; font-weight: 650; white-space: nowrap; }
+.admin-platform-shell .account-role-badge { padding: 4px 7px; border: 1px solid #e3eaf3; border-radius: 99px; background: #f5f8fc; color: #58677c; font-size: 11px; font-weight: 650; white-space: nowrap; }
 .admin-platform-shell .account-role-admin { border-color: #c9dcfa; background: #eaf2ff; color: #1a63c4; }
-.admin-platform-shell .admin-account-stores span { color: #44546b; font-size: 9px; }
+.admin-platform-shell .admin-account-stores span { color: #44546b; font-size: 11px; }
 .admin-platform-shell .admin-account-stores small,
-.admin-platform-shell .admin-account-muted { color: #909bad; font-size: 8px; }
+.admin-platform-shell .admin-account-muted { color: #909bad; font-size: 11px; }
 .admin-platform-shell .admin-account-access { gap: 8px; }
 .admin-platform-shell .admin-account-access form { margin: 0; }
 .admin-platform-shell .admin-account-access button { min-height: 31px; padding: 0 10px; white-space: nowrap; }
-.admin-platform-shell .account-protected-label { color: #718097; font-size: 8px; }
+.admin-platform-shell .account-protected-label { color: #718097; font-size: 11px; }
 
 @media (max-width: 760px) {
   .admin-platform-shell .admin-content.admin-accounts-page .admin-accounts-stats { gap: 9px; overscroll-behavior-x: contain; padding-bottom: 5px; }
@@ -2528,12 +2528,12 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 
 .admin-platform-shell .admin-admin-management-card { margin-top: 18px; }
 .admin-platform-shell .admin-admin-grant-form { display: flex; align-items: flex-end; gap: 12px; padding: 16px 18px; }
-.admin-platform-shell .admin-admin-grant-form label { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 6px; color: #56647b; font-size: 9px; font-weight: 650; }
-.admin-platform-shell .admin-admin-grant-form input { height: 39px; padding: 0 11px; border: 1px solid #e1e7ef; border-radius: 8px; background: #fff; color: #26344b; font-size: 10px; }
+.admin-platform-shell .admin-admin-grant-form label { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 6px; color: #56647b; font-size: 11px; font-weight: 650; }
+.admin-platform-shell .admin-admin-grant-form input { height: 39px; padding: 0 11px; border: 1px solid #e1e7ef; border-radius: 8px; background: #fff; color: #26344b; font-size: 11px; }
 .admin-platform-shell .admin-admin-account-row { align-items: center; }
 .admin-platform-shell .admin-admin-account-row form { margin: 0; }
 .admin-platform-shell .admin-admin-account-row .admin-store-meta { gap: 14px; }
-.admin-platform-shell .admin-admin-management-note { margin: 13px 2px 0; color: #748198; font-size: 9px; line-height: 1.6; }
+.admin-platform-shell .admin-admin-management-note { margin: 13px 2px 0; color: #748198; font-size: 11px; line-height: 1.6; }
 
 @media (max-width: 760px) {
   .admin-platform-shell .admin-admin-grant-form { align-items: stretch; flex-direction: column; }
