@@ -120,9 +120,25 @@ async function publicKey(supabase: ReturnType<typeof createClient>) {
   return cached;
 }
 
+/**
+ * The registration once its worker is active. Not navigator.serviceWorker.ready: that waits for a worker
+ * whose scope covers the current page, and /dashboard (the overview) lies outside the scope /dashboard/,
+ * so it never settles there.
+ */
 async function readyRegistration() {
   const reg = await registration();
-  await navigator.serviceWorker.ready;
+  if (reg.active) return reg;
+  const worker = reg.installing ?? reg.waiting;
+  if (!worker) throw new Error("push_worker_missing");
+  await new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error("push_worker_timeout")), 15_000);
+    const check = () => {
+      if (worker.state === "activated") { window.clearTimeout(timer); resolve(); }
+      else if (worker.state === "redundant") { window.clearTimeout(timer); reject(new Error("push_worker_failed")); }
+    };
+    worker.addEventListener("statechange", check);
+    check(); // it may have activated before the listener was added
+  });
   return reg;
 }
 
