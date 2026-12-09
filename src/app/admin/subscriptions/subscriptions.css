@@ -144,28 +144,69 @@
 .admin-platform-shell .subscriptions-list .subscriptions-filter a { display: inline-flex; align-items: center; height: 40px; padding: 0 4px; color: #2563eb; font-size: 13px; font-weight: 600; }
 .admin-platform-shell .subscriptions-list :is(a, button, input):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
 
-.admin-platform-shell .subscriptions-list .subscriptions-panel { border-color: #e2e8f0; border-radius: 16px; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); }
-.admin-platform-shell .subscriptions-list .subscriptions-panel-heading h2 { color: #0f172a; font-weight: 700; }
-.admin-platform-shell .subscriptions-list .subscriptions-panel-heading p { color: #64748b; font-size: 13px; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-panel { border-color: #e2e8f0; border-radius: 16px; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-panel-heading h2 { color: #0f172a; font-weight: 700; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-panel-heading p { color: #64748b; font-size: 13px; }
 .admin-platform-shell .subscriptions-count { flex: none; padding: 6px 10px; border-radius: 8px; background: #f1f5f9; color: #475569; font-size: 12px; font-weight: 650; }
-.admin-platform-shell .subscriptions-list .subscriptions-scroll th { padding: 11px 22px; color: #64748b; font-size: 11px; font-weight: 700; letter-spacing: .05em; }
-.admin-platform-shell .subscriptions-list .subscriptions-scroll td { padding: 14px 22px; color: #334155; font-size: 14px; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-scroll th { padding: 11px 22px; color: #64748b; font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-scroll td { padding: 14px 22px; color: #334155; font-size: 14px; }
 .admin-platform-shell .subscriptions-list .subscriptions-store { color: #0f172a; font-size: 15px; font-weight: 700; }
 .admin-platform-shell .subscriptions-list .subscriptions-store:hover { color: #1b66d3; }
 .admin-platform-shell .subscriptions-list td small { margin-top: 3px; color: #64748b; font-size: 13px; }
-.admin-platform-shell .subscriptions-list .subscriptions-plan-cell { color: #0f172a !important; font-weight: 650; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-plan-cell { color: #0f172a !important; font-weight: 650; }
 .admin-platform-shell .subscriptions-list .subscriptions-action-cell { text-align: right; }
 .admin-platform-shell .subscriptions-list .subscriptions-link { color: #2563eb; font-size: 14px; font-weight: 650; }
 .admin-platform-shell .subscriptions-list .subscriptions-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-.admin-platform-shell .subscriptions-list .subscriptions-empty { color: #64748b; font-size: 14px; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-empty { color: #64748b; font-size: 14px; }
 
-.admin-platform-shell .subscriptions-list .subscriptions-pagination { align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-top: 1px solid #edf1f6; font-size: 13px; }
-.admin-platform-shell .subscriptions-list .subscriptions-pagination p { margin: 0; color: #64748b; font-size: 13px; }
-.admin-platform-shell .subscriptions-list .subscriptions-pagination > div { display: flex; align-items: center; gap: 6px; }
-.admin-platform-shell .subscriptions-list .subscriptions-pagination :is(a, span) { padding: 7px 12px; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; font-size: 13px; font-weight: 650; }
-.admin-platform-shell .subscriptions-list .subscriptions-pagination a:hover { border-color: #b6cfee; color: #1b66d3; }
-.admin-platform-shell .subscriptions-list .subscriptions-pagination span[aria-disabled] { color: #94a3b8; }
-.admin-platform-shell .subscriptions-list .subscriptions-pagination .is-current { border-color: #1b66d3; background: #1b66d3; color: #fff; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-pagination { align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-top: 1px solid #edf1f6; font-size: 13px; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-pagination p { margin: 0; color: #64748b; font-size: 13px; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-pagination > div { display: flex; align-items: center; gap: 6px; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-pagination :is(a, span):not(.is-current) { padding: 7px 12px; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; font-size: 13px; font-weight: 650; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-pagination a:hover { border-color: #b6cfee; color: #1b66d3; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-pagination span[aria-disabled] { color: #94a3b8; }
+.admin-platform-shell :is(.subscriptions-list, .subscription-detail) .subscriptions-pagination .is-current { padding: 7px 12px; border: 1px solid #1b66d3; border-radius: 8px; font-size: 13px; font-weight: 650; border-color: #1b66d3; background: #1b66d3; color: #fff; }
 
 .admin-platform-shell .subscriptions-page > p.subscriptions-note { margin-top: 16px; font-size: 13px; }
 .admin-platform-shell .subscriptions-page > p.subscriptions-note > span[aria-hidden] svg { width: 18px; height: 18px; }
+
+/* ==========================================================================
+   Detail page (/admin/subscriptions/[storeId], 2026-12-09): flat cards and DESIGN.md tokens,
+   same as the list page. Scoped to .subscription-detail.
+   ========================================================================== */
+.admin-platform-shell .subscription-detail .subscriptions-back { display: inline-flex; margin-bottom: 16px; color: #475569; font-size: 13px; font-weight: 600; }
+.admin-platform-shell .subscription-detail .subscriptions-back:hover { color: #1b66d3; }
+.admin-platform-shell .subscription-detail .subscription-hero { gap: 20px; padding: 22px 24px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); }
+.admin-platform-shell .subscription-detail .subscription-hero > span.subscription-hero-mark { width: 64px; height: 64px; border-radius: 16px; background: #1b66d3; color: #fff; font-size: 26px; font-weight: 750; box-shadow: none; }
+.admin-platform-shell .subscription-detail .subscription-hero small { color: #64748b; font-size: 11px; font-weight: 600; letter-spacing: .08em; }
+.admin-platform-shell .subscription-detail .subscription-hero-main h1 { color: #132c4c; font-size: 24px; font-weight: 750; }
+.admin-platform-shell .subscription-detail .subscription-hero-main p { color: #475569; font-size: 14px; }
+.admin-platform-shell .subscription-detail .subscription-hero-plan { border-color: #e2e8f0; border-radius: 12px; background: #f8fafc; }
+.admin-platform-shell .subscription-detail .subscription-hero-plan-top b { color: #0f172a; font-weight: 700; }
+.admin-platform-shell .subscription-detail .subscription-hero-plan p { color: #475569; font-size: 14px; }
+.admin-platform-shell .subscription-detail .subscription-progress { height: 6px; background: #e2e8f0; }
+.admin-platform-shell .subscription-detail .subscription-progress span { background: #16a34a; }
+.admin-platform-shell .subscription-detail .subscription-hero-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; border-radius: 8px; font-size: 14px; font-weight: 650; transition: background .15s, border-color .15s; }
+.admin-platform-shell .subscription-detail .subscription-hero-actions a:not(.is-primary) { border-color: #d5e1ef; color: #2563eb; }
+.admin-platform-shell .subscription-detail .subscription-hero-actions a:not(.is-primary):hover { border-color: #a9c8f2; background: #eff6ff; }
+.admin-platform-shell .subscription-detail .subscription-hero-actions a.is-primary { border-color: #1b66d3; background: #1b66d3; color: #fff; box-shadow: none; }
+.admin-platform-shell .subscription-detail .subscription-hero-actions a.is-primary:hover { border-color: #1458bd; background: #1458bd; }
+
+.admin-platform-shell .subscription-detail .subscription-summary { gap: 16px; margin: 20px 0; }
+.admin-platform-shell .subscription-detail .subscription-summary article { border-color: #e2e8f0; border-radius: 16px; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); }
+.admin-platform-shell .subscription-detail .subscription-summary small { color: #475569; font-size: 13px; }
+.admin-platform-shell .subscription-detail .subscription-summary b { color: #0f172a; font-weight: 750; }
+.admin-platform-shell .subscription-detail .subscription-summary em { color: #64748b; }
+
+.admin-platform-shell .subscription-detail .subscriptions-panel { margin-bottom: 20px; }
+.admin-platform-shell .subscription-detail .subscriptions-panel-heading > a { border-color: #d5e1ef; border-radius: 8px; color: #2563eb; font-size: 13px; font-weight: 650; }
+.admin-platform-shell .subscription-detail .subscriptions-panel-heading > a:hover { border-color: #a9c8f2; background: #eff6ff; }
+.admin-platform-shell .subscription-detail .subscription-grant-form label { color: #334155; font-size: 13px; font-weight: 600; }
+.admin-platform-shell .subscription-detail .subscription-grant-form :is(input, select) { min-height: 40px; padding: 0 12px; border-color: #e1e7ef; border-radius: 8px; background: #fff; color: #0f172a; font-size: 14px; }
+.admin-platform-shell .subscription-detail .subscription-grant-form :is(input, select):focus { border-color: #86b3ef; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18); }
+.admin-platform-shell .subscription-detail .subscription-grant-form button { min-height: 40px; border-radius: 8px; background: #1b66d3; font-size: 14px; font-weight: 650; box-shadow: none; transition: background .15s; }
+.admin-platform-shell .subscription-detail .subscription-grant-form button:hover { background: #1458bd; }
+.admin-platform-shell .subscription-detail :is(a, button, input, select):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.admin-platform-shell .subscription-detail .subscriptions-amount { color: #0f172a; font-weight: 750; }
+.admin-platform-shell .subscription-detail .subscription-type { padding: 4px 10px; border-radius: 999px; font-weight: 650; }
+.admin-platform-shell .subscription-detail td code { font-size: 13px; }

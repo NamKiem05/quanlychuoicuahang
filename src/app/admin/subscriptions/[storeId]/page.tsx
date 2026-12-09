@@ -69,7 +69,7 @@ export default async function SubscriptionDetail({ params, searchParams }: { par
   const statusTone = active ? "ok" : plan ? "bad" : "muted";
   const left = active ? daysLeft(plan?.valid_until) : 0;
   const used = active ? periodUsed(plan?.valid_from, plan?.valid_until) : null;
-  return <main className="admin-content subscriptions-page"><Link className="subscriptions-back" href="/admin/subscriptions">← Danh sách đăng ký</Link>
+  return <main className="admin-content subscriptions-page subscription-detail"><Link className="subscriptions-back" href="/admin/subscriptions">← Danh sách đăng ký</Link>
     <header className="subscription-hero">
       <span className="subscription-hero-mark" aria-hidden="true">{store.name.trim().charAt(0).toLocaleUpperCase("vi-VN")}</span>
       <div className="subscription-hero-main">
@@ -89,7 +89,7 @@ export default async function SubscriptionDetail({ params, searchParams }: { par
         {!active && plan && <p>Hết hạn từ {date(plan.valid_until)}</p>}
       </div>
       <div className="subscription-hero-actions">
-        {store.billing_owner_id && canManage && <a className="is-primary" href="#tang-thoi-gian">+ Tặng thời gian</a>}
+        {store.billing_owner_id && canManage && <a className="is-primary" href="#tang-thoi-gian"><SidebarIcon name="gift" />Tặng thời gian</a>}
         <Link href={`/admin/stores/${store.id}`}>Hồ sơ cửa hàng ↗</Link>
       </div>
     </header>
@@ -114,8 +114,8 @@ export default async function SubscriptionDetail({ params, searchParams }: { par
         const late = item.paid_at && item.upgrade_expires_at && Date.parse(item.paid_at) >= Date.parse(item.upgrade_expires_at);
         return <tr key={item.id}><td className="subscriptions-plan-cell">{planName(item.plan)}</td><td><span className="subscription-type" data-kind={item.is_admin_grant ? "grant" : item.is_trial ? "trial" : item.upgrade_amount_vnd != null ? "upgrade" : "buy"}>{item.is_admin_grant ? "Admin tặng" : item.is_trial ? "Dùng thử" : item.upgrade_amount_vnd != null ? "Nâng cấp" : "Mua mới / gia hạn"}</span>{item.is_admin_grant && item.grant_reason && <small title={item.grant_reason}>{item.grant_reason}</small>}</td><td className="subscriptions-amount">{formatPlanAmount(item.received_amount_vnd ?? item.upgrade_amount_vnd ?? item.amount_vnd)}</td><td><span className="subscription-pill" data-tone={late ? "bad" : statusTones[item.status] ?? "muted"}>{late ? "Cần đối soát" : statuses[item.status] ?? item.status}</span></td><td>{date(item.created_at)}</td><td>{date(item.paid_at)}</td><td>{item.valid_from ? <>{date(item.valid_from)}<small>→ {date(item.valid_until)}</small></> : date(item.valid_until)}</td><td><code>{item.transfer_code}</code></td></tr>;
       })}</tbody></table></div>}
-      {history && !history.error && (page > 1 || start + pageSize < (history.count ?? 0)) && <nav className="subscriptions-pagination" aria-label="Phân trang lịch sử">{page > 1 && <Link href={`/admin/subscriptions/${store.id}?page=${page - 1}`}>← Trang trước</Link>}<span>Trang {page}</span>{start + pageSize < (history.count ?? 0) && <Link href={`/admin/subscriptions/${store.id}?page=${page + 1}`}>Trang sau →</Link>}</nav>}
+      {history && !history.error && (page > 1 || start + pageSize < (history.count ?? 0)) && <nav className="subscriptions-pagination" aria-label="Phân trang lịch sử"><p>Hiển thị {(start + 1).toLocaleString("vi-VN")}–{Math.min(start + pageSize, history.count ?? 0).toLocaleString("vi-VN")} trong {(history.count ?? 0).toLocaleString("vi-VN")} giao dịch</p><div>{page > 1 ? <Link href={`/admin/subscriptions/${store.id}?page=${page - 1}`} rel="prev">← Trước</Link> : <span aria-disabled="true">← Trước</span>}<span className="is-current" aria-current="page">Trang {page}</span>{start + pageSize < (history.count ?? 0) ? <Link href={`/admin/subscriptions/${store.id}?page=${page + 1}`} rel="next">Tiếp →</Link> : <span aria-disabled="true">Tiếp →</span>}</div></nav>}
     </section>
-    <p className="subscriptions-note"><span aria-hidden="true">ⓘ</span><span><strong>Chưa hỗ trợ:</strong> hủy, tạm dừng hoặc rút ngắn gói đang chạy. Tiền khách trả nhưng chưa kích hoạt được gói được xử lý tại <Link href="/admin/plan-payments#doi-soat">Thanh toán & giao dịch → Cần đối soát</Link>.</span></p>
+    <p className="subscriptions-note"><span aria-hidden="true"><SidebarIcon name="info" /></span><span><strong>Chưa hỗ trợ:</strong> hủy, tạm dừng hoặc rút ngắn gói đang chạy. Tiền khách trả nhưng chưa kích hoạt được gói được xử lý tại <Link href="/admin/plan-payments#doi-soat">Thanh toán & giao dịch → Cần đối soát</Link>.</span></p>
   </main>;
 }

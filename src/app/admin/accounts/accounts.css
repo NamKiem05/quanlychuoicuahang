@@ -110,10 +110,10 @@
 .admin-platform-shell .accounts-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-top: 1px solid #edf1f6; }
 .admin-platform-shell .accounts-pagination p { margin: 0; color: #64748b; font-size: 13px; }
 .admin-platform-shell .accounts-pagination > div { display: flex; align-items: center; gap: 6px; }
-.admin-platform-shell .accounts-pagination :is(a, span) { padding: 7px 12px; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; font-size: 13px; font-weight: 650; text-decoration: none; }
+.admin-platform-shell .accounts-pagination :is(a, span):not(.is-current) { padding: 7px 12px; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; font-size: 13px; font-weight: 650; text-decoration: none; }
 .admin-platform-shell .accounts-pagination a:hover { border-color: #b6cfee; color: #1f66c7; }
 .admin-platform-shell .accounts-pagination span[aria-disabled] { color: #94a3b8; }
-.admin-platform-shell .accounts-pagination .is-current { border-color: #1b66d3; background: #1b66d3; color: #fff; }
+.admin-platform-shell .accounts-pagination .is-current { padding: 7px 12px; border: 1px solid #1b66d3; border-radius: 8px; font-size: 13px; font-weight: 650; text-decoration: none; border-color: #1b66d3; background: #1b66d3; color: #fff; }
 
 @media (max-width: 1280px) {
   .admin-platform-shell .accounts-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
