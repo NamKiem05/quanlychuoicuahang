@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { AuthUser } from "@supabase/supabase-js";
 import Toast from "@/components/ui/toast";
 import AccountAvatar from "@/components/ui/account-avatar";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import { socialAvatarUrl } from "@/lib/auth/social-avatar";
 import { accountDisplayName, socialProfileName } from "@/lib/auth/social-name";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -179,11 +180,11 @@ export default async function AdminAccountsPage({ searchParams }: PageProps<"/ad
   const count = (value: number) => value.toLocaleString("vi-VN");
   const onlyFilter = (key: keyof AccountFilters, value: string) => !filters.search && (key === "status" ? filters.status === value && !filters.role : filters.role === value && !filters.status);
   const statCards = [
-    { label: "Tổng tài khoản", value: count(stats.total), note: stats.recent ? `+${count(stats.recent)} trong 7 ngày qua` : "Không có tài khoản mới trong 7 ngày", icon: "♙", tone: "blue", href: accountsHref({ sort: filters.sort }), current: !filtered },
-    { label: "Chủ cửa hàng", value: storeRoles ? count(stats.owner) : "—", note: "Sở hữu ít nhất một cửa hàng", icon: "⌂", tone: "green", href: accountsHref({ role: "owner", sort: filters.sort }), current: onlyFilter("role", "owner") },
-    { label: "Nhân viên cửa hàng", value: storeRoles ? count(stats.staff) : "—", note: "Được mời vào cửa hàng", icon: "✦", tone: "purple", href: accountsHref({ role: "staff", sort: filters.sort }), current: onlyFilter("role", "staff") },
-    { label: "Người mua", value: storeRoles ? count(stats.buyer) : "—", note: "Chưa thuộc cửa hàng nào", icon: "◎", tone: "orange", href: accountsHref({ role: "buyer", sort: filters.sort }), current: onlyFilter("role", "buyer") },
-    { label: "Đã khóa", value: count(stats.suspended), note: "Không thể đăng nhập", icon: "⊘", tone: "red", href: accountsHref({ status: "suspended", sort: filters.sort }), current: onlyFilter("status", "suspended") },
+    { label: "Tổng tài khoản", value: count(stats.total), note: stats.recent ? `+${count(stats.recent)} trong 7 ngày qua` : "Không có tài khoản mới trong 7 ngày", icon: "accounts" as const, tone: "blue", href: accountsHref({ sort: filters.sort }), current: !filtered },
+    { label: "Chủ cửa hàng", value: storeRoles ? count(stats.owner) : "—", note: "Sở hữu ít nhất một cửa hàng", icon: "store" as const, tone: "green", href: accountsHref({ role: "owner", sort: filters.sort }), current: onlyFilter("role", "owner") },
+    { label: "Nhân viên cửa hàng", value: storeRoles ? count(stats.staff) : "—", note: "Được mời vào cửa hàng", icon: "kitchen" as const, tone: "purple", href: accountsHref({ role: "staff", sort: filters.sort }), current: onlyFilter("role", "staff") },
+    { label: "Người mua", value: storeRoles ? count(stats.buyer) : "—", note: "Chưa thuộc cửa hàng nào", icon: "bag" as const, tone: "orange", href: accountsHref({ role: "buyer", sort: filters.sort }), current: onlyFilter("role", "buyer") },
+    { label: "Đã khóa", value: count(stats.suspended), note: "Không thể đăng nhập", icon: "lock" as const, tone: "red", href: accountsHref({ status: "suspended", sort: filters.sort }), current: onlyFilter("status", "suspended") },
   ];
 
   return (
@@ -196,7 +197,7 @@ export default async function AdminAccountsPage({ searchParams }: PageProps<"/ad
         </div>
         <div className="accounts-heading-actions">
           <Link className="accounts-secondary-button" href="/admin/admins">Quản trị viên <span>{count(adminRowsResult.data?.length ?? 0)}</span></Link>
-          {canManage && <Link className="accounts-create-button" href="/admin/accounts/new"><span aria-hidden="true">+</span> Tạo tài khoản chủ cửa hàng</Link>}
+          {canManage && <Link className="accounts-create-button" href="/admin/accounts/new"><SidebarIcon name="plus" /> Tạo tài khoản chủ cửa hàng</Link>}
         </div>
       </header>
       <Toast message={message?.text} variant={message?.variant} />
@@ -204,7 +205,7 @@ export default async function AdminAccountsPage({ searchParams }: PageProps<"/ad
 
       <section className="accounts-stats" aria-label="Thống kê tài khoản toàn hệ thống">
         {statCards.map((card) => <Link className={`accounts-stat is-${card.tone}`} href={card.href} key={card.label} aria-current={card.current ? "true" : undefined}>
-          <span className="accounts-stat-icon" aria-hidden="true">{card.icon}</span>
+          <span className="accounts-stat-icon" aria-hidden="true"><SidebarIcon name={card.icon} /></span>
           <span className="accounts-stat-copy"><small>{card.label}</small><strong>{card.value}</strong><span>{card.note}</span></span>
         </Link>)}
       </section>
@@ -217,7 +218,7 @@ export default async function AdminAccountsPage({ searchParams }: PageProps<"/ad
 
       <form className="accounts-filters" method="get" role="search">
         <label className="accounts-search"><span>Tìm tài khoản</span>
-          <span className="accounts-search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" maxLength={80} defaultValue={filters.search} placeholder="Tên, email, số điện thoại hoặc mã tài khoản" /></span>
+          <span className="accounts-search-field"><SidebarIcon name="search" /><input type="search" name="q" maxLength={80} defaultValue={filters.search} placeholder="Tên, email, số điện thoại hoặc mã tài khoản" /></span>
         </label>
         <label><span>Trạng thái</span><select name="status" defaultValue={filters.status}>
           <option value="">Tất cả trạng thái</option>
@@ -270,7 +271,7 @@ export default async function AdminAccountsPage({ searchParams }: PageProps<"/ad
             })}
           </ul>
         </> : <div className="accounts-empty">
-          <span aria-hidden="true">♙</span>
+          <span aria-hidden="true"><SidebarIcon name="accounts" /></span>
           <b>{filtered ? "Không tìm thấy tài khoản phù hợp" : "Chưa có tài khoản nào"}</b>
           <p>{filtered ? "Thử từ khóa khác hoặc xóa bộ lọc." : "Tài khoản mới sẽ xuất hiện tại đây sau khi người dùng đăng ký."}</p>
           {filtered && <Link href={accountsHref({ sort: filters.sort })}>Xóa bộ lọc</Link>}
