@@ -1050,7 +1050,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
         <div className="storefront-banner" style={{ order: contentOrder("hero") }}>
           {covers.length ? (<>
             {store.managedTheme?.headline && <h2 className="theme-live-headline">{store.managedTheme.headline}</h2>}
-            {/* The owner's banners (1600 × 480) take the whole hero, as their own artwork usually carries the text. */}
+            {/* The owner's banners (suggested 1600 × 800) take the whole hero, as their own artwork usually carries the text. */}
             <StoreBannerSlideshow key={covers.join("|")} urls={covers} storeName={store.name} href="#menu" onOpenMenu={() => resetMenu(true)} />
           </>) : (
           <div className="storefront-banner-fallback sf-hero">

@@ -310,7 +310,7 @@ export default function AppearanceForm({
             <div className="appearance-banner-images" id="banner-settings">
               <div className="appearance-image-copy">
                 <b>Banner cửa hàng · {bannerUrls.filter(Boolean).length}/{bannerLimit} ảnh</b>
-                <span>Ảnh ngang 1600 × 480 px. Nhiều ảnh sẽ tự chuyển slide mỗi 5 giây.</span>
+                <span>Ảnh ngang 1600 × 800 px. Nhiều ảnh sẽ tự chuyển slide mỗi 5 giây.</span>
               </div>
               {bannerLimit === 1 && <p className="dashboard-help" role="status">Chạy migration 202611180001_store_banner_slideshow.sql để tải tối đa 3 ảnh.</p>}
               {bannerUrls.map((url, index) => (
