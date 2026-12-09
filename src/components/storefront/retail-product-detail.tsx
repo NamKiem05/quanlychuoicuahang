@@ -12,7 +12,8 @@ type Props = { appearance?: ProductDetailAppearance; previewSelection?: ProductD
 const money=(value:number)=>`${value.toLocaleString("vi-VN")}₫`;
 export default function RetailProductDetail({appearance,previewSelection,product,store,reviews,related,acceptsOrders,onBack,onRelated,onConfirm}:Props) {
   const [variant,setVariant]=useState<RetailVariant | null>(null);const [selected,setSelected]=useState<Record<string,string[]>>({});const [quantity,setQuantity]=useState(1);const [message,setMessage]=useState("");
-  const matched=reviews.filter(review=>review.likedProductIds.includes(product.id)), average=matched.length ? matched.reduce((sum,review)=>sum+review.rating,0)/matched.length : null;
+  // Reviews rate a whole order, not one product, so a live retail product page shows none; the theme editor preview keeps its samples.
+  const matched:StorefrontReview[]=previewSelection ? reviews : [], average=matched.length ? matched.reduce((sum,review)=>sum+review.rating,0)/matched.length : null;
   const adjustment=product.optionGroups.flatMap(group=>group.options.filter(option=>(selected[group.id]??[]).includes(option.id))).reduce((sum,option)=>sum+option.price_adjustment_vnd,0);
   const limit=Math.min(20, product.variants?.length ? (variant?.stock ?? 0) : (product.stock_quantity ?? 20));
   function choose(group:StorefrontProduct["optionGroups"][number], id:string) { setSelected(current=>{const values=current[group.id]??[];if(group.selection_mode==="single")return {...current,[group.id]:values.includes(id)&&group.min_selections===0?[]:[id]};if(values.includes(id))return {...current,[group.id]:values.filter(x=>x!==id)};return values.length>=group.max_selections?current:{...current,[group.id]:[...values,id]};});setMessage(""); }

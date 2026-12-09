@@ -49,8 +49,6 @@
 .mrv-who span { color: #64748b; font-size: 13px; font-variant-numeric: tabular-nums; }
 .mrv-body { max-width: 72ch; margin: 2px 0 0; color: #1e293b; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
 .mrv-body.is-empty { color: #64748b; font-size: 14px; font-style: italic; }
-.mrv-liked { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
-.mrv-liked li { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; background: #f1f5f9; color: #334155; font-size: 13px; }
 .mrv-note { margin: 0; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
 .mrv-note.is-pending { background: #fff7ed; color: #9a3412; }
 .mrv-note.is-kept { background: #f1f5f9; color: #334155; }

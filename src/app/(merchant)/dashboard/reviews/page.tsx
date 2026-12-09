@@ -12,9 +12,8 @@ export const metadata: Metadata = { title: "Đánh giá | Quản lý cửa hàng
 
 type ReviewRow = {
   id: string;
-  /** One review per order (migration 202612090010): the order code and the dishes the guest liked. */
+  /** One review per order (migration 202612090010). */
   orders: { public_code: string } | null;
-  review_liked_items: { product_name_snapshot: string }[] | null;
   display_name: string;
   rating: number;
   body: string;
@@ -63,7 +62,7 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
   if (!store) redirect("/dashboard");
 
   const { data, error } = await supabase.from("reviews")
-    .select("id, orders(public_code), review_liked_items(product_name_snapshot), display_name, rating, body, status, created_at, owner_reply, owner_replied_at, report_status, report_reason")
+    .select("id, orders(public_code), display_name, rating, body, status, created_at, owner_reply, owner_replied_at, report_status, report_reason")
     .eq("store_id", store.id).order("created_at", { ascending: false }).limit(300);
   // orders(...) is many-to-one, so PostgREST returns one object, not the array the inferred type says.
   const reviews = (data ?? []) as unknown as ReviewRow[];
@@ -136,7 +135,6 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
           <div className="mrv-list">
             {shown.map((review) => {
               const note = reportNote(review);
-              const liked = [...new Set((review.review_liked_items ?? []).map((item) => item.product_name_snapshot))];
               return (
                 <article className={`mrv-item${review.status === "hidden" ? " is-hidden" : ""}`} id={`review-${review.id}`} key={review.id}>
                   <header>
@@ -149,11 +147,6 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
                     <span>{review.orders ? `Đơn ${review.orders.public_code}` : "Đơn hàng"} · <time dateTime={review.created_at}>{formatDate(review.created_at)}</time></span>
                   </p>
                   {review.body ? <p className="mrv-body">{review.body}</p> : <p className="mrv-body is-empty">Khách chỉ chấm sao, không viết nhận xét.</p>}
-                  {liked.length > 0 && (
-                    <ul className="mrv-liked" aria-label="Món khách khen ngon">
-                      {liked.map((name) => <li key={name}><span aria-hidden="true">👍</span>{name}</li>)}
-                    </ul>
-                  )}
                   {note && <p className={`mrv-note ${note.tone}`}>{note.text}</p>}
                   {review.owner_reply && (
                     <div className="mrv-reply">

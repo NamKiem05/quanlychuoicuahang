@@ -20,9 +20,8 @@ const messages: Record<string, string> = {
 type ReviewRow = {
   id: string;
   store_id: string;
-  /** One review per order (migration 202612090010): the order code and the dishes the guest liked. */
+  /** One review per order (migration 202612090010). */
   orders: { public_code: string } | null;
-  review_liked_items: { product_name_snapshot: string }[] | null;
   display_name: string;
   rating: number;
   body: string;
@@ -47,7 +46,7 @@ export default async function AdminReviewsPage({ searchParams }: PageProps<"/adm
 
   let reviewQuery = supabase
     .from("reviews")
-    .select("id, store_id, orders(public_code), review_liked_items(product_name_snapshot), display_name, rating, body, status, created_at, owner_reply, report_status, report_reason, report_note, reported_at");
+    .select("id, store_id, orders(public_code), display_name, rating, body, status, created_at, owner_reply, report_status, report_reason, report_note, reported_at");
   reviewQuery = showAll
     ? reviewQuery.order("created_at", { ascending: false })
     : reviewQuery.eq("report_status", "pending").order("reported_at", { ascending: true });
@@ -94,7 +93,6 @@ export default async function AdminReviewsPage({ searchParams }: PageProps<"/adm
                 <small>{store?.name ?? "Cửa hàng"} · {review.display_name} · {formatDate(review.created_at)}</small>
               </header>
               <p className="admin-review-body">{review.body || <em>Khách chỉ chấm sao.</em>}</p>
-              {Boolean(review.review_liked_items?.length) && <p className="admin-review-liked"><span>Khen ngon:</span> {[...new Set(review.review_liked_items!.map((item) => item.product_name_snapshot))].join(", ")}</p>}
               {review.owner_reply && <p className="admin-review-reply"><b>Quán trả lời:</b> {review.owner_reply}</p>}
               {review.report_status !== "none" && (
                 <div className={`admin-review-report${pending ? " is-pending" : ""}`}>

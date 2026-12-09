@@ -109,7 +109,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     }),
     supabase
       .from("reviews")
-      .select("id, display_name, rating, body, created_at, owner_reply, review_liked_items(product_id, product_name_snapshot)")
+      .select("id, display_name, rating, body, created_at, owner_reply")
       .eq("store_id", store.id)
       .eq("status", "published")
       .order("created_at", { ascending: false })
@@ -214,8 +214,6 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
   // Shown only while the reviews feature is on (src/lib/mvp-features.ts).
   const reviews: StorefrontReview[] = (featureEnabled("reviews") ? reviewRows ?? [] : []).map((review) => ({
     id: review.id,
-    likedProductIds: (review.review_liked_items ?? []).flatMap((item) => item.product_id ? [item.product_id] : []),
-    likedDishes: [...new Set((review.review_liked_items ?? []).map((item) => item.product_name_snapshot))],
     displayName: review.display_name,
     rating: review.rating,
     body: review.body,

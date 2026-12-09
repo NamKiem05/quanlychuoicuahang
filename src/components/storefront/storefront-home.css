@@ -114,7 +114,6 @@
 .storefront-home .review-summary-bars li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .storefront-home .review-summary-track { height: 8px; overflow: hidden; border-radius: 999px; background: #eef1f5; }
 .storefront-home .review-summary-track > span { display: block; height: 100%; border-radius: inherit; background: #f5a524; }
-.storefront-review-image { width: clamp(54px, 8vw, 88px); height: auto; flex: none; aspect-ratio: 1; border-radius: 8px; object-fit: cover; }
 .storefront-home > .story-strip { min-height: 0; flex-wrap: wrap; margin-inline: var(--storefront-gutter); padding: 18px; border: 0; background: transparent; }
 .storefront-home .story-strip h2 { margin: 0; color: var(--green); font-size: clamp(17px, 2.5vw, 21px); font-weight: 700; }
 .storefront-home .story-strip p, .storefront-home .story-strip > a { color: var(--storefront-muted); font-size: 13px; }

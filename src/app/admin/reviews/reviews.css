@@ -15,8 +15,6 @@
 .admin-platform-shell .admin-review-stars > span { color: #d6dbe3; }
 .admin-platform-shell .admin-review-body { margin: 0; color: #334155; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .admin-platform-shell .admin-review-body em { color: #64748b; }
-.admin-platform-shell .admin-review-liked { margin: 0; color: #334155; font-size: 13px; }
-.admin-platform-shell .admin-review-liked span { color: #64748b; }
 .admin-platform-shell .admin-review-reply { margin: 0; padding: 9px 12px; border-left: 3px solid #e2e8f0; color: #475569; font-size: 13px; line-height: 1.5; }
 .admin-platform-shell .admin-review-report { display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; background: #f1f5f9; color: #334155; font-size: 13px; line-height: 1.5; }
 .admin-platform-shell .admin-review-report.is-pending { background: #fff7ed; color: #9a3412; }

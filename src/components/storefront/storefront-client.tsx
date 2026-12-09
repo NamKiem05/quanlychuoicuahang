@@ -68,9 +68,6 @@ export type StorefrontProduct = {
 /** One guest's review of a whole order (migration 202612090010). */
 export type StorefrontReview = {
   id: string;
-  /** Dishes the guest marked as tasty, still on the menu or not. */
-  likedProductIds: string[];
-  likedDishes: string[];
   displayName: string;
   rating: number;
   body: string;
@@ -1196,17 +1193,14 @@ export default function StorefrontClient({ store, categories, products, bestsell
           {reviews.length > 0 ? (
             <div className="review-grid" id="storefront-review-list">
               {reviews.slice(0, showAllReviews ? 12 : 1).map((review) => {
-                const image = review.likedProductIds.map((id) => products.find((product) => product.id === id)?.image).find(Boolean);
                 return (
                   <article className="public-review-card" key={review.id}>
                     <div>
                       <div className="public-review-stars" aria-label={`${review.rating} trên 5 sao`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</div>
-                      {review.likedDishes.length > 0 && <b className="public-review-liked">Khen ngon: {review.likedDishes.join(", ")}</b>}
                       {review.body && <p>{review.body}</p>}
                       <footer><span>{review.displayName}</span><time dateTime={review.createdAt}>{new Date(review.createdAt).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time></footer>
                       {review.ownerReply && <p className="public-review-reply"><b>Phản hồi từ {store.name}</b>{review.ownerReply}</p>}
                     </div>
-                    {image && <Image className="storefront-review-image" src={image} width={88} height={88} alt="" unoptimized />}
                   </article>
                 );
               })}

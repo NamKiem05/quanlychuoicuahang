@@ -26,7 +26,6 @@ export type OrderReview = {
   body: string;
   status: "pending" | "published" | "hidden";
   owner_reply: string | null;
-  liked_item_ids: string[];
 };
 export type TrackedOrder = {
   public_code: string;
