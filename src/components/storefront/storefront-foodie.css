@@ -163,9 +163,9 @@ body:has(main.storefront-home:not(.is-retail)) { background: #fff; }
 }
 
 /* "Món ăn nổi bật": one row that scrolls sideways. A part of the next card stays in view so the row
-   reads as scrollable: 3.3 cards on tablets, 2.2 on phones; computers keep the 4-column card width. */
+   reads as scrollable (about 4.3 cards on computers, 3.3 on tablets, 2.2 on phones; up to 8 dishes, migration 202612090008). */
 .storefront-home .product-grid.sf-dish-scroller { --sf-scroller-gap: clamp(10px, 1.6vw, 20px); display: flex; gap: var(--sf-scroller-gap); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; margin-inline: calc(var(--storefront-gutter) * -1); padding: 4px var(--storefront-gutter) 14px; scroll-padding-inline: var(--storefront-gutter); scrollbar-width: thin; scrollbar-color: var(--storefront-line) transparent; }
-.storefront-home .product-grid.sf-dish-scroller > * { flex: 0 0 calc((100% - 3 * var(--sf-scroller-gap)) / 4); min-width: 0; scroll-snap-align: start; }
+.storefront-home .product-grid.sf-dish-scroller > * { flex: 0 0 calc((100% - 4 * var(--sf-scroller-gap)) / 4.3); min-width: 0; scroll-snap-align: start; }
 @media (max-width: 960px) {
   .storefront-home .product-grid.sf-dish-scroller > * { flex-basis: calc((100% - 3 * var(--sf-scroller-gap)) / 3.3); }
 }
