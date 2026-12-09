@@ -1013,10 +1013,10 @@ export default function StorefrontClient({ store, categories, products, bestsell
       <header className={`site-header${headerScrolled ? " is-scrolled" : ""}${mobileSearchOpen ? " is-search-open" : ""}`}>
         <h1 className="storefront-brand-heading">
           <a className="brand" href={homeLink} onClick={ordersView ? undefined : () => resetMenu(false)}>
+            {/* An uploaded logo stands in for the name, as shop logos usually carry it. */}
             {store.logo_url
-              ? <Image className="brand-logo-image" src={store.logo_url} alt="" width={44} height={44} unoptimized />
-              : <span className="brand-mark" aria-hidden="true">{store.name.trim().charAt(0).toUpperCase()}</span>}
-            <span className="brand-name">{store.name}</span>
+              ? <Image className="brand-logo-full" src={store.logo_url} alt={store.name} width={220} height={44} unoptimized />
+              : <><span className="brand-mark" aria-hidden="true">{store.name.trim().charAt(0).toUpperCase()}</span><span className="brand-name">{store.name}</span></>}
           </a>
         </h1>
         <nav className="main-nav" aria-label="Điều hướng chính">
@@ -1252,8 +1252,8 @@ export default function StorefrontClient({ store, categories, products, bestsell
         <div className="storefront-footer-top">
           <div className="storefront-footer-brand">
             <a className="brand footer-brand" href={homeLink}>{store.logo_url
-              ? <Image className="brand-logo-image" src={store.logo_url} alt={`Logo ${store.name}`} width={38} height={38} unoptimized />
-              : <span className="brand-mark">{store.name.trim().charAt(0).toUpperCase()}</span>}<span className="brand-name">{store.name}</span></a>
+              ? <Image className="brand-logo-full" src={store.logo_url} alt={store.name} width={180} height={36} unoptimized />
+              : <><span className="brand-mark">{store.name.trim().charAt(0).toUpperCase()}</span><span className="brand-name">{store.name}</span></>}</a>
             {store.address && <p>{store.address}</p>}
           </div>
           <nav aria-label="Đặt món">

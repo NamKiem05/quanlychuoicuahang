@@ -306,7 +306,7 @@ export default function AppearanceForm({
             <p>Logo và ảnh bìa sẽ xuất hiện trên trang bán hàng của bạn.</p>
           </div>
           <div className="appearance-images">
-            <AppearanceImageField storeId={storeId} kind="logo" label="Logo cửa hàng" hint="Ảnh vuông sẽ hiển thị cạnh tên quán." value={logoUrl} savedUrls={initialLogoUrl ? [initialLogoUrl] : []} onChange={setLogoUrl} onUploadingChange={(value) => onUploadingChange("logo", value)} />
+            <AppearanceImageField storeId={storeId} kind="logo" label="Logo cửa hàng" hint="Logo sẽ thay cho tên quán ở đầu trang, nên dùng ảnh có sẵn tên quán. Ảnh nền trong suốt (PNG) sẽ đẹp nhất." value={logoUrl} savedUrls={initialLogoUrl ? [initialLogoUrl] : []} onChange={setLogoUrl} onUploadingChange={(value) => onUploadingChange("logo", value)} />
             <div className="appearance-banner-images" id="banner-settings">
               <div className="appearance-image-copy">
                 <b>Banner cửa hàng · {bannerUrls.filter(Boolean).length}/{bannerLimit} ảnh</b>
@@ -425,8 +425,9 @@ export default function AppearanceForm({
           {/* A small copy of the storefront (header, hero, menu, reviews, about) in the chosen colours. */}
           <div className="apv">
             <div className="apv-header">
-              <span className="apv-logo">{logoUrl ? <Image src={logoUrl} alt="" width={28} height={28} unoptimized /> : storeName.trim().charAt(0).toUpperCase()}</span>
-              <b>{storeName}</b>
+              {logoUrl
+                ? <Image className="apv-logo-full" src={logoUrl} alt="" width={110} height={24} unoptimized />
+                : <><span className="apv-logo">{storeName.trim().charAt(0).toUpperCase()}</span><b>{storeName}</b></>}
               <span className="apv-nav" aria-hidden="true"><i className="is-active" /><i /><i /></span>
               <span className="apv-cart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6" /><circle cx="9" cy="19" r="1.4" /><circle cx="17" cy="19" r="1.4" /></svg></span>
             </div>

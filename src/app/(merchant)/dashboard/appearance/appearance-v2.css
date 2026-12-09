@@ -116,6 +116,7 @@
 .apv-header { display: flex; align-items: center; gap: 8px; padding: 2px 2px 10px; border-bottom: 1px solid #eef1f5; }
 .apv-logo { display: grid; flex: none; width: 28px; height: 28px; place-items: center; overflow: hidden; border-radius: 8px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; }
 .apv-logo img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+.apv-logo-full { flex: none; width: auto; height: 24px; max-width: 110px; object-fit: contain; object-position: left center; }
 .apv-header > b { min-width: 0; overflow: hidden; color: var(--green); font-size: 13.5px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .apv-nav { display: flex; gap: 5px; margin-left: auto; }
 .apv-nav i { width: 18px; height: 5px; border-radius: 3px; background: #e5e7eb; }
