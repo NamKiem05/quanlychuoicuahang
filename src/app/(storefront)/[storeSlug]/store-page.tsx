@@ -140,7 +140,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     : categoryResult;
 
   const productIds = (productRows ?? []).map((product) => product.id);
-  const [{ data: optionGroupRows }, { data: bestsellerIds }, soldOutIds, { data: dishRatingRows }] = await Promise.all([
+  const [{ data: optionGroupRows }, { data: bestsellerIds }, soldOutIds, { data: dishPurchaseRows }] = await Promise.all([
     productIds.length
       ? supabase.from("product_option_groups").select("id, product_id, name, selection_mode, min_selections, max_selections, sort_order").in("product_id", productIds).order("sort_order")
       : { data: [] },
@@ -149,14 +149,13 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
       : { data: [] },
     // Dishes the kitchen marked sold out for today show as an empty stock.
     loadSoldOutDishIds(supabase, [store.id]),
-    // Stars on dish cards: each order review's rating counts for every dish in that order.
-    productIds.length && featureEnabled("reviews") && merchandiseMode !== "retail"
-      ? supabase.rpc("get_public_dish_ratings", { target_store: store.id })
+    // "N lượt mua" on dish cards: paid or completed orders that included the dish.
+    productIds.length && merchandiseMode !== "retail"
+      ? supabase.rpc("get_public_dish_purchases", { target_store: store.id })
       : { data: [] },
   ]);
-  const dishRatings: Record<string, { rating: number; reviews: number }> = Object.fromEntries(
-    ((dishRatingRows ?? []) as { product_id: string; rating: number | string; reviews: number }[])
-      .map((row) => [row.product_id, { rating: Number(row.rating), reviews: Number(row.reviews) }]),
+  const dishPurchases: Record<string, number> = Object.fromEntries(
+    ((dishPurchaseRows ?? []) as { product_id: string; purchases: number }[]).map((row) => [row.product_id, Number(row.purchases)]),
   );
   const optionGroupIds = (optionGroupRows ?? []).map((group) => group.id);
   const { data: optionRows } = optionGroupIds.length
@@ -325,7 +324,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
       bestsellerIds={bestsellerIds ?? []}
       reviews={reviews}
       reviewCounts={reviewCounts}
-      dishRatings={dishRatings}
+      dishPurchases={dishPurchases}
       themeSections={useThemeLayout ? sections : null}
       themeEntry={{ category, search, productId: product?.id, cart: page?.kind === "cart", fullMenu: Boolean(themePage || category || inputs?.catalog === "1") }}
       initialTimestamp={new Date().getTime()}

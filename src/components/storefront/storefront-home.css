@@ -73,9 +73,8 @@
 .storefront-home .product-info p { display: -webkit-box; color: var(--storefront-muted); font-size: 13px; line-height: 1.45; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .storefront-home .product-bottom { align-items: end; gap: 6px; margin-top: auto; padding-top: 10px; }
 .storefront-home .product-bottom strong { color: var(--green); font-size: clamp(14px, 1.6vw, 19px); }
-.storefront-home .product-rating { margin-top: 5px; color: #6b4410; font-size: 12.5px; font-weight: 650; }
-.storefront-home .product-rating > span { color: #f5a524; }
-.storefront-home .product-rating small, .storefront-home .product-stock { color: var(--storefront-muted); font-size: 11px; }
+.storefront-home .product-purchases { display: block; margin-top: 4px; color: var(--storefront-muted); font-size: 12px; }
+.storefront-home .product-stock { color: var(--storefront-muted); font-size: 11px; }
 .storefront-home .add-button { width: 40px; height: 40px; flex: none; border-radius: var(--store-style-action, 9px); }
 .storefront-home .add-button:not(:disabled) { border-color: var(--green); background: var(--green); color: #fff; }
 .storefront-home .add-button:not(:disabled):hover { filter: brightness(.87); }
