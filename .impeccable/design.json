@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T06:13:50.119Z",
+  "generatedAt": "2026-12-09T07:49:29.106Z",
   "title": "Design System: GrowDesk",
   "extensions": {
     "colorMeta": {
@@ -414,7 +414,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Nhãn nhóm chữ hoa trên thanh menu và nhãn đầu mục."
+        "purpose": "Nhãn đầu mục (Slate Muted) và nhãn nhóm chữ hoa trên thanh menu tối (#8190a6, 5.5:1 trên nền menu)."
       },
       "caption": {
         "displayName": "Caption",
