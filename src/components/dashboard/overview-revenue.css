@@ -48,7 +48,7 @@
 .overview-revenue-metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 5px 8px; padding: 12px; border: 1px solid #dfe6f0; border-radius: 12px; background: #f8fafd; }
 .overview-revenue-metric > span:first-child { color: #44566e; font-size: 13px; }
 .overview-revenue-metric strong { grid-column: 1 / -1; font-size: clamp(18px, 2.5vw, 27px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.overview-revenue-metric small { grid-column: 1 / -1; color: #52637b; font-size: 11px; }
+.overview-revenue-metric small { grid-column: 1 / -1; color: #52637b; font-size: 12.5px; }
 .overview-revenue-change { padding: 2px 6px; border-radius: 999px; background: #e9eef5; color: #44566e; font-size: 11px; font-weight: 600; white-space: nowrap; }
 .overview-revenue-change[data-tone="positive"] { background: #d8f3e4; color: #14603b; }
 .overview-revenue-change[data-tone="negative"] { background: #fbe5e3; color: #913c36; }
@@ -138,7 +138,7 @@
   .overview-revenue-summary { grid-template-columns: 1fr; gap: 8px; }
   .overview-revenue-metric { grid-template-columns: 1fr; }
   .overview-revenue-change { justify-self: start; }
-  .overview-revenue-chart .overview-revenue-dates { font-size: 10px; }
+  .overview-revenue-chart .overview-revenue-dates { font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

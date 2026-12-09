@@ -13,7 +13,7 @@
 .manage-product-modal .manage-product-edit-card .dashboard-card-heading > div { display: flex; align-items: center; gap: 10px; }
 .manage-product-modal .manage-product-edit-card .card-number { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 9px; background: #eaf2ff; color: #1f63d0; font-size: 12px; font-style: normal; font-weight: 800; }
 .manage-product-modal .manage-product-edit-card .dashboard-card-heading h3 { margin: 0; color: #12294a; font-size: 17px; font-weight: 750; }
-.manage-product-modal .manage-product-edit-card .dashboard-card-heading p { margin: 0 0 0 38px; color: #6b7f97; font-size: 13px; }
+.manage-product-modal .manage-product-edit-card .dashboard-card-heading p { margin: 0 0 0 38px; color: #62768e; font-size: 13px; }
 
 /* Fields: two columns, the card heading already names the group (the legend is kept for screen readers). */
 .manage-product-modal .product-editor-form { display: grid; gap: 16px; margin: 0; }
@@ -25,7 +25,7 @@
 .manage-product-modal .product-editor-form :is(input, select, textarea):focus { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
 .manage-product-modal .product-editor-form input::placeholder, .manage-product-modal .product-editor-form textarea::placeholder { color: #a3b1c2; }
 .manage-product-modal .product-editor-form textarea { min-height: 84px; resize: vertical; }
-.manage-product-modal .product-editor-form .field-hint { color: #7b8da3; font-size: 12px; font-weight: 500; }
+.manage-product-modal .product-editor-form .field-hint { color: #67788e; font-size: 12px; font-weight: 500; }
 
 /* Photo */
 .manage-product-modal .product-editor-form > .product-image-form-field { display: grid; gap: 8px; color: #334a66; font-size: 13.5px; font-weight: 650; }

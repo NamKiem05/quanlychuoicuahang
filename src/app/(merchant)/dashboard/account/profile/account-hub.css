@@ -44,7 +44,7 @@
 
 .account-hub-signout {
   display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: center; gap: 10px;
-  border: 1px solid #fca5a5; border-radius: 14px; background: #fff1f2; color: #dc2626;
+  border: 1px solid #fca5a5; border-radius: 14px; background: #fff1f2; color: #d82122;
   font: inherit; font-size: 16px; font-weight: 650; cursor: pointer;
 }
 .account-hub-signout:hover { background: #ffe4e6; }
@@ -143,7 +143,7 @@ html[data-theme="dark"] .account-hub-signout { border-color: #7f1d1d; background
 .account-desk-rows button > span { color: #dc2626; }
 .account-desk-brand { display: grid; width: 26px; height: 26px; flex: none; place-items: center; }
 .account-desk-brand.is-facebook { border-radius: 50%; background: #1877f2; color: #fff; font: 800 17px/1 Arial, sans-serif; }
-.account-desk-linked { padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: #64748b; font-size: 12.5px; font-weight: 650; }
+.account-desk-linked { padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: #617188; font-size: 12.5px; font-weight: 650; }
 .account-desk-linked.is-on { background: #dcfce7; color: #15803d; }
 .account-desk :is(a, button):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 

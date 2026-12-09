@@ -1,9 +1,9 @@
 /* Staff activity (/dashboard/staff-activity): day totals, then members (left) and the timeline by hour (right). */
 .sa-page { max-width: 1440px; }
 .sa-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin: 4px 0 20px; }
-.sa-kicker { display: block; margin-bottom: 8px; color: #6380a6; font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.sa-kicker { display: block; margin-bottom: 8px; color: #5a779d; font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
 .sa-head h1 { margin: 0; color: #172d4d; font-size: clamp(25px, 3vw, 31px); letter-spacing: -.03em; }
-.sa-head p { margin: 7px 0 0; color: #6d8099; font-size: 14px; }
+.sa-head p { margin: 7px 0 0; color: #647790; font-size: 14px; }
 .sa-days { display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid #dbe5f1; border-radius: 12px; background: #fff; }
 .sa-days > a, .sa-days > span { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 8px; color: #2d4a70; font-weight: 800; text-decoration: none; }
 .sa-days > a:hover { background: #eef4fc; }
@@ -17,7 +17,7 @@
 .sa-empty-icon { display: grid; width: 56px; height: 56px; place-items: center; margin-bottom: 4px; border-radius: 16px; background: #e8f0fd; color: #1d5fd1; }
 .sa-empty-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sa-blocked b, .sa-empty b { color: #1d3352; font-size: 17px; }
-.sa-blocked p, .sa-empty p { max-width: 520px; margin: 0; color: #6d8099; font-size: 14px; line-height: 1.6; }
+.sa-blocked p, .sa-empty p { max-width: 520px; margin: 0; color: #647790; font-size: 14px; line-height: 1.6; }
 .sa-blocked a { color: #1d5fd1; font-weight: 700; }
 
 /* Day totals */
@@ -27,14 +27,14 @@
 .sa-kpi > span { color: #5a6f8a; font-size: 13px; font-weight: 700; }
 .sa-kpi > strong { color: #172d4d; font-size: clamp(22px, 2.2vw, 27px); font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
 .sa-kpi.is-money > strong { color: #17794c; }
-.sa-kpi > small { color: #7a8ca3; font-size: 12.5px; }
+.sa-kpi > small { color: #66778e; font-size: 12.5px; }
 
 /* Two columns */
 .sa-layout { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); align-items: start; gap: 16px; }
 .sa-panel { min-width: 0; padding: 16px; border: 1px solid #e3ebf5; border-radius: 15px; background: #fff; box-shadow: 0 4px 18px #263f600b; }
 .sa-panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 2px 2px 12px; }
 .sa-panel-head h2 { margin: 0; color: #1d3352; font-size: 16px; }
-.sa-panel-head > span { color: #7a8ca3; font-size: 12.5px; }
+.sa-panel-head > span { color: #66778e; font-size: 12.5px; }
 
 /* Members */
 .sa-people { display: grid; gap: 8px; }
@@ -47,11 +47,11 @@
 .sa-avatar.is-small { width: 24px; height: 24px; border-radius: 8px; font-size: 11.5px; }
 .sa-person-name { display: grid; min-width: 0; gap: 2px; }
 .sa-person-name b { overflow: hidden; color: #172d4d; font-size: 14.5px; text-overflow: ellipsis; white-space: nowrap; }
-.sa-person-name small { overflow: hidden; color: #6d8099; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.sa-person-name small { overflow: hidden; color: #647790; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .sa-person-count { display: grid; min-width: 30px; height: 26px; place-items: center; padding: 0 8px; border-radius: 999px; background: #172d4d; color: #fff; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .sa-person-stats { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; }
 .sa-person-stats div { min-width: 0; padding: 7px 4px; border-radius: 9px; background: #f5f8fc; text-align: center; }
-.sa-person-stats dt { overflow: hidden; color: #6d8099; font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.sa-person-stats dt { overflow: hidden; color: #647790; font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .sa-person-stats dd { margin: 1px 0 0; color: #172d4d; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .sa-person-stats div[data-warn] dd { color: #c2412b; }
 .sa-person-money { display: flex; flex-wrap: wrap; grid-column: 1 / -1; justify-content: space-between; gap: 4px 10px; padding: 8px 10px; border-radius: 9px; background: #effaf4; color: #2f6b4d; font-size: 12.5px; }
@@ -62,7 +62,7 @@
 .sa-hour + .sa-hour { margin-top: 14px; }
 .sa-hour h3 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px; padding: 7px 10px; border-radius: 9px; background: #f3f6fb; }
 .sa-hour h3 span { color: #172d4d; font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.sa-hour h3 small { color: #7a8ca3; font-size: 12px; font-weight: 600; }
+.sa-hour h3 small { color: #66778e; font-size: 12px; font-weight: 600; }
 .sa-timeline { margin: 0; padding: 0; list-style: none; }
 .sa-timeline li { --tone: #1d5fd1; --tone-bg: #e8f0fd; }
 .sa-timeline li + li { border-top: 1px solid #f0f3f8; }
@@ -73,7 +73,7 @@
 .sa-timeline a { display: grid; grid-template-columns: 44px 32px minmax(0, 1fr) minmax(0, 190px) 110px; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: inherit; text-decoration: none; }
 .sa-timeline-panel[data-single] .sa-timeline a { grid-template-columns: 44px 32px minmax(0, 1fr) 110px; }
 .sa-timeline a:hover { background: #f7f9fc; }
-.sa-timeline time { color: #6d8099; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sa-timeline time { color: #647790; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .sa-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: var(--tone-bg); color: var(--tone); }
 .sa-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sa-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; font-size: 14px; }
@@ -84,7 +84,7 @@
 .sa-who > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sa-amount { color: #17794c; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .sa-timeline li[data-tone="refuse"] .sa-amount { color: #b0402c; }
-.sa-more { margin: 12px 0 0; color: #7a8ca3; font-size: 13px; text-align: center; }
+.sa-more { margin: 12px 0 0; color: #66778e; font-size: 13px; text-align: center; }
 
 @media (max-width: 1100px) {
   .sa-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }

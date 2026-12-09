@@ -1,15 +1,15 @@
 /* Store staff page (/dashboard/staff): invite with a role, members, pending invitations. Messages are toasts. */
 .store-staff-header { margin: 4px 0 24px; }
 .store-staff-header h1 { margin: 8px 0 6px; color: #0f2747; font-size: 30px; font-weight: 800; letter-spacing: -.03em; }
-.store-staff-header p, .store-staff-card-heading p { margin: 0; color: #6b7f97; font-size: 13.5px; line-height: 1.55; }
+.store-staff-header p, .store-staff-card-heading p { margin: 0; color: #62768e; font-size: 13.5px; line-height: 1.55; }
 
 /* Summary */
 .store-staff-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
 .store-staff-stats article { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border: 1px solid #e3ebf4; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px #17325a0a; }
 .store-staff-stats article > div { display: grid; gap: 2px; }
-.store-staff-stats span { color: #6b7f97; font-size: 12.5px; font-weight: 650; }
+.store-staff-stats span { color: #62768e; font-size: 12.5px; font-weight: 650; }
 .store-staff-stats b { color: #0f2747; font-size: 26px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.store-staff-stats small { color: #94a3b8; font-size: 12px; }
+.store-staff-stats small { color: #68768a; font-size: 12px; }
 .store-staff-stat-icon { display: grid; flex: none; width: 46px; height: 46px; place-items: center; border-radius: 14px; }
 .store-staff-stat-icon svg { width: 22px; height: 22px; }
 .store-staff-stat-icon[data-tone="blue"] { background: #eaf2ff; color: #1f63d0; }
@@ -35,7 +35,7 @@
 .store-staff-invite .store-staff-role-hint { grid-column: 1 / -1; margin: 0; padding: 11px 14px; border-radius: 11px; background: #f3f7fd; color: #4b6584; font-size: 13px; line-height: 1.5; }
 .store-staff-role-hint b { color: #1f5fc4; }
 
-.store-staff-note { margin: 16px 0 0; color: #7b8da3; font-size: 12.5px; line-height: 1.65; }
+.store-staff-note { margin: 16px 0 0; color: #67788e; font-size: 12.5px; line-height: 1.65; }
 .store-staff-note a, .store-staff-search a { color: #1f63d0; font-weight: 700; }
 .store-staff-warning { margin: 14px 0 0; padding: 11px 14px; border: 1px solid #f5dcae; border-radius: 11px; background: #fffaf0; color: #9a5b06; font-size: 13px; line-height: 1.5; }
 .store-staff-error, .store-staff-success { padding: 12px 14px; border-radius: 11px; background: #fff5f5; color: #b4232c; font-size: 13px; }
@@ -59,7 +59,7 @@
 .store-staff-person { display: grid; gap: 4px; min-width: 0; }
 .store-staff-person b { display: flex; align-items: center; gap: 8px; overflow: hidden; color: #12294a; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .store-staff-person em { padding: 2px 8px; border-radius: 999px; background: #eef4fc; color: #3f6595; font-size: 11px; font-style: normal; font-weight: 700; }
-.store-staff-person small { overflow: hidden; color: #7b8da3; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.store-staff-person small { overflow: hidden; color: #67788e; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
 .store-staff-role { justify-self: end; padding: 6px 12px; border-radius: 999px; background: #eef4fc; color: #3f6595; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .store-staff-role[data-role="owner"] { background: #e6f6ee; color: #18744d; }
 .store-staff-role[data-role="pending"] { background: #fff4e0; color: #9a5b06; }
@@ -83,7 +83,7 @@
 .store-staff-theme form { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; }
 .store-staff-theme label { display: flex; align-items: center; gap: 6px; }
 
-.store-staff-empty { margin: 0; padding: 22px; border: 1px dashed #d5e0ec; border-radius: 14px; color: #7b8da3; font-size: 13px; text-align: center; }
+.store-staff-empty { margin: 0; padding: 22px; border: 1px dashed #d5e0ec; border-radius: 14px; color: #67788e; font-size: 13px; text-align: center; }
 .store-staff-page :is(a, button, summary):focus-visible { outline: 2px solid #80b3f6; outline-offset: 2px; }
 
 @media (max-width: 900px) {

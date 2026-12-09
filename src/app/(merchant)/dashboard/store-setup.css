@@ -23,7 +23,7 @@
 
 /* Steps */
 .onboard-steps { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 0; margin: 30px 0 24px; padding: 0; list-style: none; }
-.onboard-steps li { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; color: #7b8da3; font-size: 13px; font-weight: 600; }
+.onboard-steps li { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; color: #67788e; font-size: 13px; font-weight: 600; }
 .onboard-steps li + li::before { content: ""; width: 28px; height: 1px; margin: 0 10px 0 -6px; background: #d5e0ec; }
 .onboard-steps li span { display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid #cfdbea; border-radius: 50%; background: #fff; font-size: 12px; }
 .onboard-steps li.is-current { background: #fff; box-shadow: 0 4px 14px #17325a14; color: #1f5fc4; }
@@ -36,14 +36,14 @@
 .onboard-section legend { float: left; display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 0; color: #12294a; font-size: 16px; font-weight: 750; }
 .onboard-section legend + * { clear: both; }
 .onboard-section legend span { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: #eaf2ff; color: #1f63d0; font-size: 12px; font-weight: 800; }
-.onboard-section legend small { color: #94a3b8; font-size: 12px; font-weight: 500; }
+.onboard-section legend small { color: #68768a; font-size: 12px; font-weight: 500; }
 .onboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 
 .onboard-field { display: grid; gap: 7px; min-width: 0; }
 .onboard-field select:disabled { color: #94a3b8; cursor: not-allowed; }
 .onboard-label { color: #334a66; font-size: 13px; font-weight: 650; }
-.onboard-label b { color: #e15b62; }
-.onboard-hint { margin: 0; color: #7b8da3; font-size: 12.5px; line-height: 1.5; }
+.onboard-label b { color: #cc4851; }
+.onboard-hint { margin: 0; color: #67788e; font-size: 12.5px; line-height: 1.5; }
 .onboard-field :is(input, select) { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #d5e0ec; border-radius: 12px; background: #fbfdff; color: #0f172a; font-size: 15px; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
 .onboard-field input::placeholder { color: #a3b1c2; }
 .onboard-field :is(input, select):focus { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
@@ -69,7 +69,7 @@
 .onboard-alert { margin: 0; padding: 12px 14px; border: 1px solid #f6c9cc; border-radius: 12px; background: #fff5f5; color: #b4232c; font-size: 13px; line-height: 1.5; }
 
 .onboard-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 36px 24px; background: #f8fafd; }
-.onboard-footer p { max-width: 430px; margin: 0; color: #7b8da3; font-size: 12.5px; line-height: 1.55; }
+.onboard-footer p { max-width: 430px; margin: 0; color: #67788e; font-size: 12.5px; line-height: 1.55; }
 .onboard-submit { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 12px; min-height: 50px; padding: 0 26px; border: 0; border-radius: 13px; background: linear-gradient(135deg, #2a74e4, #1d5bc0); box-shadow: 0 10px 22px #1f63d038; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform .15s, box-shadow .15s; }
 .onboard-submit:hover { transform: translateY(-1px); box-shadow: 0 14px 28px #1f63d047; }
 .onboard-submit:disabled { opacity: .55; cursor: not-allowed; transform: none; }

@@ -69,7 +69,7 @@
 .table-tile-body strong { color: var(--tables-ink); font-size: 16px; }
 .table-tile-body span { color: var(--tables-muted); font-size: 13px; }
 .table-tile-body .table-tile-status { justify-self: start; margin-top: 4px; padding: 2px 9px; border-radius: 999px; background: #e3f5ea; color: #0b6a40; font-size: 12px; font-weight: 700; }
-.table-tile-body .table-tile-status.is-off { background: #eceeec; color: #66706a; }
+.table-tile-body .table-tile-status.is-off { background: #eceeec; color: #636d67; }
 .table-tile-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
 
 @media (max-width: 760px) {
@@ -120,7 +120,7 @@
 .tables-dialog .tables-form-dialog { grid-template-columns: minmax(0, 1fr) 110px; gap: 14px 12px; --tables-muted: #65756c; --tables-ink: #172b22; }
 /* React puts hidden inputs first in a form with a server action, so the wide field is marked by class, not :first-child. */
 .tables-dialog .tables-form-dialog > .is-wide { grid-column: 1 / -1; }
-.tables-dialog .tables-form-dialog label small { color: #8a978f; font-weight: 500; }
+.tables-dialog .tables-form-dialog label small { color: #6d7971; font-weight: 500; }
 .tables-dialog-actions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .tables-dialog-actions .tables-button { min-width: 96px; }
 /* New QR code and delete: below the form, apart from the save button. */

@@ -1,9 +1,9 @@
 /* Store notifications (/dashboard/notifications): head, filters, notices grouped by day. */
 .mn-page { max-width: 1100px; }
 .mn-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; margin: 4px 0 20px; }
-.mn-kicker { display: block; margin-bottom: 8px; color: #6380a6; font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.mn-kicker { display: block; margin-bottom: 8px; color: #5a779d; font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
 .mn-head h1 { margin: 0; color: #172d4d; font-size: clamp(25px, 3vw, 31px); letter-spacing: -.03em; }
-.mn-head p { margin: 7px 0 0; color: #6d8099; font-size: 14px; }
+.mn-head p { margin: 7px 0 0; color: #647790; font-size: 14px; }
 .mn-head form { margin: 0; }
 .mn-button { min-height: 42px; padding: 0 18px; border: 1px solid #d6e2f1; border-radius: 10px; background: #fff; color: #1d5fd1; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .mn-button:hover { border-color: #b9cfee; background: #f3f8ff; }
@@ -25,7 +25,7 @@
 
 .mn-group { padding: 6px 0; }
 .mn-group + .mn-group { border-top: 1px solid #edf2f8; }
-.mn-group h2 { margin: 0; padding: 12px 20px 6px; color: #7a8ca3; font-size: 12px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.mn-group h2 { margin: 0; padding: 12px 20px 6px; color: #66778e; font-size: 12px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
 .mn-group ul { margin: 0; padding: 0 10px 8px; list-style: none; }
 
 .mn-item { --tone: #1d5fd1; --tone-soft: #e8f1ff; position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 14px 12px; border-radius: 12px; transition: background .15s; }
@@ -43,7 +43,7 @@
 .mn-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .mn-kind { color: var(--tone); font-size: 12.5px; font-weight: 750; }
 .mn-new { padding: 1px 8px; border-radius: 999px; background: #1d5fd1; color: #fff; font-size: 11px; font-weight: 700; }
-.mn-meta time { margin-left: auto; color: #8a9ab0; font-size: 12.5px; white-space: nowrap; }
+.mn-meta time { margin-left: auto; color: #67768b; font-size: 12.5px; white-space: nowrap; }
 .mn-body h3 { margin: 5px 0 4px; color: #4a6080; font-size: 15px; font-weight: 600; }
 .mn-item.is-unread .mn-body h3 { color: #172d4d; font-weight: 750; }
 .mn-body p { margin: 0; color: #5f7390; font-size: 13.5px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
@@ -52,14 +52,14 @@
 .mn-read button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid #d9e5f5; border-radius: 9px; background: #fff; color: #2160c4; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .mn-read button:hover { background: #eef5ff; }
 
-.mn-empty { display: grid; justify-items: center; gap: 6px; padding: 56px 20px; color: #7a8ca3; text-align: center; }
-.mn-empty > span { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 16px; background: #eef4fc; color: #4f74a6; }
+.mn-empty { display: grid; justify-items: center; gap: 6px; padding: 56px 20px; color: #66778e; text-align: center; }
+.mn-empty > span { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 16px; background: #eef4fc; color: #4c71a3; }
 .admin-platform-shell .mn-empty svg.admin-sidebar-icon { width: 24px; height: 24px; }
 .mn-empty b { color: #29405f; font-size: 15.5px; }
 .mn-empty p { margin: 0; font-size: 13.5px; }
 .mn-inset { margin: 16px 20px; }
 
-.mn-pagination { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid #edf2f8; color: #6d8099; font-size: 13px; }
+.mn-pagination { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid #edf2f8; color: #647790; font-size: 13px; }
 .mn-pagination a { color: #1d5fd1; font-weight: 700; text-decoration: none; }
 .mn-pagination a:last-child { justify-self: end; }
 

@@ -16,7 +16,7 @@
 .appearance-page .appearance-images { grid-template-columns: 176px minmax(0, 1fr); gap: 24px; align-items: start; }
 .appearance-page .appearance-image-copy b { color: #0f172a; font-size: 13.5px; }
 .appearance-page .appearance-image-copy span { color: #64748b; font-size: 12px; }
-.appearance-page .appearance-image-preview { border: 1px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; color: #94a3b8; font-size: 12px; }
+.appearance-page .appearance-image-preview { border: 1px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; color: #657387; font-size: 12px; }
 .appearance-page .appearance-image-logo .appearance-image-preview { width: 176px; max-width: 176px; aspect-ratio: 1 / 1; }
 .appearance-page .appearance-image-preview img { object-fit: cover; }
 .appearance-page .appearance-image-logo .appearance-image-preview img { object-fit: contain; }

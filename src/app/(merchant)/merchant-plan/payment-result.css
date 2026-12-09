@@ -98,7 +98,7 @@
   .payment-result-plan p { grid-column: 1 / -1; grid-template-columns: auto 1fr; gap: 8px; padding-top: 10px; border-top: 1px solid #dbe6f7; text-align: left; white-space: normal; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .vnpay-result-badge { animation: vnpay-result-pop .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+  .vnpay-result-badge { animation: vnpay-result-pop .5s cubic-bezier(.2, .8, .2, 1) both; }
   .vnpay-result-confetti i { animation: vnpay-result-fall .9s .15s ease-out both; }
 }
 @keyframes vnpay-result-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
