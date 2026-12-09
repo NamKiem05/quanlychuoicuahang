@@ -24,7 +24,7 @@
   --store-style-cover: 38% 38% 18px 18px / 24% 24% 18px 18px;
   --store-style-action: 999px;
   --store-style-weight: 650;
-  --store-style-heading: "Playfair Display", Georgia, serif;
+  --store-style-heading: var(--font-playfair, "Playfair Display"), Georgia, serif;
   --store-style-shadow: 0 8px 24px #5f362012;
 }
 

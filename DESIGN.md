@@ -324,7 +324,7 @@ Màu của website khách do quán quyết định. CSS không bao giờ viết 
 
 ### Website cửa hàng
 Chữ nội dung vẫn là font hệ thống. Tiêu đề (hero, tên mục, tên món, tiêu đề hộp thoại) đọc hai biến của phong cách:
-- `--store-style-heading`: font tiêu đề. Ấm cúng khai báo "Playfair Display" nhưng font này chưa được tải, nên thực tế hiện Georgia; Truyền thống dùng Georgia. Các phong cách khác dùng font hệ thống.
+- `--store-style-heading`: font tiêu đề. Ấm cúng dùng Playfair Display (tự host bằng `next/font` trong `src/lib/fonts.ts`, có bộ dấu tiếng Việt; không preload, chỉ tải khi trang có phong cách Ấm cúng); Truyền thống dùng Georgia. Các phong cách khác dùng font hệ thống.
 - `--store-style-weight`: độ đậm tiêu đề, từ 600 (Tối giản) đến 900 (Năng động); mặc định 750.
 
 Các cỡ chữ đều co giãn theo màn hình bằng `clamp()`; số trong ngoặc là cỡ lớn nhất trên máy tính:
