@@ -21,7 +21,9 @@
 .storefront-home .site-header .brand-mark { flex: none; }
 .storefront-home .site-header .brand-name { overflow: hidden; font-size: clamp(15px, 2.4vw, 23px); text-overflow: ellipsis; white-space: nowrap; }
 /* An uploaded logo replaces the name: keep its own shape, capped so the header actions still fit. */
-.storefront-home .brand-logo-full { display: block; flex: none; width: auto; height: clamp(52px, 5vw, 64px); max-width: min(300px, 58vw); object-fit: contain; object-position: left center; }
+.storefront-home .brand-logo-full { display: block; flex: none; width: auto; height: clamp(60px, 5.6vw, 76px); max-width: min(320px, 62vw); object-fit: contain; object-position: left center; }
+/* A tall logo would make the sticky header heavy, so the header trims its own padding around it. */
+.storefront-home > .site-header:has(.brand-logo-full) { padding-block: 6px; }
 .storefront-home .storefront-footer .brand-logo-full { height: 48px; max-width: 220px; }
 .storefront-home .main-nav { gap: clamp(14px, 2vw, 28px); color: var(--storefront-text); font-size: 14px; }
 .storefront-home .main-nav a { white-space: nowrap; }
