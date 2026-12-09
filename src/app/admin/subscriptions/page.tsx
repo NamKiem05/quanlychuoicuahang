@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { loadServicePlans, planByCode } from "@/lib/merchant-plans";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import "./subscriptions.css";
 
 export const metadata = { title: "Đăng ký dịch vụ | Quản trị" };
@@ -31,16 +32,24 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
     return { store, payment: result.data, error: Boolean(result.error) };
   }));
   function pageHref(next: number) { const params = new URLSearchParams({ page: String(next) }); if (search) params.set("q", search); return `/admin/subscriptions?${params}`; }
-  return <main className="admin-content subscriptions-page">
-    <header className="subscriptions-heading"><span aria-hidden="true">◈</span><div><div className="dashboard-kicker">QUẢN LÝ KINH DOANH</div><h1 className="admin-page-title">Đăng ký dịch vụ</h1><p>Theo dõi gói và lịch sử thanh toán của từng cửa hàng.</p></div><Link href="/admin/plan-payments">Xem giao dịch →</Link></header>
-    <div className="subscriptions-note"><strong>Dữ liệu hiện có</strong><p>Trạng thái được tính từ giao dịch đã xác nhận và hạn gói. Ngày bắt đầu chưa được lưu riêng. Các tài khoản chưa tạo cửa hàng xem tại mục Thanh toán & giao dịch.</p></div>
-    <form className="subscriptions-filter" method="get"><label>Tìm cửa hàng<input type="search" name="q" defaultValue={search} maxLength={60} placeholder="Tên hoặc đường dẫn cửa hàng" /></label><button type="submit">Tìm kiếm</button>{search && <Link href="/admin/subscriptions">Xóa lọc</Link>}</form>
-    <section className="subscriptions-panel"><div className="subscriptions-panel-heading"><div><h2>Danh sách cửa hàng</h2><p>Chọn cửa hàng để xem lịch sử gói và giao dịch.</p></div>{!stores.error && <span>{(stores.count ?? 0).toLocaleString("vi-VN")} cửa hàng</span>}</div>
-      {stores.error ? <p className="subscriptions-empty" role="alert">Không tải được danh sách. Kiểm tra quyền truy cập và migration gói dịch vụ.</p> : rows.length === 0 ? <p className="subscriptions-empty">Không tìm thấy cửa hàng phù hợp.</p> : <div className="subscriptions-scroll"><table><thead><tr><th>Cửa hàng</th><th>Gói gần nhất</th><th>Trạng thái</th><th>Thanh toán gần nhất</th><th>Ngày hết hạn</th><th /></tr></thead><tbody>{rows.map(({ store, payment, error }) => {
+  const total = stores.count ?? 0;
+  return <main className="admin-content subscriptions-page subscriptions-list">
+    <header className="subscriptions-list-heading">
+      <div><div className="dashboard-kicker">QUẢN LÝ KINH DOANH / ĐĂNG KÝ DỊCH VỤ</div><h1 className="admin-page-title">Đăng ký dịch vụ</h1><p>Theo dõi gói và lịch sử thanh toán của từng cửa hàng.</p></div>
+      <Link className="subscriptions-secondary-button" href="/admin/plan-payments"><SidebarIcon name="payment" />Xem giao dịch</Link>
+    </header>
+    <form className="subscriptions-filter" method="get" role="search">
+      <label><span>Tìm cửa hàng</span><span className="subscriptions-search-field"><SidebarIcon name="search" /><input type="search" name="q" defaultValue={search} maxLength={60} placeholder="Tên hoặc đường dẫn cửa hàng" /></span></label>
+      <button type="submit">Tìm kiếm</button>{search && <Link href="/admin/subscriptions">Xóa lọc</Link>}
+    </form>
+    <section className="subscriptions-panel"><div className="subscriptions-panel-heading"><span className="subscriptions-panel-icon" aria-hidden="true"><SidebarIcon name="store" /></span><div><h2>Danh sách cửa hàng</h2><p>Chọn cửa hàng để xem lịch sử gói và giao dịch.</p></div>{!stores.error && <span className="subscriptions-count">{total.toLocaleString("vi-VN")} cửa hàng</span>}</div>
+      {stores.error ? <p className="subscriptions-empty" role="alert">Không tải được danh sách. Kiểm tra quyền truy cập và migration gói dịch vụ.</p> : rows.length === 0 ? <p className="subscriptions-empty">{search ? "Không tìm thấy cửa hàng phù hợp." : "Chưa có cửa hàng nào."}</p> : <div className="subscriptions-scroll"><table><thead><tr><th>Cửa hàng</th><th>Gói gần nhất</th><th>Trạng thái</th><th>Thanh toán gần nhất</th><th>Ngày hết hạn</th><th><span className="sr-only">Thao tác</span></th></tr></thead><tbody>{rows.map(({ store, payment, error }) => {
         const state = error ? "Không tải được" : !store.billing_owner_id ? "Chưa liên kết" : !payment ? "Chưa có gói" : isActive(payment.valid_until) ? "Còn hiệu lực" : "Hết hạn";
-        return <tr key={store.id}><td><Link className="subscriptions-store" href={`/admin/stores/${store.id}`}>{store.name}</Link><small>/{store.slug}</small></td><td>{error ? "—" : payment ? planName(payment.plan) : "—"}</td><td><span className={`subscriptions-status ${state === "Còn hiệu lực" ? "is-active" : state === "Hết hạn" ? "is-expired" : ""}`}>{state}</span></td><td>{date(payment?.paid_at)}</td><td>{date(payment?.valid_until)}</td><td><Link className="subscriptions-link" href={`/admin/subscriptions/${store.id}`}>Chi tiết →</Link></td></tr>;
+        const tone = state === "Còn hiệu lực" ? "ok" : state === "Hết hạn" ? "bad" : state === "Không tải được" ? "warn" : undefined;
+        return <tr key={store.id}><td><Link className="subscriptions-store" href={`/admin/stores/${store.id}`}>{store.name}</Link><small>/{store.slug}</small></td><td className={payment && !error ? "subscriptions-plan-cell" : undefined}>{error ? "—" : payment ? planName(payment.plan) : "—"}</td><td><span className="subscription-pill" data-tone={tone}>{state}</span></td><td>{date(payment?.paid_at)}</td><td>{date(payment?.valid_until)}</td><td className="subscriptions-action-cell"><Link className="subscriptions-link" href={`/admin/subscriptions/${store.id}`}>Chi tiết →</Link></td></tr>;
       })}</tbody></table></div>}
-      {!stores.error && (page > 1 || start + pageSize < (stores.count ?? 0)) && <nav className="subscriptions-pagination" aria-label="Phân trang đăng ký">{page > 1 && <Link href={pageHref(page - 1)}>← Trang trước</Link>}<span>Trang {page}</span>{start + pageSize < (stores.count ?? 0) && <Link href={pageHref(page + 1)}>Trang sau →</Link>}</nav>}
+      {!stores.error && (page > 1 || start + pageSize < total) && <nav className="subscriptions-pagination" aria-label="Phân trang đăng ký"><p>Hiển thị {(start + 1).toLocaleString("vi-VN")}–{Math.min(start + pageSize, total).toLocaleString("vi-VN")} trong {total.toLocaleString("vi-VN")} cửa hàng</p><div>{page > 1 ? <Link href={pageHref(page - 1)} rel="prev">← Trước</Link> : <span aria-disabled="true">← Trước</span>}<span className="is-current" aria-current="page">Trang {page}</span>{start + pageSize < total ? <Link href={pageHref(page + 1)} rel="next">Tiếp →</Link> : <span aria-disabled="true">Tiếp →</span>}</div></nav>}
     </section>
+    <p className="subscriptions-note"><span aria-hidden="true"><SidebarIcon name="info" /></span><span><strong>Cách tính trạng thái:</strong> từ giao dịch đã xác nhận và hạn gói; ngày bắt đầu chưa được lưu riêng. Tài khoản chưa tạo cửa hàng xem tại <Link href="/admin/plan-payments">Thanh toán & giao dịch</Link>.</span></p>
   </main>;
 }
