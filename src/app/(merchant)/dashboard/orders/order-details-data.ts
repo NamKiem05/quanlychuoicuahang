@@ -11,10 +11,12 @@ import { formatPrice, orderStatusLabels } from "../data";
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 /** Columns of an order shown in a list row and in its detail dialog. */
-export const orderColumns = "id, public_code, customer_name, customer_phone, customer_note, status, fulfillment, delivery_address, delivery_latitude, delivery_longitude, delivery_distance_m, delivery_fee_vnd, payment_method, payment_status, payment_reference, promotion_code, discount_vnd, cancellation_request_status, cancellation_request_reason, cancellation_requested_at, cancellation_decided_at, customer_cancelled_at, customer_cancel_reason, subtotal_vnd, total_vnd, created_at";
+export const orderColumns = "id, public_code, customer_name, customer_phone, customer_email, customer_note, status, fulfillment, delivery_address, delivery_latitude, delivery_longitude, delivery_distance_m, delivery_fee_vnd, payment_method, payment_status, payment_reference, promotion_code, discount_vnd, cancellation_request_status, cancellation_request_reason, cancellation_requested_at, cancellation_decided_at, customer_cancelled_at, customer_cancel_reason, subtotal_vnd, total_vnd, created_at";
 
 export type OrderRow = {
-  id: string; public_code: string; customer_name: string; customer_phone: string | null; customer_note: string | null;
+  id: string; public_code: string; customer_name: string; customer_phone: string | null;
+  /** Optional since migration 202612100001: the guest may leave it empty. */
+  customer_email: string | null; customer_note: string | null;
   status: string; fulfillment: string; delivery_address: string | null; delivery_latitude: number | null;
   delivery_longitude: number | null; delivery_distance_m: number | null; delivery_fee_vnd: number;
   payment_method: string; payment_status: string; payment_reference: string | null; promotion_code: string | null;

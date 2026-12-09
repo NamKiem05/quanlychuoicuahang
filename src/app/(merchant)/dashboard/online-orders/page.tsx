@@ -136,7 +136,7 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
         <b>{formatPrice(Number(order.total_vnd))}</b>
         {kitchen && <a className="to-icon-button" href={`/dashboard/orders/${order.id}/document?type=kitchen&autoprint=1`} target="_blank" rel="noopener" title="In phiếu bếp" aria-label={`In phiếu bếp ${order.public_code}`}><Icon name="print" /></a>}
         <OrderDetailsModal orderCode={order.public_code} subtitle={`${order.customer_name} · ${createdAt}`} variant="admin" triggerLabel="Chi tiết" openOnLoad={query.detail === order.id}>
-          <OrderDetailBody order={order} details={details} food={food} actions={<OrderDetailActions food={food} orderId={order.id} orderCode={order.public_code} status={order.status} fulfillment={order.fulfillment} paymentMethod={order.payment_method} paymentStatus={order.payment_status}
+          <OrderDetailBody order={order} details={details} food={food} actions={<OrderDetailActions food={food} orderId={order.id} orderCode={order.public_code} status={order.status} fulfillment={order.fulfillment} paymentMethod={order.payment_method} paymentStatus={order.payment_status} hasEmail={Boolean(order.customer_email)}
             cancellationPending={cancellationPending} canConfirmTransfer={canConfirmTransfer} canRefund={Boolean(refund && !refund.refunded_at && !details.refundsError)} owner={owner} permissions={permissions} />} />
         </OrderDetailsModal>
         {canProcess && order.status === "pending" && !cancellationPending && <form action={updateOrderStatus}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="status" value="rejected" />

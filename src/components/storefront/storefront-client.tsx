@@ -867,7 +867,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
       if (merchandiseMode !== "retail") rememberOrder(store.id, data.public_code, customerPhone);
       setOrderEmail(customerEmail);
       setOrderPhone(customerPhone);
-      setEmailNotificationStatus("sending");
+      setEmailNotificationStatus(customerEmail ? "sending" : null);
       setPlacedOrderTotal(Number(data.total_vnd));
       setPlacedOrderDiscount(Number(data.discount_vnd ?? 0));
       setPlacedPromotionCode(String(data.promotion_code ?? ""));
@@ -900,7 +900,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
       setRetailCheckoutView(false);
       setRetailCartView(false);
       setActivePanel("success");
-      void sendOrderConfirmationEmail(data.public_code, customerPhone);
+      if (customerEmail) void sendOrderConfirmationEmail(data.public_code, customerPhone);
     } catch {
       setOrderError("Chưa gửi được đơn. Cửa hàng có thể vừa ngưng nhận đơn hoặc món đã thay đổi; hãy kiểm tra giỏ rồi thử lại.");
     } finally {
@@ -1468,7 +1468,8 @@ export default function StorefrontClient({ store, categories, products, bestsell
                 <div className="pickup-note"><span aria-hidden="true"><SidebarIcon name={fulfillmentMethod === "delivery" ? "delivery" : "store"} /></span><div><b>{fulfillmentMethod === "delivery" ? "Giao tận nơi" : "Nhận tại cửa hàng"}</b><small>{fulfillmentMethod === "delivery" ? (ghnDelivery ? "Phí giao tính theo địa chỉ nhận hàng." : `Cửa hàng giao trong bán kính ${formatDistance(store.delivery_radius_m)}.`) : `${store.name} sẽ xác nhận đơn và thời gian ${isRetail ? "nhận hàng" : "nhận món"}.`}</small></div></div>
                 <label>Họ và tên<input name="customerName" autoComplete="name" placeholder="Tên người nhận" required /></label>
                 <label>Số điện thoại<input name="customerPhone" type="tel" autoComplete="tel" inputMode="tel" pattern="[0-9+\(\) .\-]{9,16}" placeholder="Ví dụ: 090 123 4567" required /></label>
-                <label>Email nhận mã đơn<input name="customerEmail" type="email" autoComplete="email" maxLength={254} placeholder="ban@example.com" required /></label>
+                {/* Optional for food stores (migration 202612100001): without it the order is still kept on this device. */}
+                <label>{isRetail ? "Email nhận mã đơn" : "Email nhận mã đơn (không bắt buộc)"}<input name="customerEmail" type="email" autoComplete="email" maxLength={254} placeholder="ban@example.com" required={isRetail} /></label>
                 <fieldset className="payment-method-options fulfillment-options">
                   <legend>{isRetail ? "Cách nhận hàng" : "Cách nhận món"}</legend>
                   <label className={fulfillmentMethod === "pickup" ? "payment-method-option selected" : "payment-method-option"}>
@@ -1518,13 +1519,14 @@ export default function StorefrontClient({ store, categories, products, bestsell
                 <span className="success-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
                 <p className="order-success-lead">Cảm ơn bạn! {store.name} đã nhận được đơn.</p>
                 <div className="order-code-box"><span>Mã đơn hàng</span><strong className="order-code">{orderCode}</strong></div>
-                <p className={`order-email-status ${emailNotificationStatus === "sent" ? "is-sent" : emailNotificationStatus === "failed" ? "is-not-sent" : "is-sending"}`} role="status">
+                {!orderEmail && <p className="order-email-status" role="status">Đơn đã được lưu trên máy này. Bạn xem lại đơn ở mục <b>Đơn hàng</b> của quán.</p>}
+                {orderEmail && <p className={`order-email-status ${emailNotificationStatus === "sent" ? "is-sent" : emailNotificationStatus === "failed" ? "is-not-sent" : "is-sending"}`} role="status">
                   {emailNotificationStatus === "sent"
                     ? <>Đã gửi mã đơn tới <b>{orderEmail}</b>. Hãy kiểm tra cả mục thư rác nếu chưa thấy email.</>
                     : emailNotificationStatus === "sending"
                       ? <>Đang gửi mã đơn tới <b>{orderEmail}</b>…</>
                       : isRetail ? "Chưa gửi được email xác nhận. Bạn vẫn có thể xem đơn trong tài khoản mua hàng." : "Chưa gửi được email xác nhận. Mã đơn vẫn ở phía trên; hãy lưu lại để tra cứu đơn."}
-                </p>
+                </p>}
                 {emailNotificationStatus === "failed" && (
                   <button
                     className="secondary-submit email-resend-button"
