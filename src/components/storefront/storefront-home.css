@@ -1,3 +1,5 @@
+/* The storefront spans the whole window at any zoom; the gutter below keeps the content itself within 1340px. */
+main.storefront-home { width: 100%; }
 .storefront-home {
   --storefront-gutter: max(clamp(14px, 2.5vw, 38px), calc((100% - 1340px) / 2));
   --storefront-line: color-mix(in srgb, var(--green) 12%, white);
