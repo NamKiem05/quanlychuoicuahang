@@ -222,7 +222,7 @@ Quán tự chọn hai thứ ở `/dashboard/appearance`, và mọi quy tắc c�
 
 Mỗi phần bên dưới có mục **Website cửa hàng** riêng. Các khu còn lại giữ thế giới giao diện riêng, ở đây chỉ ghi ràng buộc:
 - **Trang gọi món tại bàn** (`/ban/[token]`): tông kem và cam ấm, bộ token `--di-*` riêng (nền #fbf7f2, cam #e4572e), font Be Vietnam Pro.
-- **Trang tài khoản và đơn hàng của khách** (`/customer/*`): nền #f6f8fc, chữ navy; hiện dùng Arial, chưa thống nhất với website cửa hàng.
+- **Trang tài khoản và đơn hàng của khách** (`/customer/*`): nền #f6f8fc, chữ navy, font hệ thống như website cửa hàng.
 - **Trang giới thiệu:** font Be Vietnam Pro và bộ token `--landing-*` riêng.
 
 Không đưa màu xanh của khu quản trị vào các khu đó, và ngược lại.
