@@ -42,9 +42,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     );
   }
 
-  const { data: planAllowsOrders, error: planStatusError } = await supabase.rpc("merchant_plan_allows_orders", { target_store: store.id });
-
   const [
+    { data: planAllowsOrders, error: planStatusError },
     { count: unansweredReviewCount, error: reviewCountError },
     { data: latestOrders, error: latestOrdersError },
     overviewResult,
@@ -56,6 +55,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     ownerTrial,
     insightsResult,
   ] = await Promise.all([
+    // Whether the plan lets the store take orders; run with the rest instead of before it.
+    supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
     supabase.from("reviews").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "published").is("owner_reply", null),
     supabase.from("orders").select("id, public_code, customer_name, status, total_vnd, created_at, order_items(product_name_snapshot)").eq("store_id", store.id).order("created_at", { ascending: false }).limit(6),
     supabase.rpc("get_merchant_overview", { p_store_id: store.id }),
