@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { dashboardMessages, formatPrice, orderStatusLabels, requireDashboardPage } from "../data";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
-import { hasOrderWorkRemaining } from "@/lib/order-processing";
 import OrderPagination from "@/components/retail/order-pagination";
 import OrderDetailsModal from "@/components/retail/order-details-modal";
 import "@/components/retail/order-list-status.css";
@@ -66,7 +65,6 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
             const cancellationPending = order.cancellation_request_status === "pending";
             const items = details.itemsByOrder.get(order.id) ?? [];
             const refund = details.refundsByOrder.get(order.id);
-            const hasWorkRemaining = hasOrderWorkRemaining(order, refund?.refunded_at);
             const paymentLabel = refund
               ? refund.refunded_at ? "Đã hoàn tiền" : "Chờ hoàn tiền"
               : paymentStatusLabels[order.payment_status] ?? order.payment_status;
@@ -85,7 +83,7 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
                     } />
                   </OrderDetailsModal>
                 </div>);
-            if (food) return <tr className={`food-order-row${hasWorkRemaining ? "" : " is-order-inactive"}${order.status === "pending" ? " is-new" : ""}`} key={order.id}>
+            if (food) return <tr className={`food-order-row${order.status === "pending" ? " is-new" : ""}`} key={order.id}>
               <td className="food-cell-code"><strong className="admin-order-code">{order.public_code}</strong><small><time dateTime={order.created_at}>{createdAt}</time></small></td>
               <td className="food-cell-customer"><strong>{order.customer_name}</strong><small>{order.customer_phone ? <a href={"tel:"+order.customer_phone}>{order.customer_phone}</a> : order.fulfillment === "dine_in" ? "Khách tại bàn" : null}</small></td>
               <td className="food-cell-items">
@@ -106,7 +104,7 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
               <td className="food-cell-actions">{detail}</td>
             </tr>;
             return (
-              <tr className={hasWorkRemaining ? undefined : "is-order-inactive"} key={order.id}>
+              <tr key={order.id}>
                 <td><b className="admin-order-code">{order.public_code}</b><small>#{order.id.slice(0, 8)}</small></td>
                 <td><div className="admin-table-customer"><b>{order.customer_name}</b>{order.customer_phone && <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a>}</div></td>
                 <td><div className="admin-table-products"><span>{itemPreview || "Không có thông tin sản phẩm"}</span>{extraItemCount > 0 && <small>và {extraItemCount} sản phẩm khác</small>}</div></td>

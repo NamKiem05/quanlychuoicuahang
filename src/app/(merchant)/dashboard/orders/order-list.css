@@ -98,7 +98,6 @@
     border-radius: 12px;
     background: white;
   }
-  .food-order-table tbody > .food-order-row.is-order-inactive { opacity: .55; }
   .food-order-table .food-order-row > td {
     display: block; min-width: 0; width: auto; padding: 0; border: 0;
     white-space: normal; overflow-wrap: anywhere; line-height: 1.4;
@@ -249,8 +248,6 @@
   /* New orders: amber background so they are seen first. */
   .merchant-order-results .food-order-table .food-order-row.is-new > td { background: #fffbeb; }
   /* Finished or cancelled orders step back. */
-  .merchant-order-results .food-order-table .food-order-row.is-order-inactive > td { color: #64748b; }
-  .merchant-order-results .food-order-table .food-order-row.is-order-inactive :is(strong, b) { color: #475569; }
   .merchant-order-results .food-order-table .food-cell-items { min-width: 240px; }
   .food-order-lines li > strong { color: #0f172a; font-size: 14px; }
   .food-order-lines li > span { color: #64748b; font-size: 12.5px; }
