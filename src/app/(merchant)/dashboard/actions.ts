@@ -132,23 +132,30 @@ function getOwnedStoreAppearanceAssetPath(url: string | null, storeId: string, k
   return filename.startsWith(`branding-${kind}-`) && /\.(jpg|png|webp)$/i.test(filename) ? path : null;
 }
 
+/** Membership read by getSessionUser, reused by getManagedStoreId in the same action (one query instead of two). */
+const sessionMemberships = new WeakMap<object, { userId: string; membership: Awaited<ReturnType<typeof getActiveMembership>> }>();
+
 async function getSessionUser(formData?: FormData) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
 
   if (!userId) redirect("/login");
-  await requireMerchantAccount(supabase);
   if (formData) {
-    const membership = await getActiveMembership(supabase, userId);
+    // The account check and the membership read are independent: run them together.
+    const [, membership] = await Promise.all([requireMerchantAccount(supabase), getActiveMembership(supabase, userId)]);
     if (!membership) redirect("/dashboard");
     requireExpectedStore(formData, membership.store_id);
+    sessionMemberships.set(supabase, { userId, membership });
+  } else {
+    await requireMerchantAccount(supabase);
   }
   return { supabase, userId };
 }
 
 async function getManagedStoreId(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
-  const membership = await getActiveMembership(supabase, userId);
+  const known = sessionMemberships.get(supabase);
+  const membership = known?.userId === userId ? known.membership : await getActiveMembership(supabase, userId);
 
   if (!membership) redirect("/dashboard");
   return membership.store_id;

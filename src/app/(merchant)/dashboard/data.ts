@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { requireMerchantAccount } from "@/lib/platform-account";
 import { requireLegalAcceptance } from "@/lib/legal/gate";
@@ -8,34 +9,43 @@ import { socialAvatarUrl } from "@/lib/auth/social-avatar";
 import { socialProfileName } from "@/lib/auth/social-name";
 import { allStorePermissions, canOpenDashboardPath, dashboardHomeFor, isStaffRole, parseStorePermissions, type StorePermission } from "@/lib/store-permissions";
 
-export async function getMerchantContext() {
+/**
+ * The signed-in member, their active store and permissions. Cached for the request: the layout and
+ * the page both ask for it and share one result. The account, legal and membership checks do not
+ * depend on each other and run together; so do the store row and the permissions.
+ */
+export const getMerchantContext = cache(async function getMerchantContext() {
   await connection();
   const supabase = await createClient();
   const { data: authData } = await supabase.auth.getClaims();
   const userId = authData?.claims?.sub;
 
   if (!userId) redirect("/login");
-  await requireMerchantAccount(supabase);
-  await requireLegalAcceptance();
+  const [, , membership] = await Promise.all([
+    requireMerchantAccount(supabase),
+    requireLegalAcceptance(),
+    getActiveMembership(supabase, userId),
+  ]);
 
-  const membership = await getActiveMembership(supabase, userId);
-
-  const storeResult = membership
-    ? await supabase
+  const [storeResult, access] = membership
+    ? await Promise.all([
+      supabase
         .from("stores")
         .select("id, name, slug, status, phone, address, accepts_orders, delivery_enabled, delivery_radius_m, delivery_fee_vnd")
         .eq("id", membership.store_id)
-        .maybeSingle()
-    : { data: null, error: null };
+        .maybeSingle(),
+      getStoreAccess(supabase, membership.store_id),
+    ])
+    : [{ data: null, error: null }, { staffRole: null, permissions: [] as StorePermission[] }];
   if (storeResult.error || (membership && !storeResult.data)) throw new Error("Không tải được cửa hàng đã chọn.");
   const store = storeResult.data;
 
   const email = typeof authData.claims.email === "string" ? authData.claims.email : null;
   const avatarUrl = socialAvatarUrl(authData.claims.user_metadata);
   const socialName = socialProfileName(authData.claims.user_metadata, authData.claims.app_metadata?.providers);
-  const { staffRole, permissions } = store ? await getStoreAccess(supabase, store.id) : { staffRole: null, permissions: [] as StorePermission[] };
+  const { staffRole, permissions } = access;
   return { supabase, userId, email, membership, store, staffRole, permissions, avatarUrl, socialName, requestedPlan: authData.claims.user_metadata?.requested_plan };
-}
+});
 
 /**
  * The caller's staff role and permissions in the store (my_store_access, 202612060001). Before that

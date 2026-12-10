@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 import { settleTableBill, voidTableBill } from "../actions";
 
@@ -127,8 +128,15 @@ export function BillVoid({ tableId, tableName, orderIds, total }: { tableId: str
   );
 }
 
-/** Submit button that asks first (settling a bill, rejecting a round). */
+/** Submit button that asks first (settling a bill, rejecting a round); locked while its form is sent. */
 export function ConfirmSubmit({ message, className, disabled, children }: { message: string; className?: string; disabled?: boolean; children: ReactNode }) {
-  return <button type="submit" className={className} disabled={disabled} onClick={(event) => { if (!window.confirm(message)) event.preventDefault(); }}>{children}</button>;
+  const { pending } = useFormStatus();
+  return <button type="submit" className={className} disabled={disabled || pending} aria-busy={pending} onClick={(event) => { if (!window.confirm(message)) event.preventDefault(); }}>{pending ? "Đang xử lý…" : children}</button>;
+}
+
+/** Submit button that shows at once that the change is on its way (order status steps). */
+export function PendingSubmit({ children, pendingLabel = "Đang cập nhật…", disabled, ...button }: ComponentProps<"button"> & { pendingLabel?: string }) {
+  const { pending } = useFormStatus();
+  return <button {...button} type="submit" disabled={disabled || pending} aria-busy={pending}>{pending ? pendingLabel : children}</button>;
 }
 

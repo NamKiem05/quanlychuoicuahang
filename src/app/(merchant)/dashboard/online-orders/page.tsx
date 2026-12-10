@@ -13,7 +13,7 @@ import { dashboardMessages, formatPrice, requireDashboardPage } from "../data";
 import OrderDetailActions from "../orders/order-actions-menu";
 import OrderDetailBody from "../orders/order-detail-body";
 import { loadOrderDetails, orderColumns, orderStatusLabel, paymentMethodLabels, type OrderRow } from "../orders/order-details-data";
-import TableOrdersLive, { ConfirmSubmit } from "../table-orders/table-orders-live";
+import TableOrdersLive, { ConfirmSubmit, PendingSubmit } from "../table-orders/table-orders-live";
 import "@/components/retail/order-list-status.css";
 import "../orders/order-list.css";
 import "../table-orders/table-orders.css";
@@ -146,7 +146,7 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
         {refund && !refund.refunded_at && owner && !details.refundsError && <form action={recordOrderRefund}><input type="hidden" name="order_id" value={order.id} />
           <ConfirmSubmit className="to-button is-primary" message="Chỉ ghi nhận sau khi đã hoàn tiền cho khách. Xác nhận đã hoàn tiền?">Đã hoàn tiền</ConfirmSubmit></form>}
         {step && <form action={updateOrderStatus}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="status" value={step.status} />
-          <button type="submit" className="to-button is-primary">{step.label}</button></form>}
+          <PendingSubmit className="to-button is-primary">{step.label}</PendingSubmit></form>}
         {cashForCashier && <small className="oo-hint">Thu ngân thu tiền rồi hoàn tất đơn.</small>}
       </div>
     </li>;

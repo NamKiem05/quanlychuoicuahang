@@ -7,7 +7,7 @@ import { splitItemOptions } from "@/lib/kitchen-ticket";
 import { kitchenWaitLevel, minutesWaited, summarizeKitchenItems, waitedLabel } from "@/lib/kitchen-board";
 import { setDishSoldOut, updateKitchenOrderStatus } from "../actions";
 import { dashboardMessages, formatPrice, redirectToDashboardHome, requireDashboardPage } from "../data";
-import TableOrdersLive from "../table-orders/table-orders-live";
+import TableOrdersLive, { PendingSubmit } from "../table-orders/table-orders-live";
 import KitchenScreenToggle from "./kitchen-screen-toggle";
 import SoldOutDialog, { type SoldOutDish } from "./sold-out-dialog";
 import "../table-orders/table-orders.css";
@@ -99,7 +99,7 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
         : <form action={updateKitchenOrderStatus}>
             <input type="hidden" name="order_id" value={ticket.id} />
             <input type="hidden" name="status" value={action.status} />
-            <button type="submit" className="kb-ticket-action" data-step={action.status}>{action.label}</button>
+            <PendingSubmit className="kb-ticket-action" data-step={action.status}>{action.label}</PendingSubmit>
           </form>}
     </li>;
   }

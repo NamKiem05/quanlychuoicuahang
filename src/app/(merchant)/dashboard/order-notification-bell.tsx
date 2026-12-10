@@ -93,7 +93,9 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
   const wants = useEffectEvent((kind: NoticeKind, fulfillment: string | null | undefined) => wantsOrderNotice(permissions, kind, fulfillment));
   const refreshOrderViews = useEffectEvent(() => {
     // Order boards follow changes live: a new, cancelled or moved order shows up without reloading.
-    if (["/dashboard", "/dashboard/orders", "/dashboard/online-orders", "/dashboard/kitchen"].includes(pathname)) router.refresh();
+    // The online board and the kitchen refresh themselves (TableOrdersLive): refreshing here too would
+    // render them twice for every change.
+    if (["/dashboard", "/dashboard/orders"].includes(pathname)) router.refresh();
   });
   const unreadCount = notices.filter((notice) => !notice.read).length;
   const badgeCount = unreadCount + (platformUnread ?? 0);

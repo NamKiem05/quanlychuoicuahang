@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { cancelUnfulfilledOrder, confirmBankTransfer, decideOrderCancellation, recordOrderRefund, updateOrderStatus } from "../actions";
 import { featureEnabled } from "@/lib/mvp-features";
+import { PendingSubmit } from "../table-orders/table-orders-live";
 import { canMoveOrder, type StorePermission } from "@/lib/store-permissions";
 
 type Props = { food?: boolean; orderId: string; orderCode: string; status: string; fulfillment: string; paymentMethod: string; paymentStatus: string; cancellationPending: boolean; canConfirmTransfer: boolean; canRefund: boolean; owner: boolean;
@@ -15,7 +16,7 @@ export default function OrderDetailActions(props: Props) {
   const canCancelUnfulfilled = can("orders.process") && (props.status === "ready" || (props.status === "out_for_delivery" && props.fulfillment === "delivery"));
   // reopen_order_detail: after the action the board opens this dialog again (when the order is still on it).
   function hidden() { return <><input type="hidden" name="order_id" value={props.orderId} /><input type="hidden" name="reopen_order_detail" value="yes" /></>; }
-  function statusAction(status: string, label: string, danger = false) { if (props.permissions && !canMoveOrder(props.permissions, status, { fulfillment: props.fulfillment, payment_method: props.paymentMethod, payment_status: props.paymentStatus })) return null; return <form action={updateOrderStatus} key={status} onSubmit={(e) => { if (danger && !window.confirm(`${label} ${props.orderCode}?`)) e.preventDefault(); }}>{hidden()}<button name="status" value={status} type="submit" className={danger ? "is-danger" : "is-status-next"}>{label}</button></form>; }
+  function statusAction(status: string, label: string, danger = false) { if (props.permissions && !canMoveOrder(props.permissions, status, { fulfillment: props.fulfillment, payment_method: props.paymentMethod, payment_status: props.paymentStatus })) return null; return <form action={updateOrderStatus} key={status} onSubmit={(e) => { if (danger && !window.confirm(`${label} ${props.orderCode}?`)) e.preventDefault(); }}>{hidden()}<PendingSubmit name="status" value={status} className={danger ? "is-danger" : "is-status-next"}>{label}</PendingSubmit></form>; }
   const nextAction = !props.cancellationPending && <>
       {props.status === "pending" && statusAction("confirmed", "Xác nhận đơn")}
       {props.status === "confirmed" && statusAction("preparing", props.food ? "Bắt đầu làm món" : "Chuẩn bị hàng")}

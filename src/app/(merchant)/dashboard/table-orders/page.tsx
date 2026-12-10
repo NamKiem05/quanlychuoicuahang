@@ -9,7 +9,7 @@ import { getStorePlanFeatures } from "@/lib/merchant-billing";
 import { dashboardMessages, formatPrice, redirectToDashboardHome, requireDashboardPage } from "../data";
 import type { StorePermission } from "@/lib/store-permissions";
 import { tableRoundsOpenFilter } from "@/lib/order-badges";
-import TableOrdersLive, { BillSettle, BillVoid, ConfirmSubmit } from "./table-orders-live";
+import TableOrdersLive, { BillSettle, BillVoid, ConfirmSubmit, PendingSubmit } from "./table-orders-live";
 import "./table-orders.css";
 
 export const metadata: Metadata = { title: "Đơn tại bàn | Quản lý cửa hàng" };
@@ -151,7 +151,7 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
                         <input type="hidden" name="order_id" value={round.id} />
                         <input type="hidden" name="status" value={step.status} />
                         {step.primary
-                          ? <button type="submit" className="to-button is-primary">{step.label}</button>
+                          ? <PendingSubmit className="to-button is-primary">{step.label}</PendingSubmit>
                           : <ConfirmSubmit className="to-button is-quiet" message={`${step.label} lần gọi ${index + 1} của ${bill.name}?`}>{step.label}</ConfirmSubmit>}
                       </form>)}
                       {round.status === "completed" && <span className="to-served"><Icon name="check" /> Đã phục vụ</span>}
