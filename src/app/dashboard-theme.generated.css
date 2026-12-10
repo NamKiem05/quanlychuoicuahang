@@ -412,8 +412,6 @@ html[data-theme="dark"] .admin-platform-shell .food-table-search button:hover { 
 @media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .merchant-order-results .food-order-table .food-order-row > .food-cell-items { background: #1c2736; } }
 @media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .merchant-order-results .food-order-table .food-order-row > .food-cell-items small.food-order-more { background: #1d2b3e; } }
 
-/* src/components/retail/order-list-status.css */
-
 /* src/app/(merchant)/dashboard/online-orders/online-orders.css */
 html[data-theme="dark"] .admin-platform-shell .oo-count { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .oo-column[data-column="new"] .oo-count { color: #f5d1a5; }

@@ -2,11 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
-import { hasOrderWorkRemaining } from "@/lib/order-processing";
-import { isRefundableOrder } from "@/lib/order-refunds";
 import OrderPagination from "@/components/retail/order-pagination";
 import OrderDetailsModal from "@/components/retail/order-details-modal";
-import "@/components/retail/order-list-status.css";
 
 export const metadata: Metadata = { title: "Đơn hàng toàn nền tảng | Quản trị" };
 
@@ -96,16 +93,9 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
   }
 
   const orderIds = orders?.map((order) => order.id) ?? [];
-  const refundableOrderIds = orders?.filter(isRefundableOrder).map((order) => order.id) ?? [];
-  const [{ data: items }, { data: refunds }] = await Promise.all([
-    orderIds.length
-      ? supabase.from("order_items").select("id, order_id, product_name_snapshot, unit_price_snapshot_vnd, quantity").in("order_id", orderIds)
-      : { data: [] },
-    refundableOrderIds.length
-      ? supabase.from("orders").select("id, refunded_at").in("id", refundableOrderIds)
-      : { data: [] },
-  ]);
-  const refundDates = new Map((refunds ?? []).map((order) => [order.id, order.refunded_at]));
+  const { data: items } = orderIds.length
+    ? await supabase.from("order_items").select("id, order_id, product_name_snapshot, unit_price_snapshot_vnd, quantity").in("order_id", orderIds)
+    : { data: [] };
   const storeById = new Map(storeRows.map((store) => [store.id, store]));
 
   return (
@@ -157,10 +147,9 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                   ? ""
                   : `${(Number(order.delivery_distance_m) / 1000).toFixed(1)} km`;
                 const cancellationPending = order.cancellation_request_status === "pending";
-                const hasWorkRemaining = hasOrderWorkRemaining(order, refundDates.get(order.id));
                 const createdAt = new Date(order.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
                 return (
-                  <tr className={hasWorkRemaining ? undefined : "is-order-inactive"} key={order.id}>
+                  <tr key={order.id}>
                     <td><b className="admin-order-code">{order.public_code}</b><small>#{order.id.slice(0, 8)}</small></td>
                     <td><div className="admin-table-store"><b>{store?.name ?? "Cửa hàng không xác định"}</b>{store?.slug && <Link href={`/${store.slug}`} target="_blank">/{store.slug} ↗</Link>}</div></td>
                     <td><div className="admin-table-customer"><b>{order.customer_name}</b>{order.customer_phone ? <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a> : order.fulfillment === "dine_in" && <small>Khách tại bàn</small>}</div></td>

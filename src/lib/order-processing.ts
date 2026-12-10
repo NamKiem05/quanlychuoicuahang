@@ -11,10 +11,3 @@ export function canConfirmOrderBankTransfer(order: OrderForProcessing) {
     && order.status !== "rejected"
     && order.cancellation_request_status !== "pending";
 }
-
-export function hasOrderWorkRemaining(order: OrderForProcessing, refundedAt?: string | null) {
-  return !["completed", "cancelled", "rejected"].includes(order.status)
-    || order.cancellation_request_status === "pending"
-    || canConfirmOrderBankTransfer(order)
-    || (isRefundableOrder(order) && !refundedAt);
-}

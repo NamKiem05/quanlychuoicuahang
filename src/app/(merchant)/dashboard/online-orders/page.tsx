@@ -14,7 +14,6 @@ import OrderDetailActions from "../orders/order-actions-menu";
 import OrderDetailBody from "../orders/order-detail-body";
 import { loadOrderDetails, orderColumns, orderStatusLabel, paymentMethodLabels, type OrderRow } from "../orders/order-details-data";
 import TableOrdersLive, { ConfirmSubmit, PendingSubmit } from "../table-orders/table-orders-live";
-import "@/components/retail/order-list-status.css";
 import "../orders/order-list.css";
 import "../table-orders/table-orders.css";
 import "./online-orders.css";

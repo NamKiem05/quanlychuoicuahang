@@ -6,7 +6,6 @@ import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import OrderPagination from "@/components/retail/order-pagination";
 import OrderDetailsModal from "@/components/retail/order-details-modal";
-import "@/components/retail/order-list-status.css";
 import "./order-list.css";
 import { foodTabs, filterParams, ordersQuery, readOrderFilters, type OrderParams } from "./order-filters";
 import PrintOrdersButton from "./print-orders-button";

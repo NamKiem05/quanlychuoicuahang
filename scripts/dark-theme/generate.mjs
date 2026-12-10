@@ -22,7 +22,6 @@ export const sources = [
   { path: "src/app/globals.css", only: /admin-platform-shell|merchant-dashboard-shell/ },
   // Batch 3: orders and menu (merchant)
   "src/app/(merchant)/dashboard/orders/order-list.css",
-  "src/components/retail/order-list-status.css",
   "src/app/(merchant)/dashboard/online-orders/online-orders.css",
   "src/app/(merchant)/dashboard/table-orders/table-orders.css",
   "src/app/(merchant)/dashboard/kitchen/kitchen.css",
