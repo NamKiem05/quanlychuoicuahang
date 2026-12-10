@@ -3,7 +3,6 @@
 import { parseDimensions, readDimensions } from "@/lib/shipping/packaging";
 
 import { redirect } from "next/navigation";
-import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createHash, randomBytes } from "node:crypto";
 import { resolveCname, resolveTxt } from "node:dns/promises";
@@ -31,7 +30,6 @@ import {
   isSelectableStorefrontStyle,
   storefrontSectionIds,
 } from "@/lib/store-appearance";
-import { sendOrderCompletionNotice } from "@/lib/email/order-status";
 import { getMerchantContext } from "./data";
 import { getActiveMembership, activeStoreCookie, requireExpectedStore } from "@/lib/active-store";
 import { cookies } from "next/headers";
@@ -1136,27 +1134,6 @@ export async function updateOrderStatus(formData: FormData) {
 
   if (error) redirect(orderListRedirect(formData, cashShiftRequired(error) ? "cash-shift-required" : "order-status-failed"));
 
-  if (status === "completed") after(async () => {
-    const [{ data: order, error: orderError }, { data: store, error: storeError }] = await Promise.all([
-      supabase.from("orders").select("public_code, customer_name, customer_email, total_vnd")
-        .eq("id", orderId).eq("store_id", storeId).maybeSingle(),
-      supabase.from("stores").select("name").eq("id", storeId).maybeSingle(),
-    ]);
-    if (orderError || storeError || !order || !store) {
-      console.warn("Could not load details for order status email", { orderId, status, code: orderError?.code ?? storeError?.code });
-      return;
-    }
-    if (!order.customer_email) return;
-    const sent = await sendOrderCompletionNotice({
-      customerEmail: order.customer_email,
-      customerName: order.customer_name,
-      storeName: store.name,
-      publicCode: order.public_code,
-      totalVnd: Number(order.total_vnd),
-    });
-    if (!sent) console.warn("Could not send order status email", { orderId, status });
-  });
-
   redirect(orderListRedirect(formData, "order-status-updated"));
 }
 
@@ -1173,20 +1150,6 @@ export async function updateOrderReadyEstimate(formData: FormData) {
     requested_minutes: Number(minutes), confirm_order: false,
   });
   redirect(orderListRedirect(formData, error ? "order-ready-estimate-failed" : "order-ready-estimate-updated"));
-}
-
-export async function sendCurrentOrderNotice(formData: FormData) {
-  const { supabase, userId } = await getSessionUser(formData);
-  const storeId = await getManagedStoreId(supabase, userId);
-  const orderId = formText(formData, "order_id");
-  if (!/^[0-9a-f-]{36}$/i.test(orderId)) redirect(orderListRedirect(formData, "order-notice-failed"));
-  const [{ data: order }, { data: store }] = await Promise.all([
-    supabase.from("orders").select("public_code, customer_name, customer_email, total_vnd, status").eq("id", orderId).eq("store_id", storeId).maybeSingle(),
-    supabase.from("stores").select("name").eq("id", storeId).maybeSingle(),
-  ]);
-  if (!order || !store || order.status !== "completed" || !order.customer_email) redirect(orderListRedirect(formData, "order-notice-failed"));
-  const sent = await sendOrderCompletionNotice({ customerEmail: order.customer_email, customerName: order.customer_name, storeName: store.name, publicCode: order.public_code, totalVnd: Number(order.total_vnd) });
-  redirect(orderListRedirect(formData, sent ? "order-notice-sent" : "order-notice-failed"));
 }
 
 /**

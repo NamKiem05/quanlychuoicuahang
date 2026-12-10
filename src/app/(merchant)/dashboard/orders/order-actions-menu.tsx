@@ -1,13 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { cancelUnfulfilledOrder, confirmBankTransfer, decideOrderCancellation, recordOrderRefund, sendCurrentOrderNotice, updateOrderStatus } from "../actions";
+import { cancelUnfulfilledOrder, confirmBankTransfer, decideOrderCancellation, recordOrderRefund, updateOrderStatus } from "../actions";
 import { featureEnabled } from "@/lib/mvp-features";
 import { canMoveOrder, type StorePermission } from "@/lib/store-permissions";
 
 type Props = { food?: boolean; orderId: string; orderCode: string; status: string; fulfillment: string; paymentMethod: string; paymentStatus: string; cancellationPending: boolean; canConfirmTransfer: boolean; canRefund: boolean; owner: boolean;
-  /** The guest left an email (optional at checkout): only then can the completion email be sent again. */
-  hasEmail?: boolean;
   /** The member's store permissions; buttons they cannot use are left out (the database refuses them anyway). */
   permissions?: readonly StorePermission[] };
 /** Every action on one online order, shown in its detail dialog on /dashboard/online-orders. */
@@ -32,7 +30,6 @@ export default function OrderDetailActions(props: Props) {
     {nextAction}
     {props.canConfirmTransfer && can("payments.collect") && <form action={confirmBankTransfer}>{hidden()}<button type="submit">Xác nhận đã nhận tiền</button></form>}
     {props.canRefund && props.owner && <form action={recordOrderRefund} onSubmit={(e) => { if (!window.confirm("Chỉ ghi nhận sau khi đã hoàn tiền cho khách. Xác nhận đã hoàn tiền?")) e.preventDefault(); }}>{hidden()}<button type="submit">Ghi nhận đã hoàn tiền</button></form>}
-    {props.status === "completed" && props.hasEmail && <form action={sendCurrentOrderNotice}>{hidden()}<button type="submit">Gửi lại email hoàn tất đơn</button></form>}
     {featureEnabled("ghn") && props.owner && props.fulfillment === "delivery" && !["pending","rejected"].includes(props.status) && <a href={`/dashboard/orders/${props.orderId}/shipping`}>Vận đơn GHN thử nghiệm</a>}
     {featureEnabled("ghn") && !props.food && props.owner && props.fulfillment === "pickup" && ["confirmed","preparing","ready"].includes(props.status) && <p>Đơn nhận tại cửa hàng không có địa chỉ giao hàng, nên chưa thể tạo vận đơn GHN.</p>}
     {props.food && printableStatus && <a href={kitchenTicketHref} target="_blank" rel="noreferrer">In phiếu bếp</a>}

@@ -205,8 +205,6 @@ export const dashboardMessages: Record<string, string> = {
   "order-status-updated": "Đã cập nhật trạng thái đơn hàng.",
   "unfulfilled-order-cancelled": "Đã hủy đơn và ghi lại lý do. Số phần đã làm không được hoàn lại vào món.",
   "invalid-cancel-reason": "Hãy chọn hoặc nhập lý do hủy đơn (2–200 ký tự).",
-  "order-notice-sent": "Đã gửi email hoàn tất đơn cho khách hàng.",
-  "order-notice-failed": "Chưa gửi được thông báo. Hãy kiểm tra email khách hàng, trạng thái đơn và cấu hình gửi email.",
   "cancellation-decision-failed": "Chưa xử lý được yêu cầu hủy. Có thể đơn đã được cập nhật ở nơi khác.",
   "cancellation-request-approved": "Đã chấp nhận yêu cầu hủy.",
   "cancellation-request-declined": "Đã từ chối yêu cầu hủy.",
