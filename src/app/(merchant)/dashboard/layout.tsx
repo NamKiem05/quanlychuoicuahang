@@ -27,6 +27,7 @@ import "../../dashboard-theme.css";
 import "./store-setup.css";
 import PwaSetup from "./pwa-setup";
 import OrderPushPrompt from "./order-push-prompt";
+import StaffInviteNotice from "./staff-invite-notice";
 import { wantsOrderNotice } from "@/lib/order-notices";
 
 /** The store-management pages install as the "GrowDesk" app (manifest and icons in public/pwa). */
@@ -105,6 +106,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           </div>
         </header>
         <div className="admin-page-content"><SessionTimeout />
+          <Suspense fallback={null}><StaffInviteNotice supabase={supabase} /></Suspense>
           {wantsOrderNotice(permissions, "new_order", null) && <OrderPushPrompt key={`push:${store.id}`} storeId={store.id} />}
           <Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>
       </div>

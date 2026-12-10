@@ -32,12 +32,15 @@
 .order-push-prompt-actions button.is-primary { border-color: #2563eb; background: #2563eb; color: #fff; font-weight: 700; }
 .order-push-prompt-actions button:hover:not(:disabled) { filter: brightness(.96); }
 .order-push-prompt-actions button:disabled { opacity: .7; cursor: progress; }
+.order-push-prompt-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 10px; background: #2563eb; color: #fff; font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.order-push-prompt-actions a:hover { filter: brightness(1.08); }
+.order-push-prompt-actions a:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
 .order-push-prompt-actions button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
 .order-push-prompt.is-done { display: block; border-color: #bbf7d0; background: #f0fdf4; color: #166534; font-size: 13.5px; font-weight: 600; }
 @media (max-width: 640px) {
   .order-push-prompt { flex-wrap: wrap; }
   .order-push-prompt-actions { width: 100%; }
-  .order-push-prompt-actions button { flex: 1; }
+  .order-push-prompt-actions button, .order-push-prompt-actions a { flex: 1; }
 }
 
 /* "Thông báo khi khóa máy" switch (order-push-toggle.tsx): in the bell and on the account page.
