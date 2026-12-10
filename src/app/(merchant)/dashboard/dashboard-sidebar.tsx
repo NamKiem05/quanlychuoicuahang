@@ -64,6 +64,8 @@ const groups: { label: string; items: MenuItem[] }[] = [
   ] },
   { label: "Hệ thống", items: [
     { href: "/dashboard/store", label: "Cấu hình cửa hàng", icon: "settings" },
+    // Plans, trial and service invoices live outside the dashboard layout (/merchant-plan), owner only.
+    { href: "/merchant-plan", label: "Gói dịch vụ", icon: "layers", ownerOnly: true },
     { label: "Bảo mật", icon: "lock" },
     { label: "Nhật ký hoạt động", icon: "history" },
   ] },
