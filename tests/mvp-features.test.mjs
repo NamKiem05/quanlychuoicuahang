@@ -12,7 +12,7 @@ const hooks = registerHooks({
   },
 });
 
-const features = ["retail", "ghn", "customDomains", "themeStudio", "reviews", "comingSoon"];
+const features = ["retail", "ghn", "customDomains", "themeStudio", "comingSoon"];
 let loads = 0;
 
 /** The switch is read once at module load, so each case imports a fresh copy with the env it needs. */
@@ -31,10 +31,13 @@ test("food-only MVP is on by default and switches every non-MVP feature off", as
   }
 });
 
-test("promotion codes stay available in the food MVP", async () => {
+test("promotion codes and reviews stay available in the food MVP", async () => {
   const mvp = await load(undefined);
-  assert.equal(mvp.featureEnabled("promotions"), true);
-  assert.doesNotThrow(() => mvp.requireFeature("promotions"));
+  // Reviews were turned back on 2026-12-09 (one review per completed order).
+  for (const feature of ["promotions", "reviews"]) {
+    assert.equal(mvp.featureEnabled(feature), true, feature);
+    assert.doesNotThrow(() => mvp.requireFeature(feature), feature);
+  }
 });
 
 test("NEXT_PUBLIC_FOOD_ONLY_MVP=false turns every feature back on", async () => {
