@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { lookupPhone } from "@/lib/phone";
 import TrackedOrderCard, { isOrderLive, orderChanged, type TrackedOrder } from "./tracked-order-card";
 
 /** Platform-wide "Tra cứu đơn hàng": one order by its code and the phone used when ordering. */
@@ -58,14 +59,14 @@ export default function TrackOrderForm() {
     try {
       const { data, error } = await supabase.rpc("track_guest_order", {
         requested_public_code: String(formData.get("publicCode") ?? "").trim(),
-        requested_customer_phone: String(formData.get("customerPhone") ?? "").trim(),
+        requested_customer_phone: lookupPhone(String(formData.get("customerPhone") ?? "")),
       });
 
       if (error || !data) {
         setErrorMessage("Không tìm thấy đơn với mã đơn và số điện thoại này.");
         return;
       }
-      setTrackedPhone(String(formData.get("customerPhone") ?? "").trim());
+      setTrackedPhone(lookupPhone(String(formData.get("customerPhone") ?? "")));
       setOrder(data as TrackedOrder);
     } catch {
       setErrorMessage("Không tìm thấy đơn với mã đơn và số điện thoại này.");
@@ -81,7 +82,7 @@ export default function TrackOrderForm() {
 
       <form className="tracking-form" onSubmit={findOrder}>
         <label>Mã đơn<input name="publicCode" autoComplete="off" autoCapitalize="characters" placeholder="Ví dụ MO-A1B2C3" required /></label>
-        <label>Số điện thoại<input name="customerPhone" type="tel" inputMode="tel" autoComplete="tel" pattern="[0-9+\(\) .\-]{9,16}" placeholder="Số điện thoại đặt hàng" required /></label>
+        <label>Số điện thoại<input name="customerPhone" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} placeholder="Số điện thoại đặt hàng" required /></label>
         <button className="tracking-submit" type="submit" disabled={isSearching}>{isSearching ? "Đang tra cứu…" : "Tra cứu đơn"}<span aria-hidden="true">→</span></button>
         {errorMessage && <p className="order-error" role="alert">{errorMessage}</p>}
       </form>

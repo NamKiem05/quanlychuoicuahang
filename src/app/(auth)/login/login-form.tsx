@@ -8,6 +8,7 @@ import { createClient, isSocialLoginEnabled, setRememberLogin } from "@/lib/supa
 import { isPlanCode } from "@/lib/merchant-plans";
 import { loginDestination, resolveLoginDestination } from "@/lib/auth/login-destination";
 import { minimumPasswordLength, passwordStrength } from "@/lib/auth/password";
+import { normalizePhone, phoneFormatHint } from "@/lib/phone";
 import { AuthIcon } from "../auth-icon";
 import AuthShowcase from "./auth-showcase";
 import { CODE_LENGTH, isEmailCode } from "@/lib/auth/otp";
@@ -225,9 +226,9 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
           setErrorMessage("Đăng ký tài khoản mới đang tạm dừng.");
           return;
         }
-        const normalizedPhone = phone.trim().replace(/[\s().-]/g, "");
-        if (!/^\+?\d{8,15}$/.test(normalizedPhone)) {
-          setErrorMessage("Nhập số điện thoại hợp lệ, gồm 8 đến 15 chữ số.");
+        const normalizedPhone = normalizePhone(phone);
+        if (!normalizedPhone) {
+          setErrorMessage(`Số điện thoại chưa đúng. ${phoneFormatHint}`);
           return;
         }
         if (password.length < minimumPasswordLength || password !== confirmation) {

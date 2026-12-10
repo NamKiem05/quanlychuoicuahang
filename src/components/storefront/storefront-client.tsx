@@ -31,6 +31,7 @@ import "./storefront-foodie.css";
 import "./storefront-product-picker.css";
 import "./storefront-dialogs.css";
 import { featureEnabled } from "@/lib/mvp-features";
+import { normalizePhone, phoneFormatHint } from "@/lib/phone";
 
 export type StorefrontCategory = { id: string; name: string; image: string | null };
 
@@ -798,7 +799,12 @@ export default function StorefrontClient({ store, categories, products, bestsell
     const requestedPaymentMethod = String(formData.get("paymentMethod") ?? "cash_on_pickup");
     const requestedFulfillment = String(formData.get("fulfillmentMethod") ?? "pickup");
     const requestedPromotionCode = promotionForCart?.code ?? "";
-    const customerPhone = String(formData.get("customerPhone") ?? "").trim();
+    const customerPhone = normalizePhone(String(formData.get("customerPhone") ?? "")) ?? "";
+    if (!customerPhone) {
+      setIsSubmittingOrder(false);
+      setOrderError(`Số điện thoại chưa đúng. ${phoneFormatHint}`);
+      return;
+    }
     const customerEmail = String(formData.get("customerEmail") ?? "").trim();
     const deliveryLatitude = String(formData.get("deliveryLatitude") ?? "");
     const deliveryLongitude = String(formData.get("deliveryLongitude") ?? "");
@@ -844,6 +850,8 @@ export default function StorefrontClient({ store, categories, products, bestsell
         }
         setOrderError(errorDetail.includes("retail_customer_login_required")
           ? "Phiên đăng nhập đã hết hạn hoặc email chưa được xác minh. Hãy quay lại giỏ hàng và đăng nhập lại."
+          : errorDetail.includes("invalid customer phone")
+          ? `Số điện thoại chưa đúng. ${phoneFormatHint}`
           : errorDetail.includes("too many pending orders")
           ? "Số điện thoại này đang có 3 đơn chờ quán xác nhận. Bạn vui lòng đợi quán xác nhận, hoặc gọi quán để đặt thêm."
           : errorDetail.includes("too many orders from this network")
@@ -1471,7 +1479,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
                 <button className="storefront-return-to-cart" type="button" onClick={() => { changeCheckoutAddress(null); setOrderError(""); if (isRetail) { setActivePanel(null); setRetailCartView(true); } else setActivePanel("cart"); }}>← Về giỏ hàng</button>
                 <div className="pickup-note"><span aria-hidden="true"><SidebarIcon name={fulfillmentMethod === "delivery" ? "delivery" : "store"} /></span><div><b>{fulfillmentMethod === "delivery" ? "Giao tận nơi" : "Nhận tại cửa hàng"}</b><small>{fulfillmentMethod === "delivery" ? (ghnDelivery ? "Phí giao tính theo địa chỉ nhận hàng." : `Cửa hàng giao trong bán kính ${formatDistance(store.delivery_radius_m)}.`) : `${store.name} sẽ xác nhận đơn và thời gian ${isRetail ? "nhận hàng" : "nhận món"}.`}</small></div></div>
                 <label>Họ và tên<input name="customerName" autoComplete="name" placeholder="Tên người nhận" required /></label>
-                <label>Số điện thoại<input name="customerPhone" type="tel" autoComplete="tel" inputMode="tel" pattern="[0-9+\(\) .\-]{9,16}" placeholder="Ví dụ: 090 123 4567" required /></label>
+                <label>Số điện thoại<input name="customerPhone" type="tel" autoComplete="tel" inputMode="tel" maxLength={24} placeholder="Ví dụ: 090 123 4567" required /></label>
                 {/* Optional for food stores (migration 202612100001): without it the order is still kept on this device. */}
                 <label>{isRetail ? "Email nhận mã đơn" : "Email nhận mã đơn (không bắt buộc)"}<input name="customerEmail" type="email" autoComplete="email" maxLength={254} placeholder="ban@example.com" required={isRetail} /></label>
                 <fieldset className="payment-method-options fulfillment-options">

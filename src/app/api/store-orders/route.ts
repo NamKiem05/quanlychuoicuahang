@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { monitorRoute } from "@/lib/monitoring/collector";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { applicationMailer } from "@/lib/email/smtp";
+import { lookupPhone } from "@/lib/phone";
 
 /**
  * A guest's order history on a food store's website (the "Đơn hàng" page), proven by email:
@@ -58,7 +59,7 @@ async function handle(request: Request) {
   }
 
   const phone = text(body.phone, 20);
-  const phoneDigits = phone.replace(/\D/g, "");
+  const phoneDigits = lookupPhone(phone).replace(/\D/g, "");
   const email = text(body.email, 254).toLowerCase();
   if (phoneDigits.length < 9 || phoneDigits.length > 16 || !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email)) {
     return json({ error: "invalid_request" }, 400);

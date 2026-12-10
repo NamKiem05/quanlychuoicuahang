@@ -9,9 +9,9 @@ test("account name is trimmed and inner spaces collapsed; empty or too long is r
   assert.equal(parseAccountProfile("a".repeat(81), "").ok, false);
 });
 
-test("phone keeps digits and a leading +, same rule as sign-up; empty clears it", () => {
+test("phone follows the shared contact rule (src/lib/phone.ts); empty clears it", () => {
   assert.deepEqual(parseAccountProfile("An", "090 123-4567"), { ok: true, displayName: "An", phone: "0901234567" });
-  assert.deepEqual(parseAccountProfile("An", "(+84) 90.123.4567"), { ok: true, displayName: "An", phone: "+84901234567" });
+  assert.deepEqual(parseAccountProfile("An", "(+84) 90.123.4567"), { ok: true, displayName: "An", phone: "0901234567" });
   assert.deepEqual(parseAccountProfile("An", "   "), { ok: true, displayName: "An", phone: null });
-  for (const phone of ["1234567", "1234567890123456", "09x1234567", "++84901234567", "84+901234567"]) assert.equal(parseAccountProfile("An", phone).ok, false, phone);
+  for (const phone of ["1234567", "1234567890123456", "09x1234567", "++84901234567", "84+901234567", "23534533544353"]) assert.equal(parseAccountProfile("An", phone).ok, false, phone);
 });

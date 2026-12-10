@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { lookupPhone } from "@/lib/phone";
 import {
   readOrderHistorySession, readRememberedOrders, rememberOrder, rememberedOrdersEvent, saveOrderHistorySession,
   type OrderHistorySession,
@@ -217,7 +218,7 @@ export default function StoreOrders({ storeId, storeSlug, storeName, storePhone,
   async function requestCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    await sendCode(String(formData.get("phone") ?? "").trim(), String(formData.get("email") ?? "").trim());
+    await sendCode(lookupPhone(String(formData.get("phone") ?? "")), String(formData.get("email") ?? "").trim());
   }
 
   async function verifyCode(event: FormEvent<HTMLFormElement>) {
@@ -259,7 +260,7 @@ export default function StoreOrders({ storeId, storeSlug, storeName, storePhone,
     const form = event.currentTarget;
     const formData = new FormData(form);
     const code = String(formData.get("publicCode") ?? "").trim().toUpperCase();
-    const phone = String(formData.get("customerPhone") ?? "").trim();
+    const phone = lookupPhone(String(formData.get("customerPhone") ?? ""));
     setLookupError("");
     setIsLookingUp(true);
     try {
