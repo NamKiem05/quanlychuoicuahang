@@ -177,3 +177,27 @@
 .merchant-topbar .notice-center-all { color: #2563eb; font-size: 13px; font-weight: 650; text-decoration: none; }
 .merchant-topbar .notice-center-all:hover { text-decoration: underline; }
 .merchant-topbar :is(.notice-center-tabs button, .notice-center-all, .order-notification-item):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+
+/* Current plan chip (plan-badge.tsx): left of the bell. Blue for a paid plan, amber for a trial,
+   rose when the store has no plan in force. A link to /merchant-plan for the owner. */
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge {
+  display: inline-flex; flex: none; align-items: center; gap: 6px; height: 32px; max-width: 220px; margin-right: 4px; padding: 0 11px;
+  border: 1px solid #cfe0f8; border-radius: 999px; background: #f1f6fe; color: #1458bd;
+  font-size: 13px; font-weight: 650; line-height: 1; text-decoration: none; white-space: nowrap; transition: background-color .15s, border-color .15s;
+}
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge svg { flex: none; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge-name { overflow: hidden; text-overflow: ellipsis; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge-tag { padding: 3px 7px; border-radius: 999px; background: #fde68a; color: #854d0e; font-size: 11px; font-weight: 700; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge.is-trial { border-color: #fcd9a0; background: #fffaf0; color: #92400e; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge.is-none { border-color: #fecdd3; background: #fff1f2; color: #be123c; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar a.merchant-plan-badge:hover { border-color: #9fc0ee; background: #e6effd; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar a.merchant-plan-badge.is-trial:hover { border-color: #f6c26b; background: #fff3dc; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar a.merchant-plan-badge.is-none:hover { border-color: #fda4af; background: #ffe4e8; }
+@media (max-width: 760px) {
+  /* Phones: icon + short name only; the trial tag folds into the chip colour. */
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge { height: 30px; max-width: 128px; margin-right: 0; padding: 0 9px; font-size: 12px; }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge-tag { display: none; }
+}
+@media (max-width: 380px) {
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge-name { display: none; }
+}

@@ -72,6 +72,12 @@ html[data-theme="dark"] .merchant-dashboard-shell .admin-topbar.merchant-topbar 
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar :is(.order-notification-bell, .merchant-theme-toggle, .merchant-topbar-menu) { border: 0 !important; background: transparent !important; color: var(--dk-ink-2) !important; }
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar :is(.order-notification-bell, .merchant-theme-toggle, .merchant-topbar-menu):hover,
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .order-notification-bell[aria-expanded="true"] { color: var(--dk-ink) !important; }
+/* Current plan chip (plan-badge.tsx). */
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-plan-badge { border-color: #2a4a7a; background: var(--dk-accent-bg); color: #a9c8ff; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-plan-badge.is-trial { border-color: #5a4216; background: #241b0d; color: #ffcf7a; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-plan-badge.is-none { border-color: #5a2222; background: #2a1414; color: #ff9b9b; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-plan-badge-tag { background: #5a4216; color: #ffe2a8; }
+html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar a.merchant-plan-badge:hover { filter: brightness(1.15); }
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .order-notification-count { border-color: var(--dk-surface) !important; }
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-topbar .merchant-topbar-title { color: var(--dk-ink) !important; }
 html[data-theme="dark"] .merchant-dashboard-shell .dashboard-account-trigger:hover,

@@ -28,6 +28,7 @@ import "./store-setup.css";
 import PwaSetup from "./pwa-setup";
 import OrderPushPrompt from "./order-push-prompt";
 import StaffInviteNotice from "./staff-invite-notice";
+import PlanBadge from "./plan-badge";
 import { wantsOrderNotice } from "@/lib/order-notices";
 
 /** The store-management pages install as the "GrowDesk" app (manifest and icons in public/pwa). */
@@ -100,6 +101,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             <PageTitle mode={mode} />
           </div>
           <div className="merchant-topbar-actions">
+            <Suspense fallback={null}><PlanBadge supabase={supabase} storeId={store.id} owner={membership?.role === "owner"} /></Suspense>
             {store && <OrderNotificationBell storeId={store.id} storeName={store.name} permissions={permissions} userId={userId} />}
             <ThemeToggle className="merchant-theme-toggle" />
             <DashboardAccountMenu storeName={store?.name ?? null} email={email} role={membership?.role ?? null} staffRole={staffRole} avatarUrl={avatarUrl} displayName={displayName} />
