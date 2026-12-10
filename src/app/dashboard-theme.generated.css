@@ -751,6 +751,7 @@ html[data-theme="dark"] .admin-platform-shell .stores-empty b { color: #c0cee6; 
 html[data-theme="dark"] .admin-platform-shell .stores-empty p { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .stores-empty a { color: #8db5ed; }
 @media (max-width: 860px) { html[data-theme="dark"] .admin-platform-shell .stores-row > .stores-date { color: #a7b6cf; } }
+html[data-theme="dark"] .admin-platform-shell .stores-avatar.has-logo { border: 1px solid #2b3a4f; background: #111b2c; }
 
 /* src/app/admin/stores/store-actions.css */
 html[data-theme="dark"] .admin-platform-shell .store-actions-trigger { border: 1px solid #2b3c52; background: #111b2c; color: #acbad2; }
@@ -873,6 +874,7 @@ html[data-theme="dark"] .admin-platform-shell .ov-timeline a { color: #c2d3e9; }
 html[data-theme="dark"] .admin-platform-shell .ov-timeline a:hover { color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .ov-timeline small { color: #a5b4cf; }
 html[data-theme="dark"] .admin-platform-shell .ov-timeline time { color: #a6b5cf; }
+html[data-theme="dark"] .admin-platform-shell .ov-store-avatar.has-logo { border: 1px solid #2b3a4f; background: #111b2c; }
 
 /* src/app/(merchant)/dashboard/overview-page.css */
 html[data-theme="dark"] .admin-platform-shell .mo-kicker { color: #a4b4ce; }

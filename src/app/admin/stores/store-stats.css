@@ -105,3 +105,7 @@
   .admin-platform-shell .stores-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "identity actions" "status status" "contact contact" "date date"; padding: 14px 16px; }
   .admin-platform-shell .stores-row > div:has(> .stores-status) { padding-left: 54px; }
 }
+
+/* Store logo as the avatar when the store has one. */
+.admin-platform-shell .stores-avatar.has-logo { box-sizing: border-box; overflow: hidden; border: 1px solid #e3e9f2; background: #fff; }
+.admin-platform-shell .stores-avatar.has-logo img { width: 100%; height: 100%; object-fit: cover; }

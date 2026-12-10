@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import OverviewRevenue, { type RevenueSearchParams } from "@/components/dashboard/overview-revenue";
@@ -75,7 +76,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
     { data: recentPayments, error: recentPaymentsError },
     servicePlans,
   ] = await Promise.all([
-    supabase.from("stores").select("id, name, slug, status, created_at").order("created_at", { ascending: false }),
+    supabase.from("stores").select("id, name, slug, status, logo_url, created_at").order("created_at", { ascending: false }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("payment_status", "awaiting_payment"),
@@ -229,7 +230,9 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
           </header>
           {storeRows.length ? <ul className="ov-store-list">{storeRows.slice(0, 5).map((store) => (
             <li key={store.id}>
-              <span className="ov-store-avatar" aria-hidden="true">{String(store.name).trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>
+              {store.logo_url
+                ? <span className="ov-store-avatar has-logo" aria-hidden="true"><Image src={String(store.logo_url)} width={36} height={36} alt="" unoptimized /></span>
+                : <span className="ov-store-avatar" aria-hidden="true">{String(store.name).trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>}
               <div><Link href={`/admin/stores/${store.id}`}>{store.name}</Link><small>/{store.slug} · {relativeTime(store.created_at, now)}</small></div>
               <span className={`ov-status is-${store.status}`}>{statusLabels[store.status] ?? store.status}</span>
             </li>

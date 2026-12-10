@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { myPlatformPermissions, requirePlatformPermission } from "@/lib/platform-account";
 import { hasPermission } from "@/lib/platform-permissions";
@@ -40,7 +41,7 @@ export default async function AdminStoresPage({ searchParams }: PageProps<"/admi
   const filterStatus = typeof query.status === "string" && validStatuses.includes(query.status) ? query.status : "";
   let storesQuery = supabase
     .from("stores")
-    .select("id, name, slug, status, phone, address, created_at")
+    .select("id, name, slug, status, phone, address, logo_url, created_at")
     .order("created_at", { ascending: false });
   if (search) storesQuery = storesQuery.or(`name.ilike.%${search}%,slug.ilike.%${search}%,phone.ilike.%${search}%`);
   if (filterStatus) storesQuery = storesQuery.eq("status", filterStatus);
@@ -106,7 +107,9 @@ export default async function AdminStoresPage({ searchParams }: PageProps<"/admi
             {storeRows.map((store) => (
               <li className="stores-row" key={store.id}>
                 <div className="stores-identity">
-                  <span className={`stores-avatar status-tone-${store.status}`} aria-hidden="true">{store.name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>
+                  {store.logo_url
+                    ? <span className="stores-avatar has-logo" aria-hidden="true"><Image src={store.logo_url} width={42} height={42} alt="" unoptimized /></span>
+                    : <span className={`stores-avatar status-tone-${store.status}`} aria-hidden="true">{store.name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>}
                   <div><Link href={`/admin/stores/${store.id}`}>{store.name}</Link><small>/{store.slug}</small></div>
                 </div>
                 <div className="stores-contact">
