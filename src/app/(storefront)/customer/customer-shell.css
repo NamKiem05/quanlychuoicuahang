@@ -19,6 +19,6 @@
 .customer-portal-identity > span { background:#fff; color:#171717; border:1px solid #d9d9d9; }
 .customer-portal .customer-account-heading > span, .customer-portal .customer-orders-heading span:not(.customer-order-status) { color:#666; }
 .customer-portal .customer-account-heading p, .customer-portal .customer-account-card-header p, .customer-portal .customer-orders-heading p { color:#737373; }
-.customer-portal .customer-account-card, .customer-portal .customer-account-orders, .customer-portal .customer-order-card, .customer-portal .customer-orders-empty { background:#fff; border-color:#e5e5e5; }
-.customer-portal .customer-account-card dt, .customer-portal .customer-order-card-meta, .customer-portal .customer-order-card-top div > span, .customer-portal .customer-order-card-footer, .customer-portal .customer-account-orders small { color:#737373; }
-.customer-portal .customer-account-card dd, .customer-portal .customer-account-orders, .customer-portal .customer-account-orders strong, .customer-portal .customer-order-card-meta b, .customer-portal .customer-order-card-footer strong, .customer-portal .customer-order-card-footer a, .customer-portal .customer-orders-empty a, .customer-portal .customer-orders-pagination a { color:#171717; }
+.customer-portal .customer-account-card, .customer-portal .customer-account-orders, .customer-portal .customer-orders-empty { background:#fff; border-color:#e5e5e5; }
+.customer-portal .customer-account-card dt, .customer-portal .customer-account-orders small { color:#737373; }
+.customer-portal .customer-account-card dd, .customer-portal .customer-account-orders, .customer-portal .customer-account-orders strong, .customer-portal .customer-orders-empty a, .customer-portal .customer-orders-pagination a { color:#171717; }

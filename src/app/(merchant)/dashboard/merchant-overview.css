@@ -72,14 +72,6 @@
 }
 
 .merchant-order-side { display: grid; gap: 18px; min-width: 0; }
-.merchant-order-side .merchant-order-chart { grid-template-columns: repeat(7,minmax(0,1fr)); }
-.recent-orders-scroll { overflow-x: auto; }
-.recent-orders-scroll table { width: 100%; min-width: 630px; border-collapse: collapse; text-align: left; }
-.recent-orders-scroll :is(th,td) { padding: 12px; border-bottom: 1px solid #dee7f5; }
-.recent-orders-scroll th { color: #526988; font-size: .82rem; font-weight: 500; }
-.recent-orders-scroll td:nth-child(3) { overflow-wrap: anywhere; }
-.recent-orders-scroll td:nth-child(4) { white-space: nowrap; }
-.recent-orders-scroll td a { color: #225bcd; font-weight: 650; }
 .recent-order-status { display: inline-block; white-space: nowrap; border-radius: 20px; padding: 3px 10px; font-size: .8rem; background: #fff1d7; color: #895200; }
 .recent-order-status.status-completed { background: #dcf6ec; color: #087250; }
 .recent-order-status.status-out_for_delivery { background: #e4edff; color: #265bc0; }

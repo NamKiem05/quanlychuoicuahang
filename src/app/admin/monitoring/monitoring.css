@@ -1,3 +1,1 @@
 /* Shared by the monitoring detail pages (errors/[id], jobs/[id]); the section pages use overview.css. */
-.monitor-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 18px 0; }
-.monitor-controls :is(input, select, button) { padding: 7px; border: 1px solid #cedcec; border-radius: 6px; }

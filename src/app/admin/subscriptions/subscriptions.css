@@ -1,9 +1,9 @@
 .subscriptions-page { max-width: none; }
-.subscriptions-heading,.subscription-hero { display: flex; align-items: center; gap: 16px; }
-.subscriptions-heading > span,.subscription-hero > span { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 14px; background: #e8f1ff; color: #1f69cc; font-size: 24px; font-weight: 800; }
-.subscriptions-heading > div,.subscription-hero > div { flex: 1; min-width: 0; }
-.subscriptions-heading p,.subscription-hero p { margin: 5px 0 0; color: #687689; font-size: 12px; }
-.subscriptions-heading > a,.subscription-hero > a { padding: 10px 14px; border: 1px solid #d8e5f5; border-radius: 9px; background: #fff; color: #286bc1; font-size: 11px; font-weight: 700; }
+.subscription-hero { display: flex; align-items: center; gap: 16px; }
+.subscription-hero > span { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 14px; background: #e8f1ff; color: #1f69cc; font-size: 24px; font-weight: 800; }
+.subscription-hero > div { flex: 1; min-width: 0; }
+.subscription-hero p { margin: 5px 0 0; color: #687689; font-size: 12px; }
+.subscription-hero > a { padding: 10px 14px; border: 1px solid #d8e5f5; border-radius: 9px; background: #fff; color: #286bc1; font-size: 11px; font-weight: 700; }
 .subscriptions-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 18px 0; }
 .subscriptions-filter label { display: grid; gap: 6px; width: min(380px,100%); color: #637890; font-size: 11px; font-weight: 700; }
 .subscriptions-filter input { width: 100%; padding: 11px; border: 1px solid #dce5f0; border-radius: 9px; background: #fff; font: inherit; }
@@ -21,9 +21,6 @@
 .subscriptions-scroll td small { display: block; margin-top: 5px; color: #6a7684; }
 .subscriptions-store { color: #253c5c; font-weight: 700; }
 .subscriptions-link { color: #216bcf; font-weight: 700; }
-.subscriptions-status { padding: 6px 9px; border-radius: 20px; background: #f1f4f7; color: #5f6f83; font-size: 11px; font-weight: 700; }
-.subscriptions-status.is-active { background: #e7f8ef; color: #147e4a; }
-.subscriptions-status.is-expired { background: #fff0ed; color: #b6503c; }
 .subscriptions-empty { padding: 30px 20px; color: #67778a; text-align: center; font-size: 12px; }
 .subscriptions-pagination { display: flex; justify-content: flex-end; gap: 18px; padding: 16px 20px; color: #657891; font-size: 11px; }
 .subscriptions-pagination a { color: #246ccc; }
@@ -35,7 +32,7 @@
 .subscription-summary article { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid #e1e9f3; border-radius: 12px; background: #fff; }
 .subscription-summary small { color: #67778b; font-size: 11px; }
 .subscription-summary b { color: #285d9f; font-size: 14px; }
-@media (max-width: 800px) { .subscription-summary { grid-template-columns: repeat(2,minmax(0,1fr)); } .subscriptions-heading,.subscription-hero { flex-wrap: wrap; } }
+@media (max-width: 800px) { .subscription-summary { grid-template-columns: repeat(2,minmax(0,1fr)); } .subscription-hero { flex-wrap: wrap; } }
 
 /* Plan time granted by an admin (admin_grant_plan_time). */
 .subscription-grant { scroll-margin-top: 90px; }

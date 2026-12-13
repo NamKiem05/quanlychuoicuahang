@@ -81,7 +81,6 @@
 .cs-status-pill[data-cancelled] { border-color: #f6cdc6; background: #fdf0ee; color: #b42318; }
 
 /* Before opening */
-.cs-last { margin: 12px 0 0; color: var(--cs-muted); font-size: 13.5px; line-height: 1.7; }
 
 /* Counting card */
 .cs-count-card { display: grid; gap: 14px; min-width: 0; padding: 18px; border: 1px solid #c9d8f5; border-radius: 18px; background: linear-gradient(180deg, #eef4fe, #f7faff 140px); box-shadow: 0 8px 24px #1d64e814; }
@@ -174,11 +173,6 @@
 .cs-diff[data-kind="match"] { background: #ecfaf2; color: #10803c; }
 .cs-diff[data-kind="over"] { background: #fdf1dc; color: #8a5310; }
 .cs-diff[data-kind="short"] { background: #fdecea; color: #b42318; }
-.cs-short { color: #b42318; }
-.cs-open-list { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
-.cs-open-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 12px; border: 1px solid #d5ecdf; border-radius: 11px; background: #f3fbf6; }
-.cs-open-list b { color: var(--cs-ink); font-size: 14px; }
-.cs-open-list small { color: var(--cs-muted); font-size: 12.5px; }
 .cs-table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 13.5px; }
 .cs-table th { padding: 9px 10px; background: var(--cs-soft); color: var(--cs-muted); font-size: 12px; font-weight: 700; text-align: left; white-space: nowrap; }
 .cs-table td { padding: 11px 10px; border-bottom: 1px solid #eef2f8; color: #34455f; vertical-align: top; }

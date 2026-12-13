@@ -31,7 +31,7 @@
 }
 @media (max-width:680px) {
   .gd-header { height:56px; gap:4px; }
-  .gd-quick,.gd-crumb span:not(:last-child),.gd-crumb i { display:none; }
+  .gd-crumb span:not(:last-child),.gd-crumb i { display:none; }
   .gd-anchor { position:static; }
   .gd-pop { top:calc(100% + 4px); left:8px; right:8px; width:auto; }
 }
@@ -105,7 +105,6 @@
   color: #8795a7;
   box-shadow: 0 1px 0 #dce3ed;
 }
-.gd-header .gd-quick { border-color: transparent; background: transparent; color: #65758c; }
 .gd-header .gd-account {
   max-width: 225px;
   min-height: 44px;
@@ -165,7 +164,6 @@
   .gd-header .gd-pop :is(a, button) { transition: none; }
 }
 
-
 /* ==========================================================================
    Admin header v2: flat, quiet, aligned with the refined dark sidebar.
    ========================================================================== */
@@ -181,7 +179,6 @@
   border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #475569;
 }
 .admin-platform-shell .gd-header .gd-icon:hover { transform: none; border-color: #cbd5e1; background: #f8fafc; color: #0f172a; }
-.admin-platform-shell .gd-header .gd-quick { border-color: transparent; }
 .admin-platform-shell .gd-header .gd-icon svg { width: 18px; height: 18px; }
 .admin-platform-shell .gd-header .gd-icon sup { top: -5px; right: -5px; min-width: 18px; height: 18px; font-size: 10.5px; }
 

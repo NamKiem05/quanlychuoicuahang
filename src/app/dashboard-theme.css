@@ -161,8 +161,6 @@ html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-status { background: 
 html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-pill[data-tone="warning"] > span { color: #0b0b0b; }
 
 /* Monitoring detail pages (errors/[id], jobs/[id]). */
-html[data-theme="dark"] .admin-platform-shell .monitor-controls { color: var(--dk-ink); }
-html[data-theme="dark"] .admin-platform-shell .monitor-controls :is(input, select, button) { border-color: var(--dk-line-strong) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; }
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content > :is(dl, details, pre, a) { color: var(--dk-ink); }
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content a { color: var(--dk-accent); }
 /* Alert configuration: the rule form and buttons sit on --mon-* surfaces already; only the accent. */
@@ -185,7 +183,6 @@ html[data-theme="dark"] .admin-platform-shell :is(
   .ready-checklist > footer, .merchant-overview-ranking li > span, .merchant-order-bar-track, .admin-store-status-track, .plan-usage-bar, .merchant-insight-reasons i
 ) { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; }
 html[data-theme="dark"] .admin-platform-shell :is(.overview-revenue-summary div:first-child) { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
-html[data-theme="dark"] .admin-platform-shell .merchant-overview-alerts a:hover { background: var(--dk-hover) !important; }
 
 /* Lines inside cards */
 html[data-theme="dark"] .admin-platform-shell :is(
@@ -226,17 +223,8 @@ html[data-theme="dark"] .admin-platform-shell :is(.ready-checklist-progress, .me
 
 /* Stat icons keep their hue on a dark tint. */
 html[data-theme="dark"] .admin-platform-shell :is(.admin-primary-stat-grid > article > span, .admin-page-heading-icon, .merchant-stat-icon, .merchant-shortcut-icon) { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
-html[data-theme="dark"] .admin-platform-shell .admin-primary-stat-grid .admin-stat-green > span { background: #11301f !important; color: #5fd69a !important; }
-html[data-theme="dark"] .admin-platform-shell .admin-primary-stat-grid .admin-stat-purple > span { background: #261d45 !important; color: #b49bff !important; }
-html[data-theme="dark"] .admin-platform-shell .admin-primary-stat-grid .admin-stat-orange > span { background: #3a2610 !important; color: #ffae5c !important; }
 
 /* Admin: "Cần xử lý" strip and states */
-html[data-theme="dark"] .admin-platform-shell .admin-action-strip a { border-color: #5a4216 !important; border-left-color: #e88a12 !important; background: #241b0d !important; color: #f5d9a8 !important; }
-html[data-theme="dark"] .admin-platform-shell .admin-action-strip :is(span) { color: #f5d9a8 !important; }
-html[data-theme="dark"] .admin-platform-shell .admin-action-strip :is(b, em) { color: #ffb44d !important; }
-html[data-theme="dark"] .admin-platform-shell .admin-action-strip a.is-unknown { border-color: #5a2222 !important; border-left-color: #d14343 !important; background: #2a1414 !important; }
-html[data-theme="dark"] .admin-platform-shell .admin-action-strip a.is-unknown :is(b, em) { color: #ff8a8a !important; }
-html[data-theme="dark"] .admin-platform-shell .admin-action-clear { background: #11301f !important; color: #7be0a2 !important; }
 html[data-theme="dark"] .admin-platform-shell .admin-error { border-color: #5a2222 !important; background: #2a1414 !important; color: #ffb3b3 !important; }
 html[data-theme="dark"] .admin-platform-shell .admin-orders-watch-group li small { color: #f0b37a !important; }
 
@@ -250,10 +238,8 @@ html[data-theme="dark"] .admin-platform-shell .overview-revenue-change[data-tone
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-change[data-tone="negative"] { background: #3d1820 !important; color: #ff8a9a !important; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-tooltip { background: #e6edf7; color: #0b1220; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-tooltip > span:first-child { color: #52637b; }
-html[data-theme="dark"] .admin-platform-shell .overview-best-sellers-column > span { background: #4d9bff; }
 
 /* Store overview specifics */
-html[data-theme="dark"] .admin-platform-shell .merchant-overview-metrics .merchant-overview-money { background: linear-gradient(145deg, #15233d, #111a2b 75%) !important; border-color: #26406a !important; }
 html[data-theme="dark"] .admin-platform-shell .merchant-insight-tiles article[data-tone="warning"] { border-color: #5a4216 !important; background: linear-gradient(145deg, #241b0d, #111a2b 75%) !important; }
 html[data-theme="dark"] .admin-platform-shell .merchant-insight-tiles article[data-tone="warning"] strong { color: #ffb44d !important; }
 html[data-theme="dark"] .admin-platform-shell .merchant-insight-heatmap td { background-color: #1a2740; }
@@ -271,7 +257,6 @@ html[data-theme="dark"] .admin-platform-shell .copy-store-link:hover { border-co
 html[data-theme="dark"] .admin-platform-shell .plan-expiry-banner { --soft: #241b0d; --line: #5a4216; --text: #ffcf7a; }
 html[data-theme="dark"] .admin-platform-shell .plan-expiry-banner.is-urgent { --soft: #2a1414; --line: #5a2222; --text: #ff9b9b; }
 html[data-theme="dark"] .admin-platform-shell .plan-expiry-banner p { color: var(--dk-ink-2) !important; }
-html[data-theme="dark"] .admin-platform-shell .merchant-recent-orders .admin-overview-store-row:hover { background: var(--dk-hover) !important; }
 html[data-theme="dark"] .admin-platform-shell .recent-order-status { background: #3a2a10 !important; color: #f8cf6a !important; }
 html[data-theme="dark"] .admin-platform-shell .recent-order-status.status-completed { background: #11301f !important; color: #7be0a2 !important; }
 html[data-theme="dark"] .admin-platform-shell .recent-order-status.status-out_for_delivery { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }

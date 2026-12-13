@@ -78,8 +78,6 @@
 .merchant-plan-active p { margin: 4px 0 0; color: #305849; font-size: 14px; }
 .merchant-plan-active .merchant-plan-button { background: #17643e; }
 .merchant-plan-payment > p { margin: 12px 0 0; color: var(--plan-muted); }
-.merchant-plan-payment-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-.merchant-plan-pending { padding: 5px 10px; border-radius: 999px; background: #fff1d8; color: #79500f; font-size: 12px; font-weight: 750; }
 .merchant-plan-payment .bank-transfer-box { display: grid; grid-template-columns: minmax(150px, 228px) minmax(0, 1fr); align-items: center; gap: 16px 22px; margin: 16px 0; padding: 14px; border: 1px solid var(--plan-border); border-radius: 12px; background: #f7faff; }
 .merchant-plan-payment .bank-transfer-qr { min-width: 0; border-radius: 9px; background: white; }
 .merchant-plan-payment .bank-transfer-details { width: 100%; min-width: 0; align-items: flex-start; color: var(--plan-ink); font-size: 14px; }
@@ -87,11 +85,6 @@
 .merchant-plan-payment .bank-transfer-details > div { border-color: var(--plan-border); color: var(--plan-muted); font-size: 13px; }
 .merchant-plan-payment .bank-transfer-details strong { color: var(--plan-blue); font-size: 17px; }
 .merchant-plan-payment .bank-transfer-hint { grid-column: 1 / -1; max-width: none; color: var(--plan-muted); font-size: 12px; }
-.merchant-plan-payment-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
-.merchant-plan-payment-actions p { max-width: 46ch; margin: 0; color: var(--plan-muted); font-size: 13px; }
-.merchant-plan-payment-actions > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.merchant-plan-page .merchant-plan-payment-actions .secondary-submit { min-height: 40px; padding: 7px 12px; border: 1px solid #c9daf0; border-radius: 8px; background: #edf5ff; color: var(--plan-blue); font-size: 13px; font-weight: 700; }
-.merchant-plan-page .merchant-plan-payment-actions .merchant-plan-cancel { border-color: #efd4d4; background: #fff; color: #a12d32; }
 .merchant-plan-page :is(a, button):focus-visible { outline: 2px solid #357cd1; outline-offset: 3px; }
 
 @media (max-width: 540px) {
@@ -103,14 +96,9 @@
 }
 
 /* VNPay: pay button on a pending payment, and the return page. */
-.merchant-plan-vnpay-result { border-left-width: 4px; }
-.merchant-plan-vnpay-result[data-tone="success"] { border-left-color: #17643e; }
-.merchant-plan-vnpay-result[data-tone="waiting"] { border-left-color: #c98a1b; }
-.merchant-plan-vnpay-result[data-tone="error"] { border-left-color: #b4473a; }
 .merchant-plan-vnpay-check { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .merchant-plan-vnpay-check p { margin: 0; color: var(--plan-muted); font-size: 13px; }
 /* Payment method choice on a pending plan payment (payment-method-picker.tsx). */
-.merchant-plan-methods { display: grid; gap: 14px; margin-top: 14px; }
 .merchant-plan-method-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
 .merchant-plan-method-options legend { grid-column: 1 / -1; margin-bottom: 10px; padding: 0; color: var(--plan-muted); font-size: 13px; font-weight: 700; }
 .merchant-plan-method { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 14px 44px 14px 14px; border: 1.5px solid var(--plan-border); border-radius: 13px; background: #fff; cursor: pointer; transition: border-color .15s, background-color .15s, box-shadow .15s; }
@@ -125,16 +113,11 @@
 .merchant-plan-method-text small { color: var(--plan-muted); font-size: 12.5px; line-height: 1.5; }
 .merchant-plan-method-check { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; border: 1.5px solid #c3d2e5; border-radius: 50%; background: #fff; }
 .merchant-plan-method[data-selected] .merchant-plan-method-check { border-color: var(--plan-blue); background: var(--plan-blue); box-shadow: inset 0 0 0 4px #fff; }
-.merchant-plan-method-panel { animation: merchant-plan-reveal .2s ease-out; }
-.merchant-plan-method-note { margin: 10px 0 0; color: var(--plan-muted); font-size: 13px; }
-.merchant-plan-vnpay { display: grid; justify-items: start; gap: 10px; padding: 16px; border: 1px solid var(--plan-border); border-radius: 13px; background: #fbfcff; }
-.merchant-plan-vnpay p { margin: 0; color: var(--plan-muted); font-size: 13.5px; }
-.merchant-plan-vnpay .merchant-plan-button { font: inherit; font-size: 14px; font-weight: 750; }
 @keyframes merchant-plan-reveal { from { opacity: 0; transform: translateY(-4px); } }
 @media (max-width: 560px) { .merchant-plan-method-options { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .merchant-plan-assurances { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .merchant-plan-assurances { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .merchant-plan-method-panel { animation: none; } .merchant-plan-method { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .merchant-plan-method { transition: none; } }
 .merchant-plan-method-icon.is-logo { width: 44px; height: 44px; padding: 2px; overflow: hidden; border: 1px solid #e3ebf5; background: #fff; }
 .merchant-plan-method-icon.is-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 /* Phones: the three header links stay on one line each instead of breaking mid-word. */
@@ -204,7 +187,6 @@
 .plan-checkout-card .merchant-plan-method-options { grid-template-columns: 1fr; gap: 10px; }
 .plan-checkout-card .merchant-plan-method { align-items: center; padding: 14px 52px 14px 14px; }
 .plan-checkout-card .merchant-plan-method-check { top: 50%; right: 16px; width: 22px; height: 22px; transform: translateY(-50%); }
-.plan-checkout-card .merchant-plan-method-panel { margin-top: 14px; }
 .plan-checkout-card .bank-transfer-box { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); align-items: center; gap: 14px 20px; margin: 0; padding: 14px; border: 1px solid var(--plan-border); border-radius: 12px; background: #f7faff; }
 .plan-checkout-card .bank-transfer-qr { min-width: 0; border-radius: 9px; background: #fff; }
 .plan-checkout-card .bank-transfer-details { width: 100%; min-width: 0; align-items: flex-start; color: var(--plan-ink); font-size: 14px; }

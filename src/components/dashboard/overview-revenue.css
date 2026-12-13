@@ -122,15 +122,6 @@
 .overview-revenue-payments-link:hover { text-decoration: underline; }
 .overview-revenue-empty, .overview-revenue-error { margin: 10px 0; color: #52637b; font-size: 13px; }
 .overview-revenue-error { color: #9f2635; }
-.overview-revenue-best-sellers { margin-top: 20px; }
-.overview-revenue-best-sellers h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.overview-best-sellers-unit { margin: 0 0 8px; color: #52637b; font-size: 12px; }
-.overview-best-sellers-chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
-.overview-best-sellers-chart li { min-width: 0; text-align: center; }
-.overview-best-sellers-column { display: flex; height: clamp(116px, 18vw, 190px); flex-direction: column; align-items: center; justify-content: flex-end; border-bottom: 1px solid #dfe6f0; }
-.overview-best-sellers-column strong { flex: none; margin-bottom: 4px; font-size: clamp(10px, 1.4vw, 13px); font-variant-numeric: tabular-nums; }
-.overview-best-sellers-column > span { width: min(60%, 68px); flex-shrink: 0; border-radius: 5px 5px 0 0; background: #216cdb; }
-.overview-best-sellers-name { display: block; padding: 6px 3px 0; color: #44566e; font-size: 12px; overflow-wrap: anywhere; }
 
 @media (max-width: 480px) {
   .overview-revenue-filter { width: 100%; }

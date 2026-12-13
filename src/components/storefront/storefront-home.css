@@ -61,8 +61,6 @@ main.storefront-home { width: 100%; }
 .storefront-home .section-heading { align-items: baseline; gap: 12px; margin-bottom: 14px; }
 .storefront-home .menu-category-heading { margin-top: clamp(24px, 3vw, 40px); }
 .storefront-home :is(.section-heading, .reviews-heading) h2 { margin: 0; color: var(--storefront-text); font-family: var(--store-style-heading, inherit); font-size: clamp(22px, 2.5vw, 32px); font-weight: var(--store-style-weight, 750); letter-spacing: -.02em; }
-.storefront-section-link { flex: none; padding: 5px 0 5px 5px; color: var(--green); font-size: 13px; font-weight: 650; cursor: pointer; }
-.storefront-section-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .storefront-home .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 20px); }
 .storefront-home .product-card { display: flex; min-width: 0; flex-direction: column; border-color: var(--storefront-line); border-radius: var(--store-style-radius, 12px); background: var(--store-style-card, #fff); }
 .storefront-home .product-image { display: grid; height: auto; aspect-ratio: 3 / 2; place-items: center; background-color: var(--theme-soft); color: var(--green); }
@@ -213,9 +211,6 @@ main.storefront-home { width: 100%; }
 .storefront-hero-status.is-open i { background: #16a34a; box-shadow: 0 0 0 4px #16a34a26; }
 .storefront-home .storefront-banner-fallback h2 { margin: 0; color: var(--green); font-family: var(--store-style-heading, inherit); font-size: clamp(30px, 5vw, 54px); line-height: 1.08; letter-spacing: -.03em; }
 .storefront-home .storefront-banner-fallback .store-description { max-width: 58ch; margin: 0; color: var(--storefront-muted); font-size: clamp(14px, 1.5vw, 16px); line-height: 1.6; }
-.storefront-hero-facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 2px 0 0; padding: 0; list-style: none; color: var(--storefront-text); font-size: 14px; }
-.storefront-hero-facts li { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.storefront-home .storefront-hero-facts svg { width: 17px; height: 17px; color: var(--green); }
 .storefront-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .storefront-hero-actions .primary-button { min-height: 46px; padding-inline: 22px; }
 .storefront-ghost-button { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--green) 28%, white); border-radius: var(--store-style-action, 999px); background: #fff; color: var(--green); font-size: 14px; font-weight: 650; text-decoration: none; transition: border-color .15s, background .15s; }
