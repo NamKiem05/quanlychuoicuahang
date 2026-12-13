@@ -155,3 +155,12 @@
 .to-pay-method label:has(input:checked) { border-color: #1d5fd1; background: #edf4ff; color: #1d5fd1; }
 .to-pay-method input { accent-color: #1d5fd1; }
 .to-pay-method:disabled label { opacity: .55; cursor: not-allowed; }
+
+/* Staff ordering (/dashboard/take-order) */
+.to-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.to-ghost.is-primary { border-color: var(--to-blue); background: var(--to-blue); color: #fff; }
+.to-ghost.is-primary:hover { border-color: #1858b8; background: #1858b8; }
+.to-bill-add { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid #c3d6ef; border-radius: 9px; background: var(--to-blue-soft); color: #1858b8; font-size: 13.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.to-bill-add:hover { border-color: var(--to-blue); }
+.to-bill-head:has(.to-bill-add) { grid-template-columns: auto 1fr auto auto; }
+@media (max-width: 520px) { .to-bill-head:has(.to-bill-add) { grid-template-columns: auto 1fr auto; } .to-bill-add { grid-column: 1 / -1; justify-content: center; } }

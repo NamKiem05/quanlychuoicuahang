@@ -357,6 +357,7 @@ html[data-theme="dark"] .admin-platform-shell .to-void .to-button { border-color
 html[data-theme="dark"] .admin-platform-shell .to-pay-method legend { color: #abbad2; }
 html[data-theme="dark"] .admin-platform-shell .to-pay-method label { border: 1px solid #2e3d53; background: #111b2c; color: #c0cbdd; }
 html[data-theme="dark"] .admin-platform-shell .to-pay-method label:has(input:checked) { background: #132542; color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .to-bill-add { border: 1px solid #30435c; color: #92b8f1; }
 
 /* src/app/(merchant)/dashboard/kitchen/kitchen.css */
 html[data-theme="dark"] .admin-platform-shell main.kitchen-page:fullscreen { background: #1c2736; }

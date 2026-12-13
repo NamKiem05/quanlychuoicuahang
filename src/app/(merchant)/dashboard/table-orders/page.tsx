@@ -43,6 +43,7 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
   if (!store) redirect("/dashboard");
   const owner = membership?.role === "owner";
   const canCollect = permissions.includes("payments.collect");
+  const canTakeOrder = permissions.includes("orders.process");
   const mode = await getStoreMode(store.id);
   if (mode !== "food") redirectToDashboardHome(permissions, "/dashboard/table-orders");
   // Staff who take money see the board only during their own open cash shift (waiters never need one).
@@ -101,7 +102,10 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
           <span className="to-kicker">Gọi món tại bàn</span>
           <h1>Đơn tại bàn</h1>
         </div>
-        <Link className="to-ghost" href="/dashboard/tables"><Icon name="qr" /> Bàn &amp; mã QR</Link>
+        <div className="to-header-actions">
+          <Link className="to-ghost" href="/dashboard/tables"><Icon name="qr" /> Bàn &amp; mã QR</Link>
+          {canTakeOrder && <Link className="to-ghost is-primary" href="/dashboard/take-order">+ Gọi món</Link>}
+        </div>
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
@@ -130,6 +134,7 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
                     <span>{[bill.area, `${bill.rounds.length} lần gọi`].filter(Boolean).join(" · ")}</span>
                   </div>
                   <div className="to-bill-time"><Icon name="clock" /><span>{time(bill.since)}</span><small>{seated}</small></div>
+                  {canTakeOrder && <Link className="to-bill-add" href={`/dashboard/take-order?table=${bill.tableId}`} aria-label={`Gọi thêm món cho ${bill.name}`}>+ Gọi thêm</Link>}
                 </header>
 
                 <ol className="to-rounds">

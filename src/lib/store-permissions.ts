@@ -57,6 +57,8 @@ const pageRules: { path: string; exact?: boolean; any: StorePermission[] | null 
   { path: "/dashboard/inventory", any: ["menu.manage"] },
   { path: "/dashboard/online-orders", any: ["orders.process", "orders.deliver"] },
   { path: "/dashboard/table-orders", any: ["orders.process", "orders.handover", "payments.collect"] },
+  // Staff take an order for a table or a takeaway (store_create_staff_order, 202612130007).
+  { path: "/dashboard/take-order", any: ["orders.process"] },
   { path: "/dashboard/orders", any: ["orders.process", "payments.collect"] },
   // Printing a kitchen ticket (kitchen screen) or the bill handed over with a delivery.
   { path: "/dashboard/orders/", any: ["orders.process", "payments.collect", "orders.kitchen", "orders.deliver"] },
