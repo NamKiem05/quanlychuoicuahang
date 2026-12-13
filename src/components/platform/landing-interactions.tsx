@@ -68,9 +68,37 @@ export function LandingTheme({ children }: { children: ReactNode }) {
 
 export function LandingNavigation({ children, signupLabel }: { children: ReactNode; signupLabel: string }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [current, setCurrent] = useState(navigation[0][1]);
   const toggle = useRef<HTMLButtonElement>(null);
 
-  return <header className="gd-header" onKeyDown={(event) => {
+  // Once the page moves, the bar lifts off the content with a shadow.
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  // The menu marks the section crossing the middle of the screen ("Trang chủ" is the hero).
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const sections = navigation.flatMap(([, href]) => {
+      const element = document.querySelector(href === "#platform-home" ? ".gd-hero" : href);
+      return element ? [{ href, element }] : [];
+    });
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const section = sections.find(({ element }) => element === entry.target);
+        if (section) setCurrent(section.href);
+      }
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    sections.forEach(({ element }) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+
+  return <header className="gd-header" data-scrolled={scrolled} data-menu-open={open} onKeyDown={(event) => {
     if (event.key === "Escape" && open) {
       setOpen(false);
       toggle.current?.focus();
@@ -79,7 +107,8 @@ export function LandingNavigation({ children, signupLabel }: { children: ReactNo
     <div className="landing-container gd-header-inner">
       {children}
       <nav id="gd-navigation" aria-label="Điều hướng chính" data-open={open}>
-        {navigation.map(([label, href]) => <a href={href} key={href} onClick={() => setOpen(false)}>{label}</a>)}
+        {navigation.map(([label, href]) => <a href={href} key={href} aria-current={current === href ? "location" : undefined}
+          onClick={() => { setOpen(false); setCurrent(href); }}>{label}</a>)}
         <div className="gd-mobile-actions">
           <Link className="gd-button gd-button--outline" href="/login">Đăng nhập</Link>
           <Link className="gd-button gd-button--primary" href={signupHref}>{signupLabel}</Link>
@@ -92,6 +121,8 @@ export function LandingNavigation({ children, signupLabel }: { children: ReactNo
       <button ref={toggle} className="gd-menu-toggle" type="button" aria-expanded={open} aria-controls="gd-navigation"
         aria-label={open ? "Đóng menu" : "Mở menu"} onClick={() => setOpen(!open)}><Icon name={open ? "close" : "hamburger"} /></button>
     </div>
+    {/* Phones: the page behind the open menu is dimmed; tapping it closes the menu. */}
+    {open && <div className="gd-nav-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />}
   </header>;
 }
 
