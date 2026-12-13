@@ -41,24 +41,26 @@ export default async function SubscriptionDetail({ params, searchParams }: { par
   const [{ storeId }, query, supabase] = await Promise.all([params, searchParams, createClient()]);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(storeId)) notFound();
   await requirePlatformPermission(supabase, "billing.view");
-  const canManage = hasPermission(await myPlatformPermissions(supabase), "billing.manage");
   // Plan names and prices come from the catalog (service_plans); unknown codes show as-is.
-  const { plans } = await loadServicePlans(supabase);
+  const [permissions, { plans }, storeResult] = await Promise.all([
+    myPlatformPermissions(supabase),
+    loadServicePlans(supabase),
+    createAdminClient().from("stores").select("id, name, slug, billing_owner_id").eq("id", storeId).maybeSingle(),
+  ]);
+  const canManage = hasPermission(permissions, "billing.manage");
   const planName = (code: string) => planByCode(plans, code)?.name ?? code;
-  const storeResult = await createAdminClient().from("stores").select("id, name, slug, billing_owner_id").eq("id", storeId).maybeSingle();
   if (storeResult.error) return <main className="admin-content"><p className="admin-error">Không tải được cửa hàng.</p><Link href="/admin/subscriptions">← Danh sách đăng ký</Link></main>;
   const store = storeResult.data;
   if (!store) notFound();
   const page = typeof query.page === "string" && /^[1-9]\d{0,5}$/.test(query.page) ? Number(query.page) : 1;
   const start = (page - 1) * pageSize;
-  const [current, history] = store.billing_owner_id ? await Promise.all([
+  // Latest plan, one page of history and the paid total, all at once.
+  const [current, history, paidRows] = store.billing_owner_id ? await Promise.all([
     supabase.from("merchant_plan_payments").select("plan, paid_at, valid_from, valid_until").eq("user_id", store.billing_owner_id).eq("status", "approved").order("valid_until", { ascending: false }).order("plan", { ascending: false }).order("id").limit(1).maybeSingle(),
     supabase.from("merchant_plan_payments").select("id, plan, amount_vnd, upgrade_amount_vnd, upgrade_expires_at, received_amount_vnd, status, created_at, paid_at, valid_from, valid_until, transfer_code, is_trial, is_admin_grant, grant_reason", { count: "exact" }).eq("user_id", store.billing_owner_id).order("created_at", { ascending: false }).order("id").range(start, start + pageSize - 1),
-  ]) : [null, null];
-  // Money actually paid (approved, not trials or admin grants), for the summary.
-  const paidRows = store.billing_owner_id
-    ? await supabase.from("merchant_plan_payments").select("amount_vnd, upgrade_amount_vnd, received_amount_vnd").eq("user_id", store.billing_owner_id).eq("status", "approved").eq("is_trial", false).eq("is_admin_grant", false)
-    : null;
+    // Money actually paid (approved, not trials or admin grants), for the summary.
+    supabase.from("merchant_plan_payments").select("amount_vnd, upgrade_amount_vnd, received_amount_vnd").eq("user_id", store.billing_owner_id).eq("status", "approved").eq("is_trial", false).eq("is_admin_grant", false),
+  ]) : [null, null, null];
   const totalPaid = paidRows?.data?.reduce((sum, row) => sum + (row.received_amount_vnd ?? row.upgrade_amount_vnd ?? row.amount_vnd), 0) ?? null;
   const plan = current?.data;
   // Grants: any plan on sale or retired (drafts were never sold).
@@ -94,10 +96,10 @@ export default async function SubscriptionDetail({ params, searchParams }: { par
       </div>
     </header>
     <section className="subscription-summary" aria-label="Thông tin gói">
-      <article data-tone="blue"><span aria-hidden="true"><SidebarIcon name="layers" /></span><div><small>Gói gần nhất</small><b>{current?.error ? "Không tải được" : plan ? planName(plan.plan) : "Chưa có"}</b></div></article>
-      <article data-tone="green"><span aria-hidden="true"><SidebarIcon name="calendar" /></span><div><small>Ngày hết hạn</small><b>{date(plan?.valid_until)}</b>{active && <em>Còn {left} ngày</em>}</div></article>
-      <article data-tone="violet"><span aria-hidden="true"><SidebarIcon name="payment" /></span><div><small>Thanh toán gần nhất</small><b>{date(plan?.paid_at)}</b></div></article>
-      <article data-tone="amber"><span aria-hidden="true"><SidebarIcon name="chart" /></span><div><small>Tổng đã thanh toán</small><b>{paidRows?.error ? "Không tải được" : totalPaid === null ? "—" : formatPlanAmount(totalPaid)}</b>{paidRows?.data && <em>{paidRows.data.length} giao dịch đã xác nhận</em>}</div></article>
+      <article><span aria-hidden="true"><SidebarIcon name="layers" /></span><div><small>Gói gần nhất</small><b>{current?.error ? "Không tải được" : plan ? planName(plan.plan) : "Chưa có"}</b></div></article>
+      <article><span aria-hidden="true"><SidebarIcon name="calendar" /></span><div><small>Ngày hết hạn</small><b>{date(plan?.valid_until)}</b>{active && <em>Còn {left} ngày</em>}</div></article>
+      <article><span aria-hidden="true"><SidebarIcon name="payment" /></span><div><small>Thanh toán gần nhất</small><b>{date(plan?.paid_at)}</b></div></article>
+      <article><span aria-hidden="true"><SidebarIcon name="chart" /></span><div><small>Tổng đã thanh toán</small><b>{paidRows?.error ? "Không tải được" : totalPaid === null ? "—" : formatPlanAmount(totalPaid)}</b>{paidRows?.data && <em>{paidRows.data.length} giao dịch đã xác nhận</em>}</div></article>
     </section>
     <Toast message={message ? grantMessages[message] : undefined} variant={message ? toastVariantForMessage(message) : "success"} />
     {store.billing_owner_id && <section id="tang-thoi-gian" className="subscriptions-panel subscription-grant"><div className="subscriptions-panel-heading"><span className="subscriptions-panel-icon" aria-hidden="true"><SidebarIcon name="gift" /></span><div><h2>Tặng / gia hạn thời gian gói</h2><p>Dùng để bù ngày khi có sự cố, kéo dài dùng thử hoặc ghi nhận khách đã trả ngoài hệ thống. Không tính doanh thu; thời gian được cộng nối sau thời gian gói hiện có.</p></div></div>

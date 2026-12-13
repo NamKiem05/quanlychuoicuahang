@@ -1361,10 +1361,7 @@ html[data-theme="dark"] .admin-platform-shell .subscription-pill[data-tone="ok"]
 html[data-theme="dark"] .admin-platform-shell .subscription-pill[data-tone="warn"] { background: #473615; color: #f7cf9d; }
 html[data-theme="dark"] .admin-platform-shell .subscription-pill[data-tone="bad"] { background: #421616; color: #e69991; }
 html[data-theme="dark"] .admin-platform-shell .subscription-summary article { border-color: #293950; }
-html[data-theme="dark"] .admin-platform-shell .subscription-summary article > span { background: #142643; color: #8db4ed; }
-html[data-theme="dark"] .admin-platform-shell .subscription-summary article[data-tone="green"] > span { background: #1f3e2b; color: #abf5c8; }
-html[data-theme="dark"] .admin-platform-shell .subscription-summary article[data-tone="violet"] > span { background: #1f1343; color: #8064f2; }
-html[data-theme="dark"] .admin-platform-shell .subscription-summary article[data-tone="amber"] > span { background: #473615; color: #f7d19e; }
+html[data-theme="dark"] .admin-platform-shell .subscription-summary article > span { background: #132741; color: #87b1f0; }
 html[data-theme="dark"] .admin-platform-shell .subscription-summary small { color: #a5b4cf; }
 html[data-theme="dark"] .admin-platform-shell .subscription-summary b { color: #c2d4ef; }
 html[data-theme="dark"] .admin-platform-shell .subscription-summary em { color: #a4b4ce; }

@@ -26,11 +26,21 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
   let request = createAdminClient().from("stores").select("id, name, slug, billing_owner_id", { count: "exact" }).order("created_at", { ascending: false }).order("id").range(start, start + pageSize - 1);
   if (search) request = request.or(`name.ilike.%${search}%,slug.ilike.%${search}%`);
   const stores = await request;
-  const rows = await Promise.all((stores.data ?? []).map(async (store) => {
-    if (!store.billing_owner_id) return { store, payment: null, error: false };
-    const result = await supabase.from("merchant_plan_payments").select("plan, paid_at, valid_until").eq("user_id", store.billing_owner_id).eq("status", "approved").order("valid_until", { ascending: false }).order("plan", { ascending: false }).order("id").limit(1).maybeSingle();
-    return { store, payment: result.data, error: Boolean(result.error) };
-  }));
+  // One query for every owner on this page (not one per store); the first row per owner is the latest plan.
+  const ownerIds = [...new Set((stores.data ?? []).flatMap((store) => store.billing_owner_id ? [store.billing_owner_id] : []))];
+  const payments = ownerIds.length ? await supabase.from("merchant_plan_payments").select("user_id, plan, paid_at, valid_until").in("user_id", ownerIds).eq("status", "approved").order("valid_until", { ascending: false }).order("plan", { ascending: false }).order("id") : null;
+  const latestByOwner = new Map<string, { plan: string; paid_at: string | null; valid_until: string | null }>();
+  for (const payment of payments?.data ?? []) if (!latestByOwner.has(payment.user_id)) latestByOwner.set(payment.user_id, payment);
+  let paymentsFailed = Boolean(payments?.error);
+  // The API caps a response at 1000 rows: if it was cut, look up the owners it left out one by one.
+  if (payments?.data && payments.data.length >= 1000) {
+    const missing = ownerIds.filter((id) => !latestByOwner.has(id));
+    const lookups = await Promise.all(missing.map((id) => supabase.from("merchant_plan_payments").select("user_id, plan, paid_at, valid_until").eq("user_id", id).eq("status", "approved").order("valid_until", { ascending: false }).order("plan", { ascending: false }).order("id").limit(1).maybeSingle()));
+    for (const lookup of lookups) { if (lookup.error) paymentsFailed = true; else if (lookup.data) latestByOwner.set(lookup.data.user_id, lookup.data); }
+  }
+  const rows = (stores.data ?? []).map((store) => store.billing_owner_id
+    ? { store, payment: latestByOwner.get(store.billing_owner_id) ?? null, error: paymentsFailed }
+    : { store, payment: null, error: false });
   function pageHref(next: number) { const params = new URLSearchParams({ page: String(next) }); if (search) params.set("q", search); return `/admin/subscriptions?${params}`; }
   const total = stores.count ?? 0;
   return <main className="admin-content subscriptions-page subscriptions-list">

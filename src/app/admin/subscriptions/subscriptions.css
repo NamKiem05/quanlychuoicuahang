@@ -76,11 +76,8 @@
 
 .subscription-summary { gap: 16px; margin: 18px 0; }
 .subscription-summary article { flex-direction: row; align-items: center; gap: 14px; padding: 18px 20px; border-color: #e3eaf4; border-radius: 14px; box-shadow: 0 8px 22px -20px #1d3a8a66; }
-.subscription-summary article > span { display: grid; flex: none; width: 46px; height: 46px; place-items: center; border-radius: 13px; background: #e8f1ff; color: #1f63c6; }
+.subscription-summary article > span { display: grid; flex: none; width: 46px; height: 46px; place-items: center; border-radius: 13px; background: #eff6ff; color: #1b66d3; }
 .subscription-summary article > span svg { width: 22px; height: 22px; }
-.subscription-summary article[data-tone="green"] > span { background: #e3f7eb; color: #0f7d3a; }
-.subscription-summary article[data-tone="violet"] > span { background: #efeaff; color: #6d4cf0; }
-.subscription-summary article[data-tone="amber"] > span { background: #fff3dc; color: #a55e00; }
 .subscription-summary article > div { display: grid; gap: 4px; min-width: 0; }
 .subscription-summary small { color: #65778f; font-size: 12px; font-weight: 600; }
 .subscription-summary b { color: #142b4d; font-size: 17px; font-weight: 800; }
