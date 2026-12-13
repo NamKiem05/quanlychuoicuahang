@@ -6,7 +6,7 @@ import { toastVariantForMessage } from "@/lib/toast";
 import { splitItemOptions } from "@/lib/kitchen-ticket";
 import { kitchenWaitLevel, minutesWaited, summarizeKitchenItems, waitedLabel } from "@/lib/kitchen-board";
 import { setDishSoldOut, updateKitchenOrderStatus } from "../actions";
-import { dashboardMessages, formatPrice, redirectToDashboardHome, requireDashboardPage } from "../data";
+import { dashboardMessages, formatPrice, getStoreMode, redirectToDashboardHome, requireDashboardPage } from "../data";
 import TableOrdersLive, { PendingSubmit } from "../table-orders/table-orders-live";
 import KitchenScreenToggle from "./kitchen-screen-toggle";
 import SoldOutDialog, { type SoldOutDish } from "./sold-out-dialog";
@@ -38,7 +38,7 @@ const time = (value: string) => new Date(value).toLocaleTimeString("vi-VN", { ti
 export default async function KitchenPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
   const [{ supabase, store, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/kitchen"), searchParams]);
   if (!store) redirect("/dashboard");
-  const { data: mode } = await supabase.rpc("get_store_merchandise_mode", { target_store: store.id });
+  const mode = await getStoreMode(store.id);
   if (mode !== "food") redirectToDashboardHome(permissions, "/dashboard/kitchen");
 
   const [ticketsResult, upcomingResult, dishesResult, categoriesResult] = await Promise.all([

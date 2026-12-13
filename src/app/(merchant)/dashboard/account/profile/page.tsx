@@ -6,7 +6,7 @@ import { accountDisplayName } from "@/lib/auth/social-name";
 import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
 import { wantsOrderNotice } from "@/lib/order-notices";
 import { canOpenDashboardPath, deliversOnly, staffRoleLabels } from "@/lib/store-permissions";
-import { getMerchantContext } from "../../data";
+import { getMerchantContext, getStoreMode } from "../../data";
 import { signOut } from "../../actions";
 import ProfileInfoCard, { type InfoRow } from "../profile-info-card";
 import OrderPushToggle from "../../order-push-toggle";
@@ -40,13 +40,13 @@ export default async function AccountPage() {
   const can = (path: string) => canOpenDashboardPath(permissions, path);
   const [profile, modeResult, claims] = await Promise.all([
     supabase.from("profiles").select("display_name, phone, created_at").eq("id", userId).maybeSingle(),
-    store ? supabase.rpc("get_store_merchandise_mode", { target_store: store.id }) : null,
+    store ? getStoreMode(store.id) : null,
     supabase.auth.getClaims(),
   ]);
   // Sign-in methods of the account (Supabase app_metadata.providers: "email", "google", "facebook").
   const providersValue: unknown = claims.data?.claims.app_metadata?.providers;
   const providers = new Set(Array.isArray(providersValue) ? providersValue.filter((value): value is string => typeof value === "string") : []);
-  const food = modeResult?.data === "food";
+  const food = modeResult === "food";
   const showOnline = !!store && can("/dashboard/online-orders");
   const showTables = !!store && food && can("/dashboard/table-orders");
   const showShift = !!store && food && can("/dashboard/cash-shift");

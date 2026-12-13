@@ -5,8 +5,7 @@ import Toast from "@/components/ui/toast";
 import { mustOpenCashShift, ShiftRequiredModal } from "../cash-shift/shift-gate";
 import { toastVariantForMessage } from "@/lib/toast";
 import { updateTableOrderStatus } from "../actions";
-import { getStorePlanFeatures } from "@/lib/merchant-billing";
-import { dashboardMessages, formatPrice, redirectToDashboardHome, requireDashboardPage } from "../data";
+import { dashboardMessages, formatPrice, getPlanFeatures, getStoreMode, redirectToDashboardHome, requireDashboardPage } from "../data";
 import type { StorePermission } from "@/lib/store-permissions";
 import { tableRoundsOpenFilter } from "@/lib/order-badges";
 import TableOrdersLive, { BillSettle, BillVoid, ConfirmSubmit, PendingSubmit } from "./table-orders-live";
@@ -44,7 +43,7 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
   if (!store) redirect("/dashboard");
   const owner = membership?.role === "owner";
   const canCollect = permissions.includes("payments.collect");
-  const { data: mode } = await supabase.rpc("get_store_merchandise_mode", { target_store: store.id });
+  const mode = await getStoreMode(store.id);
   if (mode !== "food") redirectToDashboardHome(permissions, "/dashboard/table-orders");
   // Staff who take money see the board only during their own open cash shift (waiters never need one).
   if (await mustOpenCashShift({ supabase, storeId: store.id, userId, owner, permissions })) return <ShiftRequiredModal page="/dashboard/table-orders" />;
@@ -56,7 +55,7 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
       .not("status", "in", "(cancelled,rejected)")
       .order("created_at").limit(300),
     supabase.from("store_tables").select("id, name, area, sort_order").eq("store_id", store.id),
-    getStorePlanFeatures(supabase, store.id),
+    getPlanFeatures(store.id),
   ]);
   const promotions = planFeatures.includes("promotions");
   const rounds = (roundsResult.data ?? []) as Round[];

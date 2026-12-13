@@ -9,7 +9,7 @@ import { canConfirmOrderBankTransfer } from "@/lib/order-processing";
 import { splitItemOptions } from "@/lib/kitchen-ticket";
 import { canMoveOrder, deliversOnly } from "@/lib/store-permissions";
 import { confirmBankTransfer, decideOrderCancellation, recordOrderRefund, updateOrderStatus } from "../actions";
-import { dashboardMessages, formatPrice, requireDashboardPage } from "../data";
+import { dashboardMessages, formatPrice, getStoreMode, requireDashboardPage } from "../data";
 import OrderDetailActions from "../orders/order-actions-menu";
 import OrderDetailBody from "../orders/order-detail-body";
 import { loadOrderDetails, orderColumns, orderStatusLabel, paymentMethodLabels, type OrderRow } from "../orders/order-details-data";
@@ -60,7 +60,7 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
   const boardColumns = delivery ? columns.filter((column) => column.key === "handover") : columns;
 
   const [modeResult, activeResult, moneyResult] = await Promise.all([
-    supabase.rpc("get_store_merchandise_mode", { target_store: store.id }),
+    getStoreMode(store.id),
     supabase.from("orders").select(orderColumns).eq("store_id", store.id)
       .in("fulfillment", delivery ? ["delivery"] : onlineFulfillments).in("status", delivery ? ["ready", "out_for_delivery"] : activeStatuses)
       .order("created_at").limit(300),
@@ -70,7 +70,7 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
       .or("and(status.eq.completed,payment_status.eq.awaiting_payment),and(status.in.(cancelled,rejected),payment_status.eq.paid)")
       .order("created_at").limit(100),
   ]);
-  const food = modeResult.data === "food";
+  const food = modeResult === "food";
   const active = (activeResult.data ?? []) as OrderRow[];
   const moneyCandidates = delivery ? [] : (moneyResult.data ?? []) as OrderRow[];
   const details = await loadOrderDetails(supabase, store.id, [...active, ...moneyCandidates]);

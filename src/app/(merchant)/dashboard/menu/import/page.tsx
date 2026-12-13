@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { requireDashboardPage } from "../../data";
+import { getStoreMode, requireDashboardPage } from "../../data";
 import { monthlyMenuImportLimit } from "@/lib/menu-import";
 import { menuReaderConfigured } from "@/lib/ai/menu-reader";
 import MenuImporter from "./menu-importer";
@@ -17,8 +17,8 @@ export const metadata: Metadata = { title: "Nhập thực đơn | GrowDesk" };
 export default async function MenuImportPage() {
   const { supabase, store } = await requireDashboardPage("/dashboard/menu/import");
   if (!store) redirect("/dashboard");
-  const mode = await supabase.rpc("get_store_merchandise_mode", { target_store: store.id });
-  if (mode.data !== "food") redirect("/dashboard/menu");
+  const mode = await getStoreMode(store.id);
+  if (mode !== "food") redirect("/dashboard/menu");
 
   const photosConfigured = menuReaderConfigured();
   const [usage, categories] = await Promise.all([

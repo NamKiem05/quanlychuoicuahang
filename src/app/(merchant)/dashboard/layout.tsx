@@ -10,13 +10,11 @@ import DashboardSidebar from "./dashboard-sidebar";
 import MenuToggleButton from "./menu-toggle-button";
 import PageTitle from "./page-title";
 import OrderNotificationBell from "./order-notification-bell";
-import { getMerchantContext } from "./data";
+import { getMerchantContext, getPlanFeatures, getStoreMode, getStoreModuleEnabled } from "./data";
 import StoreAdminChat from "@/components/chat/store-admin-chat";
-import { getStorePlanFeatures } from "@/lib/merchant-billing";
 import type { PlanFeature } from "@/lib/merchant-plans";
 import "@/components/admin/platform-notifications.css";
 import ActiveStoreFormGuard from "./active-store-form-guard";
-import { isMerchandiseMode } from "@/lib/merchandise-mode";
 import { accountDisplayName } from "@/lib/auth/social-name";
 import { canOpenDashboardPath, deliversOnly } from "@/lib/store-permissions";
 import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
@@ -46,27 +44,24 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   // Per-request: the plan feature check (getStorePlanFeatures) compares against the current time.
   await connection();
   const [{ supabase, store, email, membership, userId, avatarUrl, socialName, staffRole, permissions }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
-  const [themeGrants, profile] = await Promise.all([
+  // One round of queries: everything below depends only on the context above. The mode, module and
+  // plan checks are shared with the page through React cache (./data.ts).
+  const [themeGrants, profile, mode, brandsModule, orderCount, planFeatures, openTables] = await Promise.all([
     store && membership?.role === "staff"
       ? supabase.from("store_theme_staff_permissions").select("permissions").eq("store_id", store.id).eq("user_id", userId).maybeSingle()
       : null,
     // The account menu shows the member's saved name (editable on the account page).
     supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle(),
+    store ? getStoreMode(store.id) : "general" as const,
+    store ? getStoreModuleEnabled(store.id, "brands") : { enabled: false, failed: false },
+    // Menu badges: open work on the online board and tables with an open bill (src/lib/order-badges.ts).
+    store ? countOpenOnlineOrders(supabase, store.id, deliversOnly(permissions)) : null,
+    store ? getPlanFeatures(store.id) : [] as PlanFeature[],
+    store && canOpenDashboardPath(permissions, "/dashboard/table-orders") ? countOpenTables(supabase, store.id) : null,
   ]);
   const displayName = accountDisplayName(profile?.data?.display_name, email, socialName);
   const themePermissions:string[]|null=membership?.role==="owner"?null:themeGrants?.data?.permissions??[];
   const branding = settings ?? defaultPlatformSettings;
-  const [modeResult, brandsModule, orderCount, planFeatures, openTables] = store
-    ? await Promise.all([
-      supabase.rpc("get_store_merchandise_mode", { target_store: store.id }),
-      supabase.rpc("store_module_enabled", { target_store: store.id, target_module: "brands" }),
-      // Menu badges: open work on the online board and tables with an open bill (src/lib/order-badges.ts).
-      countOpenOnlineOrders(supabase, store.id, deliversOnly(permissions)),
-      getStorePlanFeatures(supabase, store.id),
-      canOpenDashboardPath(permissions, "/dashboard/table-orders") ? countOpenTables(supabase, store.id) : null,
-    ])
-    : [{ data: "general" }, { data: false, error: null }, null, [] as PlanFeature[], null];
-  const mode = isMerchandiseMode(modeResult.data) ? modeResult.data : "general";
   const pendingOrderCount = orderCount;
 
   // No store yet: a focused first-run screen (welcome + create-store form) without sidebar.
@@ -91,7 +86,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <div className="admin-app-shell admin-platform-shell merchant-dashboard-shell">
       {/* Keys are prefixed: these siblings remount on store switch but must not share one key. */}
       {store && <ActiveStoreFormGuard key={`guard:${store.id}`} storeId={store.id} />}
-      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={!brandsModule.error && brandsModule.data === true} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} initialOpenTables={openTables} planFeatures={planFeatures} permissions={permissions} />
+      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={brandsModule.enabled} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} initialOpenTables={openTables} planFeatures={planFeatures} permissions={permissions} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
           {/* The menu button (hides the sidebar on computers, opens the menu on phones), then the name of

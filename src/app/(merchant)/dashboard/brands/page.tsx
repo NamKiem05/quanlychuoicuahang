@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { requireDashboardPage } from "../data";
+import { getStoreModuleEnabled, requireDashboardPage } from "../data";
 import { AssignBrand, BrandForm, DeleteBrand, type Brand } from "./brand-forms";
 import "./brands.css";
 
@@ -14,8 +14,8 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
   requireFeature("retail");
   const [{ supabase, store, membership }, query] = await Promise.all([requireDashboardPage("/dashboard/brands"), searchParams]);
   if (!store) redirect("/dashboard");
-  const moduleStatus = await supabase.rpc("store_module_enabled", { target_store: store.id, target_module: "brands" });
-  if (moduleStatus.error || moduleStatus.data !== true) return <main className="admin-content"><h1>Quản lý thương hiệu</h1><p role="alert">{moduleStatus.error ? "Chưa kiểm tra được module. Vui lòng liên hệ quản trị viên." : "Chức năng thương hiệu đang tắt cho cửa hàng này."}</p></main>;
+  const moduleStatus = await getStoreModuleEnabled(store.id, "brands");
+  if (!moduleStatus.enabled) return <main className="admin-content"><h1>Quản lý thương hiệu</h1><p role="alert">{moduleStatus.failed ? "Chưa kiểm tra được module. Vui lòng liên hệ quản trị viên." : "Chức năng thương hiệu đang tắt cho cửa hàng này."}</p></main>;
   const brandsResult = await supabase.from("store_brands").select("id, name, description, logo_url").eq("store_id", store.id).order("name");
   const products: Product[] = [];
   let productError = false;

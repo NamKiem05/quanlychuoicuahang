@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { dashboardMessages, requireDashboardPage } from "../../data";
+import { dashboardMessages, getStoreMode, requireDashboardPage } from "../../data";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import MenuOrderEditor from "./menu-order-editor";
@@ -18,12 +18,12 @@ export default async function MenuOrderPage({ searchParams }: { searchParams: Pr
   if (!store) redirect("/dashboard");
 
   const [mode, categories, products] = await Promise.all([
-    supabase.rpc("get_store_merchandise_mode", { target_store: store.id }),
+    getStoreMode(store.id),
     supabase.from("categories").select("id, name, is_active").eq("store_id", store.id).order("sort_order").order("name"),
     supabase.from("products").select("id, name, category_id, status, image_url")
       .eq("store_id", store.id).order("sort_order").order("created_at", { ascending: false }),
   ]);
-  const noun = mode.data === "food" ? "món" : "sản phẩm";
+  const noun = mode === "food" ? "món" : "sản phẩm";
   const migrationMissing = products.error?.code === "42703";
   const message = query.message ? dashboardMessages[query.message] : undefined;
 

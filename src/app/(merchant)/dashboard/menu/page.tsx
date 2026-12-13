@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { dashboardMessages, requireDashboardPage } from "../data";
+import { dashboardMessages, getStoreMode, getStoreModuleEnabled, requireDashboardPage } from "../data";
 import CategoryForm from "./category-form";
 import CreateCatalogDialogs from "./create-catalog-dialogs";
 import MenuSections from "./menu-sections";
 import ProductAdminList from "./product-admin-list";
 import Toast from "@/components/ui/toast";
 import "./products-page.css";
-import { isMerchandiseMode } from "@/lib/merchandise-mode";
 import { toastVariantForMessage } from "@/lib/toast";
 import { loadSoldOutDishIds } from "@/lib/dish-sold-out";
 import Link from "next/link";
@@ -22,10 +21,8 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
   const [{ supabase, store }, query] = await Promise.all([requireDashboardPage("/dashboard/menu"), searchParams]);
   if (!store) redirect("/dashboard");
 
-  const modeResult = await supabase.rpc("get_store_merchandise_mode", { target_store: store.id });
-  const mode = isMerchandiseMode(modeResult.data) ? modeResult.data : "general";
-  const brandsModule = await supabase.rpc("store_module_enabled", { target_store: store.id, target_module: "brands" });
-  const brands = brandsModule.data === true && !brandsModule.error ? await supabase.from("store_brands").select("id,name").eq("store_id", store.id).order("name") : { data: [] };
+  const [mode, brandsModule] = await Promise.all([getStoreMode(store.id), getStoreModuleEnabled(store.id, "brands")]);
+  const brands = brandsModule.enabled ? await supabase.from("store_brands").select("id,name").eq("store_id", store.id).order("name") : { data: [] };
   const [categoryResult, productResult] = await Promise.all([
     supabase.from("categories").select(`${categoryFields}, image_url`).eq("store_id", store.id).order("sort_order"),
     supabase.from("products").select(`${productFields}, sale_price_vnd, low_stock_threshold, shipping_dimensions, variants_enabled, product_variant_drafts(id)`).limit(1, { referencedTable: "product_variant_drafts" }).eq("store_id", store.id).order("created_at", { ascending: false }),
@@ -100,7 +97,6 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
           <div><small>{stat.label}</small><strong>{stat.failed ? "—" : stat.value.toLocaleString("vi-VN")}</strong><p>{stat.note}</p></div>
         </div>)}
       </section>
-      {modeResult.error && <p className="dashboard-help" role="alert">Chưa tải được loại nghiệp vụ; đang hiển thị giao diện dùng chung. Hãy kiểm tra migration 202611180040.</p>}
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
       {mode !== "food" && thresholdUnavailable && <p className="dashboard-help" role="status">Cài đặt ngưỡng cảnh báo tồn kho sẽ xuất hiện sau khi cập nhật cơ sở dữ liệu.</p>}
 

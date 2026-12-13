@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { requireMerchantAccount } from "@/lib/platform-account";
 import { requireLegalAcceptance } from "@/lib/legal/gate";
 import { connection } from "next/server";
+import { isMerchandiseMode, type MerchandiseMode } from "@/lib/merchandise-mode";
+import { getStorePlanFeatures } from "@/lib/merchant-billing";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveMembership } from "@/lib/active-store";
 import { socialAvatarUrl } from "@/lib/auth/social-avatar";
@@ -45,6 +47,32 @@ export const getMerchantContext = cache(async function getMerchantContext() {
   const socialName = socialProfileName(authData.claims.user_metadata, authData.claims.app_metadata?.providers);
   const { staffRole, permissions } = access;
   return { supabase, userId, email, membership, store, staffRole, permissions, avatarUrl, socialName, requestedPlan: authData.claims.user_metadata?.requested_plan };
+});
+
+/*
+ * Store facts the layout and the page both need. React cache shares one database call per request
+ * between them (each page view used to ask twice). They read with the member's own session, so the
+ * database still checks membership on every call.
+ */
+
+/** The store's merchandise mode ("general" when the check fails, as before). */
+export const getStoreMode = cache(async function getStoreMode(storeId: string): Promise<MerchandiseMode> {
+  const { supabase } = await getMerchantContext();
+  const { data } = await supabase.rpc("get_store_merchandise_mode", { target_store: storeId });
+  return isMerchandiseMode(data) ? data : "general";
+});
+
+/** Whether a platform module is on for the store; failed is true when the check itself errored. */
+export const getStoreModuleEnabled = cache(async function getStoreModuleEnabled(storeId: string, module: string) {
+  const { supabase } = await getMerchantContext();
+  const { data, error } = await supabase.rpc("store_module_enabled", { target_store: storeId, target_module: module });
+  return { enabled: !error && data === true, failed: Boolean(error) };
+});
+
+/** The paid features of the store's current plan. */
+export const getPlanFeatures = cache(async function getPlanFeatures(storeId: string) {
+  const { supabase } = await getMerchantContext();
+  return getStorePlanFeatures(supabase, storeId);
 });
 
 /**

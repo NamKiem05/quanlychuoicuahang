@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { dashboardMessages, formatPrice, orderStatusLabels, requireDashboardPage } from "../data";
+import { dashboardMessages, formatPrice, getStoreMode, orderStatusLabels, requireDashboardPage } from "../data";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import OrderPagination from "@/components/retail/order-pagination";
@@ -39,11 +39,11 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
   }
   const [initialPage, mode, statsResult] = await Promise.all([
     fetchOrders(currentPage),
-    supabase.rpc("get_store_merchandise_mode", { target_store: storeId }),
+    getStoreMode(storeId),
     supabase.rpc("get_merchant_order_stats", { target_store: storeId }),
   ]);
   const orderStats = statsResult.data as { total_orders: number; revenue_vnd: number; completed_orders: number; cancelled_orders: number } | null;
-  const food = mode.data === "food";
+  const food = mode === "food";
   const labels = food ? { ...orderStatusLabels, confirmed: "Chờ làm món", preparing: "Đang làm món", ready: "Món đã sẵn sàng" } : orderStatusLabels;
   const tabCounts = food ? await Promise.all(foodTabs.map(tab =>
     ordersQuery(supabase,storeId,{...filters,filter_status:tab.key},true).then(result=>result.count)
