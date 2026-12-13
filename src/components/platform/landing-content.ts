@@ -17,10 +17,8 @@ export const features = [
 
 export const faqs = [
   { question: "GrowDesk là gì?", answer: "GrowDesk là nền tảng tạo website bán hàng và quản lý thực đơn, đơn hàng, doanh thu cho cửa hàng và quán ăn." },
-  { question: "Tôi có cần biết lập trình để sử dụng không?", answer: "Bạn có thể chọn giao diện, cập nhật thông tin cửa hàng và đăng thực đơn ngay trong khu vực quản lý." },
   { question: "Tôi có thể tạo website riêng cho cửa hàng không?", answer: "Bạn có thể tạo website cho cửa hàng, tùy chỉnh giao diện và chia sẻ đường dẫn để khách đặt món." },
   { question: "GrowDesk có hỗ trợ quản lý nhiều cửa hàng không?", answer: "Tài khoản có quyền ở nhiều cửa hàng có thể chọn cửa hàng cần quản lý khi đăng nhập." },
   { question: "Có thể sử dụng trên điện thoại không?", answer: "Bạn có thể truy cập GrowDesk bằng trình duyệt trên điện thoại để kiểm tra và xử lý đơn hàng." },
-  { question: "Tôi có thể nâng cấp gói dịch vụ không?", answer: "Bạn có thể xem các lựa chọn nâng cấp và chi phí trong mục gói dịch vụ của cửa hàng." },
   { question: "Làm thế nào để đăng ký sử dụng?", answer: "Chọn nút đăng ký, tạo tài khoản và làm theo hướng dẫn để thiết lập cửa hàng." },
 ];
