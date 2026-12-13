@@ -616,10 +616,10 @@ export async function updateStoreDeliverySettings(formData: FormData) {
   if (enabled) {
     const { data: store } = await supabase
       .from("stores")
-      .select("id, location")
+      .select("id, latitude")
       .eq("id", membership.store_id)
       .maybeSingle();
-    if (!store?.location) redirect("/dashboard/shipping?message=delivery-location-required");
+    if (store?.latitude == null) redirect("/dashboard/shipping?message=delivery-location-required");
   }
 
   const { error } = await supabase
