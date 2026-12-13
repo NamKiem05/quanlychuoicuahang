@@ -185,8 +185,8 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     const entry=storeThemeMenu.find(v=>item.href==="/dashboard/themes/"+v.slug);return (!entry||hasThemePermission(themePermissions,entry.permission))&&(brandsEnabled||item.href!=="/dashboard/brands")}).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Quản lý thực đơn", icon: "menu" as const } : item) }));
   // Food stores get the dine-in board in the bottom bar; coupon codes move to the "Cài đặt" menu.
   // The account comes last ("Tài khoản", every member); the store settings are in the ☰ menu.
-  // Floor staff (no menu editing) get "Gọi món" where owners and managers have the menu.
-  const mobileMainHrefs = ["/dashboard", "/dashboard/online-orders", mode === "food" && !permissions.includes("menu.manage") ? "/dashboard/take-order" : "/dashboard/menu", mode === "food" ? "/dashboard/table-orders" : "/dashboard/promotions"];
+  // Food stores: "Gọi món" takes the menu slot for everyone who takes orders; the menu stays in the ☰ menu.
+  const mobileMainHrefs = ["/dashboard", "/dashboard/online-orders", mode === "food" && canOpenDashboardPath(permissions, "/dashboard/take-order") ? "/dashboard/take-order" : "/dashboard/menu", mode === "food" ? "/dashboard/table-orders" : "/dashboard/promotions"];
   // Kitchen staff open only the kitchen screen: keep it one tap away on a phone.
   if (mode === "food" && !canOpenDashboardPath(permissions, "/dashboard/table-orders") && canOpenDashboardPath(permissions, "/dashboard/kitchen")) mobileMainHrefs.push("/dashboard/kitchen");
   const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter((item) => inMvpScope(item) && canOpenDashboardPath(permissions, item.href!)).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn", icon: "menu" as const } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item.href === "/dashboard/online-orders" ? { ...item, label: "Online" } : item).concat(mobileAccountItem) : items.slice(0, 1);
