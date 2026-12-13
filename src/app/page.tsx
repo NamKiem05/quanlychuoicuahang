@@ -5,7 +5,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { createClient } from "@/lib/supabase/server";
-import { formatPlanAmount, loadServicePlans, monthlyPrice, planFeatureLabel, planPeriodLabel, type ServicePlan } from "@/lib/merchant-plans";
+import { formatPlanAmount, loadServicePlans, monthlyPrice, planLines, planPeriodLabel } from "@/lib/merchant-plans";
 import { LandingNavigation, LandingTheme, ProductShowcase } from "@/components/platform/landing-interactions";
 import LandingAnnouncement from "@/components/platform/landing-announcement";
 import { faqs as standardFaqs, features, signupHref } from "@/components/platform/landing-content";
@@ -44,14 +44,6 @@ const testimonials = [
   { name: "Minh An", avatar: "/landing/avatar-minh-an.webp", role: "Chủ quán ăn", quote: "Tôi muốn xem đơn mới và tình trạng từng đơn ngay trong ca bán. Có một chỗ riêng cho việc đó giúp tôi hình dung cách cả quán cùng theo dõi đơn." },
   { name: "Thu Hà", avatar: "/landing/avatar-thu-ha.webp", role: "Chủ quán cà phê", quote: "Tôi có thể gửi đường dẫn thực đơn cho khách. Khi quán đổi giá hoặc thêm món, tôi cập nhật thực đơn ở chỗ khách vẫn thường xem." },
 ];
-
-function planLines(plan: ServicePlan) {
-  const lines = plan.highlights.length ? [...plan.highlights] : plan.features.map(planFeatureLabel);
-  if (plan.product_limit !== null) lines.push(`Tối đa ${plan.product_limit.toLocaleString("vi-VN")} món`);
-  if (plan.staff_limit !== null) lines.push(plan.staff_limit === 0 ? "Chỉ chủ quán quản lý" : `Tối đa ${plan.staff_limit.toLocaleString("vi-VN")} nhân viên`);
-  if (plan.monthly_order_limit !== null) lines.push(`Tối đa ${plan.monthly_order_limit.toLocaleString("vi-VN")} đơn mỗi tháng`);
-  return lines;
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();

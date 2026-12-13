@@ -2477,6 +2477,8 @@ html[data-theme="dark"] .admin-platform-shell .mi-input:focus { background: #111
 html[data-theme="dark"] .admin-platform-shell .mi-price.is-missing { border-color: #61323b; background: #3f1217; }
 html[data-theme="dark"] .admin-platform-shell .mi-tabs { background: #222b35; }
 html[data-theme="dark"] .admin-platform-shell .mi-tabs button[aria-selected="true"] { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .mi-plan-note { border: 1px solid #2e3c4e; background: #132741; color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .mi-plan-note a { color: #87b1f0; }
 
 /* src/app/(merchant)/dashboard/menu/order/menu-order.css */
 html[data-theme="dark"] .admin-platform-shell .mo-back { color: #7ba5f2; }

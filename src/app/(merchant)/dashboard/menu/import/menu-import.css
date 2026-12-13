@@ -84,3 +84,7 @@
 .mi-guide th:first-child, .mi-guide td:first-child { width: 130px; padding-right: 10px; white-space: nowrap; }
 .mi-guide td { padding: 9px 12px; color: var(--mi-muted); }
 .mi-guide td b { color: var(--mi-ink); }
+
+/* Photo reading is a Gói Nâng cao feature (202612130003). */
+.mi-plan-note { margin: 0 0 16px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #eff6ff; color: #334155; font-size: 14px; }
+.mi-plan-note a { color: #1b66d3; font-weight: 650; }

@@ -7,6 +7,7 @@ import { formatPrice, requireDashboardPage } from "../data";
 import { Icon } from "../cash-shift/icons";
 import { dateTime, handedOver, readShifts, ShiftTable, type Shift } from "../cash-shift/shift-records";
 import { OwnerCloseDialog, ReceiveButton, type Filters } from "./owner-shift-actions";
+import { requireCashShiftsPlan } from "../cash-shift/shift-gate";
 import "../cash-shift/cash-shift.css";
 import "./shift-management.css";
 
@@ -37,6 +38,7 @@ type Summary = { cash_vnd: number; transfer_vnd: number; unrecorded_vnd: number;
 export default async function ShiftManagementPage({ searchParams }: { searchParams: Promise<Search> }) {
   const [{ supabase, store, membership }, query] = await Promise.all([requireDashboardPage("/dashboard/shift-management"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
+  await requireCashShiftsPlan(supabase, store.id);
   if (membership.role !== "owner") {
     return <main className="admin-content cs-page"><div className="sm-blocked"><b>Chỉ chủ quán quản lý được ca</b><p>Trang này cho biết ai đang trong ca, ai chưa nộp tiền và kết quả đối soát của cả quán.</p><Link href="/dashboard/cash-shift">← Về Đối soát ca</Link></div></main>;
   }

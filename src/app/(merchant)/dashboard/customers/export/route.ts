@@ -6,6 +6,7 @@ import { loadCustomers } from "../customers-data";
 async function handle(request: Request) {
   const filters = readCustomerFilters(Object.fromEntries(new URL(request.url).searchParams));
   const result = await loadCustomers({ ...filters }, maxCustomersExport, 0);
+  if (result.status === "plan") return new Response("Gói hiện tại chưa có Quản lý khách hàng.", { status: 403 });
   if (result.status === "forbidden") return new Response("Chỉ chủ quán và quản lý xuất được danh sách khách hàng.", { status: 403 });
   if (result.status !== "ok") return new Response("Chưa tải được danh sách khách hàng.", { status: result.status === "no-store" ? 404 : 500 });
   if (result.list.total > maxCustomersExport) {

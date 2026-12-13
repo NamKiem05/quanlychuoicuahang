@@ -10,6 +10,9 @@ export const planFeatures = [
   { id: "promotions", label: "Tạo mã khuyến mãi" },
   { id: "custom_domains", label: "Kết nối tên miền riêng" },
   { id: "appearance", label: "Chỉnh sửa giao diện" },
+  { id: "cash_shifts", label: "Đối soát ca và quản lý ca" },
+  { id: "customers", label: "Quản lý khách hàng" },
+  { id: "ai_menu_import", label: "Đọc thực đơn từ ảnh" },
 ] as const;
 export type PlanFeature = (typeof planFeatures)[number]["id"];
 export const allPlanFeatures: PlanFeature[] = planFeatures.map((feature) => feature.id);
@@ -39,6 +42,15 @@ export type ServicePlan = {
   status: PlanStatus;
   sort_order: number;
 };
+
+/** The lines a plan card lists: the admin's highlights (or the paid features), then the plan limits. */
+export function planLines(plan: ServicePlan) {
+  const lines = plan.highlights.length ? [...plan.highlights] : plan.features.map(planFeatureLabel);
+  if (plan.product_limit !== null) lines.push(`Tối đa ${plan.product_limit.toLocaleString("vi-VN")} món`);
+  if (plan.staff_limit !== null) lines.push(plan.staff_limit === 0 ? "Chỉ chủ quán quản lý" : `Tối đa ${plan.staff_limit.toLocaleString("vi-VN")} nhân viên`);
+  if (plan.monthly_order_limit !== null) lines.push(`Tối đa ${plan.monthly_order_limit.toLocaleString("vi-VN")} đơn mỗi tháng`);
+  return lines;
+}
 
 export const servicePlanFields =
   "code, name, description, price_vnd, billing_months, trial_days, features, highlights, product_limit, staff_limit, monthly_order_limit, status, sort_order";

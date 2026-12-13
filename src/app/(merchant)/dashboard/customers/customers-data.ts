@@ -1,4 +1,4 @@
-import { getMerchantContext } from "../data";
+import { getMerchantContext, getPlanFeatures } from "../data";
 import { isCustomerKey, type CustomerList, type CustomerSegment, type CustomerSort } from "@/lib/customers";
 
 export type CustomerDetail = {
@@ -23,6 +23,7 @@ export async function loadCustomers(filters: { q: string; segment: CustomerSegme
   const { supabase, store, permissions } = await getMerchantContext();
   if (!store) return { status: "no-store" } as const;
   if (!permissions.includes("marketing.manage")) return { status: "forbidden" } as const;
+  if (!(await getPlanFeatures(store.id)).includes("customers")) return { status: "plan" } as const;
   const { data, error } = await supabase.rpc("store_customers", {
     p_store: store.id, p_search: filters.q, p_segment: filters.segment, p_sort: filters.sort, p_limit: limit, p_offset: offset,
   });
@@ -35,6 +36,7 @@ export async function loadCustomer(key: string) {
   const { supabase, store, permissions } = await getMerchantContext();
   if (!store) return { status: "no-store" } as const;
   if (!permissions.includes("marketing.manage")) return { status: "forbidden" } as const;
+  if (!(await getPlanFeatures(store.id)).includes("customers")) return { status: "plan" } as const;
   if (!isCustomerKey(key)) return { status: "not-found" } as const;
   const { data, error } = await supabase.rpc("store_customer_detail", { p_store: store.id, p_key: key });
   if (error) return { status: failure(error) } as const;

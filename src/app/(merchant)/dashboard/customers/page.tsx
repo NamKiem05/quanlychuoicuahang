@@ -23,6 +23,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const filters = readCustomerFilters(await searchParams);
   const result = await loadCustomers(filters, customersPageSize, (filters.page - 1) * customersPageSize);
   if (result.status === "no-store") redirect("/dashboard");
+  if (result.status === "plan") redirect("/merchant-plan?message=feature-required&feature=customers");
   if (result.status !== "ok") {
     return <main className="admin-content cu-page"><Header exportHref={null} />
       <p className="admin-error" role="alert">{result.status === "migration" ? "Cần chạy migration 202612060010_store_customers.sql trước khi xem khách hàng."

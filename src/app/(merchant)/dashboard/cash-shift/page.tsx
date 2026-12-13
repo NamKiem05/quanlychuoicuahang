@@ -11,6 +11,7 @@ import { Icon } from "./icons";
 import OpenShiftDialog from "./open-shift-dialog";
 import { clock, DifferenceTag, handedOver, readShifts, ReceiptTag, ShiftTable, type Shift } from "./shift-records";
 import { isShiftGatedPage } from "@/lib/cash-shift";
+import { requireCashShiftsPlan } from "./shift-gate";
 import "./cash-shift.css";
 
 export const metadata: Metadata = { title: "Đối soát ca | GrowDesk" };
@@ -44,6 +45,7 @@ type Payment = { id: string; public_code: string; payment_method: string; counte
 export default async function CashShiftPage({ searchParams }: { searchParams: Promise<{ message?: string; shift?: string; next?: string }> }) {
   const [{ supabase, store, membership, userId }, query] = await Promise.all([requireDashboardPage("/dashboard/cash-shift"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
+  await requireCashShiftsPlan(supabase, store.id);
   const owner = membership.role === "owner";
   const notice = messages[query.message ?? ""];
   const now = new Date();

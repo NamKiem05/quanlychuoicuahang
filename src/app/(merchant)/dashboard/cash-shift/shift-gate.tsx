@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { createClient } from "@/lib/supabase/server";
 import type { StorePermission } from "@/lib/store-permissions";
 import { shiftGatedPages, type ShiftGatedPage } from "@/lib/cash-shift";
+import { getPlanFeatures } from "../data";
 import { Icon } from "./icons";
 import "./shift-gate.css";
 
@@ -17,9 +19,23 @@ export async function mustOpenCashShift({ supabase, storeId, userId, owner, perm
   supabase: Supabase; storeId: string; userId: string; owner: boolean; permissions: readonly StorePermission[];
 }) {
   if (owner || !(permissions.includes("payments.collect") || permissions.includes("orders.deliver"))) return false;
+  // Only plans with cash shifts ask for one (202612130003).
+  if (!(await getPlanFeatures(storeId)).includes("cash_shifts")) return false;
   const { data, error } = await supabase.from("store_cash_shifts").select("id")
     .eq("store_id", storeId).eq("user_id", userId).is("closed_at", null).limit(1);
   return !error && (data?.length ?? 0) === 0;
+}
+
+/**
+ * The shift pages on a plan without cash shifts (202612130003): sent to the plan page, unless a shift is
+ * still open or closed in the last 30 days without the owner receiving its cash, so it can be finished.
+ */
+export async function requireCashShiftsPlan(supabase: Supabase, storeId: string) {
+  if ((await getPlanFeatures(storeId)).includes("cash_shifts")) return;
+  const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const unfinished = await supabase.from("store_cash_shifts").select("id").eq("store_id", storeId)
+    .or(`closed_at.is.null,and(received_at.is.null,closed_at.gte.${since})`).limit(1);
+  if (!unfinished.data?.length) redirect("/merchant-plan?message=feature-required&feature=cash_shifts");
 }
 
 /** Shown instead of an order board: no order is loaded, only the way to open a shift. */

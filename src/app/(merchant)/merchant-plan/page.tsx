@@ -5,7 +5,7 @@ import SidebarIcon from "@/components/ui/sidebar-icon";
 import { signOut } from "@/app/(merchant)/dashboard/actions";
 import { getMerchantContext } from "@/app/(merchant)/dashboard/data";
 import { getMerchantPlanStatus, getMerchantTrial, getMerchantPlanWebhookSecret, getPlatformBankAccount, merchantPlanPaymentMethods } from "@/lib/merchant-billing";
-import { formatPlanAmount, isPlanFeature, loadServicePlans, monthlyPrice, planByCode, planFeatureLabel, planPeriodLabel, type ServicePlan } from "@/lib/merchant-plans";
+import { formatPlanAmount, isPlanFeature, loadServicePlans, monthlyPrice, planByCode, planFeatureLabel, planLines, planPeriodLabel, type ServicePlan } from "@/lib/merchant-plans";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { invoiceCode, invoiceDay, invoiceMoney, invoiceStatusLabel } from "@/lib/admin/invoices";
 import { payMerchantPlanWithVnpay, requestMerchantPlan } from "./actions";
@@ -373,7 +373,7 @@ function PlanCard({ option, tier, featured, badge, note, children }: {
   children?: React.ReactNode;
 }) {
   // Highlights written by the admin; without them, list the paid features the plan unlocks.
-  const lines = option.highlights.length ? option.highlights : option.features.map(planFeatureLabel);
+  const lines = planLines(option);
   return (
     <article className="merchant-plan-card" data-plan={option.code} data-tier={tier} data-featured={featured || undefined}>
       {badge && <span className="merchant-plan-badge">{featured && <StarIcon />}{badge}</span>}

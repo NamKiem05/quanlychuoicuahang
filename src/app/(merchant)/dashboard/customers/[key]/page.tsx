@@ -19,6 +19,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ key: 
   const { key } = await params;
   const result = await loadCustomer(key);
   if (result.status === "no-store") redirect("/dashboard");
+  if (result.status === "plan") redirect("/merchant-plan?message=feature-required&feature=customers");
   if (result.status === "not-found") notFound();
   if (result.status !== "ok") {
     return <main className="admin-content cu-page"><BackLink />

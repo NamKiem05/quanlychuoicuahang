@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getStoreMode, requireDashboardPage } from "../../data";
+import { getPlanFeatures, getStoreMode, requireDashboardPage } from "../../data";
 import { monthlyMenuImportLimit } from "@/lib/menu-import";
 import { menuReaderConfigured } from "@/lib/ai/menu-reader";
 import MenuImporter from "./menu-importer";
@@ -20,7 +20,9 @@ export default async function MenuImportPage() {
   const mode = await getStoreMode(store.id);
   if (mode !== "food") redirect("/dashboard/menu");
 
-  const photosConfigured = menuReaderConfigured();
+  // Reading photos needs the server key and a plan with ai_menu_import; Excel works on every plan.
+  const photosOnPlan = (await getPlanFeatures(store.id)).includes("ai_menu_import");
+  const photosConfigured = menuReaderConfigured() && photosOnPlan;
   const [usage, categories] = await Promise.all([
     photosConfigured ? supabase.rpc("ai_menu_import_usage", { p_store: store.id }) : null,
     supabase.from("categories").select("name").eq("store_id", store.id).order("sort_order"),
@@ -38,6 +40,7 @@ export default async function MenuImportPage() {
       {usage?.error && <p className="admin-error" role="alert">{usage.error.code === "PGRST202"
         ? "Cần chạy migration 202612060011_ai_menu_import.sql trước khi nhập thực đơn."
         : "Chưa tải được số lượt đọc ảnh, tạm thời chỉ nhập được từ file Excel."}</p>}
+      {menuReaderConfigured() && !photosOnPlan && <p className="mi-plan-note">Đọc thực đơn từ ảnh có ở Gói Nâng cao. <Link href="/merchant-plan">Xem gói dịch vụ</Link></p>}
       <MenuImporter storeId={store.id} photos={photos} existingCategories={(categories.data ?? []).map((category) => category.name)} />
     </main>
   );

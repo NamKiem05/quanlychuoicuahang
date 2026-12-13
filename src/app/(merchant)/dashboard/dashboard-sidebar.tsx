@@ -26,9 +26,9 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/dashboard/table-orders", label: "Đơn tại bàn", icon: "orders", foodOnly: true },
     { href: "/dashboard/kitchen", label: "Màn hình bếp", icon: "kitchen", foodOnly: true },
     { href: "/dashboard/orders", label: "Lịch sử đơn hàng", icon: "history" },
-    { href: "/dashboard/cash-shift", label: "Đối soát ca", icon: "payment", foodOnly: true },
+    { href: "/dashboard/cash-shift", label: "Đối soát ca", icon: "payment", foodOnly: true, planFeature: "cash_shifts" },
     { href: "/dashboard/tables", label: "Bàn & mã QR", icon: "qr", foodOnly: true },
-    { href: "/dashboard/customers", label: "Khách hàng", icon: "accounts" },
+    { href: "/dashboard/customers", label: "Khách hàng", icon: "accounts", planFeature: "customers" },
     { href: "/dashboard/inventory", label: "Kho hàng", hideForFood: true, icon: "warehouse", feature: "retail" },
     { href: "/dashboard/shipping", label: "Vận chuyển", icon: "delivery" },
     { href: "/dashboard/payment", label: "Thanh toán", icon: "payment" },
@@ -39,7 +39,7 @@ const groups: { label: string; items: MenuItem[] }[] = [
     // Who handled which order and how much each one collected: owner only, like the staff page.
     { href: "/dashboard/staff-activity", label: "Hoạt động nhân viên", icon: "history", ownerOnly: true },
     // Who is in a shift, closing a forgotten shift, cash still to hand over (202612060009): owner only.
-    { href: "/dashboard/shift-management", label: "Quản lý ca", icon: "calendar", ownerOnly: true, foodOnly: true },
+    { href: "/dashboard/shift-management", label: "Quản lý ca", icon: "calendar", ownerOnly: true, foodOnly: true, planFeature: "cash_shifts" },
     { href: "/dashboard/tickets", label: "Yêu cầu hỗ trợ", icon: "headset" },
     { label: "Chat khách hàng", icon: "support" },
     { href: "/dashboard/notifications", label: "Thông báo", icon: "bell" },

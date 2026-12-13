@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getMerchantContext } from "../../data";
+import { getMerchantContext, getPlanFeatures } from "../../data";
 import { requireExpectedStore } from "@/lib/active-store";
 import {
   maxMenuPhotoBytes, maxMenuPhotos, maxMenuPhotosBytes, menuImportCostUsd, menuPhotoType, monthlyMenuImportLimit, readReviewedDishes,
@@ -34,6 +34,7 @@ export async function readMenuPhotosAction(form: FormData): Promise<ReadPhotosRe
   if (!menuReaderConfigured()) return { ok: false, message: "Tính năng nhập thực đơn từ ảnh chưa được bật trên hệ thống." };
   const manager = await menuManager(form);
   if (!manager) return { ok: false, message: "Chỉ chủ quán và quản lý của quán ăn mới nhập được thực đơn." };
+  if (!(await getPlanFeatures(manager.storeId)).includes("ai_menu_import")) return { ok: false, message: "Đọc thực đơn từ ảnh có ở Gói Nâng cao. Bạn vẫn nhập được từ file Excel." };
 
   const files = form.getAll("photo").filter((value): value is File => value instanceof File && value.size > 0);
   if (!files.length) return { ok: false, message: "Hãy chọn ít nhất một ảnh thực đơn." };

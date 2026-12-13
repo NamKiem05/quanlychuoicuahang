@@ -6,7 +6,7 @@ import { accountDisplayName } from "@/lib/auth/social-name";
 import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
 import { wantsOrderNotice } from "@/lib/order-notices";
 import { canOpenDashboardPath, deliversOnly, staffRoleLabels } from "@/lib/store-permissions";
-import { getMerchantContext, getStoreMode } from "../../data";
+import { getMerchantContext, getPlanFeatures, getStoreMode } from "../../data";
 import { signOut } from "../../actions";
 import ProfileInfoCard, { type InfoRow } from "../profile-info-card";
 import OrderPushToggle from "../../order-push-toggle";
@@ -49,7 +49,7 @@ export default async function AccountPage() {
   const food = modeResult === "food";
   const showOnline = !!store && can("/dashboard/online-orders");
   const showTables = !!store && food && can("/dashboard/table-orders");
-  const showShift = !!store && food && can("/dashboard/cash-shift");
+  const showShift = !!store && food && can("/dashboard/cash-shift") && (await getPlanFeatures(store.id)).includes("cash_shifts");
   // Same rule as the bell: members who take orders choose new-order pushes for this device.
   const showPush = !!store && wantsOrderNotice(permissions, "new_order", null);
   const [onlineCount, tableCount, unread, openShift] = await Promise.all([
