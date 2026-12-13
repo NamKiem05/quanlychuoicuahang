@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
+import { platformSocialPatterns } from "@/lib/platform-settings";
 
 type Result = { error?: string; success?: string } | null;
 async function uploadAsset(supabase: Awaited<ReturnType<typeof createClient>>, file: File, kind: "logo" | "favicon") {
@@ -28,8 +29,16 @@ export async function saveGeneralSettings(_previous: Result, form: FormData): Pr
   const email = String(form.get("contact_email") ?? "").trim();
   const phone = String(form.get("support_phone") ?? "").trim();
   if (!name || name.length > 100 || description.length > 1000 || phone.length > 30 || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return { error: "Hãy kiểm tra tên, email và độ dài các thông tin đã nhập." };
+  const social: Record<"facebook_url" | "tiktok_url", string | null> = { facebook_url: null, tiktok_url: null };
+  for (const key of ["facebook_url", "tiktok_url"] as const) {
+    const value = String(form.get(key) ?? "").trim();
+    if (value && (value.length > 300 || !platformSocialPatterns[key].test(value))) {
+      return { error: key === "facebook_url" ? "Link Facebook cần có dạng https://www.facebook.com/tên-trang." : "Link TikTok cần có dạng https://www.tiktok.com/@tên-tài-khoản." };
+    }
+    social[key] = value || null;
+  }
   if (form.get("default_language") !== "vi" || form.get("default_timezone") !== "Asia/Ho_Chi_Minh") return { error: "Ngôn ngữ hoặc múi giờ chưa được hỗ trợ." };
-  const fields: Record<string, string | null> = { platform_name: name, description, contact_email: email, support_phone: phone, default_language: "vi", default_timezone: "Asia/Ho_Chi_Minh", updated_at: new Date().toISOString() };
+  const fields: Record<string, string | null> = { platform_name: name, description, contact_email: email, support_phone: phone, default_language: "vi", default_timezone: "Asia/Ho_Chi_Minh", ...social, updated_at: new Date().toISOString() };
   try {
     for (const kind of ["logo", "favicon"] as const) {
       const file = form.get(kind);

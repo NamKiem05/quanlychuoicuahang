@@ -63,6 +63,29 @@ function Brand({ name, logo }: { name: string; logo: string | null }) {
   </Link>;
 }
 
+const socialGlyphs = {
+  facebook: "M14 8.5V6.8c0-.8.5-1.3 1.4-1.3H17V2.2A21 21 0 0 0 14.6 2C12.1 2 10.5 3.5 10.5 6.3v2.2H8v3.4h2.5V22H14V11.9h2.7l.4-3.4H14z",
+  tiktok: "M16.6 2h-3.3v13.2a2.8 2.8 0 1 1-2-2.7V9.1a6.1 6.1 0 1 0 5.3 6.1V8.6a7.4 7.4 0 0 0 4.3 1.4V6.7a4.3 4.3 0 0 1-4.3-4.3V2z",
+};
+
+/** GrowDesk social accounts set in /admin/settings; nothing renders until one is filled in. */
+function FooterSocial({ facebook, tiktok, name }: { facebook: string | null; tiktok: string | null; name: string }) {
+  const links = [
+    facebook && { key: "facebook" as const, href: facebook, label: `${name} trên Facebook` },
+    tiktok && { key: "tiktok" as const, href: tiktok, label: `${name} trên TikTok` },
+  ].filter((link) => !!link);
+  if (!links.length) return null;
+  return (
+    <div className="gd-footer-social">
+      {links.map((link) => (
+        <a key={link.key} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label} title={link.label}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={socialGlyphs[link.key]} /></svg>
+        </a>
+      ))}
+    </div>
+  );
+}
+
 function FooterLinks({ title, links }: { title: string; links: { label: string; href: string; icon: IconName }[] }) {
   return <nav aria-label={title}>
     <h3>{title}</h3>
@@ -331,6 +354,7 @@ export default async function HomePage() {
             <p>{current.description || defaultPlatformSettings.description}</p>
             {current.contact_email && <a className="gd-footer-link" href={`mailto:${current.contact_email}`}><Icon name="mail" size={18} />{current.contact_email}</a>}
             {current.support_phone && <a className="gd-footer-link" href={`tel:${current.support_phone}`}><Icon name="headset" size={18} />{current.support_phone}</a>}
+            <FooterSocial facebook={current.facebook_url} tiktok={current.tiktok_url} name={current.platform_name} />
           </div>
           <FooterLinks title="Sản phẩm" links={[
             { label: "Tổng quan", href: "#san-pham", icon: "web" },

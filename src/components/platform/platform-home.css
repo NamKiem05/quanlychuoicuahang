@@ -656,6 +656,13 @@ html:has(#platform-home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
   color: #dce9ff; font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere;
 }
 #platform-home .gd-footer-link svg, #platform-home .gd-footer-bottom svg { color: #93c7ff; }
+#platform-home .gd-footer-social { display: flex; gap: 10px; margin-top: 12px; }
+#platform-home .gd-footer-social a {
+  display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #2c5384; border-radius: 50%;
+  color: #dce9ff; transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+#platform-home .gd-footer-social a:hover { border-color: #5aa4f5; background: #12396a; color: #fff; }
+#platform-home .gd-footer-social a:focus-visible { outline: 2px solid #93c7ff; outline-offset: 2px; }
 #platform-home .gd-footer-start { padding-inline-start: clamp(12px, calc(1.5 * var(--gd-layout-unit, 1cqw)), 23px); border-inline-start: 1px solid #244773; }
 #platform-home .gd-footer-start .gd-button { width: fit-content; margin-top: 15px; background: linear-gradient(135deg, #0d70dc, #0954ce); }
 #platform-home .gd-footer-start .gd-button:hover { color: white; background: #0749b0; }
