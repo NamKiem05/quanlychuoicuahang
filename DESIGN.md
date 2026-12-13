@@ -533,3 +533,11 @@ CSS nằm ở `src/components/storefront/` (`storefront-home.css` khung chung, `
 - **Don't** (website cửa hàng) đổi màu huy hiệu giảm giá, món mới, hết hàng theo màu quán.
 - **Don't** (website cửa hàng) dùng chuyển động nảy quá đích hay hiệu ứng trang trí kéo dài; khách đang đói và muốn đặt nhanh.
 - **Don't** (website cửa hàng) dùng chế độ tối: website khách chỉ có giao diện sáng, và khu quản trị tối không được làm tối bản xem trước.
+
+## Trang giới thiệu GrowDesk
+
+Trang `/` giới thiệu luồng bán hàng cho chủ quán, từ đăng thực đơn đến nhận đơn và theo dõi doanh thu. Trang mở bằng tiêu đề và nút đăng ký bên trái, bảng điều khiển minh họa bên phải. Trên màn hình nhỏ, nội dung và thao tác đăng ký đứng trước bảng điều khiển.
+
+Màu thương hiệu xanh dương `#1b66d3` dành cho nút chính và biểu đồ minh họa. Màu `#1458bd` dùng cho chữ nhấn và trạng thái rê chuột của nút chính. Xanh đậm `#111e30` dùng ở khu khám phá sản phẩm và chân trang. Các màu của trang nằm trong `src/components/platform/platform-home.css` dưới phạm vi `#platform-home`.
+
+Bản demo trên trang dùng HTML, CSS và đồ thị vector với nhãn dữ liệu minh họa. Năm tab có thể điều khiển bằng bàn phím. Các hiệu ứng cuộn tôn trọng tùy chọn giảm chuyển động. Bảng giá lấy từ danh mục gói mở bán. Khi truy vấn gặp lỗi, trang hiển thị giá tham khảo và chuyển khách đến đăng ký chung.

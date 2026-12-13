@@ -1,156 +1,121 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-
-const themeKey = "growdesk-landing-theme";
-const themeEvent = "growdesk-landing-theme-change";
-const ThemeContext = createContext(false);
-let temporaryTheme: boolean | undefined;
-
-function readTheme() {
-  if (temporaryTheme !== undefined) return temporaryTheme;
-  try {
-    return localStorage.getItem(themeKey) === "dark";
-  } catch {
-    return false;
-  }
-}
-
-function subscribe(onChange: () => void) {
-  window.addEventListener(themeEvent, onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener(themeEvent, onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
+import Link from "next/link";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { navigation, signupHref } from "./landing-content";
+import { DashboardPreview, Icon, views } from "./landing-preview";
 
 export function LandingTheme({ children }: { children: ReactNode }) {
-  const dark = useSyncExternalStore(subscribe, readTheme, () => false);
-  const rootRef = useRef<HTMLDivElement>(null);
-
+  const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root || !("IntersectionObserver" in window)) return;
+    const element = root.current;
+    if (!element) return;
+    const desktop = window.matchMedia("(pointer: fine)");
 
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sections = Array.from(root.querySelectorAll<HTMLElement>("[data-landing-reveal]"));
-    const stats = Array.from(root.querySelectorAll<HTMLElement>("[data-landing-stat]"));
-    const cleanups: (() => void)[] = [];
+    const syncLayoutBounds = () => {
+      const { innerWidth, innerHeight, outerWidth } = window;
+      // Desktop Chromium keeps the outer window width in unzoomed pixels.
+      // Allow for window borders and leave other viewport behavior to the browser.
+      if (!desktop.matches || outerWidth < 1100 || innerWidth <= outerWidth * 1.02) {
+        element.style.removeProperty("--gd-layout-width");
+        element.style.removeProperty("--gd-layout-height");
+        element.style.removeProperty("--gd-layout-unit");
+        return;
+      }
+      element.style.setProperty("--gd-layout-width", `${outerWidth}px`);
+      element.style.setProperty("--gd-layout-height", `${Math.round(innerHeight * outerWidth / innerWidth)}px`);
+      element.style.setProperty("--gd-layout-unit", `${outerWidth / 100}px`);
+    };
 
-    function configureMotion() {
-      cleanups.splice(0).forEach((cleanup) => cleanup());
-      if (motion.matches) return;
-
-      const reveal = new IntersectionObserver((entries) => {
-        entries.forEach(({ target, isIntersecting }) => {
-          target.setAttribute("data-landing-reveal", isIntersecting ? "visible" : "hidden");
-        });
-      }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-      sections.forEach((section) => reveal.observe(section));
-      cleanups.push(() => {
-        reveal.disconnect();
-        sections.forEach((section) => section.setAttribute("data-landing-reveal", ""));
-      });
-
-      const counters = new Map(stats.map((element) => [element, {
-        frame: 0,
-        original: element.textContent,
-        value: Number(element.dataset.landingStat),
-        suffix: element.dataset.suffix,
-        format: new Intl.NumberFormat("vi-VN", {
-          minimumFractionDigits: Number(element.dataset.decimals),
-          maximumFractionDigits: Number(element.dataset.decimals),
-        }),
-      }]));
-
-      const count = new IntersectionObserver((entries) => {
-        entries.forEach(({ target, intersectionRatio }) => {
-          const counter = counters.get(target as HTMLElement);
-          if (!counter) return;
-          cancelAnimationFrame(counter.frame);
-          target.textContent = counter.format.format(0) + counter.suffix;
-          if (intersectionRatio < 0.6) return;
-
-          const start = performance.now();
-          const tick = (now: number) => {
-            const progress = Math.min((now - start) / 2200, 1);
-            const eased = 1 - (1 - progress) ** 3;
-            target.textContent = counter.format.format(counter.value * eased) + counter.suffix;
-            if (progress < 1) counter.frame = requestAnimationFrame(tick);
-          };
-          counter.frame = requestAnimationFrame(tick);
-        });
-      }, { threshold: 0.6 });
-      stats.forEach((stat) => count.observe(stat));
-      cleanups.push(() => {
-        count.disconnect();
-        counters.forEach(({ frame, original }, element) => {
-          cancelAnimationFrame(frame);
-          element.textContent = original;
-        });
-      });
-    }
-
-    configureMotion();
-    motion.addEventListener("change", configureMotion);
+    syncLayoutBounds();
+    window.addEventListener("resize", syncLayoutBounds);
+    desktop.addEventListener("change", syncLayoutBounds);
     return () => {
-      motion.removeEventListener("change", configureMotion);
-      cleanups.splice(0).forEach((cleanup) => cleanup());
+      window.removeEventListener("resize", syncLayoutBounds);
+      desktop.removeEventListener("change", syncLayoutBounds);
     };
   }, []);
-
-  return (
-    <ThemeContext.Provider value={dark}>
-      <div ref={rootRef} id="platform-home" data-theme={dark ? "dark" : "light"}>{children}</div>
-    </ThemeContext.Provider>
-  );
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.setAttribute("data-landing-reveal", "visible");
+        observer.unobserve(target);
+      }
+    }, { threshold: 0.12 });
+    root.current?.querySelectorAll("[data-landing-reveal]").forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+  // The floating hero tiles drift in a slow loop; it pauses while the hero is off screen.
+  useEffect(() => {
+    const element = root.current;
+    const hero = element?.querySelector(".gd-hero");
+    if (!element || !hero || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => element.toggleAttribute("data-hero-hidden", !entry.isIntersecting));
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={root} id="platform-home">{children}</div>;
 }
 
-export function LandingThemeButton() {
-  const dark = useContext(ThemeContext);
-  return (
-    <button
-      type="button"
-      className="landing-theme-button"
-      aria-label="Giao diện tối"
-      aria-pressed={dark}
-      onClick={() => {
-        try {
-          localStorage.setItem(themeKey, dark ? "light" : "dark");
-          temporaryTheme = undefined;
-        } catch {
-          temporaryTheme = !dark;
-        }
-        window.dispatchEvent(new Event(themeEvent));
-      }}
-    >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-        {dark
-          ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></>
-          : <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />}
-      </svg>
-    </button>
-  );
-}
+export function LandingNavigation({ children, signupLabel }: { children: ReactNode; signupLabel: string }) {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
 
-export function LandingPreviewTilt({ children }: { children: ReactNode }) {
-  return (
-    <div
-      className="landing-preview-stage"
-      aria-hidden="true"
-      onPointerMove={({ currentTarget, pointerType, clientX, clientY }) => {
-        if (pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const bounds = currentTarget.getBoundingClientRect();
-        currentTarget.style.setProperty("--landing-ry", `${-16 + ((clientX - bounds.left) / bounds.width - 0.5) * 22}deg`);
-        currentTarget.style.setProperty("--landing-rx", `${7 - ((clientY - bounds.top) / bounds.height - 0.5) * 16}deg`);
-      }}
-      onPointerLeave={({ currentTarget }) => {
-        currentTarget.style.removeProperty("--landing-ry");
-        currentTarget.style.removeProperty("--landing-rx");
-      }}
-    >
-      <div className="landing-preview-float"><div className="landing-preview-tilt">{children}</div></div>
+  return <header className="gd-header" onKeyDown={(event) => {
+    if (event.key === "Escape" && open) {
+      setOpen(false);
+      toggle.current?.focus();
+    }
+  }}>
+    <div className="landing-container gd-header-inner">
+      {children}
+      <nav id="gd-navigation" aria-label="Điều hướng chính" data-open={open}>
+        {navigation.map(([label, href]) => <a href={href} key={href} onClick={() => setOpen(false)}>{label}</a>)}
+        <div className="gd-mobile-actions">
+          <Link className="gd-button gd-button--outline" href="/login">Đăng nhập</Link>
+          <Link className="gd-button gd-button--primary" href={signupHref}>{signupLabel}</Link>
+        </div>
+      </nav>
+      <div className="gd-header-actions">
+        <Link className="gd-login" href="/login">Đăng nhập</Link>
+        <Link className="gd-button gd-button--primary" href={signupHref}>{signupLabel}</Link>
+      </div>
+      <button ref={toggle} className="gd-menu-toggle" type="button" aria-expanded={open} aria-controls="gd-navigation"
+        aria-label={open ? "Đóng menu" : "Mở menu"} onClick={() => setOpen(!open)}><Icon name={open ? "close" : "hamburger"} /></button>
     </div>
-  );
+  </header>;
+}
+
+export function ProductShowcase() {
+  const [active, setActive] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const id = useId();
+  return <>
+    <div className="gd-tabs" role="tablist" aria-label="Khu vực quản lý">
+      {views.map(({ title, icon }, index) => <button key={title} id={`${id}-tab-${index}`} ref={(node) => { tabs.current[index] = node; }}
+        type="button" role="tab" aria-selected={active === index} aria-controls={`${id}-panel-${index}`}
+        tabIndex={active === index ? 0 : -1} onClick={() => setActive(index)}
+        onKeyDown={(event) => {
+          const destinations: Record<string, number> = {
+            ArrowRight: (index + 1) % views.length, ArrowLeft: (index + views.length - 1) % views.length,
+            Home: 0, End: views.length - 1,
+          };
+          const next = destinations[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          setActive(next);
+          tabs.current[next]?.focus();
+        }}><Icon name={icon} size={16} />{title}</button>)}
+    </div>
+    <div className="gd-showcase-stage" data-landing-reveal>
+      <span className="gd-showcase-tile gd-showcase-tile--store" aria-hidden="true"><Icon name="store" size={38} /></span>
+      <span className="gd-showcase-tile gd-showcase-tile--chart" aria-hidden="true"><Icon name="chart" size={38} /></span>
+      {views.map(({ title }, index) => <div key={title} id={`${id}-panel-${index}`} role="tabpanel"
+        aria-labelledby={`${id}-tab-${index}`} tabIndex={0} hidden={active !== index}>
+        {active === index && <DashboardPreview view={index} />}
+      </div>)}
+    </div>
+  </>;
 }
