@@ -68,9 +68,18 @@ const socialGlyphs = {
   tiktok: "M16.6 2h-3.3v13.2a2.8 2.8 0 1 1-2-2.7V9.1a6.1 6.1 0 1 0 5.3 6.1V8.6a7.4 7.4 0 0 0 4.3 1.4V6.7a4.3 4.3 0 0 1-4.3-4.3V2z",
 };
 
+/** Zalo opens a chat by phone number: zalo.me/0xxxxxxxxx. Only Vietnamese numbers have a Zalo link. */
+function zaloHref(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  const local = digits.startsWith("84") && digits.length === 11 ? `0${digits.slice(2)}` : digits;
+  return /^0\d{9}$/.test(local) ? `https://zalo.me/${local}` : null;
+}
+
 /** GrowDesk social accounts set in /admin/settings; nothing renders until one is filled in. */
-function FooterSocial({ facebook, tiktok, name }: { facebook: string | null; tiktok: string | null; name: string }) {
+function FooterSocial({ facebook, tiktok, phone, name }: { facebook: string | null; tiktok: string | null; phone: string; name: string }) {
+  const zalo = zaloHref(phone);
   const links = [
+    zalo && { key: "zalo" as const, href: zalo, label: `Nhắn Zalo cho ${name}` },
     facebook && { key: "facebook" as const, href: facebook, label: `${name} trên Facebook` },
     tiktok && { key: "tiktok" as const, href: tiktok, label: `${name} trên TikTok` },
   ].filter((link) => !!link);
@@ -79,7 +88,9 @@ function FooterSocial({ facebook, tiktok, name }: { facebook: string | null; tik
     <div className="gd-footer-social">
       {links.map((link) => (
         <a key={link.key} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label} title={link.label}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={socialGlyphs[link.key]} /></svg>
+          {link.key === "zalo"
+            ? <span className="gd-footer-zalo" aria-hidden="true">Zalo</span>
+            : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={socialGlyphs[link.key]} /></svg>}
         </a>
       ))}
     </div>
@@ -354,7 +365,7 @@ export default async function HomePage() {
             <p>{current.description || defaultPlatformSettings.description}</p>
             {current.contact_email && <a className="gd-footer-link" href={`mailto:${current.contact_email}`}><Icon name="mail" size={18} />{current.contact_email}</a>}
             {current.support_phone && <a className="gd-footer-link" href={`tel:${current.support_phone}`}><Icon name="headset" size={18} />{current.support_phone}</a>}
-            <FooterSocial facebook={current.facebook_url} tiktok={current.tiktok_url} name={current.platform_name} />
+            <FooterSocial facebook={current.facebook_url} tiktok={current.tiktok_url} phone={current.support_phone} name={current.platform_name} />
           </div>
           <FooterLinks title="Sản phẩm" links={[
             { label: "Tổng quan", href: "#san-pham", icon: "web" },

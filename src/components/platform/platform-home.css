@@ -663,6 +663,7 @@ html:has(#platform-home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 }
 #platform-home .gd-footer-social a:hover { border-color: #5aa4f5; background: #12396a; color: #fff; }
 #platform-home .gd-footer-social a:focus-visible { outline: 2px solid #93c7ff; outline-offset: 2px; }
+#platform-home .gd-footer-zalo { font-size: .72rem; font-weight: 800; letter-spacing: .01em; }
 #platform-home .gd-footer-start { padding-inline-start: clamp(12px, calc(1.5 * var(--gd-layout-unit, 1cqw)), 23px); border-inline-start: 1px solid #244773; }
 #platform-home .gd-footer-start .gd-button { width: fit-content; margin-top: 15px; background: linear-gradient(135deg, #0d70dc, #0954ce); }
 #platform-home .gd-footer-start .gd-button:hover { color: white; background: #0749b0; }
