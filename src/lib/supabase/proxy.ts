@@ -13,14 +13,53 @@ function getRequestHostname(request: NextRequest) {
   }
 }
 
+function getPlatformDomain() {
+  return process.env.NEXT_PUBLIC_PLATFORM_DOMAIN?.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^\.+|[./]+$/g, "") ?? "";
+}
+
+/** "mino" for mino.growdesk.vn (one label, not www); null on the platform domain itself or any other host. */
+function storeSubdomainSlug(hostname: string) {
+  const platformDomain = getPlatformDomain();
+  if (!platformDomain || !hostname.endsWith(`.${platformDomain}`)) return null;
+  const slug = hostname.slice(0, -(platformDomain.length + 1));
+  return /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(slug) && slug !== "www" ? slug : null;
+}
+
+/**
+ * On a store subdomain only the storefront lives: its home, its order page, theme pages, table QR pages,
+ * the APIs they call and static files. An old /<slug> link drops the slug; every other page (login,
+ * dashboard, legal pages…) moves to the platform domain, where the session cookies are.
+ */
+function storeSubdomainRedirect(request: NextRequest) {
+  const slug = storeSubdomainSlug(getRequestHostname(request));
+  if (!slug) return null;
+  const path = request.nextUrl.pathname;
+  const storefrontPath = path === "/" || path === "/track-order" || /^\/(pages|ban|api|auth|customer)(\/|$)/.test(path) || /\.[a-z0-9]+$/i.test(path);
+  if (storefrontPath) return null;
+  const destination = request.nextUrl.clone();
+  if (path === `/${slug}` || path.startsWith(`/${slug}/`)) {
+    // Same store host the visitor typed (behind a proxy nextUrl may carry an internal host).
+    const typedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || request.headers.get("host");
+    if (typedHost) destination.host = typedHost;
+    destination.pathname = path.slice(slug.length + 1) || "/";
+  } else {
+    destination.protocol = "https:";
+    destination.host = getPlatformDomain();
+    destination.port = "";
+  }
+  return NextResponse.redirect(destination, { status: 307, headers: { "Cache-Control": "no-store" } });
+}
+
 async function resolveStoreSlug(request: NextRequest, supabase: Awaited<ReturnType<typeof createServerClient>>) {
   const hostname = getRequestHostname(request);
   if (!hostname || hostname === "localhost" || hostname.includes(":")) return null;
 
-  const platformDomain = process.env.NEXT_PUBLIC_PLATFORM_DOMAIN?.trim().toLowerCase().replace(/^\.+|\.+$/g, "");
+  const platformDomain = getPlatformDomain();
+  // The platform itself (growdesk.vn) is never a store: skip the custom-domain lookup.
+  if (platformDomain && hostname === platformDomain) return null;
   if (platformDomain && hostname.endsWith(`.${platformDomain}`)) {
-    const slug = hostname.slice(0, -(platformDomain.length + 1));
-    if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(slug) || slug === "www") return null;
+    const slug = storeSubdomainSlug(hostname);
+    if (!slug) return null;
     const { data: store } = await supabase
       .from("stores")
       .select("slug")
@@ -37,6 +76,8 @@ async function resolveStoreSlug(request: NextRequest, supabase: Awaited<ReturnTy
 }
 
 export async function updateSession(request: NextRequest) {
+  const subdomainRedirect = storeSubdomainRedirect(request);
+  if (subdomainRedirect) return subdomainRedirect;
   const path = request.nextUrl.pathname;
   const recoveryCallback = path === "/auth/callback" && request.nextUrl.searchParams.get("next") === "reset-password";
   if (path === "/forgot-password" || path === "/reset-password" || recoveryCallback) {
@@ -122,6 +163,12 @@ export async function updateSession(request: NextRequest) {
       const rewriteResponse = NextResponse.rewrite(destination, { request });
       if (auth?.claims?.sub) rewriteResponse.headers.set("Cache-Control", "private, no-store");
       return carrySessionCookies(rewriteResponse);
+    }
+    // A subdomain with no active store behind it (typo, store closed): send the visitor to the platform.
+    if (storeSubdomainSlug(getRequestHostname(request))) {
+      const home = request.nextUrl.clone();
+      home.protocol = "https:"; home.host = getPlatformDomain(); home.port = ""; home.pathname = "/"; home.search = "";
+      return carrySessionCookies(NextResponse.redirect(home, { status: 307, headers: { "Cache-Control": "no-store" } }));
     }
   }
   return response;

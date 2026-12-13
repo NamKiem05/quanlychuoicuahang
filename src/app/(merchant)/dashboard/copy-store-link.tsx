@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-/** Copies the full storefront URL (current origin + store path). */
+/** Copies the full storefront URL: an absolute store link as is, a path on the current origin. */
 export default function CopyStoreLink({ path }: { path: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   async function copy() {

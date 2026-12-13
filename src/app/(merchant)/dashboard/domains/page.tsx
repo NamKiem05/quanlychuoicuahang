@@ -6,6 +6,7 @@ import { toastVariantForMessage } from "@/lib/toast";
 import { requireDashboardPage } from "../data";
 import { requireMerchantFeature } from "@/lib/merchant-billing";
 import { addStoreCustomDomain, removeStoreCustomDomain, verifyStoreCustomDomain } from "../actions";
+import { storeHref } from "@/lib/store-url";
 
 export const metadata: Metadata = { title: "Tên miền | Quản lý cửa hàng" };
 
@@ -60,7 +61,7 @@ export default async function StoreDomainsPage({ searchParams }: { searchParams:
           <div className="dashboard-kicker"><span className="dashboard-live-dot" /> ĐỊA CHỈ WEBSITE</div>
           <h1 className="admin-page-title">Tên miền cửa hàng</h1>
         </div>
-        <a className="merchant-heading-action" href={`/${store.slug}`} target="_blank" rel="noreferrer">Xem website <span>↗</span></a>
+        <a className="merchant-heading-action" href={storeHref(store.slug)} target="_blank" rel="noreferrer">Xem website <span>↗</span></a>
       </div>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 

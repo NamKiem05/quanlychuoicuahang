@@ -7,3 +7,23 @@ export function storeUrlPrefix() {
     return "";
   }
 }
+
+/** The platform domain stores get a subdomain of (NEXT_PUBLIC_PLATFORM_DOMAIN, e.g. "growdesk.vn"), or "" when off. */
+export function platformDomain() {
+  return (process.env.NEXT_PUBLIC_PLATFORM_DOMAIN ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^\.+|[./]+$/g, "");
+}
+
+/**
+ * The link customers get for a store: https://<slug>.<platform domain> once subdomains are on,
+ * otherwise the path /<slug> on the current site (which keeps working either way).
+ */
+export function storeHref(slug: string) {
+  const domain = platformDomain();
+  return domain ? `https://${slug}.${domain}` : `/${slug}`;
+}
+
+/** The store's address as shown to the owner, without the protocol ("mino.growdesk.vn" or "growdesk.vn/mino"). */
+export function storeDisplayUrl(slug: string) {
+  const domain = platformDomain();
+  return domain ? `${slug}.${domain}` : `${storeUrlPrefix() || "/"}${slug}`;
+}

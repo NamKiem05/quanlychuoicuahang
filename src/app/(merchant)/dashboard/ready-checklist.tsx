@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CopyStoreLink from "./copy-store-link";
+import { storeHref } from "@/lib/store-url";
 import "./ready-checklist.css";
 
 export type ReadyChecklistState = {
@@ -63,7 +64,7 @@ export default function ReadyChecklist({ state }: { state: ReadyChecklistState }
       </ol>
       <footer>
         <span>Gửi link quán cho khách qua Zalo, Facebook hoặc in mã trên bàn.</span>
-        <CopyStoreLink path={`/${state.storeSlug}`} />
+        <CopyStoreLink path={storeHref(state.storeSlug)} />
       </footer>
     </section>
   );

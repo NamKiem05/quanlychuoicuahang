@@ -21,6 +21,7 @@ import { saveStoreAppearance } from "../actions";
 import "@/components/storefront/storefront-styles.css";
 import "./banner-images.css";
 import "./appearance-v2.css";
+import { storeHref } from "@/lib/store-url";
 
 const bucketName = "product-images";
 
@@ -467,7 +468,7 @@ export default function AppearanceForm({
             ))}
           </div>
         </div>
-        <a className="appearance-open-store" href={`/${storeSlug}`} target="_blank" rel="noreferrer">Mở website cửa hàng ↗</a>
+        <a className="appearance-open-store" href={storeHref(storeSlug)} target="_blank" rel="noreferrer">Mở website cửa hàng ↗</a>
       </aside>
     </form>
   );

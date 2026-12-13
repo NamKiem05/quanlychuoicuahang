@@ -9,7 +9,7 @@ import CopyStoreLink from "../copy-store-link";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import { loadStoreCategoryOptions } from "@/lib/mvp-store-categories";
-import { storeUrlPrefix } from "@/lib/store-url";
+import { storeDisplayUrl, storeHref, storeUrlPrefix } from "@/lib/store-url";
 import { findProvince, findWard } from "@/lib/vietnam-provinces";
 import StoreAreaFields from "../store-area-fields";
 import type { OrderHours } from "@/lib/store-order-hours";
@@ -71,7 +71,7 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
         </span>
         <div className="shop-hero-copy">
           <h2>{store.name}</h2>
-          <p className="shop-hero-link">{prefix || "/"}{store.slug}</p>
+          <p className="shop-hero-link">{storeDisplayUrl(store.slug)}</p>
           <div className="shop-badges">
             <span className={`shop-badge is-${store.status === "active" ? "good" : "warn"}`}>{statusLabels[store.status] ?? store.status}</span>
             <span className={`shop-badge is-${takingOrders ? "good" : "muted"}`}>{takingOrders ? "Đang nhận đơn" : "Chưa nhận đơn"}</span>
@@ -79,8 +79,8 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
           </div>
         </div>
         <div className="shop-hero-actions">
-          <CopyStoreLink path={`/${store.slug}`} />
-          {store.status === "active" && <a className="shop-button" href={`/${store.slug}`} target="_blank" rel="noreferrer">Xem website ↗</a>}
+          <CopyStoreLink path={storeHref(store.slug)} />
+          {store.status === "active" && <a className="shop-button" href={storeHref(store.slug)} target="_blank" rel="noreferrer">Xem website ↗</a>}
         </div>
       </section>
       {store.status !== "active" && <p className="shop-alert">Cửa hàng đang chờ duyệt. Admin nền tảng cần duyệt trước khi website hiển thị công khai.</p>}
