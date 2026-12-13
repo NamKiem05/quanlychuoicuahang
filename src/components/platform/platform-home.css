@@ -642,7 +642,7 @@ html:has(#platform-home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
   box-shadow: 0 -19px 0 #0a459648;
 }
 #platform-home .gd-footer-grid {
-  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.35fr);
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .8fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr);
   gap: clamp(17px, calc(2 * var(--gd-layout-unit, 1cqw)), 31px); padding-bottom: clamp(27px, calc(3.6 * var(--gd-layout-unit, 1cqw)), 50px);
 }
 #platform-home .gd-footer-brand { border-inline-end: 1px solid #244773; padding-inline-end: clamp(12px, calc(1.5 * var(--gd-layout-unit, 1cqw)), 23px); }
@@ -696,6 +696,12 @@ html:has(#platform-home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
   /* Absolute, not fixed: the header blur makes it the containing block of fixed children. */
   #platform-home .gd-nav-backdrop { display: block; position: absolute; inset: 100% 0 auto; height: 100dvh; background: #0b1a3366; animation: gd-fade-in .2s ease; }
 }
+/* Six footer columns get cramped below 1200px: brand and sign-up share the top row, the four link columns go under it. */
+@media (900px < width <= 1200px) {
+  #platform-home .gd-footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 26px; }
+  #platform-home .gd-footer-brand { grid-column: 1 / span 2; padding: 0; border: 0; }
+  #platform-home .gd-footer-start { grid-row: 1; grid-column: 3 / span 2; padding: 0; border: 0; }
+}
 @media (1050px < width <= 1200px) {
   #platform-home .gd-device-copy { top: 15%; }
 }
@@ -722,7 +728,7 @@ html:has(#platform-home) { scroll-behavior: smooth; scroll-padding-top: 76px; }
   #platform-home .gd-feature:nth-child(n) { grid-column: span 6; }
   #platform-home .gd-feature:last-child { grid-column: span 12; }
   #platform-home .gd-feature-heading h2::before, #platform-home .gd-feature-heading h2::after { display: none; }
-  #platform-home .gd-footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  #platform-home .gd-footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
   #platform-home .gd-footer-brand, #platform-home .gd-footer-start { grid-column: 1 / -1; padding: 0; border: 0; }
   #platform-home .gd-footer-start { padding-top: 17px; border-top: 1px solid #244773; }
 }

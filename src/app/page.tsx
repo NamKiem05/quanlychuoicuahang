@@ -363,9 +363,6 @@ export default async function HomePage() {
           <div className="gd-footer-brand">
             <Brand name={current.platform_name} logo={current.logo_url} />
             <p>{current.description || defaultPlatformSettings.description}</p>
-            {current.contact_email && <a className="gd-footer-link" href={`mailto:${current.contact_email}`}><Icon name="mail" size={18} />{current.contact_email}</a>}
-            {current.support_phone && <a className="gd-footer-link" href={`tel:${current.support_phone}`}><Icon name="headset" size={18} />{current.support_phone}</a>}
-            <FooterSocial facebook={current.facebook_url} tiktok={current.tiktok_url} phone={current.support_phone} name={current.platform_name} />
           </div>
           <FooterLinks title="Sản phẩm" links={[
             { label: "Tổng quan", href: "#san-pham", icon: "web" },
@@ -386,6 +383,15 @@ export default async function HomePage() {
             { label: "Chính sách thanh toán", href: `/phap-ly/${legalPublicSlugs.payment_policy}`, icon: "payment" },
             { label: "Tất cả văn bản pháp lý", href: "/phap-ly", icon: "orders" },
           ]} />
+          <nav className="gd-footer-contact" aria-label="Liên hệ">
+            <h3>Liên hệ</h3>
+            <ul>
+              {current.contact_email && <li><a className="gd-footer-link" href={`mailto:${current.contact_email}`}><Icon name="mail" size={19} />{current.contact_email}</a></li>}
+              {current.support_phone && <li><a className="gd-footer-link" href={`tel:${current.support_phone}`}><Icon name="headset" size={19} />{current.support_phone}</a></li>}
+              {!current.contact_email && !current.support_phone && <li><Link className="gd-footer-link" href={supportHref} prefetch={false}><Icon name="headset" size={19} />Liên hệ hỗ trợ</Link></li>}
+            </ul>
+            <FooterSocial facebook={current.facebook_url} tiktok={current.tiktok_url} phone={current.support_phone} name={current.platform_name} />
+          </nav>
           <div className="gd-footer-start">
             <h3>Bắt đầu với GrowDesk</h3>
             <p>Tạo tài khoản để thiết lập cửa hàng và đăng thực đơn.</p>
