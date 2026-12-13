@@ -39,6 +39,8 @@ export type TrackedOrder = {
   customer_cancel_reason?: string | null;
   status: string;
   store_name: string;
+  /** Returned since migration 202612130009; used to keep an order on its own store's page. */
+  store_slug?: string;
   created_at: string;
   total_vnd: number;
   promotion_code: string | null;

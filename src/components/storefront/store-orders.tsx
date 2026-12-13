@@ -103,9 +103,9 @@ export default function StoreOrders({ storeId, storeSlug, storeName, storePhone,
 
   const fetchOrder = useCallback(async (code: string, phone: string) => {
     const { data, error } = await supabase.rpc("track_guest_order", { requested_public_code: code, requested_customer_phone: phone });
-    // Only this store's orders belong on its page.
-    return error || !data || (data as TrackedOrder).store_name !== storeName ? null : data as TrackedOrder;
-  }, [storeName, supabase]);
+    // Only this store's orders belong on its page: matched by slug (unique), never by the store name.
+    return error || !data || (data as TrackedOrder).store_slug !== storeSlug ? null : data as TrackedOrder;
+  }, [storeSlug, supabase]);
 
   // Orders placed on this device: read after mount, and again after a checkout or a lookup.
   useEffect(() => {
