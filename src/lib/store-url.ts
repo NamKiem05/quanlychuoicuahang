@@ -27,3 +27,9 @@ export function storeDisplayUrl(slug: string) {
   const domain = platformDomain();
   return domain ? `${slug}.${domain}` : `${storeUrlPrefix() || "/"}${slug}`;
 }
+
+/** A platform page (login, legal…) linked from a storefront: absolute on the platform domain once stores have subdomains. */
+export function platformHref(path: string) {
+  const domain = platformDomain();
+  return domain ? `https://${domain}${path}` : path;
+}

@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { platformHref } from "@/lib/store-url";
 import StoreOrders from "./store-orders";
 import { rememberOrder } from "@/lib/remembered-orders";
 import { useRouter } from "next/navigation";
@@ -1279,8 +1280,9 @@ export default function StorefrontClient({ store, categories, products, bestsell
         </div>
         <div className="storefront-footer-bottom">
           <span>© 2026 {store.name}</span>
-          <Link href="/phap-ly/chinh-sach-bao-mat">Chính sách bảo mật</Link>
-          <Link className="owner-footer-link" href="/login">Dành cho chủ quán ↗</Link>
+          {/* Platform pages: plain links, so a store subdomain does not prefetch them across domains. */}
+          <a href={platformHref("/phap-ly/chinh-sach-bao-mat")}>Chính sách bảo mật</a>
+          <a className="owner-footer-link" href={platformHref("/login")}>Dành cho chủ quán ↗</a>
         </div>
       </footer>
 
