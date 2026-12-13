@@ -740,7 +740,24 @@ html:has(#platform-home) { scroll-behavior: smooth; }
   #platform-home .gd-dashboard--hero .gd-metrics strong, #platform-home .gd-metrics strong { font-size: 1.2em; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #platform-home [data-landing-reveal="visible"] { animation: gd-reveal .55s cubic-bezier(.2,.75,.2,1) both; }
+  /* Scroll reveal: each block comes into focus as it reaches the screen (rises, sharpens, fades in);
+     cards in a row follow one another. Comparison columns come from their own side. */
+  #platform-home[data-motion] [data-landing-reveal] {
+    /* The card hover transitions (border, shadow, background) are kept and never wait for the stagger. */
+    transition: opacity 1s cubic-bezier(.22,1,.36,1), translate 1s cubic-bezier(.22,1,.36,1), scale 1s cubic-bezier(.22,1,.36,1), filter 1s cubic-bezier(.22,1,.36,1),
+      border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    transition-delay: var(--gd-reveal-delay, 0s), var(--gd-reveal-delay, 0s), var(--gd-reveal-delay, 0s), var(--gd-reveal-delay, 0s), 0s, 0s, 0s;
+  }
+  #platform-home[data-motion] [data-landing-reveal]:not([data-landing-reveal="visible"]) { opacity: 0; translate: 0 64px; filter: blur(8px); }
+  #platform-home[data-motion] [data-reveal-from="left"]:not([data-landing-reveal="visible"]) { translate: -80px 0; }
+  #platform-home[data-motion] [data-reveal-from="right"]:not([data-landing-reveal="visible"]) { translate: 80px 0; }
+  #platform-home[data-motion] [data-reveal-from="scale"]:not([data-landing-reveal="visible"]) { translate: 0 40px; scale: .9; }
+  #platform-home :is(.gd-features, .gd-steps, .gd-pricing, .gd-testimonials) > :nth-child(2),
+  #platform-home .gd-comparison > :nth-child(2) { --gd-reveal-delay: .12s; }
+  #platform-home :is(.gd-features, .gd-steps, .gd-pricing) > :nth-child(3) { --gd-reveal-delay: .24s; }
+  #platform-home .gd-steps > :nth-child(4), #platform-home .gd-features > :nth-child(7) { --gd-reveal-delay: .36s; }
+  #platform-home .gd-features > :nth-child(5) { --gd-reveal-delay: .12s; }
+  #platform-home .gd-features > :nth-child(6) { --gd-reveal-delay: .24s; }
 
   /* The one authored moment, in the hero: the copy arrives, the dashboard lands, its revenue line is
      drawn, then a new order comes in (the toast, and its row lights up). It plays once, on load. */
@@ -782,7 +799,6 @@ html:has(#platform-home) { scroll-behavior: smooth; }
 @keyframes gd-highlight { 0%, 100% { background: transparent; } 18% { background: #dcebff; } }
 @keyframes gd-drift { from { translate: 0 -5px; } to { translate: 0 6px; } }
 @keyframes gd-settle { from { opacity: 0; translate: 0 10px; } }
-@keyframes gd-reveal { from { opacity: .55; transform: translateY(9px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   html:has(#platform-home) { scroll-behavior: auto; }
   #platform-home *, #platform-home *::before, #platform-home *::after { animation: none !important; transition: none !important; }

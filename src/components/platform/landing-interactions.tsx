@@ -36,16 +36,23 @@ export function LandingTheme({ children }: { children: ReactNode }) {
     };
   }, []);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    // Content is hidden for its entrance only once this runs (data-motion), so the page stays fully
+    // readable without JavaScript or with reduced motion.
+    const element = root.current;
+    if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
         target.setAttribute("data-landing-reveal", "visible");
         observer.unobserve(target);
       }
-    }, { threshold: 0.12 });
-    root.current?.querySelectorAll("[data-landing-reveal]").forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
+    element.querySelectorAll("[data-landing-reveal]").forEach((section) => observer.observe(section));
+    element.setAttribute("data-motion", "");
+    return () => {
+      observer.disconnect();
+      element.removeAttribute("data-motion");
+    };
   }, []);
   // The floating hero tiles drift in a slow loop; it pauses while the hero is off screen.
   useEffect(() => {
@@ -109,7 +116,7 @@ export function ProductShowcase() {
           tabs.current[next]?.focus();
         }}><Icon name={icon} size={16} />{title}</button>)}
     </div>
-    <div className="gd-showcase-stage" data-landing-reveal>
+    <div className="gd-showcase-stage" data-landing-reveal data-reveal-from="scale">
       <span className="gd-showcase-tile gd-showcase-tile--store" aria-hidden="true"><Icon name="store" size={38} /></span>
       <span className="gd-showcase-tile gd-showcase-tile--chart" aria-hidden="true"><Icon name="chart" size={38} /></span>
       {views.map(({ title }, index) => <div key={title} id={`${id}-panel-${index}`} role="tabpanel"

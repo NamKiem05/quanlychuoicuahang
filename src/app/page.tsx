@@ -90,7 +90,7 @@ function DeviceShowcase() {
   });
 
   return <section id="da-thiet-bi" className="gd-device-section" aria-labelledby="gd-device-title">
-    <div className="gd-device-copy">
+    <div className="gd-device-copy" data-landing-reveal data-reveal-from="left">
       <h2 id="gd-device-title">Quản lý kinh doanh mọi lúc, mọi nơi.</h2>
       <p>Xem đơn mới trên điện thoại, cập nhật thực đơn bằng máy tính bảng hoặc xem báo cáo trên máy tính.</p>
       <ul className="gd-device-labels">{["Máy tính", "Máy tính bảng", "Điện thoại"].map((label) => <li key={label}><Icon name="check" size={16} />{label}</li>)}</ul>
@@ -184,12 +184,12 @@ export default async function HomePage() {
               <p>Từ cập nhật thực đơn đến nhận đơn và xem doanh thu, mọi việc đều có chỗ trong <strong>GrowDesk</strong>.</p>
               <span className="gd-solutions-tile gd-solutions-tile--chart" aria-hidden="true"><Icon name="chart" size={62} /></span>
             </div>
-            <div className="gd-comparison" data-landing-reveal>
-              <article>
+            <div className="gd-comparison">
+              <article data-landing-reveal data-reveal-from="left">
                 <h3><span className="gd-comparison-icon"><Icon name="clock" size={26} /></span>Những việc dễ tốn thời gian</h3>
                 <ul>{challenges.map(([problem]) => <li key={problem}><span><Icon name="close" size={17} /></span>{problem}</li>)}</ul>
               </article>
-              <article>
+              <article data-landing-reveal data-reveal-from="right">
                 <h3><span className="gd-comparison-icon"><Icon name="bolt" size={26} /></span><span>Giải pháp <strong>GrowDesk</strong></span></h3>
                 <ul>{challenges.map(([, solution]) => <li key={solution}><span><Icon name="check" size={17} /></span>{solution}</li>)}</ul>
               </article>
@@ -238,7 +238,7 @@ export default async function HomePage() {
               <p>Bắt đầu bán hàng trên GrowDesk chỉ với <strong>4 bước đơn giản.</strong></p>
             </div>
             <ol className="gd-steps" role="list">
-              {steps.map(({ title, description, icon }, index) => <li className="gd-step" key={title}>
+              {steps.map(({ title, description, icon }, index) => <li className="gd-step" key={title} data-landing-reveal>
                 <span className="gd-step-number" aria-hidden="true">{index + 1}</span>
                 <div className="gd-step-art" aria-hidden="true">
                   <span className="gd-step-illustration"><Icon name={icon} size={56} /></span>
@@ -307,7 +307,7 @@ export default async function HomePage() {
               <Image className="gd-faq-art" src="/landing/support-illustration.webp" width={356} height={358}
                 sizes="(max-width: 760px) 155px, 320px" alt="" />
             </div>
-            <div className="gd-questions">
+            <div className="gd-questions" data-landing-reveal>
               {faqs.map(({ question, answer }, index) => <details key={`${index}-${question}`} name="growdesk-faq">
                 <summary><span className="gd-question-icon"><Icon name="help" size={19} /></span><span>{question}</span><span className="gd-question-toggle" aria-hidden="true" /></summary>
                 <p>{answer}</p>
@@ -316,7 +316,7 @@ export default async function HomePage() {
           </section>
 
           <section id="lien-he" className="landing-container gd-contact" aria-labelledby="gd-contact-title">
-            <div className="gd-contact-inner">
+            <div className="gd-contact-inner" data-landing-reveal data-reveal-from="scale">
               <Image className="gd-contact-art" src="/landing/signup-illustration.webp" width={410} height={321}
                 sizes="(max-width: 760px) 255px, 370px" alt="" />
               <div className="gd-contact-copy">
