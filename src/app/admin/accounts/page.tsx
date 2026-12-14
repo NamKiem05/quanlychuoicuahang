@@ -244,7 +244,7 @@ export default async function AdminAccountsPage({ searchParams }: PageProps<"/ad
           <a className="admin-csv-link" href="/admin/accounts/export" download title="Tất cả tài khoản, không theo bộ lọc">Xuất CSV <span aria-hidden="true">↓</span></a>
         </div>
         {users.length ? <>
-          <div className="accounts-row accounts-row-head" aria-hidden="true"><span>Người dùng</span><span>Vai trò</span><span>Cửa hàng</span><span>Xác minh</span><span>Hoạt động</span><span>Trạng thái</span><span /></div>
+          <div className="accounts-row accounts-row-head" aria-hidden="true"><span>Người dùng</span><span>Số điện thoại</span><span>Vai trò</span><span>Cửa hàng</span><span>Xác minh</span><span>Hoạt động</span><span>Trạng thái</span><span /></div>
           <ul className="accounts-rows">
             {users.map((user) => {
               const profile = profilesById.get(user.id);
@@ -259,8 +259,9 @@ export default async function AdminAccountsPage({ searchParams }: PageProps<"/ad
                 <li className="accounts-row" key={user.id}>
                   <div className="accounts-person">
                     <AccountAvatar className={`accounts-avatar${suspended ? " is-suspended" : ""}`} initial={name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"} url={socialAvatarUrl(user.user_metadata)} />
-                    <div><Link href={`/admin/accounts/${user.id}`}>{name}</Link><span>{user.email || "Không có email"}</span>{phone && <small>{phone}</small>}</div>
+                    <div><Link href={`/admin/accounts/${user.id}`}>{name}</Link><span>{user.email || "Không có email"}</span></div>
                   </div>
+                  <div className="accounts-phone">{phone ? <a href={`tel:${phone}`}>{phone}</a> : <span className="accounts-muted">Chưa cập nhật</span>}</div>
                   <div className="accounts-roles">{roles.length ? roles.map((role) => <span className={`accounts-role is-${role}`} key={role}>{role === "owner" ? "Chủ cửa hàng" : "Nhân viên"}</span>) : <span className="accounts-role is-buyer">Người mua</span>}</div>
                   <div className="accounts-stores">{stores.length ? <>{stores.slice(0, 2).map(([id, storeName]) => <Link href={`/admin/stores/${id}`} key={id}>{storeName}</Link>)}{stores.length > 2 && <small>+{stores.length - 2} cửa hàng khác</small>}</> : <span className="accounts-muted">—</span>}</div>
                   <div>{!user.email ? <span className="accounts-verify is-none">Không có email</span> : user.email_confirmed_at ? <span className="accounts-verify is-ok">✓ Đã xác minh</span> : <span className="accounts-verify is-pending">Chưa xác minh</span>}</div>
