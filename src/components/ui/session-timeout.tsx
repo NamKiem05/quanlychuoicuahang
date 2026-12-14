@@ -64,6 +64,8 @@ export default function SessionTimeout() {
 
     document.addEventListener("pointerdown", onActivity);
     document.addEventListener("keydown", onActivity);
+    // Reading with the mouse wheel counts too (touch, scrollbar and keys already do).
+    document.addEventListener("wheel", onActivity, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("growdesk-continue-session", onContinue);
     void check(false);
@@ -79,6 +81,7 @@ export default function SessionTimeout() {
       window.clearInterval(timer);
       document.removeEventListener("pointerdown", onActivity);
       document.removeEventListener("keydown", onActivity);
+      document.removeEventListener("wheel", onActivity);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("growdesk-continue-session", onContinue);
     };
