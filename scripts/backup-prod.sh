@@ -9,7 +9,9 @@
 #   npm run db:backup-prod                 (from Windows)
 #   bash scripts/backup-prod.sh [ref]      (inside WSL)
 # Project: the ref argument, else the project in NEXT_PUBLIC_SUPABASE_URL of .env.local (prod values).
-# Options (environment): BACKUP_DIR (default: Windows Documents\GrowDesk-backups), KEEP (default 8 newest).
+# Options (environment): BACKUP_DIR (default: Windows Documents\GrowDesk-backups), KEEP (default 8 newest),
+#   RECORD_RESULT=1: after a verified backup, add a row to Admin › Sao lưu & khôi phục (backup_records) on that
+#   project through the Management API (token: ~/.supabase/access-token, never printed). Used by the nightly task.
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -116,3 +118,20 @@ say ""
 say "Xong. $(du -sh "$target" | cut -f1) · $tables bảng · $files tệp Storage"
 say "Bản sao lưu: $target"
 say "Lưu ý: chứa dữ liệu cá nhân của khách và quán, chỉ lưu ở nơi riêng tư."
+
+# Optional: record the backup in the admin backup log, credited to the first platform admin (no secrets sent).
+if [ "${RECORD_RESULT:-}" = "1" ]; then
+  token_file="$HOME/.supabase/access-token"
+  [ -r "$token_file" ] || fail "Thiếu ~/.supabase/access-token để ghi nhận bản sao lưu (chạy: supabase login)."
+  size="$(du -sh "$target" | cut -f1)"
+  sql="insert into public.backup_records (scope, result, integrity_result, completed_at, reference, notes, recorded_by)
+select 'database', 'success', 'passed', now(), 'GrowDesk-backups/$stamp', 'Tự động hằng đêm: $tables bảng, $files tệp Storage, $size. Đã kiểm tra SHA256.', user_id
+from public.platform_admins order by created_at limit 1 returning id;"
+  body="$(SQL="$sql" python3 -c 'import json, os; print(json.dumps({"query": os.environ["SQL"]}))')"
+  answer="$(curl -sS -m 60 -X POST "https://api.supabase.com/v1/projects/$ref/database/query" \
+    -H "Authorization: Bearer $(cat "$token_file")" -H "Content-Type: application/json" --data "$body" -w '\n%{http_code}')" \
+    || fail "Không gửi được ghi nhận sao lưu (bản sao lưu vẫn đã lưu ở $target)."
+  code="$(printf '%s' "$answer" | tail -n 1)"
+  case "$code" in 2??) printf '%s' "$answer" | grep -q '"id"' && say "Đã ghi nhận vào Admin › Sao lưu & khôi phục." || fail "Chưa ghi nhận được: không có quản trị viên nền tảng.";;
+    *) fail "Ghi nhận sao lưu bị từ chối (HTTP $code); bản sao lưu vẫn đã lưu ở $target.";; esac
+fi
