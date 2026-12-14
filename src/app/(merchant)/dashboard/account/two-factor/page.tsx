@@ -25,6 +25,32 @@ function viewFrom({ data, error }: AuthMFAListFactorsResponse): View {
 
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
 
+/** Phone showing a 6-digit code with a shield badge, on the soft blue shapes of the change-password art. */
+function PhoneCodeArt() {
+  return (
+    <svg className="pw-art" viewBox="0 0 320 200" aria-hidden="true">
+      <defs>
+        <linearGradient id="tf-phone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#38bdf8" /><stop offset="1" stopColor="#1d4ed8" /></linearGradient>
+      </defs>
+      <path d="M44 120c-22-38 10-78 58-76 30 1 44-20 82-18 52 3 96 34 88 80-7 40-52 56-104 54-58-2-104-6-124-40z" fill="#dbeafe" opacity=".8" />
+      <ellipse cx="238" cy="30" rx="30" ry="9" fill="#dbeafe" />
+      <ellipse cx="84" cy="172" rx="40" ry="11" fill="#e0ecff" />
+      <rect x="118" y="22" width="92" height="160" rx="18" fill="url(#tf-phone)" />
+      <rect className="tf-art-screen" x="127" y="36" width="74" height="132" rx="10" fill="#fff" />
+      <rect x="150" y="28" width="28" height="4" rx="2" fill="#bfdbfe" />
+      <rect x="135" y="62" width="40" height="6" rx="3" fill="#bfdbfe" />
+      <g fill="#1d4ed8">
+        <rect x="135" y="84" width="17" height="22" rx="5" /><rect x="155" y="84" width="17" height="22" rx="5" /><rect x="175" y="84" width="17" height="22" rx="5" />
+        <rect x="135" y="112" width="17" height="22" rx="5" /><rect x="155" y="112" width="17" height="22" rx="5" /><rect x="175" y="112" width="17" height="22" rx="5" />
+      </g>
+      <circle cx="164" cy="152" r="7" fill="none" stroke="#93c5fd" strokeWidth="3" />
+      <path d="M164 147v5l3 2" fill="none" stroke="#93c5fd" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M230 120l26 10v20c0 18-12 30-26 36-14-6-26-18-26-36v-20z" fill="#2563eb" stroke="#fff" strokeWidth="6" strokeLinejoin="round" />
+      <path d="M219 152l8 8 15-16" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 /**
  * Two-step sign-in for the signed-in store account (202612140004): an authenticator app (TOTP) adds a
  * 6-digit code after the password. Turning it on: scan the QR code (or type the key), then confirm one
@@ -139,65 +165,93 @@ export default function TwoFactorPage() {
         </div>
       </header>
 
-      <section className="tf-card" aria-live="polite">
-        {view.kind === "loading" && <p className="tf-muted" role="status">Đang tải…</p>}
+      <div className="tf-grid">
+        <section className="tf-card" aria-live="polite">
+          {view.kind === "loading" && <p className="tf-muted" role="status">Đang tải…</p>}
 
-        {view.kind === "error" && <>
-          <p className="pw-message is-error" role="alert">Chưa tải được trạng thái xác thực hai lớp.</p>
-          <button className="tf-secondary" type="button" onClick={() => { setView({ kind: "loading" }); void load(); }}>Thử lại</button>
-        </>}
+          {view.kind === "error" && <>
+            <p className="pw-message is-error" role="alert">Chưa tải được trạng thái xác thực hai lớp.</p>
+            <button className="tf-secondary" type="button" onClick={() => { setView({ kind: "loading" }); void load(); }}>Thử lại</button>
+          </>}
 
-        {view.kind === "off" && <>
-          <div className="tf-status"><span className="tf-badge">Chưa bật</span></div>
-          <p>Nếu ai đó biết mật khẩu của bạn, họ vẫn không vào được tài khoản khi không có điện thoại của bạn.</p>
-          <ol className="tf-steps">
-            <li>Cài ứng dụng <b>Google Authenticator</b> hoặc <b>Microsoft Authenticator</b> trên điện thoại.</li>
-            <li>Bấm nút bên dưới, rồi quét mã QR bằng ứng dụng đó.</li>
-            <li>Nhập mã 6 số ứng dụng hiện ra để hoàn tất.</li>
-          </ol>
-          {message && <p className={`pw-message ${message.error ? "is-error" : "is-success"}`} role={message.error ? "alert" : "status"}>{message.text}</p>}
-          <button className="pw-submit" type="button" disabled={busy} onClick={() => void startSetup()}>{busy ? "Đang chuẩn bị…" : "Bật xác thực hai lớp"}</button>
-        </>}
+          {(view.kind === "off" || view.kind === "on") && <div className="tf-summary">
+            <span className={`tf-summary-icon${view.kind === "on" ? " is-on" : ""}`}><SidebarIcon name="shield" /></span>
+            <div>
+              <div className="tf-summary-title">
+                <h2>Ứng dụng xác thực</h2>
+                <span className={`tf-badge${view.kind === "on" ? " is-on" : ""}`}>{view.kind === "on" ? "Đang bật" : "Chưa bật"}</span>
+              </div>
+              <p>{view.kind === "on" && view.since ? `Đã bật từ ${dateFormat.format(new Date(view.since))}` : "Google Authenticator, Microsoft Authenticator…"}</p>
+            </div>
+          </div>}
 
-        {view.kind === "setup" && <form className="tf-setup" onSubmit={confirm} noValidate>
-          <div className="tf-qr">
-            {/* eslint-disable-next-line @next/next/no-img-element -- data: SVG from Supabase, nothing to optimise */}
-            <img src={view.setup.qr} alt="Mã QR để thêm GrowDesk vào ứng dụng xác thực" width={200} height={200} />
-          </div>
-          <div className="tf-setup-text">
-            <p><b>1.</b> Trong ứng dụng xác thực, bấm <b>+</b> › <b>Quét mã QR</b> và quét mã QR của trang này.</p>
-            <p className="tf-muted">Không quét được? Chọn <b>Nhập mã thiết lập</b>, tên tài khoản gõ <b>GrowDesk</b>, khóa gõ dãy dưới đây (bàn phím để chế độ tiếng Anh):</p>
-            <code className="tf-secret">{view.setup.secret.match(/.{1,4}/g)?.join(" ")}</code>
-            <p><b>2.</b> Nhập mã 6 số ứng dụng hiện ra cho GrowDesk.</p>
-            {codeField("Mã 6 số")}
+          {view.kind === "off" && <>
+            <p>Nếu ai đó biết mật khẩu của bạn, họ vẫn không vào được tài khoản khi không có điện thoại của bạn.</p>
+            <ol className="tf-steps">
+              <li>Cài ứng dụng <b>Google Authenticator</b> hoặc <b>Microsoft Authenticator</b> trên điện thoại.</li>
+              <li>Bấm nút bên dưới, rồi quét mã QR bằng ứng dụng đó.</li>
+              <li>Nhập mã 6 số ứng dụng hiện ra để hoàn tất.</li>
+            </ol>
+            {message && <p className={`pw-message ${message.error ? "is-error" : "is-success"}`} role={message.error ? "alert" : "status"}>{message.text}</p>}
+            <button className="pw-submit" type="button" disabled={busy} onClick={() => void startSetup()}>{busy ? "Đang chuẩn bị…" : "Bật xác thực hai lớp"}</button>
+          </>}
+
+          {view.kind === "setup" && <form className="tf-setup" onSubmit={confirm} noValidate>
+            <ol className="tf-steps">
+              <li>
+                <p>Trong ứng dụng xác thực, bấm <b>+</b> › <b>Quét mã QR</b> và quét mã QR của trang này.</p>
+                <div className="tf-qr">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- data: SVG from Supabase, nothing to optimise */}
+                  <img src={view.setup.qr} alt="Mã QR để thêm GrowDesk vào ứng dụng xác thực" width={176} height={176} />
+                </div>
+                <p className="tf-muted">Không quét được? Chọn <b>Nhập mã thiết lập</b>, tên tài khoản gõ <b>GrowDesk</b>, khóa gõ dãy dưới đây (bàn phím để chế độ tiếng Anh):</p>
+                <code className="tf-secret">{view.setup.secret.match(/.{1,4}/g)?.join(" ")}</code>
+              </li>
+              <li>
+                <p>Nhập mã 6 số ứng dụng hiện ra cho GrowDesk.</p>
+                {codeField("Mã 6 số")}
+              </li>
+            </ol>
             {message && <p className={`pw-message ${message.error ? "is-error" : "is-success"}`} role={message.error ? "alert" : "status"}>{message.text}</p>}
             <div className="tf-actions">
               <button className="pw-submit" type="submit" disabled={busy}>{busy ? "Đang xác minh…" : "Xác nhận và bật"}</button>
               <button className="tf-secondary" type="button" disabled={busy} onClick={() => void cancelSetup()}>Hủy</button>
             </div>
-            <p className="tf-muted">Khóa này là bí mật: đừng chụp màn hình hay gửi cho ai.</p>
-          </div>
-        </form>}
+          </form>}
 
-        {view.kind === "on" && <>
-          <div className="tf-status">
-            <span className="tf-badge is-on">Đang bật</span>
-            {view.since && <span className="tf-muted">từ {dateFormat.format(new Date(view.since))}</span>}
+          {view.kind === "on" && <>
+            <p>Mỗi lần đăng nhập, sau mật khẩu bạn nhập thêm mã 6 số trong ứng dụng xác thực.</p>
+            {message && <p className={`pw-message ${message.error ? "is-error" : "is-success"}`} role={message.error ? "alert" : "status"}>{message.text}</p>}
+            <div className="tf-off">
+              {view.disabling
+                ? <form className="tf-disable" onSubmit={confirm} noValidate>
+                    {codeField("Nhập mã hiện tại để tắt")}
+                    <div className="tf-actions">
+                      <button className="tf-danger" type="submit" disabled={busy}>{busy ? "Đang tắt…" : "Tắt xác thực hai lớp"}</button>
+                      <button className="tf-secondary" type="button" disabled={busy} onClick={() => { setCode(""); setMessage(null); setView({ ...view, disabling: false }); }}>Hủy</button>
+                    </div>
+                  </form>
+                : <>
+                    <p className="tf-muted">Tắt thì lần đăng nhập sau chỉ cần mật khẩu.</p>
+                    <button className="tf-secondary" type="button" onClick={() => { setMessage(null); setView({ ...view, disabling: true }); }}>Tắt xác thực hai lớp</button>
+                  </>}
+            </div>
+          </>}
+        </section>
+
+        <aside className="tf-card tf-aside">
+          <PhoneCodeArt />
+          <div className="pw-note">
+            <b><SidebarIcon name="shield" />Lưu ý:</b>
+            <ul>
+              <li>Mất điện thoại hoặc xóa ứng dụng thì không đăng nhập được. Khi đó hãy liên hệ hỗ trợ GrowDesk: sau khi xác minh đúng chủ tài khoản, GrowDesk sẽ gỡ xác thực hai lớp để bạn đăng nhập lại.</li>
+              <li>Khóa thiết lập và mã 6 số là bí mật: đừng chụp màn hình hay gửi cho ai.</li>
+              <li>Mã báo sai liên tục? Hãy bật chế độ giờ tự động trên điện thoại.</li>
+              <li>Các máy khác đang đăng nhập tài khoản này (ví dụ máy ở bếp) cũng sẽ hỏi mã một lần.</li>
+            </ul>
           </div>
-          <p>Mỗi lần đăng nhập, sau mật khẩu bạn nhập thêm mã 6 số trong ứng dụng xác thực.</p>
-          <p className="tf-muted">Mất điện thoại hoặc xóa ứng dụng thì không đăng nhập được. Khi đó hãy liên hệ hỗ trợ GrowDesk: sau khi xác minh đúng chủ tài khoản, GrowDesk sẽ gỡ xác thực hai lớp để bạn đăng nhập lại.</p>
-          {message && <p className={`pw-message ${message.error ? "is-error" : "is-success"}`} role={message.error ? "alert" : "status"}>{message.text}</p>}
-          {view.disabling
-            ? <form className="tf-disable" onSubmit={confirm} noValidate>
-                {codeField("Nhập mã hiện tại để tắt")}
-                <div className="tf-actions">
-                  <button className="tf-danger" type="submit" disabled={busy}>{busy ? "Đang tắt…" : "Tắt xác thực hai lớp"}</button>
-                  <button className="tf-secondary" type="button" disabled={busy} onClick={() => { setCode(""); setMessage(null); setView({ ...view, disabling: false }); }}>Hủy</button>
-                </div>
-              </form>
-            : <button className="tf-secondary" type="button" onClick={() => { setMessage(null); setView({ ...view, disabling: true }); }}>Tắt xác thực hai lớp</button>}
-        </>}
-      </section>
+        </aside>
+      </div>
     </main>
   );
 }
