@@ -141,6 +141,7 @@ html[data-theme="dark"] .account-hub-signout { border-color: #7f1d1d; background
 .account-desk-rows .admin-sidebar-icon { width: 22px; height: 22px; flex: none; color: #2563eb !important; }
 .account-desk-rows button .admin-sidebar-icon { color: #dc2626 !important; }
 .account-desk-rows button > span { color: #dc2626; }
+.account-desk-rows a > small { color: #64748b; font-size: 13.5px; }
 .account-desk-brand { display: grid; width: 26px; height: 26px; flex: none; place-items: center; }
 .account-desk-brand.is-facebook { border-radius: 50%; background: #1877f2; color: #fff; font: 800 17px/1 Arial, sans-serif; }
 .account-desk-linked { padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: #617188; font-size: 12.5px; font-weight: 650; }

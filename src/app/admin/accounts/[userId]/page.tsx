@@ -53,6 +53,7 @@ export default async function AccountDetail({ params, searchParams }: { params: 
   if (adminRole.data || user.app_metadata?.account_kind === "platform_admin") notFound();
 
   const locked = suspended(user.banned_until);
+  const twoFactor = (user.factors ?? []).some((factor) => factor.status === "verified");
   const profile = profileResult.data;
   const socialName = socialProfileName(user.user_metadata, user.app_metadata.providers);
   const profileName = accountDisplayName(profile?.display_name, user.email, socialName);
@@ -77,7 +78,7 @@ export default async function AccountDetail({ params, searchParams }: { params: 
           {user.email && !user.email_confirmed_at && <span className="account-detail-role is-warning">Chưa xác minh email</span>}
         </div>
       </div>
-      {canManage && <AccountDetailActions userId={user.id} name={name} suspended={locked} />}
+      {canManage && <AccountDetailActions userId={user.id} name={name} suspended={locked} twoFactor={twoFactor} />}
     </header>
 
     <div className="account-detail-grid">
@@ -93,6 +94,7 @@ export default async function AccountDetail({ params, searchParams }: { params: 
         <section className="account-detail-card"><h2>Xác minh liên hệ</h2><p>Trạng thái do Supabase Auth ghi nhận. Số điện thoại liên hệ trong hồ sơ không đồng nghĩa với số đã xác minh.</p>
           <dl className="account-detail-fields">
             <div><dt>Email</dt><dd>{user.email || "Chưa có"} · {user.email ? (user.email_confirmed_at ? "Đã xác minh" : "Chưa xác minh") : "—"}</dd></div>
+            <div><dt>Xác thực hai lớp</dt><dd>{twoFactor ? "Đang bật (ứng dụng xác thực)" : "Chưa bật"}</dd></div>
             <div><dt>Số điện thoại Auth</dt><dd>{user.phone || "Chưa đăng ký"}{user.phone ? ` · ${user.phone_confirmed_at ? "Đã xác minh" : "Chưa xác minh"}` : ""}</dd></div>
           </dl>
         </section>

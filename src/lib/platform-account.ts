@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { createClient } from "@/lib/supabase/server";
 import { fullAccess, hasPermission, homeFor, type PlatformPermission } from "@/lib/platform-permissions";
+import { twoFactorPagePath } from "./auth/two-factor.ts";
 
 type PlatformClient = Awaited<ReturnType<typeof createClient>>;
 type AccessCheck = (
@@ -14,6 +15,7 @@ export async function liveSessionStatus(client: PlatformClient, reportFailure?: 
   const { data, error, status } = await client.rpc("growdesk_session_status", { record_activity: false });
   if (error) reportFailure?.(error, status);
   if (error?.code === "PT401" || data?.status === "expired") return "expired";
+  if (!error && data?.status === "mfa_required") return "mfa_required";
   return !error && data?.status === "active" ? "active" : "unavailable";
 }
 
@@ -28,6 +30,7 @@ async function requireLiveSession(client: PlatformClient, observe?: AccessCheck)
   const status = await liveSessionStatus(client, observe ? (error, status) => { rpcFailure = { error, status }; } : undefined);
   if (status !== "active") observe?.("session_check", "failed", rpcFailure?.error, rpcFailure?.status);
   if (status === "expired") redirect("/login?message=session-expired");
+  if (status === "mfa_required") redirect(twoFactorPagePath);
   if (status !== "active") throw new Error("Chưa thể xác minh phiên làm việc.");
   observe?.("session_check", "passed");
   return auth.claims.sub;

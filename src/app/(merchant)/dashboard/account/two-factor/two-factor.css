@@ -1,0 +1,47 @@
+/* Two-step sign-in (account/two-factor/page.tsx). Shares the header, inputs, messages and main button
+   of the change-password page (change-password.css); one card below the header on every screen. */
+.tf-card { display: grid; gap: 18px; max-width: 760px; padding: 28px 32px; border: 1px solid #e6ecf4; border-radius: 18px; background: #fff; box-shadow: 0 6px 20px -14px rgb(15 23 42 / 20%); color: #1e293b; font-size: 15.5px; line-height: 1.55; }
+.tf-card p { margin: 0; }
+.tf-muted { color: #64748b; font-size: 14.5px; }
+.tf-status { display: flex; align-items: center; gap: 12px; }
+.tf-badge { padding: 4px 12px; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 14px; font-weight: 700; }
+.tf-badge.is-on { background: #dcfce7; color: #15803d; }
+.tf-steps { display: grid; gap: 8px; margin: 0; padding-left: 22px; }
+.tf-setup { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+.tf-qr { display: grid; place-items: center; padding: 10px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
+.tf-qr img { display: block; width: 200px; height: 200px; }
+.tf-setup-text { display: grid; gap: 14px; }
+.tf-secret { display: block; padding: 10px 14px; border-radius: 10px; background: #f1f5f9; color: #0f172a; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 15px; letter-spacing: .04em; overflow-wrap: anywhere; user-select: all; }
+.tf-code { display: grid; gap: 10px; }
+.tf-code .pw-input { max-width: 260px; }
+.tf-code input { letter-spacing: .2em; }
+.tf-disable { display: grid; gap: 16px; }
+.tf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.tf-actions .pw-submit { width: auto; padding: 0 28px; }
+.tf-card > .pw-submit { width: auto; justify-self: start; padding: 0 28px; }
+.tf-secondary, .tf-danger { height: 48px; padding: 0 22px; border-radius: 12px; font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; justify-self: start; }
+.tf-secondary { border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+.tf-secondary:hover { background: #f8fafc; }
+.tf-danger { border: 0; background: #dc2626; color: #fff; }
+.tf-danger:hover { background: #b91c1c; }
+:is(.tf-secondary, .tf-danger):disabled { opacity: .65; cursor: default; }
+.tf-page :is(button, input):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .tf-card { order: 3; padding: 20px 18px; }
+  /* change-password.css reorders these for its own phone layout; keep source order here. */
+  .tf-card :is(.pw-message, .pw-submit) { order: 0; }
+  .tf-setup { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .tf-qr { justify-self: center; }
+  .tf-code .pw-input { max-width: none; }
+  .tf-card > .pw-submit, .tf-actions .pw-submit { width: 100%; }
+  .tf-actions > button { flex: 1 1 auto; }
+}
+
+html[data-theme="dark"] .tf-card { border-color: var(--dk-line); background: var(--dk-surface); box-shadow: none; color: var(--dk-ink); }
+html[data-theme="dark"] .tf-muted { color: var(--dk-ink-2); }
+html[data-theme="dark"] .tf-badge { background: var(--dk-surface-2); color: var(--dk-ink-2); }
+html[data-theme="dark"] .tf-badge.is-on { background: #12351f; color: #86efac; }
+html[data-theme="dark"] .tf-secret { background: var(--dk-surface-2); color: var(--dk-ink); }
+html[data-theme="dark"] .tf-secondary { border-color: var(--dk-line); background: var(--dk-surface-2); color: var(--dk-ink); }
+html[data-theme="dark"] .tf-secondary:hover { background: var(--dk-hover); }

@@ -8,6 +8,8 @@ export const accountMessages: Record<string, { text: string; variant: ToastVaria
   "account-update-failed": { text: "Chưa cập nhật được tài khoản. Hãy thử lại.", variant: "error" },
   "account-suspended": { text: "Đã khóa tài khoản. Người dùng sẽ không thể đăng nhập cho đến khi được mở khóa.", variant: "success" },
   "account-reactivated": { text: "Đã mở khóa tài khoản.", variant: "success" },
+  "account-mfa-removed": { text: "Đã gỡ xác thực hai lớp. Người dùng đăng nhập lại bằng mật khẩu và nên bật lại trên điện thoại mới.", variant: "success" },
+  "account-mfa-none": { text: "Tài khoản này chưa bật xác thực hai lớp.", variant: "error" },
   created: { text: "Đã tạo tài khoản. Email chưa được xác minh và chưa có email xác minh tự động.", variant: "success" },
   updated: { text: "Đã cập nhật thông tin.", variant: "success" },
   invalid: { text: "Thông tin chưa hợp lệ.", variant: "error" },

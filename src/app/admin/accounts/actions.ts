@@ -10,7 +10,7 @@ import { accountsHref, parseAccountFilters } from "./filters";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type AdminClient = ReturnType<typeof createAdminClient>;
-type AuditAction = "created" | "profile_updated" | "suspended" | "reactivated";
+type AuditAction = "created" | "profile_updated" | "suspended" | "reactivated" | "mfa_removed";
 
 /** The signed-in platform admin doing the action (redirects away anyone else). */
 async function adminActor() {
@@ -125,4 +125,31 @@ export async function setAccountAccessStatus(formData: FormData) {
   revalidatePath(`/admin/accounts/${userId}`);
   revalidatePath("/admin");
   redirect(resultHref(formData, userId, action === "suspend" ? "account-suspended" : "account-reactivated"));
+}
+
+/**
+ * Removes the authenticator app(s) of a store account whose owner lost the phone, so they can sign in
+ * with the password again (202612140004). Only after the admin has called the registered phone number
+ * and confirmed the account holder; every removal is written to admin_account_audit.
+ */
+export async function removeAccountTwoFactor(formData: FormData) {
+  const actor = await adminActor();
+  const userId = String(formData.get("user_id") ?? "").trim();
+  if (!uuidPattern.test(userId)) redirect(resultHref(formData, userId, "invalid-account-action"));
+
+  const { admin, user, protectedAccount } = await regularAccount(userId);
+  if (protectedAccount) redirect(resultHref(formData, userId, "account-admin-protected"));
+  if (!user) redirect(resultHref(formData, userId, "account-update-failed"));
+
+  const { data, error } = await admin.auth.admin.mfa.listFactors({ userId });
+  if (error || !data) redirect(resultHref(formData, userId, "account-update-failed"));
+  if (data.factors.length === 0) redirect(resultHref(formData, userId, "account-mfa-none"));
+  for (const factor of data.factors) {
+    const removed = await admin.auth.admin.mfa.deleteFactor({ id: factor.id, userId });
+    if (removed.error) redirect(resultHref(formData, userId, "account-update-failed"));
+  }
+  await logAccountAction(admin, actor, user, "mfa_removed");
+
+  revalidatePath(`/admin/accounts/${userId}`);
+  redirect(resultHref(formData, userId, "account-mfa-removed"));
 }

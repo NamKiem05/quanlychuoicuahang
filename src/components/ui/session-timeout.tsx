@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { twoFactorPath } from "@/lib/auth/two-factor";
 import "./session-timeout.css";
 
 const warningMs = 5 * 60_000;
@@ -32,6 +33,12 @@ export default function SessionTimeout() {
           active = false;
           try { await supabase.auth.signOut({ scope: "local" }); }
           finally { window.location.replace("/login?message=session-expired"); }
+          return;
+        }
+        if (result.data?.status === "mfa_required") {
+          // Two-step sign-in was turned on from another device: ask this one for the code too.
+          active = false;
+          window.location.replace(twoFactorPath(window.location.pathname + window.location.search));
           return;
         }
         if (result.error || result.data?.status !== "active") {

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { twoFactorPath } from "./two-factor";
 
 export function loginDestination(params: { get(name: string): string | null }) {
   const store = params.get("store") ?? "";
@@ -18,6 +19,12 @@ export async function resolveLoginDestination(
   destination: ReturnType<typeof loginDestination>,
   { supportWorkspace = false } = {},
 ) {
+  // Password accepted but the account has an authenticator app: the code comes first, as store data
+  // stays closed until then (growdesk_mfa_pending).
+  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (!assurance.error && assurance.data.currentLevel === "aal1" && assurance.data.nextLevel === "aal2") {
+    return twoFactorPath(destination.path ?? (destination.next === "staff-invitations" ? "/staff-invitations" : null));
+  }
   if (destination.path) return destination.path;
   const signal = AbortSignal.timeout(20_000);
   const { data: access, error } = await supabase.rpc("platform_account_access").abortSignal(signal);

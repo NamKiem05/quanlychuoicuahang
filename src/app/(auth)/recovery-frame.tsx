@@ -6,7 +6,10 @@ import { AuthIcon } from "./auth-icon";
 import "./login/login.css";
 import "./password-recovery.css";
 
-export async function RecoveryFrame({ children }: { children: ReactNode }) {
+/** Auth side page (password recovery, two-step sign-in): brand panel on the left, one card on the right. */
+export async function RecoveryFrame({ children, lead = "Khôi phục quyền truy cập an toàn.", detail = "Chỉ người có quyền truy cập email đăng ký mới có thể tạo mật khẩu mới cho tài khoản.", label = "Khôi phục tài khoản" }: {
+  children: ReactNode; lead?: string; detail?: string; label?: string;
+}) {
   const { settings } = await getPlatformSettings({ anonymous: true });
   const branding = settings ?? defaultPlatformSettings;
 
@@ -20,11 +23,11 @@ export async function RecoveryFrame({ children }: { children: ReactNode }) {
           <span>{branding.platform_name}</span>
         </Link>
         <div className="store-auth-brand-copy">
-          <p>Khôi phục quyền truy cập an toàn.</p>
-          <span>Chỉ người có quyền truy cập email đăng ký mới có thể tạo mật khẩu mới cho tài khoản.</span>
+          <p>{lead}</p>
+          <span>{detail}</span>
         </div>
       </aside>
-      <section className="store-auth-content" aria-label="Khôi phục tài khoản">
+      <section className="store-auth-content" aria-label={label}>
         <div className="store-auth-card">{children}</div>
       </section>
     </div>

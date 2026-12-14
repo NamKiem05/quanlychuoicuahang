@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { authCookieOptions, getSupabaseEnv, hasSupabaseEnv, sessionCookieSettings } from "./env";
 import { recoveryHeaders } from "@/lib/auth/recovery-headers";
+import { twoFactorPath } from "@/lib/auth/two-factor";
 
 function getRequestHostname(request: NextRequest) {
   const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
@@ -146,6 +147,14 @@ export async function updateSession(request: NextRequest) {
         ? NextResponse.json({ error: "session_expired" }, { status: 401, headers })
         : NextResponse.redirect(new URL("/login?message=session-expired", request.url), { headers });
       return carrySessionCookies(expired);
+    }
+    if (protectedPath && session?.status === "mfa_required") {
+      // Password only so far: the authenticator code comes before any store or admin page.
+      const headers = { "Cache-Control": "no-store" };
+      const pending = request.method !== "GET" || path.startsWith("/api/")
+        ? NextResponse.json({ error: "mfa_required" }, { status: 401, headers })
+        : NextResponse.redirect(new URL(twoFactorPath(path + request.nextUrl.search), request.url), { headers });
+      return carrySessionCookies(pending);
     }
     if (protectedPath && (error || session?.status !== "active")) {
       return carrySessionCookies(new NextResponse("Chưa thể xác minh phiên làm việc. Vui lòng thử lại.", {

@@ -46,6 +46,8 @@ export default async function AccountPage() {
   // Sign-in methods of the account (Supabase app_metadata.providers: "email", "google", "facebook").
   const providersValue: unknown = claims.data?.claims.app_metadata?.providers;
   const providers = new Set(Array.isArray(providersValue) ? providersValue.filter((value): value is string => typeof value === "string") : []);
+  // A session that entered the authenticator code is aal2; with the app on, an aal1 session never gets here.
+  const twoFactorOn = claims.data?.claims.aal === "aal2";
   const food = modeResult === "food";
   const showOnline = !!store && can("/dashboard/online-orders");
   const showTables = !!store && food && can("/dashboard/table-orders");
@@ -85,6 +87,7 @@ export default async function AccountPage() {
   const account: Row[] = [
     { href: "/dashboard/account/info", icon: "accounts", label: "Thông tin cá nhân" },
     { href: "/dashboard/account", icon: "key", label: "Đổi mật khẩu" },
+    { href: "/dashboard/account/two-factor", icon: "shield", label: "Xác thực hai lớp", note: twoFactorOn ? "Đang bật" : "Chưa bật" },
     ...(store ? [{ href: "/select-store", icon: "swap" as const, label: "Chuyển cửa hàng", note: store.name }] : []),
     { href: "/staff-invitations", icon: "mail", label: "Lời mời cửa hàng" },
   ];
@@ -186,6 +189,7 @@ export default async function AccountPage() {
               <h2 className="account-desk-title" id="account-desk-security"><SidebarIcon name="shield" />Bảo mật tài khoản</h2>
               <div className="account-desk-rows">
                 <Link href="/dashboard/account"><SidebarIcon name="key" /><span>Đổi mật khẩu</span><Chevron /></Link>
+                <Link href="/dashboard/account/two-factor"><SidebarIcon name="shield" /><span>Xác thực hai lớp</span><small>{twoFactorOn ? "Đang bật" : "Chưa bật"}</small><Chevron /></Link>
                 <form action={signOut}>
                   <button type="submit"><SidebarIcon name="logout" /><span>Đăng xuất khỏi mọi thiết bị</span><Chevron /></button>
                 </form>
