@@ -64,7 +64,13 @@ export function BillSettle({ storeSlug, tableId, tableName, orderIds, total, dis
       requested_store_slug: storeSlug, requested_promotion_code: value, requested_subtotal_vnd: total,
     });
     setChecking(false);
-    if (error || !data) { setApplied(null); setMessage("Mã không dùng được: sai mã, hết hạn, hết lượt hoặc hóa đơn chưa đủ giá trị tối thiểu."); return; }
+    if (error || !data || data.error) {
+      setApplied(null);
+      setMessage(data?.error === "too_many_promotion_attempts"
+        ? "Đã nhập sai mã nhiều lần. Thử lại sau 10 phút."
+        : "Mã không dùng được: sai mã, hết hạn, hết lượt hoặc hóa đơn chưa đủ giá trị tối thiểu.");
+      return;
+    }
     setApplied({ code: String(data.promotion_code), discount: Number(data.discount_vnd) });
   }
 

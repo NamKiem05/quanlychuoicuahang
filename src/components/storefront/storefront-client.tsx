@@ -761,9 +761,14 @@ export default function StorefrontClient({ store, categories, products, bestsell
         requested_promotion_code: code,
         requested_subtotal_vnd: cartTotal,
       });
-      if (error || !data) {
+      if (error || !data || data.error) {
         setAppliedPromotion(null);
-        setPromotionFeedback({ message: "Mã không hợp lệ, chưa đến ngày dùng, đã hết hạn hoặc không đủ điều kiện đơn tối thiểu.", isError: true });
+        setPromotionFeedback({
+          message: data?.error === "too_many_promotion_attempts"
+            ? "Bạn đã nhập sai mã nhiều lần. Vui lòng thử lại sau 10 phút."
+            : "Mã không hợp lệ, chưa đến ngày dùng, đã hết hạn hoặc không đủ điều kiện đơn tối thiểu.",
+          isError: true,
+        });
         return;
       }
 
@@ -842,7 +847,8 @@ export default function StorefrontClient({ store, categories, products, bestsell
         : await supabase.rpc("create_guest_order_with_promotion", order);
 
       if (error || !data?.public_code) {
-        const errorDetail = error?.message.toLowerCase() ?? "";
+        // Wrong coupon codes come back as data.error (202612140002), other failures as error.
+        const errorDetail = (error?.message ?? String(data?.error ?? "")).toLowerCase();
         if (errorDetail.includes("ghn quote expired")) {
           setGhnQuote(null);
           setQuoteRetry((value) => value + 1);
@@ -861,6 +867,8 @@ export default function StorefrontClient({ store, categories, products, bestsell
           ? "Quán đã nhận đủ số đơn trực tuyến của tháng này. Bạn vui lòng liên hệ trực tiếp với quán để đặt món."
           : errorDetail.includes("outside order hours")
           ? "Quán vừa hết giờ nhận đơn. Bạn vẫn có thể xem thực đơn và đặt lại khi quán mở."
+          : errorDetail.includes("too_many_promotion_attempts")
+          ? "Bạn đã nhập sai mã khuyến mãi nhiều lần. Vui lòng thử lại sau 10 phút, hoặc bỏ mã để đặt đơn."
           : errorDetail.includes("promotion")
           ? "Mã khuyến mãi vừa hết hạn, hết lượt hoặc không còn đủ điều kiện. Hãy kiểm tra lại mã rồi đặt đơn."
           : errorDetail.includes("out of stock")
