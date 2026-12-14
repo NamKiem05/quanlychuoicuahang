@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import OverviewRevenue, { type RevenueSearchParams } from "@/components/dashboard/overview-revenue";
 import SidebarIcon, { type SidebarIconName } from "@/components/ui/sidebar-icon";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { myPlatformPermissions } from "@/lib/platform-account";
 import { homeFor } from "@/lib/platform-permissions";
 import { featureEnabled } from "@/lib/mvp-features";
@@ -77,8 +78,9 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
     { data: recentPayments, error: recentPaymentsError },
     servicePlans,
     expiringOwners,
+    billingOwners,
   ] = await Promise.all([
-    supabase.from("stores").select("id, name, slug, status, logo_url, created_at, billing_owner_id").order("created_at", { ascending: false }),
+    supabase.from("stores").select("id, name, slug, status, logo_url, created_at").order("created_at", { ascending: false }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("payment_status", "awaiting_payment"),
@@ -92,6 +94,8 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
       .eq("status", "approved").not("paid_at", "is", null).order("paid_at", { ascending: false }).limit(6),
     loadServicePlans(supabase),
     expiringPlanOwners(supabase),
+    // billing_owner_id is not readable with a user session (202611180035); this page is admin-only (checked above).
+    createAdminClient().from("stores").select("id, billing_owner_id"),
   ]);
   // Current accounts per catalog plan (any number of plans), computed from payments.
   const planMetrics = await loadCurrentPlanMetrics(supabase, servicePlans.plans);
@@ -109,7 +113,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
   const tasks = ([
     { key: "money", label: "Tiền cần đối soát", count: reviewQueueCount, href: "/admin/plan-payments", tone: "red", icon: "payment" },
     { key: "stores", label: "Cửa hàng chờ duyệt", count: storesError ? null : byStatus("draft"), href: "/admin/stores?status=draft", tone: "amber", icon: "store" },
-    { key: "expiring", label: `Gói hết hạn trong ${expiringPlanDays} ngày`, count: expiringOwners === null || storesError ? null : storeRows.filter((store) => store.billing_owner_id && expiringOwners.has(store.billing_owner_id)).length, href: `/admin/subscriptions?expiring=${expiringPlanDays}`, tone: "amber", icon: "calendar" },
+    { key: "expiring", label: `Gói hết hạn trong ${expiringPlanDays} ngày`, count: expiringOwners === null || billingOwners.error ? null : (billingOwners.data ?? []).filter((store) => store.billing_owner_id && expiringOwners.has(store.billing_owner_id)).length, href: `/admin/subscriptions?expiring=${expiringPlanDays}`, tone: "amber", icon: "calendar" },
     { key: "tickets", label: "Ticket hỗ trợ đang mở", count: optionalCount(openTickets), href: "/admin/tickets", tone: "blue", icon: "support" },
     { key: "incidents", label: "Sự cố hệ thống chưa xử lý", count: optionalCount(openIncidents), href: "/admin/monitoring/alerts", tone: "red", icon: "pulse" },
     { key: "qr", label: "Đơn chờ thanh toán QR", count: optionalCount(pendingQr), href: "/admin/orders?payment_status=awaiting_payment", tone: "amber", icon: "qr" },
