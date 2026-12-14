@@ -100,6 +100,7 @@ export default async function AdminStoresPage({ searchParams }: PageProps<"/admi
         <div className="stores-results-heading">
           <div><h2 id="stores-results-title">Danh sách cửa hàng</h2><p>{filtered ? "Đang hiển thị theo bộ lọc." : "Cửa hàng mới nhất hiển thị trước."}</p></div>
           <span>{storeRows.length.toLocaleString("vi-VN")} kết quả</span>
+          <a className="admin-csv-link" href="/admin/stores/export" download title="Tất cả cửa hàng, không theo bộ lọc">Xuất CSV <span aria-hidden="true">↓</span></a>
         </div>
         {storeRows.length ? <>
           <div className="stores-row stores-row-head" aria-hidden="true"><span>Cửa hàng</span><span>Liên hệ</span><span>Ngày tạo</span><span>Trạng thái</span><span /></div>

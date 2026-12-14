@@ -56,3 +56,24 @@
 .store-password-help-actions button:first-child { border-color: transparent; background: #246ac8; color: #fff; }
 .store-password-help-actions button:focus-visible { outline: 2px solid #246ac8; outline-offset: 2px; }
 .store-password-help-status { min-height: 18px; margin: 8px 0 0; color: #1c7d4a; font-size: 12px; }
+
+.store-staff-card { margin-top: 18px; }
+.store-staff-summary { margin: 14px 0 8px; color: #344761; font-size: 12px; font-weight: 650; }
+.store-staff-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.store-staff-table th { padding: 9px 10px; border-bottom: 1px solid #e1e9f4; color: #66788e; font-size: 11px; font-weight: 700; text-align: left; }
+.store-staff-table td { padding: 11px 10px; border-bottom: 1px solid #f1f4f8; color: #344761; overflow-wrap: anywhere; }
+.store-staff-table td:last-child { text-align: right; white-space: nowrap; }
+.store-staff-table a { color: #2164be; font-weight: 700; }
+.store-staff-role { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #eef3fa; color: #3f5677; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.store-staff-role.is-owner { background: #e7f6ee; color: #18794a; }
+.store-staff-subtitle { margin: 22px 0 6px; color: #203654; font-size: 13px; font-weight: 720; }
+.store-staff-invites { margin: 0; padding: 0; list-style: none; }
+.store-staff-invites li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f4f8; color: #344761; font-size: 12px; overflow-wrap: anywhere; }
+.store-staff-invites small { color: #66788e; white-space: nowrap; }
+html[data-theme="dark"] .store-staff-table th { border-color: #2a3849; color: #9fb0c8; }
+html[data-theme="dark"] .store-staff-table td, html[data-theme="dark"] .store-staff-invites li { border-color: #223042; color: #c2d2e8; }
+html[data-theme="dark"] .store-staff-summary { color: #c2d2e8; }
+html[data-theme="dark"] .store-staff-subtitle { color: #d3dbef; }
+html[data-theme="dark"] .store-staff-role { background: #1c2939; color: #a8b7d0; }
+html[data-theme="dark"] .store-staff-role.is-owner { background: #15301f; color: #7fd3a4; }
+html[data-theme="dark"] .store-staff-table a { color: #8fb8f0; }

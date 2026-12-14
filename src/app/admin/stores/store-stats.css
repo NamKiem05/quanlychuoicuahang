@@ -109,3 +109,9 @@
 /* Store logo as the avatar when the store has one. */
 .admin-platform-shell .stores-avatar.has-logo { box-sizing: border-box; overflow: hidden; border: 1px solid #e3e9f2; background: #fff; }
 .admin-platform-shell .stores-avatar.has-logo img { width: 100%; height: 100%; object-fit: cover; }
+
+.admin-platform-shell .stores-results-heading > span { margin-left: auto; }
+.admin-platform-shell .stores-results-heading .admin-csv-link { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid #d6e1ef; border-radius: 8px; background: #fff; color: #2164be; font-size: 12px; font-weight: 700; text-decoration: none; }
+.admin-platform-shell .stores-results-heading .admin-csv-link:hover { background: #f3f7fd; }
+.admin-platform-shell .stores-results-heading .admin-csv-link:focus-visible { outline: 2px solid #2164be; outline-offset: 2px; }
+html[data-theme="dark"] .admin-platform-shell .stores-results-heading .admin-csv-link { border-color: #2f3f55; background: #172231; color: #8fb8f0; }

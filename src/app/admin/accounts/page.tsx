@@ -241,6 +241,7 @@ export default async function AdminAccountsPage({ searchParams }: PageProps<"/ad
         <div className="accounts-results-heading">
           <div><h2 id="accounts-results-title">Danh sách tài khoản</h2><p>Tài khoản quản trị viên được quản lý riêng và không hiển thị ở đây.</p></div>
           <span>{count(totalResults)} {filtered ? "kết quả" : "tài khoản"}</span>
+          <a className="admin-csv-link" href="/admin/accounts/export" download title="Tất cả tài khoản, không theo bộ lọc">Xuất CSV <span aria-hidden="true">↓</span></a>
         </div>
         {users.length ? <>
           <div className="accounts-row accounts-row-head" aria-hidden="true"><span>Người dùng</span><span>Vai trò</span><span>Cửa hàng</span><span>Xác minh</span><span>Hoạt động</span><span>Trạng thái</span><span /></div>

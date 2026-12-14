@@ -9,6 +9,7 @@ import Toast from "@/components/ui/toast";
 import { setStoreModule, resetStoreModule } from "../module-actions";
 import { featureEnabled } from "@/lib/mvp-features";
 import PasswordHelp from "./password-help";
+import StoreStaff from "./store-staff";
 import "./store-detail.css";
 
 export const metadata = { title: "Chi tiết cửa hàng | Quản trị" };
@@ -102,5 +103,6 @@ export default async function AdminStoreDetail({ params, searchParams }: { param
         </section>}
       </div>
     </div>
+    <StoreStaff storeId={store.id} />
   </main>;
 }
