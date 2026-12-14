@@ -7,12 +7,18 @@ import { useSearchParams } from "next/navigation";
 import { createClient, isSocialLoginEnabled, setRememberLogin } from "@/lib/supabase/client";
 import { isPlanCode } from "@/lib/merchant-plans";
 import { loginDestination, resolveLoginDestination } from "@/lib/auth/login-destination";
-import { reportSignIn } from "./security-actions";
+import { checkSignIn, reportSignIn } from "./security-actions";
 
 /** Sign-in log entry; waits at most 3 s so a slow log never holds the visitor back. */
 function logSignIn(...args: Parameters<typeof reportSignIn>) {
   return Promise.race([reportSignIn(...args).catch(() => undefined), new Promise((done) => setTimeout(done, 3000))]);
 }
+
+/** Minutes the visitor must wait after too many failed attempts; 0 if the check is slow or fails. */
+function lockMinutes(method: "password" | "email_code", email: string) {
+  return Promise.race([checkSignIn(method, email).catch(() => 0), new Promise<number>((done) => setTimeout(() => done(0), 3000))]);
+}
+const lockedMessage = (minutes: number) => `Bạn đã nhập sai nhiều lần. Vui lòng thử lại sau ${minutes} phút.`;
 
 function failureReason(error: { status?: number; code?: string }) {
   if (error.code === "invalid_credentials") return "invalid_credentials";
@@ -190,6 +196,8 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
     inFlight.current = true;
     setIsSubmitting(true);
     try {
+      const wait = await lockMinutes("email_code", otpEmail);
+      if (wait > 0) { setErrorMessage(lockedMessage(wait)); return; }
       setRememberLogin(mode === "signup" || rememberLogin);
       const { data, error } = await supabase.auth.verifyOtp({ email: otpEmail, token: otp, type: "email" });
       if (error || !data.session) {
@@ -292,6 +300,8 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
         }
         userId = data.session.user.id;
       } else {
+        const wait = await lockMinutes("password", address);
+        if (wait > 0) { setErrorMessage(lockedMessage(wait)); return; }
         setRememberLogin(rememberLogin);
         const { data, error } = await supabase.auth.signInWithPassword({ email: address, password });
         if (error) void logSignIn("failed", "password", address, failureReason(error));

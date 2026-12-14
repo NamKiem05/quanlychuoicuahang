@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { recordSecurityEvent } from "@/lib/security/events";
+import { recordSecurityEvent, signInLockMinutes, twoFactorLockMinutes } from "@/lib/security/events";
 
 const failureReasons = new Set(["invalid_credentials", "email_not_confirmed", "rate_limited", "user_banned", "unavailable", "other"]);
 const methods = new Set(["password", "email_code"]);
@@ -23,6 +23,28 @@ export async function reportSignIn(outcome: "success" | "failed", method: string
   }
   if (typeof email !== "string" || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return;
   await recordSecurityEvent({ event: "login_failed", method, email, reason: reason && failureReasons.has(reason) ? reason : "other" });
+}
+
+/**
+ * Asked by the sign-in page before it calls Supabase: minutes the visitor must wait after too many
+ * failed attempts from this address or for this email (0 = go ahead). A refusal is logged.
+ */
+export async function checkSignIn(method: string, email: string) {
+  if (!methods.has(method) || typeof email !== "string" || email.length > 254) return 0;
+  const minutes = await signInLockMinutes(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? email : null);
+  if (minutes > 0) await recordSecurityEvent({ event: "login_blocked", method, email, reason: "too_many_failures" });
+  return minutes;
+}
+
+/** The same before a two-factor code is checked, for the signed-in (password-only) account. */
+export async function checkTwoFactor() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return 0;
+  const minutes = await twoFactorLockMinutes(claims.sub);
+  if (minutes > 0) await recordSecurityEvent({ event: "mfa_blocked", method: "totp", userId: claims.sub, email: claims.email ?? null, reason: "too_many_failures" });
+  return minutes;
 }
 
 /** The two-factor step: logged against the signed-in (password-only) session. */

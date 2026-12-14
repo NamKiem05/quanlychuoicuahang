@@ -103,3 +103,32 @@ html[data-theme="dark"] .security-pill.is-critical { background: #3a1519; color:
 html[data-theme="dark"] .security-pill.is-current { background: #172a47; color: #8fb8f0; }
 html[data-theme="dark"] .security-danger { border-color: #5a2a30; background: transparent; color: #f3a0a8; }
 html[data-theme="dark"] .security-search input { border-color: #2f3f55; background: #172231; color: #d3dbef; }
+
+/* Trung tâm cảnh báo */
+.security-alerts { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.security-alerts li { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid #e3ebf5; border-left: 4px solid #c8d4e4; border-radius: 12px; background: #fff; }
+.security-alerts li[data-status="new"] { border-left-color: #dc3c3d; background: #fffdfd; }
+.security-alerts li[data-status="seen"] { border-left-color: #f0a428; }
+.security-alerts li[data-status="resolved"] { border-left-color: #12a05e; }
+.security-alert-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.security-alert-kind { color: #61768f; font-size: 12.5px; font-weight: 650; }
+.security-alert-head .security-pill:last-child { margin-left: auto; }
+.security-alerts b { color: #1f3452; font-size: 14.5px; }
+.security-alerts p { margin: 0; color: #2f4867; font-size: 13.5px; line-height: 1.5; }
+.security-alerts small { color: #66778c; font-size: 12px; }
+.security-alert-note { color: #2f4867 !important; }
+.security-alert-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 0; }
+.security-alert-actions input { flex: 1 1 260px; max-width: 420px; padding: 7px 11px; border: 1px solid #dce5f0; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; }
+.security-alert-actions button { padding: 7px 13px; border: 0; border-radius: 8px; background: #1f3452; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.security-alert-actions button.security-secondary-button { border: 1px solid #dce5f0; background: #fff; color: #1f3452; }
+.security-alert-actions button:hover { filter: brightness(1.08); }
+html[data-theme="dark"] .security-alerts li { border-color: #2a3849; background: #142030; }
+html[data-theme="dark"] .security-alerts li[data-status="new"] { border-left-color: #f07070; background: #1a1f2c; }
+html[data-theme="dark"] .security-alerts li[data-status="seen"] { border-left-color: #e0a240; }
+html[data-theme="dark"] .security-alerts li[data-status="resolved"] { border-left-color: #4fbf86; }
+html[data-theme="dark"] .security-alerts b { color: #d3dbef; }
+html[data-theme="dark"] .security-alerts p, html[data-theme="dark"] .security-alert-note { color: #c2d2e8 !important; }
+html[data-theme="dark"] .security-alerts small, html[data-theme="dark"] .security-alert-kind { color: #9fb0c8; }
+html[data-theme="dark"] .security-alert-actions input { border-color: #2a3849; background: #0f1825; color: #d3dbef; }
+html[data-theme="dark"] .security-alert-actions button { background: #3a64b8; }
+html[data-theme="dark"] .security-alert-actions button.security-secondary-button { border-color: #2a3849; background: #142030; color: #c2d2e8; }

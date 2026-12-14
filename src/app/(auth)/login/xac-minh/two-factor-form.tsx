@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { resolveLoginDestination } from "@/lib/auth/login-destination";
 import { AuthIcon } from "../../auth-icon";
-import { reportSignOut, reportTwoFactor } from "../security-actions";
+import { checkTwoFactor, reportSignOut, reportTwoFactor } from "../security-actions";
 
 const atMost3s = (work: Promise<unknown>) => Promise.race([work.catch(() => undefined), new Promise((done) => setTimeout(done, 3000))]);
 
@@ -38,6 +38,9 @@ export default function TwoFactorForm({ nextPath }: { nextPath: string | null })
     setSubmitting(true);
     setErrorMessage("");
     try {
+      // Too many wrong codes: wait before trying again (0 if the check is slow or fails).
+      const wait = await Promise.race([checkTwoFactor().catch(() => 0), new Promise<number>((done) => setTimeout(() => done(0), 3000))]);
+      if (wait > 0) { setCode(""); setErrorMessage(`Bạn đã nhập sai mã nhiều lần. Vui lòng thử lại sau ${wait} phút.`); return; }
       const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
       if (error) {
         void atMost3s(reportTwoFactor("failed"));

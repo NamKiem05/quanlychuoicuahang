@@ -25,7 +25,8 @@ const protections: Protection[] = [
   { title: "Theo dõi truy cập bị từ chối", detail: "Yêu cầu 401/403 tới các route được giám sát, theo thời gian và theo route.", state: "on", href: "/admin/monitoring/security" },
   { title: "Giới hạn đăng nhập sai và gửi email", detail: "Do Supabase Auth áp dụng theo tài khoản, dự án và địa chỉ IP.", state: "provider", href: "https://supabase.com/docs/guides/auth/rate-limits", external: true },
   { title: "Nhật ký đăng nhập và địa chỉ IP", detail: "Đăng nhập, đăng nhập sai, mã 2 lớp, đăng xuất và thu hồi phiên, kèm IP và thiết bị; lưu 180 ngày.", state: "on", href: "/admin/security/login-log" },
-  { title: "Phát hiện đăng nhập bất thường", detail: "Chưa có cảnh báo khi đăng nhập từ thiết bị hoặc nơi lạ.", state: "off" },
+  { title: "Khóa tạm khi đăng nhập sai nhiều lần", detail: "Sai 10 lần từ một IP, 5 lần vào một email hoặc 5 lần mã 2 lớp trong 15 phút thì phải chờ 15 phút. Áp dụng trên trang đăng nhập GrowDesk.", state: "on", href: "/admin/security/detection" },
+  { title: "Trung tâm cảnh báo an ninh", detail: "Đăng nhập sai hàng loạt, sai mã 2 lớp, quản trị đăng nhập từ IP mới, quán đổi tài khoản ngân hàng, thay đổi quyền quản trị; gửi email cho quản trị viên.", state: "on", href: "/admin/security/alerts" },
   { title: "Khóa API cho đối tác", detail: "Chưa có: GrowDesk chưa mở API cho bên thứ ba.", state: "off" },
 ];
 const stateLabels = { on: "Đang bật", provider: "Do Supabase quản lý", off: "Chưa có" } as const;

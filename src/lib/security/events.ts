@@ -3,7 +3,8 @@ import { isIP } from "node:net";
 import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type SecurityEvent = "login_success" | "login_failed" | "mfa_success" | "mfa_failed" | "logout";
+export type SecurityEvent = "login_success" | "login_failed" | "mfa_success" | "mfa_failed" | "logout" | "login_blocked" | "mfa_blocked";
+const cappedEvents = ["login_failed", "mfa_failed", "login_blocked", "mfa_blocked"];
 
 /** The visitor's address as Vercel saw it; a value the client sent itself is never trusted alone. */
 export function clientIp(source: Headers) {
@@ -36,10 +37,10 @@ export async function recordSecurityEvent(entry: {
     const source = await headers();
     const ip = clientIp(source);
     const admin = createAdminClient();
-    if ((entry.event === "login_failed" || entry.event === "mfa_failed") && ip) {
+    if (cappedEvents.includes(entry.event) && ip) {
       const since = new Date(Date.now() - 60_000).toISOString();
       const { count } = await admin.from("security_events").select("id", { count: "exact", head: true })
-        .eq("ip", ip).in("event", ["login_failed", "mfa_failed"]).gte("occurred_at", since);
+        .eq("ip", ip).in("event", cappedEvents).gte("occurred_at", since);
       if ((count ?? 0) >= 30) return;
     }
     await admin.from("security_events").insert({
@@ -54,5 +55,32 @@ export async function recordSecurityEvent(entry: {
     });
   } catch {
     // Logging is best effort.
+  }
+}
+
+/**
+ * Temporary lock after repeated failures (202612140007): minutes left before this address or email
+ * may try again, or 0. Fails open: if the check cannot run, sign-in goes ahead as before.
+ */
+export async function signInLockMinutes(email: string | null) {
+  try {
+    const ip = clientIp(await headers());
+    if (!ip && !email) return 0;
+    const { data, error } = await createAdminClient().rpc("security_login_lock", { p_ip: ip, p_email: email?.trim().toLowerCase() ?? null });
+    const until = !error && Array.isArray(data) && data[0]?.locked_until ? Date.parse(data[0].locked_until) : NaN;
+    return Number.isFinite(until) && until > Date.now() ? Math.ceil((until - Date.now()) / 60_000) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** The same for wrong two-factor codes on one account. */
+export async function twoFactorLockMinutes(userId: string) {
+  try {
+    const { data, error } = await createAdminClient().rpc("security_mfa_lock", { p_user: userId });
+    const until = !error && typeof data === "string" ? Date.parse(data) : NaN;
+    return Number.isFinite(until) && until > Date.now() ? Math.ceil((until - Date.now()) / 60_000) : 0;
+  } catch {
+    return 0;
   }
 }

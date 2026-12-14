@@ -42,6 +42,7 @@ test("collector waits for every probe sample before evaluating and reports a fai
     } },
     "@/lib/monitoring/probes": { probeDataApi: probe("database"), probeSupabase: probe("service") },
     "@/lib/monitoring/alerts": { dispatchIncidentAlerts: async () => ({ sent: 0, failed: 0, unconfirmed: 0, error: null }) },
+    "@/lib/security/alert-mail": { dispatchSecurityAlerts: async () => ({ sent: 0, failed: 0, error: null }) },
   });
   const response = await POST(new Request("http://localhost/api/monitoring/collect", {
     method: "POST",
@@ -50,6 +51,7 @@ test("collector waits for every probe sample before evaluating and reports a fai
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), {
     samplesStored: false, evaluated: true, alerts: { sent: 0, failed: 0, unconfirmed: 0, error: null },
+    securityAlerts: { sent: 0, failed: 0, error: null },
   });
 });
 

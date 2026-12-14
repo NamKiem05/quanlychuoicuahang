@@ -41,12 +41,16 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       inactive={inactive} supportHref={supportHref} />;
   }
 
-  const [storeResult, { data: profile }, staffRole] = await Promise.all([
+  const canSecurity = isAdmin || permissions.includes("system.manage");
+  const [storeResult, { data: profile }, staffRole, alertCounts] = await Promise.all([
     // Store names for chat notifications: only staff who can see stores or chats read them.
     isAdmin || permissions.includes("stores.view") || permissions.includes("chat.manage") ? supabase.from("stores").select("id, name").order("name") : Promise.resolve({ data: [], error: null }),
     supabase.from("profiles").select("display_name").eq("id", authData.claims.sub).maybeSingle(),
     isAdmin ? Promise.resolve({ data: null }) : supabase.from("platform_staff_roles").select("role_code").eq("user_id", authData.claims.sub).maybeSingle(),
+    // New security alerts, shown as a badge on Bảo mật › Trung tâm cảnh báo.
+    canSecurity ? supabase.rpc("admin_security_alert_counts") : Promise.resolve({ data: null }),
   ]);
+  const newAlerts = (alertCounts.data as { new_count: number }[] | null)?.[0]?.new_count ?? 0;
   const roleName = isAdmin ? "Quản trị viên nền tảng" : staffRoleLabels[staffRole.data?.role_code ?? ""] ?? "Nhân viên nền tảng";
   const { user_metadata: userMetadata, app_metadata: appMetadata, email } = authData.claims;
   const socialName = socialProfileName(userMetadata, appMetadata?.providers);
@@ -54,7 +58,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <AdminChatNotificationsProvider stores={storeResult.data ?? []}>
       <div className="admin-app-shell admin-platform-shell">
-        <AdminNavigation permissions={permissions} platformName={branding.platform_name} />
+        <AdminNavigation permissions={permissions} platformName={branding.platform_name} securityAlerts={newAlerts} />
         <div className="admin-workspace">
           <AdminHeader storeError={Boolean(storeResult.error)} permissions={permissions} roleName={roleName} userId={authData.claims.sub} name={displayName || email || "Tài khoản"} avatarUrl={socialAvatarUrl(userMetadata)} stores={storeResult.data ?? []} />
           <div className="admin-page-content"><SessionTimeout /><Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>

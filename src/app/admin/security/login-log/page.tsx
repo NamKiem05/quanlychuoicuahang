@@ -19,13 +19,15 @@ const eventLabels: Record<string, { label: string; tone: "good" | "warning" | "c
   logout: { label: "Đăng xuất", tone: "neutral" },
   session_revoked: { label: "Bị đăng xuất phiên", tone: "warning" },
   other_sessions_revoked: { label: "Đăng xuất máy khác", tone: "warning" },
+  login_blocked: { label: "Bị chặn tạm", tone: "warning" },
+  mfa_blocked: { label: "Bị chặn nhập mã", tone: "warning" },
 };
 const methodLabels: Record<string, string> = { password: "Mật khẩu", email_code: "Mã qua email", google: "Google", facebook: "Facebook", email_link: "Link email", totp: "Ứng dụng xác thực" };
 const reasonLabels: Record<string, string> = {
   invalid_credentials: "Sai email hoặc mật khẩu", email_not_confirmed: "Email chưa xác minh", rate_limited: "Thử quá nhiều lần",
-  user_banned: "Tài khoản đang bị khóa", unavailable: "Dịch vụ không phản hồi", wrong_code: "Sai mã", admin: "Do quản trị viên", other: "Lý do khác",
+  user_banned: "Tài khoản đang bị khóa", unavailable: "Dịch vụ không phản hồi", wrong_code: "Sai mã", admin: "Do quản trị viên", too_many_failures: "Sai quá nhiều lần, chờ 15 phút", other: "Lý do khác",
 };
-const filters = { "": "Tất cả", failed: "Thất bại", login_success: "Đăng nhập", logout: "Đăng xuất", sessions: "Thu hồi phiên" } as const;
+const filters = { "": "Tất cả", failed: "Thất bại", blocked: "Bị chặn", login_success: "Đăng nhập", logout: "Đăng xuất", sessions: "Thu hồi phiên" } as const;
 type Filter = keyof typeof filters;
 function currentTime() { return Date.now(); }
 
@@ -42,6 +44,7 @@ export default async function LoginLogPage({ searchParams }: { searchParams: Pro
   let request = db.from("security_events").select("id, occurred_at, event, method, user_id, email, ip, user_agent, reason, actor_id", { count: "exact" })
     .order("occurred_at", { ascending: false }).order("id", { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1);
   if (type === "failed") request = request.in("event", ["login_failed", "mfa_failed"]);
+  else if (type === "blocked") request = request.in("event", ["login_blocked", "mfa_blocked"]);
   else if (type === "sessions") request = request.in("event", ["session_revoked", "other_sessions_revoked"]);
   else if (type) request = request.eq("event", type);
   // An IP address searches the IP column; anything else searches the email (letters, digits, @ . _ + - only).
@@ -73,7 +76,7 @@ export default async function LoginLogPage({ searchParams }: { searchParams: Pro
         <h1 className="admin-page-title">Nhật ký đăng nhập</h1>
         <p>Đăng nhập, đăng nhập sai, mã 2 lớp, đăng xuất và thu hồi phiên, kèm IP và thiết bị. Lưu 180 ngày.</p>
       </div>
-      <Link className="security-secondary" href="/admin/security/sessions">Phiên đang mở →</Link>
+      <Link className="security-secondary" href="/admin/security/detection">Phát hiện tấn công →</Link>
     </header>
     <section className="security-stats security-stats-2" aria-label="24 giờ qua">
       <Link href={href({ type: "login_success" })}><small>Đăng nhập thành công</small><strong>{num(success24)}</strong><span>24 giờ qua</span></Link>

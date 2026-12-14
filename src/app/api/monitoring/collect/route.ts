@@ -5,6 +5,7 @@ import { exportSample } from '@/lib/monitoring/adapters';
 import { persistSample, type Sample } from '@/lib/monitoring/collector';
 import { probeDataApi, probeSupabase } from '@/lib/monitoring/probes';
 import { dispatchIncidentAlerts } from '@/lib/monitoring/alerts';
+import { dispatchSecurityAlerts } from '@/lib/security/alert-mail';
 
 const digest=(v:string)=>createHash('sha256').update(v).digest();
 
@@ -23,6 +24,8 @@ export async function POST(request:Request) {
  const evaluated=await db.rpc('monitor_evaluate');
  // New incidents (from this run or from pg_cron's evaluation) are emailed to the platform admins.
  const alerts=await dispatchIncidentAlerts(db);
+ // Security alerts (202612140007) ride on the same run; their email failures are retried by the next run.
+ const securityAlerts=await dispatchSecurityAlerts(db);
  const failed = !samplesStored || evaluated.error || alerts.error || alerts.failed;
- return Response.json({samplesStored,evaluated:!evaluated.error,alerts},{status:failed?503:200,headers:{'Cache-Control':'no-store'}});
+ return Response.json({samplesStored,evaluated:!evaluated.error,alerts,securityAlerts},{status:failed?503:200,headers:{'Cache-Control':'no-store'}});
 }
