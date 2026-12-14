@@ -213,10 +213,11 @@ html[data-theme="dark"] .account-info-message.is-success { background: #12351f; 
 .account-hub-push { padding: 14px 16px; border-radius: 16px; background: #fff; box-shadow: 0 4px 16px -8px rgb(15 23 42 / 16%); }
 .account-desk-push { padding: 2px 22px 20px; }
 
-/* Avatar editor (components/ui/avatar-editor.tsx): the head and identity rules for "> div" must not reach it. */
-.account-hub-head > .avatar-editor { justify-items: center; gap: 8px; }
-.account-hub-head .avatar-editor-button, html[data-theme="dark"] .account-hub-head .avatar-editor-button { min-height: 28px; padding: 0 10px; border-color: rgb(255 255 255 / 55%); background: rgb(255 255 255 / 16%); color: #fff; font-size: 12px; }
-.account-hub-head .avatar-editor-button:hover:not(:disabled), html[data-theme="dark"] .account-hub-head .avatar-editor-button:hover:not(:disabled) { border-color: #fff; background: rgb(255 255 255 / 26%); }
-.account-hub-head .avatar-editor-button.is-quiet, html[data-theme="dark"] .account-hub-head .avatar-editor-button.is-quiet { border-color: transparent; background: transparent; color: #dbeafe; }
-.account-hub-head .avatar-editor-error { color: #fff; }
-.account-desk-identity > .avatar-editor { padding-top: 0; gap: 10px; }
+/* "Ảnh đại diện" row of the personal info card (profile-info-card.tsx). */
+.account-info-avatar-row { padding: 10px 0; }
+.account-info-avatar {
+  display: grid; width: 56px; height: 56px; flex: none; place-items: center; border-radius: 50%;
+  background: #dbeafe; color: #1d4ed8; font-size: 22px; font-weight: 750;
+}
+html[data-theme="dark"] .account-info-avatar { background: var(--dk-surface-2, #273449); color: #93c5fd; }
+@media (max-width: 760px) { .account-desk-details > .account-info-avatar-row { grid-template-columns: 1fr; } }

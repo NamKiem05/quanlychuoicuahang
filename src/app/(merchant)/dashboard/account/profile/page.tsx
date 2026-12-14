@@ -1,5 +1,5 @@
 import Link from "next/link";
-import AvatarEditor from "@/components/ui/avatar-editor";
+import AccountAvatar from "@/components/ui/account-avatar";
 import GoogleLogo from "@/components/ui/google-logo";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { accountDisplayName } from "@/lib/auth/social-name";
@@ -112,7 +112,7 @@ export default async function AccountPage() {
     <main className="admin-content account-hub">
       <div className="account-hub-app">
       <header className="account-hub-head">
-        <AvatarEditor className="account-hub-avatar" initial={initial} url={avatarUrl} hasUploaded={!!avatarPath} />
+        <AccountAvatar className="account-hub-avatar" initial={initial} url={avatarUrl} />
         <div>
           <h1>{name || email || "Tài khoản của bạn"}</h1>
           {email && <p>{email}</p>}
@@ -158,14 +158,14 @@ export default async function AccountPage() {
             <section className="account-desk-card account-desk-profile" aria-label="Hồ sơ">
               <div className="account-desk-cover" />
               <div className="account-desk-identity">
-                <AvatarEditor className="account-desk-avatar" initial={initial} url={avatarUrl} hasUploaded={!!avatarPath} />
+                <AccountAvatar className="account-desk-avatar" initial={initial} url={avatarUrl} />
                 <div>
                   <div className="account-desk-name"><h2>{name || email || "Tài khoản của bạn"}</h2><span><SidebarIcon name="shield" />{role}</span></div>
                   {email && <p><SidebarIcon name="mail" />{email}</p>}
                 </div>
               </div>
             </section>
-            <ProfileInfoCard name={name} phone={profile.data?.phone ?? null} rows={details} loadError={!!profile.error} />
+            <ProfileInfoCard name={name} phone={profile.data?.phone ?? null} rows={details} loadError={!!profile.error} avatar={{ url: avatarUrl, initial, hasUploaded: !!avatarPath }} />
           </div>
           <div className="account-desk-col">
             {stats.length > 0 && (

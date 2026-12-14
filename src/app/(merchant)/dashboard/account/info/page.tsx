@@ -10,7 +10,7 @@ import "../profile/account-hub.css";
  * account page (../profile). Computers show the same card on the account page itself.
  */
 export default async function AccountInfoPage() {
-  const { supabase, userId, email, membership, store, staffRole, socialName } = await getMerchantContext();
+  const { supabase, userId, email, membership, store, staffRole, socialName, avatarUrl, avatarPath } = await getMerchantContext();
   const { data: profile, error } = await supabase.from("profiles")
     .select("display_name, phone").eq("id", userId).maybeSingle();
   const role = membership?.role === "owner" ? "Chủ cửa hàng" : membership?.role === "staff" ? (staffRole ? staffRoleLabels[staffRole] : "Nhân viên") : "Chưa có vai trò cửa hàng";
@@ -24,7 +24,8 @@ export default async function AccountInfoPage() {
   return (
     <main className="admin-content account-info-page">
       <Link className="account-info-back" href="/dashboard/account/profile">← Về tài khoản</Link>
-      <ProfileInfoCard name={name} phone={profile?.phone ?? null} rows={rows} loadError={!!error} />
+      <ProfileInfoCard name={name} phone={profile?.phone ?? null} rows={rows} loadError={!!error}
+        avatar={{ url: avatarUrl, initial: (name || email || "?").trim().charAt(0).toLocaleUpperCase("vi-VN"), hasUploaded: !!avatarPath }} />
     </main>
   );
 }

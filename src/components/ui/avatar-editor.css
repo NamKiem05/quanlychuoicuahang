@@ -17,3 +17,6 @@ html[data-theme="dark"] .avatar-editor-error { color: #fca5a5; }
 .avatar-editor.is-bare { justify-items: start; }
 .avatar-editor.is-bare .avatar-editor-actions { justify-content: flex-start; }
 .avatar-editor.is-bare .avatar-editor-error { text-align: left; }
+.avatar-editor.is-inline { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; column-gap: 14px; row-gap: 6px; }
+.avatar-editor.is-inline .avatar-editor-actions { justify-content: flex-start; }
+.avatar-editor.is-inline .avatar-editor-error { grid-column: 1 / -1; max-width: none; text-align: left; }

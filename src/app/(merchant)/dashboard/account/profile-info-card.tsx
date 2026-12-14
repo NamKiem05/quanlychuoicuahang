@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import SidebarIcon from "@/components/ui/sidebar-icon";
+import AvatarEditor from "@/components/ui/avatar-editor";
 import { maxDisplayNameLength } from "@/lib/account-profile";
 import { updateAccountProfile } from "../actions";
 
@@ -13,13 +14,15 @@ export type InfoRow = { icon: IconName; label: string; value: string };
  * "Chỉnh sửa" turns the name and phone rows into inputs saved by updateAccountProfile. The other
  * rows (email, store, role, join date) cannot be changed here.
  */
-export default function ProfileInfoCard({ name, phone, rows, loadError }: {
+export default function ProfileInfoCard({ name, phone, rows, loadError, avatar }: {
   /** Shown name and the values the form starts from. */
   name: string | null;
   phone: string | null;
   /** Rows after name and phone. */
   rows: InfoRow[];
   loadError: boolean;
+  /** The account's own picture, changed here (uploaded avatar, else Google/Facebook picture). */
+  avatar: { url: string | null; initial: string; hasUploaded: boolean };
 }) {
   const [state, action, pending] = useActionState(updateAccountProfile, {});
   // Editing since this click; a save made after it closes the form (no effect needed).
@@ -51,6 +54,8 @@ export default function ProfileInfoCard({ name, phone, rows, loadError }: {
         </form>
       ) : null}
       <dl className="account-desk-details">
+        <div className="account-info-avatar-row"><dt><SidebarIcon name="accounts" />Ảnh đại diện</dt>
+          <dd><AvatarEditor className="account-info-avatar" initial={avatar.initial} url={avatar.url} hasUploaded={avatar.hasUploaded} inline /></dd></div>
         {!editing && <div><dt><SidebarIcon name="accounts" />Họ và tên</dt><dd>{name || "Chưa cập nhật"}</dd></div>}
         {!editing && <div><dt><SidebarIcon name="mobile" />Số điện thoại</dt><dd>{phone || "Chưa cập nhật"}</dd></div>}
         {rows.map((row) => <div key={row.label}><dt><SidebarIcon name={row.icon} />{row.label}</dt><dd>{row.value}</dd></div>)}
