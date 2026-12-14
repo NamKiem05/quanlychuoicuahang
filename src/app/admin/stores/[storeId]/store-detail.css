@@ -7,7 +7,7 @@
 .store-detail-identity h1 { margin: 5px 0; color: #192b45; font-size: 25px; overflow-wrap: anywhere; }
 .store-detail-identity p { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0; color: #67768c; font-size: 12px; }
 .store-detail-view { flex: none; padding: 11px 15px; border: 1px solid #cbdcf2; border-radius: 9px; background: #fff; color: #2164be; font-size: 11px; font-weight: 700; }
-.store-detail-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin: 18px 0; }
+.store-detail-stats { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 14px; margin: 18px 0; }
 .store-detail-stats article { min-width: 0; padding: 19px; border: 1px solid #e1e9f4; border-radius: 13px; background: #fff; }
 .store-detail-stats span,.store-detail-stats small { display: block; color: #64768d; font-size: 11px; }
 .store-detail-stats strong { display: block; margin: 10px 0 6px; color: #1d5eb8; font-size: clamp(17px,2vw,24px); overflow-wrap: anywhere; }
@@ -77,3 +77,7 @@ html[data-theme="dark"] .store-staff-subtitle { color: #d3dbef; }
 html[data-theme="dark"] .store-staff-role { background: #1c2939; color: #a8b7d0; }
 html[data-theme="dark"] .store-staff-role.is-owner { background: #15301f; color: #7fd3a4; }
 html[data-theme="dark"] .store-staff-table a { color: #8fb8f0; }
+
+/* Average customer rating card */
+.store-detail-stats strong.store-detail-rating { display: flex; align-items: center; gap: 6px; }
+.store-detail-stats strong.store-detail-rating > span { display: inline; color: #e8a317; font-size: .9em; }
