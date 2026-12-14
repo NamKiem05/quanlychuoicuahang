@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { savedPasswordMask } from "./saved-password";
 import { encryptSmtpPassword, makeSmtpTransport, readSmtpSettings } from "@/lib/email/smtp";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 type Result = { error?: string; success?: string } | null;
 async function authorize() { await requirePlatformPermission(await createClient(), "system.manage"); }
@@ -40,6 +41,7 @@ export async function saveEmailSettings(_previous: Result, form: FormData): Prom
     const encrypted = password ? encryptSmtpPassword(password) : current!.password_ciphertext;
     const { error } = await createAdminClient().from("platform_email_settings").upsert({ id: true, smtp_host: host, smtp_port: port, smtp_username: username, password_ciphertext: encrypted, sender_email: email, sender_name: name, updated_at: new Date().toISOString() });
     if (error) return { error: "Chưa lưu được cấu hình email. Hãy kiểm tra migration và kết nối." };
+    await recordAdminActivity(await createClient(), "setting.email", { type: "setting", label: "Email gửi đi" }, { host, port, sender: email, password_changed: Boolean(password) });
     revalidatePath("/admin/settings/email");
     revalidatePath("/admin/settings");
     return { success: "Đã lưu cấu hình SMTP. Bạn có thể gửi email thử bên dưới." };

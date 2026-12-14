@@ -31,6 +31,7 @@ const protections: Protection[] = [
   { title: "Đăng xuất mọi thiết bị", detail: "Khi đăng xuất và khi đặt lại mật khẩu, mọi phiên của tài khoản đều bị thu hồi.", state: "on" },
   { title: "Phân quyền nhân viên nền tảng", detail: "Nhân viên chỉ thấy các trang theo vai trò được cấp.", state: "on", href: "/admin/roles" },
   { title: "Nhật ký thay đổi dữ liệu", detail: "Ai đã sửa tài khoản ngân hàng, giá món, cấu hình quán, nhân viên, mã khuyến mãi, gói và cấu hình hệ thống, kèm giá trị trước và sau; ghi trong database, lưu 180 ngày.", state: "on", href: "/admin/security/data-log" },
+  { title: "Nhật ký thao tác nhân viên", detail: "Mọi thao tác của quản trị viên và nhân viên GrowDesk trong trang quản trị: ai làm, lúc nào, trên cửa hàng hay tài khoản nào, từ thiết bị và IP nào; lưu 365 ngày.", state: "on", href: "/admin/security/staff-activity" },
   { title: "Nhật ký quản trị", detail: "Ghi lại thay đổi quyền, tài khoản và cửa hàng do quản trị viên thực hiện (bên dưới).", state: "on" },
   { title: "Theo dõi truy cập bị từ chối", detail: "Yêu cầu 401/403 tới các route được giám sát, theo thời gian và theo route.", state: "on", href: "/admin/monitoring/security" },
   { title: "Giới hạn đăng nhập sai và gửi email", detail: "Do Supabase Auth áp dụng theo tài khoản, dự án và địa chỉ IP.", state: "provider", href: "https://supabase.com/docs/guides/auth/rate-limits", external: true },

@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function completedAt(value: FormDataEntryValue | null) {
@@ -26,6 +27,7 @@ export async function recordBackup(form: FormData) {
   if (!["database", "images", "store_files", "other"].includes(scope) || !["success", "failed"].includes(result) || !["not_checked", "passed", "failed"].includes(integrity) || (result === "failed" && integrity === "passed") || !completed || reference.length < 1 || reference.length > 160 || notes.length > 1000) redirect("/admin/backups?message=invalid");
   const { error } = await supabase.from("backup_records").insert({ scope, result, integrity_result: integrity, reference, notes, completed_at: completed, recorded_by: userId });
   if (error) redirect("/admin/backups?message=failed");
+  await recordAdminActivity(supabase, "backup.record", { type: "backup", label: reference }, { scope, result });
   revalidatePath("/admin/backups");
   redirect("/admin/backups?message=backup-recorded");
 }
@@ -42,6 +44,7 @@ export async function recordRestore(form: FormData) {
   if (backup.error || !backup.data || backup.data.result !== "success") redirect("/admin/backups?message=invalid-backup");
   const { error } = await supabase.from("backup_restore_records").insert({ backup_id: id, target, result, completed_at: completed, notes, recorded_by: userId });
   if (error) redirect("/admin/backups?message=failed");
+  await recordAdminActivity(supabase, "backup.restore", { type: "backup", id }, { target, result });
   revalidatePath("/admin/backups");
   redirect("/admin/backups?message=restore-recorded");
 }

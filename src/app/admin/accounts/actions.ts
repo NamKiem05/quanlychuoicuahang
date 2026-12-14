@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { accountsHref, parseAccountFilters } from "./filters";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type AdminClient = ReturnType<typeof createAdminClient>;
@@ -44,7 +45,12 @@ async function logAccountAction(admin: AdminClient, actor: { id: string; email: 
     action,
   });
   if (error) console.error("admin_account_audit insert failed", action, error.code);
+  await recordAdminActivity(await createClient(), `account.${activityNames[action]}`, { type: "account", id: target.id, label: target.email ?? null });
 }
+
+const activityNames: Record<AuditAction, string> = {
+  created: "create", profile_updated: "update", suspended: "lock", reactivated: "unlock", mfa_removed: "remove_two_factor", email_changed: "change_email",
+};
 
 /** Where an account action returns to: the account page, or the list with its filters and page. */
 function resultHref(formData: FormData, userId: string, message: string) {

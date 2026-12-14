@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { invoiceUuid, validInvoiceDay } from "@/lib/admin/invoices";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 export async function createInvoice(formData: FormData) {
   const supabase = await createClient();
@@ -22,6 +23,7 @@ export async function createInvoice(formData: FormData) {
     requested_payment: id, issue_on: issue, due_date: due, service_description: description, note,
   });
   if (error || !data) redirect(`/admin/invoices/new?payment=${id}&message=failed`);
+  await recordAdminActivity(supabase, "invoice.create", { type: "invoice", id: String(data) }, { payment: id });
   revalidatePath("/admin/invoices");
   revalidatePath("/merchant-plan");
   redirect(`/admin/invoices/${data}?message=issued`);
@@ -35,6 +37,7 @@ export async function cancelInvoice(formData: FormData) {
   if (reason.length < 5 || reason.length > 500) redirect(`/admin/invoices/${id}?message=invalid`);
   const { error } = await supabase.rpc("admin_cancel_service_invoice", { requested_invoice: id, reason });
   if (error) redirect(`/admin/invoices/${id}?message=failed`);
+  await recordAdminActivity(supabase, "invoice.cancel", { type: "invoice", id }, { reason });
   revalidatePath("/admin/invoices");
   revalidatePath("/merchant-plan");
   revalidatePath(`/admin/invoices/${id}`);
@@ -60,6 +63,7 @@ export async function recordInvoiceTransfer(formData: FormData) {
     requested_invoice: id, amount: Number(rawAmount), paid_on: `${paidAt}+07:00`, reference, note,
   });
   if (error) redirect(`${path}?message=${error.code === "23505" ? "duplicate-transfer" : "transfer-failed"}`);
+  await recordAdminActivity(supabase, "invoice.record_transfer", { type: "invoice", id }, { amount_vnd: Number(rawAmount), reference });
   revalidatePath("/admin/invoices");
   revalidatePath(path);
   revalidatePath("/merchant-plan");

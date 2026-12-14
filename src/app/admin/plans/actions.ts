@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { isPlanCode, isPlanFeature } from "@/lib/merchant-plans";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 const back = (message: string, code?: string) => `/admin/plans?message=${message}${code ? `#plan-${code}` : ""}`;
 
@@ -62,6 +63,7 @@ export async function saveServicePlan(formData: FormData) {
   // 23514: a plan on sale needs a price of at least 1.000₫ (checked by the database).
   if (result.error?.code === "23514") redirect(back("price-too-low", original || undefined));
   if (result.error || !result.data) redirect(back("failed", original || undefined));
+  await recordAdminActivity(supabase, original ? "plan.update" : "plan.create", { type: "plan", id: code, label: name }, { price_vnd: price, billing_months: months });
   refresh();
   redirect(back(original ? "saved" : "created", code));
 }
@@ -105,6 +107,7 @@ export async function changeServicePlanStatus(formData: FormData) {
     const current = await supabase.from("service_plans").select("status").eq("code", code).maybeSingle();
     redirect(back(!current.data ? "not-found" : operation === "delete" ? "not-draft" : "failed", current.data ? code : undefined));
   }
+  await recordAdminActivity(supabase, `plan.${operation}`, { type: "plan", id: code });
   refresh();
   redirect(back(operation === "delete" ? "deleted" : "status-changed", operation === "delete" ? undefined : code));
 }

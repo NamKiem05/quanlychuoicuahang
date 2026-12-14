@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { resolveCname, resolveTxt } from "node:dns/promises";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 function storeListRedirect(formData: FormData, message: string) {
   const params = new URLSearchParams({ message });
@@ -33,6 +34,7 @@ export async function updateStoreStatus(formData: FormData) {
   });
 
   if (error) redirect(storeListRedirect(formData, "status-update-failed"));
+  await recordAdminActivity(supabase, "store.status", { type: "store", id: storeId, storeId }, { to: status });
   revalidatePath("/admin");
   revalidatePath("/admin/stores");
   revalidatePath("/");
@@ -51,6 +53,7 @@ export async function updateAdminStoreProfile(formData: FormData) {
   if (name.length < 2 || name.length > 120 || phone.length > 30 || address.length > 255 || description.length > 2000) redirect(`/admin/stores/${id}/edit?message=invalid`);
   const { data, error } = await supabase.from("stores").update({ name, phone: phone || null, address: address || null, description }).eq("id", id).select("id, slug").maybeSingle();
   if (error || !data) redirect(`/admin/stores/${id}/edit?message=failed`);
+  await recordAdminActivity(supabase, "store.update", { type: "store", id, label: name, storeId: id }, { fields: ["name", "phone", "address", "description"] });
   revalidatePath("/admin/stores");
   revalidatePath(`/admin/stores/${id}`);
   revalidatePath(`/${data.slug}`);
@@ -64,9 +67,11 @@ export async function deleteAdminStore(formData: FormData) {
   const id = String(formData.get("store_id") ?? "");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) redirect("/admin/stores");
   const { error } = await supabase.rpc("admin_delete_empty_store", { requested_store_id: id, confirmation_name: String(formData.get("confirmation_name") ?? "") });
+  const deletedName = String(formData.get("confirmation_name") ?? "").slice(0, 120);
   if (error) redirect(`/admin/stores/${id}/delete?message=${error.code === "23503" ? "has-records" : error.code === "22023" ? "confirmation" : "failed"}`);
   revalidatePath("/admin");
   revalidatePath("/admin/stores");
+  await recordAdminActivity(supabase, "store.delete", { type: "store", id, label: deletedName });
   revalidatePath("/", "layout");
   redirect("/admin/stores?message=store-deleted");
 }
@@ -103,6 +108,7 @@ export async function updateAdminReviewStatus(formData: FormData) {
     .maybeSingle();
 
   if (error || !review) redirect(`/admin/reviews?message=review-status-failed${view}`);
+  await recordAdminActivity(supabase, `review.${decision}`, { type: "review", id: reviewId });
   revalidatePath("/admin");
   revalidatePath("/admin/reviews");
   revalidatePath("/", "layout");
@@ -127,6 +133,7 @@ export async function removeAdminStoreDomain(formData: FormData) {
     .maybeSingle();
 
   if (error || !deletedDomain) redirect("/admin/domains?message=domain-remove-failed");
+  await recordAdminActivity(supabase, "domain.remove", { type: "domain", id: domainId });
   revalidatePath("/admin/domains");
   revalidatePath("/dashboard/domains");
   redirect("/admin/domains?message=domain-removed");
@@ -164,6 +171,7 @@ export async function checkAdminDomain(domainId: string, _previous: AdminDomainC
       if (updateError || !updated) return { ...result, message: "DNS hợp lệ nhưng không cập nhật được trạng thái xác minh." };
     } catch { return { ...result, message: "DNS hợp lệ nhưng máy chủ chưa thể cập nhật trạng thái xác minh." }; }
   }
+  await recordAdminActivity(supabase, "domain.verify", { type: "domain", id: domain.id, label: domain.hostname });
   revalidatePath("/admin/domains");
   revalidatePath("/dashboard/domains");
   return { ...result, success: true, message: "DNS hợp lệ và tên miền đã được xác minh. HTTPS cần được cấu hình riêng tại hosting." };

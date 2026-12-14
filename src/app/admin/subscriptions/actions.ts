@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -28,6 +29,7 @@ export async function grantPlanTime(formData: FormData) {
   if (error) {
     redirect(`${path}?message=${error.message.includes("billing owner") ? "grant-no-owner-failed" : error.message.includes("invalid") ? "grant-invalid" : "grant-failed"}#tang-thoi-gian`);
   }
+  await recordAdminActivity(supabase, "plan.grant_time", { type: "store", id: storeId, storeId }, { plan, days: Number(rawDays), reason });
   revalidatePath(path);
   revalidatePath("/admin/subscriptions");
   revalidatePath("/admin/plan-payments");

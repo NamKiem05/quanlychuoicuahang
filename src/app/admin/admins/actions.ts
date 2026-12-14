@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 function adminsRedirect(message: string) {
   return "/admin/admins?message=" + encodeURIComponent(message);
@@ -37,7 +38,7 @@ function refreshAdminLists() {
 }
 
 export async function grantPlatformAdmin(formData: FormData) {
-  const { adminClient } = await getProvisioningAdmin();
+  const { supabase, adminClient } = await getProvisioningAdmin();
   const email = readAdminEmail(formData);
   if (!email) redirect(rolesRedirect("admin-invalid-email"));
   let matchedUser: { id: string; app_metadata: Record<string, unknown> } | null = null;
@@ -56,6 +57,7 @@ export async function grantPlatformAdmin(formData: FormData) {
   if (error?.message?.includes("scoped_role_must_be_removed")) redirect(rolesRedirect("remove-scoped-first"));
   if (error?.message === "dedicated_admin_account_required") redirect(rolesRedirect("admin-merchant-account-invalid"));
   if (error) redirect(rolesRedirect("admin-grant-failed"));
+  await recordAdminActivity(supabase, "staff.grant_admin", { type: "staff", id: matchedUser.id, label: email });
   refreshAdminLists();
   redirect(rolesRedirect("admin-granted"));
 }
@@ -76,13 +78,14 @@ export async function assignStaffRole(formData: FormData) {
   if (result.error) {
     redirect(back(result.error.code === "PGRST202" ? "role-migration" : result.error.message.includes("full admin") ? "role-full-admin" : result.error.message.includes("invalid") ? "role-invalid" : "role-failed"));
   }
+  await recordAdminActivity(supabase, "staff.role", { type: "staff", id: targetId }, { to: role || "(gỡ vai trò)" });
   refreshAdminLists();
   revalidatePath(`/admin/admins/${targetId}`);
   redirect(back(role ? "role-assigned" : "role-removed"));
 }
 
 export async function revokePlatformAdmin(formData: FormData) {
-  const { userId: actorId, adminClient } = await requirePlatformAdmin();
+  const { userId: actorId, supabase, adminClient } = await requirePlatformAdmin();
   const targetId = String(formData.get("user_id") ?? "").trim();
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetId)) {
     redirect(adminsRedirect("admin-invalid-target"));
@@ -103,6 +106,7 @@ export async function revokePlatformAdmin(formData: FormData) {
     .select("user_id")
     .maybeSingle();
   if (error || !removedAdmin) redirect(adminsRedirect("admin-revoke-failed"));
+  await recordAdminActivity(supabase, "staff.revoke_admin", { type: "staff", id: targetId });
 
   revalidatePath("/admin/admins");
   revalidatePath("/admin/accounts");
@@ -111,7 +115,7 @@ export async function revokePlatformAdmin(formData: FormData) {
 }
 
 export async function updatePlatformAdminProfile(formData: FormData) {
-  const { adminClient } = await requirePlatformAdmin();
+  const { supabase, adminClient } = await requirePlatformAdmin();
   const targetId = String(formData.get("user_id") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
@@ -121,6 +125,7 @@ export async function updatePlatformAdminProfile(formData: FormData) {
   if (userError || !user.user || user.user.app_metadata?.account_kind !== "platform_admin") redirect(`/admin/admins/${targetId}?message=failed`);
   const { error } = await adminClient.from("profiles").upsert({ id: targetId, display_name: name, phone: phone || null });
   if (error) redirect(`/admin/admins/${targetId}?message=failed`);
+  await recordAdminActivity(supabase, "staff.update", { type: "staff", id: targetId, label: user.user.email ?? name });
   refreshAdminLists();
   revalidatePath(`/admin/admins/${targetId}`);
   redirect(`/admin/admins/${targetId}?message=updated`);

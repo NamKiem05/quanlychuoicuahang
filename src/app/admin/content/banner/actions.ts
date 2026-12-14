@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { announcementTones, isSafeAnnouncementLink } from "@/lib/platform-content";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 const page = "/admin/content/banner";
 const localTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -40,6 +41,7 @@ export async function saveAnnouncement(form: FormData) {
     is_enabled: isEnabled, message, tone, link_url: linkUrl || null, link_label: linkLabel || null, starts_at: startsAt, ends_at: endsAt,
   }).eq("id", true).select("id").maybeSingle();
   if (error || !data) redirect(`${page}?message=failed`);
+  await recordAdminActivity(supabase, "content.banner", { type: "content", label: message || "(tắt thanh thông báo)" }, { enabled: isEnabled });
   revalidatePath(page);
   revalidatePath("/");
   redirect(`${page}?message=saved`);

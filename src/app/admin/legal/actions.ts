@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { validateLegalContent } from "@/lib/legal/content";
 import { legalErrorMessage } from "@/lib/legal/documents";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 /*
  * Admin actions of the legal module. The editor calls them directly (not through a form post), so
@@ -74,6 +75,7 @@ export async function discardLegalDraft(input: { documentId: string; expectedUpd
     expected_updated_at: input.expectedUpdatedAt,
   });
   if (result.error) return fail(legalErrorMessage(result.error));
+  await recordAdminActivity(supabase, "legal.discard_draft", { type: "legal", id: input.documentId });
   refresh(input.documentId);
   return { ok: true };
 }
@@ -84,6 +86,7 @@ export async function restoreLegalVersion(input: { documentId: string; versionId
   const result = await supabase.rpc("admin_restore_legal_version", { source_version: input.versionId });
   const row = (result.data as { version_id: string; updated_at: string }[] | null)?.[0];
   if (result.error || !row) return fail(legalErrorMessage(result.error));
+  await recordAdminActivity(supabase, "legal.restore", { type: "legal", id: input.documentId }, { version: input.versionId });
   refresh(input.documentId);
   return { ok: true, versionId: row.version_id, updatedAt: row.updated_at };
 }
@@ -126,6 +129,7 @@ export async function publishLegalDraft(input: {
     if (notice.error) notifyError = legalErrorMessage(notice.error);
     else revalidatePath("/dashboard/notifications");
   }
+  await recordAdminActivity(supabase, "legal.publish", { type: "legal", id: input.documentId }, { version_number: row.version_number, level: input.level, reacceptance, notified: input.notify === true && !notifyError, summary });
   refresh(input.documentId);
   return { ok: true, versionId: row.version_id, versionNumber: row.version_number, effectiveAt: row.effective_at, notifyError };
 }
@@ -135,6 +139,7 @@ export async function notifyLegalVersion(input: { documentId: string; versionId:
   const supabase = await adminClient();
   const result = await supabase.rpc("admin_notify_legal_version", { target_version: input.versionId });
   if (result.error) return fail(legalErrorMessage(result.error));
+  await recordAdminActivity(supabase, "legal.notify", { type: "legal", id: input.documentId }, { version: input.versionId });
   refresh(input.documentId);
   revalidatePath("/dashboard/notifications");
   return { ok: true };
@@ -162,6 +167,7 @@ export async function updateLegalDocument(input: {
     new_status: input.status,
   });
   if (result.error) return fail(legalErrorMessage(result.error));
+  await recordAdminActivity(supabase, "legal.update", { type: "legal", id: input.documentId, label: title }, { status: input.status, requires_acceptance: input.requiresAcceptance === true });
   refresh(input.documentId);
   return { ok: true };
 }

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 /*
  * Reconciliation of plan payments (money received without a plan in force). The database functions
@@ -36,6 +37,7 @@ export async function activatePlanPayment(formData: FormData) {
       : error.message.includes("upgrade quote expired") ? "review-upgrade-expired-failed"
         : error.message.includes("not awaiting review") ? "review-already-done-failed" : "review-failed"}#doi-soat`);
   }
+  await recordAdminActivity(supabase, "payment.activate", { type: "payment", id: paymentId }, { note });
   done("review-activated");
 }
 
@@ -60,5 +62,6 @@ export async function resolvePlanMoney(formData: FormData) {
     redirect(`${path}?message=${error.code === "23505" || error.message.includes("not awaiting review") ? "review-already-done-failed"
       : error.message.includes("exceeds") ? "review-refund-too-large-failed" : "review-failed"}#doi-soat`);
   }
+  await recordAdminActivity(supabase, `payment.${action === "refunded" ? "refund" : "dismiss"}`, { type: "payment", id: ref }, { kind, amount_vnd: amount, note });
   done(action === "refunded" ? "review-refunded" : "review-dismissed");
 }

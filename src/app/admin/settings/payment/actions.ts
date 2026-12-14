@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { getMerchantPlanWebhookSecret, getPlatformBankAccount } from "@/lib/merchant-billing";
 import { getVnpayConfig } from "@/lib/payments/vnpay";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 type Result = { success?: string; error?: string } | null;
 
@@ -23,6 +24,7 @@ export async function savePaymentSettings(_previous: Result, form: FormData): Pr
     : { sepay_enabled: enabled, updated_at: new Date().toISOString() };
   const { data, error } = await supabase.from("platform_payment_settings").update(values).eq("id", true).select("id").maybeSingle();
   if (error || !data) return { error: "Chưa lưu được cấu hình thanh toán. Kiểm tra migration và quyền quản trị." };
+  await recordAdminActivity(supabase, "setting.payment", { type: "setting", label: "Thanh toán gói" }, { sepay: enabled, vnpay: vnpayEnabled });
   revalidatePath("/admin/settings"); revalidatePath("/merchant-plan");
   const methods = [enabled && "chuyển khoản QR", vnpayEnabled && "VNPay"].filter(Boolean).join(" và ");
   return { success: methods ? `Đã lưu. Chủ cửa hàng có thể thanh toán gói qua ${methods}.` : "Đã tắt tạo yêu cầu thanh toán mới. Các giao dịch đang chờ vẫn được đối soát." };

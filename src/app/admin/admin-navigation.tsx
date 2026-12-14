@@ -67,6 +67,7 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
       { label: "Phát hiện tấn công", href: "/admin/security/detection" },
       { label: "Trung tâm cảnh báo", href: "/admin/security/alerts" },
       { label: "Nhật ký thay đổi dữ liệu", href: "/admin/security/data-log" },
+      { label: "Nhật ký thao tác nhân viên", href: "/admin/security/staff-activity" },
     ] },
     { href: "/admin/backups", label: "Sao lưu & khôi phục", icon: "database" },
     { label: "Nhân viên & phân quyền", icon: "admins", children: [

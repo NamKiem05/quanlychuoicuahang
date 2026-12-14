@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { platformSocialPatterns } from "@/lib/platform-settings";
+import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 type Result = { error?: string; success?: string } | null;
 async function uploadAsset(supabase: Awaited<ReturnType<typeof createClient>>, file: File, kind: "logo" | "favicon") {
@@ -48,6 +49,7 @@ export async function saveGeneralSettings(_previous: Result, form: FormData): Pr
   } catch (error) { return { error: error instanceof Error ? error.message : "Không tải được ảnh." }; }
   const { data, error } = await supabase.from("platform_general_settings").update(fields).eq("id", true).select("id").maybeSingle();
   if (error || !data) return { error: "Chưa lưu được cấu hình. Hãy kiểm tra migration và quyền quản trị." };
+  await recordAdminActivity(supabase, "setting.general", { type: "setting", label: "Cấu hình chung" });
   revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
   return { success: "Đã lưu cấu hình chung." };
