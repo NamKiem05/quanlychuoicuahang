@@ -8,17 +8,18 @@ import { createClient, isSocialLoginEnabled, setRememberLogin } from "@/lib/supa
 import { isPlanCode } from "@/lib/merchant-plans";
 import { loginDestination, resolveLoginDestination } from "@/lib/auth/login-destination";
 import { checkSignIn, reportSignIn } from "./security-actions";
+import { LockDialog } from "../lock-dialog";
 
-/** Sign-in log entry; waits at most 3 s so a slow log never holds the visitor back. */
+/** Sign-in log entry; waits at most 3 s so a slow log never holds the visitor back. A failure returns the seconds of a lock it caused. */
 function logSignIn(...args: Parameters<typeof reportSignIn>) {
-  return Promise.race([reportSignIn(...args).catch(() => undefined), new Promise((done) => setTimeout(done, 3000))]);
+  return Promise.race([reportSignIn(...args).catch(() => 0), new Promise<number>((done) => setTimeout(() => done(0), 3000))]);
 }
 
-/** Minutes the visitor must wait after too many failed attempts; 0 if the check is slow or fails. */
-function lockMinutes(method: "password" | "email_code", email: string) {
+/** Seconds the visitor must wait after too many failed attempts; 0 if the check is slow or fails. */
+function lockSeconds(method: "password" | "email_code", email: string) {
   return Promise.race([checkSignIn(method, email).catch(() => 0), new Promise<number>((done) => setTimeout(() => done(0), 3000))]);
 }
-const lockedMessage = (minutes: number) => `Bạn đã nhập sai nhiều lần. Vui lòng thử lại sau ${minutes} phút.`;
+const lockedMessage = "Bạn đã nhập sai nhiều lần nên đăng nhập tạm bị khóa để bảo vệ tài khoản. Vui lòng chờ hết thời gian bên dưới.";
 
 function failureReason(error: { status?: number; code?: string }) {
   if (error.code === "invalid_credentials") return "invalid_credentials";
@@ -64,6 +65,8 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
   const [showPassword, setShowPassword] = useState(false);
   const [rememberLogin, setRememberLoginChecked] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark" | undefined>();
+  const [lock, setLock] = useState<{ seconds: number; id: number } | null>(null);
+  const lockFor = (seconds: number) => { setErrorMessage(""); setLock((current) => ({ seconds, id: (current?.id ?? 0) + 1 })); };
   const [errorMessage, setErrorMessage] = useState(
     callbackError === "facebook-signin-failed" || callbackError === "oauth-failed"
       ? "Chưa đăng nhập được bằng Facebook. Hãy thử lại hoặc dùng email và mật khẩu."
@@ -196,12 +199,13 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
     inFlight.current = true;
     setIsSubmitting(true);
     try {
-      const wait = await lockMinutes("email_code", otpEmail);
-      if (wait > 0) { setErrorMessage(lockedMessage(wait)); return; }
+      const wait = await lockSeconds("email_code", otpEmail);
+      if (wait > 0) { lockFor(wait); return; }
       setRememberLogin(mode === "signup" || rememberLogin);
       const { data, error } = await supabase.auth.verifyOtp({ email: otpEmail, token: otp, type: "email" });
       if (error || !data.session) {
-        void logSignIn("failed", "email_code", otpEmail, error ? failureReason(error) : "other");
+        const locked = await logSignIn("failed", "email_code", otpEmail, error ? failureReason(error) : "other");
+        if (locked > 0) { setOtp(""); lockFor(locked); return; }
         setErrorMessage(error?.status === 429 || error?.code === "over_request_rate_limit"
           ? "Bạn đã thử quá nhiều lần. Hãy chờ một lúc rồi thử lại."
           : error && (error.status === 0 || (error.status ?? 0) >= 500)
@@ -300,12 +304,12 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
         }
         userId = data.session.user.id;
       } else {
-        const wait = await lockMinutes("password", address);
-        if (wait > 0) { setErrorMessage(lockedMessage(wait)); return; }
+        const wait = await lockSeconds("password", address);
+        if (wait > 0) { lockFor(wait); return; }
         setRememberLogin(rememberLogin);
         const { data, error } = await supabase.auth.signInWithPassword({ email: address, password });
-        if (error) void logSignIn("failed", "password", address, failureReason(error));
-        else await logSignIn("success", "password");
+        const locked = await logSignIn(error ? "failed" : "success", "password", error ? address : undefined, error ? failureReason(error) : undefined);
+        if (error && locked > 0) { setPassword(""); lockFor(locked); return; }
         if (error?.code === "email_not_confirmed") {
           // Correct password but the email was never verified: send a fresh code and ask for it.
           inFlight.current = false;
@@ -465,6 +469,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
               <button type="button" className="store-auth-text-button" disabled={isBusy} onClick={() => changeMode(signingUp ? "signin" : "signup")}>{signingUp ? "Đăng nhập" : "Tạo tài khoản"}</button>
             </p>
             <Link className="store-auth-back" href="/">← Về trang giới thiệu</Link>
+            {lock && <LockDialog key={lock.id} seconds={lock.seconds} message={lockedMessage} onDone={() => setLock(null)} />}
             {otpEmail && <OtpDialog email={otpEmail} code={otp} onCodeChange={setOtp} busy={isBusy} submitting={isSubmitting} errorMessage={errorMessage} notice={notice} resendWait={resendWait} onSubmit={verifyCode} onResend={() => void resendConfirmation(otpEmail)} onClose={leaveCodeStep} />}
           </div>
         </section>

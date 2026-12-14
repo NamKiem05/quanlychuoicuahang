@@ -5,8 +5,11 @@ import { createClient } from "@/lib/supabase/client";
 import { resolveLoginDestination } from "@/lib/auth/login-destination";
 import { AuthIcon } from "../../auth-icon";
 import { checkTwoFactor, reportSignOut, reportTwoFactor } from "../security-actions";
+import { LockDialog } from "../../lock-dialog";
 
 const atMost3s = (work: Promise<unknown>) => Promise.race([work.catch(() => undefined), new Promise((done) => setTimeout(done, 3000))]);
+/** Seconds to wait from a lock check or a logged failure; 0 if it is slow or fails. */
+const lockWait = (work: Promise<number>) => Promise.race([work.catch(() => 0), new Promise<number>((done) => setTimeout(() => done(0), 3000))]);
 
 /** Asks for the 6-digit code of the account's authenticator app and upgrades the session to aal2. */
 export default function TwoFactorForm({ nextPath }: { nextPath: string | null }) {
@@ -17,6 +20,8 @@ export default function TwoFactorForm({ nextPath }: { nextPath: string | null })
   const [errorMessage, setErrorMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [lock, setLock] = useState<{ seconds: number; id: number } | null>(null);
+  const lockFor = (seconds: number) => { setCode(""); setErrorMessage(""); setLock((current) => ({ seconds, id: (current?.id ?? 0) + 1 })); };
   const inFlight = useRef(false);
 
   useEffect(() => {
@@ -39,11 +44,12 @@ export default function TwoFactorForm({ nextPath }: { nextPath: string | null })
     setErrorMessage("");
     try {
       // Too many wrong codes: wait before trying again (0 if the check is slow or fails).
-      const wait = await Promise.race([checkTwoFactor().catch(() => 0), new Promise<number>((done) => setTimeout(() => done(0), 3000))]);
-      if (wait > 0) { setCode(""); setErrorMessage(`Bạn đã nhập sai mã nhiều lần. Vui lòng thử lại sau ${wait} phút.`); return; }
+      const wait = await lockWait(checkTwoFactor());
+      if (wait > 0) { lockFor(wait); return; }
       const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
       if (error) {
-        void atMost3s(reportTwoFactor("failed"));
+        const locked = await lockWait(reportTwoFactor("failed"));
+        if (locked > 0) { lockFor(locked); return; }
         setCode("");
         setErrorMessage(error.status === 429
           ? "Bạn đã thử quá nhiều lần. Hãy chờ một lúc rồi thử lại."
@@ -90,6 +96,7 @@ export default function TwoFactorForm({ nextPath }: { nextPath: string | null })
           </button>
         </form>}
     <p className="store-auth-recovery-intro">Mất điện thoại hoặc đã xóa ứng dụng? Hãy liên hệ bộ phận hỗ trợ GrowDesk để được xác minh và gỡ xác thực hai lớp.</p>
+    {lock && <LockDialog key={lock.id} seconds={lock.seconds} message="Bạn đã nhập sai mã nhiều lần nên bước xác minh tạm bị khóa để bảo vệ tài khoản. Vui lòng chờ hết thời gian bên dưới." onDone={() => setLock(null)} />}
     <div className="store-auth-recovery-actions">
       <button className="store-auth-back" type="button" disabled={leaving} onClick={() => void signOut()}>Đăng xuất</button>
     </div>

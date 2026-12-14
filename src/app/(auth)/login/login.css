@@ -291,6 +291,10 @@
 .store-auth-otp-body h2 { margin: 22px 0 8px; font-size: 1.45rem; font-weight: 750; letter-spacing: -.01em; }
 .store-auth-otp-body > p { margin: 0; color: var(--auth-muted); font-size: 14px; line-height: 1.6; }
 .store-auth-otp-body > p strong { color: var(--auth-text); overflow-wrap: anywhere; }
+.store-auth-lock-icon { background: linear-gradient(145deg, #f97316, #c2410c); box-shadow: 0 14px 30px -12px #c2410c80; }
+.store-auth-lock-dialog .store-auth-otp-body > .store-auth-lock-clock { margin: 22px 0 18px; color: var(--auth-text); font-size: 3rem; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: .02em; line-height: 1; }
+.store-auth-lock-dialog .store-auth-otp-body > .store-auth-lock-note { max-width: 42ch; font-size: 13px; }
+.store-auth-lock-dialog:focus { outline: none; }
 .store-auth-otp-boxes { display: grid; grid-template-columns: repeat(var(--otp-length, 8), minmax(0, 46px)); justify-content: center; gap: 8px; width: 100%; margin: 26px 0 22px; padding: 0; border: 0; }
 .store-auth-otp-boxes legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .store-auth-otp-boxes input {

@@ -58,28 +58,28 @@ export async function recordSecurityEvent(entry: {
   }
 }
 
+const secondsLeft = (until: number) => Number.isFinite(until) && until > Date.now() ? Math.ceil((until - Date.now()) / 1000) : 0;
+
 /**
- * Temporary lock after repeated failures (202612140007): minutes left before this address or email
+ * Temporary lock after repeated failures (202612140007): seconds left before this address or email
  * may try again, or 0. Fails open: if the check cannot run, sign-in goes ahead as before.
  */
-export async function signInLockMinutes(email: string | null) {
+export async function signInLockSeconds(email: string | null) {
   try {
     const ip = clientIp(await headers());
     if (!ip && !email) return 0;
     const { data, error } = await createAdminClient().rpc("security_login_lock", { p_ip: ip, p_email: email?.trim().toLowerCase() ?? null });
-    const until = !error && Array.isArray(data) && data[0]?.locked_until ? Date.parse(data[0].locked_until) : NaN;
-    return Number.isFinite(until) && until > Date.now() ? Math.ceil((until - Date.now()) / 60_000) : 0;
+    return secondsLeft(!error && Array.isArray(data) && data[0]?.locked_until ? Date.parse(data[0].locked_until) : NaN);
   } catch {
     return 0;
   }
 }
 
 /** The same for wrong two-factor codes on one account. */
-export async function twoFactorLockMinutes(userId: string) {
+export async function twoFactorLockSeconds(userId: string) {
   try {
     const { data, error } = await createAdminClient().rpc("security_mfa_lock", { p_user: userId });
-    const until = !error && typeof data === "string" ? Date.parse(data) : NaN;
-    return Number.isFinite(until) && until > Date.now() ? Math.ceil((until - Date.now()) / 60_000) : 0;
+    return secondsLeft(!error && typeof data === "string" ? Date.parse(data) : NaN);
   } catch {
     return 0;
   }
