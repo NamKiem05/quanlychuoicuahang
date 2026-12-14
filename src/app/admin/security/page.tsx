@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { auditKindLabels, loadAdminAudit, type AuditKind } from "@/lib/admin/audit-log";
+import { changeLines, operationLabels, tableLabels } from "@/lib/security/data-change-labels";
 import "./security.css";
 
 export const metadata = { title: "Bảo mật | Quản trị" };
@@ -11,6 +12,14 @@ export const metadata = { title: "Bảo mật | Quản trị" };
 const pageSize = 25;
 const dayMs = 86_400_000;
 const clock = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
+
+type Task = { tone: "good" | "warning" | "critical"; title: string; detail: string; href: string; action: string };
+type Change = { id: number; occurred_at: string; table_name: string; operation: string; store_name: string | null; actor_email: string | null; actor_id: string | null; changes: Record<string, unknown> };
+
+function daysAgo(value: string, now: number) {
+  const days = Math.floor((now - Date.parse(value)) / dayMs);
+  return days <= 0 ? "Hôm nay" : days === 1 ? "Hôm qua" : `${days} ngày trước`;
+}
 
 type Protection = { title: string; detail: string; state: "on" | "provider" | "off"; href?: string; external?: boolean };
 /** What protects the platform today, as verified in the code; keep in sync when one is added. */
@@ -21,6 +30,7 @@ const protections: Protection[] = [
   { title: "Quản lý phiên đăng nhập", detail: "Xem thiết bị, IP của mọi phiên đang mở và đăng xuất từng phiên; người dùng tự đăng xuất máy khác.", state: "on", href: "/admin/security/sessions" },
   { title: "Đăng xuất mọi thiết bị", detail: "Khi đăng xuất và khi đặt lại mật khẩu, mọi phiên của tài khoản đều bị thu hồi.", state: "on" },
   { title: "Phân quyền nhân viên nền tảng", detail: "Nhân viên chỉ thấy các trang theo vai trò được cấp.", state: "on", href: "/admin/roles" },
+  { title: "Nhật ký thay đổi dữ liệu", detail: "Ai đã sửa tài khoản ngân hàng, giá món, cấu hình quán, nhân viên, mã khuyến mãi, gói và cấu hình hệ thống, kèm giá trị trước và sau; ghi trong database, lưu 180 ngày.", state: "on", href: "/admin/security/data-log" },
   { title: "Nhật ký quản trị", detail: "Ghi lại thay đổi quyền, tài khoản và cửa hàng do quản trị viên thực hiện (bên dưới).", state: "on" },
   { title: "Theo dõi truy cập bị từ chối", detail: "Yêu cầu 401/403 tới các route được giám sát, theo thời gian và theo route.", state: "on", href: "/admin/monitoring/security" },
   { title: "Giới hạn đăng nhập sai và gửi email", detail: "Do Supabase Auth áp dụng theo tài khoản, dự án và địa chỉ IP.", state: "provider", href: "https://supabase.com/docs/guides/auth/rate-limits", external: true },
@@ -40,14 +50,33 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
   const kind = typeof query.kind === "string" && Object.hasOwn(auditKindLabels, query.kind) ? (query.kind as AuditKind) : undefined;
   const now = new Date().getTime();
 
-  const [log, recent, admins, staff, rejected] = await Promise.all([
+  const since24h = new Date(now - dayMs).toISOString();
+  const [log, twoFactor, failed24, mfaFailed24, alertCounts, lastBackup, bankChanges, sensitive] = await Promise.all([
     loadAdminAudit({ client, db, kind, offset: (page - 1) * pageSize, limit: pageSize }),
-    loadAdminAudit({ client, db, since: new Date(now - 30 * dayMs).toISOString(), limit: 500 }),
-    db.from("platform_admins").select("user_id", { count: "exact", head: true }),
-    client.from("platform_staff_roles").select("user_id", { count: "exact", head: true }),
-    db.from("monitor_samples").select("id", { count: "exact", head: true }).eq("kind", "api").in("status", [401, 403]).gte("created_at", new Date(now - 7 * dayMs).toISOString()),
+    client.rpc("admin_staff_two_factor"),
+    db.from("security_events").select("id", { count: "exact", head: true }).eq("event", "login_failed").gte("occurred_at", since24h),
+    db.from("security_events").select("id", { count: "exact", head: true }).eq("event", "mfa_failed").gte("occurred_at", since24h),
+    client.rpc("admin_security_alert_counts"),
+    db.from("backup_records").select("completed_at").eq("result", "success").eq("scope", "database").order("completed_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("data_change_log").select("id", { count: "exact", head: true }).eq("table_name", "store_payment_methods").gte("occurred_at", new Date(now - 7 * dayMs).toISOString()),
+    client.rpc("admin_data_changes", { p_group: "sensitive", p_store: null, p_actor: null, p_offset: 0, p_limit: 6 }),
   ]);
   const show = (result: { count: number | null; error: unknown }) => (result.error ? "—" : (result.count ?? 0).toLocaleString("vi-VN"));
+  const staffFactors = twoFactor.error ? null : (twoFactor.data ?? []) as { user_id: string; has_factor: boolean }[];
+  const without2fa = staffFactors?.filter((row) => !row.has_factor).length ?? null;
+  const alerts = (alertCounts.data as { new_count: number; open_count: number }[] | null)?.[0] ?? null;
+  const backupAt = lastBackup.error ? undefined : lastBackup.data?.completed_at ?? null;
+  const backupDays = backupAt ? (now - Date.parse(backupAt)) / dayMs : null;
+  const recentChanges = (sensitive.data ?? []) as Change[];
+
+  const tasks: Task[] = [];
+  if (without2fa) tasks.push({ tone: "critical", title: `${without2fa} tài khoản quản trị chưa bật xác thực hai lớp`, detail: "Chưa thiết lập thì không vào được trang quản trị; nếu là tài khoản không còn dùng, hãy gỡ quyền.", href: "/admin/admins", action: "Xem nhân viên" });
+  if (alerts?.new_count) tasks.push({ tone: "critical", title: `${alerts.new_count} cảnh báo an ninh mới`, detail: "Chưa ai xem. Kiểm tra và đánh dấu đã xử lý.", href: "/admin/security/alerts?view=new", action: "Mở cảnh báo" });
+  if (!mfaFailed24.error && (mfaFailed24.count ?? 0) > 0) tasks.push({ tone: "warning", title: `${mfaFailed24.count} lần nhập sai mã hai lớp trong 24 giờ`, detail: "Đúng mật khẩu nhưng sai mã: mật khẩu của tài khoản đó có thể đã bị lộ.", href: "/admin/security/detection", action: "Xem chi tiết" });
+  if (backupAt === null) tasks.push({ tone: "critical", title: "Chưa ghi nhận bản sao lưu database nào", detail: "Chạy npm run db:backup-prod rồi ghi nhận ở trang Sao lưu.", href: "/admin/backups", action: "Sao lưu" });
+  else if (backupDays !== null && backupDays > 7) tasks.push({ tone: "critical", title: `Sao lưu database gần nhất đã ${Math.floor(backupDays)} ngày`, detail: "Gói Supabase hiện tại không tự sao lưu. Nên sao lưu ít nhất mỗi tuần.", href: "/admin/backups", action: "Sao lưu" });
+  else if (backupDays !== null && backupDays > 1) tasks.push({ tone: "warning", title: `Sao lưu database gần nhất: ${daysAgo(backupAt!, now)}`, detail: "Gói Supabase hiện tại không tự sao lưu.", href: "/admin/backups", action: "Sao lưu" });
+  if (!bankChanges.error && (bankChanges.count ?? 0) > 0) tasks.push({ tone: "warning", title: `${bankChanges.count} thay đổi tài khoản ngân hàng trong 7 ngày`, detail: "Đổi số tài khoản là cách chuyển hướng tiền khách trả. Hãy chắc là chủ quán tự đổi.", href: "/admin/security/data-log?group=bank", action: "Xem thay đổi" });
   const href = (next: { kind?: AuditKind; page?: number }) => {
     const params = new URLSearchParams();
     if (next.kind) params.set("kind", next.kind);
@@ -63,16 +92,38 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
         <div>
           <div className="dashboard-kicker">HỆ THỐNG / BẢO MẬT</div>
           <h1 className="admin-page-title">Quản lý bảo mật</h1>
-          <p>Các lớp bảo vệ đang có và nhật ký những gì quản trị viên đã thay đổi.</p>
+          <p>Tình trạng an ninh, việc cần làm, các lớp bảo vệ đang có và nhật ký những gì quản trị viên đã thay đổi.</p>
         </div>
-        <Link className="security-secondary" href="/admin/monitoring/security">Giám sát bảo mật →</Link>
+        <Link className="security-secondary" href="/admin/security/alerts">Trung tâm cảnh báo →</Link>
       </header>
 
       <section className="security-stats" aria-label="Chỉ số bảo mật">
-        <Link href="/admin/admins"><small>Quản trị viên</small><strong>{show(admins)}</strong><span>Toàn quyền nền tảng</span></Link>
-        <Link href="/admin/roles"><small>Nhân viên có vai trò</small><strong>{show(staff)}</strong><span>Quyền giới hạn theo vai trò</span></Link>
-        <a href="#nhat-ky"><small>Thay đổi quản trị</small><strong>{recent.events.length.toLocaleString("vi-VN")}{recent.more && "+"}</strong><span>30 ngày qua</span></a>
-        <Link href="/admin/monitoring/security?hours=168"><small>Truy cập bị từ chối</small><strong>{show(rejected)}</strong><span>401/403 trong 7 ngày</span></Link>
+        <Link href="/admin/admins"><small>Quản trị chưa bật 2 lớp</small><strong>{without2fa == null ? "—" : without2fa.toLocaleString("vi-VN")}</strong><span>{staffFactors ? `Trên ${staffFactors.length} tài khoản quản trị` : "Chỉ quản trị viên xem được"}</span></Link>
+        <Link href="/admin/security/detection"><small>Đăng nhập sai</small><strong>{show(failed24)}</strong><span>24 giờ qua</span></Link>
+        <Link href="/admin/security/alerts"><small>Cảnh báo chưa xử lý</small><strong>{alerts ? alerts.open_count.toLocaleString("vi-VN") : "—"}</strong><span>{alerts ? `${alerts.new_count} cảnh báo mới` : "Trung tâm cảnh báo"}</span></Link>
+        <Link href="/admin/backups"><small>Sao lưu database</small><strong>{backupAt === undefined ? "—" : backupAt ? daysAgo(backupAt, now) : "Chưa có"}</strong><span>Lần thành công gần nhất</span></Link>
+      </section>
+
+      <section className="security-panel" aria-labelledby="security-tasks">
+        <header><div><h2 id="security-tasks">Việc cần làm</h2><p>Tính từ dữ liệu hiện tại; xử lý xong thì mục tự biến mất.</p></div></header>
+        {tasks.length ? <ol className="security-log">{tasks.map((task) => <li key={task.title} data-tone={task.tone}>
+          <span className="security-kind">{task.tone === "critical" ? "Cần làm ngay" : "Nên xem"}</span>
+          <div className="security-log-copy"><b>{task.title}</b><small>{task.detail}</small></div>
+          <div className="security-log-meta"><Link href={task.href}>{task.action} →</Link></div>
+        </li>)}</ol> : <p className="security-empty">Không có việc gì cần làm lúc này.</p>}
+      </section>
+
+      <section className="security-panel" aria-labelledby="security-changes">
+        <header><div><h2 id="security-changes">Thay đổi nhạy cảm gần đây</h2><p>Tài khoản ngân hàng, nhân viên, gói, thanh toán gói và cấu hình hệ thống.</p></div><Link className="security-more" href="/admin/security/data-log">Xem tất cả →</Link></header>
+        {sensitive.error ? <p className="security-note is-error" role="alert">Không tải được nhật ký thay đổi. Cần chạy migration 202612140008_data_change_audit.sql.</p>
+          : recentChanges.length ? <ol className="security-log">{recentChanges.map((change) => {
+            const first = changeLines(change.operation, change.changes)[0];
+            return <li key={change.id} data-tone={change.table_name === "store_payment_methods" ? "warning" : "neutral"}>
+              <span className="security-kind">{tableLabels[change.table_name] ?? change.table_name}</span>
+              <div className="security-log-copy"><b>{operationLabels[change.operation] ?? change.operation}{change.store_name ? ` · ${change.store_name}` : ""}</b><small>{first ? `${first.label}: ${first.from !== null ? `${first.from} → ` : ""}${first.to}` : "—"}</small></div>
+              <div className="security-log-meta"><span>{change.actor_email ?? "Hệ thống"}</span><time dateTime={change.occurred_at}>{clock.format(new Date(change.occurred_at))}</time></div>
+            </li>;
+          })}</ol> : <p className="security-empty">Chưa có thay đổi nhạy cảm nào được ghi nhận.</p>}
       </section>
 
       <section className="security-panel" aria-labelledby="security-protections">

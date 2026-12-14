@@ -132,3 +132,27 @@ html[data-theme="dark"] .security-alerts small, html[data-theme="dark"] .securit
 html[data-theme="dark"] .security-alert-actions input { border-color: #2a3849; background: #0f1825; color: #d3dbef; }
 html[data-theme="dark"] .security-alert-actions button { background: #3a64b8; }
 html[data-theme="dark"] .security-alert-actions button.security-secondary-button { border-color: #2a3849; background: #142030; color: #c2d2e8; }
+
+/* Nhật ký thay đổi dữ liệu */
+.security-changes td { vertical-align: top; }
+.security-changes td:nth-child(1) { white-space: nowrap; }
+.security-changes td:last-child { min-width: 320px; }
+.security-system { color: #61768f; font-weight: 650; }
+.security-filter { margin: 6px 0 8px; color: #2f4867; font-size: 13px; }
+.security-filter a { margin-left: 4px; color: #1d5fd1; }
+.security-change-lines { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.security-change-lines li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 12.5px; line-height: 1.45; }
+.security-change-lines span { min-width: 110px; color: #61768f; font-weight: 650; }
+.security-change-lines del { color: #9a3b45; text-decoration: line-through; text-decoration-color: #e3a4ab; overflow-wrap: anywhere; }
+.security-change-lines ins { color: #0b6b47; text-decoration: none; font-weight: 650; overflow-wrap: anywhere; }
+.security-change-lines b { color: #2f4867; font-weight: 600; overflow-wrap: anywhere; }
+.security-change-lines i { color: #8a9bb0; font-style: normal; }
+.security-change-more { color: #61768f; }
+html[data-theme="dark"] .security-change-lines span, html[data-theme="dark"] .security-system, html[data-theme="dark"] .security-change-more { color: #9fb0c8; }
+html[data-theme="dark"] .security-change-lines del { color: #f3a0a8; text-decoration-color: #7a3a42; }
+html[data-theme="dark"] .security-change-lines ins { color: #7fd3a4; }
+html[data-theme="dark"] .security-change-lines b, html[data-theme="dark"] .security-filter { color: #c2d2e8; }
+.security-panel > header:has(> .security-more) { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.security-log-meta a { color: #1d5fd1; font-size: 13px; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.security-log-meta a:hover { text-decoration: underline; }
+html[data-theme="dark"] .security-log-meta a { color: #8fb8f0; }
