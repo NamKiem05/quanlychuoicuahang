@@ -39,6 +39,8 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/dashboard/staff", label: "Nhân viên & phân quyền", icon: "admins", ownerOnly: true },
     // Who handled which order and how much each one collected: owner only, like the staff page.
     { href: "/dashboard/staff-activity", label: "Hoạt động nhân viên", icon: "history", ownerOnly: true },
+    // Who changed prices, promotion codes, the bank account, store settings or staff (202612140014): owner only.
+    { href: "/dashboard/change-log", label: "Lịch sử thay đổi", icon: "pages", ownerOnly: true },
     // Who is in a shift, closing a forgotten shift, cash still to hand over (202612060009): owner only.
     { href: "/dashboard/shift-management", label: "Quản lý ca", icon: "calendar", ownerOnly: true, foodOnly: true, planFeature: "cash_shifts" },
     { href: "/dashboard/tickets", label: "Yêu cầu hỗ trợ", icon: "headset" },

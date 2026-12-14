@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { ownerChangeLines, ownerChangeTone, ownerChangeValue, ownerChangeVerb } from "../src/lib/store-change-log.ts";
+
+test("price update reads as old → new money", () => {
+  assert.deepEqual(ownerChangeLines("products", "update", { price_vnd: { old: 50000, new: 55000 } }),
+    [{ label: "Giá", from: "50.000đ", to: "55.000đ" }]);
+  assert.equal(ownerChangeTone("products", { price_vnd: {} }), "price");
+});
+
+test("values are translated, ids and images never shown raw", () => {
+  assert.equal(ownerChangeValue("products", "status", "archived"), "Đã ẩn");
+  assert.equal(ownerChangeValue("store_staff_invitations", "status", "pending"), "Chờ trả lời");
+  assert.equal(ownerChangeValue("store_members", "staff_role", "cashier"), "Thu ngân");
+  assert.equal(ownerChangeValue("products", "category_id", "6f1c2a8e-1b2c-4d3e-8f90-123456789abc"), "Đã chọn");
+  assert.equal(ownerChangeValue("products", "image_url", "https://example.com/a.webp"), "Có ảnh");
+  assert.equal(ownerChangeValue("stores", "order_hours", { mon: [] }), "Đã cập nhật");
+  assert.equal(ownerChangeValue("store_payment_methods", "is_enabled", false), "Không");
+});
+
+test("added rows skip empty values; staff rows use their own verbs", () => {
+  assert.deepEqual(ownerChangeLines("store_promotions", "insert", { code: "SALE10", usage_limit: null, discount_type: "percent" }),
+    [{ label: "Mã", from: null, to: "SALE10" }, { label: "Kiểu giảm", from: null, to: "Giảm theo %" }]);
+  assert.equal(ownerChangeVerb("store_members", "delete"), "Gỡ");
+  assert.equal(ownerChangeVerb("store_staff_invitations", "insert"), "Mời");
+  assert.equal(ownerChangeTone("store_payment_methods", {}), "sensitive");
+});
