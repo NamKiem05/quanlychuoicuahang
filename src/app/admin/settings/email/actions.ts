@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
+import { savedPasswordMask } from "./saved-password";
 import { encryptSmtpPassword, makeSmtpTransport, readSmtpSettings } from "@/lib/email/smtp";
 
 type Result = { error?: string; success?: string } | null;
@@ -28,7 +29,8 @@ export async function saveEmailSettings(_previous: Result, form: FormData): Prom
   const host = String(form.get("smtp_host") ?? "").trim().toLowerCase();
   const port = Number(form.get("smtp_port"));
   const username = String(form.get("smtp_username") ?? "").trim();
-  const password = String(form.get("smtp_password") ?? "").trim();
+  const rawPassword = String(form.get("smtp_password") ?? "");
+  const password = rawPassword === savedPasswordMask ? "" : rawPassword.trim();
   const email = String(form.get("sender_email") ?? "").trim();
   const name = String(form.get("sender_name") ?? "").trim();
   if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(host) || ![465, 587, 2525].includes(port) || !username || username.length > 254 || password.length > 1024 || !validEmail(email) || !name || name.length > 100 || /[\r\n]/.test(name)) return { error: "Hãy kiểm tra máy chủ, cổng, tài khoản và địa chỉ gửi." };
