@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { loadServicePlans, planByCode } from "@/lib/merchant-plans";
 import SidebarIcon from "@/components/ui/sidebar-icon";
+import { expiringPlanDays, expiringPlanOwners } from "@/lib/admin/expiring-plans";
 import "./subscriptions.css";
 
 export const metadata = { title: "Đăng ký dịch vụ | Quản trị" };
@@ -13,7 +14,7 @@ const dateFormatter = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", ti
 function date(value: string | null | undefined) { return value ? dateFormatter.format(new Date(value)) : "—"; }
 function isActive(value: string | null | undefined) { return Boolean(value && Date.parse(value) > Date.now()); }
 
-export default async function Subscriptions({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
+export default async function Subscriptions({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; expiring?: string }> }) {
   await connection();
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
   await requirePlatformPermission(supabase, "billing.view");
@@ -23,9 +24,13 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
   const search = typeof query.q === "string" ? query.q.trim().replace(/[^\p{L}\p{N}\s.-]/gu, "").slice(0, 60) : "";
   const page = typeof query.page === "string" && /^[1-9]\d{0,5}$/.test(query.page) ? Number(query.page) : 1;
   const start = (page - 1) * pageSize;
+  const expiring = query.expiring === String(expiringPlanDays);
+  const expiringOwners = expiring ? await expiringPlanOwners(supabase) : null;
   let request = createAdminClient().from("stores").select("id, name, slug, billing_owner_id", { count: "exact" }).order("created_at", { ascending: false }).order("id").range(start, start + pageSize - 1);
   if (search) request = request.or(`name.ilike.%${search}%,slug.ilike.%${search}%`);
-  const stores = await request;
+  // No owner matches → an id that cannot exist, so the list is empty instead of unfiltered.
+  if (expiring) request = request.in("billing_owner_id", expiringOwners?.size ? [...expiringOwners] : ["00000000-0000-0000-0000-000000000000"]);
+  const stores = expiring && expiringOwners === null ? { data: null, error: new Error("expiring"), count: null } : await request;
   // One query for every owner on this page (not one per store); the first row per owner is the latest plan.
   const ownerIds = [...new Set((stores.data ?? []).flatMap((store) => store.billing_owner_id ? [store.billing_owner_id] : []))];
   const payments = ownerIds.length ? await supabase.from("merchant_plan_payments").select("user_id, plan, paid_at, valid_until").in("user_id", ownerIds).eq("status", "approved").order("valid_until", { ascending: false }).order("plan", { ascending: false }).order("id") : null;
@@ -41,7 +46,7 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
   const rows = (stores.data ?? []).map((store) => store.billing_owner_id
     ? { store, payment: latestByOwner.get(store.billing_owner_id) ?? null, error: paymentsFailed }
     : { store, payment: null, error: false });
-  function pageHref(next: number) { const params = new URLSearchParams({ page: String(next) }); if (search) params.set("q", search); return `/admin/subscriptions?${params}`; }
+  function pageHref(next: number) { const params = new URLSearchParams({ page: String(next) }); if (search) params.set("q", search); if (expiring) params.set("expiring", String(expiringPlanDays)); return `/admin/subscriptions?${params}`; }
   const total = stores.count ?? 0;
   return <main className="admin-content subscriptions-page subscriptions-list">
     <header className="subscriptions-list-heading">
@@ -50,10 +55,13 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
     </header>
     <form className="subscriptions-filter" method="get" role="search">
       <label><span>Tìm cửa hàng</span><span className="subscriptions-search-field"><SidebarIcon name="search" /><input type="search" name="q" defaultValue={search} maxLength={60} placeholder="Tên hoặc đường dẫn cửa hàng" /></span></label>
-      <button type="submit">Tìm kiếm</button>{search && <Link href="/admin/subscriptions">Xóa lọc</Link>}
+      {expiring && <input type="hidden" name="expiring" value={expiringPlanDays} />}
+      <button type="submit">Tìm kiếm</button>
+      <Link className="subscriptions-expiring-toggle" href={expiring ? "/admin/subscriptions" : `/admin/subscriptions?expiring=${expiringPlanDays}`} aria-pressed={expiring}>{expiring ? "✓ " : ""}Hết hạn trong {expiringPlanDays} ngày</Link>
+      {(search || expiring) && <Link href="/admin/subscriptions">Xóa lọc</Link>}
     </form>
     <section className="subscriptions-panel"><div className="subscriptions-panel-heading"><span className="subscriptions-panel-icon" aria-hidden="true"><SidebarIcon name="store" /></span><div><h2>Danh sách cửa hàng</h2><p>Chọn cửa hàng để xem lịch sử gói và giao dịch.</p></div>{!stores.error && <span className="subscriptions-count">{total.toLocaleString("vi-VN")} cửa hàng</span>}</div>
-      {stores.error ? <p className="subscriptions-empty" role="alert">Không tải được danh sách. Kiểm tra quyền truy cập và migration gói dịch vụ.</p> : rows.length === 0 ? <p className="subscriptions-empty">{search ? "Không tìm thấy cửa hàng phù hợp." : "Chưa có cửa hàng nào."}</p> : <div className="subscriptions-scroll"><table><thead><tr><th>Cửa hàng</th><th>Gói gần nhất</th><th>Trạng thái</th><th>Thanh toán gần nhất</th><th>Ngày hết hạn</th><th><span className="sr-only">Thao tác</span></th></tr></thead><tbody>{rows.map(({ store, payment, error }) => {
+      {stores.error ? <p className="subscriptions-empty" role="alert">Không tải được danh sách. Kiểm tra quyền truy cập và migration gói dịch vụ.</p> : rows.length === 0 ? <p className="subscriptions-empty">{expiring ? `Không có cửa hàng nào hết hạn gói trong ${expiringPlanDays} ngày tới.` : search ? "Không tìm thấy cửa hàng phù hợp." : "Chưa có cửa hàng nào."}</p> : <div className="subscriptions-scroll"><table><thead><tr><th>Cửa hàng</th><th>Gói gần nhất</th><th>Trạng thái</th><th>Thanh toán gần nhất</th><th>Ngày hết hạn</th><th><span className="sr-only">Thao tác</span></th></tr></thead><tbody>{rows.map(({ store, payment, error }) => {
         const state = error ? "Không tải được" : !store.billing_owner_id ? "Chưa liên kết" : !payment ? "Chưa có gói" : isActive(payment.valid_until) ? "Còn hiệu lực" : "Hết hạn";
         const tone = state === "Còn hiệu lực" ? "ok" : state === "Hết hạn" ? "bad" : state === "Không tải được" ? "warn" : undefined;
         return <tr key={store.id}><td><Link className="subscriptions-store" href={`/admin/stores/${store.id}`}>{store.name}</Link><small>/{store.slug}</small></td><td className={payment && !error ? "subscriptions-plan-cell" : undefined}>{error ? "—" : payment ? planName(payment.plan) : "—"}</td><td><span className="subscription-pill" data-tone={tone}>{state}</span></td><td>{date(payment?.paid_at)}</td><td>{date(payment?.valid_until)}</td><td className="subscriptions-action-cell"><Link className="subscriptions-link" href={`/admin/subscriptions/${store.id}`}>Chi tiết →</Link></td></tr>;

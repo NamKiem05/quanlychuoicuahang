@@ -20,7 +20,7 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
     { href: "/admin/plans", label: "Gói dịch vụ", icon: "layers" },
     { href: "/admin/subscriptions", label: "Đăng ký dịch vụ", icon: "calendar" },
     { href: "/admin/plan-payments", label: "Thanh toán & giao dịch", icon: "payment" },
-    { href: "/admin/invoices", label: "Hóa đơn", icon: "orders" },
+    { href: "/admin/invoices", label: "Hóa đơn", icon: "orders", feature: "serviceInvoices" },
     { href: "/admin/orders", label: "Đơn hàng", icon: "bag" },
     { label: "Quản lý vận chuyển", icon: "delivery", feature: "ghn", children: [
       { href: "/admin/shipping", label: "Tổng quan vận chuyển" },
@@ -30,7 +30,7 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
   ] },
   { label: "Quản lý nền tảng", items: [
     { href: "/admin/domains", label: "Tên miền & Website", icon: "domains", feature: "customDomains" },
-    { label: "Quản lý giao diện", icon: "appearance", children: themeAdminMenu.map(item => ({ ...item, href: themeAdminPath(item.slug) })) },
+    { label: "Quản lý giao diện", icon: "appearance", feature: "themeStudio", children: themeAdminMenu.map(item => ({ ...item, href: themeAdminPath(item.slug) })) },
     { href: "/admin/business-categories", label: "Danh mục ngành hàng", icon: "folders" },
     { label: "Pháp lý & chính sách", icon: "orders", children: [
       { label: "Tổng quan", href: "/admin/legal" },
@@ -48,7 +48,6 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
       { label: "Quản lý bài viết" },
       { label: "Quản lý FAQ", href: "/admin/content/faq" },
       { label: "Dải thông báo trang chủ", href: "/admin/content/banner" },
-      { label: "Quản lý thông báo", href: "/admin/notifications" },
     ] },
   ] },
   { label: "Chăm sóc khách hàng", items: [

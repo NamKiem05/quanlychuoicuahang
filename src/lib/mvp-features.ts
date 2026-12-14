@@ -20,13 +20,15 @@ export type MvpFeature =
   | "themeStudio"
   | "promotions"
   | "reviews"
+  /** Admin service invoices (issue an invoice, then record the transfer). Plans are paid by VNPay or approved transfers. */
+  | "serviceInvoices"
   /** Menu entries for features that are not built yet ("Sắp có"). */
   | "comingSoon";
 
 // "promotions" (coupon codes) stays on: food stores run discounts too.
 // "reviews" turned back on 2026-12-09: one review per completed order, published at once; dish stars come from it.
 const disabledInMvp: ReadonlySet<MvpFeature> = new Set<MvpFeature>([
-  "retail", "ghn", "customDomains", "themeStudio", "comingSoon",
+  "retail", "ghn", "customDomains", "themeStudio", "serviceInvoices", "comingSoon",
 ]);
 
 export function featureEnabled(feature: MvpFeature) {

@@ -12,7 +12,7 @@ const hooks = registerHooks({
   },
 });
 
-const features = ["retail", "ghn", "customDomains", "themeStudio", "comingSoon"];
+const features = ["retail", "ghn", "customDomains", "themeStudio", "serviceInvoices", "comingSoon"];
 let loads = 0;
 
 /** The switch is read once at module load, so each case imports a fresh copy with the env it needs. */
