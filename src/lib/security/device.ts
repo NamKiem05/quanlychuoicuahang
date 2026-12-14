@@ -1,7 +1,8 @@
 /** A short, readable device name from a User-Agent string, e.g. "Chrome · Windows". */
 export function deviceLabel(userAgent: string | null | undefined) {
   const ua = userAgent ?? "";
-  if (!ua) return "Không rõ thiết bị";
+  // "node" alone: a sign-in finished on the GrowDesk server before the visitor's agent was forwarded.
+  if (!ua || ua === "node") return "Không rõ thiết bị";
   const browser =
     /Zalo/i.test(ua) ? "Zalo"
       : /coc_coc|CocCoc/i.test(ua) ? "Cốc Cốc"

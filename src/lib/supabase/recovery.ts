@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { getSupabaseEnv } from "./env";
+import { browserAgentHeaders } from "./browser-agent";
 
 const secure = process.env.NODE_ENV === "production";
 const cookiePrefix = secure ? "__Host-" : "";
@@ -17,7 +18,9 @@ const cookieOptions = {
 export async function createRecoveryClient() {
   const { url, publishableKey } = getSupabaseEnv();
   const store = await cookies();
+  const agentHeaders = await browserAgentHeaders();
   return createServerClient(url, publishableKey, {
+    global: { headers: agentHeaders },
     cookieOptions: { name: storageKey },
     cookies: {
       getAll: () => store.getAll(),
