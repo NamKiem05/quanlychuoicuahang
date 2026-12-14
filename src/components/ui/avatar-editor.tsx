@@ -10,15 +10,15 @@ import { removeMyAvatar, uploadMyAvatar } from "@/lib/avatar/actions";
 const maxSendBytes = 1024 * 1024;
 
 /** The account's own avatar with "Đổi ảnh" / "Xóa ảnh" controls. Each person changes only their own picture. */
-export default function AvatarEditor({ className, initial, url, hasUploaded, bare = false, inline = false }: {
+export default function AvatarEditor({ className, initial, url, hasUploaded, inline = false, menu }: {
   className?: string;
   initial: string;
   url: string | null;
   hasUploaded: boolean;
-  /** Only the buttons: the avatar is already shown next to them (admin account menu). */
-  bare?: boolean;
   /** Avatar on the left, buttons beside it (a row of the personal info card). */
   inline?: boolean;
+  /** Menu rows instead of the avatar and pill buttons (admin account menu): icons and the row class come from the menu. */
+  menu?: { className: string; changeIcon: React.ReactNode; removeIcon: React.ReactNode };
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -62,16 +62,30 @@ export default function AvatarEditor({ className, initial, url, hasUploaded, bar
     finish(result.ok ? undefined : result.error);
   }
 
+  const picker = <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(event) => choose(event.target.files?.[0])} />;
+  if (menu) {
+    return (
+      <div className={menu.className} aria-busy={busy}>
+        <button type="button" disabled={busy} onClick={() => input.current?.click()}>
+          {menu.changeIcon}{busy ? "Đang lưu ảnh…" : hasUploaded ? "Đổi ảnh đại diện" : "Tải ảnh đại diện"}
+        </button>
+        {hasUploaded && !busy && <button type="button" className="is-danger" onClick={remove}>{menu.removeIcon}Xóa ảnh đại diện</button>}
+        {picker}
+        {message && <p className="avatar-editor-error is-menu" role="alert">{message}</p>}
+      </div>
+    );
+  }
+
   return (
-    <div className={`avatar-editor${bare ? " is-bare" : ""}${inline ? " is-inline" : ""}`} aria-busy={busy}>
-      {!bare && <AccountAvatar className={className} initial={initial} url={preview ?? url} />}
+    <div className={`avatar-editor${inline ? " is-inline" : ""}`} aria-busy={busy}>
+      <AccountAvatar className={className} initial={initial} url={preview ?? url} />
       <div className="avatar-editor-actions">
         <button type="button" className="avatar-editor-button" disabled={busy} onClick={() => input.current?.click()}>
-          {busy ? "Đang lưu…" : hasUploaded ? "Đổi ảnh" : bare ? "Tải ảnh đại diện" : "Tải ảnh lên"}
+          {busy ? "Đang lưu…" : hasUploaded ? "Đổi ảnh" : "Tải ảnh lên"}
         </button>
         {hasUploaded && !busy && <button type="button" className="avatar-editor-button is-quiet" onClick={remove}>Xóa ảnh</button>}
       </div>
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(event) => choose(event.target.files?.[0])} />
+      {picker}
       {message && <p className="avatar-editor-error" role="alert">{message}</p>}
     </div>
   );

@@ -252,4 +252,10 @@
 .admin-platform-shell .gd-header .gd-menu-group .gd-signout svg { color:#d92d20; }
 .admin-platform-shell .gd-header .gd-menu-group .gd-signout:hover { background:#fef3f2; color:#912018; }
 @media (max-width:1000px) { .admin-platform-shell .gd-header .gd-account-chevron { display:none; } }
-.admin-platform-shell .gd-header .gd-avatar-group { padding: 2px 8px 10px; }
+.admin-platform-shell .gd-header .gd-avatar-group .is-danger { color:#b42318; }
+.admin-platform-shell .gd-header .gd-avatar-group .is-danger svg { color:#d92d20; }
+.admin-platform-shell .gd-header .gd-avatar-group .is-danger:hover { background:#fef3f2; color:#912018; }
+.admin-platform-shell .gd-header .gd-avatar-group button:disabled { cursor:progress; opacity:.7; }
+
+/* Avatar rows of the admin account menu (admin-header.tsx). */
+html[data-theme="dark"] .admin-platform-shell .gd-pop .gd-avatar-group .is-danger, html[data-theme="dark"] .admin-platform-shell .gd-pop .gd-avatar-group .is-danger svg, html[data-theme="dark"] .admin-platform-shell .gd-pop .gd-avatar-group .avatar-editor-error { color: #ff8a8a !important; }

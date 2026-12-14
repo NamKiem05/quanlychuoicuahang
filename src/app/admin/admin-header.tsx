@@ -23,6 +23,8 @@ const icons = {
   settings: "M4 7h7m4 0h5 M4 17h3m4 0h9 M15 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0z M11 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0z",
   store: "M3 10v11h18V10 M2 10l2-6h16l2 6 M9 21v-5h6v5",
   logout: "M9 21H4V3h5 M16 17l5-5-5-5 M21 12H9",
+  camera: "M3 8h4l2-3h6l2 3h4v12H3z M15.5 13.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z",
+  trash: "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6",
 };
 function Icon({ name }: { name: keyof typeof icons }) {
   return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]} /></svg>;
@@ -94,7 +96,8 @@ function HeaderControls({ path, name, userId, permissions, roleName, avatarUrl, 
     <div className="gd-anchor"><button className="gd-account" type="button" data-trigger="profile" aria-label="Menu tài khoản" aria-expanded={panel === "profile"} onClick={() => setPanel(panel === "profile" ? null : "profile")}><AccountAvatar initial={name.trim().charAt(0).toLocaleUpperCase("vi")} url={avatarUrl} /><span className="gd-identity"><b>{name}</b><small>{role}</small></span><span className="gd-account-chevron"><Icon name="chevron"/></span></button>
     {panel === "profile" && <section className="gd-pop gd-account-menu" aria-label="Tài khoản">
       <div className="gd-account-head"><AccountAvatar initial={name.trim().charAt(0).toLocaleUpperCase("vi")} url={avatarUrl} /><div><b>{name}</b><small>{role}</small></div></div>
-      <div className="gd-avatar-group"><AvatarEditor initial={name.trim().charAt(0).toLocaleUpperCase("vi")} url={avatarUrl} hasUploaded={hasUploadedAvatar} bare /></div>
+      <AvatarEditor initial={name.trim().charAt(0).toLocaleUpperCase("vi")} url={avatarUrl} hasUploaded={hasUploadedAvatar}
+        menu={{ className: "gd-menu-group gd-avatar-group", changeIcon: <Icon name="camera" />, removeIcon: <Icon name="trash" /> }} />
       {!isStaff && <div className="gd-menu-group">
         <Link href={`/admin/admins/${userId}`} onClick={() => setPanel(null)}><Icon name="user"/>Hồ sơ cá nhân</Link>
         <Link href={`/admin/admins/${userId}#account-settings`} onClick={() => setPanel(null)}><Icon name="settings"/>Cài đặt tài khoản</Link>

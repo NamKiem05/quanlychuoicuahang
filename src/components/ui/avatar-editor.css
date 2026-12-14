@@ -14,9 +14,7 @@ html[data-theme="dark"] .avatar-editor-button { border-color: var(--dk-line, #33
 html[data-theme="dark"] .avatar-editor-button:hover:not(:disabled) { background: var(--dk-surface-2, #273449); }
 html[data-theme="dark"] .avatar-editor-button.is-quiet { border-color: transparent; background: transparent; color: #fca5a5; }
 html[data-theme="dark"] .avatar-editor-error { color: #fca5a5; }
-.avatar-editor.is-bare { justify-items: start; }
-.avatar-editor.is-bare .avatar-editor-actions { justify-content: flex-start; }
-.avatar-editor.is-bare .avatar-editor-error { text-align: left; }
 .avatar-editor.is-inline { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; column-gap: 14px; row-gap: 6px; }
 .avatar-editor.is-inline .avatar-editor-actions { justify-content: flex-start; }
 .avatar-editor.is-inline .avatar-editor-error { grid-column: 1 / -1; max-width: none; text-align: left; }
+.avatar-editor-error.is-menu { max-width: none; padding: 2px 10px 6px; text-align: left; }
