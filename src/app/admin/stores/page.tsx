@@ -53,6 +53,10 @@ export default async function AdminStoresPage({ searchParams }: PageProps<"/admi
   const { data: stores, error } = storesResult;
 
   const storeRows = stores ?? [];
+  const ratingsResult = storeRows.length
+    ? await supabase.rpc("store_review_summaries", { p_store_ids: storeRows.map((store) => store.id) })
+    : { data: [], error: null };
+  const ratings = new Map(((ratingsResult.data ?? []) as StoreRatingSummary[]).map((row) => [row.store_id, row]));
   const message = typeof query.message === "string" ? messages[query.message] : undefined;
   const filtered = Boolean(search || filterStatus);
 
@@ -103,7 +107,7 @@ export default async function AdminStoresPage({ searchParams }: PageProps<"/admi
           <a className="admin-csv-link" href="/admin/stores/export" download title="Tất cả cửa hàng, không theo bộ lọc">Xuất CSV <span aria-hidden="true">↓</span></a>
         </div>
         {storeRows.length ? <>
-          <div className="stores-row stores-row-head" aria-hidden="true"><span>Cửa hàng</span><span>Liên hệ</span><span>Ngày tạo</span><span>Trạng thái</span><span /></div>
+          <div className="stores-row stores-row-head" aria-hidden="true"><span>Cửa hàng</span><span>Liên hệ</span><span>Đánh giá</span><span>Ngày tạo</span><span>Trạng thái</span><span /></div>
           <ul className="stores-rows">
             {storeRows.map((store) => (
               <li className="stores-row" key={store.id}>
@@ -117,6 +121,7 @@ export default async function AdminStoresPage({ searchParams }: PageProps<"/admi
                   {store.phone ? <span>{store.phone}</span> : <span className="stores-muted">Chưa có số điện thoại</span>}
                   {store.address && <small title={store.address}>{store.address}</small>}
                 </div>
+                <StoreRating rating={ratings.get(store.id)} failed={Boolean(ratingsResult.error)} />
                 <div className="stores-date"><span className="stores-mobile-label">Tạo ngày </span>{new Date(store.created_at).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</div>
                 <div><span className={`stores-status status-tone-${store.status}`}>{statusLabels[store.status] ?? store.status}</span></div>
                 <StoreActions storeId={store.id} storeName={store.name} status={store.status} search={search} filterStatus={filterStatus} canManage={canManage} canDelete={canDelete} />
@@ -130,6 +135,21 @@ export default async function AdminStoresPage({ searchParams }: PageProps<"/admi
           {filtered && <Link href="/admin/stores">Xóa bộ lọc</Link>}
         </div>}
       </section>
+    </div>
+  );
+}
+
+type StoreRatingSummary = { store_id: string; review_count: number; average_rating: number | string | null };
+
+function StoreRating({ rating, failed }: { rating?: StoreRatingSummary; failed: boolean }) {
+  if (failed) return <div className="stores-rating stores-muted">—</div>;
+  if (!rating || !rating.review_count) return <div className="stores-rating stores-muted">Chưa có đánh giá</div>;
+  const average = Number(rating.average_rating ?? 0);
+  const label = average.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return (
+    <div className="stores-rating" title={`Trung bình ${label} sao từ ${rating.review_count} đánh giá`}>
+      <span className="stores-rating-score"><span className="stores-rating-star" aria-hidden="true">★</span>{label}</span>
+      <small>{Number(rating.review_count).toLocaleString("vi-VN")} đánh giá</small>
     </div>
   );
 }

@@ -43,7 +43,7 @@
 .admin-platform-shell .stores-results-heading p { margin: 4px 0 0; color: #677689; font-size: 12px; }
 .admin-platform-shell .stores-results-heading > span { flex: none; padding: 6px 10px; border-radius: 8px; background: #f0f5fb; color: #567193; font-size: 11px; font-weight: 700; }
 .admin-platform-shell .stores-rows { margin: 0; padding: 0; list-style: none; }
-.admin-platform-shell .stores-row { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(180px, 1.7fr) 110px 140px 40px; align-items: center; gap: 18px; padding: 15px 22px; border-bottom: 1px solid #f0f3f8; transition: background .15s; }
+.admin-platform-shell .stores-row { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(180px, 1.7fr) 120px 110px 140px 40px; align-items: center; gap: 18px; padding: 15px 22px; border-bottom: 1px solid #f0f3f8; transition: background .15s; }
 .admin-platform-shell .stores-rows .stores-row:last-child { border-bottom: 0; border-radius: 0 0 15px 15px; }
 .admin-platform-shell .stores-rows .stores-row:hover { background: #f9fbff; }
 .admin-platform-shell .stores-row:has(.store-actions-trigger[aria-expanded="true"]) { position: relative; z-index: 6; background: #f9fbff; }
@@ -81,13 +81,14 @@
 
 @media (max-width: 1200px) {
   .admin-store-statistics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .admin-platform-shell .stores-row { grid-template-columns: minmax(200px, 2fr) minmax(150px, 1.4fr) 100px 130px 40px; gap: 14px; }
+  .admin-platform-shell .stores-row { grid-template-columns: minmax(200px, 2fr) minmax(150px, 1.4fr) 110px 100px 130px 40px; gap: 14px; }
 }
 @media (max-width: 860px) {
   .admin-platform-shell .stores-row-head { display: none; }
-  .admin-platform-shell .stores-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "identity status actions" "contact contact contact" "date date date"; gap: 10px 12px; padding: 16px 18px; }
+  .admin-platform-shell .stores-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "identity status actions" "contact contact contact" "rating rating rating" "date date date"; gap: 10px 12px; padding: 16px 18px; }
   .admin-platform-shell .stores-row > .stores-identity { grid-area: identity; }
   .admin-platform-shell .stores-row > .stores-contact { grid-area: contact; padding-left: 54px; }
+  .admin-platform-shell .stores-row > .stores-rating { grid-area: rating; padding-left: 54px; }
   .admin-platform-shell .stores-row > .stores-date { grid-area: date; padding-left: 54px; color: #677588; font-size: 12px; }
   .admin-platform-shell .stores-row > div:has(> .stores-status) { grid-area: status; }
   .admin-platform-shell .stores-row > .store-actions { grid-area: actions; }
@@ -102,7 +103,7 @@
   .admin-store-stat-copy strong { font-size: 22px; }
   .admin-platform-shell .stores-filters { grid-template-columns: 1fr; padding: 14px; }
   .admin-platform-shell .stores-results-heading { padding: 16px; }
-  .admin-platform-shell .stores-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "identity actions" "status status" "contact contact" "date date"; padding: 14px 16px; }
+  .admin-platform-shell .stores-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "identity actions" "status status" "contact contact" "rating rating" "date date"; padding: 14px 16px; }
   .admin-platform-shell .stores-row > div:has(> .stores-status) { padding-left: 54px; }
 }
 
@@ -115,3 +116,11 @@
 .admin-platform-shell .stores-results-heading .admin-csv-link:hover { background: #f3f7fd; }
 .admin-platform-shell .stores-results-heading .admin-csv-link:focus-visible { outline: 2px solid #2164be; outline-offset: 2px; }
 html[data-theme="dark"] .admin-platform-shell .stores-results-heading .admin-csv-link { border-color: #2f3f55; background: #172231; color: #8fb8f0; }
+
+/* Average published review rating */
+.admin-platform-shell .stores-rating { display: grid; gap: 2px; font-size: 13px; }
+.admin-platform-shell .stores-rating-score { display: inline-flex; align-items: center; gap: 5px; color: #1f3452; font-weight: 750; font-variant-numeric: tabular-nums; }
+.admin-platform-shell .stores-rating-star { color: #e8a317; font-size: 15px; line-height: 1; }
+.admin-platform-shell .stores-rating small { color: #677588; font-size: 12px; }
+html[data-theme="dark"] .admin-platform-shell .stores-rating-score { color: #e6edf6; }
+html[data-theme="dark"] .admin-platform-shell .stores-rating small { color: #93a3b8; }
