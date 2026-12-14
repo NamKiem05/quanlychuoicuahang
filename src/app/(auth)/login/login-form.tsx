@@ -7,6 +7,21 @@ import { useSearchParams } from "next/navigation";
 import { createClient, isSocialLoginEnabled, setRememberLogin } from "@/lib/supabase/client";
 import { isPlanCode } from "@/lib/merchant-plans";
 import { loginDestination, resolveLoginDestination } from "@/lib/auth/login-destination";
+import { reportSignIn } from "./security-actions";
+
+/** Sign-in log entry; waits at most 3 s so a slow log never holds the visitor back. */
+function logSignIn(...args: Parameters<typeof reportSignIn>) {
+  return Promise.race([reportSignIn(...args).catch(() => undefined), new Promise((done) => setTimeout(done, 3000))]);
+}
+
+function failureReason(error: { status?: number; code?: string }) {
+  if (error.code === "invalid_credentials") return "invalid_credentials";
+  if (error.code === "email_not_confirmed") return "email_not_confirmed";
+  if (error.code === "user_banned") return "user_banned";
+  if (error.status === 429 || error.code === "over_request_rate_limit") return "rate_limited";
+  if (error.status === 0 || (error.status ?? 0) >= 500) return "unavailable";
+  return "other";
+}
 import { minimumPasswordLength, passwordStrength } from "@/lib/auth/password";
 import { normalizePhone, phoneFormatHint } from "@/lib/phone";
 import { AuthIcon } from "../auth-icon";
@@ -178,6 +193,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
       setRememberLogin(mode === "signup" || rememberLogin);
       const { data, error } = await supabase.auth.verifyOtp({ email: otpEmail, token: otp, type: "email" });
       if (error || !data.session) {
+        void logSignIn("failed", "email_code", otpEmail, error ? failureReason(error) : "other");
         setErrorMessage(error?.status === 429 || error?.code === "over_request_rate_limit"
           ? "Bạn đã thử quá nhiều lần. Hãy chờ một lúc rồi thử lại."
           : error && (error.status === 0 || (error.status ?? 0) >= 500)
@@ -185,6 +201,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
             : "Mã không đúng hoặc đã hết hạn. Hãy kiểm tra lại hoặc gửi mã mới.");
         return;
       }
+      await logSignIn("success", "email_code");
       const path = await resolveLoginDestination(supabase, data.session.user.id, destination);
       if (!path) { setErrorMessage("Chưa xác định được quyền truy cập. Hãy thử lại hoặc liên hệ hỗ trợ."); return; }
       window.location.replace(path);
@@ -277,6 +294,8 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
       } else {
         setRememberLogin(rememberLogin);
         const { data, error } = await supabase.auth.signInWithPassword({ email: address, password });
+        if (error) void logSignIn("failed", "password", address, failureReason(error));
+        else await logSignIn("success", "password");
         if (error?.code === "email_not_confirmed") {
           // Correct password but the email was never verified: send a fresh code and ask for it.
           inFlight.current = false;

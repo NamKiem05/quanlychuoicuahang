@@ -1,0 +1,29 @@
+.sessions-card { max-width: 760px; padding: 20px 22px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; }
+.sessions-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.sessions-card-head h2 { margin: 0; color: #0f172a; font-size: 16px; font-weight: 700; }
+.sessions-end-all { padding: 8px 14px; border: 1px solid #f2c4c8; border-radius: 10px; background: #fff; color: #b4232f; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.sessions-end-all:hover, .sessions-end:hover { background: #fff1f2; }
+.sessions-list { margin: 0; padding: 0; list-style: none; }
+.sessions-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid #eef2f7; }
+.sessions-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: #f1f5f9; color: #475569; }
+.sessions-icon svg { width: 18px; height: 18px; }
+.sessions-list li[data-current] .sessions-icon { background: #e8f0ff; color: #1d5fd1; }
+.sessions-copy { display: grid; gap: 3px; min-width: 0; }
+.sessions-copy b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #0f172a; font-size: 14px; }
+.sessions-copy small { color: #64748b; font-size: 12.5px; overflow-wrap: anywhere; }
+.sessions-current { padding: 2px 8px; border-radius: 99px; background: #e8f0ff; color: #1d5fd1; font-size: 11px; font-weight: 700; }
+.sessions-end { padding: 6px 12px; border: 1px solid #f2c4c8; border-radius: 8px; background: #fff; color: #b4232f; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.sessions-note { margin: 12px 0 0; color: #64748b; font-size: 12.5px; }
+.sessions-page :is(a, button):focus-visible { outline: 2px solid #80b3f6; outline-offset: 2px; }
+html[data-theme="dark"] .sessions-card { border-color: var(--dk-border, #2a3849); background: var(--dk-surface, #111a26); }
+html[data-theme="dark"] .sessions-card-head h2, html[data-theme="dark"] .sessions-copy b { color: var(--dk-ink, #e2e8f0); }
+html[data-theme="dark"] .sessions-list li { border-color: #223042; }
+html[data-theme="dark"] .sessions-icon { background: #1c2939; color: #a8b7d0; }
+html[data-theme="dark"] :is(.sessions-end, .sessions-end-all) { border-color: #5a2a30; background: transparent; color: #f3a0a8; }
+@media (max-width: 600px) {
+  /* change-password.css orders the page parts on phones; the card follows the heading here. */
+  .sessions-page > .sessions-card { order: 3; padding: 16px; }
+  .sessions-page .pw-head { text-align: left; justify-content: flex-start; }
+  .sessions-list li { grid-template-columns: auto minmax(0, 1fr); }
+  .sessions-list li > form { grid-column: 2; }
+}

@@ -68,3 +68,38 @@
   .security-log-meta { justify-items: start; text-align: left; }
   .security-panel { padding: 16px; }
 }
+
+/* Phiên đăng nhập, Nhật ký đăng nhập */
+.security-stats.security-stats-2 { grid-template-columns: repeat(2, minmax(0, 260px)); }
+.security-table-wrap { overflow-x: auto; }
+.security-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.security-table th { padding: 10px; border-bottom: 1px solid #e3ebf5; color: #61768f; font-size: 12px; font-weight: 700; text-align: left; white-space: nowrap; }
+.security-table td { padding: 11px 10px; border-bottom: 1px solid #eef2f7; color: #2f4867; vertical-align: middle; }
+.security-table td small { display: block; margin-top: 3px; color: #66778c; font-size: 12px; }
+.security-table td a { color: #1d5fd1; text-decoration: none; }
+.security-table td a:hover { text-decoration: underline; }
+.security-table td a b { color: #1f3452; }
+.security-table code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+.security-table td.security-actions { text-align: right; }
+.security-pill { display: inline-block; padding: 3px 9px; border-radius: 99px; background: #f1f4f8; color: #4f6280; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.security-pill.is-good { background: #e3f6ee; color: #047d54; }
+.security-pill.is-warning { background: #fff3e2; color: #a75a00; }
+.security-pill.is-critical { background: #fff1f2; color: #b4232f; }
+.security-pill.is-current { background: #e8f0ff; color: #1d5fd1; }
+.security-danger { padding: 6px 12px; border: 1px solid #f2c4c8; border-radius: 8px; background: #fff; color: #b4232f; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.security-danger:hover { background: #fff1f2; }
+.security-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.security-search input { width: min(360px, 100%); padding: 9px 12px; border: 1px solid #dce5f0; border-radius: 9px; background: #fff; font: inherit; font-size: 13px; }
+.security-search button { padding: 9px 14px; border: 0; border-radius: 9px; background: #1f3452; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.security-search a { color: #1d5fd1; font-size: 13px; }
+html[data-theme="dark"] .security-table th { border-color: #2a3849; color: #9fb0c8; }
+html[data-theme="dark"] .security-table td { border-color: #223042; color: #c2d2e8; }
+html[data-theme="dark"] .security-table td a b { color: #d3dbef; }
+html[data-theme="dark"] .security-table td a { color: #8fb8f0; }
+html[data-theme="dark"] .security-pill { background: #1c2939; color: #a8b7d0; }
+html[data-theme="dark"] .security-pill.is-good { background: #15301f; color: #7fd3a4; }
+html[data-theme="dark"] .security-pill.is-warning { background: #2b2210; color: #f2c46d; }
+html[data-theme="dark"] .security-pill.is-critical { background: #3a1519; color: #f3a0a8; }
+html[data-theme="dark"] .security-pill.is-current { background: #172a47; color: #8fb8f0; }
+html[data-theme="dark"] .security-danger { border-color: #5a2a30; background: transparent; color: #f3a0a8; }
+html[data-theme="dark"] .security-search input { border-color: #2f3f55; background: #172231; color: #d3dbef; }

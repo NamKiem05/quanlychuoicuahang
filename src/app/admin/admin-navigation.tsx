@@ -59,7 +59,11 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
   { label: "Hệ thống", items: [
     { href: "/admin/reports", label: "Báo cáo & thống kê", icon: "chart" },
     { label: "Giám sát hệ thống", icon: "pulse", children: monitoringMenu },
-    { href: "/admin/security", label: "Bảo mật", icon: "lock" },
+    { label: "Bảo mật", icon: "lock", children: [
+      { label: "Tổng quan bảo mật", href: "/admin/security" },
+      { label: "Phiên đăng nhập", href: "/admin/security/sessions" },
+      { label: "Nhật ký đăng nhập", href: "/admin/security/login-log" },
+    ] },
     { href: "/admin/backups", label: "Sao lưu & khôi phục", icon: "database" },
     { label: "Nhân viên & phân quyền", icon: "admins", children: [
       { label: "Quản lý nhân viên", href: "/admin/admins" },
@@ -120,7 +124,7 @@ export default function AdminNavigation({ permissions, platformName }: { permiss
   );
 
   function isActive(href: string) {
-    return href === "/admin" || href === "/admin/themes" || href === "/admin/monitoring" || href === "/admin/shipping" || href === "/admin/legal" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+    return href === "/admin" || href === "/admin/themes" || href === "/admin/monitoring" || href === "/admin/shipping" || href === "/admin/legal" || href === "/admin/security" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
   }
 
   function renderLink(item: MenuItem) {

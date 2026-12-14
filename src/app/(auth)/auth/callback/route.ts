@@ -1,3 +1,4 @@
+import { recordSecurityEvent } from "@/lib/security/events";
 import { monitorRoute } from '@/lib/monitoring/collector';
 import { isAuthPKCECodeVerifierMissingError, isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
@@ -106,6 +107,12 @@ async function handle(request: NextRequest) {
     return redirectWithoutCache(verificationFailure);
   }
 
+  const provider = String(exchange.data.user.app_metadata?.provider ?? "");
+  await recordSecurityEvent({
+    event: "login_success", userId: exchange.data.user.id, email: exchange.data.user.email ?? null,
+    method: provider === "google" || provider === "facebook" ? provider : "email_link",
+    sessionId: await supabase.auth.getClaims().then(({ data }) => typeof data?.claims?.session_id === "string" ? data.claims.session_id : null, () => null),
+  });
   const path = await resolveLoginDestination(supabase, exchange.data.user.id, destination).catch(() => null);
   if (path) return redirectWithoutCache(new URL(path, request.url));
   verificationFailure.searchParams.set("message", "account-access-failed");

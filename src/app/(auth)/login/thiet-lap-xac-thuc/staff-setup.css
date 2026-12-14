@@ -1,0 +1,7 @@
+.staff-setup-steps { margin: 0 0 4px; padding-left: 20px; color: #334155; font-size: 14px; line-height: 1.55; text-align: left; }
+.staff-setup-steps > li + li { margin-top: 10px; }
+.staff-setup-qr { display: block; width: fit-content; margin: 10px 0; padding: 8px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+.staff-setup-qr img { display: block; width: 168px; height: 168px; }
+.staff-setup-secret { display: block; margin-top: 6px; padding: 8px 12px; border-radius: 10px; background: #f1f5f9; color: #0f172a; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; letter-spacing: .04em; overflow-wrap: anywhere; user-select: all; }
+html[data-theme="dark"] .staff-setup-steps { color: #cbd5e1; }
+html[data-theme="dark"] .staff-setup-secret { background: #1e293b; color: #e2e8f0; }

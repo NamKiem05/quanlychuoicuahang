@@ -4,6 +4,9 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { resolveLoginDestination } from "@/lib/auth/login-destination";
 import { AuthIcon } from "../../auth-icon";
+import { reportSignOut, reportTwoFactor } from "../security-actions";
+
+const atMost3s = (work: Promise<unknown>) => Promise.race([work.catch(() => undefined), new Promise((done) => setTimeout(done, 3000))]);
 
 /** Asks for the 6-digit code of the account's authenticator app and upgrades the session to aal2. */
 export default function TwoFactorForm({ nextPath }: { nextPath: string | null }) {
@@ -37,12 +40,14 @@ export default function TwoFactorForm({ nextPath }: { nextPath: string | null })
     try {
       const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
       if (error) {
+        void atMost3s(reportTwoFactor("failed"));
         setCode("");
         setErrorMessage(error.status === 429
           ? "Bạn đã thử quá nhiều lần. Hãy chờ một lúc rồi thử lại."
           : "Mã không đúng hoặc đã hết hạn. Hãy nhập mã đang hiện trong ứng dụng (mã đổi mỗi 30 giây).");
         return;
       }
+      await atMost3s(reportTwoFactor("success"));
       const { data } = await supabase.auth.getUser();
       const destination = nextPath ?? (data.user ? await resolveLoginDestination(supabase, data.user.id, {}) : null) ?? "/dashboard";
       window.location.replace(destination);
@@ -57,7 +62,7 @@ export default function TwoFactorForm({ nextPath }: { nextPath: string | null })
   async function signOut() {
     if (leaving) return;
     setLeaving(true);
-    try { await supabase.auth.signOut({ scope: "local" }); } finally { window.location.replace("/login"); }
+    try { await atMost3s(reportSignOut()); await supabase.auth.signOut({ scope: "local" }); } finally { window.location.replace("/login"); }
   }
 
   return <>

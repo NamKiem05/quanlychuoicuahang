@@ -88,6 +88,7 @@ export default async function AccountPage() {
     { href: "/dashboard/account/info", icon: "accounts", label: "Thông tin cá nhân" },
     { href: "/dashboard/account", icon: "key", label: "Đổi mật khẩu" },
     { href: "/dashboard/account/two-factor", icon: "shield", label: "Xác thực hai lớp", note: twoFactorOn ? "Đang bật" : "Chưa bật" },
+    { href: "/dashboard/account/sessions", icon: "desktop", label: "Thiết bị đã đăng nhập" },
     ...(store ? [{ href: "/select-store", icon: "swap" as const, label: "Chuyển cửa hàng", note: store.name }] : []),
     { href: "/staff-invitations", icon: "mail", label: "Lời mời cửa hàng" },
   ];
@@ -190,6 +191,7 @@ export default async function AccountPage() {
               <div className="account-desk-rows">
                 <Link href="/dashboard/account"><SidebarIcon name="key" /><span>Đổi mật khẩu</span><Chevron /></Link>
                 <Link href="/dashboard/account/two-factor"><SidebarIcon name="shield" /><span>Xác thực hai lớp</span><small>{twoFactorOn ? "Đang bật" : "Chưa bật"}</small><Chevron /></Link>
+                <Link href="/dashboard/account/sessions"><SidebarIcon name="desktop" /><span>Thiết bị đã đăng nhập</span><Chevron /></Link>
                 <form action={signOut}>
                   <button type="submit"><SidebarIcon name="logout" /><span>Đăng xuất khỏi mọi thiết bị</span><Chevron /></button>
                 </form>

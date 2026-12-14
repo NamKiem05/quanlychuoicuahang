@@ -58,6 +58,9 @@ export default async function AdminManagementPage({ searchParams }: PageProps<"/
   // platform_staff_roles is not readable with the service role; RLS lets platform admins read it.
   const scopedResult = await sessionClient.from("platform_staff_roles").select("user_id, role_code, granted_at");
   const invitations = await sessionClient.from("platform_staff_invitations").select("id, email, status, created_at, expires_at, staff_role_label").order("created_at", { ascending: false }).limit(50);
+  // Two-factor state of every staff account (202612140006); unknown before that migration.
+  const twoFactor = await sessionClient.rpc("admin_staff_two_factor");
+  const hasTwoFactor = new Map(((twoFactor.data ?? []) as { user_id: string; has_factor: boolean }[]).map((row) => [row.user_id, row.has_factor]));
   const scopedRoles = new Map((scopedResult.data ?? []).map((row) => [row.user_id as string, { code: row.role_code as string, grantedAt: row.granted_at as string }]));
   const staff: AuthUser[] = [];
   let usersUnavailable = false;
@@ -185,6 +188,9 @@ export default async function AdminManagementPage({ searchParams }: PageProps<"/
                 <div className="staff-cell" data-label="Trạng thái">
                   <span className={`staff-pill ${suspended ? "is-locked" : "is-accepted"}`}>{suspended ? "Đã khóa" : "Hoạt động"}</span>
                   {!user.email_confirmed_at && <span className="staff-pill is-processing">Email chưa xác minh</span>}
+                  {!twoFactor.error && (hasFullAccess || scoped) && (hasTwoFactor.get(user.id)
+                    ? <span className="staff-pill is-accepted" title="Đăng nhập bằng mật khẩu và mã 6 số">2 lớp: đã bật</span>
+                    : <span className="staff-pill is-processing" title="Lần đăng nhập tới sẽ bắt thiết lập ứng dụng xác thực">2 lớp: chưa thiết lập</span>)}
                 </div>
                 <div className="staff-cell" data-label="Cấp quyền"><span className="staff-date">{grantedAt ? dateVN(grantedAt) : "—"}</span></div>
                 <div className="staff-row-actions">

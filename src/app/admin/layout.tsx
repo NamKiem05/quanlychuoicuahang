@@ -2,6 +2,7 @@ import SessionTimeout from "@/components/ui/session-timeout";
 import { Suspense, type ReactNode } from "react";
 import AccessDenied from "./access-denied";
 import { redirect } from "next/navigation";
+import { twoFactorPath } from "@/lib/auth/two-factor";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import AdminHeader from "./admin-header";
@@ -23,6 +24,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const supabase = await createClient();
   const { data: authData } = await supabase.auth.getClaims();
   if (!authData?.claims?.sub) redirect("/login");
+  // Platform staff must sign in with an authenticator app (202612140006): set one up first, or enter its code.
+  const { data: mfaState, error: mfaError } = await supabase.rpc("platform_staff_mfa_state");
+  if (!mfaError && mfaState === "enroll") redirect("/login/thiet-lap-xac-thuc");
+  if (!mfaError && mfaState === "verify") redirect(twoFactorPath("/admin"));
 
   const [{ settings }, permissions] = await Promise.all([getPlatformSettings(), myPlatformPermissions(supabase)]);
   const branding = settings ?? defaultPlatformSettings;

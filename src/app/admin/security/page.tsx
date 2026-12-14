@@ -15,14 +15,16 @@ const clock = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", h
 type Protection = { title: string; detail: string; state: "on" | "provider" | "off"; href?: string; external?: boolean };
 /** What protects the platform today, as verified in the code; keep in sync when one is added. */
 const protections: Protection[] = [
+  { title: "Xác thực hai lớp cho quản trị", detail: "Bắt buộc với mọi tài khoản quản trị và nhân viên nền tảng; chưa nhập mã thì database không cấp quyền quản trị nào.", state: "on", href: "/admin/roles" },
+  { title: "Xác thực hai lớp cho cửa hàng", detail: "Chủ quán và nhân viên tự chọn bật ở Tài khoản › Xác thực hai lớp.", state: "on" },
   { title: "Phiên đăng nhập tự hết hạn", detail: "Phiên không hoạt động bị chặn ngay trong database (growdesk_session_status), kể cả khi gọi API trực tiếp.", state: "on" },
+  { title: "Quản lý phiên đăng nhập", detail: "Xem thiết bị, IP của mọi phiên đang mở và đăng xuất từng phiên; người dùng tự đăng xuất máy khác.", state: "on", href: "/admin/security/sessions" },
   { title: "Đăng xuất mọi thiết bị", detail: "Khi đăng xuất và khi đặt lại mật khẩu, mọi phiên của tài khoản đều bị thu hồi.", state: "on" },
   { title: "Phân quyền nhân viên nền tảng", detail: "Nhân viên chỉ thấy các trang theo vai trò được cấp.", state: "on", href: "/admin/roles" },
   { title: "Nhật ký quản trị", detail: "Ghi lại thay đổi quyền, tài khoản và cửa hàng do quản trị viên thực hiện (bên dưới).", state: "on" },
   { title: "Theo dõi truy cập bị từ chối", detail: "Yêu cầu 401/403 tới các route được giám sát, theo thời gian và theo route.", state: "on", href: "/admin/monitoring/security" },
   { title: "Giới hạn đăng nhập sai và gửi email", detail: "Do Supabase Auth áp dụng theo tài khoản, dự án và địa chỉ IP.", state: "provider", href: "https://supabase.com/docs/guides/auth/rate-limits", external: true },
-  { title: "Nhật ký đăng nhập và địa chỉ IP", detail: "Có trong Supabase (Auth logs); GrowDesk chưa hiển thị tại đây.", state: "provider", href: "https://supabase.com/docs/guides/auth/audit-logs", external: true },
-  { title: "Xác thực hai lớp (2FA)", detail: "Chưa bật cho tài khoản quản trị. Nên làm trước khi mở rộng đội ngũ.", state: "off", href: "https://supabase.com/docs/guides/auth/auth-mfa", external: true },
+  { title: "Nhật ký đăng nhập và địa chỉ IP", detail: "Đăng nhập, đăng nhập sai, mã 2 lớp, đăng xuất và thu hồi phiên, kèm IP và thiết bị; lưu 180 ngày.", state: "on", href: "/admin/security/login-log" },
   { title: "Phát hiện đăng nhập bất thường", detail: "Chưa có cảnh báo khi đăng nhập từ thiết bị hoặc nơi lạ.", state: "off" },
   { title: "Khóa API cho đối tác", detail: "Chưa có: GrowDesk chưa mở API cho bên thứ ba.", state: "off" },
 ];

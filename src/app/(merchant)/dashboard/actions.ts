@@ -1,5 +1,6 @@
 "use server";
 
+import { recordSecurityEvent } from "@/lib/security/events";
 import { parseDimensions, readDimensions } from "@/lib/shipping/packaging";
 
 import { redirect } from "next/navigation";
@@ -163,6 +164,11 @@ async function getManagedStoreId(supabase: Awaited<ReturnType<typeof createClien
 
 export async function signOut() {
   const supabase = await createClient();
+  const { data: signedIn } = await supabase.auth.getClaims();
+  if (signedIn?.claims?.sub) {
+    const claims = signedIn.claims;
+    await recordSecurityEvent({ event: "logout", userId: claims.sub, email: claims.email ?? null, sessionId: typeof claims.session_id === "string" ? claims.session_id : null });
+  }
   const result = await supabase.auth.signOut({ scope: "global" }).catch(() => null);
   if (!result || result.error) redirect("/auth/signout-failed");
   (await cookies()).delete(activeStoreCookie);
