@@ -1,0 +1,40 @@
+/* GrowDesk rating invite for store owners (platform-feedback-prompt.tsx), top of the store overview. */
+.platform-feedback { display: flex; align-items: flex-start; gap: 14px; margin: 0 0 16px; padding: 16px; border: 1px solid #fde68a; border-radius: 14px; background: #fffbeb; }
+.platform-feedback-icon { display: grid; flex: none; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #f59e0b; color: #fff; }
+.platform-feedback-body { flex: 1; min-width: 0; }
+.platform-feedback-body > b { color: #0f172a; font-size: 14.5px; }
+.platform-feedback-body > p { margin: 3px 0 0; color: #475569; font-size: 13px; line-height: 1.5; }
+.platform-feedback-stars { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
+.platform-feedback-stars button { display: grid; width: 40px; height: 40px; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #d6d3d1; cursor: pointer; }
+.platform-feedback-stars button svg { width: 28px; height: 28px; fill: currentColor; transition: transform .12s ease; }
+.platform-feedback-stars button.is-on { color: #f59e0b; }
+.platform-feedback-stars button:hover svg { transform: scale(1.12); }
+.platform-feedback-stars button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+.platform-feedback-word { margin-left: 6px; color: #92400e; font-size: 13.5px; font-weight: 700; }
+.platform-feedback-comment { display: grid; gap: 6px; max-width: 560px; margin-top: 10px; color: #334155; font-size: 13px; font-weight: 600; }
+.platform-feedback-comment textarea { width: 100%; padding: 10px 12px; border: 1px solid #d6d3d1; border-radius: 10px; background: #fff; color: #0f172a; font: inherit; font-size: 13.5px; font-weight: 400; resize: vertical; }
+.platform-feedback-comment textarea:focus { border-color: #f59e0b; outline: 2px solid #fde68a; }
+.platform-feedback-error { margin: 8px 0 0; color: #b91c1c; font-size: 13px; }
+.platform-feedback-actions { display: flex; flex: none; gap: 8px; }
+.platform-feedback-actions button { min-height: 40px; padding: 0 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #334155; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.platform-feedback-actions button.is-primary { border-color: #2563eb; background: #2563eb; color: #fff; font-weight: 700; }
+.platform-feedback-actions button:hover:not(:disabled) { filter: brightness(.96); }
+.platform-feedback-actions button:disabled { opacity: .7; cursor: progress; }
+.platform-feedback-actions button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.platform-feedback.is-done { display: block; border-color: #bbf7d0; background: #f0fdf4; color: #166534; font-size: 13.5px; font-weight: 600; }
+html[data-theme="dark"] .platform-feedback { border-color: #5b4513; background: #231c0d; }
+html[data-theme="dark"] .platform-feedback-body > b { color: #f1f5f9; }
+html[data-theme="dark"] .platform-feedback-body > p, html[data-theme="dark"] .platform-feedback-comment { color: #cbd5e1; }
+html[data-theme="dark"] .platform-feedback-stars button { color: #4b5563; }
+html[data-theme="dark"] .platform-feedback-stars button.is-on { color: #fbbf24; }
+html[data-theme="dark"] .platform-feedback-word { color: #fcd34d; }
+html[data-theme="dark"] .platform-feedback-comment textarea { border-color: #3f4a5c; background: #111827; color: #f1f5f9; }
+html[data-theme="dark"] .platform-feedback-actions button { border-color: #3f4a5c; background: #1f2937; color: #e2e8f0; }
+html[data-theme="dark"] .platform-feedback-actions button.is-primary { border-color: #2563eb; background: #2563eb; color: #fff; }
+html[data-theme="dark"] .platform-feedback.is-done { border-color: #14532d; background: #0f2a1a; color: #86efac; }
+@media (max-width: 640px) {
+  .platform-feedback { flex-wrap: wrap; }
+  .platform-feedback-body { flex-basis: calc(100% - 52px); }
+  .platform-feedback-actions { width: 100%; }
+  .platform-feedback-actions button { flex: 1; }
+}

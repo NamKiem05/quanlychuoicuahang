@@ -55,6 +55,7 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
     { href: "/admin/messages", label: "Live Chat", icon: "support" },
     { href: "/admin/notifications", label: "Thông báo", icon: "bell" },
     { href: "/admin/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },
+    { href: "/admin/feedback", label: "Đánh giá phần mềm", icon: "reviews" },
   ] },
   { label: "Hệ thống", items: [
     { href: "/admin/reports", label: "Báo cáo & thống kê", icon: "chart" },

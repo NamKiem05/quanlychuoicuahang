@@ -37,7 +37,7 @@ const pageRules: [prefix: string, permission: PlatformPermission | "admin"][] = 
   ["/admin/plans", "billing.view"], ["/admin/subscriptions", "billing.view"], ["/admin/plan-payments", "billing.view"], ["/admin/invoices", "billing.view"],
   ["/admin/orders", "orders.view"],
   ["/admin/reports", "reports.view"],
-  ["/admin/tickets", "support.manage"],
+  ["/admin/tickets", "support.manage"], ["/admin/feedback", "support.manage"],
   ["/admin/messages", "chat.manage"],
   ["/admin/notifications", "content.manage"], ["/admin/content", "content.manage"], ["/admin/legal", "content.manage"], ["/admin/business-categories", "content.manage"], ["/admin/themes", "content.manage"], ["/admin/reviews", "content.manage"],
   ["/admin/monitoring/security", "admin"], ["/admin/monitoring/platform", "admin"], ["/admin/monitoring/alerts", "admin"],

@@ -26,6 +26,7 @@ import "./store-setup.css";
 import PwaSetup from "./pwa-setup";
 import OrderPushPrompt from "./order-push-prompt";
 import StaffInviteNotice from "./staff-invite-notice";
+import PlatformFeedbackPrompt from "./platform-feedback-prompt";
 import PlanBadge from "./plan-badge";
 import { wantsOrderNotice } from "@/lib/order-notices";
 
@@ -105,6 +106,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         <div className="admin-page-content"><SessionTimeout />
           <Suspense fallback={null}><StaffInviteNotice supabase={supabase} /></Suspense>
           {wantsOrderNotice(permissions, "new_order", null) && <OrderPushPrompt key={`push:${store.id}`} storeId={store.id} />}
+          {membership?.role === "owner" && <PlatformFeedbackPrompt key={`feedback:${store.id}`} storeId={store.id} />}
           <Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>
       </div>
       <PwaSetup />
