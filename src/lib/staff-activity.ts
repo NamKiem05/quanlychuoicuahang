@@ -18,7 +18,7 @@ export type ActivityEvent = {
   created_at: string;
 };
 export type ActivityOrder = { id: string; public_code: string; total_vnd: number; fulfillment: string; table_name_snapshot: string | null };
-export type ActivityMember = { id: string; name: string; role: string };
+export type ActivityMember = { id: string; name: string; role: string; avatarUrl?: string | null };
 
 export type ActionKind =
   | "confirmed" | "preparing" | "ready" | "out_for_delivery" | "completed" | "rejected" | "cancelled"
@@ -113,7 +113,7 @@ export function buildStaffActivity({ events, orders, members }: { events: Activi
     if (!summary) {
       const member = memberById.get(actorId);
       summary = {
-        id: actorId, name: member?.name || "Người đã rời quán", role: member?.role ?? "", former: !member,
+        id: actorId, name: member?.name || "Người đã rời quán", role: member?.role ?? "", avatarUrl: member?.avatarUrl ?? null, former: !member,
         actions: 0, orders: 0, confirmed: 0, cooked: 0, completed: 0, refused: 0,
         collected: { count: 0, amount: 0 }, refunded: { count: 0, amount: 0 }, lastAt: event.created_at, orderIds: new Set(),
       };

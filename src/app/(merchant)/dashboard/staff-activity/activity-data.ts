@@ -2,6 +2,7 @@ import { getMerchantContext } from "../data";
 import { reportDay } from "@/lib/day-report";
 import { isStaffRole, staffRoleLabels } from "@/lib/store-permissions";
 import { buildStaffActivity, type ActivityEvent, type ActivityMember, type ActivityOrder } from "@/lib/staff-activity";
+import { uploadedAvatarUrl } from "@/lib/avatar/url";
 
 const maxEvents = 5000;
 
@@ -23,11 +24,12 @@ export async function loadStaffActivity(requestedDay: unknown) {
   ]);
   if (staffList.error) return { status: "error", day } as const;
   const staffRoleOf = new Map((roleResult.error ? [] : roleResult.data ?? []).map((row) => [row.user_id as string, row.staff_role as unknown]));
-  const members: ActivityMember[] = (staffList.data as { user_id: string; role: string; email: string | null; display_name: string | null }[]).map((row) => {
+  const members: ActivityMember[] = (staffList.data as { user_id: string; role: string; email: string | null; display_name: string | null; avatar_path: string | null }[]).map((row) => {
     const staffRole = staffRoleOf.get(row.user_id);
     return {
       id: row.user_id,
       name: row.display_name?.trim() || row.email || "Thành viên",
+      avatarUrl: uploadedAvatarUrl(row.avatar_path),
       role: row.role === "owner" ? "Chủ quán" : isStaffRole(staffRole) ? staffRoleLabels[staffRole] : "Nhân viên",
     };
   });

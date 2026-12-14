@@ -5,7 +5,7 @@ import type { AuthUser } from "@supabase/supabase-js";
 import Toast from "@/components/ui/toast";
 import AccountAvatar from "@/components/ui/account-avatar";
 import SidebarIcon from "@/components/ui/sidebar-icon";
-import { socialAvatarUrl } from "@/lib/auth/social-avatar";
+import { accountAvatarUrl } from "@/lib/avatar/url";
 import { accountDisplayName, socialProfileName } from "@/lib/auth/social-name";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -23,7 +23,7 @@ const authPageSize = 1000;
 const profileChunk = 200;
 const dayMs = 86_400_000;
 
-type Profile = { id: string; display_name: string; phone: string | null };
+type Profile = { id: string; display_name: string; phone: string | null; avatar_path: string | null };
 type Membership = { user_id: string; role: string; stores: { id: string; name: string } | null };
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -91,7 +91,7 @@ async function listAllStoreRoles(admin: AdminClient) {
 async function loadProfiles(admin: AdminClient, ids: string[]) {
   const profiles = new Map<string, Profile>();
   for (let index = 0; index < ids.length; index += profileChunk) {
-    const { data } = await admin.from("profiles").select("id, display_name, phone").in("id", ids.slice(index, index + profileChunk));
+    const { data } = await admin.from("profiles").select("id, display_name, phone, avatar_path").in("id", ids.slice(index, index + profileChunk));
     for (const profile of (data ?? []) as Profile[]) profiles.set(profile.id, profile);
   }
   return profiles;
@@ -258,7 +258,7 @@ export default async function AdminAccountsPage({ searchParams }: PageProps<"/ad
               return (
                 <li className="accounts-row" key={user.id}>
                   <div className="accounts-person">
-                    <AccountAvatar className={`accounts-avatar${suspended ? " is-suspended" : ""}`} initial={name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"} url={socialAvatarUrl(user.user_metadata)} />
+                    <AccountAvatar className={`accounts-avatar${suspended ? " is-suspended" : ""}`} initial={name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"} url={accountAvatarUrl(profile?.avatar_path, user.user_metadata)} />
                     <div><Link href={`/admin/accounts/${user.id}`}>{name}</Link><span>{user.email || "Không có email"}</span></div>
                   </div>
                   <div className="accounts-phone">{phone ? <a href={`tel:${phone}`}>{phone}</a> : <span className="accounts-muted">Chưa cập nhật</span>}</div>

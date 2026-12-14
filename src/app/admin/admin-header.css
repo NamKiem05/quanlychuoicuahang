@@ -252,3 +252,4 @@
 .admin-platform-shell .gd-header .gd-menu-group .gd-signout svg { color:#d92d20; }
 .admin-platform-shell .gd-header .gd-menu-group .gd-signout:hover { background:#fef3f2; color:#912018; }
 @media (max-width:1000px) { .admin-platform-shell .gd-header .gd-account-chevron { display:none; } }
+.admin-platform-shell .gd-header .gd-avatar-group { padding: 2px 8px 10px; }

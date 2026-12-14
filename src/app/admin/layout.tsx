@@ -16,7 +16,7 @@ import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-set
 import { myPlatformPermissions } from "@/lib/platform-account";
 import { fullAccess } from "@/lib/platform-permissions";
 import { staffRoleLabels } from "@/lib/platform-staff-role";
-import { socialAvatarUrl } from "@/lib/auth/social-avatar";
+import { accountAvatarUrl } from "@/lib/avatar/url";
 import { accountDisplayName, socialProfileName } from "@/lib/auth/social-name";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -45,7 +45,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const [storeResult, { data: profile }, staffRole, alertCounts] = await Promise.all([
     // Store names for chat notifications: only staff who can see stores or chats read them.
     isAdmin || permissions.includes("stores.view") || permissions.includes("chat.manage") ? supabase.from("stores").select("id, name").order("name") : Promise.resolve({ data: [], error: null }),
-    supabase.from("profiles").select("display_name").eq("id", authData.claims.sub).maybeSingle(),
+    supabase.from("profiles").select("display_name, avatar_path").eq("id", authData.claims.sub).maybeSingle(),
     isAdmin ? Promise.resolve({ data: null }) : supabase.from("platform_staff_roles").select("role_code").eq("user_id", authData.claims.sub).maybeSingle(),
     // New security alerts, shown as a badge on Bảo mật › Trung tâm cảnh báo.
     canSecurity ? supabase.rpc("admin_security_alert_counts") : Promise.resolve({ data: null }),
@@ -60,7 +60,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <div className="admin-app-shell admin-platform-shell">
         <AdminNavigation permissions={permissions} platformName={branding.platform_name} securityAlerts={newAlerts} />
         <div className="admin-workspace">
-          <AdminHeader storeError={Boolean(storeResult.error)} permissions={permissions} roleName={roleName} userId={authData.claims.sub} name={displayName || email || "Tài khoản"} avatarUrl={socialAvatarUrl(userMetadata)} stores={storeResult.data ?? []} />
+          <AdminHeader storeError={Boolean(storeResult.error)} permissions={permissions} roleName={roleName} userId={authData.claims.sub} name={displayName || email || "Tài khoản"} avatarUrl={accountAvatarUrl(profile?.avatar_path, userMetadata)} hasUploadedAvatar={!!profile?.avatar_path} stores={storeResult.data ?? []} />
           <div className="admin-page-content"><SessionTimeout /><Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>
         </div>
       </div>

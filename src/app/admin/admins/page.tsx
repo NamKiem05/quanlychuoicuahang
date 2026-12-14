@@ -11,6 +11,8 @@ import Link from "next/link";
 import type { AuthUser } from "@supabase/supabase-js";
 import { staffRoleLabels } from "@/lib/platform-staff-role";
 import "./admin-staff.css";
+import AccountAvatar from "@/components/ui/account-avatar";
+import { accountAvatarUrl } from "@/lib/avatar/url";
 
 export const metadata: Metadata = { title: "Quản trị viên | Quản trị nền tảng" };
 
@@ -31,7 +33,7 @@ const messages: Record<string, string> = {
   "admin-revoked": "Đã thu hồi quyền truy cập khu vực quản trị.",
 };
 
-type Profile = { id: string; display_name: string; phone: string | null };
+type Profile = { id: string; display_name: string; phone: string | null; avatar_path: string | null };
 function isSuspended(value: string | null | undefined) { return Boolean(value && Date.parse(value) > Date.now()); }
 
 export default async function AdminManagementPage({ searchParams }: PageProps<"/admin/admins">) {
@@ -75,7 +77,7 @@ export default async function AdminManagementPage({ searchParams }: PageProps<"/
   const userIds = staff.map((user) => user.id);
   const profilesById = new Map<string, Profile>();
   for (let offset = 0; offset < userIds.length; offset += 250) {
-    const { data: profiles, error: profileError } = await adminClient.from("profiles").select("id, display_name, phone").in("id", userIds.slice(offset, offset + 250));
+    const { data: profiles, error: profileError } = await adminClient.from("profiles").select("id, display_name, phone, avatar_path").in("id", userIds.slice(offset, offset + 250));
     if (profileError) usersUnavailable = true;
     for (const profile of (profiles ?? []) as Profile[]) profilesById.set(profile.id, profile);
   }
@@ -181,7 +183,7 @@ export default async function AdminManagementPage({ searchParams }: PageProps<"/
             return (
               <article className="staff-row" role="listitem" key={user.id}>
                 <div className="staff-person">
-                  <span className="staff-avatar" aria-hidden="true">{String(name).trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>
+                  <AccountAvatar className="staff-avatar" initial={String(name).trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"} url={accountAvatarUrl(profile?.avatar_path, user.user_metadata)} />
                   <div><Link href={`/admin/admins/${user.id}`}>{name}</Link><small>{email}</small><small>{profile?.phone || user.phone || "Chưa có số điện thoại"}</small></div>
                 </div>
                 <div className="staff-cell" data-label="Vai trò"><span className={`staff-role ${roleClass}`}>{roleLabel}</span>{!hasFullAccess && !scoped && invitedRole && <small className="staff-hint">Mời với vai trò {invitedRole}</small>}</div>

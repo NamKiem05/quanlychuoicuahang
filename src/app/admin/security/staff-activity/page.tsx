@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import AccountAvatar from "@/components/ui/account-avatar";
+import { uploadedAvatarUrl } from "@/lib/avatar/url";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { actionLabel, actionTone, activityGroups, detailLines, type ActivityGroup } from "@/lib/admin/activity-labels";
 import { staffRoleLabels } from "@/lib/platform-staff-role";
@@ -49,6 +52,23 @@ function targetHref(row: Row) {
 }
 
 const targetText = (row: Row) => row.store_name ?? row.target_label ?? (row.target_id ? `#${row.target_id.slice(0, 8)}` : "—");
+/** Uploaded avatars of the people on this page (only platform staff with system.manage reach it). */
+async function actorAvatars(rows: Row[]) {
+  const ids = [...new Set(rows.map((row) => row.actor_id).filter((id): id is string => Boolean(id)))];
+  const avatars = new Map<string, string>();
+  if (!ids.length) return avatars;
+  try {
+    const { data } = await createAdminClient().from("profiles").select("id, avatar_path").in("id", ids);
+    for (const profile of (data ?? []) as { id: string; avatar_path: string | null }[]) {
+      const url = uploadedAvatarUrl(profile.avatar_path);
+      if (url) avatars.set(profile.id, url);
+    }
+  } catch {
+    // Letters instead of pictures; the log itself still shows.
+  }
+  return avatars;
+}
+
 const personName = (row: Row) => row.actor_name ?? row.actor_email ?? (row.actor_id ? "Tài khoản đã xóa" : "Không rõ");
 const initial = (name: string) => name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?";
 const avatarTone = (id: string | null) => id ? parseInt(id.replace(/-/g, "").slice(0, 6), 16) % 6 : 0;
@@ -87,6 +107,7 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
   const summary = summaryResult.data as Summary | null;
   const selected = ((viewResult.data ?? []) as Row[])[0] ?? null;
   const filtered = Boolean(search || actor || role || group || period);
+  const avatars = await actorAvatars([...rows, ...(selected ? [selected] : [])]);
 
   const href = (next: Partial<Record<keyof Query, string | number | null>>) => {
     const values: Record<string, string | number | null | undefined> = { q: search, actor, role, group, period, page, view: viewId, ...next };
@@ -160,7 +181,7 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
                 const at = new Date(row.occurred_at);
                 return <tr key={row.id} aria-current={selected?.id === row.id ? "true" : undefined}>
                   <td className="sa-time"><time dateTime={row.occurred_at}>{dateFormat.format(at)}<small>{timeFormat.format(at)}</small></time></td>
-                  <td><div className="sa-person"><span className={`sa-avatar tone-${avatarTone(row.actor_id)}`} aria-hidden="true">{initial(name)}</span>
+                  <td><div className="sa-person"><AccountAvatar className={`sa-avatar tone-${avatarTone(row.actor_id)}`} initial={initial(name)} url={avatars.get(row.actor_id ?? "") ?? null} />
                     <span>{row.actor_id ? <Link href={href({ actor: row.actor_id, page: 1, view: null })}>{name}</Link> : name}{row.actor_name && <small>{row.actor_email}</small>}</span></div></td>
                   <td>{row.actor_role ? <span className={`sa-role role-${row.actor_role}`}>{roleNames[row.actor_role] ?? row.actor_role}</span> : <span className="sa-role role-none">Không còn quyền</span>}</td>
                   <td className="sa-action">{actionLabel(row.action)}</td>
@@ -187,7 +208,7 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
         <header><span className="sa-detail-icon" aria-hidden="true">i</span><h2 id="sa-detail-title">Chi tiết nhật ký</h2></header>
         <div className="sa-detail-meta"><span className={`sa-level ${actionTone(selected.action)}`}>{levelNames[actionTone(selected.action)]}</span>
           <time dateTime={selected.occurred_at}>{dateFormat.format(new Date(selected.occurred_at))} – {timeFormat.format(new Date(selected.occurred_at))}</time></div>
-        <div className="sa-detail-person"><span className={`sa-avatar is-large tone-${avatarTone(selected.actor_id)}`} aria-hidden="true">{initial(personName(selected))}</span>
+        <div className="sa-detail-person"><AccountAvatar className={`sa-avatar is-large tone-${avatarTone(selected.actor_id)}`} initial={initial(personName(selected))} url={avatars.get(selected.actor_id ?? "") ?? null} />
           <div><small>Người thực hiện</small><b>{personName(selected)}</b><span>{selected.actor_role ? roleNames[selected.actor_role] ?? selected.actor_role : "Không còn quyền"}{selected.actor_name && selected.actor_email ? ` · ${selected.actor_email}` : ""}</span></div></div>
         <dl className="sa-detail-list">
           <div><dt>Hành động</dt><dd>{actionLabel(selected.action)}</dd></div>

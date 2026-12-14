@@ -1,5 +1,5 @@
 import Link from "next/link";
-import AccountAvatar from "@/components/ui/account-avatar";
+import AvatarEditor from "@/components/ui/avatar-editor";
 import GoogleLogo from "@/components/ui/google-logo";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { accountDisplayName } from "@/lib/auth/social-name";
@@ -35,7 +35,7 @@ const joinedFormat = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_M
  * computers (account-hub.css switches at 1024px).
  */
 export default async function AccountPage() {
-  const { supabase, userId, email, membership, store, staffRole, permissions, avatarUrl, socialName } = await getMerchantContext();
+  const { supabase, userId, email, membership, store, staffRole, permissions, avatarUrl, avatarPath, socialName } = await getMerchantContext();
   const owner = membership?.role === "owner";
   const can = (path: string) => canOpenDashboardPath(permissions, path);
   const [profile, modeResult, claims] = await Promise.all([
@@ -112,7 +112,7 @@ export default async function AccountPage() {
     <main className="admin-content account-hub">
       <div className="account-hub-app">
       <header className="account-hub-head">
-        <AccountAvatar className="account-hub-avatar" initial={initial} url={avatarUrl} />
+        <AvatarEditor className="account-hub-avatar" initial={initial} url={avatarUrl} hasUploaded={!!avatarPath} />
         <div>
           <h1>{name || email || "Tài khoản của bạn"}</h1>
           {email && <p>{email}</p>}
@@ -158,7 +158,7 @@ export default async function AccountPage() {
             <section className="account-desk-card account-desk-profile" aria-label="Hồ sơ">
               <div className="account-desk-cover" />
               <div className="account-desk-identity">
-                <AccountAvatar className="account-desk-avatar" initial={initial} url={avatarUrl} />
+                <AvatarEditor className="account-desk-avatar" initial={initial} url={avatarUrl} hasUploaded={!!avatarPath} />
                 <div>
                   <div className="account-desk-name"><h2>{name || email || "Tài khoản của bạn"}</h2><span><SidebarIcon name="shield" />{role}</span></div>
                   {email && <p><SidebarIcon name="mail" />{email}</p>}

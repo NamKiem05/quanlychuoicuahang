@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import Toast from "@/components/ui/toast";
 import AccountAvatar from "@/components/ui/account-avatar";
-import { socialAvatarUrl } from "@/lib/auth/social-avatar";
+import { accountAvatarUrl } from "@/lib/avatar/url";
 import { accountDisplayName, socialProfileName } from "@/lib/auth/social-name";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -45,7 +45,7 @@ export default async function AccountDetail({ params, searchParams }: { params: 
   const [adminRole, userResult, profileResult, membershipsResult, auditResult] = await Promise.all([
     admin.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle(),
     admin.auth.admin.getUserById(userId),
-    admin.from("profiles").select("display_name, phone").eq("id", userId).maybeSingle(),
+    admin.from("profiles").select("display_name, phone, avatar_path").eq("id", userId).maybeSingle(),
     admin.from("store_members").select("role, created_at, stores(id, name, slug, status)").eq("user_id", userId).order("created_at").overrideTypes<Membership[], { merge: false }>(),
     admin.from("admin_account_audit").select("id, action, actor_email, occurred_at").eq("target_user_id", userId).order("occurred_at", { ascending: false }).limit(20).overrideTypes<AuditRow[], { merge: false }>(),
   ]);
@@ -70,7 +70,7 @@ export default async function AccountDetail({ params, searchParams }: { params: 
     <Link className="account-detail-back" href="/admin/accounts">← Danh sách tài khoản</Link>
     <Toast message={message?.text} variant={message?.variant} />
     <header className="account-detail-hero">
-      <AccountAvatar className={`account-detail-avatar${locked ? " is-suspended" : ""}`} initial={name.charAt(0).toLocaleUpperCase("vi-VN")} url={socialAvatarUrl(user.user_metadata)} />
+      <AccountAvatar className={`account-detail-avatar${locked ? " is-suspended" : ""}`} initial={name.charAt(0).toLocaleUpperCase("vi-VN")} url={accountAvatarUrl(profile?.avatar_path, user.user_metadata)} />
       <div className="account-detail-identity">
         <span>HỒ SƠ TÀI KHOẢN</span>
         <h1>{name}</h1>

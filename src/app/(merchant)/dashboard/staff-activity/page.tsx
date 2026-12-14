@@ -5,6 +5,7 @@ import { actionLabels, type ActionKind, type ActivityEntry } from "@/lib/staff-a
 import { formatPrice } from "../data";
 import { loadStaffActivity } from "./activity-data";
 import "./staff-activity.css";
+import AccountAvatar from "@/components/ui/account-avatar";
 
 export const metadata: Metadata = { title: "Hoạt động nhân viên | GrowDesk" };
 
@@ -130,7 +131,7 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
           </Link>
           {people.map((person) => (
             <Link key={person.id} className="sa-person" href={href({ staff: picked?.id === person.id ? null : person.id })} aria-current={picked?.id === person.id ? "true" : undefined} data-former={person.former || undefined}>
-              <span className="sa-avatar" aria-hidden="true">{initial(person.name)}</span>
+              <AccountAvatar className="sa-avatar" initial={initial(person.name)} url={person.avatarUrl ?? null} />
               <span className="sa-person-name"><b>{person.name}</b><small>{person.former ? "Không còn trong quán" : person.role} · {person.orders} đơn · lần cuối {clock.format(new Date(person.lastAt))}</small></span>
               <span className="sa-person-count" title="Số thao tác">{person.actions}</span>
               <dl className="sa-person-stats">
@@ -167,7 +168,7 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
                         <span className="sa-code">{entry.code ?? "đơn đã xóa"}</span>
                         {entry.place && <span className="sa-place">{entry.place}</span>}
                       </span>
-                      {!picked && person && <span className="sa-who"><span className="sa-avatar is-small" aria-hidden="true">{initial(person.name)}</span><span>{person.name}</span></span>}
+                      {!picked && person && <span className="sa-who"><AccountAvatar className="sa-avatar is-small" initial={initial(person.name)} url={person.avatarUrl ?? null} /><span>{person.name}</span></span>}
                       <span className="sa-amount">{entry.amount ? `${entry.kind === "refund" ? "−" : "+"}${formatPrice(entry.amount)}` : ""}</span>
                     </Link>
                   </li>;

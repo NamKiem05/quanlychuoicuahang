@@ -9,8 +9,10 @@ import {saveThemeStaffPermissions} from "../themes/actions";
 import { featureEnabled } from "@/lib/mvp-features";
 import {themePermissionLabels} from "@/lib/store-theme-menu";
 import { isStaffRole, staffRoleLabels } from "@/lib/store-permissions";
+import AccountAvatar from "@/components/ui/account-avatar";
+import { uploadedAvatarUrl } from "@/lib/avatar/url";
 
-type Member = { user_id: string; role: string; joined_at: string; email: string | null; display_name: string | null };
+type Member = { user_id: string; role: string; joined_at: string; email: string | null; display_name: string | null; avatar_path: string | null };
 type Invitation = { id: string; email: string; created_at: string; expires_at: string; staff_role?: string };
 const roleLabel = (value: unknown) => isStaffRole(value) ? staffRoleLabels[value] : "Nhân viên";
 const messages: Record<string, string> = {
@@ -85,7 +87,7 @@ export default async function StoreStaffPage({ searchParams }: { searchParams: P
             const owner = member.role === "owner";
             const staffRole = staffRoleOf.get(member.user_id);
             return <article key={member.user_id} data-owner={owner || undefined}>
-              <span className="store-staff-avatar">{name.charAt(0).toLocaleUpperCase("vi-VN")}</span>
+              <AccountAvatar className="store-staff-avatar" initial={name.charAt(0).toLocaleUpperCase("vi-VN")} url={uploadedAvatarUrl(member.avatar_path)} />
               <div className="store-staff-person">
                 <b>{name}{member.user_id === userId && <em>Bạn</em>}</b>
                 <small>{member.email ?? "Không có email"} · Tham gia {date(member.joined_at)}</small>

@@ -7,7 +7,7 @@ import { isMerchandiseMode, type MerchandiseMode } from "@/lib/merchandise-mode"
 import { getStorePlanFeatures } from "@/lib/merchant-billing";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveMembership } from "@/lib/active-store";
-import { socialAvatarUrl } from "@/lib/auth/social-avatar";
+import { accountAvatarUrl } from "@/lib/avatar/url";
 import { socialProfileName } from "@/lib/auth/social-name";
 import { allStorePermissions, canOpenDashboardPath, dashboardHomeFor, isStaffRole, parseStorePermissions, type StorePermission } from "@/lib/store-permissions";
 
@@ -23,10 +23,11 @@ export const getMerchantContext = cache(async function getMerchantContext() {
   const userId = authData?.claims?.sub;
 
   if (!userId) redirect("/login");
-  const [, , membership] = await Promise.all([
+  const [, , membership, profileResult] = await Promise.all([
     requireMerchantAccount(supabase),
     requireLegalAcceptance(),
     getActiveMembership(supabase, userId),
+    supabase.from("profiles").select("avatar_path").eq("id", userId).maybeSingle(),
   ]);
 
   const [storeResult, access] = membership
@@ -43,10 +44,12 @@ export const getMerchantContext = cache(async function getMerchantContext() {
   const store = storeResult.data;
 
   const email = typeof authData.claims.email === "string" ? authData.claims.email : null;
-  const avatarUrl = socialAvatarUrl(authData.claims.user_metadata);
+  // Uploaded avatar first, then the Google/Facebook picture; a failed read only hides the uploaded one.
+  const avatarPath = (profileResult.data?.avatar_path as string | null | undefined) ?? null;
+  const avatarUrl = accountAvatarUrl(avatarPath, authData.claims.user_metadata);
   const socialName = socialProfileName(authData.claims.user_metadata, authData.claims.app_metadata?.providers);
   const { staffRole, permissions } = access;
-  return { supabase, userId, email, membership, store, staffRole, permissions, avatarUrl, socialName, requestedPlan: authData.claims.user_metadata?.requested_plan };
+  return { supabase, userId, email, membership, store, staffRole, permissions, avatarUrl, avatarPath, socialName, requestedPlan: authData.claims.user_metadata?.requested_plan };
 });
 
 /*

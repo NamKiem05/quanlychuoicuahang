@@ -8,10 +8,11 @@ import { adminHeaderRoutes } from "./admin-navigation";
 import { useAdminChatNotifications } from "./admin-chat-notifications";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import AccountAvatar from "@/components/ui/account-avatar";
+import AvatarEditor from "@/components/ui/avatar-editor";
 import { canOpen, fullAccess } from "@/lib/platform-permissions";
 import "./admin-header.css";
 
-type Props = { storeError: boolean; name: string; userId: string; permissions: string[]; roleName: string; avatarUrl: string | null; stores: { id: string; name: string }[] };
+type Props = { storeError: boolean; name: string; userId: string; permissions: string[]; roleName: string; avatarUrl: string | null; hasUploadedAvatar: boolean; stores: { id: string; name: string }[] };
 const extraLabels: Record<string, string> = { new: "Tạo mới", edit: "Chỉnh sửa", delete: "Xóa cửa hàng", email: "Cấu hình email", shipping: "Vận chuyển" };
 const icons = {
   sidebar: "M3 4h18v16H3z M9 4v16", search: "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M15 15l6 6",
@@ -33,7 +34,7 @@ export default function AdminHeader(props: Props) {
   const path = usePathname();
   return <HeaderControls key={path} path={path} {...props} />;
 }
-function HeaderControls({ path, name, userId, permissions, roleName, avatarUrl, stores, storeError }: Props & { path: string }) {
+function HeaderControls({ path, name, userId, permissions, roleName, avatarUrl, hasUploadedAvatar, stores, storeError }: Props & { path: string }) {
   const isStaff = !permissions.includes(fullAccess);
   const [panel, setPanel] = useState<"search" | "bell" | "profile" | null>(null);
   const [sidebarHidden, setSidebarHidden] = useState(false);
@@ -92,7 +93,8 @@ function HeaderControls({ path, name, userId, permissions, roleName, avatarUrl, 
       {canOpen(permissions, "/admin/messages") && <Link href="/admin/messages">Xem tất cả tin nhắn →</Link>}{canOpen(permissions, "/admin/notifications") && <Link href="/admin/notifications">Thông báo đã gửi →</Link>}</section>}</div>
     <div className="gd-anchor"><button className="gd-account" type="button" data-trigger="profile" aria-label="Menu tài khoản" aria-expanded={panel === "profile"} onClick={() => setPanel(panel === "profile" ? null : "profile")}><AccountAvatar initial={name.trim().charAt(0).toLocaleUpperCase("vi")} url={avatarUrl} /><span className="gd-identity"><b>{name}</b><small>{role}</small></span><span className="gd-account-chevron"><Icon name="chevron"/></span></button>
     {panel === "profile" && <section className="gd-pop gd-account-menu" aria-label="Tài khoản">
-      <div className="gd-account-head"><span aria-hidden="true">{name.trim().charAt(0).toLocaleUpperCase("vi")}</span><div><b>{name}</b><small>{role}</small></div></div>
+      <div className="gd-account-head"><AccountAvatar initial={name.trim().charAt(0).toLocaleUpperCase("vi")} url={avatarUrl} /><div><b>{name}</b><small>{role}</small></div></div>
+      <div className="gd-avatar-group"><AvatarEditor initial={name.trim().charAt(0).toLocaleUpperCase("vi")} url={avatarUrl} hasUploaded={hasUploadedAvatar} bare /></div>
       {!isStaff && <div className="gd-menu-group">
         <Link href={`/admin/admins/${userId}`} onClick={() => setPanel(null)}><Icon name="user"/>Hồ sơ cá nhân</Link>
         <Link href={`/admin/admins/${userId}#account-settings`} onClick={() => setPanel(null)}><Icon name="settings"/>Cài đặt tài khoản</Link>

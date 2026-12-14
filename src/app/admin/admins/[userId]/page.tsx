@@ -9,6 +9,8 @@ import { assignStaffRole, updatePlatformAdminProfile } from "../actions";
 import { platformPermissions, type PlatformPermission } from "@/lib/platform-permissions";
 import RevokeAdminForm from "../revoke-admin-form";
 import "../admin-staff.css";
+import AccountAvatar from "@/components/ui/account-avatar";
+import { accountAvatarUrl } from "@/lib/avatar/url";
 
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 function date(value: string | null | undefined) { return value ? dateFormat.format(new Date(value)) : "Chưa có dữ liệu"; }
@@ -24,7 +26,7 @@ export default async function AdminStaffDetail({ params, searchParams }: { param
   const [role, userResult, profile, scopedRole, matrix] = await Promise.all([
     admin.from("platform_admins").select("user_id, created_at").eq("user_id", userId).maybeSingle(),
     admin.auth.admin.getUserById(userId),
-    admin.from("profiles").select("display_name, phone").eq("id", userId).maybeSingle(),
+    admin.from("profiles").select("display_name, phone, avatar_path").eq("id", userId).maybeSingle(),
     // Not readable with the service role; RLS lets platform admins read it.
     supabase.from("platform_staff_roles").select("role_code, granted_at").eq("user_id", userId).maybeSingle(),
     supabase.rpc("platform_role_permission_matrix"),
@@ -44,7 +46,7 @@ export default async function AdminStaffDetail({ params, searchParams }: { param
     "role-migration": "Cần chạy migration 202612040004_platform_role_permissions.sql trước.", "role-failed": "Chưa lưu được vai trò. Hãy thử lại." };
   return <main className="admin-content admin-staff-detail"><Link href="/admin/admins" className="admin-staff-back">← Danh sách nhân viên</Link>
     {query.message && messages[query.message] && <p className={["updated", "role-assigned", "role-removed"].includes(query.message) ? "admin-staff-success" : "admin-error"} role="status">{messages[query.message]}</p>}
-    <header className="admin-staff-hero"><span className="admin-staff-avatar" aria-hidden="true">{String(name).charAt(0).toLocaleUpperCase("vi-VN")}</span><div><small>HỒ SƠ NHÂN VIÊN</small><h1>{name}</h1><p>{user.email ?? "Chưa có email"}{selectedRole ? ` · Vai trò: ${selectedRole}` : ""}</p></div><span className={`status-badge ${locked ? "status-suspended" : "status-active"}`}>{locked ? "Đã khóa" : "Tài khoản chưa bị khóa"}</span>{role.data && actor !== userId && <RevokeAdminForm userId={user.id} email={user.email ?? "nhân viên này"} />}</header>
+    <header className="admin-staff-hero"><AccountAvatar className="admin-staff-avatar" initial={String(name).charAt(0).toLocaleUpperCase("vi-VN")} url={accountAvatarUrl(profile.data?.avatar_path, user.user_metadata)} /><div><small>HỒ SƠ NHÂN VIÊN</small><h1>{name}</h1><p>{user.email ?? "Chưa có email"}{selectedRole ? ` · Vai trò: ${selectedRole}` : ""}</p></div><span className={`status-badge ${locked ? "status-suspended" : "status-active"}`}>{locked ? "Đã khóa" : "Tài khoản chưa bị khóa"}</span>{role.data && actor !== userId && <RevokeAdminForm userId={user.id} email={user.email ?? "nhân viên này"} />}</header>
     <div className="admin-staff-grid"><section id="account-settings" className="admin-staff-panel"><h2>Thông tin nhân viên</h2><p>Thông tin liên hệ dùng trong hệ thống.</p>{profile.error ? <p className="admin-error">Không tải được hồ sơ.</p> : <form className="admin-staff-form" action={updatePlatformAdminProfile}><input type="hidden" name="user_id" value={user.id} /><label>Họ và tên<input name="name" required minLength={2} maxLength={120} defaultValue={profile.data?.display_name || String(user.user_metadata?.display_name ?? "")} /></label><label>Số điện thoại liên hệ<input name="phone" type="tel" maxLength={30} defaultValue={profile.data?.phone ?? ""} /></label><button className="approve-button" type="submit">Lưu thay đổi</button></form>}<dl className="admin-staff-fields"><div><dt>Mã tài khoản</dt><dd>{user.id}</dd></div><div><dt>Ngày tạo tài khoản</dt><dd>{date(user.created_at)}</dd></div><div><dt>Ngày cấp quyền</dt><dd>{date(role.data?.created_at ?? scopedRole.data?.granted_at)}</dd></div></dl></section>
       <div className="admin-staff-side"><section className="admin-staff-panel" id="vai-tro"><h2>Vai trò & quyền</h2>
         <div className="admin-staff-role">{role.data ? "Quản trị viên nền tảng" : currentRole ? staffRoleLabels[currentRole] ?? currentRole : scopedRole.error ? "Chưa xác định quyền" : "Chưa có vai trò"}<span>{role.data ? "Toàn quyền" : currentRole ? `${rolePermissions.length} quyền` : "Không vào được khu quản trị"}</span></div>
