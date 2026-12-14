@@ -12,6 +12,7 @@ import { hasPermission } from "@/lib/platform-permissions";
 import { updateAccountProfile } from "../actions";
 import { accountMessages } from "../messages";
 import AccountDetailActions from "./detail-actions";
+import ChangeEmailForm from "./change-email-form";
 import "../account-detail.css";
 
 const formatDate = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
@@ -28,6 +29,8 @@ const auditLabels: Record<string, string> = {
   profile_updated: "Cập nhật hồ sơ",
   suspended: "Khóa tài khoản",
   reactivated: "Mở khóa tài khoản",
+  mfa_removed: "Gỡ xác thực hai lớp",
+  email_changed: "Đổi email đăng nhập",
 };
 
 export default async function AccountDetail({ params, searchParams }: { params: Promise<{ userId: string }>; searchParams: Promise<{ message?: string }> }) {
@@ -97,6 +100,7 @@ export default async function AccountDetail({ params, searchParams }: { params: 
             <div><dt>Xác thực hai lớp</dt><dd>{twoFactor ? "Đang bật (ứng dụng xác thực)" : "Chưa bật"}</dd></div>
             <div><dt>Số điện thoại Auth</dt><dd>{user.phone || "Chưa đăng ký"}{user.phone ? ` · ${user.phone_confirmed_at ? "Đã xác minh" : "Chưa xác minh"}` : ""}</dd></div>
           </dl>
+          {canManage && <ChangeEmailForm userId={user.id} name={name} currentEmail={user.email ?? null} />}
         </section>
       </div>
 

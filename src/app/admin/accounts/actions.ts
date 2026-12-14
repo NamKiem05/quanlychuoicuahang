@@ -10,7 +10,7 @@ import { accountsHref, parseAccountFilters } from "./filters";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type AdminClient = ReturnType<typeof createAdminClient>;
-type AuditAction = "created" | "profile_updated" | "suspended" | "reactivated" | "mfa_removed";
+type AuditAction = "created" | "profile_updated" | "suspended" | "reactivated" | "mfa_removed" | "email_changed";
 
 /** The signed-in platform admin doing the action (redirects away anyone else). */
 async function adminActor() {
@@ -152,4 +152,38 @@ export async function removeAccountTwoFactor(formData: FormData) {
 
   revalidatePath(`/admin/accounts/${userId}`);
   redirect(resultHref(formData, userId, "account-mfa-removed"));
+}
+
+/**
+ * Sets a new sign-in email for a store account whose owner lost the old mailbox (202612140005).
+ * Only after the admin has called the registered phone number and confirmed the account holder (the
+ * form makes them tick that). The new email is confirmed at once, every device is signed out, and the
+ * owner then uses "Quên mật khẩu" with the new email. The audit row keeps the old email.
+ */
+export async function changeAccountEmail(formData: FormData) {
+  const actor = await adminActor();
+  const userId = String(formData.get("user_id") ?? "").trim();
+  const email = String(formData.get("new_email") ?? "").trim().toLowerCase();
+  if (!uuidPattern.test(userId)) redirect("/admin/accounts");
+  const back = (message: string) => `/admin/accounts/${userId}?message=${message}`;
+  if (formData.get("identity_checked") !== "on") redirect(back("email-change-unconfirmed"));
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect(back("email-change-invalid"));
+
+  const { admin, user, protectedAccount } = await regularAccount(userId);
+  if (protectedAccount) redirect(back("account-admin-protected"));
+  if (!user) redirect(back("account-update-failed"));
+  if (user.email?.toLowerCase() === email) redirect(back("email-change-same"));
+  const inUse = await admin.rpc("admin_email_in_use", { target_email: email, except_user: userId });
+  if (inUse.error) redirect(back("account-update-failed"));
+  if (inUse.data === true) redirect(back("email-change-taken"));
+
+  const { error } = await admin.auth.admin.updateUserById(userId, { email, email_confirm: true });
+  if (error) redirect(back(error.code === "email_exists" ? "email-change-taken" : "account-update-failed"));
+  const revoked = await admin.rpc("admin_revoke_user_sessions", { target_user: userId });
+  if (revoked.error) console.error("admin_revoke_user_sessions failed", revoked.error.code);
+  await logAccountAction(admin, actor, user, "email_changed");
+
+  revalidatePath("/admin/accounts");
+  revalidatePath(`/admin/accounts/${userId}`);
+  redirect(back(revoked.error ? "email-changed-sessions-kept" : "email-changed"));
 }
