@@ -3,12 +3,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { platformHref } from "@/lib/store-url";
-import StoreOrders from "./store-orders";
 import { rememberOrder } from "@/lib/remembered-orders";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { createClient } from "@/lib/supabase/client";
-import BankTransferQr, { type BankTransferDetails } from "@/components/retail/bank-transfer-qr";
+import dynamic from "next/dynamic";
+import type { createClient } from "@/lib/supabase/client";
+import type { BankTransferDetails } from "@/components/retail/bank-transfer-qr";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { getStoreBannerUrls, type StoreThemePreset, type StorefrontLayoutPreset, type StorefrontSection, type StorefrontStyle } from "@/lib/store-appearance";
 import StoreBannerSlideshow from "@/components/storefront/store-banner-slideshow";
@@ -18,10 +18,7 @@ import RetailThemeNavigation from "./retail-theme-navigation";
 import ThemeHeader, { themeHeaderProps, usesThemeHeaderLayout } from "./theme-header";
 import {designStyle} from '@/lib/store-theme-design';
 import { brandColorStyle } from "@/lib/brand-color";
-import RetailStorefront from "@/components/storefront/retail-storefront";
-import RetailCart from "@/components/retail/retail-cart";
-import CheckoutAddressFields, { type CheckoutAddress } from "@/components/retail/checkout-address-fields";
-import RetailCheckout from "@/components/retail/retail-checkout";
+import type { CheckoutAddress } from "@/components/retail/checkout-address-fields";
 import type { RetailVariant } from "@/components/storefront/retail-variant-picker";
 import type { ThemeManifest } from "@/lib/theme-studio";
 import { getOrderHoursStatus, todayOrderHoursLabel, type OrderHours } from "@/lib/store-order-hours";
@@ -33,6 +30,23 @@ import "./storefront-product-picker.css";
 import "./storefront-dialogs.css";
 import { featureEnabled } from "@/lib/mvp-features";
 import { normalizePhone, phoneFormatHint } from "@/lib/phone";
+
+// Loaded only when needed, so the menu page ships less JavaScript: the order list, the delivery
+// address form (with its province/ward list and map), the bank QR, and the retail-only views.
+const StoreOrders = dynamic(() => import("./store-orders"));
+const CheckoutAddressFields = dynamic(() => import("@/components/retail/checkout-address-fields"));
+const BankTransferQr = dynamic(() => import("@/components/retail/bank-transfer-qr"));
+const RetailStorefront = dynamic(() => import("@/components/storefront/retail-storefront"));
+const RetailCart = dynamic(() => import("@/components/retail/retail-cart"));
+const RetailCheckout = dynamic(() => import("@/components/retail/retail-checkout"));
+
+// The Supabase browser client is only needed once the guest checks a promo code, places an order
+// or waits for a bank transfer, so it is imported on first use instead of with the page.
+let browserSupabase: Promise<ReturnType<typeof createClient>> | null = null;
+function loadSupabase() {
+  browserSupabase ??= import("@/lib/supabase/client").then((module) => module.createClient());
+  return browserSupabase;
+}
 
 export type StorefrontCategory = { id: string; name: string; image: string | null };
 
@@ -186,7 +200,6 @@ function StoreClosedNotice({ paused, nextOpening, onDismiss }: {
 
 export default function StorefrontClient({ store, categories, products, bestsellerIds = [], reviews, reviewCounts, dishPurchases = {}, initialTimestamp, merchandiseMode = "general", themeSections, themeEntry, cartAppearance, detailAppearance, retailNavigation, retailBrand, retailCartIcon, storefrontHomeHref, view }: StorefrontData) {
   const ordersView = view === "orders";
-  const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [timestamp, setTimestamp] = useState(initialTimestamp);
   useEffect(() => {
@@ -278,7 +291,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
       if (disposed || checking || document.hidden) return;
       checking = true;
       try {
-        const { data, error } = await supabase.rpc("track_guest_order", {
+        const { data, error } = await (await loadSupabase()).rpc("track_guest_order", {
           requested_public_code: orderCode,
           requested_customer_phone: orderPhone,
         });
@@ -299,7 +312,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", checkPayment);
     };
-  }, [activePanel, orderCode, orderPhone, orderPayment, qrPaymentStatus, supabase]);
+  }, [activePanel, orderCode, orderPhone, orderPayment, qrPaymentStatus]);
   const [fulfillmentMethod, setFulfillmentMethod] = useState<"pickup" | "delivery">("pickup");
   const [checkoutAddress, setCheckoutAddress] = useState<CheckoutAddress | null>(null);
   const [ghnQuote, setGhnQuote] = useState<{ id: string; address: string; fee: number; expiresAt: string } | null>(null);
@@ -626,7 +639,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
     dialogTriggerRef.current = trigger;
     let navigating = false;
     try {
-      const { data, error } = await supabase.auth.getUser();
+      const { data, error } = await (await loadSupabase()).auth.getUser();
       if (error && (error.name === "AuthRetryableFetchError" || (error.status !== undefined && error.status >= 500))) {
         setRetailCheckoutError("Chưa kiểm tra được phiên đăng nhập. Hãy kiểm tra kết nối và thử lại.");
         setRetailCartView(true);
@@ -756,7 +769,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
     setIsApplyingPromotion(true);
     setPromotionFeedback(null);
     try {
-      const { data, error } = await supabase.rpc("preview_store_promotion", {
+      const { data, error } = await (await loadSupabase()).rpc("preview_store_promotion", {
         requested_store_slug: store.slug,
         requested_promotion_code: code,
         requested_subtotal_vnd: cartTotal,
@@ -843,8 +856,8 @@ export default function StorefrontClient({ store, categories, products, bestsell
         requested_promotion_code: requestedPromotionCode,
       };
       const { data, error } = useGhn && ghnQuote
-        ? await supabase.rpc("create_ghn_checkout_order", { ...order, requested_quote_id: ghnQuote.id })
-        : await supabase.rpc("create_guest_order_with_promotion", order);
+        ? await (await loadSupabase()).rpc("create_ghn_checkout_order", { ...order, requested_quote_id: ghnQuote.id })
+        : await (await loadSupabase()).rpc("create_guest_order_with_promotion", order);
 
       if (error || !data?.public_code) {
         // Wrong coupon codes come back as data.error (202612140002), other failures as error.
