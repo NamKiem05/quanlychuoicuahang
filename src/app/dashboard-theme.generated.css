@@ -633,6 +633,11 @@ html[data-theme="dark"] .admin-platform-shell .stores-empty p { color: #a6b5cf; 
 html[data-theme="dark"] .admin-platform-shell .stores-empty a { color: #8db5ed; }
 @media (max-width: 860px) { html[data-theme="dark"] .admin-platform-shell .stores-row > .stores-date { color: #a7b6cf; } }
 html[data-theme="dark"] .admin-platform-shell .stores-avatar.has-logo { border: 1px solid #2b3a4f; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .stores-results-heading .admin-csv-link { border: 1px solid #2c3f56; background: #111b2c; color: #91b8ec; }
+html[data-theme="dark"] .admin-platform-shell .stores-results-heading .admin-csv-link:hover { background: #18263b; }
+html[data-theme="dark"] .admin-platform-shell .stores-rating-score { color: #c3d2e8; }
+html[data-theme="dark"] .admin-platform-shell .stores-rating-star { color: #f2cb7d; }
+html[data-theme="dark"] .admin-platform-shell .stores-rating small { color: #a7b6cf; }
 
 /* src/app/admin/stores/store-actions.css */
 html[data-theme="dark"] .admin-platform-shell .store-actions-trigger { border: 1px solid #2b3c52; background: #111b2c; color: #acbad2; }
@@ -687,6 +692,16 @@ html[data-theme="dark"] .admin-platform-shell .store-password-help ol { color: #
 html[data-theme="dark"] .admin-platform-shell .store-password-help b { color: #c8d7ea; }
 html[data-theme="dark"] .admin-platform-shell .store-password-help-actions button { border: 1px solid #2b3d53; background: #12243f; color: #8db5ea; }
 html[data-theme="dark"] .admin-platform-shell .store-password-help-status { color: #adedcb; }
+html[data-theme="dark"] .admin-platform-shell .store-staff-summary { color: #bfccdd; }
+html[data-theme="dark"] .admin-platform-shell .store-staff-table th { border-bottom: 1px solid #2a3a51; color: #a5b4cf; }
+html[data-theme="dark"] .admin-platform-shell .store-staff-table td { border-bottom: 1px solid #293647; color: #bfccdd; }
+html[data-theme="dark"] .admin-platform-shell .store-staff-table a { color: #91b8ec; }
+html[data-theme="dark"] .admin-platform-shell .store-staff-role { background: #1d2939; color: #b6c4d8; }
+html[data-theme="dark"] .admin-platform-shell .store-staff-role.is-owner { background: #213a2d; color: #aeefd0; }
+html[data-theme="dark"] .admin-platform-shell .store-staff-subtitle { color: #c2d2e8; }
+html[data-theme="dark"] .admin-platform-shell .store-staff-invites li { border-bottom: 1px solid #293647; color: #bfccdd; }
+html[data-theme="dark"] .admin-platform-shell .store-staff-invites small { color: #a5b4cf; }
+html[data-theme="dark"] .admin-platform-shell .store-detail-stats strong.store-detail-rating > span { color: #f2cb7d; }
 
 /* src/app/admin/overview-metrics.css */
 html[data-theme="dark"] .admin-platform-shell .ov-kicker { color: #a4b4ce; }
@@ -968,6 +983,8 @@ html[data-theme="dark"] .admin-platform-shell .accounts-role.is-staff { backgrou
 html[data-theme="dark"] .admin-platform-shell .accounts-stores a { color: #769df2; }
 html[data-theme="dark"] .admin-platform-shell .accounts-stores a:hover { color: #8db5ed; }
 html[data-theme="dark"] .admin-platform-shell .accounts-stores small { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .accounts-phone a { color: #cfd8e6; }
+html[data-theme="dark"] .admin-platform-shell .accounts-phone a:hover { color: #85a1ef; }
 html[data-theme="dark"] .admin-platform-shell .accounts-verify.is-ok { color: #abefd6; }
 html[data-theme="dark"] .admin-platform-shell .accounts-verify.is-pending { background: #453114; color: #f7ce9d; }
 html[data-theme="dark"] .admin-platform-shell .accounts-activity { color: #c3cddf; }
@@ -982,6 +999,8 @@ html[data-theme="dark"] .admin-platform-shell .accounts-pagination { border-top:
 html[data-theme="dark"] .admin-platform-shell .accounts-pagination p { color: #a7b6cf; }
 html[data-theme="dark"] .admin-platform-shell .accounts-pagination :is(a, span):not(.is-current) { border: 1px solid #2e3c4e; color: #c3cddf; }
 html[data-theme="dark"] .admin-platform-shell .accounts-pagination a:hover { border-color: #324761; color: #8db5ed; }
+html[data-theme="dark"] .admin-platform-shell .accounts-results-heading .admin-csv-link { border: 1px solid #2c3f56; background: #111b2c; color: #91b8ec; }
+html[data-theme="dark"] .admin-platform-shell .accounts-results-heading .admin-csv-link:hover { background: #18263b; }
 
 /* src/app/admin/accounts/account-detail.css */
 html[data-theme="dark"] .admin-platform-shell .account-detail-back { color: #b8c4d9; }
@@ -1000,6 +1019,13 @@ html[data-theme="dark"] .admin-platform-shell .account-detail-button { border: 1
 html[data-theme="dark"] .admin-platform-shell .account-detail-button:hover:not(:disabled) { border-color: #344864; color: #87b1f0; }
 html[data-theme="dark"] .admin-platform-shell .account-detail-button.is-danger { border-color: #592e34; color: #dd929e; }
 html[data-theme="dark"] .admin-platform-shell .account-detail-button.is-danger:hover { border-color: #6d3840; background: #3f1216; color: #e49ca8; }
+html[data-theme="dark"] .admin-platform-shell .account-email-form { border-top: 1px solid #29374a; }
+html[data-theme="dark"] .admin-platform-shell .account-email-form h3 { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .account-email-form p { color: #a7b6cf; }
+html[data-theme="dark"] .admin-platform-shell .account-email-form label { color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .account-email-form input[type="email"] { border: 1px solid #2f3c4e; background: #111b2c; color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .account-email-form input[type="email"]:focus { border-color: #3a5171; }
+html[data-theme="dark"] .admin-platform-shell .account-email-form .account-email-check { color: #c3cddf; }
 html[data-theme="dark"] .admin-platform-shell .account-detail-card { border: 1px solid #2e3c4e; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .account-detail-card :is(h1, h2) { color: #d3dbef; }
 html[data-theme="dark"] .admin-platform-shell .account-detail-card > p { color: #a7b6cf; }
@@ -1118,8 +1144,6 @@ html[data-theme="dark"] .admin-platform-shell .admin-staff-permissions b { color
 html[data-theme="dark"] .admin-platform-shell .admin-staff-permissions small { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .admin-staff-role-form label { color: #afbdd4; }
 html[data-theme="dark"] .admin-platform-shell .admin-staff-role-form select { border: 1px solid #2b3d54; background: #111b2c; color: #c3d2e8; }
-
-/* src/app/admin/admins/register-admin-dialog.css */
 
 /* src/app/admin/plans/plans.css */
 html[data-theme="dark"] .admin-platform-shell .plans-heading > span { background: #142643; color: #88b3ee; }
@@ -1284,24 +1308,20 @@ html[data-theme="dark"] .admin-platform-shell .subscription-detail .subscription
 html[data-theme="dark"] .admin-platform-shell .subscription-detail .subscription-grant-form :is(input, select) { border-color: #2f3c4e; background: #111b2c; color: #d3dbef; }
 html[data-theme="dark"] .admin-platform-shell .subscription-detail .subscription-grant-form :is(input, select):focus { border-color: #3a5171; }
 html[data-theme="dark"] .admin-platform-shell .subscription-detail .subscriptions-amount { color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-filter .subscriptions-expiring-toggle { border: 1px solid #2c3f56; background: #111b2c; color: #b2c3d6; }
+html[data-theme="dark"] .admin-platform-shell .subscriptions-filter .subscriptions-expiring-toggle[aria-pressed="true"] { background: #443514; color: #f8dca8; }
 
 /* src/app/admin/reviews/reviews.css */
-html[data-theme="dark"] .admin-platform-shell .admin-reviews-tabs a { border: 1px solid #2e3c4e; background: #111b2c; color: #c3cddf; }
-html[data-theme="dark"] .admin-platform-shell .admin-reviews-tabs a:hover { background: #132741; }
-html[data-theme="dark"] .admin-platform-shell .admin-review { border: 1px solid #2e3c4e; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .admin-review > header b { color: #d3dbef; }
-html[data-theme="dark"] .admin-platform-shell .admin-review > header small { color: #a7b6cf; }
-html[data-theme="dark"] .admin-platform-shell .admin-review-stars { color: #f3c171; }
-html[data-theme="dark"] .admin-platform-shell .admin-review-body { color: #c3cddf; }
-html[data-theme="dark"] .admin-platform-shell .admin-review-body em { color: #a7b6cf; }
-html[data-theme="dark"] .admin-platform-shell .admin-review-reply { border-left: 3px solid #2e3c4e; color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-stars svg { fill: #272f39; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-stars svg.is-on { fill: #f4c77b; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-content > p { color: #cfd8e6; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-content .admin-review-reply { border-left: 3px solid #31415e; background: #1f2832; color: #b8c4d9; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-content .admin-review-reply b { color: #c3cddf; }
 html[data-theme="dark"] .admin-platform-shell .admin-review-report { background: #202b35; color: #c3cddf; }
 html[data-theme="dark"] .admin-platform-shell .admin-review-report.is-pending { background: #422d13; color: #f4b49e; }
-html[data-theme="dark"] .admin-platform-shell .admin-review > footer { border-top: 1px solid #29374a; }
-html[data-theme="dark"] .admin-platform-shell .admin-review-status { background: #16402c; color: #abf1c5; }
-html[data-theme="dark"] .admin-platform-shell .admin-review-status.is-hidden { background: #3f1414; color: #ef9292; }
-html[data-theme="dark"] .admin-platform-shell .admin-review-outline { border: 1px solid #2e4159; background: #111b2c; color: #769df2; }
-html[data-theme="dark"] .admin-platform-shell .admin-review-outline:hover { background: #132741; }
+html[data-theme="dark"] .admin-platform-shell .admin-reviews-table tr.is-reported td { background: #3e2e12; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-outline { border: 1px solid #31415e; background: #111b2c; color: #c3cddf; }
+html[data-theme="dark"] .admin-platform-shell .admin-review-outline:hover { background: #1f2832; }
 
 /* src/app/(merchant)/dashboard/reviews/reviews.css */
 html[data-theme="dark"] .admin-platform-shell .mrv-summary { border: 1px solid #2e3c4e; background: #111b2c; }
@@ -1577,6 +1597,39 @@ html[data-theme="dark"] .admin-platform-shell .security-empty { background: #122
 html[data-theme="dark"] .admin-platform-shell .security-pagination { color: #a5b4ce; }
 html[data-theme="dark"] .admin-platform-shell .security-pagination a { border: 1px solid #2b3d54; color: #bbcce0; }
 html[data-theme="dark"] .admin-platform-shell .security-page :is(a, button):focus-visible { outline: 2px solid #3a5170; }
+html[data-theme="dark"] .admin-platform-shell .security-table th { border-bottom: 1px solid #293a50; color: #a6b5cf; }
+html[data-theme="dark"] .admin-platform-shell .security-table td { border-bottom: 1px solid #29374a; color: #bbcce0; }
+html[data-theme="dark"] .admin-platform-shell .security-table td small { color: #a6b5cf; }
+html[data-theme="dark"] .admin-platform-shell .security-table td a { color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .security-table td a b { color: #c3d2e8; }
+html[data-theme="dark"] .admin-platform-shell .security-pill { background: #222a34; color: #afbdd4; }
+html[data-theme="dark"] .admin-platform-shell .security-pill.is-good { background: #203d31; color: #acf8de; }
+html[data-theme="dark"] .admin-platform-shell .security-pill.is-warning { background: #453114; color: #f7ce9d; }
+html[data-theme="dark"] .admin-platform-shell .security-pill.is-critical { background: #401316; color: #ea969d; }
+html[data-theme="dark"] .admin-platform-shell .security-pill.is-current { background: #142443; color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .security-danger { border: 1px solid #5b2f33; background: #111b2c; color: #ea969d; }
+html[data-theme="dark"] .admin-platform-shell .security-danger:hover { background: #401316; }
+html[data-theme="dark"] .admin-platform-shell .security-search input { border: 1px solid #2b3d54; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .security-search a { color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .security-alerts li { border: 1px solid #293a50; border-left: 4px solid #34455b; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .security-alerts li[data-status="new"] { background: #3c1111; }
+html[data-theme="dark"] .admin-platform-shell .security-alert-kind { color: #a6b5cf; }
+html[data-theme="dark"] .admin-platform-shell .security-alerts b { color: #c3d2e8; }
+html[data-theme="dark"] .admin-platform-shell .security-alerts p { color: #bbcce0; }
+html[data-theme="dark"] .admin-platform-shell .security-alerts small { color: #a6b5cf; }
+html[data-theme="dark"] .admin-platform-shell .security-alert-note { color: #bbcce0 !important; }
+html[data-theme="dark"] .admin-platform-shell .security-alert-actions input { border: 1px solid #2b3d54; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .security-alert-actions button.security-secondary-button { border: 1px solid #2b3d54; background: #111b2c; color: #c3d2e8; }
+html[data-theme="dark"] .admin-platform-shell .security-system { color: #a6b5cf; }
+html[data-theme="dark"] .admin-platform-shell .security-filter { color: #bbcce0; }
+html[data-theme="dark"] .admin-platform-shell .security-filter a { color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .security-change-lines span { color: #a6b5cf; }
+html[data-theme="dark"] .admin-platform-shell .security-change-lines del { color: #dca5aa; text-decoration-color: #6b373d; }
+html[data-theme="dark"] .admin-platform-shell .security-change-lines ins { color: #b2f7dd; }
+html[data-theme="dark"] .admin-platform-shell .security-change-lines b { color: #bbcce0; }
+html[data-theme="dark"] .admin-platform-shell .security-change-lines i { color: #92a5c4; }
+html[data-theme="dark"] .admin-platform-shell .security-change-more { color: #a6b5cf; }
+html[data-theme="dark"] .admin-platform-shell .security-log-meta a { color: #88adee; }
 
 /* src/app/admin/settings/settings.css */
 html[data-theme="dark"] .admin-platform-shell .ps-kicker { color: #a4b4ce; }

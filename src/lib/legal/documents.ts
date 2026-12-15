@@ -45,8 +45,6 @@ export function legalTypeIsPublic(type: LegalDocumentType) {
 export const legalAcceptanceStatement = "Tôi đã đọc và đồng ý với các văn bản trên.";
 /** The page that shows pending documents and the buttons; stored as the acceptance source. */
 export const legalAcceptancePath = "/chap-thuan";
-export const legalSignupStatement = "Tôi đồng ý với Điều khoản dịch vụ và Chính sách bảo mật.";
-
 export type LegalDocumentRow = {
   id: string;
   document_type: LegalDocumentType;

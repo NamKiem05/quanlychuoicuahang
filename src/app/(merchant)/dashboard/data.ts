@@ -173,8 +173,6 @@ export const dashboardMessages: Record<string, string> = {
   "store-order-hours-failed": "Chưa lưu được lịch nhận đơn. Vui lòng thử lại.",
   "store-order-hours-updated": "Đã lưu lịch nhận đơn.",
   "invalid-order-ready-estimate": "Chọn thời gian chuẩn bị là 15, 30 hoặc 45 phút.",
-  "order-ready-estimate-failed": "Chưa cập nhật được giờ dự kiến. Hãy kiểm tra trạng thái đơn rồi thử lại.",
-  "order-ready-estimate-updated": "Đã cập nhật giờ dự kiến sẵn sàng.",
   "invalid-payment-settings": "Thông tin ngân hàng chưa hợp lệ. Hãy kiểm tra ngân hàng, số tài khoản, tên chủ tài khoản và trạng thái.",
   "payment-settings-failed": "Chưa lưu được phương thức thanh toán. Hãy thử lại.",
   "payment-settings-updated": "Đã lưu phương thức thanh toán QR.",

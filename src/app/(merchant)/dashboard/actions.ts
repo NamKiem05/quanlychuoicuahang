@@ -1150,21 +1150,6 @@ export async function updateOrderStatus(formData: FormData) {
   redirect(orderListRedirect(formData, "order-status-updated"));
 }
 
-export async function updateOrderReadyEstimate(formData: FormData) {
-  const { supabase, userId } = await getSessionUser(formData);
-  const storeId = await getManagedStoreId(supabase, userId);
-  const orderId = formText(formData, "order_id");
-  const minutes = formText(formData, "preparation_minutes");
-  if (!orderId || !["15", "30", "45"].includes(minutes)) {
-    redirect(orderListRedirect(formData, "invalid-order-ready-estimate"));
-  }
-  const { error } = await supabase.rpc("store_set_pickup_ready_estimate", {
-    requested_store_id: storeId, requested_order_id: orderId,
-    requested_minutes: Number(minutes), confirm_order: false,
-  });
-  redirect(orderListRedirect(formData, error ? "order-ready-estimate-failed" : "order-ready-estimate-updated"));
-}
-
 /**
  * Cancels an order the store could not hand over after the food was ready: the customer did not
  * collect it, or the delivery failed. A reason is required; portions are not restocked (see

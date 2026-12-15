@@ -143,4 +143,3 @@ export function buildStaffActivity({ events, orders, members }: { events: Activi
   return { people, entries, totals };
 }
 
-export type StaffActivity = ReturnType<typeof buildStaffActivity>;

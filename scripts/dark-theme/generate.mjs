@@ -42,7 +42,6 @@ export const sources = [
   "src/app/admin/accounts/accounts.css",
   "src/app/admin/accounts/account-detail.css",
   "src/app/admin/admins/admin-staff.css",
-  "src/app/admin/admins/register-admin-dialog.css",
   "src/app/admin/plans/plans.css",
   "src/app/admin/subscriptions/subscriptions.css",
   "src/app/admin/reviews/reviews.css",

@@ -206,4 +206,3 @@ export function buildDayReport({ paid, placed, items, shifts }: { paid: ReportOr
   };
 }
 
-export type DayReport = ReturnType<typeof buildDayReport>;

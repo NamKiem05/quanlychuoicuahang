@@ -41,7 +41,6 @@
 .storefront-page[data-style]:not([data-style="original"]) :is(.hero h1, .product-info h3) { font-family: var(--store-style-heading, inherit); font-weight: var(--store-style-weight); letter-spacing: -.025em; }
 .storefront-page[data-style]:not([data-style="original"]) .product-card { border-radius: var(--store-style-radius); background: var(--store-style-card); box-shadow: var(--store-style-shadow); }
 .storefront-page[data-style]:not([data-style="original"]) :is(.primary-button, .add-button) { border-radius: var(--store-style-action); }
-.storefront-page:is([data-style="modern"], [data-style="minimal"]) :is(.hero-stamp, .hero-scribble) { display: none; }
 .storefront-page[data-style="minimal"] .product-card:hover { transform: none; }
 .appearance-preview[data-style]:not([data-style="original"]) :is(.appearance-preview-brand b, .appearance-preview-section-hero b, .appearance-preview-product b) { font-family: var(--store-style-heading, inherit); font-weight: var(--store-style-weight); }
 .appearance-preview[data-style]:not([data-style="original"]) :is(.appearance-preview-section-hero, .appearance-preview-product) { overflow: hidden; border-radius: var(--store-style-radius); background: var(--store-style-card); box-shadow: var(--store-style-shadow); }
@@ -103,7 +102,6 @@
 .storefront-home[data-style="bold"] .category-chip.selected { background: var(--accent); color: #fff; }
 .storefront-home[data-style="bold"] :is(.add-button:not(:disabled), .primary-button) { border: 2px solid #111; box-shadow: 3px 3px 0 #111; }
 .storefront-home[data-style="bold"] .product-label { border: 2px solid #111; background: #ffd23f; color: #111; }
-.storefront-home[data-style="bold"] :is(.hero-stamp, .hero-scribble) { display: none; }
 
 /* ---- Tươi mát: very round cards, inset photos, pill everything ---- */
 .storefront-home[data-style="fresh"] .product-card { padding: 10px; border: 0; }
@@ -111,7 +109,6 @@
 .storefront-home[data-style="fresh"] .category-chip { border: 0; border-radius: 999px; background: #fff; box-shadow: 0 4px 14px rgb(15 23 42 / 6%); }
 .storefront-home[data-style="fresh"] .category-chip.selected { background: var(--accent); color: #fff; }
 .storefront-home[data-style="fresh"] .add-button { border-radius: 999px; }
-.storefront-home[data-style="fresh"] :is(.hero-stamp, .hero-scribble) { display: none; }
 
 /* ---- Truyền thống: ivory paper, serif, centred ornamented headings, double frames ---- */
 .storefront-home[data-style="classic"] :is(.section-heading h2, .reviews-heading h2, .site-header .brand-name, .product-info h3, .product-bottom strong) { font-family: var(--store-style-heading); }

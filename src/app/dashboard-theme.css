@@ -174,7 +174,7 @@ html[data-theme="dark"] .admin-platform-shell .mon-ov :is(.mon-al-actions button
 html[data-theme="dark"] .admin-platform-shell :is(
   .admin-primary-stat-grid > article, .admin-stat-grid .merchant-stat-card, .admin-store-list, .admin-overview-extra, .admin-action-strip, .admin-orders-watch,
   .overview-revenue-card, .merchant-overview-metrics article, .merchant-overview-panel, .merchant-order-distribution, .merchant-insight-tiles article, .merchant-insight-card,
-  .plan-usage, .ready-checklist, .merchant-shortcuts > a, .copy-store-link, .dashboard-card, .dashboard-summary-card, .merchant-page-card
+  .plan-usage, .ready-checklist, .merchant-shortcuts > a, .copy-store-link, .dashboard-card, .merchant-page-card
 ) { border-color: var(--dk-line) !important; background: var(--dk-surface) !important; box-shadow: none !important; color: var(--dk-ink); }
 
 /* Inner fills (rows, chips, tracks, summary boxes) */
@@ -187,13 +187,13 @@ html[data-theme="dark"] .admin-platform-shell :is(.overview-revenue-summary div:
 /* Lines inside cards */
 html[data-theme="dark"] .admin-platform-shell :is(
   .admin-list-heading, .admin-overview-store-row, .admin-health-footer, .admin-activity-list li, .admin-orders-watch-group li, .merchant-overview-ranking li,
-  .ready-checklist li, .recent-orders-scroll :is(th, td), .overview-revenue-daily :is(th, td), .overview-revenue-note, .merchant-order-legend li, .overview-best-sellers-column
+  .ready-checklist li, .overview-revenue-daily :is(th, td), .overview-revenue-note, .merchant-order-legend li
 ) { border-color: var(--dk-line) !important; }
 
 /* Primary text */
 html[data-theme="dark"] .admin-platform-shell :is(
   .admin-primary-stat-grid b, .admin-stat-grid .merchant-stat-card b, .admin-list-heading h2, .admin-overview-store-row b, .admin-store-status-row b, .admin-overview-extra h2,
-  .admin-action-strip h2, .admin-orders-watch, .admin-orders-watch h2, .admin-orders-watch-group h3, .overview-revenue-card, .overview-revenue-peak, .overview-revenue-best-sellers h3,
+  .admin-action-strip h2, .admin-orders-watch, .admin-orders-watch h2, .admin-orders-watch-group h3, .overview-revenue-card, .overview-revenue-peak,
   .merchant-overview-metrics strong, .merchant-overview-panel-heading h2, .merchant-order-distribution, .merchant-insight-tiles strong, .merchant-insight-card h3,
   .merchant-insight-card > header b, .merchant-insight-reasons b, .merchant-insight-mix li b, .merchant-insight-promo dd, .merchant-overview-ranking b, .merchant-section-heading h2,
   .plan-usage h2, .plan-usage li b, .ready-checklist h2, .ready-checklist li b, .merchant-shortcuts > a .merchant-shortcut-copy > b, .copy-store-link, .dashboard-card-heading h2
@@ -204,19 +204,19 @@ html[data-theme="dark"] .admin-platform-shell :is(
   .admin-primary-stat-grid small, .admin-primary-stat-grid em, .admin-stat-grid .merchant-stat-card small, .admin-list-heading p, .admin-list-heading > span, .admin-overview-store-row > div > span,
   .admin-store-status-row > div:first-child, .admin-health-footer, .admin-overview-extra p, .admin-activity-list time, .admin-orders-watch-group p, .admin-empty,
   .overview-revenue-heading > div > span, .overview-revenue-filter label, .overview-revenue-summary span, .overview-revenue-metric > span:first-child, .overview-revenue-metric small,
-  .overview-revenue-chartTitle span, .overview-revenue-legend, .overview-revenue-daily thead th, .overview-revenue-note, .overview-revenue-empty, .overview-best-sellers-unit, .overview-best-sellers-name,
+  .overview-revenue-chartTitle span, .overview-revenue-legend, .overview-revenue-daily thead th, .overview-revenue-note, .overview-revenue-empty,
   .merchant-overview-section .merchant-section-heading small, .merchant-insights .merchant-section-heading small, .merchant-overview-metrics article > span, .merchant-overview-metrics small,
   .merchant-overview-caption, .merchant-overview-panel-heading span, .merchant-overview-empty, .merchant-overview-alerts a, .merchant-overview-ranking small, .merchant-order-chart :is(strong, small),
   .merchant-order-distribution header small, .merchant-order-empty, .merchant-order-share, .merchant-insight-tiles article > span, .merchant-insight-tiles small, .merchant-insight-card > header p,
   .merchant-insight-card h4, .merchant-insight-empty, .merchant-insight-note, .merchant-insight-heatmap th, .merchant-insight-ramp, .merchant-insight-reasons li, .merchant-insight-mix li,
   .merchant-insight-mix li small, .merchant-insight-slow li, .merchant-insight-promo dt, .plan-usage header p, .plan-usage li > div, .ready-checklist header p, .ready-checklist li > div > span,
-  .ready-checklist li b small, .ready-checklist > footer, .recent-orders-scroll th, .dashboard-card-heading p
+  .ready-checklist li b small, .ready-checklist > footer, .dashboard-card-heading p
 ) { color: var(--dk-ink-2) !important; }
 
 /* Links and accents */
 html[data-theme="dark"] .admin-platform-shell :is(
   .admin-list-heading a, .admin-health-footer a, .admin-activity-list a, .admin-orders-watch a, .overview-revenue-filter a, .overview-revenue-daily summary, .overview-revenue-payments-link,
-  .merchant-overview-alerts b, .merchant-overview-ranking strong, .merchant-insight-link, .plan-usage header a, .recent-orders-scroll td a, .merchant-recent-orders .admin-list-heading a
+  .merchant-overview-alerts b, .merchant-overview-ranking strong, .merchant-insight-link, .plan-usage header a, .merchant-recent-orders .admin-list-heading a
 ) { color: var(--dk-accent) !important; }
 html[data-theme="dark"] .admin-platform-shell :is(.merchant-overview-metrics .merchant-overview-money strong) { color: var(--dk-accent) !important; }
 html[data-theme="dark"] .admin-platform-shell :is(.ready-checklist-progress, .merchant-overview-ranking li > span, .admin-orders-watch-group h3 > span) { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }

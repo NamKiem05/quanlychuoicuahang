@@ -32,13 +32,6 @@ export function rememberOrder(storeId: string, code: string, phone: string) {
   } catch { /* Private mode or storage full: the order can still be found by code and phone. */ }
 }
 
-export function forgetOrder(storeId: string, code: string) {
-  try {
-    localStorage.setItem(key(storeId), JSON.stringify(readRememberedOrders(storeId).filter((item) => item.code !== code)));
-    window.dispatchEvent(new Event(rememberedOrdersEvent));
-  } catch { /* Nothing to forget when storage is unavailable. */ }
-}
-
 /**
  * Session from the emailed code (see /api/store-orders): the token lists every order of one phone + email
  * at this store for 30 days. `label` is what the page shows ("0900***123"), never used for access.
