@@ -46,10 +46,10 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
   const canTakeOrder = permissions.includes("orders.process");
   const mode = await getStoreMode(store.id);
   if (mode !== "food") redirectToDashboardHome(permissions, "/dashboard/table-orders");
-  // Staff who take money see the board only during their own open cash shift (waiters never need one).
-  if (await mustOpenCashShift({ supabase, storeId: store.id, userId, owner, permissions })) return <ShiftRequiredModal page="/dashboard/table-orders" />;
-
-  const [roundsResult, tablesResult, planFeatures] = await Promise.all([
+  // The cash-shift check runs with the board queries; the board is shown only if it passes.
+  const [mustOpenShift, roundsResult, tablesResult, planFeatures] = await Promise.all([
+    // Staff who take money see the board only during their own open cash shift (waiters never need one).
+    mustOpenCashShift({ supabase, storeId: store.id, userId, owner, permissions }),
     supabase.from("orders")
       .select("id, public_code, customer_name, customer_note, status, total_vnd, created_at, table_id, table_name_snapshot, payment_status")
       .eq("store_id", store.id).eq("fulfillment", "dine_in").or(tableRoundsOpenFilter)
@@ -58,6 +58,7 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
     supabase.from("store_tables").select("id, name, area, sort_order").eq("store_id", store.id),
     getPlanFeatures(store.id),
   ]);
+  if (mustOpenShift) return <ShiftRequiredModal page="/dashboard/table-orders" />;
   const promotions = planFeatures.includes("promotions");
   const rounds = (roundsResult.data ?? []) as Round[];
   const { data: itemRows } = rounds.length

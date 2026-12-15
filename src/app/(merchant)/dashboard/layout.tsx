@@ -44,15 +44,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   // Per-request: the plan feature check (getStorePlanFeatures) compares against the current time.
   await connection();
-  const [{ supabase, store, email, membership, userId, avatarUrl, socialName, staffRole, permissions }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
+  const [{ supabase, store, email, membership, userId, avatarUrl, socialName, savedDisplayName, staffRole, permissions }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
   // One round of queries: everything below depends only on the context above. The mode, module and
   // plan checks are shared with the page through React cache (./data.ts).
-  const [themeGrants, profile, mode, brandsModule, orderCount, planFeatures, openTables] = await Promise.all([
+  const [themeGrants, mode, brandsModule, orderCount, planFeatures, openTables] = await Promise.all([
     store && membership?.role === "staff"
       ? supabase.from("store_theme_staff_permissions").select("permissions").eq("store_id", store.id).eq("user_id", userId).maybeSingle()
       : null,
-    // The account menu shows the member's saved name (editable on the account page).
-    supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle(),
     store ? getStoreMode(store.id) : "general" as const,
     store ? getStoreModuleEnabled(store.id, "brands") : { enabled: false, failed: false },
     // Menu badges: open work on the online board and tables with an open bill (src/lib/order-badges.ts).
@@ -60,7 +58,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     store ? getPlanFeatures(store.id) : [] as PlanFeature[],
     store && canOpenDashboardPath(permissions, "/dashboard/table-orders") ? countOpenTables(supabase, store.id) : null,
   ]);
-  const displayName = accountDisplayName(profile?.data?.display_name, email, socialName);
+  const displayName = accountDisplayName(savedDisplayName, email, socialName);
   const themePermissions:string[]|null=membership?.role==="owner"?null:themeGrants?.data?.permissions??[];
   const branding = settings ?? defaultPlatformSettings;
   const pendingOrderCount = orderCount;

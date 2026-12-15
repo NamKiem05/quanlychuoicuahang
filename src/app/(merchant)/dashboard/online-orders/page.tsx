@@ -53,13 +53,14 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
   const [{ supabase, userId, store, membership, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/online-orders"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   const owner = membership.role === "owner";
-  // Staff who take money see the board only during their own open cash shift.
-  if (await mustOpenCashShift({ supabase, storeId: store.id, userId, owner, permissions })) return <ShiftRequiredModal page="/dashboard/online-orders" />;
   // Delivery staff see only delivery orders ready to leave or on the way, and no money tasks.
   const delivery = deliversOnly(permissions);
   const boardColumns = delivery ? columns.filter((column) => column.key === "handover") : columns;
 
-  const [modeResult, activeResult, moneyResult] = await Promise.all([
+  // The cash-shift check runs with the board queries; the board is shown only if it passes.
+  const [mustOpenShift, modeResult, activeResult, moneyResult] = await Promise.all([
+    // Staff who take money see the board only during their own open cash shift.
+    mustOpenCashShift({ supabase, storeId: store.id, userId, owner, permissions }),
     getStoreMode(store.id),
     supabase.from("orders").select(orderColumns).eq("store_id", store.id)
       .in("fulfillment", delivery ? ["delivery"] : onlineFulfillments).in("status", delivery ? ["ready", "out_for_delivery"] : activeStatuses)
@@ -70,6 +71,7 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
       .or("and(status.eq.completed,payment_status.eq.awaiting_payment),and(status.in.(cancelled,rejected),payment_status.eq.paid)")
       .order("created_at").limit(100),
   ]);
+  if (mustOpenShift) return <ShiftRequiredModal page="/dashboard/online-orders" />;
   const food = modeResult === "food";
   const active = (activeResult.data ?? []) as OrderRow[];
   const moneyCandidates = delivery ? [] : (moneyResult.data ?? []) as OrderRow[];

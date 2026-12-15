@@ -23,25 +23,34 @@ export const getMerchantContext = cache(async function getMerchantContext() {
   const userId = authData?.claims?.sub;
 
   if (!userId) redirect("/login");
+  // The store and the member's permissions are read as soon as the membership is known, while the
+  // account and legal checks are still running (one database round trip less on every page). Their
+  // outcome is held back until those checks pass, so a redirect from them still comes first.
+  const membershipRequest = getActiveMembership(supabase, userId);
+  const storeRequest = membershipRequest
+    .then(async (member) => {
+      if (!member) return { store: null, access: { staffRole: null, permissions: [] as StorePermission[] } };
+      const [storeResult, access] = await Promise.all([
+        supabase
+          .from("stores")
+          .select("id, name, slug, status, phone, address, accepts_orders, delivery_enabled, delivery_radius_m, delivery_fee_vnd")
+          .eq("id", member.store_id)
+          .maybeSingle(),
+        getStoreAccess(supabase, member.store_id),
+      ]);
+      if (storeResult.error || !storeResult.data) throw new Error("Không tải được cửa hàng đã chọn.");
+      return { store: storeResult.data, access };
+    })
+    .then((value) => ({ value }), (reason: unknown) => ({ reason }));
   const [, , membership, profileResult] = await Promise.all([
     requireMerchantAccount(supabase),
     requireLegalAcceptance(),
-    getActiveMembership(supabase, userId),
-    supabase.from("profiles").select("avatar_path").eq("id", userId).maybeSingle(),
+    membershipRequest,
+    supabase.from("profiles").select("avatar_path, display_name").eq("id", userId).maybeSingle(),
   ]);
-
-  const [storeResult, access] = membership
-    ? await Promise.all([
-      supabase
-        .from("stores")
-        .select("id, name, slug, status, phone, address, accepts_orders, delivery_enabled, delivery_radius_m, delivery_fee_vnd")
-        .eq("id", membership.store_id)
-        .maybeSingle(),
-      getStoreAccess(supabase, membership.store_id),
-    ])
-    : [{ data: null, error: null }, { staffRole: null, permissions: [] as StorePermission[] }];
-  if (storeResult.error || (membership && !storeResult.data)) throw new Error("Không tải được cửa hàng đã chọn.");
-  const store = storeResult.data;
+  const storeOutcome = await storeRequest;
+  if ("reason" in storeOutcome) throw storeOutcome.reason;
+  const { store, access } = storeOutcome.value;
 
   const email = typeof authData.claims.email === "string" ? authData.claims.email : null;
   // Uploaded avatar first, then the Google/Facebook picture; a failed read only hides the uploaded one.
@@ -49,7 +58,9 @@ export const getMerchantContext = cache(async function getMerchantContext() {
   const avatarUrl = accountAvatarUrl(avatarPath, authData.claims.user_metadata);
   const socialName = socialProfileName(authData.claims.user_metadata, authData.claims.app_metadata?.providers);
   const { staffRole, permissions } = access;
-  return { supabase, userId, email, membership, store, staffRole, permissions, avatarUrl, avatarPath, socialName, requestedPlan: authData.claims.user_metadata?.requested_plan };
+  // The saved display name (account page), read here so the layout needs no query of its own.
+  const savedDisplayName = (profileResult.data?.display_name as string | null | undefined) ?? null;
+  return { supabase, userId, email, membership, store, staffRole, permissions, avatarUrl, avatarPath, socialName, savedDisplayName, requestedPlan: authData.claims.user_metadata?.requested_plan };
 });
 
 /*

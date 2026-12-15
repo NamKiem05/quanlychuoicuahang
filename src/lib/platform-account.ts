@@ -94,8 +94,9 @@ export async function requireSupportTicketAccess(client: PlatformClient) {
 }
 
 export async function requireMerchantAccount(client: PlatformClient) {
-  await requireLiveSession(client);
-  const { data, error } = await client.rpc("platform_account_access");
+  // Both checks at once: the session check still decides first (its redirect wins), the account
+  // type is only read once the session is live.
+  const [, { data, error }] = await Promise.all([requireLiveSession(client), client.rpc("platform_account_access")]);
   if (error) throw new Error("Không xác minh được loại tài khoản.");
   if (data === "admin" || data === "admin_inactive") redirect("/admin");
   if (data === "merchant") return;

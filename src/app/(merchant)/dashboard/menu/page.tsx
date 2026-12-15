@@ -22,10 +22,13 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
   if (!store) redirect("/dashboard");
 
   const [mode, brandsModule] = await Promise.all([getStoreMode(store.id), getStoreModuleEnabled(store.id, "brands")]);
-  const brands = brandsModule.enabled ? await supabase.from("store_brands").select("id,name").eq("store_id", store.id).order("name") : { data: [] };
-  const [categoryResult, productResult] = await Promise.all([
+  // One round: brands, categories, dishes and today's sold-out marks do not depend on each other.
+  const [brands, categoryResult, productResult, soldOutTodayIds] = await Promise.all([
+    brandsModule.enabled ? supabase.from("store_brands").select("id,name").eq("store_id", store.id).order("name") : { data: [] },
     supabase.from("categories").select(`${categoryFields}, image_url`).eq("store_id", store.id).order("sort_order"),
     supabase.from("products").select(`${productFields}, sale_price_vnd, low_stock_threshold, shipping_dimensions, variants_enabled, product_variant_drafts(id)`).limit(1, { referencedTable: "product_variant_drafts" }).eq("store_id", store.id).order("created_at", { ascending: false }),
+    // Dishes the kitchen marked sold out for today (empty before migration 202612060004).
+    mode === "food" ? loadSoldOutDishIds(supabase, [store.id]) : new Set<string>(),
   ]);
   const categoryImagesUnavailable = categoryResult.error?.code === "42703" || categoryResult.error?.code === "PGRST204";
   const { data: categories } = categoryImagesUnavailable
@@ -36,8 +39,6 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
     ? await supabase.from("products").select(productFields).eq("store_id", store.id).order("created_at", { ascending: false })
     : productResult;
   const productIds = (products ?? []).map((product) => product.id);
-  // Dishes the kitchen marked sold out for today (empty before migration 202612060004).
-  const soldOutTodayIds = mode === "food" ? await loadSoldOutDishIds(supabase, [store.id]) : new Set<string>();
   const { data: optionGroupRows } = productIds.length
     ? await supabase.from("product_option_groups").select("id, product_id, name, selection_mode, min_selections, max_selections, sort_order").in("product_id", productIds).order("sort_order")
     : { data: [] };
