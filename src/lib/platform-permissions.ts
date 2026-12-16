@@ -14,7 +14,7 @@ export const platformPermissions = {
   "reports.view": { label: "Báo cáo", detail: "Báo cáo kinh doanh và doanh thu" },
   "support.manage": { label: "Hỗ trợ khách hàng", detail: "Ticket: xem, trả lời, phân loại, phân công" },
   "chat.manage": { label: "Live Chat", detail: "Trò chuyện trực tiếp với cửa hàng" },
-  "content.manage": { label: "Nội dung", detail: "Thông báo, FAQ và dải thông báo trang chủ, pháp lý, danh mục ngành hàng, giao diện, đánh giá" },
+  "content.manage": { label: "Nội dung", detail: "Thông báo, FAQ và dải thông báo trang chủ, trang chủ app khách hàng, pháp lý, danh mục ngành hàng, giao diện, đánh giá" },
   "monitoring.view": { label: "Giám sát hệ thống", detail: "Hạ tầng, database, API, dịch vụ, lỗi, tác vụ nền" },
   "system.manage": { label: "Cấu hình hệ thống", detail: "Cấu hình, bảo mật, sao lưu, tên miền, vận chuyển" },
 } as const;
