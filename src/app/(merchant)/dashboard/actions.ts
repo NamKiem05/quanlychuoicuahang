@@ -711,6 +711,7 @@ export async function createPromotion(formData: FormData) {
   const startsOn = formText(formData, "starts_on");
   const endsOn = formText(formData, "ends_on");
   const effectiveStart = startsOn || vietnamToday();
+  const isPublic = formText(formData, "is_public") === "on";
 
   if (
     !/^[A-Z0-9][A-Z0-9-]{2,23}$/.test(code) ||
@@ -735,6 +736,7 @@ export async function createPromotion(formData: FormData) {
     usage_limit: number | null;
     ends_on: string | null;
     starts_on?: string;
+    is_public: boolean;
   } = {
     store_id: storeId,
     code,
@@ -743,11 +745,38 @@ export async function createPromotion(formData: FormData) {
     minimum_subtotal_vnd: minimumSubtotal,
     usage_limit: usageLimit,
     ends_on: endsOn || null,
+    is_public: isPublic,
   };
   if (startsOn) promotionData.starts_on = startsOn;
 
   const { error } = await supabase.from("store_promotions").insert(promotionData);
   redirect(error ? "/dashboard/promotions?message=promotion-create-failed" : "/dashboard/promotions?message=promotion-created");
+}
+
+/** Show or hide a code in the customer app (get_public_store_promotions). */
+export async function updatePromotionPublic(formData: FormData) {
+  requireFeature("promotions");
+  const { supabase, userId } = await getSessionUser(formData);
+  const storeId = await getManagedStoreId(supabase, userId);
+  await requireMerchantFeature(supabase, storeId, "promotions");
+  const promotionId = formText(formData, "promotion_id");
+  const nextPublic = formText(formData, "next_public");
+
+  if (!/^[0-9a-f-]{36}$/i.test(promotionId) || !["true", "false"].includes(nextPublic)) {
+    redirect("/dashboard/promotions?message=invalid-promotion");
+  }
+
+  const { data, error } = await supabase
+    .from("store_promotions")
+    .update({ is_public: nextPublic === "true" })
+    .eq("id", promotionId)
+    .eq("store_id", storeId)
+    .select("id")
+    .maybeSingle();
+
+  redirect(error || !data
+    ? "/dashboard/promotions?message=promotion-update-failed"
+    : "/dashboard/promotions?message=promotion-visibility-updated");
 }
 
 export async function updatePromotionActive(formData: FormData) {

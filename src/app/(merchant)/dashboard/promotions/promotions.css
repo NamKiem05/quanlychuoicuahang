@@ -29,3 +29,13 @@ html[data-theme="dark"] .promotions-page .promotion-admin-main small,
 html[data-theme="dark"] .promotions-page .empty-row { color: var(--dk-ink-2); }
 html[data-theme="dark"] .promotions-page .promotion-admin-main p { color: var(--dk-ink); }
 html[data-theme="dark"] .promotions-page .promotion-admin-row { border-top-color: var(--dk-line); }
+
+/* "Hiện trên app khách hàng": opt-in for listing a code in the customer app. */
+.promotions-page .promotion-public-option { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; grid-column: 1 / -1; font-size: 14px; font-weight: 600; }
+.promotions-page .promotion-public-option input { width: 18px; height: 18px; min-height: 0; margin: 0; }
+.promotions-page .promotion-public-option small { flex-basis: 100%; font-size: 12.5px; font-weight: 400; color: #64748b; }
+.promotions-page .promotion-admin-main small.promotion-public-on { color: #1d4ed8; font-weight: 600; }
+.promotions-page .promotion-admin-actions { display: flex; flex: none; flex-wrap: wrap; gap: 8px; }
+.promotions-page .promotion-admin-actions form { margin: 0; }
+html[data-theme="dark"] .promotions-page .promotion-public-option small { color: var(--dk-ink-2); }
+html[data-theme="dark"] .promotions-page .promotion-admin-main small.promotion-public-on { color: #93b4ff; }

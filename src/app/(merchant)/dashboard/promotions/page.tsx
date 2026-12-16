@@ -1,7 +1,7 @@
 import { requireFeature } from "@/lib/mvp-features";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { createPromotion, updatePromotionActive } from "../actions";
+import { createPromotion, updatePromotionActive, updatePromotionPublic } from "../actions";
 import { dashboardMessages, formatPrice, requireDashboardPage } from "../data";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
@@ -33,7 +33,7 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
 
   const { data: promotions } = await supabase
     .from("store_promotions")
-    .select("id, code, discount_type, discount_value, minimum_subtotal_vnd, starts_on, ends_on, usage_limit, usage_count, is_active, created_at")
+    .select("id, code, discount_type, discount_value, minimum_subtotal_vnd, starts_on, ends_on, usage_limit, usage_count, is_active, is_public, created_at")
     .eq("store_id", store.id)
     .order("created_at", { ascending: false });
   const message = query.message ? dashboardMessages[query.message] : undefined;
@@ -58,6 +58,7 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
           <label>Bắt đầu từ<input name="starts_on" type="date" /></label>
           <label>Ngày hết hạn<input name="ends_on" type="date" /></label>
           <label>Giới hạn lượt dùng<input name="usage_limit" type="number" min="1" max="1000000" step="1" placeholder="Để trống nếu không giới hạn" /></label>
+          <label className="promotion-public-option"><input name="is_public" type="checkbox" /> Hiện trên app khách hàng<small>Khách thấy mã này ở mục Ưu đãi trên app GrowDesk. Để trống nếu chỉ muốn đưa mã cho khách quen.</small></label>
           <p className="promotion-form-help">Ngày bắt đầu để trống nghĩa là bắt đầu từ hôm nay. Mức giảm phần trăm tối đa là 100% và chỉ áp dụng trên tiền sản phẩm, không trừ phí giao hàng.</p>
           <button className="secondary-submit" type="submit">+ Tạo mã giảm giá</button>
         </form>
@@ -89,12 +90,20 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
                   <p>{promotion.discount_type === "percent" ? `Giảm ${promotion.discount_value}%` : `Giảm ${formatPrice(Number(promotion.discount_value))}`}</p>
                   <small>Đơn tối thiểu {formatPrice(Number(promotion.minimum_subtotal_vnd))} · Dùng {promotion.usage_count}/{promotion.usage_limit ?? "∞"} lượt</small>
                   <small>Áp dụng từ {formatDate(promotion.starts_on)} đến {formatDate(promotion.ends_on)}</small>
+                  <small className={promotion.is_public ? "promotion-public-on" : undefined}>{promotion.is_public ? "Đang hiện trên app khách hàng" : "Không hiện trên app (chỉ ai biết mã mới dùng được)"}</small>
                 </div>
+                <div className="promotion-admin-actions">
+                <form action={updatePromotionPublic}>
+                  <input type="hidden" name="promotion_id" value={promotion.id} />
+                  <input type="hidden" name="next_public" value={String(!promotion.is_public)} />
+                  <button className="order-action" type="submit">{promotion.is_public ? "Ẩn khỏi app" : "Hiện trên app"}</button>
+                </form>
                 <form action={updatePromotionActive}>
                   <input type="hidden" name="promotion_id" value={promotion.id} />
                   <input type="hidden" name="next_active" value={String(!promotion.is_active)} />
                   <button className="order-action" type="submit">{promotion.is_active ? "Tắt mã" : "Bật lại"}</button>
                 </form>
+                </div>
               </article>
             );
           })}
