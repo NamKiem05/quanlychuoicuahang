@@ -212,6 +212,7 @@ export const dashboardMessages: Record<string, string> = {
   "promotion-created": "Đã tạo mã giảm giá.",
   "promotion-update-failed": "Chưa cập nhật được mã giảm giá. Hãy tải lại trang rồi thử lại.",
   "promotion-updated": "Đã cập nhật trạng thái mã giảm giá.",
+  "promotion-visibility-updated": "Đã cập nhật việc hiện mã trên app khách hàng.",
   "invalid-product": "Hãy nhập tên sản phẩm, giá và số lượng tồn kho hợp lệ. Để trống số lượng nếu không giới hạn.",
   "invalid-product-image": "Ảnh không hợp lệ. Hãy chọn ảnh JPG, PNG hoặc WebP tối đa 5 MB.",
   "product-create-failed": "Chưa thêm được sản phẩm. Có thể tên sản phẩm đã tồn tại.",
