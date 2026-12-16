@@ -48,6 +48,7 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
       { label: "Quản lý bài viết" },
       { label: "Quản lý FAQ", href: "/admin/content/faq" },
       { label: "Dải thông báo trang chủ", href: "/admin/content/banner" },
+      { label: "Trang chủ app khách hàng", href: "/admin/content/mobile-home" },
     ] },
   ] },
   { label: "Chăm sóc khách hàng", items: [

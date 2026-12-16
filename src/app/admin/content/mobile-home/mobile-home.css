@@ -1,0 +1,59 @@
+/* Mobile home admin (/admin/content/mobile-home): uses the content page styles, plus these. */
+.mh-side { display: grid; gap: 16px; min-width: 0; }
+.mh-list { display: grid; margin: 12px 0 0; padding: 0; list-style: none; }
+.mh-row { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid #edf1f6; scroll-margin-top: 90px; }
+.mh-row[data-state="off"] .mh-body h3 a, .mh-row[data-state="draft"] .mh-body h3 a { color: #67788c; }
+.mh-body { flex: 1; min-width: 0; }
+.mh-body h3 { margin: 0; font-size: 15px; line-height: 1.4; }
+.mh-body h3 a { color: var(--content-ink); text-decoration: none; }
+.mh-body h3 a:hover { color: var(--content-blue); text-decoration: underline; }
+.mh-meta { margin: 4px 0 0; color: #4a5b72; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.mh-meta code, .mh-skipped code, .mh-key code { padding: 1px 5px; border-radius: 5px; background: #eef3fa; color: #163e78; font-size: 11.5px; }
+.mh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
+.mh-actions form { display: contents; }
+.mh-link { padding: 0; border: 0; background: none; color: var(--content-blue); font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.mh-link:disabled { opacity: .35; cursor: default; }
+.mh-link:hover:not(:disabled) { text-decoration: underline; }
+.mh-danger { color: #b42318; }
+.mh-form fieldset { display: grid; gap: 12px; margin: 0; padding: 14px; border: 1px solid #e3eaf3; border-radius: 12px; }
+.mh-form legend { padding: 0 6px; color: var(--content-ink); font-size: 13.5px; font-weight: 800; }
+.content-form select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #cfdbe8; border-radius: 9px; background: #fff; color: var(--content-ink); font: inherit; font-size: 14px; font-weight: 400; }
+.content-form select[multiple] { min-height: 140px; }
+.mh-unit { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.mh-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px !important; }
+.mh-key { display: block; margin-top: 3px; }
+.mh-check-low { align-self: end; min-height: 40px; }
+.mh-weights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.mh-items { display: grid; gap: 0; margin: 0 0 14px; padding: 0; list-style: none; }
+.mh-items > li { padding: 10px 0; border-top: 1px solid #edf1f6; }
+.mh-items > li[data-off] b { color: #67788c; }
+.mh-item-head { display: grid; gap: 2px; font-size: 13.5px; }
+.mh-item-head span { color: #67788c; font-size: 12px; }
+.mh-items .mh-actions { margin-top: 4px; }
+.mh-search { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.mh-found { display: grid; gap: 0; margin: 10px 0 0; padding: 0; list-style: none; }
+.mh-found li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid #edf1f6; font-size: 13px; }
+.mh-found form { flex: none; }
+.mh-preview-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 16px; }
+.mh-preview-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--content-ink); }
+.mh-preview-form select { min-height: 40px; padding: 8px 10px; border: 1px solid #cfdbe8; border-radius: 9px; font: inherit; font-size: 14px; }
+.mh-preview-form .content-check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.mh-phone { display: grid; gap: 12px; max-width: 400px; margin: 0 auto; padding: 16px 12px 24px; border: 10px solid #0f172a; border-radius: 34px; background: #f4f7fb; }
+.mh-phone-section { display: grid; gap: 4px; padding: 10px; border-radius: 14px; background: #fff; }
+.mh-phone-head { display: flex; align-items: center; gap: 8px; }
+.mh-phone-head b { flex: 1; color: #0f172a; font-size: 15px; }
+.mh-phone-more { color: #1d63d8; font-size: 12px; font-weight: 700; }
+.mh-phone-section > small { color: #5f7088; font-size: 12px; }
+.mh-phone-section > .mh-phone-layout { color: #8a99ad; font-size: 11px; }
+.mh-phone-local { margin: 4px 0 0; color: #5f7088; font-size: 12px; font-style: italic; }
+.mh-phone-items { display: flex; gap: 8px; margin-top: 6px; overflow-x: auto; padding-bottom: 4px; }
+.mh-phone-items:is([data-layout="store_list"], [data-layout="vertical_list"], [data-layout="product_list"]) { flex-direction: column; overflow: visible; }
+.mh-phone-items:is([data-layout="grid_2_columns"], [data-layout="grid_3_columns"], [data-layout="category_grid"]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+.mh-phone-items[data-layout="grid_3_columns"], .mh-phone-items[data-layout="category_grid"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mh-phone-item { display: grid; flex: 0 0 120px; align-content: start; gap: 2px; min-width: 0; padding: 8px; border: 1px solid #e6edf8; border-radius: 10px; font-size: 12px; }
+.mh-phone-items[data-layout="banner_slider"] .mh-phone-item { flex: 0 0 100%; }
+.mh-phone-item img { width: 100%; aspect-ratio: 16 / 10; border-radius: 7px; object-fit: cover; background: #eef3fa; }
+.mh-phone-item b { overflow: hidden; color: #0f172a; text-overflow: ellipsis; white-space: nowrap; }
+.mh-phone-item span { color: #5f7088; font-size: 11px; line-height: 1.35; }
+.mh-skipped { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: #4a5b72; font-size: 12.5px; }
+@media (max-width: 900px) { .content-workspace:has(.mh-side) { grid-template-columns: minmax(0, 1fr); } }

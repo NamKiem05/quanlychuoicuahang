@@ -92,6 +92,14 @@ Khách chỉ gửi yêu cầu hủy khi đơn đang chờ xác nhận hoặc đ�
 - Khách xem trước mức giảm bằng RPC công khai, nhưng RPC tạo đơn khóa dòng mã và kiểm tra lại tất cả điều kiện cùng lúc với việc ghi mức giảm vào đơn và tăng lượt dùng.
 - Mức giảm chỉ áp dụng lên tiền món, không làm giảm phí giao hàng. Đơn giữ lại mã và số tiền giảm để cửa hàng và khách tra cứu kể cả khi mã được tắt sau đó.
 
+## Trang chủ app khách hàng
+
+- `homepage_sections` lưu từng mục của trang chủ app (loại, nguồn dữ liệu, kiểu hiển thị, thứ tự, lịch, khu vực, đối tượng, `settings`); `homepage_section_items` lưu banner, danh mục và món/quán admin chọn tay; `recommendation_settings` lưu trọng số xếp hạng (tổng 100%), bán kính và các giới hạn chung.
+- App chỉ đọc qua RPC `get_mobile_homepage`, hàm này lọc lịch, khu vực, đối tượng và bỏ mục trống. Bảng cấu hình chỉ người có quyền `content.manage` được ghi; mỗi lần sửa ghi vào `admin_activity_log`.
+- Mục ở trạng thái **nháp** không hiện trên app. `admin_preview_mobile_homepage` cho admin xem trước trang chủ (kèm mục nháp, chế độ khách chưa đăng nhập) và lý do mỗi mục bị ẩn.
+- Thống kê bán hàng, lượt xem và yêu thích được tính lại định kỳ bằng pg_cron, không tính lúc khách mở app. Yêu thích, quán đã xem và sự kiện của khách chỉ chủ tài khoản đọc được.
+- Trang quản lý trên web: **Quản lý nội dung → Trang chủ app khách hàng** (`/admin/content/mobile-home`).
+
 ## Chưa thuộc MVP hiện tại
 
 Tích hợp đơn vị giao hàng, định tuyến theo đường phố, tồn kho nhiều chi nhánh và đánh giá cấp cửa hàng có thể bổ sung sau khi luồng đặt hàng cơ bản ổn định.
