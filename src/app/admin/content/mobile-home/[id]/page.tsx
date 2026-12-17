@@ -130,7 +130,7 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
       </div>
       <Link className="content-secondary mh-preview-link" href="/admin/content/mobile-home/preview"><SidebarIcon name="mobile" />Xem trước</Link>
     </header>
-    {message && <p className={successMessages.includes(query.message ?? "") ? "content-success" : "admin-error"} role="status">{message}</p>}
+    {message && <p className={successMessages.includes(query.message ?? "") ? "content-success" : "admin-error"} role="status">{message}{query.message === "saved" && <> <Link href="/admin/content/mobile-home#publish">Đi tới Xuất bản</Link></>}</p>}
     <datalist id="mh-business-categories">{categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}</datalist>
 
     <div className="mh-edit-layout">
@@ -286,7 +286,7 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
 
       <aside className="mh-side mh-summary-side">
         <section className="mh-summary content-form" aria-labelledby="summary-title">
-          <h2 id="summary-title">Xuất bản mục</h2>
+          <h2 id="summary-title">Trạng thái mục</h2>
           <div className="mh-summary-state"><span className="content-badge" data-state={state.state}>{state.text}</span><small>Sửa lần cuối {new Date(section.updated_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</small></div>
           <div className="mh-segment" role="radiogroup" aria-label="Trạng thái">
             <label><input form="section-form" type="radio" name="status" value="published" defaultChecked={section.status === "published"} /><span><b>Sẵn sàng</b><small>Lên app ở lần xuất bản tới</small></span></label>
@@ -297,7 +297,8 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
             <button type="submit" form="section-form" className="content-primary">Lưu thay đổi</button>
             <Link className="content-secondary" href="/admin/content/mobile-home">Hủy</Link>
           </div>
-          <p className="mh-summary-note">Lưu chỉ đổi bản nháp. Khách thấy sau khi bấm Xuất bản ở trang Trang chủ app.</p>
+          <p className="mh-summary-note">Lưu chỉ đổi bản nháp. Khách thấy sau khi xuất bản trang chủ.</p>
+          <Link className="mh-summary-link" href="/admin/content/mobile-home#publish"><SidebarIcon name="megaphone" />Xuất bản trang chủ</Link>
           <Link className="mh-summary-link" href="/admin/content/mobile-home/preview"><SidebarIcon name="mobile" />Xem trước bản nháp</Link>
         </section>
 

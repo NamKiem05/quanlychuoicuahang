@@ -1,6 +1,6 @@
 // Notices shown after a change on the mobile home admin pages (?message=…).
 export const messages: Record<string, string> = {
-  created: "Đã thêm mục (bản nháp). Điền thông tin rồi xuất bản.", saved: "Đã lưu mục.", state: "Đã đổi trạng thái.",
+  created: "Đã thêm mục (bản nháp). Điền thông tin rồi xuất bản.", saved: "Đã lưu vào bản nháp. Khách chưa thấy thay đổi cho tới khi bấm Xuất bản ở trang Trang chủ app.", state: "Đã đổi trạng thái.",
   moved: "Đã đổi thứ tự.", duplicated: "Đã nhân bản thành bản nháp.", deleted: "Đã xóa mục.", ranking: "Đã lưu trọng số xếp hạng.",
   "item-added": "Đã thêm vào mục.", "item-saved": "Đã lưu.", "item-changed": "Đã cập nhật danh sách chọn tay.",
   invalid: "Thông tin chưa hợp lệ.", limits: "Số mục tối đa là 1–100, số tối thiểu không lớn hơn số tối đa.",

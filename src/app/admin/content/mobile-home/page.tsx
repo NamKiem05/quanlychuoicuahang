@@ -78,7 +78,7 @@ export default async function MobileHomePage({ searchParams }: { searchParams: P
 
     {!sectionsResult.error && <>
       <section className="mh-overview" aria-label="Tổng quan">
-        <div className="mh-publish" data-pending={pending || undefined}>
+        <div className="mh-publish" id="publish" data-pending={pending || undefined}>
           <div className="mh-publish-state">
             <span className="mh-dot" aria-hidden="true" />
             <div>
