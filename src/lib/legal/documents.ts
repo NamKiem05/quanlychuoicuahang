@@ -12,7 +12,7 @@ import { validateLegalContent, type LegalContent } from "./content";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
-export const legalDocumentTypes = ["terms_of_service", "privacy_policy", "payment_policy", "cookie_policy", "theme_license"] as const;
+export const legalDocumentTypes = ["terms_of_service", "privacy_policy", "payment_policy", "cookie_policy", "theme_license", "operating_rules", "dispute_resolution"] as const;
 export type LegalDocumentType = (typeof legalDocumentTypes)[number];
 
 export const legalDocumentTypeLabels: Record<LegalDocumentType, string> = {
@@ -21,15 +21,19 @@ export const legalDocumentTypeLabels: Record<LegalDocumentType, string> = {
   payment_policy: "Chính sách thanh toán",
   cookie_policy: "Chính sách cookie",
   theme_license: "Giấy phép giao diện",
+  operating_rules: "Quy chế hoạt động",
+  dispute_resolution: "Chính sách giải quyết tranh chấp",
 };
 
-/** Public slugs (/phap-ly/<slug>), fixed by migration 202612010004; there is no way to change them. */
+/** Public slugs (/phap-ly/<slug>), fixed by migrations 202612010004 and 202612170009; there is no way to change them. */
 export const legalPublicSlugs: Record<LegalDocumentType, string> = {
   terms_of_service: "dieu-khoan-dich-vu",
   privacy_policy: "chinh-sach-bao-mat",
   payment_policy: "chinh-sach-thanh-toan",
   cookie_policy: "chinh-sach-cookie",
   theme_license: "giay-phep-giao-dien",
+  operating_rules: "quy-che-hoat-dong",
+  dispute_resolution: "chinh-sach-giai-quyet-tranh-chap",
 };
 
 export function legalTypeForPublicSlug(slug: string): LegalDocumentType | null {

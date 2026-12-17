@@ -20,6 +20,8 @@ const iconPaths = {
   support: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
   calendar: "M5 5h14v15H5zM5 9h14M9 3v4M15 3v4",
   layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
+  rules: "M6 3h12v18H6zM9 7h6M9 11h6M9 15h4",
+  scale: "M12 4v16M8 20h8M5 7h14M5 7l-3 6a3 3 0 006 0zM19 7l-3 6a3 3 0 006 0z",
 } as const;
 export type LegalIconName = keyof typeof iconPaths;
 
@@ -29,6 +31,8 @@ export const legalTypeIcons: Record<LegalDocumentType, LegalIconName> = {
   payment_policy: "payment",
   cookie_policy: "cookie",
   theme_license: "theme",
+  operating_rules: "rules",
+  dispute_resolution: "scale",
 };
 
 export function LegalIcon({ name }: { name: LegalIconName }) {

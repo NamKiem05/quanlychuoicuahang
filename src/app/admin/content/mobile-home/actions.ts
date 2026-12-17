@@ -1,13 +1,15 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { recordAdminActivity } from "@/lib/admin/activity-log";
 import { findProvince } from "@/lib/vietnam-provinces";
+import { bannerImageProblem, imageInfo } from "@/lib/image-info";
 import {
-  appRoutes, audiences, categoryIcons, dataSources, isSectionType, layoutsFor, sectionTypes, settingsProblem,
+  appRoutes, audiences, contentKeys, categoryIcons, dataSources, isSectionType, layoutsFor, sectionTypes, settingsProblem,
   sourcesFor, targetTypes, vietnamTime, weightFields, type HomeSection, type SectionType,
 } from "@/lib/mobile-home";
 
@@ -31,6 +33,31 @@ function back(message: string, id?: string, anchor = ""): never {
   revalidatePath(page);
   if (id) revalidatePath(`${page}/${id}`);
   redirect(`${id ? `${page}/${id}` : page}?message=${message}${anchor}`);
+}
+
+/** Like back(), with a reason shown as is (only text written here, never user input). */
+function backWith(detail: string, id?: string, anchor = ""): never {
+  revalidatePath(page);
+  if (id) revalidatePath(`${page}/${id}`);
+  redirect(`${id ? `${page}/${id}` : page}?message=settings&detail=${encodeURIComponent(detail)}${anchor}`);
+}
+
+/**
+ * Uploads a banner or campaign image to platform-assets/homepage/ after reading what the file
+ * really is (format, size in bytes and pixels). Returns the public URL, null when no file was
+ * chosen, or a reason when the file is refused.
+ */
+async function uploadHomepageImage(supabase: Client, file: FormDataEntryValue | null): Promise<string | null | { problem: string }> {
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (file.size > 2 * 1024 * 1024) return { problem: "Ảnh tối đa 2 MB." };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const info = imageInfo(bytes);
+  const problem = bannerImageProblem(info, bytes.length);
+  if (problem || !info) return { problem: problem ?? "Ảnh không hợp lệ." };
+  const path = `homepage/${randomUUID()}.${info.ext}`;
+  const { error } = await supabase.storage.from("platform-assets").upload(path, bytes, { contentType: info.type, upsert: false, cacheControl: "31536000" });
+  if (error) return { problem: "Không tải được ảnh lên. Kiểm tra quyền content.manage và bucket platform-assets." };
+  return supabase.storage.from("platform-assets").getPublicUrl(path).data.publicUrl;
 }
 
 /** Renumbers the sections 10, 20, 30… in the given order. */
@@ -113,6 +140,23 @@ export async function saveSection(form: FormData) {
   if (problem) redirect(`${page}/${id}?message=settings&detail=${encodeURIComponent(problem)}`);
 
   const settings: Record<string, unknown> = { ...special };
+  for (const key of contentKeys) delete settings[key];
+  if (type === "custom_content") {
+    const body = String(form.get("body") ?? "").replace(/\r\n/g, "\n").trim();
+    const label = text(form, "button_label");
+    if (body.length > 600 || label.length > 30) back("content", id);
+    const uploaded = await uploadHomepageImage(supabase, form.get("image_file"));
+    if (uploaded && typeof uploaded === "object") backWith(uploaded.problem, id);
+    const image = uploaded ?? String(form.get("image_url") ?? "").trim();
+    if (image && (!/^https:\/\/\S+$/.test(image) || image.length > 1000)) back("content", id);
+    if (!body && !image) back("content", id);
+    const target = await readTarget(supabase, form);
+    if (typeof target === "string") back(target, id);
+    if (label && !target[0]) back("content", id);
+    Object.assign(settings, { body: body || undefined, image_url: image || undefined, button_label: label || undefined,
+      target_type: target[0] ?? undefined, target_value: target[1] ?? undefined });
+    for (const key of contentKeys) if (settings[key] === undefined) delete settings[key];
+  }
   if (form.get("dedupe") === "on") settings.dedupe = true;
   if (emptyText) settings.empty_text = emptyText;
   if (radiusKm) {
@@ -221,7 +265,7 @@ export async function deleteSection(form: FormData) {
 }
 
 /** The target of a banner or category: [type, value] or a message key when invalid. */
-function readTarget(form: FormData): [string | null, string | null] | string {
+async function readTarget(supabase: Client, form: FormData): Promise<[string | null, string | null] | string> {
   const type = String(form.get("target_type") ?? "");
   const value = String(form.get("target_value") ?? "").trim();
   if (!type) return [null, null];
@@ -234,6 +278,11 @@ function readTarget(form: FormData): [string | null, string | null] | string {
   }
   if (type === "url" && (!/^https:\/\/\S+$/.test(value) || value.length > 500)) return "target";
   if ((type === "search" || type === "category") && value.length > 80) return "target";
+  if (type === "business_category") {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) || value.length > 100) return "target";
+    const { data } = await supabase.from("business_categories").select("id").eq("slug", value).maybeSingle();
+    if (!data) return "business-category";
+  }
   return [type, value || null];
 }
 
@@ -255,7 +304,9 @@ export async function saveItem(form: FormData) {
   const fields: Record<string, unknown> = { item_type: kind, start_at: startAt, end_at: endAt, is_active: form.get("is_active") !== "off" };
   if (!itemId) Object.assign(fields, { section_id: sectionId, sort_order: (last?.sort_order ?? 0) + 10 });
 
-  if (kind === "product") {
+  if ((kind === "product" || kind === "store") && itemId) {
+    // Editing a picked product or store: only its schedule.
+  } else if (kind === "product") {
     const productId = String(form.get("product_id") ?? "");
     if (!uuid.test(productId)) back("invalid", sectionId);
     const { data: product } = await supabase.from("products").select("id, store_id").eq("id", productId).maybeSingle();
@@ -268,16 +319,19 @@ export async function saveItem(form: FormData) {
     fields.store_id = store.id;
   } else {
     const title = text(form, "title");
-    const target = readTarget(form);
+    const target = await readTarget(supabase, form);
     if (typeof target === "string") back(target, sectionId);
     if (title.length < 1 || title.length > 80) back("invalid", sectionId);
     Object.assign(fields, { title, target_type: target[0], target_value: target[1] });
-    if (kind === "banner") {
-      const image = String(form.get("image_url") ?? "").trim();
+    if (kind === "banner" || kind === "promotion") {
+      const uploaded = await uploadHomepageImage(supabase, form.get("image_file"));
+      if (uploaded && typeof uploaded === "object") backWith(uploaded.problem, sectionId, "#items");
+      const image = uploaded ?? String(form.get("image_url") ?? "").trim();
       const subtitle = text(form, "subtitle");
       const tag = text(form, "tag");
-      if (!/^https:\/\/\S+$/.test(image) || image.length > 1000 || subtitle.length > 160 || tag.length > 30) back("banner", sectionId);
-      Object.assign(fields, { image_url: image, subtitle: subtitle || null, tag: tag || null });
+      const imageOk = image ? /^https:\/\/\S+$/.test(image) && image.length <= 1000 : kind === "promotion";
+      if (!imageOk || subtitle.length > 160 || tag.length > 30) back(kind === "banner" ? "banner" : "promotion", sectionId);
+      Object.assign(fields, { image_url: image || null, subtitle: subtitle || null, tag: tag || null });
     } else {
       const icon = String(form.get("icon") ?? "");
       const tint = String(form.get("tint") ?? "").trim();
@@ -346,4 +400,50 @@ export async function saveRanking(form: FormData) {
   if (error || !data) back("failed");
   await recordAdminActivity(supabase, "content.mobile_home_ranking", { type: "content", label: "Trọng số xếp hạng" }, { ...Object.fromEntries(fractions), ...limits });
   back("ranking", undefined, "#ranking");
+}
+
+/** Saves a new order of all sections (drag and drop on the list). */
+export async function reorderSections(form: FormData) {
+  const supabase = await admin();
+  let order: unknown;
+  try { order = JSON.parse(String(form.get("order") ?? "")); } catch { back("invalid"); }
+  if (!Array.isArray(order) || !order.every((id) => typeof id === "string" && uuid.test(id))) back("invalid");
+  const ids = order as string[];
+  const { data: rows, error } = await supabase.from("homepage_sections").select("id");
+  if (error || !rows) back("failed");
+  const current = new Set(rows.map((row) => row.id as string));
+  // The list must be exactly the sections there are now (someone else may have added or deleted one).
+  if (ids.length !== current.size || new Set(ids).size !== ids.length || ids.some((id) => !current.has(id))) back("stale");
+  if (!(await renumber(supabase, ids))) back("failed");
+  await recordAdminActivity(supabase, "content.mobile_home_reorder", { type: "content", label: "Thứ tự các mục" }, { count: ids.length });
+  back("moved");
+}
+
+/** Publishes the whole draft (after the admin confirms): the app shows it within about a minute. */
+export async function publishHomepage(form: FormData) {
+  const supabase = await admin();
+  if (form.get("confirm_publish") !== "yes") back("confirm");
+  const note = text(form, "note").slice(0, 200);
+  const expected = String(form.get("expected_change") ?? "");
+  const { data, error } = await supabase.rpc("admin_publish_homepage", { p_note: note, p_expected_change: expected || null });
+  if (error?.code === "40001") back("changed");
+  if (error || !data) back("failed");
+  const result = data as { id: string; version_no: number; sections: number; items: number };
+  await recordAdminActivity(supabase, "content.mobile_home_release", { type: "content", id: result.id, label: `Phiên bản ${result.version_no}` },
+    { version_no: result.version_no, sections: result.sections, items: result.items, note });
+  revalidatePath(`${page}/versions`);
+  back("published");
+}
+
+/** Copies a version back into the draft (not published: review, then publish). */
+export async function restoreVersion(form: FormData) {
+  const supabase = await admin();
+  const id = String(form.get("version_id") ?? "");
+  if (!uuid.test(id) || form.get("confirm_restore") !== "yes") back("confirm");
+  const { data, error } = await supabase.rpc("admin_restore_homepage_version", { p_version_id: id });
+  if (error || !data) back("failed");
+  const result = data as { version_no: number; sections: number; dropped_items: number };
+  await recordAdminActivity(supabase, "content.mobile_home_restore", { type: "content", id, label: `Phiên bản ${result.version_no}` }, result);
+  revalidatePath(`${page}/versions`);
+  back(result.dropped_items > 0 ? "restored-partial" : "restored");
 }
