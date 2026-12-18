@@ -61,7 +61,8 @@ async function handle(request: Request) {
 
   try {
     const supabase = await createClient();
-    const { data, error } = await supabase.rpc("get_order_confirmation_details", {
+    // At most 3 emails per order, within an hour of placing it (migration 202612180001).
+    const { data, error } = await supabase.rpc("claim_order_confirmation_email", {
       requested_public_code: publicCode,
       requested_customer_phone: customerPhone,
     });

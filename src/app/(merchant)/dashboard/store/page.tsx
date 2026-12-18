@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import StoreLocationPicker from "./location-picker";
-import { updateStoreOrderAcceptance, updateStoreOrderHours, updateStoreProfile } from "../actions";
-import { dashboardMessages, requireDashboardPage } from "../data";
+import { updateStoreOrderAcceptance, updateStoreOrderHours, updateStorePreparation, updateStoreProfile } from "../actions";
+import { dashboardMessages, getStoreMode, requireDashboardPage } from "../data";
 import CopyStoreLink from "../copy-store-link";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
@@ -27,7 +27,7 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
   const [{ supabase, membership, store }, query] = await Promise.all([requireDashboardPage("/dashboard/store"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   const owner = membership.role === "owner";
-  const [{ data: locationCoordinates }, { data: details, error: detailsError }, { data: social, error: socialError }, { data: provinceRow, error: provinceError }, { data: planAllowsOrders }, { data: payment }, categories] = await Promise.all([
+  const [{ data: locationCoordinates }, { data: details, error: detailsError }, { data: social, error: socialError }, { data: provinceRow, error: provinceError }, { data: planAllowsOrders }, { data: payment }, categories, mode, preparation] = await Promise.all([
     supabase.rpc("get_store_location_coordinates", { requested_store_id: store.id }).maybeSingle(),
     supabase.from("stores").select("order_hours, description, logo_url, business_category_id").eq("id", store.id).maybeSingle(),
     // Separate query: before migration 202611300011 the columns are missing and only these fields hide.
@@ -37,6 +37,8 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
     supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
     supabase.from("store_payment_methods").select("is_enabled").eq("store_id", store.id).maybeSingle(),
     loadStoreCategoryOptions(supabase),
+    getStoreMode(store.id),
+    supabase.from("stores").select("preparation_minutes").eq("id", store.id).maybeSingle(),
   ]);
   const orderHours = (details?.order_hours ?? null) as OrderHours | null;
   const savedLocation = locationCoordinates as unknown as { latitude: number | null; longitude: number | null } | null;
@@ -159,6 +161,33 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
               </form>
             ) : <p className="shop-muted">Chỉ chủ cửa hàng mới chỉnh được giờ nhận đơn.</p>}
           </section>
+
+          {mode !== "retail" && (
+            <section className="shop-card" id="preparation">
+              <div className="shop-card-heading">
+                <div>
+                  <h2>Thời gian chuẩn bị món</h2>
+                  <p>Tính từ lúc quán nhận đơn đến khi món sẵn sàng. Không tính thời gian giao hàng.</p>
+                </div>
+              </div>
+              {!preparation.data ? (
+                <p className="shop-alert" role="alert">Chưa tải được thời gian chuẩn bị món.</p>
+              ) : owner ? (
+                <form className="dashboard-form" action={updateStorePreparation}>
+                  <input type="hidden" name="__active_store_id" value={store.id} />
+                  <label className="shop-field">
+                    <span className="shop-label">Số phút chuẩn bị mỗi đơn</span>
+                    <input type="number" name="preparation_minutes" min={1} max={240} step={1} inputMode="numeric"
+                      placeholder="Ví dụ 20" defaultValue={preparation.data.preparation_minutes ?? ""} aria-describedby="preparation-help" />
+                  </label>
+                  <p className="shop-muted" id="preparation-help">Nhập từ 1 đến 240 phút. Nếu để trống, ứng dụng dùng 15 phút để ước tính thời gian giao hàng.</p>
+                  <div className="shop-form-footer"><button className="shop-primary" type="submit">Lưu thời gian chuẩn bị</button></div>
+                </form>
+              ) : (
+                <p className="shop-muted">{preparation.data.preparation_minutes ? `${preparation.data.preparation_minutes} phút mỗi đơn.` : "Chưa thiết lập."} Chỉ chủ cửa hàng mới có thể thay đổi.</p>
+              )}
+            </section>
+          )}
 
           {/* Location */}
           <section className="shop-card shop-location" id="store-location">

@@ -36,6 +36,7 @@ const columnLabels: Record<string, string> = {
   bank_code: "Ngân hàng", bank_name: "Tên ngân hàng", account_number: "Số tài khoản", account_name: "Chủ tài khoản", is_enabled: "Đang bật",
   phone: "Số điện thoại", address: "Địa chỉ", logo_url: "Logo", banner_url: "Ảnh bìa", banner_urls: "Ảnh bìa", accepts_orders: "Nhận đơn",
   delivery_enabled: "Giao hàng", delivery_radius_m: "Bán kính giao (m)", delivery_fee_vnd: "Phí giao", order_hours: "Giờ nhận đơn",
+  preparation_minutes: "Thời gian chuẩn bị (phút)",
   storefront_style: "Kiểu trang quán", zalo_url: "Zalo", facebook_url: "Facebook", tiktok_url: "TikTok", dine_in_enabled: "Gọi món tại bàn",
   report_shifts: "Ca báo cáo", province_code: "Tỉnh/thành", ward_code: "Phường/xã", brand_color: "Màu thương hiệu",
   latitude: "Vĩ độ", longitude: "Kinh độ", billing_owner_id: "Chủ gói", business_category_id: "Loại hình",
