@@ -45,70 +45,132 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
       <h1 className="admin-page-title">Mã giảm giá</h1>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
-      <section className="dashboard-card promotion-create-card">
+      <section className="dashboard-card promo-create">
         <div className="dashboard-card-heading">
           <div><span className="card-number">01</span><h2>Tạo mã mới</h2></div>
-          <p>Mã gồm 3–24 ký tự chữ, số hoặc dấu gạch ngang.</p>
+          <p>Khách nhập mã lúc thanh toán trên web hoặc app để được giảm giá.</p>
         </div>
-        <form action={createPromotion} className="dashboard-form promotion-create-form">
-          <label>Mã giảm giá<input name="code" required minLength={3} maxLength={24} pattern="[A-Za-z0-9][A-Za-z0-9\-]{2,23}" placeholder="Ví dụ: ANNGON20" /></label>
-          <label>Hình thức giảm<select name="discount_type" defaultValue="percent"><option value="percent">Theo phần trăm</option><option value="fixed">Số tiền cố định</option></select></label>
-          <label>Mức giảm<input name="discount_value" type="number" min="1" max="1000000000" step="1" required placeholder="Ví dụ: 20" /></label>
-          <label>Đơn tối thiểu (₫)<input name="minimum_subtotal_vnd" type="number" min="0" max="1000000000000" step="1000" defaultValue="0" required /></label>
-          <label>Bắt đầu từ<input name="starts_on" type="date" /></label>
-          <label>Ngày hết hạn<input name="ends_on" type="date" /></label>
-          <label>Giới hạn lượt dùng<input name="usage_limit" type="number" min="1" max="1000000" step="1" placeholder="Để trống nếu không giới hạn" /></label>
-          <label className="promotion-public-option"><input name="is_public" type="checkbox" /> Hiện trên app khách hàng<small>Khách thấy mã này ở mục Ưu đãi trên app GrowDesk. Để trống nếu chỉ muốn đưa mã cho khách quen.</small></label>
-          <p className="promotion-form-help">Ngày bắt đầu để trống nghĩa là bắt đầu từ hôm nay. Mức giảm phần trăm tối đa là 100% và chỉ áp dụng trên tiền sản phẩm, không trừ phí giao hàng.</p>
-          <button className="secondary-submit" type="submit">+ Tạo mã giảm giá</button>
+        <form action={createPromotion} className="promo-form">
+          <fieldset className="promo-group">
+            <legend><b>Mã và mức giảm</b><small>Mã gồm 3–24 ký tự: chữ, số hoặc dấu gạch ngang.</small></legend>
+            <div className="promo-fields">
+              <label className="promo-field promo-field-wide">Mã giảm giá
+                <input className="promo-code-input" name="code" required minLength={3} maxLength={24} pattern="[A-Za-z0-9][A-Za-z0-9\-]{2,23}" placeholder="VD: ANNGON20" autoComplete="off" />
+              </label>
+              <div className="promo-field">
+                <span id="promo-type-label">Hình thức giảm</span>
+                <div className="promo-segment" role="radiogroup" aria-labelledby="promo-type-label">
+                  <label><input type="radio" name="discount_type" value="percent" defaultChecked /><span>Theo %</span></label>
+                  <label><input type="radio" name="discount_type" value="fixed" /><span>Số tiền (₫)</span></label>
+                </div>
+              </div>
+              <label className="promo-field">Mức giảm
+                <input name="discount_value" type="number" min="1" max="1000000000" step="1" required placeholder="VD: 20 (%) hoặc 30000 (₫)" />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className="promo-group">
+            <legend><b>Điều kiện</b><small>Để trống giới hạn lượt dùng nếu không muốn giới hạn.</small></legend>
+            <div className="promo-fields">
+              <label className="promo-field">Đơn tối thiểu
+                <span className="promo-affix"><input name="minimum_subtotal_vnd" type="number" min="0" max="1000000000000" step="1000" defaultValue="0" required /><i>₫</i></span>
+              </label>
+              <label className="promo-field">Giới hạn lượt dùng
+                <span className="promo-affix"><input name="usage_limit" type="number" min="1" max="1000000" step="1" placeholder="Không giới hạn" /><i>lượt</i></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className="promo-group">
+            <legend><b>Thời gian áp dụng</b><small>Ngày bắt đầu để trống nghĩa là từ hôm nay.</small></legend>
+            <div className="promo-fields">
+              <label className="promo-field">Bắt đầu từ<input name="starts_on" type="date" min={today} /></label>
+              <label className="promo-field">Ngày hết hạn<input name="ends_on" type="date" min={today} /></label>
+            </div>
+          </fieldset>
+
+          <label className="promo-switch">
+            <input name="is_public" type="checkbox" />
+            <span className="promo-switch-track" aria-hidden="true" />
+            <span className="promo-switch-text"><b>Hiện trên app khách hàng</b><small>Khách thấy mã ở mục Ưu đãi trên app. Tắt nếu chỉ muốn gửi mã cho khách quen.</small></span>
+          </label>
+
+          <div className="promo-form-foot">
+            <p>Giảm theo % tối đa 100% và chỉ tính trên tiền món, không trừ phí giao hàng.</p>
+            <button className="promo-primary" type="submit">Tạo mã giảm giá</button>
+          </div>
         </form>
       </section>
 
-      <section className="dashboard-card promotion-list-card merchant-page-card">
+      <section className="dashboard-card promo-list-card">
         <div className="dashboard-card-heading">
           <div><span className="card-number">02</span><h2>Mã của cửa hàng</h2></div>
           <p>{promotions?.length ?? 0} mã</p>
         </div>
-        <div className="promotion-list">
-          {promotions?.map((promotion) => {
-            const exhausted = promotion.usage_limit !== null && promotion.usage_count >= promotion.usage_limit;
-            const scheduled = promotion.starts_on > today;
-            const expired = promotion.ends_on !== null && promotion.ends_on < today;
-            const statusLabel = !promotion.is_active
-              ? "Đã tắt"
-              : exhausted
-                ? "Hết lượt"
-                : expired
-                  ? "Hết hạn"
-                  : scheduled
-                    ? "Sắp bắt đầu"
-                    : "Đang hoạt động";
-            return (
-              <article className="promotion-admin-row" key={promotion.id}>
-                <div className="promotion-admin-main">
-                  <div className="promotion-code-heading"><b>{promotion.code}</b><span className={`status-badge ${promotion.is_active && !exhausted && !expired ? "status-active" : "status-draft"}`}>{statusLabel}</span></div>
-                  <p>{promotion.discount_type === "percent" ? `Giảm ${promotion.discount_value}%` : `Giảm ${formatPrice(Number(promotion.discount_value))}`}</p>
-                  <small>Đơn tối thiểu {formatPrice(Number(promotion.minimum_subtotal_vnd))} · Dùng {promotion.usage_count}/{promotion.usage_limit ?? "∞"} lượt</small>
-                  <small>Áp dụng từ {formatDate(promotion.starts_on)} đến {formatDate(promotion.ends_on)}</small>
-                  <small className={promotion.is_public ? "promotion-public-on" : undefined}>{promotion.is_public ? "Đang hiện trên app khách hàng" : "Không hiện trên app (chỉ ai biết mã mới dùng được)"}</small>
-                </div>
-                <div className="promotion-admin-actions">
-                <form action={updatePromotionPublic}>
-                  <input type="hidden" name="promotion_id" value={promotion.id} />
-                  <input type="hidden" name="next_public" value={String(!promotion.is_public)} />
-                  <button className="order-action" type="submit">{promotion.is_public ? "Ẩn khỏi app" : "Hiện trên app"}</button>
-                </form>
-                <form action={updatePromotionActive}>
-                  <input type="hidden" name="promotion_id" value={promotion.id} />
-                  <input type="hidden" name="next_active" value={String(!promotion.is_active)} />
-                  <button className="order-action" type="submit">{promotion.is_active ? "Tắt mã" : "Bật lại"}</button>
-                </form>
-                </div>
-              </article>
-            );
-          })}
-          {!promotions?.length && <div className="empty-row">Chưa có mã giảm giá nào.</div>}
-        </div>
+        {promotions?.length ? (
+          <div className="promo-tickets">
+            {promotions.map((promotion) => {
+              const exhausted = promotion.usage_limit !== null && promotion.usage_count >= promotion.usage_limit;
+              const scheduled = promotion.starts_on > today;
+              const expired = promotion.ends_on !== null && promotion.ends_on < today;
+              const [statusLabel, tone] = !promotion.is_active
+                ? ["Đã tắt", "off"]
+                : exhausted
+                  ? ["Hết lượt", "off"]
+                  : expired
+                    ? ["Hết hạn", "off"]
+                    : scheduled
+                      ? ["Sắp bắt đầu", "soon"]
+                      : ["Đang hoạt động", "on"];
+              const percent = promotion.discount_type === "percent";
+              const minimum = Number(promotion.minimum_subtotal_vnd);
+              const used = promotion.usage_limit ? Math.min(100, Math.round((promotion.usage_count / promotion.usage_limit) * 100)) : null;
+              return (
+                <article className="promo-ticket" data-tone={tone} key={promotion.id}>
+                  <div className="promo-stub">
+                    <small>Giảm</small>
+                    <strong>{percent ? `${promotion.discount_value}%` : formatPrice(Number(promotion.discount_value))}</strong>
+                  </div>
+                  <div className="promo-body">
+                    <div className="promo-title">
+                      <b>{promotion.code}</b>
+                      <span className="promo-status" data-tone={tone}>{statusLabel}</span>
+                    </div>
+                    <dl className="promo-meta">
+                      <div><dt>Đơn tối thiểu</dt><dd>{minimum > 0 ? formatPrice(minimum) : "Mọi đơn"}</dd></div>
+                      <div><dt>Thời gian</dt><dd>{formatDate(promotion.starts_on)} → {formatDate(promotion.ends_on)}</dd></div>
+                      <div className="promo-usage">
+                        <dt>Đã dùng</dt>
+                        <dd>{promotion.usage_count} / {promotion.usage_limit ?? "∞"} lượt</dd>
+                        {used !== null && <span className="promo-bar" aria-hidden="true"><i style={{ width: `${used}%` }} /></span>}
+                      </div>
+                    </dl>
+                    <div className="promo-foot">
+                      <span className="promo-visibility" data-public={promotion.is_public}>
+                        {promotion.is_public ? "Đang hiện trên app" : "Chỉ ai biết mã mới dùng được"}
+                      </span>
+                      <div className="promo-actions">
+                        <form action={updatePromotionPublic}>
+                          <input type="hidden" name="promotion_id" value={promotion.id} />
+                          <input type="hidden" name="next_public" value={String(!promotion.is_public)} />
+                          <button className="promo-button" type="submit">{promotion.is_public ? "Ẩn khỏi app" : "Hiện trên app"}</button>
+                        </form>
+                        <form action={updatePromotionActive}>
+                          <input type="hidden" name="promotion_id" value={promotion.id} />
+                          <input type="hidden" name="next_active" value={String(!promotion.is_active)} />
+                          <button className="promo-button" data-variant={promotion.is_active ? "danger" : "primary"} type="submit">{promotion.is_active ? "Tắt mã" : "Bật lại"}</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="promo-empty"><b>Chưa có mã giảm giá nào</b><p>Tạo mã đầu tiên ở phía trên để thu hút khách đặt món.</p></div>
+        )}
       </section>
     </main>
   );
