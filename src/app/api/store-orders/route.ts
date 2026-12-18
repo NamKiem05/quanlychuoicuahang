@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
+import { after } from "next/server";
 import { monitorRoute } from "@/lib/monitoring/collector";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { applicationMailer } from "@/lib/email/smtp";
@@ -10,7 +11,8 @@ import { lookupPhone } from "@/lib/phone";
  *   verify:  phone + email + code → a 30-day session token and the orders
  *   list:    token → the orders again (later visits)
  *   end:     token → the session is closed
- * The answer to "request" is the same whether or not anything matched, so nobody learns who ordered where.
+ * The answer to "request" is the same whether or not anything matched, so nobody learns who ordered where:
+ * the email goes out after the response (same timing either way) and a failed send is only logged.
  * All checks live in the guest_order_history_* functions (service role only, see migration 202612070003).
  */
 type Body = { action?: unknown; storeSlug?: unknown; phone?: unknown; email?: unknown; code?: unknown; token?: unknown };
@@ -73,7 +75,7 @@ async function handle(request: Request) {
     });
     if (error) return json({ error: "unavailable" }, 503);
     if (outcome === "rate_limited") return json({ error: "rate_limited" }, 429);
-    if (outcome === "send") {
+    if (outcome === "send") after(async () => {
       const storeName = escapeHtml(store.name);
       try {
         const { transporter, from } = await applicationMailer();
@@ -94,9 +96,9 @@ async function handle(request: Request) {
             </div>`,
         });
       } catch {
-        return json({ error: "send_failed" }, 502);
+        console.warn("[store-orders] order history code email could not be sent");
       }
-    }
+    });
     return json({ ok: true });
   }
 

@@ -31,7 +31,8 @@ import {
   isSelectableStorefrontStyle,
   storefrontSectionIds,
 } from "@/lib/store-appearance";
-import { getMerchantContext } from "./data";
+import { getMerchantContext, getStoreMode } from "./data";
+import { parsePreparationMinutes } from "@/lib/store-preparation";
 import { getActiveMembership, activeStoreCookie, requireExpectedStore } from "@/lib/active-store";
 import { cookies } from "next/headers";
 import { MAX_ORDER_WINDOWS, validateDayWindows, type OrderWindow } from "@/lib/store-order-hours";
@@ -491,6 +492,21 @@ export async function updateStoreOrderAcceptance(formData: FormData) {
 
   if (error || !data) redirect("/dashboard/store?message=store-order-setting-failed");
   redirect(acceptsOrders ? "/dashboard/store?message=store-orders-enabled" : "/dashboard/store?message=store-orders-paused");
+}
+
+export async function updateStorePreparation(formData: FormData) {
+  const { supabase, membership, store } = await getMerchantContext();
+  if (!store || membership?.role !== "owner") redirect("/dashboard/store?message=owner-required");
+  requireExpectedStore(formData, store.id);
+  if (await getStoreMode(store.id) === "retail") redirect("/dashboard/store?message=store-preparation-failed");
+
+  const minutes = parsePreparationMinutes(formData.get("preparation_minutes"));
+  if (minutes === undefined) redirect("/dashboard/store?message=invalid-store-preparation#preparation");
+  const { data, error } = await supabase.from("stores").update({ preparation_minutes: minutes })
+    .eq("id", store.id).select("id").maybeSingle();
+  if (error || !data) redirect("/dashboard/store?message=store-preparation-failed#preparation");
+  revalidatePath("/dashboard/store");
+  redirect("/dashboard/store?message=store-preparation-updated#preparation");
 }
 
 export async function updateStoreOrderHours(formData: FormData) {
