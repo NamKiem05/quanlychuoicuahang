@@ -1,41 +1,189 @@
-/* Promotions page: readable sizes and the slate colours from DESIGN.md. The old base rules in globals.css
-   set 9–10px and olive/warm-grey colours on these elements. */
-.promotions-page .dashboard-card-heading p { font-size: 13px; }
-.promotions-page .promotion-create-form > label { font-size: 13px; }
-.promotions-page .promotion-create-form :is(input, select) { min-height: 42px; font-size: 14px; }
-.promotions-page .promotion-create-form .promotion-form-help { font-size: 13px; line-height: 1.55; }
-.promotions-page .promotion-create-form .secondary-submit { min-height: 42px; font-size: 14px; }
-.promotions-page .promotion-code-heading > b { font-size: 15px; }
-.promotions-page .promotion-code-heading .status-badge { font-size: 12px; }
-.promotions-page .promotion-admin-main p { font-size: 14px; }
-.promotions-page .promotion-admin-main small { font-size: 12.5px; }
-.promotions-page .promotion-admin-row .order-action { font-size: 13px; }
-.promotions-page .empty-row { font-size: 14px; }
+/* Promotions page ("Mã giảm giá"): a create form in labelled groups and the store's codes as tickets.
+   Own promo-* classes, so the old 9–10px base rules in globals.css (dashboard-form, promotion-*) do not
+   apply. Colours follow DESIGN.md (primary #1b66d3, slate text); dark theme at the end. */
 
-/* Phones zoom into inputs under 16px when focused. */
-@media (max-width: 760px) {
-  .promotions-page .promotion-create-form :is(input, select) { font-size: 16px; }
+.promotions-page {
+  --promo-primary: #1b66d3;
+  --promo-primary-deep: #1458bd;
+  --promo-primary-soft: #eaf2fd;
+  --promo-ink: #0f172a;
+  --promo-ink-2: #475569;
+  --promo-ink-3: #64748b;
+  --promo-line: #e2e8f0;
+  --promo-line-soft: #eef2f7;
+  --promo-field: #ffffff;
+  --promo-surface-2: #f8fafc;
+  --promo-green: #15803d;
+  --promo-green-soft: #e8f6ee;
+  --promo-amber: #b45309;
+  --promo-amber-soft: #fef3e2;
+  --promo-red: #c2410c;
 }
 
-/* Colours: slate text in place of the old olive green and warm greys. */
-.promotions-page .promotion-create-form .promotion-form-help,
-.promotions-page .promotion-admin-main small,
-.promotions-page .empty-row { color: #64748b; }
-.promotions-page .promotion-admin-main p { color: #334155; }
-.promotions-page .promotion-admin-row { border-top-color: #eef2f7; }
+.promotions-page .dashboard-card-heading p { font-size: 13px; color: var(--promo-ink-3); }
+.promotions-page .promo-create, .promotions-page .promo-list-card { margin-top: 18px; }
 
-html[data-theme="dark"] .promotions-page .promotion-create-form .promotion-form-help,
-html[data-theme="dark"] .promotions-page .promotion-admin-main small,
-html[data-theme="dark"] .promotions-page .empty-row { color: var(--dk-ink-2); }
-html[data-theme="dark"] .promotions-page .promotion-admin-main p { color: var(--dk-ink); }
-html[data-theme="dark"] .promotions-page .promotion-admin-row { border-top-color: var(--dk-line); }
+/* ---------- Create form ---------- */
 
-/* "Hiện trên app khách hàng": opt-in for listing a code in the customer app. */
-.promotions-page .promotion-public-option { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; grid-column: 1 / -1; font-size: 14px; font-weight: 600; }
-.promotions-page .promotion-public-option input { width: 18px; height: 18px; min-height: 0; margin: 0; }
-.promotions-page .promotion-public-option small { flex-basis: 100%; font-size: 12.5px; font-weight: 400; color: #64748b; }
-.promotions-page .promotion-admin-main small.promotion-public-on { color: #1d4ed8; font-weight: 600; }
-.promotions-page .promotion-admin-actions { display: flex; flex: none; flex-wrap: wrap; gap: 8px; }
-.promotions-page .promotion-admin-actions form { margin: 0; }
-html[data-theme="dark"] .promotions-page .promotion-public-option small { color: var(--dk-ink-2); }
-html[data-theme="dark"] .promotions-page .promotion-admin-main small.promotion-public-on { color: #93b4ff; }
+.promo-form { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+
+.promo-group {
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px;
+  margin: 0; padding: 18px 0; border: 0; border-top: 1px solid var(--promo-line-soft);
+}
+.promo-group:first-child { border-top: 0; padding-top: 8px; }
+.promo-group legend { float: left; display: flex; flex-direction: column; gap: 4px; padding: 0; }
+.promo-group legend b { color: var(--promo-ink); font-size: 14px; font-weight: 700; }
+.promo-group legend small { color: var(--promo-ink-3); font-size: 12.5px; line-height: 1.5; }
+
+.promo-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.promo-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; color: var(--promo-ink-2); font-size: 13px; font-weight: 600; }
+.promo-field-wide { grid-column: 1 / -1; }
+
+.promo-form :is(input[type="text"], input:not([type]), input[type="number"], input[type="date"]) {
+  width: 100%; min-width: 0; height: 42px; padding: 0 12px;
+  border: 1px solid var(--promo-line); border-radius: 8px; outline: 0;
+  background: var(--promo-field); color: var(--promo-ink); font: inherit; font-size: 14px; font-weight: 400;
+  transition: border-color .15s, box-shadow .15s;
+}
+.promo-form input::placeholder { color: #94a3b8; }
+.promo-form input:focus { border-color: var(--promo-primary); box-shadow: 0 0 0 3px #1b66d322; }
+.promo-form .promo-code-input { text-transform: uppercase; letter-spacing: .08em; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 600; }
+.promo-form .promo-code-input::placeholder { letter-spacing: .04em; font-weight: 400; }
+
+/* Number with a unit on the right (₫, lượt). */
+.promo-affix { position: relative; display: block; }
+.promo-affix input { padding-right: 52px !important; }
+.promo-affix i { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--promo-ink-3); font-size: 13px; font-style: normal; font-weight: 600; pointer-events: none; }
+
+/* Percent / fixed amount as two buttons. */
+.promo-segment { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; height: 42px; padding: 4px; border: 1px solid var(--promo-line); border-radius: 8px; background: var(--promo-surface-2); }
+.promo-segment label { position: relative; display: flex; cursor: pointer; }
+.promo-segment input { position: absolute; opacity: 0; pointer-events: none; }
+.promo-segment span { flex: 1; display: grid; place-items: center; border-radius: 6px; color: var(--promo-ink-2); font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
+.promo-segment input:checked + span { background: var(--promo-field); color: var(--promo-primary); box-shadow: 0 1px 3px #0f172a1f; }
+.promo-segment input:focus-visible + span { outline: 2px solid var(--promo-primary); outline-offset: 1px; }
+
+/* "Hiện trên app khách hàng" switch. */
+.promo-switch {
+  position: relative; display: flex; align-items: center; gap: 14px; margin-top: 6px; padding: 14px 16px;
+  border: 1px solid var(--promo-line); border-radius: 10px; background: var(--promo-surface-2); cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.promo-switch:has(input:checked) { border-color: #b9d3f6; background: var(--promo-primary-soft); }
+.promo-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.promo-switch-track { position: relative; flex: none; width: 42px; height: 24px; border-radius: 999px; background: #cbd5e1; transition: background .15s; }
+.promo-switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0f172a40; transition: transform .15s; }
+.promo-switch input:checked + .promo-switch-track { background: var(--promo-primary); }
+.promo-switch input:checked + .promo-switch-track::after { transform: translateX(18px); }
+.promo-switch input:focus-visible + .promo-switch-track { outline: 2px solid var(--promo-primary); outline-offset: 2px; }
+.promo-switch-text { display: flex; flex-direction: column; gap: 3px; }
+.promo-switch-text b { color: var(--promo-ink); font-size: 14px; }
+.promo-switch-text small { color: var(--promo-ink-3); font-size: 12.5px; line-height: 1.5; }
+
+.promo-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--promo-line-soft); }
+.promo-form-foot p { margin: 0; color: var(--promo-ink-3); font-size: 12.5px; line-height: 1.5; }
+.promo-primary {
+  flex: none; height: 42px; padding: 0 22px; border: 0; border-radius: 8px;
+  background: var(--promo-primary); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 1px 2px #1b66d340; transition: background .15s;
+}
+.promo-primary:hover { background: var(--promo-primary-deep); }
+.promo-primary:focus-visible { outline: 2px solid var(--promo-primary); outline-offset: 2px; }
+
+/* ---------- Codes as tickets ---------- */
+
+.promo-tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; margin-top: 8px; }
+
+.promo-ticket { --tone: var(--promo-primary); --tone-deep: var(--promo-primary-deep); display: flex; min-width: 0; border: 1px solid var(--promo-line); border-radius: 12px; background: var(--promo-field); overflow: hidden; }
+.promo-ticket[data-tone="soon"] { --tone: #d97706; --tone-deep: #b45309; }
+.promo-ticket[data-tone="off"] { --tone: #94a3b8; --tone-deep: #64748b; }
+
+/* Left stub with the discount, cut from the body by a dashed line. */
+.promo-stub {
+  flex: none; width: 116px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 16px 8px;
+  background: linear-gradient(160deg, var(--tone), var(--tone-deep)); color: #fff; text-align: center;
+}
+.promo-stub small { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.promo-stub strong { font-size: 22px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+
+.promo-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 14px 20px; border-left: 2px dashed var(--promo-line); }
+.promo-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.promo-title b { color: var(--promo-ink); font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 16px; font-weight: 700; letter-spacing: .06em; }
+.promo-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: var(--promo-green-soft); color: var(--promo-green); font-size: 12px; font-weight: 600; }
+.promo-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.promo-status[data-tone="soon"] { background: var(--promo-amber-soft); color: var(--promo-amber); }
+.promo-status[data-tone="off"] { background: #f1f5f9; color: var(--promo-ink-3); }
+
+.promo-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.promo-meta > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.promo-meta dt { color: var(--promo-ink-3); font-size: 11.5px; font-weight: 600; }
+.promo-meta dd { margin: 0; color: var(--promo-ink); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.promo-bar { display: block; height: 4px; margin-top: 3px; border-radius: 999px; background: var(--promo-line-soft); overflow: hidden; }
+.promo-bar i { display: block; height: 100%; border-radius: inherit; background: var(--tone); }
+
+.promo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--promo-line-soft); }
+.promo-visibility { display: inline-flex; align-items: center; gap: 6px; color: var(--promo-ink-3); font-size: 12.5px; }
+.promo-visibility::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; }
+.promo-visibility[data-public="true"] { color: var(--promo-primary); font-weight: 600; }
+.promo-visibility[data-public="true"]::before { background: currentColor; }
+.promo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.promo-actions form { margin: 0; }
+.promo-button {
+  height: 34px; padding: 0 14px; border: 1px solid var(--promo-line); border-radius: 8px;
+  background: var(--promo-field); color: var(--promo-ink-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.promo-button:hover { border-color: #cbd5e1; background: var(--promo-surface-2); color: var(--promo-ink); }
+.promo-button[data-variant="danger"]:hover { border-color: #fdba9a; background: #fff4ee; color: var(--promo-red); }
+.promo-button[data-variant="primary"] { border-color: #b9d3f6; background: var(--promo-primary-soft); color: var(--promo-primary); }
+.promo-button[data-variant="primary"]:hover { border-color: var(--promo-primary); }
+.promo-button:focus-visible { outline: 2px solid var(--promo-primary); outline-offset: 2px; }
+
+.promo-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 8px; padding: 36px 16px; border: 1px dashed var(--promo-line); border-radius: 12px; text-align: center; }
+.promo-empty b { color: var(--promo-ink); font-size: 15px; }
+.promo-empty p { margin: 0; color: var(--promo-ink-3); font-size: 13px; }
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 900px) {
+  .promo-group { grid-template-columns: 1fr; gap: 12px; }
+}
+@media (max-width: 560px) {
+  .promo-fields { grid-template-columns: 1fr; }
+  .promo-form-foot { flex-direction: column; align-items: stretch; }
+  .promo-meta { grid-template-columns: 1fr 1fr; }
+  /* Ticket turns vertical: the discount becomes a band on top. */
+  .promo-ticket { flex-direction: column; }
+  .promo-stub { width: auto; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 12px 16px; }
+  .promo-stub strong { font-size: 20px; }
+  .promo-body { padding: 14px 16px; border-left: 0; border-top: 2px dashed var(--promo-line); }
+}
+/* Phones zoom into inputs under 16px when focused. */
+@media (max-width: 760px) {
+  .promo-form input { font-size: 16px !important; }
+}
+
+/* ---------- Dark theme ---------- */
+
+html[data-theme="dark"] .promotions-page {
+  --promo-ink: var(--dk-ink);
+  --promo-ink-2: var(--dk-ink-2);
+  --promo-ink-3: var(--dk-ink-3);
+  --promo-line: var(--dk-line);
+  --promo-line-soft: var(--dk-line);
+  --promo-field: var(--dk-surface);
+  --promo-surface-2: var(--dk-surface-2);
+  --promo-primary-soft: var(--dk-accent-bg);
+  --promo-green-soft: #11301f;
+  --promo-green: #7be0a2;
+  --promo-amber-soft: #3a2a10;
+  --promo-amber: #f5c26b;
+}
+html[data-theme="dark"] .promotions-page .promo-form input { color-scheme: dark; }
+html[data-theme="dark"] .promotions-page .promo-segment input:checked + span { background: var(--dk-accent-bg); color: var(--dk-accent); box-shadow: none; }
+html[data-theme="dark"] .promotions-page .promo-switch:has(input:checked) { border-color: #2a4a7d; }
+html[data-theme="dark"] .promotions-page .promo-status[data-tone="off"] { background: var(--dk-surface-2); }
+html[data-theme="dark"] .promotions-page .promo-visibility[data-public="true"],
+html[data-theme="dark"] .promotions-page .promo-button[data-variant="primary"] { color: var(--dk-accent); }
+html[data-theme="dark"] .promotions-page .promo-button[data-variant="danger"]:hover { border-color: #7c3a22; background: #2a1810; color: #fdba9a; }
