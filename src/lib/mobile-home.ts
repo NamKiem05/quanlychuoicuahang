@@ -2,10 +2,12 @@
 // sections in public.homepage_sections, hand-picked items in homepage_section_items and the
 // ranking weights in recommendation_settings (migrations 202612170001…0005). The app gets the
 // resolved page from get_mobile_homepage; nothing here runs in the app.
+// Admins edit the draft; "Xuất bản" copies the whole draft to the published tables the app reads
+// and records a version (202612170006). Each section's own draft flag keeps it out of a publish.
 
 export const sectionTypes = {
   banners: { label: "Banner quảng cáo", kind: "banner", items: "banner", note: "Banner do bạn thêm; chưa có thì dùng ảnh bìa các quán gần khách (khi bật dự phòng)." },
-  categories: { label: "Danh mục món ăn", kind: "category", items: "category", note: "Ô danh mục; bấm vào mở tìm kiếm theo từ khóa của danh mục." },
+  categories: { label: "Danh mục món ăn", kind: "category", items: "category", note: "Ô danh mục: mở một ngành hàng (danh sách quán thuộc ngành) hoặc tìm kiếm theo từ khóa. Gỡ ô không xóa ngành hàng gốc." },
   featured_products: { label: "Món nổi bật", kind: "product", items: "product", note: "Món chọn tay (thủ công, kết hợp) rồi món xếp hạng theo trọng số (tự động, kết hợp)." },
   featured_stores: { label: "Cửa hàng nổi bật", kind: "store", items: "store", note: "Quán chọn tay (thủ công, kết hợp) rồi quán được chấm điểm cao và đặt nhiều (tự động, kết hợp)." },
   favorite_products: { label: "Món yêu thích của khách", kind: "product", items: null, note: "Món khách đã thả tim, mới nhất trước. Chỉ khách đăng nhập." },
@@ -21,6 +23,9 @@ export const sectionTypes = {
   time_based: { label: "Gợi ý theo khung giờ", kind: "product", items: null, note: "Tiêu đề và từ khóa theo khung giờ hiện tại (có thể qua nửa đêm)." },
   vouchers: { label: "Mã giảm giá", kind: "voucher", items: null, note: "Mã công khai của các quán quanh khách." },
   all_stores: { label: "Tất cả cửa hàng", kind: "store", items: null, note: "Danh sách quán có bộ lọc Gần tôi / Bán chạy / Đánh giá của app." },
+  promo_stores: { label: "Cửa hàng đang khuyến mãi", kind: "store", items: null, note: "Quán quanh khách có món đang giảm giá hoặc mã công khai, quán đang mở trước; tính lúc khách mở app." },
+  today_promotions: { label: "Khuyến mãi hôm nay", kind: "voucher", items: "promotion", note: "Chiến dịch GrowDesk do bạn nhập (chỉ để hiển thị, không tạo mã áp dụng được), rồi mã công khai của các quán quanh khách. App ghi rõ \"GrowDesk\" hay \"Của quán\"." },
+  custom_content: { label: "Nội dung tùy chỉnh", kind: "content", items: null, note: "Một khối chữ thuần, ảnh và một nút bấm. Không nhận HTML." },
 } as const;
 export type SectionType = keyof typeof sectionTypes;
 export const isSectionType = (value: unknown): value is SectionType => typeof value === "string" && Object.hasOwn(sectionTypes, value);
@@ -45,6 +50,7 @@ export const layoutsFor: Record<(typeof sectionTypes)[SectionType]["kind"], Layo
   product: ["horizontal_scroll", "grid_2_columns", "grid_3_columns", "product_list", "vertical_list"],
   store: ["store_list", "vertical_list", "horizontal_scroll", "featured_card"],
   voucher: ["horizontal_scroll"],
+  content: ["featured_card"],
 };
 
 /** Data sources that make sense for each type (the resolver ignores the others). */
@@ -55,6 +61,7 @@ export const sourcesFor: Record<SectionType, DataSource[]> = {
   for_you: ["personalized"], nearby_stores: ["location_based"], vouchers: ["location_based"], all_stores: ["location_based"],
   popular_stores: ["automatic"], best_selling_products: ["automatic"], discounted_products: ["automatic"], new_stores: ["automatic"],
   time_based: ["time_based"],
+  promo_stores: ["location_based"], today_promotions: ["hybrid"], custom_content: ["manual"],
 };
 
 export const audiences = {
@@ -70,7 +77,7 @@ export const categoryIcons = {
 
 export const targetTypes = {
   store: "Mở cửa hàng (slug)", product: "Mở món (slug-quán/id-món)", search: "Tìm kiếm (từ khóa)",
-  category: "Danh mục (từ khóa)", promotion: "Trang ưu đãi", url: "Trang web (https://)",
+  category: "Danh mục (từ khóa)", business_category: "Ngành hàng (danh sách quán)", promotion: "Trang ưu đãi", url: "Trang web (https://)",
 } as const;
 export type TargetType = keyof typeof targetTypes;
 
@@ -86,7 +93,7 @@ export type HomeSection = {
 export const sectionColumns = "id, code, title, subtitle, description, section_type, data_source, layout_type, icon, background_color, text_color, sort_order, item_limit, minimum_items, is_active, status, hide_if_empty, requires_login, show_view_all, start_at, end_at, province_codes, audience, settings, updated_at";
 
 export type HomeSectionItem = {
-  id: string; item_type: "product" | "store" | "banner" | "category"; product_id: string | null; store_id: string | null;
+  id: string; item_type: "product" | "store" | "banner" | "category" | "promotion"; product_id: string | null; store_id: string | null;
   title: string | null; subtitle: string | null; tag: string | null; image_url: string | null; icon: string | null;
   tint: string | null; soft: string | null; target_type: TargetType | null; target_value: string | null;
   sort_order: number; is_active: boolean; start_at: string | null; end_at: string | null;
@@ -119,7 +126,9 @@ export const specialSettings: Partial<Record<SectionType, Record<string, string>
   new_stores: { days: "số ngày được coi là quán mới (1–365)" },
   time_based: { timezone: "múi giờ, ví dụ \"Asia/Ho_Chi_Minh\"", slots: "[{\"from\":\"06:00\",\"to\":\"10:00\",\"title\":\"…\",\"subtitle\":\"…\",\"keywords\":[\"phở\"]}]" },
 };
-const commonKeys = ["view_all", "empty_text", "dedupe", "radius_m"];
+/** Keys of a custom_content section, edited with their own fields. */
+export const contentKeys = ["body", "image_url", "button_label", "target_type", "target_value"] as const;
+const commonKeys: string[] = ["view_all", "empty_text", "dedupe", "radius_m", ...contentKeys];
 
 const hhmm = /^([01]\d|2[0-3]):[0-5]\d$/;
 const stringList = (value: unknown, max: number) => Array.isArray(value) && value.length > 0 && value.length <= max && value.every((item) => typeof item === "string" && item.trim().length > 0 && item.length <= 40);
@@ -201,4 +210,17 @@ export function sectionState(section: Pick<HomeSection, "is_active" | "status" |
   if (section.start_at && new Date(section.start_at).getTime() > now) return { state: "wait", text: "Chờ đến giờ" };
   if (section.end_at && new Date(section.end_at).getTime() <= now) return { state: "off", text: "Hết hạn" };
   return { state: "on", text: "Đang hiện" };
+}
+
+export type HomepageConfig = { draft_changed_at: string; published_version_id: string | null; published_at: string | null };
+export type HomepageVersion = {
+  id: string; version_no: number; status: "published" | "archived"; note: string; section_count: number; item_count: number;
+  restored_from_no: number | null; published_at: string; published_by_name: string | null;
+};
+
+/** Whether the draft has changes the app does not show yet. */
+export function hasUnpublishedChanges(config: Pick<HomepageConfig, "draft_changed_at" | "published_at"> | null) {
+  if (!config) return false;
+  if (!config.published_at) return true;
+  return new Date(config.draft_changed_at).getTime() > new Date(config.published_at).getTime();
 }
