@@ -6,8 +6,9 @@ export function Slots() {
   const [ids, setIds] = useState([0]);
   return (
     <>
-      {ids.map((id) => (
-        <div key={id} className="fs-line">
+      {ids.map((id, index) => (
+        <div key={id} className="fs-slot-row">
+          <span className="fs-slot-no">{index + 1}</span>
           <label>
             Bắt đầu
             <input required type="datetime-local" name="start" />
@@ -19,9 +20,12 @@ export function Slots() {
           {ids.length > 1 && (
             <button
               type="button"
+              className="fs-remove"
+              aria-label={"Bỏ khung giờ " + (index + 1)}
+              title="Bỏ khung giờ"
               onClick={() => setIds(ids.filter((v) => v !== id))}
             >
-              Bỏ khung
+              ×
             </button>
           )}
         </div>
@@ -29,6 +33,7 @@ export function Slots() {
       {ids.length < 30 && (
         <button
           type="button"
+          className="fs-add"
           onClick={() => setIds([...ids, Math.max(...ids) + 1])}
         >
           + Thêm khung giờ
@@ -46,7 +51,10 @@ export function Submit({
 }) {
   const { pending } = useFormStatus();
   return (
-    <button disabled={pending} className={secondary ? "" : "fs-primary"}>
+    <button
+      disabled={pending}
+      className={secondary ? "fs-button" : "fs-button fs-primary"}
+    >
       {pending ? "Đang lưu…" : label}
     </button>
   );
