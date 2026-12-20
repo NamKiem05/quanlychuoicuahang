@@ -901,6 +901,8 @@ export default function StorefrontClient({ store, categories, products, bestsell
             ? "Một món vừa hết hàng hoặc không còn đủ số lượng. Hãy cập nhật giỏ hàng rồi thử lại."
           : errorDetail.includes("product option")
             ? "Tùy chọn của một món vừa thay đổi. Hãy xóa món đó khỏi giỏ, chọn lại tùy chọn rồi đặt hàng."
+          : errorDetail.includes("bank transfer is not enabled")
+          ? "Cửa hàng chưa nhận thanh toán chuyển khoản QR. Hãy chọn thanh toán tiền mặt."
           : errorDetail.includes("store pickup is unavailable")
           ? "Cửa hàng chỉ giao tận nơi. Hãy chọn giao hàng và nhập địa chỉ nhận."
           : errorDetail.includes("below the store delivery minimum")
