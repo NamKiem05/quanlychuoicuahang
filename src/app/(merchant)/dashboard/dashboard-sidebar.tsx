@@ -19,43 +19,42 @@ type MenuItem = { href?: string; label: string; icon: Parameters<typeof SidebarI
 const inMvpScope = (item: MenuItem) => item.href ? !item.feature || featureEnabled(item.feature) : featureEnabled("comingSoon");
 const groups: { label: string; items: MenuItem[] }[] = [
   { label: "Tổng quan", items: [{ href: "/dashboard", label: "Dashboard", icon: "overview" }] },
-  { label: "Kinh doanh", items: [
-    { href: "/dashboard/menu", label: "Quản lý sản phẩm", icon: "box" },
-    { href: "/dashboard/brands", label: "Thương hiệu", hideForFood: true, icon: "promotions", feature: "retail" },
+  { label: "Bán hàng", items: [
     { href: "/dashboard/online-orders", label: "Đơn hàng Online", icon: "bag" },
     { href: "/dashboard/take-order", label: "Gọi món", icon: "plus", foodOnly: true },
     { href: "/dashboard/table-orders", label: "Đơn tại bàn", icon: "orders", foodOnly: true },
     { href: "/dashboard/kitchen", label: "Màn hình bếp", icon: "kitchen", foodOnly: true },
     { href: "/dashboard/orders", label: "Lịch sử đơn hàng", icon: "history" },
-    { href: "/dashboard/cash-shift", label: "Đối soát ca", icon: "payment", foodOnly: true, planFeature: "cash_shifts" },
-    { href: "/dashboard/tables", label: "Bàn & mã QR", icon: "qr", foodOnly: true },
-    { href: "/dashboard/customers", label: "Khách hàng", icon: "accounts", planFeature: "customers" },
-    { href: "/dashboard/inventory", label: "Kho hàng", hideForFood: true, icon: "warehouse", feature: "retail" },
-    { href: "/dashboard/shipping", label: "Vận chuyển", icon: "delivery" },
-    { href: "/dashboard/payment", label: "Thanh toán", icon: "payment" },
     { label: "Đổi trả & khiếu nại", icon: "returns" },
   ] },
-  { label: "Quản lý", items: [
-    { href: "/dashboard/staff", label: "Nhân viên & phân quyền", icon: "admins", ownerOnly: true },
-    // Who handled which order and how much each one collected: owner only, like the staff page.
-    { href: "/dashboard/staff-activity", label: "Hoạt động nhân viên", icon: "history", ownerOnly: true },
-    // Who changed prices, promotion codes, the bank account, store settings or staff (202612140014): owner only.
-    { href: "/dashboard/change-log", label: "Lịch sử thay đổi", icon: "pages", ownerOnly: true },
+  { label: "Thực đơn & kho", items: [
+    { href: "/dashboard/menu", label: "Quản lý sản phẩm", icon: "box" },
+    { href: "/dashboard/brands", label: "Thương hiệu", hideForFood: true, icon: "promotions", feature: "retail" },
+    { href: "/dashboard/inventory", label: "Kho hàng", hideForFood: true, icon: "warehouse", feature: "retail" },
+  ] },
+  { label: "Ca & doanh thu", items: [
+    { href: "/dashboard/cash-shift", label: "Đối soát ca", icon: "payment", foodOnly: true, planFeature: "cash_shifts" },
     // Who is in a shift, closing a forgotten shift, cash still to hand over (202612060009): owner only.
     { href: "/dashboard/shift-management", label: "Quản lý ca", icon: "calendar", ownerOnly: true, foodOnly: true, planFeature: "cash_shifts" },
-    { href: "/dashboard/tickets", label: "Yêu cầu hỗ trợ", icon: "headset" },
-    { label: "Chat khách hàng", icon: "support" },
-    { href: "/dashboard/notifications", label: "Thông báo", icon: "bell" },
     // Money of the store: owner only (themePermissions is null for the owner).
     { href: "/dashboard/end-of-day", label: "Báo cáo cuối ngày", icon: "chart", ownerOnly: true },
-    { href: "/dashboard/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },
   ] },
-  { label: "Marketing", items: [
+  { label: "Khách hàng & marketing", items: [
+    { href: "/dashboard/customers", label: "Khách hàng", icon: "accounts", planFeature: "customers" },
+    { href: "/dashboard/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },
+    { label: "Chat khách hàng", icon: "support" },
     { href: "/dashboard/promotions", label: "Mã giảm giá", icon: "promotions", planFeature: "promotions", feature: "promotions" },
     { label: "Khuyến mãi", icon: "promotions" },
     { href: "/dashboard/appearance#banner-settings", label: "Banner", icon: "image", planFeature: "appearance" },
     { label: "Bài viết & nội dung", hideForFood: true, icon: "pages" },
     { label: "SEO & Marketing", hideForFood: true, icon: "search" },
+  ] },
+  { label: "Nhân viên", items: [
+    { href: "/dashboard/staff", label: "Nhân viên & phân quyền", icon: "admins", ownerOnly: true },
+    // Who handled which order and how much each one collected: owner only, like the staff page.
+    { href: "/dashboard/staff-activity", label: "Hoạt động nhân viên", icon: "history", ownerOnly: true },
+    // Who changed prices, promotion codes, the bank account, store settings or staff (202612140014): owner only.
+    { href: "/dashboard/change-log", label: "Lịch sử thay đổi", icon: "pages", ownerOnly: true },
   ] },
   { label: "Quản lý giao diện", items:storeThemeMenu.map((item):MenuItem=>({href:"/dashboard/themes/"+item.slug,label:item.label,icon:item.icon,feature:"themeStudio"})) },
   { label: "Website", items: [
@@ -65,10 +64,15 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { label: "Thư viện media", icon: "image" },
     { href: "/dashboard/domains", label: "Tên miền", icon: "domains", planFeature: "custom_domains", feature: "customDomains" },
   ] },
-  { label: "Hệ thống", items: [
+  { label: "Cài đặt", items: [
     { href: "/dashboard/store", label: "Cấu hình cửa hàng", icon: "settings" },
+    { href: "/dashboard/tables", label: "Bàn & mã QR", icon: "qr", foodOnly: true },
+    { href: "/dashboard/payment", label: "Thanh toán", icon: "payment" },
+    { href: "/dashboard/shipping", label: "Vận chuyển", icon: "delivery" },
     // Plans, trial and service invoices live outside the dashboard layout (/merchant-plan), owner only.
     { href: "/merchant-plan", label: "Gói dịch vụ", icon: "layers", ownerOnly: true },
+    { href: "/dashboard/notifications", label: "Thông báo", icon: "bell" },
+    { href: "/dashboard/tickets", label: "Yêu cầu hỗ trợ", icon: "headset" },
     { label: "Bảo mật", icon: "lock" },
     { label: "Nhật ký hoạt động", icon: "history" },
   ] },
