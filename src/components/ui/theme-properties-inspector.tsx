@@ -2,6 +2,8 @@
 
 import "./theme-color-field.css";
 import { useState } from "react";
+import { ImagePreview } from "@/components/ui/image-field";
+import { themeImagePublicUrl } from "@/lib/theme-pages";
 import { readProperty } from "@/lib/theme-property-access";
 import { maxThemeImageBytes } from "@/lib/theme-studio-image";
 import type { PropertyChange, PropertyContext, PropertyField, PropertyNode, PropertyTab } from "@/lib/theme-property-schema";
@@ -29,7 +31,7 @@ function InspectorField({ field, context, change, upload }: {
 
   async function uploadFile(file: File) {
     if (!upload || disabled) return;
-    if (!file.size || file.size > maxThemeImageBytes) { setMessage("Chọn ảnh có dung lượng tối đa 2 MB."); return; }
+    if (!file.size || file.size > maxThemeImageBytes) { setMessage("Chọn ảnh có dung lượng tối đa 3 MB."); return; }
     const form = new FormData();
     form.set("image", file);
     setUploading(true);
@@ -80,7 +82,9 @@ function InspectorField({ field, context, change, upload }: {
         : <input {...inputProps} type="file" accept="image/png,image/jpeg,image/webp" disabled={disabled || !upload}
           onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void uploadFile(file); }} />}
     </label>
-    {control.kind === "image" && <small>{effective ? "Đã chọn ảnh. Xem ảnh trên Canvas." : "Chưa chọn ảnh."}</small>}
+    {control.kind === "image" && (typeof effective === "string" && effective
+      ? <ImagePreview src={themeImagePublicUrl(effective) ?? effective} alt={field.label} />
+      : <small>Chưa chọn ảnh.</small>)}
     {field.help && <small>{field.help}</small>}
     {invalidText !== undefined && <small role="alert">Giá trị chưa hợp lệ.</small>}
     {message && <small role="status">{message}</small>}

@@ -9,7 +9,7 @@ import { recordAdminActivity } from "@/lib/admin/activity-log";
 
 type Result = { error?: string; success?: string } | null;
 async function uploadAsset(supabase: Awaited<ReturnType<typeof createClient>>, file: File, kind: "logo" | "favicon") {
-  if (file.size > 2 * 1024 * 1024) throw new Error("Ảnh cần có dung lượng tối đa 2 MB.");
+  if (file.size > 3 * 1024 * 1024) throw new Error("Ảnh cần có dung lượng tối đa 3 MB.");
   const bytes = new Uint8Array(await file.arrayBuffer());
   const png = bytes.length > 8 && [137,80,78,71,13,10,26,10].every((v, i) => bytes[i] === v);
   const jpg = bytes.length > 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;

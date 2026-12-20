@@ -1,7 +1,7 @@
-.shipping-page { width:100%; padding-bottom:48px; color:#203a5a; }.shipping-page > header { margin:4px 0 24px; }.shipping-page > header > span,.shipping-kicker { color:#58789a; font-size:11px; font-weight:800; letter-spacing:.12em; }.shipping-page h1 { margin:9px 0 6px; color:#173455; font-size:32px; letter-spacing:-.03em; }.shipping-page > header p,.shipping-card p { color:#64768c; font-size:13px; line-height:1.6; }.shipping-card { margin-bottom:18px; padding:24px; border:1px solid #e1eaf5; border-radius:14px; background:#fff; box-shadow:0 5px 20px #1d42600b; }.shipping-card-heading { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:15px; }.shipping-card h2 { margin:8px 0 5px; color:#203a5a; font-size:19px; }.shipping-card h2 small { margin-left:5px; color:#577799; font-size:12px; }.shipping-card-heading p { margin:0; }.shipping-status { padding:8px 12px; border-radius:30px; background:#f1f3f6; color:#616e81; font-size:11px; font-weight:700; white-space:nowrap; }.shipping-status.connected { background:#e6f7ed; color:#18774a; }.shipping-notice { margin:22px 0; padding:15px; border:1px solid #dceafe; border-radius:10px; background:#f6faff; }.shipping-notice b { color:#2b609e; font-size:13px; }.shipping-notice p { margin:5px 0 0; font-size:12px; }.shipping-connected { display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px; padding:16px; border:1px solid #e5edf6; border-radius:10px; }.shipping-connected > div:first-child { display:grid; gap:6px; }.shipping-connected small { color:#64768b; font-size:10px; font-weight:800; letter-spacing:.08em; }.shipping-connected strong { color:#29435f; font-size:14px; }.shipping-connected span { color:#687788; font-size:11px; }.shipping-actions { display:flex; gap:8px; flex-wrap:wrap; }.shipping-actions button,.shipping-primary { padding:10px 14px; border:1px solid #d8e5f4; border-radius:8px; background:#fff; color:#356da9; font-size:12px; font-weight:700; cursor:pointer; text-decoration:none; }.shipping-actions button:last-child { color:#b14743; }.shipping-fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; }.shipping-fields label { display:grid; gap:8px; color:#5e7690; font-size:12px; font-weight:700; }.shipping-fields input { width:100%; min-height:43px; padding:10px 12px; border:1px solid #dce6f2; border-radius:8px; color:#253e59; font:inherit; font-size:13px; }.shipping-primary { background:#246ed5; border-color:#246ed5; color:#fff; }.shipping-primary:disabled,.shipping-actions button:disabled { opacity:.5; cursor:not-allowed; }.shipping-note { color:#677788; font-size:12px !important; }.shipping-error,.shipping-success { margin:14px 0 0; padding:11px 13px; border-radius:8px; background:#fff1ef; color:#a63832 !important; font-size:12px !important; }.shipping-success { background:#e9f8ef; color:#207745 !important; }@media(max-width:650px){.shipping-page h1 { font-size:26px; }.shipping-card { padding:18px; }.shipping-fields { grid-template-columns:1fr; }}
+.shipping-page { width:100%; padding-bottom:48px; color:#203a5a; }.shipping-page > header { margin:4px 0 24px; }.shipping-page > header > span,.shipping-kicker { color:#58789a; font-size:11px; font-weight:800; letter-spacing:.12em; }.shipping-page h1 { margin:9px 0 6px; color:#173455; font-size:32px; letter-spacing:-.03em; }.shipping-page > header p,.shipping-card p { color:#64768c; font-size:13px; line-height:1.6; }.shipping-card { margin-bottom:18px; padding:24px; border:1px solid #e1eaf5; border-radius:8px; background:#fff; box-shadow:var(--ui-shadow-sm); }.shipping-card-heading { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:15px; }.shipping-card h2 { margin:8px 0 5px; color:#203a5a; font-size:19px; }.shipping-card h2 small { margin-left:5px; color:#577799; font-size:12px; }.shipping-card-heading p { margin:0; }.shipping-status { padding:8px 12px; border-radius:10px; background:#f1f3f6; color:#616e81; font-size:11px; font-weight:700; white-space:nowrap; }.shipping-status.connected { background:#e6f7ed; color:#18774a; }.shipping-notice { margin:22px 0; padding:15px; border:1px solid #dceafe; border-radius:6px; background:#f6faff; }.shipping-notice b { color:#2b609e; font-size:13px; }.shipping-notice p { margin:5px 0 0; font-size:12px; }.shipping-connected { display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px; padding:16px; border:1px solid #e5edf6; border-radius:6px; }.shipping-connected > div:first-child { display:grid; gap:6px; }.shipping-connected small { color:#64768b; font-size:10px; font-weight:800; letter-spacing:.08em; }.shipping-connected strong { color:#29435f; font-size:14px; }.shipping-connected span { color:#687788; font-size:11px; }.shipping-actions { display:flex; gap:8px; flex-wrap:wrap; }.shipping-actions button,.shipping-primary { padding:10px 14px; border:1px solid #d8e5f4; border-radius:8px; background:#fff; color:#356da9; font-size:12px; font-weight:700; cursor:pointer; text-decoration:none; }.shipping-actions button:last-child { color:#b14743; }.shipping-fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; }.shipping-fields label { display:grid; gap:8px; color:#5e7690; font-size:12px; font-weight:700; }.shipping-fields input { width:100%; min-height:43px; padding:10px 12px; border:1px solid #dce6f2; border-radius:8px; color:#253e59; font:inherit; font-size:13px; }.shipping-primary { background:#246ed5; border-color:#246ed5; color:#fff; }.shipping-primary:disabled,.shipping-actions button:disabled { opacity:.5; cursor:not-allowed; }.shipping-note { color:#677788; font-size:12px !important; }.shipping-error,.shipping-success { margin:14px 0 0; padding:11px 13px; border-radius:8px; background:#fff1ef; color:#a63832 !important; font-size:12px !important; }.shipping-success { background:#e9f8ef; color:#207745 !important; }@media(max-width:650px){.shipping-page h1 { font-size:26px; }.shipping-card { padding:18px; }.shipping-fields { grid-template-columns:1fr; }}
 
 .shipping-packaging-profiles { display: grid; gap: 10px; margin-top: 16px; }
-.shipping-packaging-profiles details { padding: 12px 14px; border: 1px solid #e1eaf5; border-radius: 9px; }
+.shipping-packaging-profiles details { padding: 12px 14px; border: 1px solid #e1eaf5; border-radius: 6px; }
 .shipping-packaging-profiles summary { cursor: pointer; font-size: 13px; font-weight: 700; }
 .shipping-packaging-profiles form { margin-top: 14px; }
 .shipping-packaging-profiles select { width: 100%; min-height: 43px; padding: 8px 12px; border: 1px solid #dce6f2; border-radius: 8px; color: #253e59; background: #fff; font: inherit; }
@@ -9,7 +9,7 @@
 .shipping-packaging-actions button.shipping-primary { background: #246ed5; border-color: #246ed5; color: #fff; }
 
 .shipping-account-list { display: grid; gap: 8px; padding: 0; list-style: none; }
-.shipping-account-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid #e1eaf5; border-radius: 9px; }
+.shipping-account-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid #e1eaf5; border-radius: 6px; }
 .shipping-account-list li > div { display: grid; align-content: start; justify-items: start; gap: 4px; }
 .shipping-account-list li span:not(.shipping-status) { color: #526b87; font-size: 12px; }
 .shipping-selection-fields { display: grid; justify-items: start; gap: 8px; margin: 16px 0 0; padding: 0; border: 0; min-width: 0; }
@@ -17,22 +17,58 @@
 .shipping-selection-fields select { width: min(100%, 420px); min-height: 42px; padding: 8px; border: 1px solid #dce6f2; border-radius: 8px; background: white; color: #253e59; }
 .shipping-selection-fields p { margin: 0; }
 
-.shipping-store-delivery .shipping-card-heading { align-items: center; }
-.shipping-delivery-form { display: grid; gap: 16px; margin-top: 20px; }
-.shipping-delivery-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.shipping-delivery-fields label { display: grid; align-content: start; gap: 8px; color: #5e7690; font-size: 12px; font-weight: 700; }
-.shipping-delivery-fields :is(input, select) { width: 100%; min-width: 0; min-height: 43px; padding: 10px 12px; border: 1px solid #dce6f2; border-radius: 8px; background: #fff; color: #253e59; font: inherit; font-size: 13px; }
-.shipping-delivery-form .shipping-note { margin: 0; }
-.shipping-delivery-form .shipping-note a { color: #2869b3; font-weight: 700; }
-.shipping-delivery-form .shipping-primary { justify-self: start; }
+/* Store's own delivery: four settings in one row, each with its unit and a short hint. */
+.shipping-store-delivery { padding: 0; overflow: hidden; }
+.shipping-store-delivery .shipping-card-heading { align-items: center; padding: 22px 24px; border-bottom: 1px solid #e8eef6; }
+.shipping-store-delivery h2 { margin: 6px 0 4px; color: #173455; font-size: 18px; font-weight: 700; }
+.shipping-store-delivery .shipping-status { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font-size: 12px; }
+.shipping-store-delivery .shipping-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.shipping-store-delivery .shipping-delivery-summary { margin: 0; padding: 20px 24px 24px; }
+.shipping-delivery-form { display: grid; gap: 20px; padding: 24px 24px 0; }
+.shipping-delivery-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.shipping-modes { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.shipping-modes legend { padding: 0; margin-bottom: 10px; }
+.shipping-modes-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.shipping-toggle { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid #d5dfeb; border-radius: 8px; background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+.shipping-toggle:hover { border-color: #b9c9dc; }
+.shipping-toggle:has(input:checked) { border-color: #9cc0ee; background: #f5f9ff; }
+.shipping-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.shipping-toggle-switch { position: relative; flex: none; width: 38px; height: 22px; border-radius: 999px; background: #cfd9e5; transition: background .15s; }
+.shipping-toggle-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(15, 35, 60, .25); transition: transform .15s; }
+.shipping-toggle input:checked + .shipping-toggle-switch { background: #246ed5; }
+.shipping-toggle input:checked + .shipping-toggle-switch::after { transform: translateX(16px); }
+.shipping-toggle input:focus-visible + .shipping-toggle-switch { box-shadow: 0 0 0 3px rgba(36, 110, 213, .25); }
+.shipping-toggle-text { display: grid; gap: 2px; }
+.shipping-toggle-text b { color: #1f3854; font-size: 14px; font-weight: 650; }
+.shipping-toggle-text small { color: #7a8a9c; font-size: 12px; }
+.shipping-field { display: grid; align-content: start; gap: 7px; }
+.shipping-field-label { color: #2b4562; font-size: 13px; font-weight: 650; }
+.shipping-field-hint { color: #7a8a9c; font-size: 12px; font-weight: 400; line-height: 1.45; }
+.shipping-delivery-fields :is(input, select) { width: 100%; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid #d5dfeb; border-radius: 8px; background: #fff; color: #1f3854; font: inherit; font-size: 14px; font-weight: 500; transition: border-color .15s, box-shadow .15s; }
+.shipping-delivery-fields :is(input, select):hover { border-color: #b9c9dc; }
+.shipping-delivery-fields :is(input, select):focus { outline: none; border-color: #246ed5; box-shadow: 0 0 0 3px rgba(36, 110, 213, .14); }
+.shipping-input { position: relative; display: block; }
+.shipping-input input { padding-right: 44px; font-variant-numeric: tabular-nums; }
+.shipping-input em { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: #7a8a9c; font-size: 13px; font-style: normal; font-weight: 600; pointer-events: none; }
+.shipping-delivery-info { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid #dceafe; border-radius: 8px; background: #f5f9ff; color: #2b6cb0; }
+.shipping-delivery-info svg { flex: none; margin-top: 1px; }
+.shipping-delivery-info p { margin: 0; color: #4a6283; font-size: 13px; line-height: 1.55; }
+.shipping-delivery-info a { color: #1f63bd; font-weight: 650; text-decoration: none; }
+.shipping-delivery-info a:hover { text-decoration: underline; }
+.shipping-delivery-actions { display: flex; justify-content: flex-end; margin: 0 -24px; padding: 14px 24px; border-top: 1px solid #e8eef6; background: #fafcfe; }
+.shipping-delivery-actions .shipping-primary { padding: 10px 18px; font-size: 13px; }
+@media (max-width: 1100px) { .shipping-delivery-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 650px) { .shipping-modes-options { grid-template-columns: 1fr; } }
 .shipping-delivery-summary { margin-top: 14px; }
 .shipping-delivery-summary > p:first-child { margin: 0; }
-.shipping-delivery-summary dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
-.shipping-delivery-summary dl > div { padding: 13px 15px; border: 1px solid #e6edf5; border-radius: 10px; background: #f9fbfe; }
+.shipping-delivery-summary dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.shipping-delivery-summary dl > div { padding: 13px 15px; border: 1px solid #e6edf5; border-radius: 6px; background: #f9fbfe; }
 .shipping-delivery-summary dt { color: #677789; font-size: 11px; }
 .shipping-delivery-summary dd { margin: 5px 0 0; color: #284663; font-size: 15px; font-weight: 750; }
 .shipping-delivery-summary .shipping-note { margin: 0; }
 @media(max-width:650px) {
   .shipping-delivery-fields,.shipping-delivery-summary dl { grid-template-columns: 1fr; }
-  .shipping-delivery-form .shipping-primary { width: 100%; }
+  .shipping-delivery-actions .shipping-primary { width: 100%; }
+  .shipping-store-delivery .shipping-card-heading, .shipping-delivery-form { padding-left: 18px; padding-right: 18px; }
+  .shipping-delivery-actions { margin: 0 -18px; padding: 14px 18px; }
 }

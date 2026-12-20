@@ -3,7 +3,7 @@
    the left, the illustration and the notes on the right; one column below 1100px. Its own grid and cards,
    because change-password.css flattens .pw-grid and .pw-card on phones to reorder that page. */
 .tf-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-.tf-card { display: grid; gap: 20px; padding: 28px 32px; border: 1px solid #e6ecf4; border-radius: 18px; background: #fff; box-shadow: 0 6px 20px -14px rgb(15 23 42 / 20%); color: #1e293b; font-size: 15.5px; line-height: 1.55; }
+.tf-card { display: grid; gap: 20px; padding: 28px 32px; border: 1px solid #e6ecf4; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); color: #1e293b; font-size: 15.5px; line-height: 1.55; }
 .tf-card p { margin: 0; }
 .tf-muted { color: #64748b; font-size: 14.5px; }
 
@@ -13,11 +13,11 @@
 .tf-summary-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .tf-summary h2 { margin: 0; color: #0f172a; font-size: 18px; font-weight: 750; }
 .tf-summary p { margin-top: 2px; color: #64748b; font-size: 14.5px; }
-.tf-summary-icon { display: grid; width: 52px; height: 52px; flex: none; place-items: center; border-radius: 14px; background: #f1f5f9; }
+.tf-summary-icon { display: grid; width: 52px; height: 52px; flex: none; place-items: center; border-radius: 8px; background: #f1f5f9; }
 .tf-summary-icon .admin-sidebar-icon { width: 26px; height: 26px; color: #64748b !important; }
 .tf-summary-icon.is-on { background: #dcfce7; }
 .tf-summary-icon.is-on .admin-sidebar-icon { color: #15803d !important; }
-.tf-badge { flex: none; padding: 5px 12px; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 13.5px; font-weight: 700; }
+.tf-badge { flex: none; padding: 5px 12px; border-radius: 4px; background: #f1f5f9; color: #475569; font-size: 13.5px; font-weight: 700; }
 .tf-badge.is-on { background: #dcfce7; color: #15803d; }
 
 /* Numbered steps (setting up, and what turning it on involves). */
@@ -27,9 +27,9 @@
 .tf-steps > li > .tf-qr { width: fit-content; }
 .tf-steps > li::before { content: counter(tf-step); position: absolute; top: -1px; left: 0; display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: #e0ecff; color: #1d4ed8; font-size: 14px; font-weight: 750; }
 .tf-setup { display: grid; gap: 20px; }
-.tf-qr { padding: 10px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
+.tf-qr { padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
 .tf-qr img { display: block; width: 176px; height: 176px; }
-.tf-secret { display: block; padding: 10px 14px; border-radius: 10px; background: #f1f5f9; color: #0f172a; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 15px; letter-spacing: .04em; overflow-wrap: anywhere; user-select: all; }
+.tf-secret { display: block; padding: 10px 14px; border-radius: 6px; background: #f1f5f9; color: #0f172a; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 15px; letter-spacing: .04em; overflow-wrap: anywhere; user-select: all; }
 .tf-code { display: grid; gap: 10px; }
 .tf-code .pw-input { max-width: 260px; }
 .tf-code input { font-variant-numeric: tabular-nums; letter-spacing: .2em; }
@@ -39,7 +39,7 @@
 .tf-disable { display: grid; gap: 16px; }
 .tf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .tf-card .pw-submit { width: auto; justify-self: start; padding: 0 28px; }
-.tf-secondary, .tf-danger { height: 48px; padding: 0 22px; border-radius: 12px; font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; justify-self: start; }
+.tf-secondary, .tf-danger { height: 48px; padding: 0 22px; border-radius: 8px; font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; justify-self: start; }
 .tf-secondary { border: 1px solid #cbd5e1; background: #fff; color: #334155; }
 .tf-secondary:hover { background: #f8fafc; }
 .tf-danger { border: 0; background: #dc2626; color: #fff; }

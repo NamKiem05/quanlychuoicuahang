@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bannerImageProblem, imageInfo } from "../src/lib/image-info.ts";
+import { bannerImageProblem, categoryImageProblem, imageInfo } from "../src/lib/image-info.ts";
 
 function png(width, height) {
   const b = new Uint8Array(33);
@@ -41,9 +41,20 @@ test("rejects files that only claim to be images", () => {
 
 test("banner rules: size, minimum pixels, landscape ratio", () => {
   assert.equal(bannerImageProblem(imageInfo(png(1600, 800)), 300_000), null);
-  assert.match(bannerImageProblem(imageInfo(png(1600, 800)), 3 * 1024 * 1024), /2 MB/);
+  assert.equal(bannerImageProblem(imageInfo(png(1600, 800)), 3 * 1024 * 1024), null);
+  assert.match(bannerImageProblem(imageInfo(png(1600, 800)), 3 * 1024 * 1024 + 1), /3 MB/);
   assert.match(bannerImageProblem(null, 1000), /PNG, JPG hoặc WebP/);
   assert.match(bannerImageProblem(imageInfo(png(600, 300)), 1000), /800 px/);
   assert.match(bannerImageProblem(imageInfo(png(1000, 1000)), 1000), /ảnh ngang/);
   assert.match(bannerImageProblem(imageInfo(png(3000, 500)), 1000), /4:1/);
+});
+
+test("Category thumbnails accept small square images without relaxing banner rules", () => {
+  const square = imageInfo(png(256, 256));
+  assert.equal(categoryImageProblem(square, 2048), null);
+  assert.ok(bannerImageProblem(square, 2048));
+  assert.ok(categoryImageProblem(null, 2048));
+  assert.equal(categoryImageProblem(square, 3 * 1024 * 1024), null);
+  assert.match(categoryImageProblem(square, 3 * 1024 * 1024 + 1), /3 MB/);
+  assert.ok(categoryImageProblem(imageInfo(png(4097, 512)), 2048));
 });

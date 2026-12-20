@@ -45,7 +45,18 @@ export default function ReviewQueue({ items, decisions, planName, error, canMana
       {error ? <p className="plan-review-empty" role="alert">Chưa tải được danh sách đối soát. Hãy chạy migration 202612020007_plan_payment_reconciliation.sql rồi tải lại trang.</p>
         : items.length === 0 ? <p className="plan-review-empty">Không có khoản tiền nào cần đối soát.</p>
         : <ol className="plan-review-list">
-          {items.map((item) => {
+          {items.map((item, index) => {
+            // RPC results can differ from the local schema. Never infer a payment action for an unknown row.
+            if (!item || typeof item.kind !== "string" || !Object.hasOwn(kinds, item.kind)
+              || typeof item.ref !== "string" || !item.ref.trim()
+              || typeof item.occurred_at !== "string" || !Number.isFinite(Date.parse(item.occurred_at))) {
+              return <li key={`unsupported:${index}`} className="plan-review-item">
+                <strong>Chưa nhận diện được khoản đối soát</strong>
+                <p className="plan-review-warning">Dữ liệu chưa đầy đủ hoặc loại giao dịch chưa được hỗ trợ. Vui lòng kiểm tra nguồn dữ liệu trước khi xử lý.</p>
+                {typeof item?.kind === "string" && <p>Loại giao dịch <code>{item.kind}</code></p>}
+                {typeof item?.ref === "string" && <p>Mã tham chiếu <code>{item.ref}</code></p>}
+              </li>;
+            }
             const kind = kinds[item.kind];
             const amountDiffers = item.expected_vnd != null && item.received_vnd != null && item.expected_vnd !== item.received_vnd;
             return <li key={`${item.kind}:${item.ref}`} className="plan-review-item" data-kind={item.kind}>

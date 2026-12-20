@@ -2,8 +2,6 @@
 .merchant-onboarding-shell {
   min-height: 100vh;
   background:
-    radial-gradient(900px 520px at 12% -10%, #dcebff 0%, transparent 60%),
-    radial-gradient(760px 480px at 100% 0%, #e7f6ef 0%, transparent 55%),
     #f6f9fd;
   color: #0f172a;
 }
@@ -16,26 +14,26 @@
 
 /* Welcome */
 .onboard-intro { display: grid; justify-items: center; gap: 10px; text-align: center; transform-origin: 50% 0; }
-.onboard-mark { display: block; width: 64px; height: 64px; padding: 8px; border-radius: 18px; background: #fff; box-shadow: 0 10px 28px #17325a1f; object-fit: contain; }
+.onboard-mark { display: block; width: 64px; height: 64px; padding: 8px; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); object-fit: contain; }
 .onboard-intro h1 { margin: 6px 0 0; color: #0f2747; font-size: clamp(28px, 4.4vw, 42px); font-weight: 800; letter-spacing: -.035em; line-height: 1.15; }
 .onboard-intro h1 span { background: linear-gradient(90deg, #1f63d0, #18a06b); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .onboard-intro p { margin: 0; color: #5b6f88; font-size: 15px; line-height: 1.6; }
 
 /* Steps */
 .onboard-steps { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 0; margin: 30px 0 24px; padding: 0; list-style: none; }
-.onboard-steps li { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; color: #67788e; font-size: 13px; font-weight: 600; }
+.onboard-steps li { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 4px; color: #67788e; font-size: 13px; font-weight: 600; }
 .onboard-steps li + li::before { content: ""; width: 28px; height: 1px; margin: 0 10px 0 -6px; background: #d5e0ec; }
 .onboard-steps li span { display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid #cfdbea; border-radius: 50%; background: #fff; font-size: 12px; }
-.onboard-steps li.is-current { background: #fff; box-shadow: 0 4px 14px #17325a14; color: #1f5fc4; }
+.onboard-steps li.is-current { background: #fff; box-shadow: var(--ui-shadow-sm); color: #1f5fc4; }
 .onboard-steps li.is-current span { border-color: #1f63d0; background: #1f63d0; color: #fff; }
 
 /* Form card */
-.onboard-card { position: relative; overflow: hidden; border: 1px solid #e1e9f3; border-radius: 22px; background: #fff; box-shadow: 0 1px 2px #17325a0d, 0 24px 56px #17325a14; }
+.onboard-card { position: relative; overflow: hidden; border: 1px solid #e1e9f3; border-radius: 10px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .onboard-section { display: grid; gap: 18px; min-width: 0; margin: 0; padding: 30px 36px; border: 0; border-bottom: 1px solid #edf1f6; }
 .onboard-section:disabled { opacity: .6; }
 .onboard-section legend { float: left; display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 0; color: #12294a; font-size: 16px; font-weight: 750; }
 .onboard-section legend + * { clear: both; }
-.onboard-section legend span { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: #eaf2ff; color: #1f63d0; font-size: 12px; font-weight: 800; }
+.onboard-section legend span { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 6px; background: #eaf2ff; color: #1f63d0; font-size: 12px; font-weight: 800; }
 .onboard-section legend small { color: #68768a; font-size: 12px; font-weight: 500; }
 .onboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 
@@ -44,21 +42,21 @@
 .onboard-label { color: #334a66; font-size: 13px; font-weight: 650; }
 .onboard-label b { color: #cc4851; }
 .onboard-hint { margin: 0; color: #67788e; font-size: 12.5px; line-height: 1.5; }
-.onboard-field :is(input, select) { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #d5e0ec; border-radius: 12px; background: #fbfdff; color: #0f172a; font-size: 15px; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
+.onboard-field :is(input, select) { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #d5e0ec; border-radius: 8px; background: #fbfdff; color: #0f172a; font-size: 15px; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
 .onboard-field input::placeholder { color: #a3b1c2; }
 .onboard-field :is(input, select):focus { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
 
-.onboard-slug { display: flex; align-items: stretch; overflow: hidden; border: 1px solid #d5e0ec; border-radius: 12px; background: #fbfdff; transition: border-color .15s, box-shadow .15s; }
+.onboard-slug { display: flex; align-items: stretch; overflow: hidden; border: 1px solid #d5e0ec; border-radius: 8px; background: #fbfdff; transition: border-color .15s, box-shadow .15s; }
 .onboard-slug:focus-within { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
 /* Block (not flex) so a very long host ends with an ellipsis instead of being cut. */
 .onboard-slug-prefix { display: block; flex: none; max-width: 55%; padding: 0 12px 0 14px; overflow: hidden; border-right: 1px solid #e1e9f3; background: #f1f5fa; color: #5b6f88; font-size: 14px; line-height: 46px; text-overflow: ellipsis; white-space: nowrap; }
 .onboard-field .onboard-slug input { height: 46px; padding-left: 12px; border: 0; background: transparent; box-shadow: none; }
 
 .onboard-categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.onboard-category { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 44px 12px 14px; border: 1px solid #d5e0ec; border-radius: 14px; background: #fbfdff; cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
+.onboard-category { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 44px 12px 14px; border: 1px solid #d5e0ec; border-radius: 8px; background: #fbfdff; cursor: pointer; transition: border-color .15s, box-shadow .15s, background .15s; }
 .onboard-category:hover { border-color: #a9c5ec; }
 .onboard-category input { position: absolute; opacity: 0; pointer-events: none; }
-.onboard-category-mark { display: grid; flex: none; width: 36px; height: 36px; place-items: center; border-radius: 11px; background: #eef3f9; color: #4b6584; font-size: 15px; font-weight: 800; }
+.onboard-category-mark { display: grid; flex: none; width: 36px; height: 36px; place-items: center; border-radius: 6px; background: #eef3f9; color: #4b6584; font-size: 15px; font-weight: 800; }
 .onboard-category-name { color: #1e3554; font-size: 14px; font-weight: 650; line-height: 1.35; }
 .onboard-category:has(input:checked) { border-color: #1f63d0; background: #f2f7ff; box-shadow: 0 0 0 3px #1f63d01a; }
 .onboard-category:has(input:checked) .onboard-category-mark { background: #1f63d0; color: #fff; }
@@ -66,12 +64,12 @@
 .onboard-category:has(input:checked)::after { border-color: #1f63d0; background: #1f63d0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 12px no-repeat; }
 .onboard-category:has(input:focus-visible) { outline: 2px solid #1f63d0; outline-offset: 2px; }
 
-.onboard-alert { margin: 0; padding: 12px 14px; border: 1px solid #f6c9cc; border-radius: 12px; background: #fff5f5; color: #b4232c; font-size: 13px; line-height: 1.5; }
+.onboard-alert { margin: 0; padding: 12px 14px; border: 1px solid #f6c9cc; border-radius: 8px; background: #fff5f5; color: #b4232c; font-size: 13px; line-height: 1.5; }
 
 .onboard-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 36px 24px; background: #f8fafd; }
 .onboard-footer p { max-width: 430px; margin: 0; color: #67788e; font-size: 12.5px; line-height: 1.55; }
-.onboard-submit { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 12px; min-height: 50px; padding: 0 26px; border: 0; border-radius: 13px; background: linear-gradient(135deg, #2a74e4, #1d5bc0); box-shadow: 0 10px 22px #1f63d038; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform .15s, box-shadow .15s; }
-.onboard-submit:hover { transform: translateY(-1px); box-shadow: 0 14px 28px #1f63d047; }
+.onboard-submit { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 12px; min-height: 50px; padding: 0 26px; border: 0; border-radius: 8px; background: #2a74e4; box-shadow: var(--ui-shadow-sm); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.onboard-submit:hover { transform: translateY(-1px); box-shadow: var(--ui-shadow-sm); }
 .onboard-submit:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 
 /* Intro: the welcome appears in the middle of the screen, rises to the top, then the form fades in. */

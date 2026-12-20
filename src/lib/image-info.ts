@@ -44,9 +44,20 @@ export function imageInfo(bytes: Uint8Array): ImageInfo | null {
   return null;
 }
 
+/** Largest image an admin can upload to platform-assets (the bucket's file_size_limit). */
+export const platformImageMaxBytes = 3 * 1024 * 1024;
+export const categoryImageMaxBytes = platformImageMaxBytes;
+
+export function categoryImageProblem(info: ImageInfo | null, size: number) {
+  if (size > categoryImageMaxBytes) return "Ảnh tối đa 3 MB.";
+  if (!info || !info.width || !info.height) return "Ảnh phải là PNG, JPG hoặc WebP hợp lệ.";
+  if (Math.max(info.width, info.height) > 4096) return "Mỗi chiều ảnh danh mục tối đa 4096 px.";
+  return null;
+}
+
 /** Why an image cannot be a home page banner (or a promotion image), in Vietnamese; null when fine. */
 export function bannerImageProblem(info: ImageInfo | null, size: number) {
-  if (size > 2 * 1024 * 1024) return "Ảnh tối đa 2 MB.";
+  if (size > platformImageMaxBytes) return "Ảnh tối đa 3 MB.";
   if (!info) return "Ảnh phải là PNG, JPG hoặc WebP hợp lệ.";
   if (info.width < 800 || info.height < 300) return `Ảnh cần rộng ít nhất 800 px và cao ít nhất 300 px (ảnh này ${info.width}×${info.height}).`;
   const ratio = info.width / info.height;

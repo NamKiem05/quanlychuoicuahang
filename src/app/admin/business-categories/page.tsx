@@ -7,6 +7,7 @@ import { setCategoryModule } from "./module-actions";
 import "./business-categories.css";
 import { merchandiseModeLabels, type MerchandiseMode } from "@/lib/merchandise-mode";
 import SidebarIcon from "@/components/ui/sidebar-icon";
+import Toast from "@/components/ui/toast";
 
 export const metadata = { title: "Danh mục ngành hàng | Quản trị" };
 type Category = { id: string; name: string; slug: string; description: string; created_at: string; merchandise_mode: MerchandiseMode; theme_family: keyof typeof themeFamilies };
@@ -48,7 +49,7 @@ export default async function BusinessCategoriesPage({ searchParams }: { searchP
   function pageHref(next: number) { const params = new URLSearchParams({ page: String(next) }); if (search) params.set("q", search); return `/admin/business-categories?${params}`; }
   return <main className="admin-content business-categories-page">
     <header className="business-heading"><span className="business-heading-icon"><SidebarIcon name="overview" /></span><div><h1 className="admin-page-title">Danh mục ngành hàng</h1><p>Cấu hình loại nghiệp vụ và module mặc định cho các ngành hàng của GrowDesk.</p></div><a className="business-primary" href="#add-category">+ Thêm ngành hàng</a></header>
-    {message && <p className={["created", "updated", "deleted", "module-updated"].includes(query.message ?? "") ? "business-success" : "admin-error"} role="status">{message}</p>}
+    {message && <Toast message={message} variant={["created", "updated", "deleted", "module-updated"].includes(query.message ?? "") ? "success" : "error"} />}
     {result.error && <p className="admin-error" role="alert">Không tải được danh mục. Cần chạy migration 202611180008_business_categories.sql và kiểm tra quyền quản trị.</p>}
     <div className="business-workspace">
     <section className="business-list" aria-labelledby="business-list-title">

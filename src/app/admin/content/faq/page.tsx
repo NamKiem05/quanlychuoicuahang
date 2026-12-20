@@ -6,6 +6,7 @@ import { trialDaysToken, type PlatformFaq } from "@/lib/platform-content";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { deleteFaq, moveFaq, saveFaq } from "./actions";
 import "../content.css";
+import Toast from "@/components/ui/toast";
 
 export const metadata = { title: "Quản lý FAQ | Quản trị" };
 
@@ -46,7 +47,7 @@ export default async function AdminFaqPage({ searchParams }: { searchParams: Pro
         <p>Các câu hỏi ở cuối trang chủ. Lưu là trang chủ đổi ngay, không cần triển khai lại.</p></div>
       <Link className="content-secondary" href="/#cau-hoi" target="_blank">Xem trang chủ ↗</Link>
     </header>
-    {message && <p className={successMessages.includes(query.message ?? "") ? "content-success" : "admin-error"} role="status">{message}</p>}
+    {message && <Toast message={message} variant={successMessages.includes(query.message ?? "") ? "success" : "error"} />}
     {result.error && <p className="admin-error" role="alert">Không tải được câu hỏi. Cần chạy migration 202612090003_platform_content.sql.</p>}
 
     {!result.error && <div className="content-workspace">

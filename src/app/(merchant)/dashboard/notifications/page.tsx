@@ -5,6 +5,7 @@ import { platformNoticeCategories } from "@/lib/platform-notice-categories";
 import { getMerchantContext } from "../data";
 import { markAllNoticesRead, markNoticeRead } from "./actions";
 import "./notifications.css";
+import Toast from "@/components/ui/toast";
 
 export const metadata: Metadata = { title: "Thông báo | GrowDesk" };
 
@@ -85,8 +86,8 @@ export default async function MerchantNotifications({ searchParams }: { searchPa
           </form>
         ) : null}
       </header>
-      {query.message === "failed" && <p className="admin-error" role="alert">Không cập nhật được trạng thái đã đọc. Hãy thử lại.</p>}
-      {query.message === "all-read" && <p className="mn-success" role="status">Đã đánh dấu tất cả thông báo là đã đọc.</p>}
+      {query.message === "failed" && <Toast message="Không cập nhật được trạng thái đã đọc. Hãy thử lại." variant="error" />}
+      {query.message === "all-read" && <Toast message="Đã đánh dấu tất cả thông báo là đã đọc." />}
 
       <section className="mn-card">
         <div className="mn-toolbar">

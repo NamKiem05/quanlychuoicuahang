@@ -1,0 +1,219 @@
+/* Points programme on the promotions page; fields reuse the promo-* styles of promotions.css. */
+.shop-loyalty {
+  display: grid;
+  gap: 16px;
+  scroll-margin-top: 90px;
+}
+.shop-loyalty .dashboard-card-heading > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.shop-loyalty .dashboard-card-heading p {
+  max-width: 760px;
+  line-height: 1.55;
+}
+
+.loyalty-note {
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.loyalty-note-ok {
+  background: var(--promo-green-soft);
+  color: var(--promo-green);
+}
+.loyalty-note-error {
+  background: #fdecea;
+  color: #b42318;
+}
+
+.loyalty-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.loyalty-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--promo-line);
+  border-radius: 8px;
+  background: var(--promo-surface-2);
+}
+.loyalty-stats dt {
+  color: var(--promo-ink-3);
+  font-size: 12px;
+}
+.loyalty-stats dd {
+  margin: 0;
+  color: var(--promo-ink);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.loyalty-stats dd small {
+  color: var(--promo-ink-3);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.loyalty-rewards {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--promo-line-soft);
+}
+.loyalty-rewards-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.loyalty-rewards-head b {
+  color: var(--promo-ink);
+  font-size: 14px;
+}
+.loyalty-rewards small,
+.loyalty-rewards-head small {
+  color: var(--promo-ink-3);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.loyalty-rewards ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.loyalty-rewards li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid var(--promo-line);
+  border-left: 4px solid var(--promo-primary);
+  border-radius: 8px;
+  background: var(--promo-field);
+}
+.loyalty-rewards li[data-off] {
+  border-left-color: var(--promo-line);
+  opacity: 0.75;
+}
+.loyalty-rewards li strong {
+  flex: 1 1 140px;
+  color: var(--promo-ink);
+  font-size: 15px;
+}
+.loyalty-cost {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--promo-primary-soft);
+  color: var(--promo-primary);
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.loyalty-cost small {
+  font-size: 12px;
+  font-weight: 600;
+  color: inherit;
+}
+.loyalty-arrow {
+  color: var(--promo-ink-3);
+}
+.loyalty-rewards li form {
+  margin: 0;
+}
+.loyalty-empty {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--promo-line);
+  border-radius: 8px;
+  color: var(--promo-ink-3);
+  font-size: 13px;
+  text-align: center;
+}
+.promo-form.loyalty-add {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--promo-surface-2);
+}
+@media (max-width: 720px) {
+  .loyalty-stats {
+    grid-template-columns: 1fr;
+  }
+  .promo-form.loyalty-add {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Flash Sale invitation under the page title */
+.promo-flash {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid #fed7c3;
+  border-radius: 8px;
+  background: #fff8f4;
+  color: inherit;
+  text-decoration: none;
+}
+.promo-flash:hover {
+  border-color: #f05a28;
+}
+.promo-flash-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #e8572a;
+  color: #fff;
+}
+.promo-flash-text {
+  display: grid;
+  flex: 1 1 240px;
+  gap: 2px;
+}
+.promo-flash-text b {
+  color: var(--promo-ink);
+  font-size: 14px;
+}
+.promo-flash-text small {
+  color: var(--promo-ink-3);
+  font-size: 12.5px;
+}
+.promo-flash-go {
+  color: #c2410c;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .promotions-page .loyalty-stats div,
+html[data-theme="dark"] .promotions-page .loyalty-add {
+  background: var(--dk-surface-2, #162236);
+  border-color: var(--dk-line, #2a3a52);
+}
+html[data-theme="dark"] .promotions-page .loyalty-rewards li {
+  background: transparent;
+}
+html[data-theme="dark"] .promotions-page .promo-flash {
+  background: #2a1a12;
+  border-color: #5a3020;
+}

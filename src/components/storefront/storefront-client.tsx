@@ -123,6 +123,10 @@ export type StorefrontData = {
     delivery_radius_m: number;
     location?: { latitude: number; longitude: number } | null;
     delivery_fee_vnd: number;
+    /** Item subtotal a delivery order needs; 0 means no minimum. */
+    delivery_min_order_vnd?: number;
+    /** False when the store only delivers. */
+    pickup_enabled?: boolean;
     ghnCheckoutEnabled?: boolean;
     bankTransfer: null | {
       bank_code: string;
@@ -313,7 +317,8 @@ export default function StorefrontClient({ store, categories, products, bestsell
       document.removeEventListener("visibilitychange", checkPayment);
     };
   }, [activePanel, orderCode, orderPhone, orderPayment, qrPaymentStatus]);
-  const [fulfillmentMethod, setFulfillmentMethod] = useState<"pickup" | "delivery">("pickup");
+  const pickupEnabled = store.pickup_enabled !== false;
+  const [fulfillmentMethod, setFulfillmentMethod] = useState<"pickup" | "delivery">(pickupEnabled ? "pickup" : "delivery");
   const [checkoutAddress, setCheckoutAddress] = useState<CheckoutAddress | null>(null);
   const [ghnQuote, setGhnQuote] = useState<{ id: string; address: string; fee: number; expiresAt: string } | null>(null);
   const [ghnQuoteError, setGhnQuoteError] = useState("");
@@ -418,6 +423,9 @@ export default function StorefrontClient({ store, categories, products, bestsell
     (total, line) => total + line.unitPrice * line.quantity,
     0,
   );
+  // Delivery needs the item subtotal (before discounts) to reach the store's minimum.
+  const deliveryMinimum = Number(store.delivery_min_order_vnd ?? 0);
+  const deliveryShortfall = deliveryMinimum > 0 ? Math.max(0, deliveryMinimum - cartTotal) : 0;
   const promotionForCart = appliedPromotion?.subtotalVnd === cartTotal ? appliedPromotion : null;
   const promotionDiscount = promotionForCart?.discountVnd ?? 0;
   const orderItems = useMemo(() => cart.map((line) => ({
@@ -834,6 +842,11 @@ export default function StorefrontClient({ store, categories, products, bestsell
       setOrderError("Cần báo phí GHN hợp lệ cho địa chỉ và giỏ hàng hiện tại.");
       return;
     }
+    if (requestedFulfillment === "delivery" && deliveryShortfall > 0) {
+      setIsSubmittingOrder(false);
+      setOrderError(`Cửa hàng giao cho đơn từ ${formatPrice(deliveryMinimum)}. Thêm ${formatPrice(deliveryShortfall)} hoặc chọn nhận tại cửa hàng.`);
+      return;
+    }
     if (requestedFulfillment === "delivery" && !useGhn && (!deliveryLatitude || !deliveryLongitude)) {
       setIsSubmittingOrder(false);
       setOrderError("Hãy ghim vị trí giao hàng trên bản đồ trước khi gửi đơn.");
@@ -888,6 +901,10 @@ export default function StorefrontClient({ store, categories, products, bestsell
             ? "Một món vừa hết hàng hoặc không còn đủ số lượng. Hãy cập nhật giỏ hàng rồi thử lại."
           : errorDetail.includes("product option")
             ? "Tùy chọn của một món vừa thay đổi. Hãy xóa món đó khỏi giỏ, chọn lại tùy chọn rồi đặt hàng."
+          : errorDetail.includes("store pickup is unavailable")
+          ? "Cửa hàng chỉ giao tận nơi. Hãy chọn giao hàng và nhập địa chỉ nhận."
+          : errorDetail.includes("below the store delivery minimum")
+          ? `Cửa hàng giao cho đơn từ ${formatPrice(deliveryMinimum)}. Hãy thêm món hoặc chọn nhận tại cửa hàng.`
           : errorDetail.includes("outside the store delivery radius")
           ? `Địa chỉ này nằm ngoài bán kính giao hàng ${formatDistance(store.delivery_radius_m)} của cửa hàng.`
           : errorDetail.includes("store delivery is unavailable")
@@ -1032,7 +1049,7 @@ export default function StorefrontClient({ store, categories, products, bestsell
       }} cartView={retailCartView} checkoutView={retailCheckoutView} onExitCart={() => { changeCheckoutAddress(null); setRetailCartView(false); setRetailCheckoutView(false); }} renderCheckout={() => <RetailCheckout
         appearance={cartAppearance?.checkout}
         lines={cartLines} cartCount={cartCount} subtotal={cartTotal} discount={promotionDiscount} total={checkoutTotal}
-        storeName={store.name} deliveryEnabled={store.delivery_enabled} deliveryFee={deliveryFee} ghnEnabled={Boolean(store.ghnCheckoutEnabled)} quoteReady={quoteReady} quoteStatus={quoteStatus} deliveryRadius={store.delivery_radius_m} bankTransfer={Boolean(store.bankTransfer)}
+        storeName={store.name} deliveryEnabled={store.delivery_enabled} pickupEnabled={pickupEnabled} deliveryFee={deliveryFee} ghnEnabled={Boolean(store.ghnCheckoutEnabled)} quoteReady={quoteReady} quoteStatus={quoteStatus} deliveryRadius={store.delivery_radius_m} bankTransfer={Boolean(store.bankTransfer)}
         fulfillment={fulfillmentMethod} payment={paymentMethod}
         promoInput={promotionCodeInput} promoCode={promotionForCart?.code ?? null} promoFeedback={promotionFeedback} promoStale={Boolean(appliedPromotion && !promotionForCart)}
         acceptsOrders={acceptsOrders} submitting={isSubmittingOrder} applying={isApplyingPromotion} error={orderError}
@@ -1507,14 +1524,16 @@ export default function StorefrontClient({ store, categories, products, bestsell
                 <label>{isRetail ? "Email nhận mã đơn" : "Email nhận mã đơn (không bắt buộc)"}<input name="customerEmail" type="email" autoComplete="email" maxLength={254} placeholder="ban@example.com" required={isRetail} /></label>
                 <fieldset className="payment-method-options fulfillment-options">
                   <legend>{isRetail ? "Cách nhận hàng" : "Cách nhận món"}</legend>
-                  <label className={fulfillmentMethod === "pickup" ? "payment-method-option selected" : "payment-method-option"}>
-                    <input type="radio" name="fulfillmentMethod" value="pickup" checked={fulfillmentMethod === "pickup"} onChange={() => changeFulfillmentMethod("pickup")} />
-                    <span><b>Nhận tại cửa hàng</b><small>Không tính phí giao hàng.</small></span>
-                  </label>
+                  {pickupEnabled && (
+                    <label className={fulfillmentMethod === "pickup" ? "payment-method-option selected" : "payment-method-option"}>
+                      <input type="radio" name="fulfillmentMethod" value="pickup" checked={fulfillmentMethod === "pickup"} onChange={() => changeFulfillmentMethod("pickup")} />
+                      <span><b>Nhận tại cửa hàng</b><small>Không tính phí giao hàng.</small></span>
+                    </label>
+                  )}
                   {store.delivery_enabled && (
                     <label className={fulfillmentMethod === "delivery" ? "payment-method-option selected" : "payment-method-option"}>
                       <input type="radio" name="fulfillmentMethod" value="delivery" checked={fulfillmentMethod === "delivery"} onChange={() => changeFulfillmentMethod("delivery")} />
-                      <span><b>Giao tận nơi · {store.ghnCheckoutEnabled ? "GHN Staging" : formatPrice(deliveryFee)}</b><small>{store.ghnCheckoutEnabled ? "Tính phí theo địa chỉ và kiện hàng." : `Bán kính tối đa ${formatDistance(store.delivery_radius_m)}, tính theo khoảng cách đường chim bay.`}</small></span>
+                      <span><b>Giao tận nơi · {store.ghnCheckoutEnabled ? "GHN Staging" : formatPrice(deliveryFee)}</b><small>{store.ghnCheckoutEnabled ? "Tính phí theo địa chỉ và kiện hàng." : `Bán kính tối đa ${formatDistance(store.delivery_radius_m)}, tính theo khoảng cách đường chim bay.`}{deliveryMinimum > 0 && ` Giao cho đơn từ ${formatPrice(deliveryMinimum)}.`}</small>{deliveryShortfall > 0 && <small className="delivery-minimum-note">Thêm {formatPrice(deliveryShortfall)} để được giao tận nơi.</small>}</span>
                     </label>
                   )}
                 </fieldset>

@@ -150,3 +150,6 @@
   .storefront-home :is(.dialog-backdrop, .order-dialog, .success-mark) { animation: none; }
   .storefront-home .dialog-close:hover, .storefront-home .order-dialog .checkout-button:not(:disabled):hover { transform: none; }
 }
+
+/* Shown under "Giao tận nơi" while the cart is below the store delivery minimum. */
+.storefront-home .order-dialog .payment-method-option small.delivery-minimum-note, .payment-method-option .delivery-minimum-note { display: block; margin-top: 4px; color: #c2410c; font-weight: 600; }

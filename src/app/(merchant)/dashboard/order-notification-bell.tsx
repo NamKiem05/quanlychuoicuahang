@@ -36,6 +36,10 @@ type RealtimeOrder = {
   fulfillment?: string | null;
   table_name_snapshot?: string | null;
   status?: string | null;
+  payment_method?: string | null;
+  payment_status?: string | null;
+  payment_confirmation_source?: string | null;
+  held_for_payment?: boolean | null;
 };
 /** A platform notice sent to this store (platform_notifications), read or not by this member. */
 type PlatformNotice = { id: string; title: string; body: string; category: string; createdAt: string; read: boolean };
@@ -266,9 +270,14 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
         const timer = window.setTimeout(() => {
           const latest = pendingRows.get(id)?.row ?? row;
           pendingRows.delete(id);
-          if (wants("new_order", latest.fulfillment)) publishNotice(toNotice({ ...latest, id }));
-          // An order created already confirmed goes straight to the kitchen.
-          else if (latest.status === "confirmed" && wants("to_cook", latest.fulfillment)) publishNotice({ ...toNotice({ ...latest, id }), id: `${id}:to_cook`, kind: "to_cook" });
+          // The insert event carries the order as first saved. An online transfer order is then held
+          // until it is paid (held_for_payment) and this store can no longer read it: no notice yet.
+          void supabase.from("orders").select("id").eq("id", id).maybeSingle().then(({ data, error }) => {
+            if (!error && !data) return;
+            if (wants("new_order", latest.fulfillment)) publishNotice(toNotice({ ...latest, id }));
+            // An order created already confirmed goes straight to the kitchen.
+            else if (latest.status === "confirmed" && wants("to_cook", latest.fulfillment)) publishNotice({ ...toNotice({ ...latest, id }), id: `${id}:to_cook`, kind: "to_cook" });
+          });
         }, 800);
         pendingRows.set(id, { row, timer });
       })
@@ -289,6 +298,14 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
           noticesRef.current = noticesRef.current.map(upgrade);
           setNotices(noticesRef.current);
           setToast((current) => current ? upgrade(current) : current);
+        }
+        // An online transfer order reaches the store only once SePay sees the money (held_for_payment):
+        // the store cannot read it before, so the payment UPDATE is its "new order".
+        if (row.id && row.status === "pending" && row.held_for_payment === false && row.payment_method === "bank_transfer"
+          && row.payment_status === "paid" && row.payment_confirmation_source === "sepay"
+          && wants("new_order", row.fulfillment) && !noticesRef.current.some((item) => item.id === row.id)) {
+          publishNotice(toNotice({ ...row, id: row.id }));
+          return;
         }
         if (row.id && row.status === "cancelled" && row.customer_cancelled_at && wants("customer_cancelled", row.fulfillment)) {
           const id = `${row.id}:customer_cancelled`;

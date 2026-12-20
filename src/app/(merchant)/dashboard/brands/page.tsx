@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { getStoreModuleEnabled, requireDashboardPage } from "../data";
 import { AssignBrand, BrandForm, DeleteBrand, type Brand } from "./brand-forms";
 import "./brands.css";
+import Toast from "@/components/ui/toast";
 
 export const metadata: Metadata = { title: "Thương hiệu | Quản lý cửa hàng" };
 type Product = { id: string; name: string; brand_id: string | null; status: string };
@@ -29,7 +30,7 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
   const owner = membership?.role === "owner";
   const messages: Record<string, string> = { created: "Đã thêm thương hiệu.", updated: "Đã cập nhật thương hiệu.", deleted: "Đã xóa thương hiệu.", assigned: "Đã cập nhật thương hiệu cho sản phẩm." };
   return <main className="admin-content brand-page"><header className="brand-header"><div><div className="dashboard-kicker">QUẢN LÝ CỬA HÀNG / SẢN PHẨM</div><h1>Quản lý thương hiệu</h1><p>Tạo thương hiệu và sắp xếp sản phẩm của {store.name}.</p></div><Link href="/dashboard/menu" className="brand-back">← Sản phẩm</Link></header>
-    {query.message && messages[query.message] && <p className="brand-success" role="status">{messages[query.message]}</p>}
+    {query.message && messages[query.message] && <Toast message={messages[query.message]} />}
     {(brandsResult.error || productError) && <p className="brand-error" role="alert">Chưa tải được dữ liệu thương hiệu hoặc sản phẩm. Hãy kiểm tra migration 202611180018_store_brands.sql và tải lại trang.</p>}
     {!owner && <p className="brand-note">Chỉ chủ cửa hàng có thể thêm, sửa, xóa và gắn thương hiệu.</p>}
     {!brandsResult.error && !productError && <><section className="brand-summary"><div><span>Thương hiệu</span><strong>{brands.length}</strong><small>Trong cửa hàng</small></div><div><span>Sản phẩm có thương hiệu</span><strong>{products.filter((product) => product.brand_id).length}</strong><small>Bao gồm sản phẩm lưu trữ</small></div><div><span>Chưa gắn thương hiệu</span><strong>{products.filter((product) => !product.brand_id).length}</strong><small>Sản phẩm trong cửa hàng</small></div></section>

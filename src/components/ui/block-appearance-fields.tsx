@@ -2,6 +2,8 @@
 
 import "./theme-color-field.css";
 import { useState } from "react";
+import { ImagePreview } from "@/components/ui/image-field";
+import { themeImagePublicUrl } from "@/lib/theme-pages";
 import {
   blockBorderWidth, blockChoices, blockColors, blockDimensions, blockExtraColors, blockOverlay, blockSpacing,
   themeStudioImageKey, type BlockAppearance,
@@ -76,7 +78,7 @@ export default function BlockAppearanceFields({ value = {}, onChange, showButton
 
   async function uploadBackground(file: File) {
     if (!upload || uploading) return;
-    if (!file.size || file.size > maxThemeImageBytes) { setMessage("Chọn ảnh có dung lượng tối đa 2 MB."); return; }
+    if (!file.size || file.size > maxThemeImageBytes) { setMessage("Chọn ảnh có dung lượng tối đa 3 MB."); return; }
     const form = new FormData();
     form.set("image", file);
     setUploading(true);
@@ -121,6 +123,7 @@ export default function BlockAppearanceFields({ value = {}, onChange, showButton
             const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void uploadBackground(file);
           }} />
         </label> : <p>Tải ảnh nền trong Theme Studio.</p>}
+        {value.backgroundImage && <ImagePreview src={themeImagePublicUrl(value.backgroundImage)} alt="Ảnh nền" />}
         {value.backgroundImage && <button type="button" disabled={uploading} onClick={() => set("backgroundImage", undefined)}>Gỡ ảnh nền</button>}
         {message && <p role="status">{message}</p>}
         {choice("backgroundFit")}

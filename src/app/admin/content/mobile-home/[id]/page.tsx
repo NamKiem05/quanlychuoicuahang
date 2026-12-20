@@ -4,16 +4,23 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import SidebarIcon, { type SidebarIconName } from "@/components/ui/sidebar-icon";
+import { ImageField as SharedImageField } from "@/components/ui/image-field";
+import { ColorField } from "../color-field";
 import { vietnamProvinces } from "@/lib/vietnam-provinces";
+import Toast from "@/components/ui/toast";
 import {
-  appRoutes, audiences, categoryIcons, dataSources, inputTime, itemColumns, layoutsFor, layoutTypes, sectionColumns,
+  appRoutes, audiences, dataSources, inputTime, itemColumns, layoutsFor, layoutTypes, sectionColumns,
   sectionState, sectionTypes, sourcesFor, specialPart, specialSettings, targetTypes,
   type HomeSection, type HomeSectionItem,
 } from "@/lib/mobile-home";
 import { changeItem, deleteSection, saveItem, saveSection } from "../actions";
 import { messages, successMessages } from "../messages";
+import BannerManager from "../banner-manager";
+import "../banner-manager.css";
+import CategoryEditor from "../category-editor";
 import "../../content.css";
 import "../mobile-home.css";
+import "../category-editor.css";
 
 export const metadata = { title: "Sửa mục trang chủ app | Quản trị" };
 
@@ -32,15 +39,9 @@ function viewAllValue(value: unknown) {
 type BusinessCategory = { name: string; slug: string };
 
 /** Image: a file uploaded to platform-assets, or an https link. */
-function ImageField({ value, required }: { value?: string | null; required?: boolean }) {
-  return <div className="mh-image-field">
-    {value ? <span className="mh-image-now" style={{ backgroundImage: `url("${value.replace(/["\\]/g, "")}")` }} /> : null}
-    <div>
-      <label>Tải ảnh lên<input type="file" name="image_file" accept="image/png,image/jpeg,image/webp" />
-        <small>PNG, JPG hoặc WebP, tối đa 2 MB, rộng từ 800 px, ảnh ngang (3:2 đến 4:1).</small></label>
-      <label>Hoặc link ảnh (https://)<input name="image_url" maxLength={1000} defaultValue={value ?? ""} placeholder="https://…/banner.jpg" required={required && !value ? false : undefined} /></label>
-    </div>
-  </div>;
+function ImageField({ value }: { value?: string | null }) {
+  return <SharedImageField label="Ảnh" fileName="image_file" urlName="image_url" defaultUrl={value} ratio="2 / 1" urlPlaceholder="https://…/banner.jpg"
+    hint="PNG, JPG hoặc WebP, tối đa 3 MB, rộng từ 800 px, ảnh ngang (3:2 đến 4:1)." />;
 }
 
 /** Where tapping goes: a type and a value (slug, keyword, link…). */
@@ -55,21 +56,16 @@ function TargetFields({ type, value, categories, fallback }: { type?: string | n
   </div>;
 }
 
-/** Banner, category or GrowDesk campaign fields, for adding one or editing it. */
-function ItemFields({ kind, item, categories }: { kind: "banner" | "category" | "promotion"; item?: HomeSectionItem; categories: BusinessCategory[] }) {
+/** GrowDesk campaign fields, for adding one or editing it. */
+function PromotionFields({ item, categories }: { item?: HomeSectionItem; categories: BusinessCategory[] }) {
   return <>
-    <label>Tiêu đề<input name="title" required maxLength={80} defaultValue={item?.title ?? ""} placeholder={kind === "banner" ? "Giảm 30% cuối tuần" : kind === "promotion" ? "Freeship mọi đơn từ 99k" : "Đồ ăn"} /></label>
-    {kind !== "category" ? <>
-      <ImageField value={item?.image_url} required={kind === "banner"} />
-      <div className="content-pair">
-        <label>{kind === "promotion" ? "Mô tả" : "Dòng phụ"}<input name="subtitle" maxLength={160} defaultValue={item?.subtitle ?? ""} placeholder={kind === "promotion" ? "Áp dụng tại các quán tham gia" : ""} /></label>
-        <label>{kind === "promotion" ? "Nhãn (ví dụ mã hoặc HSD)" : "Nhãn nhỏ / nút CTA"}<input name="tag" maxLength={30} defaultValue={item?.tag ?? ""} placeholder={kind === "promotion" ? "Đến 31/12" : "Khám phá ngay"} /></label>
-      </div>
-    </> : <div className="content-pair">
-      <label>Biểu tượng<select name="icon" defaultValue={item?.icon ?? "food"}>{Object.entries(categoryIcons).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label>Màu biểu tượng / nền<span className="mh-unit"><input name="tint" maxLength={7} defaultValue={item?.tint ?? ""} placeholder="#2563EB" /><input name="soft" maxLength={7} defaultValue={item?.soft ?? ""} placeholder="#E8F0FE" /></span></label>
-    </div>}
-    <TargetFields type={item?.target_type} value={item?.target_value} categories={categories} fallback={kind === "category" ? "search" : kind === "promotion" ? "promotion" : ""} />
+    <label>Tiêu đề<input name="title" required maxLength={80} defaultValue={item?.title ?? ""} placeholder={"Freeship mọi đơn từ 99k"} /></label>
+    <ImageField value={item?.image_url} />
+    <div className="content-pair">
+      <label>Mô tả<input name="subtitle" maxLength={160} defaultValue={item?.subtitle ?? ""} placeholder={"Áp dụng tại các quán tham gia"} /></label>
+      <label>Nhãn (ví dụ mã hoặc HSD)<input name="tag" maxLength={30} defaultValue={item?.tag ?? ""} placeholder={"Đến 31/12"} /></label>
+    </div>
+    <TargetFields type={item?.target_type} value={item?.target_value} categories={categories} fallback="promotion" />
     <div className="content-pair">
       <label>Hiện từ<input type="datetime-local" name="start_at" defaultValue={inputTime(item?.start_at ?? null)} /></label>
       <label>Đến<input type="datetime-local" name="end_at" defaultValue={inputTime(item?.end_at ?? null)} /></label>
@@ -92,6 +88,8 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
   const type = sectionTypes[section.section_type];
   const kind = type?.items ?? null;
   const state = sectionState(section);
+  const published = kind === "banner" ? await supabase.from("homepage_published_items")
+    .select(itemColumns).eq("section_id", id).eq("item_type", "banner") : null;
   const special = specialPart(section.settings);
   const specialKeys = specialSettings[section.section_type] ?? {};
   const message = query.message === "settings" ? query.detail : query.message ? messages[query.message] : undefined;
@@ -114,12 +112,12 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
   const productName = new Map((products.data ?? []).map((p) => [p.id as string, p as { name: string; price_vnd: number; status: string }]));
   const storeName = new Map((stores.data ?? []).map((s) => [s.id as string, s as { name: string; slug: string; status: string }]));
 
-  const itemsTitle = kind === "product" ? "Món chọn tay" : kind === "store" ? "Cửa hàng chọn tay" : kind === "banner" ? "Banner" : kind === "promotion" ? "Chiến dịch GrowDesk" : "Danh mục";
+  const itemsTitle = kind === "product" ? "Món chọn tay" : kind === "store" ? "Cửa hàng chọn tay" : kind === "promotion" ? "Chiến dịch GrowDesk" : "Danh mục";
   const isContent = section.section_type === "custom_content";
   const content = section.settings as { body?: string; image_url?: string; button_label?: string; target_type?: string; target_value?: string };
   const swatch = (color: string | null) => color && /^#[0-9a-f]{6}$/i.test(color) ? { background: color } : undefined;
 
-  return <main className="admin-content content-page mh-edit">
+  return <main className="admin-content content-page mh-edit" data-module={kind ?? undefined}>
     <Link className="mh-back" href={`/admin/content/mobile-home#section-${section.id}`}><SidebarIcon name="arrowLeft" />Trang chủ app khách hàng</Link>
     <header className="mh-edit-head">
       <span className="mh-kind" data-kind={type?.kind ?? "store"}><SidebarIcon name={kindIcons[type?.kind ?? "store"] ?? "layers"} /></span>
@@ -130,12 +128,15 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
       </div>
       <Link className="content-secondary mh-preview-link" href="/admin/content/mobile-home/preview"><SidebarIcon name="mobile" />Xem trước</Link>
     </header>
-    {message && <p className={successMessages.includes(query.message ?? "") ? "content-success" : "admin-error"} role="status">{message}{query.message === "saved" && <> <Link href="/admin/content/mobile-home#publish">Đi tới Xuất bản</Link></>}</p>}
+    {kind === "banner" && <BannerManager section={section} items={items} categories={categories}
+      published={published?.error ? null : (published?.data ?? []) as HomeSectionItem[]}
+      saveAction={saveItem} changeAction={changeItem} message={message} success={successMessages.includes(query.message ?? "")} />}
+    {kind !== "banner" && message && <Toast message={successMessages.includes(query.message ?? "") ? `${message} Xuất bản để cập nhật trên app.` : message} variant={successMessages.includes(query.message ?? "") ? "success" : "error"} />}
     <datalist id="mh-business-categories">{categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}</datalist>
 
     <div className="mh-edit-layout">
       <div className="mh-edit-main">
-          {kind && <section className="mh-panel" id="items" aria-labelledby="items-title">
+          {kind && kind !== "banner" && <section className="mh-panel" id="items" aria-labelledby="items-title">
             <div className="mh-panel-head">
               <span className="mh-kind" data-kind={type?.kind ?? "store"}><SidebarIcon name={kindIcons[type?.kind ?? "store"] ?? "layers"} /></span>
               <div><h2 id="items-title">{itemsTitle} <span className="mh-count">{items.length}</span></h2><p>{kind === "product" || kind === "store"
@@ -152,10 +153,10 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
               return <li key={item.id} className="mh-entry" data-off={item.is_active ? undefined : "true"}>
                 <div className="mh-entry-row">
                   <span className="mh-num">{index + 1}</span>
-                  {kind === "banner" || kind === "promotion" ? <span className="mh-entry-thumb" data-wide style={item.image_url ? { backgroundImage: `url("${item.image_url.replace(/["\\]/g, "")}")` } : undefined}>{item.image_url ? null : <SidebarIcon name="image" />}</span>
+                  {kind === "promotion" || (kind === "category" && item.image_url) ? <span className="mh-entry-thumb" data-wide={kind !== "category" ? true : undefined} style={item.image_url ? { backgroundImage: `url("${item.image_url.replace(/["\\]/g, "")}")` } : undefined}>{item.image_url ? null : <SidebarIcon name="image" />}</span>
                     : kind === "category" ? <span className="mh-entry-thumb" style={swatch(item.soft)}><SidebarIcon name="layers" /></span> : null}
                   <div className="mh-entry-body"><b>{label}</b>
-                    {(kind === "banner" || kind === "promotion") && item.subtitle ? <small>{item.subtitle}</small> : null}
+                    {kind === "promotion" && item.subtitle ? <small>{item.subtitle}</small> : null}
                     <ul className="mh-chips">
                       <li>{detail}</li>
                       {item.tag ? <li data-tone="blue">{item.tag}</li> : null}
@@ -177,12 +178,13 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
                       <label>Đến<input type="datetime-local" name="end_at" defaultValue={inputTime(item.end_at)} /></label>
                     </div>
                     <button type="submit" className="content-primary">Lưu lịch</button></form></details>}
-                {(kind === "banner" || kind === "category" || kind === "promotion") && <details className="mh-entry-edit"><summary><SidebarIcon name="pencil" />Sửa</summary>
+                {kind === "category" && <CategoryEditor sectionId={section.id} item={item} categories={categories} saveAction={saveItem} />}
+                {kind === "promotion" && <details className="mh-entry-edit"><summary><SidebarIcon name="pencil" />Sửa</summary>
                   <form className="content-form" action={saveItem}><input type="hidden" name="section_id" value={section.id} /><input type="hidden" name="item_id" value={item.id} />
                     <input type="hidden" name="is_active" value={item.is_active ? "on" : "off"} />
-                    <ItemFields kind={kind} item={item} categories={categories} /><button type="submit" className="content-primary">Lưu</button></form></details>}
+                    <PromotionFields item={item} categories={categories} /><button type="submit" className="content-primary">Lưu</button></form></details>}
               </li>;
-            })}</ol> : <div className="mh-empty-state"><SidebarIcon name={kindIcons[type?.kind ?? "store"] ?? "layers"} /><b>Chưa có {kind === "product" ? "món" : kind === "store" ? "quán" : kind === "banner" ? "banner" : kind === "promotion" ? "chiến dịch" : "danh mục"} nào</b><span>{kind === "product" || kind === "store" ? "Tìm và thêm ở ô bên dưới." : "Bấm \u201cThêm\u201d bên dưới để tạo."}</span></div>}
+            })}</ol> : <div className="mh-empty-state"><SidebarIcon name={kindIcons[type?.kind ?? "store"] ?? "layers"} /><b>Chưa có {kind === "product" ? "món" : kind === "store" ? "quán" : kind === "promotion" ? "chiến dịch" : "danh mục"} nào</b><span>{kind === "product" || kind === "store" ? "Tìm và thêm ở ô bên dưới." : "Bấm \u201cThêm\u201d bên dưới để tạo."}</span></div>}
   
             {(kind === "product" || kind === "store") ? <>
               <div className="mh-picker"><form className="content-form mh-search" method="get" action="#items">
@@ -196,8 +198,8 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
                     {kind === "product" ? <input type="hidden" name="product_id" value={String(hit.id)} /> : <input type="hidden" name="store_slug" value={String(hit.slug)} />}
                     <button type="submit" className="mh-add"><SidebarIcon name="plus" />Thêm</button></form></li>;
               })}</ul> : <p className="mh-empty">Không tìm thấy &ldquo;{term}&rdquo; trong các {kind === "product" ? "món đang bán" : "quán đang hoạt động"}.</p>)}
-            </div></> : <details className="mh-entry-new" open={!items.length}><summary><SidebarIcon name="plus" />Thêm {kind === "banner" ? "banner" : kind === "promotion" ? "chiến dịch" : "danh mục"}</summary>
-              <form className="content-form" action={saveItem}><input type="hidden" name="section_id" value={section.id} /><ItemFields kind={kind} categories={categories} />
+            </div></> : kind === "category" ? <CategoryEditor sectionId={section.id} categories={categories} saveAction={saveItem} /> : <details className="mh-entry-new" open={!items.length}><summary><SidebarIcon name="plus" />Thêm {kind === "promotion" ? "chiến dịch" : "danh mục"}</summary>
+              <form className="content-form" action={saveItem}><input type="hidden" name="section_id" value={section.id} /><PromotionFields categories={categories} />
                 <button type="submit" className="content-primary">Thêm</button></form></details>}
           </section>}
 
@@ -227,6 +229,7 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
 
         <section className="mh-block">
           <div className="mh-block-head"><span><SidebarIcon name="layoutTop" /></span><div><h2>Giao diện</h2><p>Cách mục được vẽ trên trang chủ.</p></div></div>
+          <h3 className="mh-group-title">Bố cục</h3>
           <div className="content-pair">
             <label>Kiểu hiển thị<select name="layout_type" defaultValue={section.layout_type}>
               {layoutsFor[type.kind].map((value) => <option key={value} value={value}>{layoutTypes[value]}</option>)}</select></label>
@@ -234,13 +237,15 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
               {sourcesFor[section.section_type].map((value) => <option key={value} value={value}>{dataSources[value]}</option>)}</select></label>
           </div>
           <div className="content-pair">
-            <label>Số mục tối đa<input name="item_limit" type="number" min={1} max={100} required defaultValue={section.item_limit} /></label>
-            <label>Số mục tối thiểu để hiện<input name="minimum_items" type="number" min={0} max={100} required defaultValue={section.minimum_items} /></label>
+            <label>Số mục tối đa<input name="item_limit" type="number" min={1} max={100} required defaultValue={section.item_limit} /><small>App hiện nhiều nhất bấy nhiêu mục.</small></label>
+            <label>Số mục tối thiểu để hiện<input name="minimum_items" type="number" min={0} max={100} required defaultValue={section.minimum_items} /><small>Ít hơn số này thì mục được ẩn.</small></label>
           </div>
+          <h3 className="mh-group-title">Màu sắc</h3>
           <div className="content-pair">
-            <label>Màu nền<span className="mh-color"><i style={swatch(section.background_color)} /><input name="background_color" maxLength={7} defaultValue={section.background_color ?? ""} placeholder="#EEF4FF" /></span></label>
-            <label>Màu chữ<span className="mh-color"><i style={swatch(section.text_color)} /><input name="text_color" maxLength={7} defaultValue={section.text_color ?? ""} placeholder="#0F172A" /></span></label>
+            <ColorField label="Màu nền" name="background_color" defaultValue={section.background_color} placeholder="#EEF4FF" />
+            <ColorField label="Màu chữ" name="text_color" defaultValue={section.text_color} placeholder="#0F172A" />
           </div>
+          <h3 className="mh-group-title">Hiển thị</h3>
           <div className="mh-switches">
             <label className="mh-switch"><input type="checkbox" name="hide_if_empty" defaultChecked={section.hide_if_empty} /><span><b>Ẩn khi không có dữ liệu</b><small>Không để lại khoảng trống trên app.</small></span></label>
             <label className="mh-switch"><input type="checkbox" name="show_view_all" defaultChecked={section.show_view_all} /><span><b>Nút &ldquo;Xem tất cả&rdquo;</b><small>Hiện ở góc phải tiêu đề mục.</small></span></label>

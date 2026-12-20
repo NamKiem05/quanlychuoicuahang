@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState, type ChangeEvent } from "react";
+import { ImagePreview } from "@/components/ui/image-field";
 import {
   themeBlocks, themePageInNavigation, themePageKinds, type PageKind, type ThemePage,
 } from "@/lib/theme-pages";
@@ -84,6 +85,7 @@ export function ThemePageFields({ target, page, unavailable, disabledComponents 
         <label>Tiêu đề Open Graph <input name="ogTitle" maxLength={100} value={values.ogTitle} onChange={change} /></label>
         <label>Mô tả Open Graph <textarea name="ogDescription" maxLength={240} value={values.ogDescription} onChange={change} /></label>
         <label>Ảnh Open Graph (HTTPS) <input type="url" name="ogImage" pattern="https://.+" maxLength={2048} value={values.ogImage} onChange={change} /></label>
+        {values.ogImage.trim() ? <ImagePreview src={values.ogImage} alt="Ảnh Open Graph" ratio="1.91 / 1" /> : null}
         <label><input type="checkbox" name="noindex" value="yes" checked={noindex} onChange={event => setNoindex(event.target.checked)} /> Yêu cầu công cụ tìm kiếm bỏ qua trang</label>
       </div>
       <div className="page-template-preview" aria-label="Xem trước đoạn kết quả tìm kiếm">

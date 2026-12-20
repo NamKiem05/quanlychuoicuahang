@@ -3,7 +3,7 @@
 
 /* Summary cards */
 .sa-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
-.sa-stat { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 16px 18px; border: 1px solid #e3ebf5; border-radius: 14px; background: #fff; box-shadow: 0 6px 24px #1c40600b; }
+.sa-stat { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 16px 18px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .sa-stat-icon { display: grid; flex: 0 0 48px; width: 48px; height: 48px; place-items: center; border-radius: 50%; background: var(--sa-soft); color: var(--sa-ink); }
 .sa-stat-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sa-stat > div { display: grid; gap: 2px; min-width: 0; }
@@ -20,20 +20,20 @@
 
 /* Toolbar */
 .sa-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
-.sa-toolbar select, .sa-search { height: 40px; border: 1px solid #d6e1ef; border-radius: 10px; background: #fff; color: #1f3452; font: inherit; font-size: 13px; }
+.sa-toolbar select, .sa-search { height: 40px; border: 1px solid #d6e1ef; border-radius: 6px; background: #fff; color: #1f3452; font: inherit; font-size: 13px; }
 .sa-toolbar select { max-width: 230px; padding: 0 10px; }
 .sa-search { display: flex; flex: 1 1 300px; align-items: center; gap: 8px; padding: 0 12px; }
 .sa-search > span[aria-hidden] { color: #7a8ca3; font-size: 18px; }
 .sa-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
 .sa-search:focus-within, .sa-toolbar select:focus-visible { outline: 2px solid #1d5fd1; outline-offset: 1px; }
-.sa-toolbar button { height: 40px; padding: 0 20px; border: 0; border-radius: 10px; background: #1d5fd1; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.sa-toolbar button { height: 40px; padding: 0 20px; border: 0; border-radius: 6px; background: #1d5fd1; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .sa-toolbar button:hover { background: #174fb0; }
 .sa-clear { color: #1d5fd1; font-size: 13px; }
 
 /* Table + detail panel */
 .sa-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .sa-layout.has-detail { grid-template-columns: minmax(0, 1fr) 340px; }
-.sa-table-card, .sa-detail { border: 1px solid #e3ebf5; border-radius: 14px; background: #fff; box-shadow: 0 6px 24px #1c40600b; }
+.sa-table-card, .sa-detail { border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .sa-table-card { overflow: hidden; }
 .sa-table-card > .security-empty, .sa-table-card > .security-note { margin: 18px; }
 .sa-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -86,7 +86,7 @@
 .sa-detail-icon { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #6c45c9; color: #fff; font-size: 13px; font-style: italic; font-weight: 800; }
 .sa-detail h2 { margin: 0; color: #172f4f; font-size: 16px; font-weight: 750; }
 .sa-detail-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #24395a; font-size: 13px; font-variant-numeric: tabular-nums; }
-.sa-detail-person { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: #f5f8fc; }
+.sa-detail-person { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 8px; background: #f5f8fc; }
 .sa-detail-person > div { display: grid; gap: 1px; min-width: 0; }
 .sa-detail-person small { color: #6a7c92; font-size: 11px; }
 .sa-detail-person b { color: #172f4f; font-size: 14px; }
@@ -102,7 +102,7 @@
 .sa-detail-extra dl > div { grid-template-columns: 110px minmax(0, 1fr); align-items: baseline; gap: 8px; }
 .sa-mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px !important; font-weight: 500 !important; }
 .sa-wrap { word-break: break-all; }
-.sa-detail-close { justify-self: end; padding: 9px 22px; border-radius: 10px; background: #6c45c9; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+.sa-detail-close { justify-self: end; padding: 9px 22px; border-radius: 6px; background: #6c45c9; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
 .sa-detail-close:hover { background: #5a37ad; }
 
 @media (max-width: 1280px) {

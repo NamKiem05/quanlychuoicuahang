@@ -5,13 +5,13 @@
 .oo-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 16px; }
 .oo-columns[data-single] { grid-template-columns: minmax(0, 720px); }
 .oo-hint { flex-basis: 100%; color: var(--to-muted); font-size: 12.5px; text-align: right; }
-.oo-column { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--to-line); border-radius: 16px; background: var(--to-soft); }
+.oo-column { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--to-line); border-radius: 8px; background: var(--to-soft); }
 .oo-column-head { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; }
 .oo-column-head h2 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
 .oo-column-head small { grid-column: 1 / -1; color: var(--to-muted); font-size: 12.5px; }
 .oo-count { display: inline-grid; min-width: 28px; height: 26px; place-items: center; padding: 0 8px; border-radius: 999px; background: #fff; border: 1px solid var(--to-line); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .oo-column[data-column="new"] .oo-count { border-color: #f1c779; background: var(--to-amber-soft); color: #8a5310; }
-.oo-column-empty { margin: 0; padding: 18px 10px; border: 1px dashed #cbd7e6; border-radius: 12px; color: var(--to-muted); font-size: 13px; text-align: center; }
+.oo-column-empty { margin: 0; padding: 18px 10px; border: 1px dashed #cbd7e6; border-radius: 8px; color: var(--to-muted); font-size: 13px; text-align: center; }
 .oo-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 
 .oo-money { margin-top: 16px; border-color: #f3d7a3; background: #fffaf0; }
@@ -32,14 +32,14 @@
 .oo-tag.is-pickup { background: #f1ecfd; color: #5a3cb8; }
 .oo-tag.is-payment[data-paid] { background: var(--to-green-soft); color: var(--to-green); }
 .oo-options { display: block; color: var(--to-muted); font-size: 12px; font-weight: 500; }
-.oo-request { display: grid; gap: 8px; padding: 10px; border-radius: 10px; background: #fff4e5; color: #7a4f0b; font-size: 13px; }
+.oo-request { display: grid; gap: 8px; padding: 10px; border-radius: 6px; background: #fff4e5; color: #7a4f0b; font-size: 13px; }
 .oo-request p { display: flex; align-items: flex-start; gap: 6px; margin: 0; }
 .oo-request svg { width: 15px; height: 15px; margin-top: 1px; }
 .oo-request > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .oo-money-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: #8a5310; font-size: 13px; font-weight: 600; }
 .oo-money-note svg { width: 15px; height: 15px; margin-top: 1px; }
 .oo-card form { margin: 0; }
-.oo-card .order-details-trigger { min-height: 36px; padding: 0 14px; border: 1px solid var(--to-line); border-radius: 10px; background: #fff; color: var(--to-ink); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.oo-card .order-details-trigger { min-height: 36px; padding: 0 14px; border: 1px solid var(--to-line); border-radius: 6px; background: #fff; color: var(--to-ink); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .oo-card .order-details-trigger:hover { border-color: #b9c8dc; background: var(--to-soft); }
 
 @media (max-width: 1180px) {
@@ -56,10 +56,10 @@
 /* Phone: the three columns become tabs (radio buttons before .oo-tabs choose the column shown). */
 .oo-tabs { display: none; }
 @media (max-width: 760px) {
-  .oo-board[data-tabs] .oo-tabs { position: sticky; top: 8px; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px; padding: 4px; border: 1px solid var(--to-line); border-radius: 14px; background: #fff; box-shadow: 0 6px 16px #17325a12; }
-  .oo-tabs label { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 6px; border-radius: 10px; color: var(--to-muted); font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+  .oo-board[data-tabs] .oo-tabs { position: sticky; top: 8px; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px; padding: 4px; border: 1px solid var(--to-line); border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
+  .oo-tabs label { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 6px; border-radius: 6px; color: var(--to-muted); font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
   .oo-tab-count { display: grid; min-width: 20px; height: 20px; padding: 0 6px; place-items: center; border-radius: 999px; background: var(--to-soft); color: var(--to-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
-  .oo-tab-count[data-has] { background: #dc2626; box-shadow: 0 2px 6px #dc262640; color: #fff; }
+  .oo-tab-count[data-has] { background: #dc2626; box-shadow: var(--ui-shadow-sm); color: #fff; }
   .oo-board:has(#oo-tab-new:checked) .oo-tabs [data-tab="new"],
   .oo-board:has(#oo-tab-working:checked) .oo-tabs [data-tab="working"],
   .oo-board:has(#oo-tab-handover:checked) .oo-tabs [data-tab="handover"] { background: #1f63d0; color: #fff; }

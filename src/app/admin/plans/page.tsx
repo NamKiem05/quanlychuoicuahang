@@ -6,6 +6,7 @@ import { formatPlanAmount, loadServicePlans, planFeatureLabel, planFeatures, pla
 import { changeServicePlanStatus, saveServicePlan } from "./actions";
 import PlanDialog from "./plan-dialog";
 import "./plans.css";
+import Toast from "@/components/ui/toast";
 
 const notices: Record<string, { text: string; ok?: boolean }> = {
   created: { text: "Đã tạo gói ở trạng thái Bản nháp. Bấm “Mở bán” khi sẵn sàng.", ok: true },
@@ -97,7 +98,7 @@ export default async function AdminPlans({ searchParams }: { searchParams: Promi
       </PlanDialog>}
     </header>
     <p className="plans-notice"><span aria-hidden="true">i</span><span><b>Đổi giá an toàn:</b> quán đã trả tiền giữ nguyên thời hạn, thanh toán đang chờ giữ giá lúc tạo. Giá và chu kỳ mới áp dụng từ lần mua hoặc gia hạn tiếp theo. Gói đã có người mua chỉ ngừng bán được, không xóa được.</span></p>
-    {notice && <p className={notice.ok ? "plans-success" : "admin-error"} role="status">{notice.text}{query.message === "failed" && query.detail && <> Mã lỗi cơ sở dữ liệu: <code>{query.detail.slice(0, 40)}</code></>}</p>}
+    {notice && <Toast message={query.message === "failed" && query.detail ? `${notice.text} Mã lỗi cơ sở dữ liệu: ${query.detail.slice(0, 40)}` : notice.text} variant={notice.ok ? "success" : "error"} />}
     {error && <p className="admin-error" role="alert">Chưa tải được danh mục gói. Cần chạy migration 202611300007_service_plan_catalog.sql.</p>}
 
     {plans.length ? <div className="plans-grid">{plans.map((plan) => {

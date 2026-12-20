@@ -2,7 +2,8 @@
 export const messages: Record<string, string> = {
   created: "Đã thêm mục (bản nháp). Điền thông tin rồi xuất bản.", saved: "Đã lưu vào bản nháp. Khách chưa thấy thay đổi cho tới khi bấm Xuất bản ở trang Trang chủ app.", state: "Đã đổi trạng thái.",
   moved: "Đã đổi thứ tự.", duplicated: "Đã nhân bản thành bản nháp.", deleted: "Đã xóa mục.", ranking: "Đã lưu trọng số xếp hạng.",
-  "item-added": "Đã thêm vào mục.", "item-saved": "Đã lưu.", "item-changed": "Đã cập nhật danh sách chọn tay.",
+  "banner-copied": "Đã tạo bản sao ở cuối danh sách và đặt ở trạng thái ẩn.",
+  "item-added": "Đã thêm vào mục.", "item-saved": "Đã lưu.", "item-changed": "Đã cập nhật danh sách.",
   invalid: "Thông tin chưa hợp lệ.", limits: "Số mục tối đa là 1–100, số tối thiểu không lớn hơn số tối đa.",
   dates: "Thời điểm kết thúc phải sau thời điểm bắt đầu.", json: "Cài đặt riêng phải là JSON dạng đối tượng { … }.",
   radius: "Bán kính là 0,5–50 km.", code: "Mã mục đã được dùng cho mục khác.", target: "Đích đến chưa đúng dạng (xem gợi ý dưới ô).",
@@ -20,4 +21,4 @@ export const messages: Record<string, string> = {
   promotion: "Khuyến mãi cần tiêu đề; ảnh (nếu có) là https:// hoặc tệp tải lên; mô tả tối đa 160, nhãn tối đa 30 ký tự.",
   "business-category": "Không tìm thấy ngành hàng có slug này.",
 };
-export const successMessages = ["created", "saved", "state", "moved", "duplicated", "deleted", "ranking", "item-added", "item-saved", "item-changed", "published", "restored", "restored-partial"];
+export const successMessages = ["banner-copied", "created", "saved", "state", "moved", "duplicated", "deleted", "ranking", "item-added", "item-saved", "item-changed", "published", "restored", "restored-partial"];

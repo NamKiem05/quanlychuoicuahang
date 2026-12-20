@@ -6,6 +6,7 @@ import { invoiceDay, invoiceMoney, invoiceUuid, invoiceVietnamDay, todayInVietna
 import { isPlanCode, loadServicePlans, planByCode } from "@/lib/merchant-plans";
 import IssueInvoiceForm from "./issue-invoice-form";
 import "../invoices.css";
+import Toast from "@/components/ui/toast";
 
 type Candidate = { id: string; plan: string; transfer_code: string; amount_vnd: number; store_name: string | null; store_slug: string | null; customer_name: string };
 function paymentIsEligible(status: string, paidAt: string | null, expiresAt: string | null) {
@@ -40,7 +41,7 @@ export default async function NewInvoice({ searchParams }: { searchParams: Promi
     <Link className="invoice-back" href="/admin/invoices">← Danh sách hóa đơn</Link>
     <section className="invoice-card"><h1>Phát hành hóa đơn dịch vụ</h1>
       <p>Chọn yêu cầu đăng ký, gia hạn hoặc nâng cấp đã có. Giá được lấy từ yêu cầu thanh toán gốc.</p>
-      {query.message && <p className="admin-error" role="alert">Không phát hành được. Bạn hãy kiểm tra ngày, dữ liệu nhập và trạng thái giao dịch.</p>}
+      {query.message && <Toast message="Không phát hành được. Bạn hãy kiểm tra ngày, dữ liệu nhập và trạng thái giao dịch." variant="error" />}
       {!id && <>
         <form className="invoice-filter-form" action="/admin/invoices/new">
           <label>Cửa hàng hoặc giao dịch<input name="q" defaultValue={term} maxLength={80} placeholder="Tên, slug hoặc mã chuyển khoản" /></label>

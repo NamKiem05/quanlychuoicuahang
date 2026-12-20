@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { defaultPlatformSettings } from "@/lib/platform-settings";
 import "./globals.css";
+import "./ui-foundation.css";
 import LoadingScreen from "../components/ui/loading-screen";
 import { themeScript } from "@/lib/dashboard-theme";
 import { playfair } from "@/lib/fonts";
