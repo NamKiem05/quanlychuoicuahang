@@ -1,6 +1,6 @@
 /* Dashboard: dine-in tables and their QR codes. */
 .tables-page { --tables-ink: #172b22; --tables-muted: #65756c; --tables-line: #e3e8e2; --tables-green: #087647; }
-.tables-alert { margin: 16px 0; padding: 12px 14px; border: 1px solid #f0d2c7; border-radius: 10px; background: #fff5f1; color: #8c3a24; font-size: 14px; }
+.tables-alert { margin: 16px 0; padding: 12px 14px; border: 1px solid #f0d2c7; border-radius: 6px; background: #fff5f1; color: #8c3a24; font-size: 14px; }
 
 .tables-button {
   display: inline-flex;
@@ -9,7 +9,7 @@
   justify-content: center;
   padding: 0 16px;
   border: 1px solid #d6ddd7;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #fff;
   color: var(--tables-ink, #172b22);
   font: inherit;
@@ -35,7 +35,7 @@
   margin-top: 18px;
   padding: 18px 20px;
   border: 1px solid #f1dcb4;
-  border-radius: 14px;
+  border-radius: 8px;
   background: #fffaf0;
 }
 .tables-switch[data-enabled="true"] { border-color: #bfe3cf; background: #f0faf4; }
@@ -47,28 +47,28 @@
 .tables-switch[data-enabled="true"] .tables-switch-state::before { background: #12a05e; box-shadow: 0 0 0 4px #12a05e26; }
 
 /* Cards and forms */
-.tables-card { margin-top: 18px; padding: 20px; border: 1px solid var(--tables-line); border-radius: 14px; background: #fff; }
+.tables-card { margin-top: 18px; padding: 20px; border: 1px solid var(--tables-line); border-radius: 8px; background: #fff; }
 .tables-card h2 { margin: 0 0 14px; color: var(--tables-ink); font-size: 18px; font-weight: 750; }
 .tables-card h2 small { margin-left: 6px; color: var(--tables-muted); font-size: 13px; font-weight: 500; }
 .tables-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(90px, 1fr) auto; align-items: end; gap: 12px; }
 .tables-form label { display: grid; gap: 6px; color: var(--tables-muted); font-size: 13px; font-weight: 600; }
-.tables-form :is(input, select) { width: 100%; min-width: 0; min-height: 40px; padding: 0 11px; border: 1px solid #d6ddd7; border-radius: 9px; background: #fff; color: var(--tables-ink); font: inherit; font-size: 14px; }
+.tables-form :is(input, select) { width: 100%; min-width: 0; min-height: 40px; padding: 0 11px; border: 1px solid #d6ddd7; border-radius: 6px; background: #fff; color: var(--tables-ink); font: inherit; font-size: 14px; }
 .tables-form :is(input, select):focus { border-color: #087647; outline: 3px solid #08764722; }
 .tables-list-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .tables-list-heading h2 { margin: 0; }
-.tables-empty { margin: 0; padding: 26px; border: 1px dashed var(--tables-line); border-radius: 12px; color: var(--tables-muted); text-align: center; font-size: 14px; }
+.tables-empty { margin: 0; padding: 26px; border: 1px dashed var(--tables-line); border-radius: 8px; color: var(--tables-muted); text-align: center; font-size: 14px; }
 
 /* Table tiles */
 .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-.table-tile { display: grid; align-content: start; gap: 12px; padding: 16px; border: 1px solid var(--tables-line); border-radius: 13px; background: #fcfdfc; }
+.table-tile { display: grid; align-content: start; gap: 12px; padding: 16px; border: 1px solid var(--tables-line); border-radius: 8px; background: #fcfdfc; }
 .table-tile[data-active="false"] { background: #f6f7f6; }
 .table-tile[data-active="false"] .table-tile-qr { opacity: .35; }
-.table-tile-qr { display: grid; place-items: center; padding: 8px; border-radius: 10px; background: #fff; }
+.table-tile-qr { display: grid; place-items: center; padding: 8px; border-radius: 6px; background: #fff; }
 .table-tile-qr svg { display: block; width: 100%; max-width: 132px; height: auto; }
 .table-tile-body { display: grid; gap: 3px; }
 .table-tile-body strong { color: var(--tables-ink); font-size: 16px; }
 .table-tile-body span { color: var(--tables-muted); font-size: 13px; }
-.table-tile-body .table-tile-status { justify-self: start; margin-top: 4px; padding: 2px 9px; border-radius: 999px; background: #e3f5ea; color: #0b6a40; font-size: 12px; font-weight: 700; }
+.table-tile-body .table-tile-status { justify-self: start; margin-top: 4px; padding: 2px 9px; border-radius: 4px; background: #e3f5ea; color: #0b6a40; font-size: 12px; font-weight: 700; }
 .table-tile-body .table-tile-status.is-off { background: #eceeec; color: #636d67; }
 .table-tile-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
 
@@ -88,7 +88,7 @@
   gap: 6px;
   padding: 22px 18px;
   border: 2px solid #172b22;
-  border-radius: 16px;
+  border-radius: 8px;
   background: #fff;
   color: #172b22;
   text-align: center;
@@ -110,12 +110,12 @@
 
 /* "+ Thêm bàn" dialog. Tailwind's preflight sets margin: 0 on dialog, so it is centred with margin: auto. */
 .tables-list-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.tables-dialog { position: fixed; inset: 0; width: min(440px, calc(100vw - 24px)); height: fit-content; max-height: calc(100dvh - 32px); margin: auto; padding: 22px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 24px 60px rgba(15, 23, 42, .3); color: #172b22; overflow: auto; }
+.tables-dialog { position: fixed; inset: 0; width: min(440px, calc(100vw - 24px)); height: fit-content; max-height: calc(100dvh - 32px); margin: auto; padding: 22px; border: 0; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-overlay); color: #172b22; overflow: auto; }
 .tables-dialog::backdrop { background: rgba(15, 23, 42, .5); }
 .tables-dialog h2 { margin: 0 40px 4px 0; font-size: 19px; font-weight: 750; }
 .tables-dialog > p { margin: 0 0 16px; color: #65756c; font-size: 13.5px; line-height: 1.5; }
 .tables-dialog h2 + form { margin-top: 16px; }
-.tables-dialog-close { position: absolute; top: 14px; right: 14px; display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 10px; background: #eef3ef; color: #172b22; font-size: 22px; line-height: 1; cursor: pointer; }
+.tables-dialog-close { position: absolute; top: 14px; right: 14px; display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 6px; background: #eef3ef; color: #172b22; font-size: 22px; line-height: 1; cursor: pointer; }
 .tables-dialog-close:hover { background: #e0e9e2; }
 .tables-dialog .tables-form-dialog { grid-template-columns: minmax(0, 1fr) 110px; gap: 14px 12px; --tables-muted: #65756c; --tables-ink: #172b22; }
 /* React puts hidden inputs first in a form with a server action, so the wide field is marked by class, not :first-child. */

@@ -27,6 +27,8 @@ import RetailBrandFields from "./retail-brand-fields";
 import RetailHeaderCart from "@/components/storefront/retail-header-cart";
 import ThemeHeader from "@/components/storefront/theme-header";
 import RetailCartIconFields from "./retail-cart-icon-fields";
+import { ImagePreview } from "@/components/ui/image-field";
+import { themeImagePublicUrl } from "@/lib/theme-pages";
 import { bannerPartLabels, bannerPosition, productCardLabels, type BannerDevice, type BannerPart, type BannerPoint, type ProductCardPart } from "@/lib/theme-pages";
 import BlockAppearanceFields from "./block-appearance-fields";
 import RetailCart, { type CartPreviewPanel, type CartPreviewSelection } from "@/components/retail/retail-cart";
@@ -998,6 +1000,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
           <label>Ảnh nội dung <input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={event => {
             const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void upload(file);
           }} /></label>
+          {selected.image && <ImagePreview src={themeImagePublicUrl(selected.image)} alt="Ảnh nội dung" />}
           {selected.image && <button type="button" disabled={uploading} onClick={() => editBlock({ image: undefined })}>Gỡ ảnh</button>}
           {uploadMessage && <p role="status">{uploadMessage}</p>}
         </>}

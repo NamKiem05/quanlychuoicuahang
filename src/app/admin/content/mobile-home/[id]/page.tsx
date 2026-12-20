@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import SidebarIcon, { type SidebarIconName } from "@/components/ui/sidebar-icon";
+import { ImageField as SharedImageField } from "@/components/ui/image-field";
+import { ColorField } from "../color-field";
 import { vietnamProvinces } from "@/lib/vietnam-provinces";
 import {
   appRoutes, audiences, dataSources, inputTime, itemColumns, layoutsFor, layoutTypes, sectionColumns,
@@ -37,14 +39,8 @@ type BusinessCategory = { name: string; slug: string };
 
 /** Image: a file uploaded to platform-assets, or an https link. */
 function ImageField({ value }: { value?: string | null }) {
-  return <div className="mh-image-field">
-    {value ? <span className="mh-image-now" style={{ backgroundImage: `url("${value.replace(/["\\]/g, "")}")` }} /> : null}
-    <div>
-      <label>Tải ảnh lên<input type="file" name="image_file" accept="image/png,image/jpeg,image/webp" />
-        <small>PNG, JPG hoặc WebP, tối đa 2 MB, rộng từ 800 px, ảnh ngang (3:2 đến 4:1).</small></label>
-      <label>Hoặc link ảnh (https://)<input name="image_url" maxLength={1000} defaultValue={value ?? ""} placeholder="https://…/banner.jpg" /></label>
-    </div>
-  </div>;
+  return <SharedImageField label="Ảnh" fileName="image_file" urlName="image_url" defaultUrl={value} ratio="2 / 1" urlPlaceholder="https://…/banner.jpg"
+    hint="PNG, JPG hoặc WebP, tối đa 2 MB, rộng từ 800 px, ảnh ngang (3:2 đến 4:1)." />;
 }
 
 /** Where tapping goes: a type and a value (slug, keyword, link…). */
@@ -235,6 +231,7 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
 
         <section className="mh-block">
           <div className="mh-block-head"><span><SidebarIcon name="layoutTop" /></span><div><h2>Giao diện</h2><p>Cách mục được vẽ trên trang chủ.</p></div></div>
+          <h3 className="mh-group-title">Bố cục</h3>
           <div className="content-pair">
             <label>Kiểu hiển thị<select name="layout_type" defaultValue={section.layout_type}>
               {layoutsFor[type.kind].map((value) => <option key={value} value={value}>{layoutTypes[value]}</option>)}</select></label>
@@ -242,13 +239,15 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
               {sourcesFor[section.section_type].map((value) => <option key={value} value={value}>{dataSources[value]}</option>)}</select></label>
           </div>
           <div className="content-pair">
-            <label>Số mục tối đa<input name="item_limit" type="number" min={1} max={100} required defaultValue={section.item_limit} /></label>
-            <label>Số mục tối thiểu để hiện<input name="minimum_items" type="number" min={0} max={100} required defaultValue={section.minimum_items} /></label>
+            <label>Số mục tối đa<input name="item_limit" type="number" min={1} max={100} required defaultValue={section.item_limit} /><small>App hiện nhiều nhất bấy nhiêu mục.</small></label>
+            <label>Số mục tối thiểu để hiện<input name="minimum_items" type="number" min={0} max={100} required defaultValue={section.minimum_items} /><small>Ít hơn số này thì mục được ẩn.</small></label>
           </div>
+          <h3 className="mh-group-title">Màu sắc</h3>
           <div className="content-pair">
-            <label>Màu nền<span className="mh-color"><i style={swatch(section.background_color)} /><input name="background_color" maxLength={7} defaultValue={section.background_color ?? ""} placeholder="#EEF4FF" /></span></label>
-            <label>Màu chữ<span className="mh-color"><i style={swatch(section.text_color)} /><input name="text_color" maxLength={7} defaultValue={section.text_color ?? ""} placeholder="#0F172A" /></span></label>
+            <ColorField label="Màu nền" name="background_color" defaultValue={section.background_color} placeholder="#EEF4FF" />
+            <ColorField label="Màu chữ" name="text_color" defaultValue={section.text_color} placeholder="#0F172A" />
           </div>
+          <h3 className="mh-group-title">Hiển thị</h3>
           <div className="mh-switches">
             <label className="mh-switch"><input type="checkbox" name="hide_if_empty" defaultChecked={section.hide_if_empty} /><span><b>Ẩn khi không có dữ liệu</b><small>Không để lại khoảng trống trên app.</small></span></label>
             <label className="mh-switch"><input type="checkbox" name="show_view_all" defaultChecked={section.show_view_all} /><span><b>Nút &ldquo;Xem tất cả&rdquo;</b><small>Hiện ở góc phải tiêu đề mục.</small></span></label>

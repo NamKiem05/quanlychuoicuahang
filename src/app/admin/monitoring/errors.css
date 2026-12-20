@@ -1,8 +1,8 @@
 /* Error monitoring: status tabs and error-group rows (built on overview.css tokens). */
 .mon-err-tabs { display: flex; gap: 6px; margin: 4px 0 8px; overflow-x: auto; scrollbar-width: none; }
 .mon-err-tabs::-webkit-scrollbar { display: none; }
-.mon-err-tabs a { display: inline-flex; flex: none; align-items: center; gap: 7px; height: 34px; padding: 0 6px 0 12px; border: 1px solid var(--mon-line); border-radius: 99px; color: var(--mon-ink); font-size: 13px; font-weight: 650; text-decoration: none; }
-.mon-err-tabs a > span { min-width: 22px; padding: 2px 7px; border-radius: 99px; background: var(--mon-plane); color: var(--mon-ink-2); font-size: 11.5px; text-align: center; }
+.mon-err-tabs a { display: inline-flex; flex: none; align-items: center; gap: 7px; height: 34px; padding: 0 6px 0 12px; border: 1px solid var(--mon-line); border-radius: 4px; color: var(--mon-ink); font-size: 13px; font-weight: 650; text-decoration: none; }
+.mon-err-tabs a > span { min-width: 22px; padding: 2px 7px; border-radius: 4px; background: var(--mon-plane); color: var(--mon-ink-2); font-size: 11.5px; text-align: center; }
 .mon-err-tabs a:hover { border-color: #b6cfee; }
 .mon-err-tabs a[aria-current] { border-color: var(--mon-ink); background: var(--mon-ink); color: #fff; }
 .mon-err-tabs a[aria-current] > span { background: rgb(255 255 255 / 20%); color: #fff; }

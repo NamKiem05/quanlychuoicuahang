@@ -52,13 +52,16 @@ test("the shared Inspector renders selected fields and omits unavailable tabs", 
       if (context.parentURL === target.href && specifier.startsWith("@/lib/")) {
         return nextResolve(new URL(`../src/lib/${specifier.slice(6)}.ts`, import.meta.url).href, context);
       }
+      if (context.parentURL === target.href && specifier.startsWith("@/components/ui/")) {
+        return nextResolve(new URL(`../src/components/ui/${specifier.slice(16)}.tsx`, import.meta.url).href, context);
+      }
       return nextResolve(specifier, context);
     },
     load(url, context, nextLoad) {
       // Stylesheets are handled by the bundler in the app; they have no exports to test.
       if (url.endsWith(".css")) return { format: "module", source: "", shortCircuit: true };
-      if (url !== target.href) return nextLoad(url, context);
-      const { outputText } = ts.transpileModule(readFileSync(target, "utf8"), {
+      if (url !== target.href && !(url.startsWith(new URL("../src/components/ui/", import.meta.url).href) && url.endsWith(".tsx"))) return nextLoad(url, context);
+      const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
         compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext },
       });
       return { format: "module", source: outputText, shortCircuit: true };

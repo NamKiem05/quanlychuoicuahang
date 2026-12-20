@@ -33,7 +33,7 @@
   min-height: 2.75rem;
   max-width: 100%;
   border: 1px solid var(--field-edge);
-  border-radius: .625rem;
+  border-radius: 6px;
   padding: .625rem .75rem;
   background-color: white;
   color: #21364b;
@@ -60,8 +60,8 @@
   box-sizing: border-box;
   padding: 1.5rem;
   border: 1px solid var(--theme-edge);
-  border-radius: 1rem;
-  box-shadow: 0 20px 70px #16283d33;
+  border-radius: 8px;
+  box-shadow: var(--ui-shadow-overlay);
 }
 
 [data-merchant-theme-workspace] .version-dialog .theme-studio-tools {

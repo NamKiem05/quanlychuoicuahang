@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { ImagePreview } from "@/components/ui/image-field";
 import ThemeCover from "@/components/ui/theme-cover";
 import {
   initialThemeVersion, proposeThemeSlug, themeCreationMethods, validCreationSlug,
@@ -99,7 +100,9 @@ export default function ThemeCreationWizard({ categories, source }: { categories
         {!categories.length && <p>Chưa có danh mục. <Link href="/admin/business-categories">Mở Quản lý ngành hàng</Link></p>}
         <label>Mô tả<textarea maxLength={1000} value={summary} onChange={event => setSummary(event.target.value)} /></label>
         <label>URL thumbnail (tùy chọn)<input type="url" maxLength={2048} value={thumbnail} onChange={event => setThumbnail(event.target.value)} /></label>
+        {thumbnail.trim() ? <ImagePreview src={thumbnail} alt="Thumbnail" ratio="16 / 10" /> : null}
         <label>URL ảnh xem trước (tùy chọn)<input type="url" maxLength={2048} value={image} onChange={event => setImage(event.target.value)} /></label>
+        {image.trim() ? <ImagePreview src={image} alt="Ảnh xem trước" ratio="16 / 10" /> : null}
       </fieldset>
       <button className="theme-primary" type="submit" disabled={checking || !categories.length}>{checking ? "Đang kiểm tra…" : "Tiếp tục"}</button>
     </form>}

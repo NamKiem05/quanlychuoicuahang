@@ -4,7 +4,7 @@
   margin: 16px 0;
   padding: clamp(14px, 2vw, 24px);
   border: 1px solid #dfe6f0;
-  border-radius: 14px;
+  border-radius: 8px;
   background: #fff;
   color: #17243a;
 }
@@ -37,7 +37,7 @@
   display: grid;
   gap: 5px;
   padding: 12px 16px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #f3f6fb;
 }
 
@@ -45,11 +45,11 @@
 .overview-revenue-summary span { color: #52637b; font-size: 13px; }
 .overview-revenue-summary strong { font-size: clamp(20px, 2.5vw, 30px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .overview-revenue-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 22px; }
-.overview-revenue-metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 5px 8px; padding: 12px; border: 1px solid #dfe6f0; border-radius: 12px; background: #f8fafd; }
+.overview-revenue-metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 5px 8px; padding: 12px; border: 1px solid #dfe6f0; border-radius: 8px; background: #f8fafd; }
 .overview-revenue-metric > span:first-child { color: #44566e; font-size: 13px; }
 .overview-revenue-metric strong { grid-column: 1 / -1; font-size: clamp(18px, 2.5vw, 27px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .overview-revenue-metric small { grid-column: 1 / -1; color: #52637b; font-size: 12.5px; }
-.overview-revenue-change { padding: 2px 6px; border-radius: 999px; background: #e9eef5; color: #44566e; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.overview-revenue-change { padding: 2px 6px; border-radius: 4px; background: #e9eef5; color: #44566e; font-size: 11px; font-weight: 600; white-space: nowrap; }
 .overview-revenue-change[data-tone="positive"] { background: #d8f3e4; color: #14603b; }
 .overview-revenue-change[data-tone="negative"] { background: #fbe5e3; color: #913c36; }
 .overview-revenue-chartTitle { margin: 0 0 10px; font-size: 14px; font-weight: 650; }
@@ -85,13 +85,13 @@
 .overview-revenue-plot:has(.overview-revenue-column:is(:hover, :focus-visible)) .overview-revenue-column:not(:hover, :focus-visible) .overview-revenue-bar { opacity: .45; }
 
 .overview-revenue-peak { position: absolute; z-index: 0; padding: 2px 7px; border-radius: 6px; background: var(--rev-surface); color: #17243a; font-size: 11.5px; font-weight: 700;
-  font-variant-numeric: tabular-nums; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); pointer-events: none; box-shadow: 0 1px 3px rgb(23 36 58 / 14%); }
+  font-variant-numeric: tabular-nums; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); pointer-events: none; box-shadow: var(--ui-shadow-sm); }
 .overview-revenue-plot:has(.overview-revenue-column:is(:hover, :focus-visible)) .overview-revenue-peak { opacity: 0; }
 .overview-revenue-peak[data-edge="start"] { transform: translate(-12px, calc(-100% - 10px)); }
 .overview-revenue-peak[data-edge="end"] { transform: translate(calc(-100% + 12px), calc(-100% - 10px)); }
 
 .overview-revenue-tooltip { position: absolute; top: var(--point-y); left: 50%; z-index: 3; display: none; gap: 4px; min-width: 150px; padding: 8px 11px;
-  border-radius: 9px; background: #17243a; color: #fff; font-size: 12px; text-align: left; white-space: nowrap; box-shadow: 0 10px 24px rgb(23 36 58 / 22%);
+  border-radius: 6px; background: #17243a; color: #fff; font-size: 12px; text-align: left; white-space: nowrap; box-shadow: var(--ui-shadow-overlay);
   transform: translate(-50%, calc(-100% - 14px)); pointer-events: none; }
 .overview-revenue-tooltip > span:first-child { color: #b8c6da; }
 .overview-revenue-tooltip strong { font-size: 13.5px; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,236 @@
+/* ==========================================================================
+   GrowDesk UI foundation: design tokens and shared components of the admin and merchant
+   dashboards. Loaded by the root layout after globals.css.
+
+   Tokens use the --ui- prefix (storefront themes own --gd-*). Components are opt-in classes
+   (.ui-btn, .ui-input, .ui-field, .ui-table, .ui-badge, .ui-alert, .ui-card, .ui-image), so
+   storefronts and pages that are not converted yet keep their look.
+
+   Radius: 4px small controls, 6px inputs and buttons, 8px cards and menus, 10px dialogs.
+   Shadows: none on cards (borders separate surfaces); only floating layers get --ui-shadow-overlay.
+   ========================================================================== */
+:root {
+  /* Colour */
+  --ui-primary: #2563c9;
+  --ui-primary-hover: #1d52a8;
+  --ui-primary-soft: #eaf1fb;
+  --ui-bg: #f6f8fa;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #f8fafc;
+  --ui-border: #dfe4ea;
+  --ui-border-strong: #c7cfd9;
+  --ui-text: #18212f;
+  --ui-text-2: #4a5568;
+  --ui-text-3: #6b7685;
+  --ui-placeholder: #97a1ae;
+  --ui-success: #237a4b;
+  --ui-success-soft: #e8f4ed;
+  --ui-warning: #a15c07;
+  --ui-warning-soft: #fdf3e1;
+  --ui-danger: #c2362b;
+  --ui-danger-hover: #a52b22;
+  --ui-danger-soft: #fcebea;
+  --ui-info: #2563c9;
+  --ui-info-soft: #eaf1fb;
+  --ui-focus: 0 0 0 3px rgb(37 99 201 / 18%);
+
+  /* Type */
+  --ui-font-xs: 12px;
+  --ui-font-sm: 13px;
+  --ui-font-md: 14px;
+  --ui-font-lg: 16px;
+  --ui-font-xl: 20px;
+  --ui-font-2xl: 24px;
+  --ui-weight-regular: 400;
+  --ui-weight-medium: 500;
+  --ui-weight-semibold: 600;
+  --ui-weight-bold: 700;
+
+  /* Spacing (4px steps) */
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+
+  /* Shape */
+  --ui-radius-xs: 4px;
+  --ui-radius-sm: 6px;
+  --ui-radius-md: 8px;
+  --ui-radius-lg: 10px;
+  --ui-control-height: 40px;
+  --ui-control-height-sm: 32px;
+
+  /* Elevation */
+  --ui-shadow-sm: 0 1px 2px rgb(15 23 42 / 5%);
+  --ui-shadow-overlay: 0 8px 24px rgb(15 23 42 / 12%);
+}
+html[data-theme="dark"]:is(:has(.admin-platform-shell), :has(.merchant-dashboard-shell)) {
+  --ui-primary: #5b9bf0;
+  --ui-primary-hover: #78adf3;
+  --ui-primary-soft: #1b3156;
+  --ui-bg: #0b1220;
+  --ui-surface: #111a2b;
+  --ui-surface-2: #17223a;
+  --ui-border: #24324a;
+  --ui-border-strong: #31415e;
+  --ui-text: #e6edf7;
+  --ui-text-2: #b4c2d6;
+  --ui-text-3: #8496ae;
+  --ui-placeholder: #6b7d95;
+  --ui-success: #5cc68b;
+  --ui-success-soft: #143224;
+  --ui-warning: #e6a84a;
+  --ui-warning-soft: #33260f;
+  --ui-danger: #f07167;
+  --ui-danger-hover: #f48d85;
+  --ui-danger-soft: #3a1714;
+  --ui-info: #5b9bf0;
+  --ui-info-soft: #1b3156;
+  --ui-shadow-sm: none;
+  --ui-shadow-overlay: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+.ui-btn, .ui-input, .ui-select, .ui-textarea, .ui-card, .ui-image, .ui-image *, .ui-image-dialog { box-sizing: border-box; }
+
+/* ---- Buttons ----------------------------------------------------------- */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  min-height: var(--ui-control-height);
+  padding: 0 var(--ui-space-4);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--ui-font-md);
+  font-weight: var(--ui-weight-semibold);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .12s, border-color .12s, color .12s;
+}
+.ui-btn:hover { border-color: var(--ui-text-3); background: var(--ui-surface-2); }
+.ui-btn:focus-visible { outline: none; box-shadow: var(--ui-focus); }
+.ui-btn:disabled, .ui-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.ui-btn[aria-busy="true"] { cursor: progress; }
+.ui-btn svg { width: 16px; height: 16px; flex: none; }
+.ui-btn-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: #fff; }
+.ui-btn-primary:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
+.ui-btn-outline { border-color: var(--ui-primary); background: transparent; color: var(--ui-primary); }
+.ui-btn-outline:hover { background: var(--ui-primary-soft); border-color: var(--ui-primary); }
+.ui-btn-ghost { border-color: transparent; background: transparent; color: var(--ui-text-2); }
+.ui-btn-ghost:hover { border-color: transparent; background: var(--ui-surface-2); color: var(--ui-text); }
+.ui-btn-danger { border-color: var(--ui-danger); background: var(--ui-danger); color: #fff; }
+.ui-btn-danger:hover { border-color: var(--ui-danger-hover); background: var(--ui-danger-hover); }
+.ui-btn-sm { min-height: var(--ui-control-height-sm); padding: 0 var(--ui-space-3); font-size: var(--ui-font-sm); }
+.ui-btn-icon { width: var(--ui-control-height); padding: 0; }
+.ui-btn-icon.ui-btn-sm { width: var(--ui-control-height-sm); }
+
+/* ---- Fields ------------------------------------------------------------ */
+.ui-field { display: grid; gap: 6px; min-width: 0; color: var(--ui-text); font-size: var(--ui-font-sm); font-weight: var(--ui-weight-semibold); }
+.ui-field-required::after, .ui-required::after { content: " *"; color: var(--ui-danger); }
+.ui-hint { color: var(--ui-text-3); font-size: var(--ui-font-xs); font-weight: var(--ui-weight-regular); line-height: 1.5; }
+.ui-error { color: var(--ui-danger); font-size: var(--ui-font-xs); font-weight: var(--ui-weight-medium); line-height: 1.5; }
+.ui-error::before { content: "⚠ "; }
+.ui-input, .ui-select, .ui-textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ui-control-height);
+  padding: 0 var(--ui-space-3);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--ui-font-md);
+  font-weight: var(--ui-weight-regular);
+}
+.ui-textarea { min-height: 96px; padding: 10px var(--ui-space-3); line-height: 1.5; resize: vertical; }
+.ui-input::placeholder, .ui-textarea::placeholder { color: var(--ui-placeholder); }
+.ui-input:hover, .ui-select:hover, .ui-textarea:hover { border-color: var(--ui-text-3); }
+.ui-input:focus, .ui-select:focus, .ui-textarea:focus { outline: none; border-color: var(--ui-primary); box-shadow: var(--ui-focus); }
+.ui-input[aria-invalid="true"], .ui-select[aria-invalid="true"], .ui-textarea[aria-invalid="true"] { border-color: var(--ui-danger); }
+.ui-input:disabled, .ui-select:disabled, .ui-textarea:disabled { background: var(--ui-surface-2); color: var(--ui-text-3); cursor: not-allowed; }
+.ui-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4); }
+.ui-form-grid > .ui-span-full { grid-column: 1 / -1; }
+@media (max-width: 720px) { .ui-form-grid { grid-template-columns: 1fr; } }
+.ui-form-section { display: grid; gap: var(--ui-space-4); padding: var(--ui-space-5) 0; border-top: 1px solid var(--ui-border); }
+.ui-form-section:first-child { border-top: 0; padding-top: 0; }
+.ui-form-section > h3 { margin: 0; color: var(--ui-text); font-size: var(--ui-font-md); font-weight: var(--ui-weight-bold); }
+.ui-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-space-2); padding-top: var(--ui-space-4); border-top: 1px solid var(--ui-border); }
+
+/* ---- Card, badge, alert, table ---------------------------------------- */
+.ui-card { min-width: 0; padding: var(--ui-space-5); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); background: var(--ui-surface); }
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--ui-radius-xs);
+  background: var(--ui-surface-2);
+  color: var(--ui-text-2);
+  font-size: var(--ui-font-xs);
+  font-weight: var(--ui-weight-semibold);
+  line-height: 18px;
+  white-space: nowrap;
+}
+.ui-badge-success { background: var(--ui-success-soft); color: var(--ui-success); }
+.ui-badge-warning { background: var(--ui-warning-soft); color: var(--ui-warning); }
+.ui-badge-danger { background: var(--ui-danger-soft); color: var(--ui-danger); }
+.ui-badge-info { background: var(--ui-info-soft); color: var(--ui-info); }
+.ui-alert { display: flex; gap: var(--ui-space-2); padding: 10px var(--ui-space-3); border: 1px solid currentColor; border-radius: var(--ui-radius-sm); font-size: var(--ui-font-sm); line-height: 1.5; }
+.ui-alert-success { border-color: #b9dcc7; background: var(--ui-success-soft); color: var(--ui-success); }
+.ui-alert-warning { border-color: #f0d3a2; background: var(--ui-warning-soft); color: var(--ui-warning); }
+.ui-alert-danger { border-color: #f0bdb8; background: var(--ui-danger-soft); color: var(--ui-danger); }
+.ui-alert-info { border-color: #c3d6f2; background: var(--ui-info-soft); color: var(--ui-info); }
+.ui-table-wrap { overflow-x: auto; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); background: var(--ui-surface); }
+.ui-table { width: 100%; border-collapse: collapse; font-size: var(--ui-font-sm); }
+.ui-table th { padding: 10px var(--ui-space-3); border-bottom: 1px solid var(--ui-border); background: var(--ui-surface-2); color: var(--ui-text-3); font-size: var(--ui-font-xs); font-weight: var(--ui-weight-semibold); text-align: left; white-space: nowrap; }
+.ui-table td { padding: 12px var(--ui-space-3); border-bottom: 1px solid var(--ui-border); color: var(--ui-text); vertical-align: middle; }
+.ui-table tr:last-child td { border-bottom: 0; }
+.ui-table tbody tr:hover td { background: var(--ui-surface-2); }
+.ui-table .ui-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---- Image field with preview (components/ui/image-field.tsx) ---------- */
+.ui-image { display: grid; gap: var(--ui-space-2); min-width: 0; }
+.ui-image-label { color: var(--ui-text); font-size: var(--ui-font-sm); font-weight: var(--ui-weight-semibold); }
+.ui-image-body { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--ui-space-3); }
+.ui-image-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 160px;
+  aspect-ratio: var(--ui-image-ratio, 16 / 9);
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-2);
+  color: var(--ui-text-3);
+  font-size: var(--ui-font-xs);
+  text-align: center;
+}
+.ui-image-frame[data-shape="square"] { width: 96px; }
+.ui-image-frame img { width: 100%; height: 100%; object-fit: var(--ui-image-fit, cover); }
+.ui-image-frame[data-fit="contain"] img { object-fit: contain; padding: 6px; }
+.ui-image-frame button.ui-image-zoom { position: absolute; inset: 0; border: 0; background: transparent; cursor: zoom-in; }
+.ui-image-frame button.ui-image-zoom:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: -2px; }
+.ui-image-state { padding: var(--ui-space-2); line-height: 1.4; }
+.ui-image-state[data-tone="error"] { color: var(--ui-danger); }
+.ui-image-controls { display: grid; gap: var(--ui-space-2); min-width: 0; }
+.ui-image-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.ui-image-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+@media (max-width: 560px) {
+  .ui-image-body { grid-template-columns: 1fr; }
+  .ui-image-frame, .ui-image-frame[data-shape="square"] { width: 100%; max-width: 320px; }
+}
+.ui-image-dialog { width: min(92vw, 960px); padding: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-lg); background: var(--ui-surface); box-shadow: var(--ui-shadow-overlay); }
+.ui-image-dialog::backdrop { background: rgb(15 23 42 / 55%); }
+.ui-image-dialog header { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); padding: var(--ui-space-3) var(--ui-space-4); border-bottom: 1px solid var(--ui-border); color: var(--ui-text); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.ui-image-dialog img { display: block; max-width: 100%; max-height: 78vh; margin: 0 auto; object-fit: contain; }

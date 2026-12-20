@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { bannerImageProblem, imageInfo } from "@/lib/image-info";
+import { ImageField } from "@/components/ui/image-field";
 import { createClient } from "@/lib/supabase/server";
 import { vietnamProvinces } from "@/lib/vietnam-provinces";
 import { Slots, Submit } from "./controls";
@@ -267,29 +268,14 @@ export default async function FlashBoard({
                       </select>
                     </label>
                     <div className="fs-full fs-banner-field">
-                      <span>
-                        Ảnh banner{" "}
-                        <small>
-                          Không bắt buộc · PNG, JPG hoặc WebP, tối đa 2 MB, ảnh
-                          ngang rộng từ 800 px (nên dùng tỉ lệ 3:1)
-                        </small>
-                      </span>
-                      <label className="fs-upload">
-                        <input
-                          type="file"
-                          name="banner_file"
-                          accept="image/png,image/jpeg,image/webp"
-                        />
-                      </label>
-                      <label>
-                        <small>Hoặc dán link ảnh có sẵn</small>
-                        <input
-                          type="url"
-                          pattern="https://.+"
-                          name="banner"
-                          placeholder="https://…"
-                        />
-                      </label>
+                      <ImageField
+                        label="Ảnh banner"
+                        fileName="banner_file"
+                        urlName="banner"
+                        urlLabel="Hoặc dán link ảnh có sẵn"
+                        ratio="3 / 1"
+                        hint="Không bắt buộc · PNG, JPG hoặc WebP, tối đa 2 MB, ảnh ngang rộng từ 800 px (nên dùng tỉ lệ 3:1)"
+                      />
                     </div>
                   </div>
                 </fieldset>

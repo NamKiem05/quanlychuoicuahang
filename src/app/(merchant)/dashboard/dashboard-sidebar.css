@@ -81,7 +81,7 @@
 
   /* "Sắp có" badges and premium lock */
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-unavailable small {
-    padding: 1px 6px; border-radius: 99px; background: #1e293b; color: var(--sb-muted); font-size: 10.5px; font-weight: 500;
+    padding: 1px 6px; border-radius: 4px; background: #1e293b; color: var(--sb-muted); font-size: 10.5px; font-weight: 500;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-lock { color: var(--sb-muted); }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-lock .admin-sidebar-icon { width: 14px; height: 14px; color: inherit; }
@@ -115,12 +115,20 @@
    Some globals.css rules use !important, hence the few !important here.
    ========================================================================== */
 .merchant-mobile-drawer-backdrop, .merchant-mobile-drawer { display: none; }
+/* Phones: a dish name, table or chip row wider than the screen must not widen the page.
+   Mobile browsers then grow the layout viewport, and the fixed dock and top bar stretch past
+   the screen edge. clip (not hidden) keeps the sticky top bar working. */
+@media (max-width: 760px) {
+  html:has(.merchant-dashboard-shell), html:has(.merchant-dashboard-shell) body { overflow-x: clip; }
+  .merchant-dashboard-shell.admin-platform-shell { max-width: 100%; overflow-x: clip; }
+  .merchant-dashboard-shell.admin-platform-shell main.admin-content { min-width: 0; max-width: 100%; }
+}
 @media (max-width: 760px) {
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar {
     right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); left: 10px;
     width: auto; padding: 5px;
-    border: 1px solid #e6ebf2; border-radius: 22px; background: #fff;
-    box-shadow: 0 12px 32px -6px rgb(15 23 42 / 18%), 0 2px 6px rgb(15 23 42 / 6%);
+    border: 1px solid #e6ebf2; border-radius: 10px; background: #fff;
+    box-shadow: var(--ui-shadow-sm);
     backdrop-filter: none;
   }
   /* As many equal columns as there are items (4 or 5, depending on the role's permissions). */
@@ -129,7 +137,7 @@
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-link {
     position: relative; min-height: 56px; gap: 3px; padding: 5px 0 4px;
-    border-radius: 16px; background: transparent; color: #64748b; box-shadow: none;
+    border-radius: 8px; background: transparent; color: #64748b; box-shadow: none;
     font-size: 11px; font-weight: 600; letter-spacing: -.01em;
     -webkit-tap-highlight-color: transparent; transition: color .15s;
   }
@@ -150,7 +158,7 @@
   /* Pending orders: a red count on the icon's corner, hidden at zero. */
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .merchant-sidebar-order-badge {
     z-index: 1; top: 2px; left: calc(50% + 5px); min-width: 18px; width: auto; height: 18px; padding: 0 4px;
-    border: 2px solid #fff; border-radius: 99px; background: #e11d48; box-shadow: none; color: #fff; font-size: 10px; font-weight: 800;
+    border: 2px solid #fff; border-radius: 4px; background: #e11d48; box-shadow: none; color: #fff; font-size: 10px; font-weight: 800;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .merchant-sidebar-order-badge[data-has-orders="false"] { display: none; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .merchant-sidebar-locked { opacity: .5; }
@@ -171,7 +179,7 @@
     position: fixed; top: 0; bottom: 0; left: 0; z-index: 1;
     display: flex; flex-direction: column; width: min(300px, 86vw);
     padding-bottom: env(safe-area-inset-bottom);
-    background: #fff; box-shadow: 18px 0 48px -12px rgb(15 23 42 / 35%);
+    background: #fff; box-shadow: var(--ui-shadow-overlay);
     animation: merchant-drawer-in .22s ease-out;
   }
   .merchant-dashboard-shell .merchant-mobile-drawer-head {
@@ -195,7 +203,7 @@
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link {
     position: relative; min-height: 44px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 12px;
-    border: 0; border-radius: 12px; background: transparent !important; box-shadow: none; color: #334155 !important;
+    border: 0; border-radius: 8px; background: transparent !important; box-shadow: none; color: #334155 !important;
     font-size: 14.5px; font-weight: 600; line-height: 1.25; white-space: normal; text-align: left;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link::before { content: none; }
@@ -210,7 +218,7 @@
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-sidebar-lock { position: static; margin-left: auto; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-sidebar-order-badge {
     position: static; min-width: 20px; width: auto; height: 20px; margin-left: auto; padding: 0 6px;
-    border: 0; border-radius: 99px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 800;
+    border: 0; border-radius: 4px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 800;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-sidebar-order-badge[data-has-orders="false"] { display: none; }
 }

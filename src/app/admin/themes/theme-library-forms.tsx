@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState, type ChangeEvent } from "react";
+import { ImagePreview } from "@/components/ui/image-field";
 import Toast from "@/components/ui/toast";
 import { themeFamilies } from "@/lib/theme-studio";
 import { changeLibraryTheme, saveLibraryTheme } from "./theme-library-actions";
@@ -38,7 +39,9 @@ export function LibraryMetadataForm({ item }: { item: Metadata }) {
       </select></label>
       <label>Danh mục giao diện <input name="category" maxLength={80} value={values.category} onChange={change} /></label>
       <label>URL thumbnail HTTPS <input type="url" name="thumbnail" pattern="https://.+" maxLength={2048} value={values.thumbnail} onChange={change} /></label>
+      <ImagePreview src={values.thumbnail} alt="Thumbnail" ratio="16 / 10" />
       <label>URL ảnh xem trước HTTPS <input type="url" name="image" pattern="https://.+" maxLength={2048} value={values.image} onChange={change} /></label>
+      <ImagePreview src={values.image} alt="Ảnh xem trước" ratio="16 / 10" />
       <label>Giá bán một lần (VND) <input name="price" type="number" required min={0} max={100000000} step={1000} value={values.price} onChange={change} /></label>
     </div>
     <fieldset className="theme-checks"><legend>Ngành tương thích thêm</legend>
