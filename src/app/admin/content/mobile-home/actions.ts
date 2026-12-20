@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { recordAdminActivity } from "@/lib/admin/activity-log";
 import { findProvince } from "@/lib/vietnam-provinces";
-import { bannerImageProblem, categoryImageMaxBytes, categoryImageProblem, imageInfo } from "@/lib/image-info";
+import { bannerImageProblem, categoryImageProblem, imageInfo, platformImageMaxBytes } from "@/lib/image-info";
 import {
   appRoutes, audiences, contentKeys, categoryIcons, dataSources, isSectionType, layoutsFor, sectionTypes, settingsProblem,
   sourcesFor, targetTypes, vietnamTime, weightFields, type HomeSection, type SectionType,
@@ -49,20 +49,19 @@ function backWith(detail: string, id?: string, anchor = ""): never {
  */
 async function uploadHomepageImage(supabase: Client, file: FormDataEntryValue | null, kind: "banner" | "category" = "banner"): Promise<string | null | { problem: string }> {
   if (!(file instanceof File) || file.size === 0) return null;
-  const storageLimit = 2 * 1024 * 1024;
+  const storageLimit = platformImageMaxBytes;
   const category = kind === "category";
   const validate = category ? categoryImageProblem : bannerImageProblem;
-  if (file.size > (category ? categoryImageMaxBytes : storageLimit)) {
-    return { problem: category ? "Ảnh tối đa 3 MB." : "Ảnh tối đa 2 MB." };
-  }
+  if (file.size > storageLimit) return { problem: "Ảnh tối đa 3 MB." };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const info = imageInfo(bytes);
   const problem = validate(info, bytes.length);
   if (problem || !info) return { problem: problem ?? "Ảnh không hợp lệ." };
   let body: Uint8Array = bytes;
   let format = info;
-  // The shared storage bucket accepts at most 2 MiB. Keep smaller originals untouched.
-  if (category && bytes.length > storageLimit) {
+  // Category tiles are small on the app: shrink category images over 2 MiB to a 512 px WebP.
+  // Smaller originals stay untouched; the shared bucket accepts up to 3 MiB.
+  if (category && bytes.length > 2 * 1024 * 1024) {
     try {
       const { default: sharp } = await import("sharp");
       body = await sharp(bytes, { limitInputPixels: 4096 * 4096 }).autoOrient()

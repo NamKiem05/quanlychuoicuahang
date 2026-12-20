@@ -12,6 +12,7 @@ import ThemeOverview, { ThemeOverviewSkeleton } from "../theme-overview";
 import ThemePageManager, { ThemePageManagerSkeleton } from "../theme-page-manager";
 import { ComponentLibrary } from "../component-library";
 import ThemeVersionManager, { ThemeVersionsSkeleton } from "../theme-version-manager";
+import Toast from "@/components/ui/toast";
 
 const descriptions = {
   overview:"Theo dõi danh mục, lượt sử dụng, giấy phép và doanh thu.",
@@ -48,8 +49,8 @@ export default async function Page({params,searchParams}: {params:Promise<{secti
   const input={supabase,query};
   return <main className="admin-content themes-page">
     <header className="themes-heading"><span className="theme-heading-icon"><SidebarIcon name={menu.icon} /></span><div><h1 className="admin-page-title">{section === "overview" ? "Tổng quan giao diện" : menu.label}</h1><p>{descriptions[section as keyof typeof descriptions]}</p></div><Link className="theme-primary" href="/admin/themes">Kho giao diện</Link></header>
-    {query.message==="saved" && <p role="status" className="theme-feedback">Đã lưu thay đổi.</p>}
-    {(query.message==="failed" || query.message==="invalid") && <p role="alert" className="theme-feedback is-error">Chưa thực hiện được. Kiểm tra dữ liệu và thử lại.</p>}
+    {query.message==="saved" && <Toast message="Đã lưu thay đổi." />}
+    {(query.message==="failed" || query.message==="invalid") && <Toast message="Chưa thực hiện được. Kiểm tra dữ liệu và thử lại." variant="error" />}
     {section==="overview" ? <Suspense key={JSON.stringify(query)} fallback={<ThemeOverviewSkeleton />}><ThemeOverview {...input} /></Suspense> : section==="components" ? <ComponentLibrary {...input} /> :
       section==="versions" ? <Suspense key={JSON.stringify(query)} fallback={<ThemeVersionsSkeleton />}><ThemeVersionManager {...input} /></Suspense> : section==="licenses" ? <ThemeLicenses {...input} /> :
       section==="support" ? <ThemeSupport {...input} /> : <ThemePolicy {...input} />}

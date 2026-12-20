@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
 import { deleteAdminStore } from "../../../actions";
 import "../store-detail.css";
+import Toast from "@/components/ui/toast";
 
 export default async function DeleteStore({ params, searchParams }: { params: Promise<{ storeId: string }>; searchParams: Promise<{ message?: string }> }) {
   const { storeId } = await params;
@@ -17,7 +18,7 @@ export default async function DeleteStore({ params, searchParams }: { params: Pr
   return <main className="admin-content store-detail"><Link className="store-detail-back" href={`/admin/stores/${store.id}`}>← Chi tiết cửa hàng</Link>
     <section className="store-detail-card store-manage-card"><div className="store-detail-card-heading"><div><h1>Xóa cửa hàng</h1><p>Xác nhận thao tác với {store.name} (/{store.slug}).</p></div></div>
       <p className="store-delete-notice">Thao tác này xóa cửa hàng cùng dữ liệu phụ thuộc và không thể hoàn tác. Cửa hàng có đơn hàng hoặc đánh giá sẽ không thể xóa. Ảnh đã tải lên kho lưu trữ không tự động bị xóa.</p>
-      {query.message && <p className="admin-error" role="alert">{errors[query.message] ?? errors.failed}</p>}
+      {query.message && <Toast message={errors[query.message] ?? errors.failed} variant="error" />}
       <form className="dashboard-form store-manage-form" action={deleteAdminStore}><input type="hidden" name="store_id" value={store.id} />
         <label>Nhập chính xác tên cửa hàng để xác nhận<input name="confirmation_name" required autoComplete="off" /></label>
         <div className="store-manage-buttons"><button className="store-delete-button" type="submit">Xác nhận xóa cửa hàng</button><Link href={`/admin/stores/${store.id}`}>Hủy</Link></div>

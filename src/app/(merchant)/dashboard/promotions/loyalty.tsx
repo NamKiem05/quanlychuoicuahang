@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Toast from "@/components/ui/toast";
 import { requireMerchantFeature } from "@/lib/merchant-billing";
 import { requireDashboardPage, formatPrice } from "../data";
 import "./loyalty.css";
@@ -71,20 +72,16 @@ export default async function Loyalty({
         </p>
       </div>
       {result && (
-        <p
-          role="status"
-          className={
+        <Toast
+          message={
             result === "ok"
-              ? "loyalty-note loyalty-note-ok"
-              : "loyalty-note loyalty-note-error"
+              ? "Đã lưu thay đổi."
+              : result === "duplicate"
+                ? "Mức thưởng đã có trong danh sách."
+                : "Không lưu được thay đổi. Kiểm tra quyền và thông tin của quán."
           }
-        >
-          {result === "ok"
-            ? "Đã lưu thay đổi."
-            : result === "duplicate"
-              ? "Mức thưởng đã có trong danh sách."
-              : "Không lưu được thay đổi. Kiểm tra quyền và thông tin của quán."}
-        </p>
+          variant={result === "ok" ? "success" : "error"}
+        />
       )}
       <dl className="loyalty-stats">
         <div>

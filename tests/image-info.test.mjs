@@ -41,7 +41,8 @@ test("rejects files that only claim to be images", () => {
 
 test("banner rules: size, minimum pixels, landscape ratio", () => {
   assert.equal(bannerImageProblem(imageInfo(png(1600, 800)), 300_000), null);
-  assert.match(bannerImageProblem(imageInfo(png(1600, 800)), 3 * 1024 * 1024), /2 MB/);
+  assert.equal(bannerImageProblem(imageInfo(png(1600, 800)), 3 * 1024 * 1024), null);
+  assert.match(bannerImageProblem(imageInfo(png(1600, 800)), 3 * 1024 * 1024 + 1), /3 MB/);
   assert.match(bannerImageProblem(null, 1000), /PNG, JPG hoặc WebP/);
   assert.match(bannerImageProblem(imageInfo(png(600, 300)), 1000), /800 px/);
   assert.match(bannerImageProblem(imageInfo(png(1000, 1000)), 1000), /ảnh ngang/);

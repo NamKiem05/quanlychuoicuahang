@@ -471,7 +471,7 @@ export default function ThemePageEditor({ pages, update, family, readOnly, width
   }, [notice]);
   async function upload(file: File) {
     if (!studio?.upload || !selected || selected.kind !== "announcement" || uploading) return;
-    if (!file.size || file.size > maxThemeImageBytes) { setUploadMessage("Chọn ảnh có dung lượng tối đa 2 MB."); return; }
+    if (!file.size || file.size > maxThemeImageBytes) { setUploadMessage("Chọn ảnh có dung lượng tối đa 3 MB."); return; }
     const form = new FormData();
     form.set("image", file);
     setUploading(true);

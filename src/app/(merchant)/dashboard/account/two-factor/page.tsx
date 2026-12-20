@@ -7,6 +7,7 @@ import SidebarIcon from "@/components/ui/sidebar-icon";
 import { createClient } from "@/lib/supabase/client";
 import "../change-password.css";
 import "./two-factor.css";
+import Toast from "@/components/ui/toast";
 
 type Setup = { factorId: string; qr: string; secret: string };
 type View =
@@ -192,7 +193,7 @@ export default function TwoFactorPage() {
               <li>Bấm nút bên dưới, rồi quét mã QR bằng ứng dụng đó.</li>
               <li>Nhập mã 6 số ứng dụng hiện ra để hoàn tất.</li>
             </ol>
-            {message && <p className={`pw-message ${message.error ? "is-error" : "is-success"}`} role={message.error ? "alert" : "status"}>{message.text}</p>}
+            {message?.error && <p className="pw-message is-error" role="alert">{message.text}</p>}{message && !message.error && <Toast message={message.text} />}
             <button className="pw-submit" type="button" disabled={busy} onClick={() => void startSetup()}>{busy ? "Đang chuẩn bị…" : "Bật xác thực hai lớp"}</button>
           </>}
 
@@ -212,7 +213,7 @@ export default function TwoFactorPage() {
                 {codeField("Mã 6 số")}
               </li>
             </ol>
-            {message && <p className={`pw-message ${message.error ? "is-error" : "is-success"}`} role={message.error ? "alert" : "status"}>{message.text}</p>}
+            {message?.error && <p className="pw-message is-error" role="alert">{message.text}</p>}{message && !message.error && <Toast message={message.text} />}
             <div className="tf-actions">
               <button className="pw-submit" type="submit" disabled={busy}>{busy ? "Đang xác minh…" : "Xác nhận và bật"}</button>
               <button className="tf-secondary" type="button" disabled={busy} onClick={() => void cancelSetup()}>Hủy</button>
@@ -221,7 +222,7 @@ export default function TwoFactorPage() {
 
           {view.kind === "on" && <>
             <p>Mỗi lần đăng nhập, sau mật khẩu bạn nhập thêm mã 6 số trong ứng dụng xác thực.</p>
-            {message && <p className={`pw-message ${message.error ? "is-error" : "is-success"}`} role={message.error ? "alert" : "status"}>{message.text}</p>}
+            {message?.error && <p className="pw-message is-error" role="alert">{message.text}</p>}{message && !message.error && <Toast message={message.text} />}
             <div className="tf-off">
               {view.disabling
                 ? <form className="tf-disable" onSubmit={confirm} noValidate>

@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import Toast from "@/components/ui/toast";
 import { saveShippingAccountSelection } from "./actions";
+import { ResultToast } from "@/components/ui/toast";
 
 const statusLabels = {
   available: "Đủ điều kiện",
@@ -76,6 +77,6 @@ export default function AccountSelection({ storeId, configuration }: {
       </fieldset>
     </form>}
     {result.ok && <Toast message={result.message} variant="success" />}
-    {result.message && <p className={result.ok ? "shipping-success" : "shipping-error"} role={result.ok ? "status" : "alert"}>{result.message}</p>}
+    <ResultToast result={result} message={result.message} error={!result.ok} />
   </section>;
 }

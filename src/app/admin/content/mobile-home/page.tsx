@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import SidebarIcon from "@/components/ui/sidebar-icon";
+import Toast from "@/components/ui/toast";
 import {
   dataSources, hasUnpublishedChanges, layoutTypes, rankingColumns, sectionColumns, sectionState, sectionTypes, viewAllLabel, weightFields,
   type HomeSection, type HomepageConfig, type HomepageVersion, type RankingSettings,
@@ -76,7 +77,7 @@ export default async function MobileHomePage({ searchParams }: { searchParams: P
         <Link className="content-secondary mh-preview-link" href="/admin/content/mobile-home/preview"><SidebarIcon name="mobile" />Xem trước App</Link>
       </nav>
     </header>
-    {message && <p className={successMessages.includes(query.message ?? "") ? "content-success" : "admin-error"} role="status">{message}</p>}
+    {message && <Toast message={message} variant={successMessages.includes(query.message ?? "") ? "success" : "error"} />}
     {(sectionsResult.error || configResult.error) && <p className="admin-error" role="alert">Không tải được cấu hình. Cần chạy migration 202612170001 … 202612170007 (trang chủ app).</p>}
 
     {!sectionsResult.error && <>

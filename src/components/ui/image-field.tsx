@@ -80,7 +80,7 @@ const DEFAULT_ACCEPT = "image/png,image/jpeg,image/webp";
  * link before saving, and lets the user change, remove or enlarge it. Field names are unchanged,
  * so the server reads the same form data as before.
  */
-export function ImageField({ label, hint, fileName, urlName, removeName, defaultUrl, accept = DEFAULT_ACCEPT, maxBytes = 2 * 1024 * 1024,
+export function ImageField({ label, hint, fileName, urlName, removeName, defaultUrl, accept = DEFAULT_ACCEPT, maxBytes = 3 * 1024 * 1024,
   urlPlaceholder = "https://…", urlLabel = "Hoặc dán link ảnh (https://)", urlMaxLength = 1000, ratio, fit, square, className }: FieldProps) {
   const id = useId();
   const fileInput = useRef<HTMLInputElement>(null);

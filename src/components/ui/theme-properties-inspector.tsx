@@ -31,7 +31,7 @@ function InspectorField({ field, context, change, upload }: {
 
   async function uploadFile(file: File) {
     if (!upload || disabled) return;
-    if (!file.size || file.size > maxThemeImageBytes) { setMessage("Chọn ảnh có dung lượng tối đa 2 MB."); return; }
+    if (!file.size || file.size > maxThemeImageBytes) { setMessage("Chọn ảnh có dung lượng tối đa 3 MB."); return; }
     const form = new FormData();
     form.set("image", file);
     setUploading(true);

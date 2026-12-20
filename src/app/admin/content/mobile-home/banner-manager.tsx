@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import SidebarIcon from "@/components/ui/sidebar-icon";
+import Toast from "@/components/ui/toast";
 import { imageInfo, bannerImageProblem } from "@/lib/image-info";
 import {
   inputTime,
@@ -32,15 +32,31 @@ const displayTime = (time: string | null) => {
   return date.split("-").reverse().join("/") + " · " + hour;
 };
 
-function bannerState(item: HomeSectionItem, section: HomeSection, live: HomeSectionItem | undefined, now: number) {
-  const start = Math.max(Date.parse(section.start_at ?? "") || 0, Date.parse(item.start_at ?? "") || 0);
-  const end = Math.min(Date.parse(section.end_at ?? "") || Infinity, Date.parse(item.end_at ?? "") || Infinity);
-  if (!section.is_active || !item.is_active || now >= end || end <= start) return "Đã ẩn";
+function bannerState(
+  item: HomeSectionItem,
+  section: HomeSection,
+  live: HomeSectionItem | undefined,
+  now: number,
+) {
+  const start = Math.max(
+    Date.parse(section.start_at ?? "") || 0,
+    Date.parse(item.start_at ?? "") || 0,
+  );
+  const end = Math.min(
+    Date.parse(section.end_at ?? "") || Infinity,
+    Date.parse(item.end_at ?? "") || Infinity,
+  );
+  if (!section.is_active || !item.is_active || now >= end || end <= start)
+    return "Đã ẩn";
   if (
     section.status === "draft" ||
     !live ||
     !item.image_url ||
-    Object.keys(live).some((key) => item[key as keyof HomeSectionItem] !== live[key as keyof HomeSectionItem])
+    Object.keys(live).some(
+      (key) =>
+        item[key as keyof HomeSectionItem] !==
+        live[key as keyof HomeSectionItem],
+    )
   )
     return "Bản nháp";
   return start > now ? "Đã lên lịch" : "Đang hiển thị";
@@ -55,7 +71,9 @@ function BannerFields({
   const [title, setTitle] = useState(item?.title ?? "");
   const [subtitle, setSubtitle] = useState(item?.subtitle ?? "");
   const [tag, setTag] = useState(item?.tag ?? "");
-  const [target, setTarget] = useState<TargetType | "">(item?.target_type ?? "");
+  const [target, setTarget] = useState<TargetType | "">(
+    item?.target_type ?? "",
+  );
   const [url, setUrl] = useState(item?.image_url ?? "");
   const [fileName, setFileName] = useState("");
   const [local, setLocal] = useState("");
@@ -92,7 +110,9 @@ function BannerFields({
     setProblem("");
     try {
       const info =
-        selected.size > 2 * 1024 * 1024 ? null : imageInfo(new Uint8Array(await selected.arrayBuffer()));
+        selected.size > 3 * 1024 * 1024
+          ? null
+          : imageInfo(new Uint8Array(await selected.arrayBuffer()));
       if (version !== revision.current || !file.current) return;
       const error = bannerImageProblem(info, selected.size);
       if (error) {
@@ -107,7 +127,8 @@ function BannerFields({
       setLocal(URL.createObjectURL(selected));
       setUrl("");
     } catch {
-      if (version === revision.current) setProblem("Không đọc được tệp. Vui lòng chọn lại ảnh.");
+      if (version === revision.current)
+        setProblem("Không đọc được tệp. Vui lòng chọn lại ảnh.");
     } finally {
       if (version === revision.current) setChecking(false);
     }
@@ -187,10 +208,15 @@ function BannerFields({
                   >
                     <SidebarIcon name="image" />
                     <span>
-                      {checking ? "Đang kiểm tra…" : image ? "Thay ảnh" : "Chọn ảnh"} hoặc kéo thả vào đây
+                      {checking
+                        ? "Đang kiểm tra…"
+                        : image
+                          ? "Thay ảnh"
+                          : "Chọn ảnh"}{" "}
+                      hoặc kéo thả vào đây
                     </span>
                     <small>
-                      PNG, JPG, WebP · Tối đa 2 MB
+                      PNG, JPG, WebP · Tối đa 3 MB
                       <br />
                       Từ 800 × 300 px · Tỷ lệ 3:2 đến 4:1
                     </small>
@@ -219,7 +245,11 @@ function BannerFields({
                 )}
                 <div className="bm-links">
                   {(local || url || problem) && (
-                    <button type="button" className="ce-link ce-remove" onClick={clear}>
+                    <button
+                      type="button"
+                      className="ce-link ce-remove"
+                      onClick={clear}
+                    >
                       Gỡ ảnh
                     </button>
                   )}
@@ -241,7 +271,12 @@ function BannerFields({
           </section>
           <section>
             <h3>Điều hướng</h3>
-            <Navigation item={item} categories={categories} fallback="" onType={setTarget} />
+            <Navigation
+              item={item}
+              categories={categories}
+              fallback=""
+              onType={setTarget}
+            />
           </section>
           <section>
             <h3>Lịch hiển thị</h3>
@@ -257,23 +292,42 @@ function BannerFields({
               </label>
               <label>
                 Kết thúc
-                <input type="datetime-local" name="end_at" value={end} onChange={(e) => setEnd(e.target.value)} />
+                <input
+                  type="datetime-local"
+                  name="end_at"
+                  value={end}
+                  onChange={(e) => setEnd(e.target.value)}
+                />
               </label>
             </div>
-            {invalidDates && <small role="alert">Thời gian kết thúc phải sau thời gian bắt đầu.</small>}
+            {invalidDates && (
+              <small role="alert">
+                Thời gian kết thúc phải sau thời gian bắt đầu.
+              </small>
+            )}
             <label>
               Trạng thái sau khi xuất bản
-              <select name="is_active" defaultValue={item?.is_active === false ? "off" : "on"}>
+              <select
+                name="is_active"
+                defaultValue={item?.is_active === false ? "off" : "on"}
+              >
                 <option value="on">Hiển thị theo lịch</option>
                 <option value="off">Ẩn banner</option>
               </select>
             </label>
-            <small>Giờ Việt Nam (UTC+7). Để trống hai mốc để dùng lịch chung của mục banner.</small>
+            <small>
+              Giờ Việt Nam (UTC+7). Để trống hai mốc để dùng lịch chung của mục
+              banner.
+            </small>
           </section>
         </fieldset>
         <aside ref={preview} tabIndex={-1} className="bm-preview">
           <h3>Xem trước trên app</h3>
-          <button type="button" className="bm-jump ce-link" onClick={() => titleField.current?.focus()}>
+          <button
+            type="button"
+            className="bm-jump ce-link"
+            onClick={() => titleField.current?.focus()}
+          >
             Quay lại nội dung
           </button>
           <div className="bm-slide">
@@ -285,7 +339,11 @@ function BannerFields({
                   alt=""
                   src={image}
                   referrerPolicy="no-referrer"
-                  onError={() => setProblem("Không hiển thị được ảnh. Kiểm tra liên kết hoặc chọn tệp khác.")}
+                  onError={() =>
+                    setProblem(
+                      "Không hiển thị được ảnh. Kiểm tra liên kết hoặc chọn tệp khác.",
+                    )
+                  }
                 />
                 <div className="bm-caption">
                   {!target && tag && <em>{tag}</em>}
@@ -298,7 +356,10 @@ function BannerFields({
               <span>Chọn ảnh để xem trước</span>
             )}
           </div>
-          <small>Ảnh được cắt giữa theo khung app. Đặt nội dung chính của ảnh ở bên phải để tránh phần chữ.</small>
+          <small>
+            Ảnh được cắt giữa theo khung app. Đặt nội dung chính của ảnh ở bên
+            phải để tránh phần chữ.
+          </small>
         </aside>
       </div>
       <div className="ce-footer">
@@ -312,13 +373,20 @@ function BannerFields({
         >
           Xem trước
         </button>
-        <button type="button" className="content-secondary" onClick={close} disabled={pending}>
+        <button
+          type="button"
+          className="content-secondary"
+          onClick={close}
+          disabled={pending}
+        >
           Hủy
         </button>
         <button
           type="submit"
           className="content-primary"
-          disabled={pending || checking || invalidDates || (!!local && !!problem)}
+          disabled={
+            pending || checking || invalidDates || (!!local && !!problem)
+          }
         >
           {pending ? "Đang lưu…" : item ? "Lưu thay đổi" : "Thêm banner"}
         </button>
@@ -354,7 +422,9 @@ export default function BannerManager({
     };
   }, []);
   const live = new Map(published?.map((item) => [item.id, item]));
-  const removedCount = published?.filter((item) => !items.some((row) => row.id === item.id)).length ?? 0;
+  const removedCount =
+    published?.filter((item) => !items.some((row) => row.id === item.id))
+      .length ?? 0;
   function edit(item?: HomeSectionItem) {
     setEditor({ item });
     dialog.current?.showModal();
@@ -365,7 +435,9 @@ export default function BannerManager({
     if (
       command === "delete" &&
       !window.confirm(
-        "Xóa banner “" + item.title + "” khỏi bản nháp? Thay đổi sẽ áp dụng trên app sau khi xuất bản.",
+        "Xóa banner “" +
+          item.title +
+          "” khỏi bản nháp? Thay đổi sẽ áp dụng trên app sau khi xuất bản.",
       )
     )
       return;
@@ -389,22 +461,38 @@ export default function BannerManager({
           <h2 id="items-title">
             Danh sách banner <span>{items.length}</span>
           </h2>
-          <p>Kéo để đổi thứ tự hoặc dùng các nút mũi tên. Xuất bản để cập nhật trên app.</p>
+          <p>
+            Kéo để đổi thứ tự hoặc dùng các nút mũi tên. Xuất bản để cập nhật
+            trên app.
+          </p>
         </div>
-        <button type="button" className="content-primary" disabled={pending} onClick={() => edit()}>
+        <button
+          type="button"
+          className="content-primary"
+          disabled={pending}
+          onClick={() => edit()}
+        >
           <SidebarIcon name="plus" />
           Thêm banner
         </button>
       </div>
       {message && (
-        <p role={success ? "status" : "alert"} className={success ? "content-success" : "admin-error"}>
-          {message} {success && <Link href="/admin/content/mobile-home#publish">Đi tới xuất bản</Link>}
-        </p>
+        <Toast
+          message={
+            success ? `${message} Xuất bản để cập nhật trên app.` : message
+          }
+          variant={success ? "success" : "error"}
+        />
       )}
       {removedCount > 0 && (
-        <p role="status">{removedCount} banner đã gỡ trong bản nháp. Bản đã xuất bản vẫn giữ các banner này.</p>
+        <p role="status">
+          {removedCount} banner đã gỡ trong bản nháp. Bản đã xuất bản vẫn giữ
+          các banner này.
+        </p>
       )}
-      {!published && <p role="alert">Chưa đối chiếu được trạng thái xuất bản.</p>}
+      {!published && (
+        <p role="alert">Chưa đối chiếu được trạng thái xuất bản.</p>
+      )}
       {pending && <span role="status">Đang cập nhật…</span>}
       {!items.length ? (
         <div className="bm-empty">
@@ -419,7 +507,10 @@ export default function BannerManager({
       ) : (
         <ol className="bm-list" aria-busy={pending}>
           {items.map((item, index) => {
-            const status = now && published ? bannerState(item, section, live.get(item.id), now) : "—";
+            const status =
+              now && published
+                ? bannerState(item, section, live.get(item.id), now)
+                : "—";
             const source = items.find((row) => row.id === dragging);
             return (
               <li
@@ -435,7 +526,8 @@ export default function BannerManager({
                   e.preventDefault();
                   setOver("");
                   setDragging("");
-                  if (source && item.id !== source.id) change(source, "move-banner", item.id);
+                  if (source && item.id !== source.id)
+                    change(source, "move-banner", item.id);
                 }}
               >
                 <div className="bm-order">
@@ -482,7 +574,12 @@ export default function BannerManager({
                 >
                   {item.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img loading="lazy" alt={item.title ?? ""} src={item.image_url} referrerPolicy="no-referrer" />
+                    <img
+                      loading="lazy"
+                      alt={item.title ?? ""}
+                      src={item.image_url}
+                      referrerPolicy="no-referrer"
+                    />
                   ) : (
                     <SidebarIcon name="image" />
                   )}
@@ -493,7 +590,9 @@ export default function BannerManager({
                     {status}
                   </span>
                   <small>
-                    {item.target_type ? targetTypes[item.target_type].split(" (")[0] : "Không điều hướng"}
+                    {item.target_type
+                      ? targetTypes[item.target_type].split(" (")[0]
+                      : "Không điều hướng"}
                   </small>
                 </div>
                 <dl aria-label="Theo giờ Việt Nam">
@@ -507,7 +606,11 @@ export default function BannerManager({
                   </div>
                 </dl>
                 <div className="bm-tools">
-                  <button type="button" disabled={pending} onClick={() => edit(item)}>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => edit(item)}
+                  >
                     <SidebarIcon name="pencil" />
                     Sửa
                   </button>
@@ -550,14 +653,22 @@ export default function BannerManager({
         {editor && (
           <form action={saveAction} className="content-form" onReset={close}>
             <div className="ce-head">
-              <h2 id={heading}>{editor.item ? "Chỉnh sửa banner" : "Thêm banner"}</h2>
+              <h2 id={heading}>
+                {editor.item ? "Chỉnh sửa banner" : "Thêm banner"}
+              </h2>
               <button type="button" aria-label="Đóng" onClick={close}>
                 <SidebarIcon name="close" />
               </button>
             </div>
             <input type="hidden" name="section_id" value={section.id} />
-            {editor.item && <input type="hidden" name="item_id" value={editor.item.id} />}
-            <BannerFields item={editor.item} categories={categories} close={close} />
+            {editor.item && (
+              <input type="hidden" name="item_id" value={editor.item.id} />
+            )}
+            <BannerFields
+              item={editor.item}
+              categories={categories}
+              close={close}
+            />
           </form>
         )}
       </dialog>

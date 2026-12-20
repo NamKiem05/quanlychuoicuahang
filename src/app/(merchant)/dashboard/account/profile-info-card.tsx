@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import AvatarEditor from "@/components/ui/avatar-editor";
+import Toast, { ResultToast } from "@/components/ui/toast";
 import { maxDisplayNameLength } from "@/lib/account-profile";
 import { updateAccountProfile } from "../actions";
 
@@ -37,7 +38,7 @@ export default function ProfileInfoCard({ name, phone, rows, loadError, avatar }
         {!editing && <button type="button" className="account-info-edit" onClick={() => setEditingSince(Date.now())}><SidebarIcon name="pencil" />Chỉnh sửa</button>}
       </div>
       {loadError && <p className="account-info-message is-error" role="alert">Chưa tải được họ tên và số điện thoại.</p>}
-      {saved && <p className="account-info-message is-success" role="status">Đã lưu thông tin.</p>}
+      {saved && <Toast key={state.savedAt} message="Đã lưu thông tin." />}
       {editing ? (
         <form className="account-info-form" action={action}>
           <label><span><SidebarIcon name="accounts" />Họ và tên</span>
@@ -46,7 +47,7 @@ export default function ProfileInfoCard({ name, phone, rows, loadError, avatar }
           <label><span><SidebarIcon name="mobile" />Số điện thoại</span>
             <input name="phone" type="tel" defaultValue={phone ?? ""} maxLength={30} autoComplete="tel" placeholder="Ví dụ 090 123 4567" />
           </label>
-          {state.error && <p className="account-info-message is-error" role="alert">{state.error}</p>}
+          <ResultToast result={state} message={state.error} error />
           <div className="account-info-actions">
             <button type="button" className="account-info-cancel" disabled={pending} onClick={() => setEditingSince(null)}>Hủy</button>
             <button type="submit" className="account-info-save" disabled={pending}>{pending ? "Đang lưu…" : "Lưu thay đổi"}</button>
