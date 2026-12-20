@@ -84,7 +84,9 @@ export default async function GeneralSettingsPage({ searchParams }: { searchPara
   let content: React.ReactNode;
   if (tab === "general") {
     const { settings, error } = await getPlatformSettings();
-    content = error || !settings ? <p className="platform-settings-error" role="alert">Chưa tải được cấu hình chung. Hãy chạy migration 202611180020_platform_general_settings.sql và tải lại trang.</p> : <SettingsForm settings={settings} />;
+    // Read on its own so the page still opens before migration 202612210001 is applied.
+    const appLogo = await (await createClient()).from("platform_general_settings").select("app_logo_url").eq("id", true).maybeSingle();
+    content = error || !settings ? <p className="platform-settings-error" role="alert">Chưa tải được cấu hình chung. Hãy chạy migration 202611180020_platform_general_settings.sql và tải lại trang.</p> : <SettingsForm settings={settings} appLogoUrl={appLogo.error ? undefined : appLogo.data?.app_logo_url ?? null} />;
   } else if (tab === "email") {
     const values = emailSettings ? { smtp_host: emailSettings.smtp_host, smtp_port: emailSettings.smtp_port, smtp_username: emailSettings.smtp_username, sender_email: emailSettings.sender_email, sender_name: emailSettings.sender_name } : null;
     content = emailError ? <p className="platform-settings-error" role="alert">Chưa tải được cấu hình email. Kiểm tra migration 202611180021_platform_email_settings.sql và service role.</p> : <>
