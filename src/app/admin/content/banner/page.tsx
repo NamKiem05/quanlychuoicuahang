@@ -5,6 +5,7 @@ import { announcementColumns, announcementTones, type PlatformAnnouncement } fro
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { saveAnnouncement } from "./actions";
 import "../content.css";
+import Toast from "@/components/ui/toast";
 
 export const metadata = { title: "Dải thông báo trang chủ | Quản trị" };
 
@@ -50,7 +51,7 @@ export default async function AdminBannerPage({ searchParams }: { searchParams: 
         <p>Một dòng chữ trên cùng trang chủ cho người chưa đăng ký: ưu đãi, tính năng mới, lịch bảo trì. Chủ quán nhận tin qua trang <Link href="/admin/notifications">Thông báo</Link>.</p></div>
       <Link className="content-secondary" href="/" target="_blank">Xem trang chủ ↗</Link>
     </header>
-    {message && <p className={query.message === "saved" ? "content-success" : "admin-error"} role="status">{message}</p>}
+    {message && <Toast message={message} variant={query.message === "saved" ? "success" : "error"} />}
     {(result.error || !row) && <p className="admin-error" role="alert">Không tải được dải thông báo. Cần chạy migration 202612090003_platform_content.sql.</p>}
 
     {row && status && <div className="content-workspace">

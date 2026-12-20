@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
+import Toast from "@/components/ui/toast";
 import { redirect } from "next/navigation";
 import { bannerImageProblem, imageInfo } from "@/lib/image-info";
 import { ImageField } from "@/components/ui/image-field";
@@ -79,7 +80,7 @@ export default async function FlashBoard({
     const client = await createClient();
     const ends = form.getAll("end");
     // A chosen file wins over a pasted link. Checked by content (PNG, JPG or WebP, at most
-    // 2 MB, wide enough), then stored in platform-assets like the app homepage banners.
+    // 3 MB, wide enough), then stored in platform-assets like the app homepage banners.
     const file = form.get("banner_file");
     form.delete("banner_file");
     if (action === "create" && file instanceof File && file.size > 0) {
@@ -192,22 +193,18 @@ export default async function FlashBoard({
         </Link>
       </header>
       {result && (
-        <p
-          role="status"
-          className={
+        <Toast
+          message={
             result === "ok"
-              ? "fs-notice fs-notice-ok"
-              : "fs-notice fs-notice-error"
+              ? "Đã lưu thay đổi."
+              : result.startsWith("image:")
+                ? result.slice(6)
+                : Object.hasOwn(errors, result)
+                  ? errors[result]
+                  : "Không lưu được. Kiểm tra dữ liệu và quyền truy cập."
           }
-        >
-          {result === "ok"
-            ? "Đã lưu thay đổi."
-            : result.startsWith("image:")
-              ? result.slice(6)
-              : Object.hasOwn(errors, result)
-                ? errors[result]
-                : "Không lưu được. Kiểm tra dữ liệu và quyền truy cập."}
-        </p>
+          variant={result === "ok" ? "success" : "error"}
+        />
       )}
       {error || products?.error ? (
         <p role="alert" className="fs-notice fs-notice-error">
@@ -274,7 +271,7 @@ export default async function FlashBoard({
                         urlName="banner"
                         urlLabel="Hoặc dán link ảnh có sẵn"
                         ratio="3 / 1"
-                        hint="Không bắt buộc · PNG, JPG hoặc WebP, tối đa 2 MB, ảnh ngang rộng từ 800 px (nên dùng tỉ lệ 3:1)"
+                        hint="Không bắt buộc · PNG, JPG hoặc WebP, tối đa 3 MB, ảnh ngang rộng từ 800 px (nên dùng tỉ lệ 3:1)"
                       />
                     </div>
                   </div>

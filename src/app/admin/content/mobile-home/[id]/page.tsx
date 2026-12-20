@@ -7,6 +7,7 @@ import SidebarIcon, { type SidebarIconName } from "@/components/ui/sidebar-icon"
 import { ImageField as SharedImageField } from "@/components/ui/image-field";
 import { ColorField } from "../color-field";
 import { vietnamProvinces } from "@/lib/vietnam-provinces";
+import Toast from "@/components/ui/toast";
 import {
   appRoutes, audiences, dataSources, inputTime, itemColumns, layoutsFor, layoutTypes, sectionColumns,
   sectionState, sectionTypes, sourcesFor, specialPart, specialSettings, targetTypes,
@@ -40,7 +41,7 @@ type BusinessCategory = { name: string; slug: string };
 /** Image: a file uploaded to platform-assets, or an https link. */
 function ImageField({ value }: { value?: string | null }) {
   return <SharedImageField label="Ảnh" fileName="image_file" urlName="image_url" defaultUrl={value} ratio="2 / 1" urlPlaceholder="https://…/banner.jpg"
-    hint="PNG, JPG hoặc WebP, tối đa 2 MB, rộng từ 800 px, ảnh ngang (3:2 đến 4:1)." />;
+    hint="PNG, JPG hoặc WebP, tối đa 3 MB, rộng từ 800 px, ảnh ngang (3:2 đến 4:1)." />;
 }
 
 /** Where tapping goes: a type and a value (slug, keyword, link…). */
@@ -130,15 +131,12 @@ export default async function MobileHomeSectionPage({ params, searchParams }: { 
     {kind === "banner" && <BannerManager section={section} items={items} categories={categories}
       published={published?.error ? null : (published?.data ?? []) as HomeSectionItem[]}
       saveAction={saveItem} changeAction={changeItem} message={message} success={successMessages.includes(query.message ?? "")} />}
-    {kind !== "category" && kind !== "banner" && message && <p className={successMessages.includes(query.message ?? "") ? "content-success" : "admin-error"} role="status">{message}{query.message === "saved" && <> <Link href="/admin/content/mobile-home#publish">Đi tới Xuất bản</Link></>}</p>}
+    {kind !== "banner" && message && <Toast message={successMessages.includes(query.message ?? "") ? `${message} Xuất bản để cập nhật trên app.` : message} variant={successMessages.includes(query.message ?? "") ? "success" : "error"} />}
     <datalist id="mh-business-categories">{categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}</datalist>
 
     <div className="mh-edit-layout">
       <div className="mh-edit-main">
           {kind && kind !== "banner" && <section className="mh-panel" id="items" aria-labelledby="items-title">
-            {kind === "category" && message && (successMessages.includes(query.message ?? "")
-              ? <p className="content-success" role="status">{message} <Link href="/admin/content/mobile-home#publish">Xuất bản để cập nhật trên app</Link></p>
-              : <p className="admin-error" role="alert">{message}</p>)}
             <div className="mh-panel-head">
               <span className="mh-kind" data-kind={type?.kind ?? "store"}><SidebarIcon name={kindIcons[type?.kind ?? "store"] ?? "layers"} /></span>
               <div><h2 id="items-title">{itemsTitle} <span className="mh-count">{items.length}</span></h2><p>{kind === "product" || kind === "store"

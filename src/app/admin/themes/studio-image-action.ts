@@ -11,7 +11,7 @@ export async function uploadStudioImage(theme: string, form: FormData) {
   await requirePlatformPermission(supabase, "content.manage");
   if (!themeIdPattern.test(theme)) return { error: "Mã giao diện không hợp lệ." };
   const file = form.get("image");
-  if (!(file instanceof File) || !file.size || file.size > maxThemeImageBytes) return { error: "Chọn ảnh có dung lượng tối đa 2 MB." };
+  if (!(file instanceof File) || !file.size || file.size > maxThemeImageBytes) return { error: "Chọn ảnh có dung lượng tối đa 3 MB." };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = themeStudioImageType(bytes);
   if (!type || (file.type && file.type !== type.mime)) return { error: "Chỉ hỗ trợ ảnh PNG, JPEG hoặc WebP hợp lệ." };

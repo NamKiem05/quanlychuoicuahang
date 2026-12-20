@@ -1,4 +1,4 @@
-export const maxThemeImageBytes = 2 * 1024 * 1024;
+export const maxThemeImageBytes = 3 * 1024 * 1024;
 
 export function themeStudioImageType(bytes: Uint8Array) {
   if (bytes.length > maxThemeImageBytes) return null;

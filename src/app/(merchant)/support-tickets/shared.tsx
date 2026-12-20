@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createTicket, replyTicket, updateTicket, rateTicket, uploadTicketAttachment } from "./actions";
 import "./tickets.css";
 import AttachmentInput from "./attachment-input";
+import Toast from "@/components/ui/toast";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 type Store = { id: string; name: string };
@@ -69,7 +70,7 @@ export async function TicketList({ supabase, admin, stores, storeId, message, pa
       </div>
       {canList && <a className="ticket-primary ticket-create-link" href="#new-ticket"><span aria-hidden="true">+</span> Tạo yêu cầu</a>}
     </header>
-    {message && <p className="admin-error" role="alert">Không tạo được yêu cầu. Kiểm tra thông tin và thử lại.</p>}
+    {message && <Toast message="Không tạo được yêu cầu. Kiểm tra thông tin và thử lại." variant="error" />}
     {result?.error && <p className="admin-error" role="alert">Chưa tải được yêu cầu hỗ trợ. Cần chạy migration 202611180009_support_tickets.sql.</p>}
     {!canList && <p className="tickets-note">Bạn cần có cửa hàng trước khi gửi yêu cầu hỗ trợ.</p>}
 
@@ -145,7 +146,7 @@ export async function TicketDetail({ supabase, admin, id, admins, owner, message
     return { ...attachment, url: signed.data?.signedUrl ?? null };
   }));
   return <main className="admin-content tickets-page"><Link className="ticket-back" href={base}>← Danh sách yêu cầu</Link>
-    {message && <p className={["updated", "rated", "file-added"].includes(message) ? "ticket-success" : "admin-error"} role="status">{message === "updated" ? "Đã cập nhật yêu cầu." : message === "rated" ? "Đã lưu đánh giá." : message === "file-added" ? "Đã thêm tệp đính kèm." : message === "file-invalid" ? "Chọn ảnh JPEG, PNG, WebP, PDF hoặc tệp văn bản tối đa 4 MB." : message === "file-failed" ? "Không tải được tệp. Hãy kiểm tra quyền, trạng thái ticket và cấu hình kho lưu trữ." : "Không thực hiện được thao tác. Hãy kiểm tra quyền và trạng thái yêu cầu."}</p>}
+    {message && <Toast variant={["updated", "rated", "file-added"].includes(message) ? "success" : "error"} message={message === "updated" ? "Đã cập nhật yêu cầu." : message === "rated" ? "Đã lưu đánh giá." : message === "file-added" ? "Đã thêm tệp đính kèm." : message === "file-invalid" ? "Chọn ảnh JPEG, PNG, WebP, PDF hoặc tệp văn bản tối đa 4 MB." : message === "file-failed" ? "Không tải được tệp. Hãy kiểm tra quyền, trạng thái ticket và cấu hình kho lưu trữ." : "Không thực hiện được thao tác. Hãy kiểm tra quyền và trạng thái yêu cầu."} />}
     <header className="ticket-detail-heading"><div><small>YÊU CẦU #{t.id.slice(0,8).toUpperCase()}</small><h1>{t.subject}</h1><p>{categories[t.category]} · Tạo {date(t.created_at)}{showStoreLink && <> · <Link href={`/admin/stores/${t.store_id}`}>Hồ sơ cửa hàng</Link></>}</p></div><span className={`ticket-status is-${t.status}`}>{statuses[t.status]}</span></header>
     <div className="ticket-detail-grid"><section className="tickets-panel ticket-conversation"><h2>Trao đổi</h2><div className="ticket-thread">{thread.data?.map((item) => <article key={item.id} className={`ticket-message is-${item.author_role}`}><div><b>{item.author_role === "admin" ? "Quản trị viên" : "Cửa hàng"}</b><time dateTime={item.created_at}>{date(item.created_at)}</time></div><p>{item.body}</p></article>)}</div>
       {t.status !== "resolved" && t.status !== "closed" ? <form className="ticket-form" action={replyTicket}><input type="hidden" name="ticket_id" value={t.id} /><input type="hidden" name="context" value={admin ? "admin" : "merchant"} /><label>Trả lời<textarea name="body" required maxLength={4000} rows={3} /></label><button className="ticket-primary" type="submit">Gửi trả lời</button></form> : <p className="ticket-muted">Yêu cầu đã kết thúc. Liên hệ quản trị viên nếu cần mở lại.</p>}

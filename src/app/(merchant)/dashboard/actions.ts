@@ -623,18 +623,21 @@ export async function updateStoreDeliverySettings(formData: FormData) {
 
   if (!membership) redirect("/dashboard/shipping?message=owner-required");
 
-  const enabledText = formText(formData, "delivery_enabled");
+  const enabled = formData.get("delivery_enabled") === "on";
+  const pickupEnabled = formData.get("pickup_enabled") === "on";
   const radiusKm = Number(formText(formData, "delivery_radius_km"));
   const feeVnd = Number(formText(formData, "delivery_fee_vnd"));
+  const minimumText = formText(formData, "delivery_min_order_vnd");
+  const minimumVnd = minimumText ? Number(minimumText) : 0;
   if (
-    !["true", "false"].includes(enabledText) ||
     !Number.isFinite(radiusKm) || radiusKm < 0.5 || radiusKm > 20 ||
-    !Number.isSafeInteger(feeVnd) || feeVnd < 0
+    !Number.isSafeInteger(feeVnd) || feeVnd < 0 ||
+    !Number.isSafeInteger(minimumVnd) || minimumVnd < 0 || minimumVnd > 100_000_000
   ) {
     redirect("/dashboard/shipping?message=invalid-delivery-settings");
   }
 
-  const enabled = enabledText === "true";
+  if (!enabled && !pickupEnabled) redirect("/dashboard/shipping?message=fulfillment-required");
   if (enabled) {
     const { data: store } = await supabase
       .from("stores")
@@ -648,8 +651,10 @@ export async function updateStoreDeliverySettings(formData: FormData) {
     .from("stores")
     .update({
       delivery_enabled: enabled,
+      pickup_enabled: pickupEnabled,
       delivery_radius_m: Math.round(radiusKm * 1000),
       delivery_fee_vnd: feeVnd,
+      delivery_min_order_vnd: minimumVnd,
     })
     .eq("id", membership.store_id);
 

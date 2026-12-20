@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { dimensionFields, type PackagingProfile } from "@/lib/shipping/packaging";
 import { saveGhnPackaging } from "./actions";
+import { ResultToast } from "@/components/ui/toast";
 
 function PackagingForm({ storeId, packaging }: { storeId: string; packaging?: PackagingProfile }) {
   const [result, action, pending] = useActionState(saveGhnPackaging, { ok: false, message: "" });
@@ -26,7 +27,7 @@ function PackagingForm({ storeId, packaging }: { storeId: string; packaging?: Pa
             if (!window.confirm(`Xóa bao bì “${packaging.name}”?`)) event.preventDefault();
           }}>Xóa bao bì</button>}
         </div>
-        {result.message && <p role={result.ok ? "status" : "alert"} className={result.ok ? "shipping-success" : "shipping-error"}>{result.message}</p>}
+        <ResultToast result={result} message={result.message} error={!result.ok} />
       </form>
   );
 }

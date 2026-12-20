@@ -6,6 +6,7 @@ import { formatPrice } from "../data";
 import { saveReportShifts } from "./actions";
 import { loadDayReport } from "./report-data";
 import "./end-of-day.css";
+import Toast from "@/components/ui/toast";
 
 export const metadata: Metadata = { title: "Báo cáo cuối ngày | GrowDesk" };
 
@@ -71,7 +72,7 @@ export default async function EndOfDayPage({ searchParams }: { searchParams: Pro
   return (
     <main className="admin-content eod-page">
       {head}
-      {notice && <p className={notice.tone === "success" ? "eod-success" : "admin-error"} role={notice.tone === "success" ? "status" : "alert"}>{notice.text}</p>}
+      {notice && <Toast message={notice.text} variant={notice.tone} />}
       {!migrationReady && <p className="eod-warning" role="alert">Chưa chạy migration <code>202612040005_store_day_report.sql</code>: báo cáo chưa chia theo ca và chưa tách tiền bàn thành tiền mặt hay chuyển khoản.</p>}
 
       <section className="eod-kpis" aria-label="Tổng kết tiền">

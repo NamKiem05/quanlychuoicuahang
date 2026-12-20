@@ -15,6 +15,7 @@ import { getMerchantContext } from "../data";
 import { autosaveStoreTheme, manageStoreTheme } from "./actions";
 import "../../../admin/themes/themes.css";
 import "./merchant-forms.css";
+import Toast from '@/components/ui/toast';
 
 const messages: Record<string,string> = {
   invalid: "Thông tin chưa hợp lệ hoặc cửa hàng đã thay đổi.", failed: "Chưa thực hiện được. Hãy kiểm tra trạng thái giao diện và giấy phép.",
@@ -67,7 +68,7 @@ export async function MerchantThemes({ section,query }: { section: StoreThemeSec
   if (query.order === "popular") filtered.sort((a,b) => b.purchases-a.purchases);
   return <main className="admin-content themes-page" data-merchant-theme-workspace>
     <header className="themes-heading"><span className="theme-heading-icon"><SidebarIcon name="appearance" /></span><div><h1 className="admin-page-title">{item.label}</h1><p>Giao diện phù hợp với ngành hàng của {store.name}.</p></div><Link className="theme-primary" href={`/${store.slug}`}>Xem website <span aria-hidden="true">↗</span></Link></header>
-    {typeof query.message === "string" && Object.hasOwn(messages,query.message) && <p role="status" className={["failed", "invalid", "conflict"].includes(query.message) ? "theme-feedback is-error" : "theme-feedback"}>{messages[query.message]}</p>}
+    {typeof query.message === "string" && Object.hasOwn(messages,query.message) && <Toast message={messages[query.message]} variant={["failed", "invalid", "conflict"].includes(query.message) ? "error" : "success"} />}
 
     <nav className="theme-studio-tools" aria-label="Đường dẫn"><Link href="/dashboard">Cửa hàng</Link> / <Link href="/dashboard/themes">Quản lý giao diện</Link> / {item.label}</nav>
     {section==="overview" && <section className="themes-create">

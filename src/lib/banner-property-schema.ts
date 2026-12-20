@@ -41,7 +41,7 @@ function appearance(path: string[]): PropertyField[] {
 
 const image: PropertyField = {
   id: "image", label: "Ảnh Banner", control: { kind: "image" },
-  help: "Chọn ảnh PNG, JPEG hoặc WebP tối đa 2 MB.",
+  help: "Chọn ảnh PNG, JPEG hoặc WebP tối đa 3 MB.",
   validate: value => typeof value === "string" && themeStudioImageKey.test(value),
   storage: { path: ["image"] }, reset: "remove",
 };
@@ -138,7 +138,7 @@ const borderColor: PropertyField = {
   storage: { path: [...blockStyle, "borderColor"] }, reset: "remove",
 };
 const backgroundImage: PropertyField = {
-  id: "backgroundImage", label: "Ảnh nền", control: { kind: "image" }, help: "PNG, JPEG hoặc WebP tối đa 2 MB.",
+  id: "backgroundImage", label: "Ảnh nền", control: { kind: "image" }, help: "PNG, JPEG hoặc WebP tối đa 3 MB.",
   validate: value => typeof value === "string" && themeStudioImageKey.test(value),
   storage: { path: [...blockStyle, "backgroundImage"] }, reset: "remove",
 };

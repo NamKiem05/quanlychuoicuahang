@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import Toast from "@/components/ui/toast";
 type Entry = { keyword: string; phrases: string; enabled: boolean };
 export default function Editor({
   row,
@@ -58,9 +59,12 @@ export default function Editor({
           />{" "}
           Bật tìm kiếm
         </label>
-        <span role="status" className={message === "ok" ? "" : "keyword-error"}>
-          {message === "ok" ? "Đã lưu" : message}
-        </span>
+        {message && (
+          <Toast
+            message={message === "ok" ? "Đã lưu từ khóa." : message}
+            variant={message === "ok" ? "success" : "error"}
+          />
+        )}
         {row && (
           <button
             className="content-secondary"

@@ -78,7 +78,7 @@ export default function BlockAppearanceFields({ value = {}, onChange, showButton
 
   async function uploadBackground(file: File) {
     if (!upload || uploading) return;
-    if (!file.size || file.size > maxThemeImageBytes) { setMessage("Chọn ảnh có dung lượng tối đa 2 MB."); return; }
+    if (!file.size || file.size > maxThemeImageBytes) { setMessage("Chọn ảnh có dung lượng tối đa 3 MB."); return; }
     const form = new FormData();
     form.set("image", file);
     setUploading(true);

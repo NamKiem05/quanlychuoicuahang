@@ -73,3 +73,18 @@ export default function Toast({ message, variant = "success" }: { message?: stri
     </div>
   );
 }
+
+/**
+ * Toast for a form result (useActionState and the like). `result` is the result object itself:
+ * each new object shows the toast again, even when the text is the same as last time.
+ */
+export function ResultToast({ result, message, error = false }: { result: unknown; message?: string | null; error?: boolean }) {
+  const [seen, setSeen] = useState(result);
+  const [round, setRound] = useState(0);
+  if (result !== seen) {
+    setSeen(result);
+    setRound(round + 1);
+  }
+  if (!message) return null;
+  return <Toast key={round} message={message} variant={error ? "error" : "success"} />;
+}

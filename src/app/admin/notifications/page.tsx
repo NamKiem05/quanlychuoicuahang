@@ -4,6 +4,7 @@ import { requirePlatformPermission } from "@/lib/platform-account";
 import NotificationForm from "./notification-form";
 import { loadServicePlans, planByCode } from "@/lib/merchant-plans";
 import "@/components/admin/platform-notifications.css";
+import Toast from "@/components/ui/toast";
 
 const categories: Record<string, string> = { general: "Thông báo chung", maintenance: "Bảo trì", feature: "Cập nhật tính năng", payment: "Thanh toán", expiry: "Hết hạn dịch vụ", legal: "Chính sách & điều khoản" };
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
@@ -31,7 +32,7 @@ export default async function AdminNotifications({ searchParams }: { searchParam
   ]);
   return <main className="admin-content platform-notices"><header className="platform-notice-heading"><span aria-hidden="true">♧</span><div><div className="dashboard-kicker">CHĂM SÓC KHÁCH HÀNG</div><h1 className="admin-page-title">Quản lý thông báo</h1><p>Gửi thông báo đến cửa hàng trong ứng dụng.</p></div></header>
     <div className="platform-notice-note"><strong>Thông báo trong ứng dụng</strong><p>Loại thanh toán và hết hạn hiện được gửi thủ công. Các thông báo này chưa tự phát sinh từ giao dịch hoặc lịch hết hạn.</p></div>
-    {query.message && <p className={query.message === "sent" ? "platform-notice-success" : "admin-error"} role="status">{messages[query.message]}</p>}
+    {query.message && <Toast message={messages[query.message]} variant={query.message === "sent" ? "success" : "error"} />}
     {stores.error && <p className="admin-error" role="alert">Không tải được danh sách cửa hàng để chọn người nhận.</p>}
     <section className="platform-notice-card"><div className="platform-notice-card-heading"><div><h2>Tạo thông báo</h2><p>Chọn đối tượng, loại thông báo và nội dung.</p></div></div>{!stores.error && <NotificationForm stores={stores.data ?? []} plans={plans.filter((plan) => plan.status !== "draft").map(({ code, name }) => ({ code, name }))} templates={templateResult.data ?? null} />}</section>
     <section className="platform-notice-card"><div className="platform-notice-card-heading"><div><h2>Lịch sử thông báo</h2><p>{notices.error ? "Không tải được" : `${(notices.count ?? 0).toLocaleString("vi-VN")} thông báo`}</p></div></div>

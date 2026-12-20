@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { changeAccountPassword } from "../actions";
 import "./change-password.css";
+import { ResultToast } from "@/components/ui/toast";
 
 type Field = { name: string; label: string; placeholder: string; autoComplete: string; minLength?: number };
 const fields: Field[] = [
@@ -78,8 +79,7 @@ export default function DashboardAccountPage() {
                 </label>
               ))}
             </div>
-            {state.error && <p className="pw-message is-error" role="alert">{state.error}</p>}
-            {state.success && <p className="pw-message is-success" role="status">Đã cập nhật mật khẩu.</p>}
+            <ResultToast result={state} message={state.error ?? (state.success ? "Đã cập nhật mật khẩu." : null)} error={!!state.error} />
             <button className="pw-submit" type="submit" disabled={pending}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.5 3v4.3h-4.3M5.5 21v-4.3h4.3" /></svg>
               {pending ? "Đang lưu…" : "Cập nhật mật khẩu"}
