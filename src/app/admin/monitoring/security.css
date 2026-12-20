@@ -11,7 +11,7 @@
 .mon-sec-log li[data-tone="warning"] { --tone: var(--mon-warning); }
 .mon-sec-log li[data-tone="critical"] { --tone: var(--mon-critical); }
 .mon-sec-log li:hover { background: var(--mon-plane); }
-.mon-sec-kind { justify-self: start; padding: 3px 9px; border-radius: 99px; background: var(--mon-plane); color: var(--mon-ink-2); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.mon-sec-kind { justify-self: start; padding: 3px 9px; border-radius: 4px; background: var(--mon-plane); color: var(--mon-ink-2); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .mon-sec-copy { display: grid; gap: 3px; min-width: 0; }
 .mon-sec-copy b { overflow: hidden; color: var(--mon-ink); font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .mon-sec-copy b a { color: inherit; text-decoration: none; }

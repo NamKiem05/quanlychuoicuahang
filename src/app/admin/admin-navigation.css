@@ -64,7 +64,7 @@
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-brand {
     display: flex; align-items: center;
     height: 52px; margin: 0 2px 14px; padding: 0 10px;
-    border-radius: 10px; background: none;
+    border-radius: 6px; background: none;
   }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-wordmark {
     overflow: hidden; color: #fff;
@@ -128,7 +128,7 @@
 
   /* "Sắp có" badges */
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar :is(.admin-sidebar-unavailable, .admin-sidebar-submenu-link) small {
-    padding: 1px 6px; border-radius: 99px; background: #1e293b; color: var(--sb-muted); font-size: 11px; font-weight: 500;
+    padding: 1px 6px; border-radius: 6px; background: #1e293b; color: var(--sb-muted); font-size: 11px; font-weight: 500;
   }
 
   /* Footer: role and quick links */

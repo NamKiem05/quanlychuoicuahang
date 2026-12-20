@@ -1,13 +1,13 @@
 .component-library,.component-detail,.component-preview { display:grid; min-width:0; gap:14px; }
 .component-library { padding-top:12px; }
-.component-library-skeleton { min-height:260px; background:#e2e8f0; border-radius:14px; animation:component-library-pulse 1.3s ease-in-out infinite alternate; }
+.component-library-skeleton { min-height:260px; background:#e2e8f0; border-radius:8px; animation:component-library-pulse 1.3s ease-in-out infinite alternate; }
 @keyframes component-library-pulse { to { opacity:.45; } }
 @media (prefers-reduced-motion:reduce) { .component-library-skeleton { animation:none; } }
 .component-library .themes-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); }
 .component-card { display:grid; align-content:start; gap:8px; min-width:0; }
 .component-card :is(h2,p) { margin:0; }
 .component-card h2 { font-size:1rem; }
-.component-thumbnail { height:116px; overflow:hidden; background:#edf5fb; border:1px solid #dbe5ed; border-radius:10px; padding:10px; font-size:.72rem; }
+.component-thumbnail { height:116px; overflow:hidden; background:#edf5fb; border:1px solid #dbe5ed; border-radius:6px; padding:10px; font-size:.72rem; }
 .component-thumbnail h2 { font-size:.82rem; }
 .component-thumbnail :is(ul,p) { margin-block:5px; }
 .component-library .theme-badge[data-status="active"] { color:#166534; background:#dcfce7; }
@@ -26,12 +26,12 @@
 .component-preview label:has(input[type="checkbox"]) { display:flex; }
 .component-preview-viewport { padding:12px; background:#eef4fb; border-radius:8px; }
 .component-preview button[aria-pressed="true"] { outline:2px solid #2563eb; }
-.component-status-dialog { max-width:min(92vw,460px); margin:auto; padding:20px; border:1px solid #cbd5e1; border-radius:12px; background:#fff; }
+.component-status-dialog { max-width:min(92vw,460px); margin:auto; padding:20px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; }
 .component-status-dialog::backdrop { background:#0f172a99; }
 
 /* Saved component templates: name on the left, edit and delete on the right. */
 .component-template-list ul { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
-.component-template-list li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 12px; border:1px solid #dfe6f0; border-radius:10px; background:#fff; }
+.component-template-list li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 12px; border:1px solid #dfe6f0; border-radius:6px; background:#fff; }
 .component-template-list li > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
 .component-template-list li small { color:#5b6b82; font-weight:500; }
 .component-template-list .theme-studio-tools { flex:none; display:flex; gap:6px; }

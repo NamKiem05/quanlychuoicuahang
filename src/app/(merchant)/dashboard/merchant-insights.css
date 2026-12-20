@@ -5,16 +5,16 @@
 .merchant-insights .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .merchant-insight-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
-.merchant-insight-tiles article { display: grid; gap: 8px; min-width: 0; padding: 18px; border: 1px solid #e2ebf5; border-radius: 14px; background: #fff; box-shadow: 0 5px 18px #263f600b; }
+.merchant-insight-tiles article { display: grid; gap: 8px; min-width: 0; padding: 18px; border: 1px solid #e2ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .merchant-insight-tiles article > span { color: #63768f; font-size: 12px; font-weight: 650; }
 .merchant-insight-tiles strong { color: #203a5c; font-size: clamp(20px, 2vw, 25px); line-height: 1.15; overflow-wrap: anywhere; }
 .merchant-insight-tiles small { color: #6a7888; font-size: 11px; line-height: 1.4; }
-.merchant-insight-tiles article[data-tone="warning"] { border-color: #f6dcb4; background: linear-gradient(145deg, #fff8ec, #fff 75%); }
+.merchant-insight-tiles article[data-tone="warning"] { border-color: #f6dcb4; background: #fff8ec; }
 .merchant-insight-tiles article[data-tone="warning"] strong { color: #b4610b; }
 
 .merchant-insight-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
 .merchant-insight-grid.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.merchant-insight-card { display: flex; flex-direction: column; min-width: 0; padding: 20px; border: 1px solid #e2ebf5; border-radius: 15px; background: #fff; box-shadow: 0 5px 20px #263f600b; }
+.merchant-insight-card { display: flex; flex-direction: column; min-width: 0; padding: 20px; border: 1px solid #e2ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .merchant-insight-card > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-bottom: 14px; }
 .merchant-insight-card h3 { margin: 0; color: #223b5b; font-size: 16px; }
 .merchant-insight-card > header p { margin: 0; color: #66788f; font-size: 12px; }
@@ -34,7 +34,7 @@
 .merchant-insight-heatmap thead th:first-child, .merchant-insight-heatmap tbody th { width: 28px; }
 .merchant-insight-heatmap tbody th { padding: 0 6px 0 0; text-align: right; }
 .merchant-insight-heatmap td { height: 22px; padding: 0; border-radius: 4px; background: #eef2f7; transition: transform .15s ease, box-shadow .15s ease; }
-.merchant-insight-heatmap td:hover { position: relative; z-index: 1; transform: scale(1.18); box-shadow: 0 0 0 2px #fff, 0 3px 10px #1b45964d; }
+.merchant-insight-heatmap td:hover { position: relative; z-index: 1; transform: scale(1.18); box-shadow: 0 0 0 2px #fff, var(--ui-shadow-sm); }
 .merchant-insight-ramp { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 10px; color: #67768b; font-size: 10px; }
 .merchant-insight-ramp span { margin: 0 4px; }
 .merchant-insight-ramp i { width: 18px; height: 10px; border-radius: 3px; }
@@ -59,9 +59,9 @@
 .merchant-insight-mix li small { color: #67768b; text-align: right; }
 
 .merchant-insight-slow { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
-.merchant-insight-slow li { padding: 5px 10px; border-radius: 999px; background: #f4f6fa; color: #4b6282; font-size: 11px; }
+.merchant-insight-slow li { padding: 5px 10px; border-radius: 4px; background: #f4f6fa; color: #4b6282; font-size: 11px; }
 .merchant-insight-promo { display: grid; gap: 8px; margin: 0; }
-.merchant-insight-promo div { display: flex; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 9px; background: #f6f9fe; font-size: 12px; }
+.merchant-insight-promo div { display: flex; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 6px; background: #f6f9fe; font-size: 12px; }
 .merchant-insight-promo dt { color: #5b708b; }
 .merchant-insight-promo dd { margin: 0; color: #223b5b; font-weight: 700; white-space: nowrap; }
 

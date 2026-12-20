@@ -29,13 +29,13 @@
 
 /* Filters: one row above everything they scope. */
 .mon-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0 18px; }
-.mon-range { display: inline-flex; padding: 3px; border: 1px solid var(--mon-line); border-radius: 11px; background: var(--mon-surface); }
+.mon-range { display: inline-flex; padding: 3px; border: 1px solid var(--mon-line); border-radius: 6px; background: var(--mon-surface); }
 .mon-range a { padding: 7px 13px; border-radius: 8px; color: var(--mon-ink-2); font-size: 13px; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .mon-range a:hover { background: var(--mon-plane); color: var(--mon-ink); }
 .mon-range a[aria-current] { background: var(--mon-ink); color: #fff; }
 .mon-search { flex: 0 1 320px; min-width: 0; }
-.mon-search input { width: 100%; min-height: 38px; padding: 0 12px; border: 1px solid var(--mon-line); border-radius: 10px; background: var(--mon-surface); color: var(--mon-ink); font: inherit; font-size: 13px; }
-.mon-filters button { min-height: 38px; padding: 0 14px; border: 1px solid var(--mon-line); border-radius: 10px; background: var(--mon-surface); color: var(--mon-ink); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.mon-search input { width: 100%; min-height: 38px; padding: 0 12px; border: 1px solid var(--mon-line); border-radius: 6px; background: var(--mon-surface); color: var(--mon-ink); font: inherit; font-size: 13px; }
+.mon-filters button { min-height: 38px; padding: 0 14px; border: 1px solid var(--mon-line); border-radius: 6px; background: var(--mon-surface); color: var(--mon-ink); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
 .mon-clear { color: var(--mon-ink-2); font-size: 13px; }
 .mon-refresh { margin-left: auto; color: var(--mon-ink-2); font-size: 13px; }
 .mon-refresh label { display: inline-flex; align-items: center; gap: 6px; }
@@ -52,10 +52,10 @@
 .mon-live select { height: 32px; padding: 0 8px; border: 1px solid var(--mon-line); border-radius: 8px; background: var(--mon-surface); color: var(--mon-ink); font: inherit; font-size: 12.5px; cursor: pointer; }
 @keyframes mon-live-pulse { from { transform: scale(.6); opacity: .5; } to { transform: scale(1.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mon-live[data-on] .mon-live-dot::after { animation: none; } }
-.mon-alert { margin: 0 0 14px; padding: 12px 14px; border: 1px solid #f3cfc8; border-radius: 12px; background: #fff4f2; color: #a33a26; font-size: 14px; }
+.mon-alert { margin: 0 0 14px; padding: 12px 14px; border: 1px solid #f3cfc8; border-radius: 8px; background: #fff4f2; color: #a33a26; font-size: 14px; }
 
 /* Status banner: icon + label, never colour alone. */
-.mon-status { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--tone) 40%, var(--mon-line)); border-radius: 14px; background: color-mix(in srgb, var(--tone) 6%, var(--mon-surface)); }
+.mon-status { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--tone) 40%, var(--mon-line)); border-radius: 8px; background: color-mix(in srgb, var(--tone) 6%, var(--mon-surface)); }
 .mon-status[data-tone="good"] { --tone: var(--mon-good); }
 .mon-status[data-tone="serious"] { --tone: var(--mon-serious); }
 .mon-status[data-tone="critical"] { --tone: var(--mon-critical); }
@@ -69,8 +69,8 @@
 
 /* Stat tiles. */
 .mon-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-.mon-tile { display: grid; grid-template-rows: auto auto auto 1fr; gap: 4px; min-width: 0; padding: 14px 16px; border: 1px solid var(--mon-line); border-radius: 14px; background: var(--mon-surface); color: inherit; text-decoration: none; }
-.mon-tile.is-link:hover { border-color: #b9c8dc; box-shadow: 0 6px 18px -14px #17243a66; }
+.mon-tile { display: grid; grid-template-rows: auto auto auto 1fr; gap: 4px; min-width: 0; padding: 14px 16px; border: 1px solid var(--mon-line); border-radius: 8px; background: var(--mon-surface); color: inherit; text-decoration: none; }
+.mon-tile.is-link:hover { border-color: #b9c8dc; box-shadow: var(--ui-shadow-sm); }
 .mon-tile-label { color: var(--mon-ink-2); font-size: 12.5px; font-weight: 650; }
 .mon-tile-value { font-size: 24px; font-weight: 760; letter-spacing: -.01em; }
 .mon-tile-caption { overflow: hidden; color: var(--mon-ink-2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
@@ -82,7 +82,7 @@
 /* A grid of panels right after another panel or grid keeps the same gap as stacked panels. */
 .mon-ov :is(.mon-panel, .mon-grid) + .mon-grid { margin-top: 18px; }
 .mon-wide { grid-column: 1 / -1; }
-.mon-chart { min-width: 0; margin: 0; padding: 16px 18px 12px; border: 1px solid var(--mon-line); border-radius: 14px; background: var(--mon-surface); }
+.mon-chart { min-width: 0; margin: 0; padding: 16px 18px 12px; border: 1px solid var(--mon-line); border-radius: 8px; background: var(--mon-surface); }
 .mon-chart figcaption { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 2px 12px; margin-bottom: 8px; }
 .mon-chart h3 { margin: 0; font-size: 15px; font-weight: 720; }
 .mon-chart figcaption p { grid-column: 1; margin: 0; color: var(--mon-ink-2); font-size: 12.5px; }
@@ -98,8 +98,8 @@
 .mon-plot .mon-crosshair { stroke: var(--mon-ink-2); stroke-width: 1; }
 .mon-plot .mon-tick { fill: var(--mon-ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
 .mon-plot g.is-active path { filter: brightness(1.12); }
-.mon-empty { display: grid; min-height: 190px; margin: 0; place-items: center; border: 1px dashed var(--mon-line); border-radius: 10px; color: var(--mon-ink-2); font-size: 13px; text-align: center; }
-.mon-tooltip { position: absolute; top: 4px; z-index: 2; min-width: 150px; padding: 9px 11px; border: 1px solid var(--mon-line); border-radius: 10px; background: var(--mon-surface); box-shadow: 0 10px 28px -12px #17243a55; transform: translateX(-50%); pointer-events: none; font-size: 12.5px; }
+.mon-empty { display: grid; min-height: 190px; margin: 0; place-items: center; border: 1px dashed var(--mon-line); border-radius: 6px; color: var(--mon-ink-2); font-size: 13px; text-align: center; }
+.mon-tooltip { position: absolute; top: 4px; z-index: 2; min-width: 150px; padding: 9px 11px; border: 1px solid var(--mon-line); border-radius: 6px; background: var(--mon-surface); box-shadow: var(--ui-shadow-overlay); transform: translateX(-50%); pointer-events: none; font-size: 12.5px; }
 .mon-tooltip strong { display: block; margin-bottom: 6px; color: var(--mon-ink-2); font-size: 12px; font-weight: 650; }
 .mon-tooltip-row { display: grid; grid-template-columns: 14px auto 1fr; align-items: center; gap: 8px; }
 .mon-tooltip-row b { color: var(--mon-ink); font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -109,7 +109,7 @@
 
 /* Lists and tables. */
 .mon-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
-.mon-panel { min-width: 0; padding: 16px 18px; border: 1px solid var(--mon-line); border-radius: 14px; background: var(--mon-surface); }
+.mon-panel { min-width: 0; padding: 16px 18px; border: 1px solid var(--mon-line); border-radius: 8px; background: var(--mon-surface); }
 .mon-panel > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .mon-panel h2 { margin: 0; font-size: 15px; font-weight: 720; }
 .mon-panel > header a { color: var(--mon-ink-2); font-size: 12.5px; font-weight: 650; text-decoration: none; }
@@ -121,7 +121,7 @@
 .mon-list li > div { display: grid; min-width: 0; gap: 2px; }
 .mon-list b { overflow: hidden; font-size: 13.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .mon-list small { color: var(--mon-ink-2); font-size: 12px; }
-.mon-pill { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--mon-line); border-radius: 999px; background: var(--mon-surface); color: var(--mon-ink); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.mon-pill { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--mon-line); border-radius: 4px; background: var(--mon-surface); color: var(--mon-ink); font-size: 12px; font-weight: 650; white-space: nowrap; }
 .mon-pill > span { display: grid; width: 16px; height: 16px; place-items: center; border-radius: 50%; background: var(--tone, var(--mon-axis)); color: #fff; font-size: 11px; font-weight: 800; }
 .mon-pill[data-tone="good"] { --tone: var(--mon-good); }
 .mon-pill[data-tone="warning"] { --tone: var(--mon-warning); }

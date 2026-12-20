@@ -1,21 +1,21 @@
 .platform-notices { max-width: 1250px; }
 .platform-notice-heading { display: flex; align-items: center; gap: 15px; }
-.platform-notice-heading > span { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 14px; background: #e8f1ff; color: #206acd; font-size: 24px; }
+.platform-notice-heading > span { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 8px; background: #e8f1ff; color: #206acd; font-size: 24px; }
 .platform-notice-heading p,.platform-notice-card-heading p { margin: 5px 0 0; color: #667688; font-size: 12px; }
-.platform-notice-note { margin: 20px 0; padding: 15px 18px; border: 1px solid #dfeaf8; border-radius: 11px; background: #f1f7ff; color: #587392; font-size: 12px; }
+.platform-notice-note { margin: 20px 0; padding: 15px 18px; border: 1px solid #dfeaf8; border-radius: 6px; background: #f1f7ff; color: #587392; font-size: 12px; }
 .platform-notice-note p { margin: 5px 0 0; line-height: 1.6; }
-.platform-notice-success { padding: 12px; border-radius: 9px; background: #e9f8ef; color: #197e4b; font-size: 12px; }
-.platform-notice-card { margin-top: 18px; padding: 22px; border: 1px solid #e0e8f3; border-radius: 14px; background: #fff; }
+.platform-notice-success { padding: 12px; border-radius: 6px; background: #e9f8ef; color: #197e4b; font-size: 12px; }
+.platform-notice-card { margin-top: 18px; padding: 22px; border: 1px solid #e0e8f3; border-radius: 8px; background: #fff; }
 .platform-notice-card-heading h2 { margin: 0; color: #263b59; font-size: 16px; }
 .platform-notice-form { display: grid; gap: 14px; margin-top: 18px; }
 .platform-notice-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 .platform-notice-form label { display: grid; gap: 6px; color: #536a85; font-size: 11px; font-weight: 700; }
 .platform-notice-form input,.platform-notice-form textarea,.platform-notice-form select { width: 100%; min-width: 0; padding: 10px; border: 1px solid #dce5f0; border-radius: 8px; background: #fff; color: #263b57; font: inherit; }
 .platform-notice-form > p { margin: 0; color: #6b7887; font-size: 11px; line-height: 1.5; }
-.platform-notice-primary { width: fit-content; padding: 11px 15px; border: 0; border-radius: 9px; background: #236bd0; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+.platform-notice-primary { width: fit-content; padding: 11px 15px; border: 0; border-radius: 6px; background: #236bd0; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
 .platform-notice-list { margin-top: 15px; }
 .platform-notice-item { padding: 16px 0; border-top: 1px solid #edf1f6; }
-.platform-notice-item.is-unread { padding: 16px; border: 1px solid #dceaff; border-radius: 10px; background: #f6faff; margin-bottom: 10px; }
+.platform-notice-item.is-unread { padding: 16px; border: 1px solid #dceaff; border-radius: 6px; background: #f6faff; margin-bottom: 10px; }
 .platform-notice-item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .platform-notice-item-header h3 { margin: 8px 0 0; color: #253b59; font-size: 14px; overflow-wrap: anywhere; }
 .platform-notice-item-header time { flex: none; color: #6a7887; font-size: 11px; }
@@ -43,9 +43,9 @@
   gap: 17px;
   padding: 23px 25px;
   border: 1px solid #dce8f6;
-  border-radius: 17px;
-  background: linear-gradient(118deg, #f1f7ff 0%, #fff 72%);
-  box-shadow: 0 7px 22px #254a740a;
+  border-radius: 8px;
+  background: #f1f7ff;
+  box-shadow: var(--ui-shadow-sm);
 }
 .platform-notices .platform-notice-heading::after {
   position: absolute;
@@ -64,9 +64,9 @@
   width: 54px;
   height: 54px;
   border: 1px solid #d6e6fb;
-  border-radius: 16px;
-  background: linear-gradient(145deg, #fff, #e8f2ff);
-  box-shadow: 0 5px 12px #276ac01a;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: var(--ui-shadow-sm);
   font-size: 25px;
 }
 .platform-notices .platform-notice-heading > div { z-index: 1; }
@@ -93,8 +93,8 @@
   margin-top: 18px;
   padding: 0 22px 18px;
   border-color: #e1e9f3;
-  border-radius: 16px;
-  box-shadow: 0 8px 25px #253f600a;
+  border-radius: 8px;
+  box-shadow: var(--ui-shadow-sm);
 }
 .platform-notices .platform-notice-card-heading {
   display: flex;
@@ -114,7 +114,7 @@
   min-height: 24px;
   padding: 0 9px;
   border: 1px solid #e3ebf5;
-  border-radius: 20px;
+  border-radius: 10px;
   background: #f7f9fc;
   color: #61738a;
   font-size: 11px;
@@ -131,18 +131,18 @@
   margin: 0;
   padding: 17px 18px;
   border: 1px solid #e8edf4;
-  border-radius: 12px;
+  border-radius: 8px;
   background: #fff;
   transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
 }
 .platform-notices .platform-notice-item:hover {
   transform: translateY(-1px);
   border-color: #d5e3f5;
-  box-shadow: 0 6px 16px #274e780d;
+  box-shadow: var(--ui-shadow-sm);
 }
 .platform-notices .platform-notice-item.is-unread {
   border-color: #d6e6fb;
-  background: linear-gradient(105deg, #f3f8ff, #fff 78%);
+  background: #f3f8ff;
 }
 .platform-notices .platform-notice-item-header { align-items: center; }
 .platform-notices .platform-notice-item-header h3 {
@@ -154,7 +154,7 @@
 .platform-notices .platform-notice-item.is-unread .platform-notice-item-header h3 { color: #1f3c61; }
 .platform-notices .platform-notice-kind {
   padding: 5px 9px;
-  border-radius: 20px;
+  border-radius: 10px;
   font-size: 11px;
 }
 .platform-notices .platform-notice-item-header time {
@@ -180,7 +180,7 @@
   margin: 14px 0 0;
   padding: 46px 20px;
   border: 1px dashed #dbe5f0;
-  border-radius: 12px;
+  border-radius: 8px;
   background: #fbfcfe;
   color: #667689;
   line-height: 1.6;
@@ -206,10 +206,10 @@
 .platform-notices .platform-notice-pagination a:hover { border-color: #c8dbf3; background: #f3f8ff; }
 @media (max-width: 600px) {
   .platform-notices { padding-bottom: 20px; }
-  .platform-notices .platform-notice-heading { gap: 12px; padding: 18px 16px; border-radius: 14px; }
-  .platform-notices .platform-notice-heading > span { width: 44px; height: 44px; border-radius: 13px; font-size: 21px; }
+  .platform-notices .platform-notice-heading { gap: 12px; padding: 18px 16px; border-radius: 8px; }
+  .platform-notices .platform-notice-heading > span { width: 44px; height: 44px; border-radius: 8px; font-size: 21px; }
   .platform-notices .platform-notice-heading p { max-width: 240px; font-size: 11px; }
-  .platform-notices .platform-notice-card { padding: 0 14px 14px; border-radius: 14px; }
+  .platform-notices .platform-notice-card { padding: 0 14px 14px; border-radius: 8px; }
   .platform-notices .platform-notice-card-heading { min-height: 64px; }
   .platform-notices .platform-notice-card-heading h2 { font-size: 14px; }
   .platform-notices .platform-notice-item,

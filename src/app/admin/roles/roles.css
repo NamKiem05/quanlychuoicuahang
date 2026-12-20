@@ -4,16 +4,16 @@
 .roles-heading .dashboard-kicker { margin-bottom: 8px; color: #5a779d; font-size: 11px; letter-spacing: .1em; }
 .roles-heading .admin-page-title { margin: 0; color: #172d4d; font-size: clamp(26px, 3vw, 32px); letter-spacing: -.035em; }
 .roles-heading p { margin: 8px 0 0; color: #63768d; font-size: 14px; }
-.roles-secondary { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1px solid #d5e1ef; border-radius: 10px; background: #fff; color: #2f4867; font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.roles-secondary { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1px solid #d5e1ef; border-radius: 6px; background: #fff; color: #2f4867; font-size: 13.5px; font-weight: 700; text-decoration: none; }
 .roles-secondary:hover { border-color: #a9c8f2; color: #1d5fd1; }
 
 .roles-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-.roles-steps > div { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #e3ebf5; border-radius: 13px; background: #fff; }
+.roles-steps > div { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; }
 .roles-steps b { display: grid; flex: none; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: #e8f0ff; color: #1d5fd1; font-size: 13px; }
 .roles-steps p { margin: 0; color: #63768d; font-size: 12.5px; line-height: 1.5; }
 .roles-steps strong { display: block; margin-bottom: 2px; color: #1f3452; font-size: 13.5px; }
 
-.roles-panel { margin-bottom: 18px; border: 1px solid #e3ebf5; border-radius: 15px; background: #fff; box-shadow: 0 6px 24px #1c40600b; }
+.roles-panel { margin-bottom: 18px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .roles-panel-heading { padding: 20px 22px 12px; }
 .roles-panel-heading h2 { margin: 0; color: #172f4f; font-size: 17px; font-weight: 720; }
 .roles-panel-heading p { margin: 4px 0 0; color: #66778c; font-size: 13px; line-height: 1.5; }

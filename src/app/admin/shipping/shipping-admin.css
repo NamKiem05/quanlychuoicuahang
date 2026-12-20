@@ -20,7 +20,7 @@
 .shipping-overview-stats > div {
   padding: 18px;
   border: 1px solid var(--shipping-line);
-  border-radius: 14px;
+  border-radius: 8px;
   background: #fff;
 }
 
@@ -61,8 +61,8 @@
   justify-content: space-between;
   padding: clamp(18px, 3vw, 32px);
   border: 1px solid var(--shipping-line);
-  border-radius: 18px;
-  background: radial-gradient(ellipse at top right, #dceaff, transparent 65%), #f5f9ff;
+  border-radius: 8px;
+  background: #f5f9ff;
 }
 
 .admin-shipping .shipping-heading-copy {
@@ -76,7 +76,7 @@
   flex: 0 0 52px;
   height: 52px;
   place-items: center;
-  border-radius: 14px;
+  border-radius: 8px;
   background: #1d4279;
   color: white;
 }
@@ -115,7 +115,7 @@
   width: fit-content;
   padding: 4px;
   border: 1px solid var(--shipping-line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: #eef3fa;
 }
 .admin-shipping :is(.shipping-section-nav, .shipping-scope-nav) a {
@@ -136,7 +136,7 @@
 .admin-shipping .shipping-scope-nav a { border-radius: 8px; }
 .admin-shipping .shipping-scope-nav a[aria-current="page"] {
   background: white;
-  box-shadow: 0 1px 4px #142c4920;
+  box-shadow: var(--ui-shadow-sm);
   color: var(--shipping-ink);
 }
 .admin-shipping :is(.shipping-section-nav, .shipping-scope-nav) a:hover { color: var(--shipping-accent); }
@@ -162,7 +162,7 @@
   height: 36px;
   place-items: center;
   border: 1px solid var(--shipping-line);
-  border-radius: 9px;
+  border-radius: 6px;
   background: #f0f5fd;
   color: #25508e;
   font-weight: 700;
@@ -173,7 +173,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--shipping-line);
-  border-radius: 15px;
+  border-radius: 8px;
   background: white;
 }
 .admin-shipping .admin-table-scroll .admin-data-table { min-width: 100%; }
@@ -195,7 +195,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: #edf1f6;
   color: #445470;
   font-size: 12px;
@@ -210,7 +210,7 @@
 @media (max-width: 600px) {
   .admin-shipping .shipping-admin-heading { align-items: flex-start; flex-direction: column; }
   .admin-shipping .shipping-heading-copy { align-items: flex-start; gap: 10px; }
-  .admin-shipping .shipping-heading-icon { flex-basis: 40px; height: 40px; border-radius: 10px; }
+  .admin-shipping .shipping-heading-icon { flex-basis: 40px; height: 40px; border-radius: 6px; }
   .admin-shipping .shipping-heading-icon svg { width: 22px; height: 22px; }
   .admin-shipping .shipping-heading-action,
   .admin-shipping .shipping-heading-action > .secondary-submit { width: 100%; }

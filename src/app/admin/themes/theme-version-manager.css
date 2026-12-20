@@ -15,8 +15,8 @@ ul.version-warning { padding-inline-start:34px; }
 .version-compare-values { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:8px; margin-top:8px; }
 .version-compare-values div { min-width:0; }
 .version-compare-values pre { margin:0; padding:9px; overflow:auto; max-height:250px; background:#f1f5f9; }
-.version-dialog { width:min(92vw,480px); margin:auto; padding:20px; border-radius:12px; background:#fff; border:1px solid #cbd5e1; }
+.version-dialog { width:min(92vw,480px); margin:auto; padding:20px; border-radius:8px; background:#fff; border:1px solid #cbd5e1; }
 .version-dialog::backdrop { background:#0f172a99; }
-.version-skeleton { min-height:280px; margin-top:12px; border-radius:12px; background:#e2e8f0; animation:version-loading 1.3s ease-in-out infinite alternate; }
+.version-skeleton { min-height:280px; margin-top:12px; border-radius:8px; background:#e2e8f0; animation:version-loading 1.3s ease-in-out infinite alternate; }
 @keyframes version-loading { to { opacity:.45; } }
 @media (prefers-reduced-motion:reduce) { .version-skeleton { animation:none; } }

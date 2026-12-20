@@ -12,8 +12,8 @@ body:has(.ce-dialog[open]) { overflow: hidden; }
 .ce-dialog {
   --ce-line: #dce3ed; --ce-muted: #52657c; --ce-surface: #fff; --ce-soft: #f7f9fc;
   width: min(812px, calc(100vw - 32px)); max-width: none; max-height: none; margin: auto;
-  padding: 0; overflow: hidden; border: 1px solid var(--ce-line); border-radius: 10px;
-  background: var(--ce-surface); color: #172b46; box-shadow: 0 18px 60px #0f172a24;
+  padding: 0; overflow: hidden; border: 1px solid var(--ce-line); border-radius: 6px;
+  background: var(--ce-surface); color: #172b46; box-shadow: var(--ui-shadow-overlay);
 }
 .ce-dialog::backdrop { background: rgb(15 23 42 / 42%); }
 .ce-dialog *, .ce-dialog { box-sizing: border-box; }

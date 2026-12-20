@@ -10,10 +10,10 @@
   width: min(390px, calc(100% - 32px));
   padding: 15px;
   border: 1px solid #e8cb8b;
-  border-radius: 12px;
+  border-radius: 8px;
   background: #fff8e7;
   color: #563b14;
-  box-shadow: 0 8px 25px #38240625;
+  box-shadow: var(--ui-shadow-sm);
 }
 
 .growdesk-session-warning p { flex-basis: 100%; margin: 0; }

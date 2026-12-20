@@ -15,7 +15,7 @@
 .admin-reviews-table tr.is-reported td { background: #fffcf7; }
 .admin-review-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .admin-review-actions form { margin: 0; }
-.admin-review-primary, .admin-review-outline { min-height: 34px; padding: 0 13px; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.admin-review-primary, .admin-review-outline { min-height: 34px; padding: 0 13px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 650; white-space: nowrap; cursor: pointer; }
 .admin-review-primary { border: 1px solid #1b66d3; background: #1b66d3; color: #fff; }
 .admin-review-primary:hover { background: #1458bd; }
 .admin-review-outline { border: 1px solid #cbd5e1; background: #fff; color: #334155; }

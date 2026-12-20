@@ -21,10 +21,10 @@
 
 /* Statistics */
 .admin-platform-shell .accounts-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 0 0 16px; }
-.admin-platform-shell .accounts-stat { display: flex; align-items: center; min-width: 0; gap: 14px; padding: 18px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s; }
-.admin-platform-shell .accounts-stat:hover { transform: translateY(-2px); border-color: #b6cfee; box-shadow: 0 9px 22px #1d477012; }
+.admin-platform-shell .accounts-stat { display: flex; align-items: center; min-width: 0; gap: 14px; padding: 18px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.admin-platform-shell .accounts-stat:hover { transform: translateY(-2px); border-color: #b6cfee; box-shadow: var(--ui-shadow-sm); }
 .admin-platform-shell .accounts-stat[aria-current] { border-color: #8db8f0; box-shadow: 0 0 0 3px #e3eeff; }
-.admin-platform-shell .accounts-stat-icon { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border-radius: 12px; background: #e9f1ff; color: #2474e4; }
+.admin-platform-shell .accounts-stat-icon { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border-radius: 8px; background: #e9f1ff; color: #2474e4; }
 .admin-platform-shell .accounts-stat-icon svg { width: 22px; height: 22px; }
 .admin-platform-shell .accounts-stat.is-green .accounts-stat-icon { background: #e1f7ef; color: #169a6a; }
 .admin-platform-shell .accounts-stat.is-purple .accounts-stat-icon { background: #eee8ff; color: #8258db; }
@@ -36,14 +36,14 @@
 .admin-platform-shell .accounts-stat-copy > span { overflow: hidden; color: #64748b; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Unverified e-mail notice */
-.admin-platform-shell .accounts-callout { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border: 1px solid #f6dfbf; border-radius: 12px; background: #fffaf2; }
+.admin-platform-shell .accounts-callout { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border: 1px solid #f6dfbf; border-radius: 8px; background: #fffaf2; }
 .admin-platform-shell .accounts-callout > span { display: grid; flex: none; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: #ffe9c9; color: #a45700; font-size: 13px; font-weight: 800; }
 .admin-platform-shell .accounts-callout p { flex: 1; margin: 0; color: #7a5a30; font-size: 13px; line-height: 1.5; }
 .admin-platform-shell .accounts-callout b { color: #6b4515; }
 .admin-platform-shell .accounts-callout a { flex: none; color: #9a5300; font-size: 13px; font-weight: 650; white-space: nowrap; }
 
 /* Filters */
-.admin-platform-shell .accounts-filters { display: grid; grid-template-columns: minmax(220px, 1.8fr) repeat(3, minmax(140px, .8fr)) auto; align-items: end; gap: 12px; margin: 0 0 18px; padding: 16px 18px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); }
+.admin-platform-shell .accounts-filters { display: grid; grid-template-columns: minmax(220px, 1.8fr) repeat(3, minmax(140px, .8fr)) auto; align-items: end; gap: 12px; margin: 0 0 18px; padding: 16px 18px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .admin-platform-shell .accounts-filters label { display: grid; gap: 6px; min-width: 0; color: #334155; font-size: 13px; font-weight: 600; }
 .admin-platform-shell .accounts-filters :is(input, select) { width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid #e1e7ef; border-radius: 8px; background: #fff; color: #0f172a; font: inherit; font-size: 14px; font-weight: 400; }
 .admin-platform-shell .accounts-filters :is(input, select):focus { border-color: #86b3ef; outline: 0; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18); }
@@ -57,7 +57,7 @@
 .admin-platform-shell .accounts-filter-actions a { color: #2563eb; font-size: 13px; font-weight: 600; white-space: nowrap; }
 
 /* Results */
-.admin-platform-shell .accounts-results { border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(23, 36, 58, 0.03); }
+.admin-platform-shell .accounts-results { border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .admin-platform-shell .accounts-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px; border-bottom: 1px solid #edf1f6; }
 .admin-platform-shell .accounts-results-heading h2 { margin: 0; color: #0f172a; font-size: 17px; font-weight: 700; }
 .admin-platform-shell .accounts-results-heading p { margin: 4px 0 0; color: #64748b; font-size: 13px; }
@@ -75,7 +75,7 @@
 .admin-platform-shell .accounts-person a:hover { color: #1f66c7; }
 .admin-platform-shell .accounts-person span { overflow: hidden; color: #475569; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .admin-platform-shell .accounts-person small { color: #64748b; font-size: 12px; }
-.admin-platform-shell .accounts-avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 12px; background: #edf5ff; color: #3b70b5; font-size: 16px; font-weight: 800; }
+.admin-platform-shell .accounts-avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 8px; background: #edf5ff; color: #3b70b5; font-size: 16px; font-weight: 800; }
 .admin-platform-shell .accounts-avatar.is-suspended { background: #fff0f2; color: #c4485b; }
 
 .admin-platform-shell .accounts-roles { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -105,7 +105,7 @@ html[data-theme="dark"] .admin-platform-shell .accounts-phone a { color: #d6deea
 
 /* Empty state and pagination */
 .admin-platform-shell .accounts-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 48px 16px; text-align: center; }
-.admin-platform-shell .accounts-empty > span { display: grid; width: 52px; height: 52px; margin-bottom: 6px; place-items: center; border-radius: 16px; background: #eff6ff; color: #2563eb; }
+.admin-platform-shell .accounts-empty > span { display: grid; width: 52px; height: 52px; margin-bottom: 6px; place-items: center; border-radius: 8px; background: #eff6ff; color: #2563eb; }
 .admin-platform-shell .accounts-empty > span svg { width: 24px; height: 24px; }
 .admin-platform-shell .accounts-empty b { color: #0f172a; font-size: 16px; font-weight: 700; }
 .admin-platform-shell .accounts-empty p { margin: 0; color: #677689; font-size: 13px; }

@@ -7,6 +7,7 @@ import { ShippingDialog, ShippingForm } from "../forms";
 import { shippingReadError, type Provider } from "../model";
 import { pageSize, Pagination, readPage, type ShippingQuery } from "../pagination";
 import { ShippingHeading, ShippingStatus } from "../presentation";
+import { ImageField } from "@/components/ui/image-field";
 
 const path = "/admin/shipping/providers";
 export const instant = false;
@@ -18,7 +19,7 @@ function ProviderForm({ provider }: { provider?: Provider }) {
       <input name="code" defaultValue={provider?.code} required readOnly={Boolean(provider)} pattern="[a-z][a-z0-9_\-]{1,39}" maxLength={40} />
     </label>
     <label>Tên nhà cung cấp<input name="name" defaultValue={provider?.name} required maxLength={120} /></label>
-    <label>URL logo HTTPS<input name="logo_url" type="url" defaultValue={provider?.logo_url ?? ""} maxLength={500} /></label>
+    <ImageField label="Logo" urlName="logo_url" urlLabel="URL logo HTTPS" urlMaxLength={500} defaultUrl={provider?.logo_url} ratio="1 / 1" square fit="contain" />
   </ShippingForm>;
 }
 

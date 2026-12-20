@@ -2,6 +2,8 @@
 
 import "./theme-color-field.css";
 import { useState } from "react";
+import { ImagePreview } from "@/components/ui/image-field";
+import { themeImagePublicUrl } from "@/lib/theme-pages";
 import {
   blockBorderWidth, blockChoices, blockColors, blockDimensions, blockExtraColors, blockOverlay, blockSpacing,
   themeStudioImageKey, type BlockAppearance,
@@ -121,6 +123,7 @@ export default function BlockAppearanceFields({ value = {}, onChange, showButton
             const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void uploadBackground(file);
           }} />
         </label> : <p>Tải ảnh nền trong Theme Studio.</p>}
+        {value.backgroundImage && <ImagePreview src={themeImagePublicUrl(value.backgroundImage)} alt="Ảnh nền" />}
         {value.backgroundImage && <button type="button" disabled={uploading} onClick={() => set("backgroundImage", undefined)}>Gỡ ảnh nền</button>}
         {message && <p role="status">{message}</p>}
         {choice("backgroundFit")}

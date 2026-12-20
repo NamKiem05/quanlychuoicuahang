@@ -68,12 +68,13 @@ export default async function MobileHomePage({ searchParams }: { searchParams: P
       <span className="content-heading-icon"><SidebarIcon name="mobile" /></span>
       <div><div className="dashboard-kicker">QUẢN LÝ NỘI DUNG</div><h1 className="admin-page-title">Trang chủ app khách hàng</h1>
         <p>Sửa bản nháp, xem trước rồi xuất bản. App khách hàng chỉ đọc phiên bản đang xuất bản và nhận thay đổi trong khoảng 1 phút.</p></div>
-      <div className="mh-head-actions">
-        <Link className="content-secondary" href="/admin/content/search-keywords">Từ khóa tìm kiếm</Link>
-        <Link className="content-secondary" href="/admin/content/flash-sale">Flash Sale</Link>
+      <nav className="mh-head-actions" aria-label="Công cụ trang chủ app">
+        <Link className="mh-head-link" href="/admin/content/search-keywords">Từ khóa tìm kiếm</Link>
+        <Link className="mh-head-link" href="/admin/content/flash-sale">Flash Sale</Link>
+        <span className="mh-head-sep" aria-hidden="true" />
         <Link className="content-secondary mh-preview-link" href="/admin/content/mobile-home/versions"><SidebarIcon name="history" />Lịch sử</Link>
         <Link className="content-secondary mh-preview-link" href="/admin/content/mobile-home/preview"><SidebarIcon name="mobile" />Xem trước App</Link>
-      </div>
+      </nav>
     </header>
     {message && <p className={successMessages.includes(query.message ?? "") ? "content-success" : "admin-error"} role="status">{message}</p>}
     {(sectionsResult.error || configResult.error) && <p className="admin-error" role="alert">Không tải được cấu hình. Cần chạy migration 202612170001 … 202612170007 (trang chủ app).</p>}

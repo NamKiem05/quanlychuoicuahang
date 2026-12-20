@@ -9,7 +9,7 @@
 .merchant-order-distribution {
   padding: 20px;
   border: 1px solid #dce6fa;
-  border-radius: 16px;
+  border-radius: 8px;
   background: #fff;
   color: #132b53;
 }
@@ -72,7 +72,7 @@
 }
 
 .merchant-order-side { display: grid; gap: 18px; min-width: 0; }
-.recent-order-status { display: inline-block; white-space: nowrap; border-radius: 20px; padding: 3px 10px; font-size: .8rem; background: #fff1d7; color: #895200; }
+.recent-order-status { display: inline-block; white-space: nowrap; border-radius: 10px; padding: 3px 10px; font-size: .8rem; background: #fff1d7; color: #895200; }
 .recent-order-status.status-completed { background: #dcf6ec; color: #087250; }
 .recent-order-status.status-out_for_delivery { background: #e4edff; color: #265bc0; }
 .recent-order-status:is(.status-cancelled,.status-rejected) { background: #fee6e7; color: #aa2837; }
