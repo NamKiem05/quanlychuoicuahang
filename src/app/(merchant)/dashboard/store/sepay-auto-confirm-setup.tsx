@@ -66,7 +66,7 @@ export default function SePayAutoConfirmSetup({
     <div className="sepay">
       <div className="sepay-top">
         <span className={`sepay-pill${enabled ? " is-on" : hasKey ? " is-wait" : ""}`}>{status}</span>
-        <p>{enabled ? "Đã nhận webhook từ SePay. Đơn chỉ được tự xác nhận khi đúng tài khoản, mã đơn và số tiền." : "Kết nối tự bật khi SePay gửi webhook hợp lệ. Đơn chỉ được tự xác nhận khi đúng tài khoản, mã đơn và số tiền."}</p>
+        <p>{enabled ? "Đã nhận webhook từ SePay. Đơn chỉ được tự xác nhận khi đúng tài khoản, mã đơn và số tiền." : "Khách chỉ thấy thanh toán QR khi kết nối đang bật. Kết nối tự bật khi SePay gửi webhook hợp lệ."}</p>
       </div>
 
       {!qrEnabled && <p className="sepay-alert">Hãy bật và lưu thanh toán QR ở phần trên trước khi kết nối SePay.</p>}

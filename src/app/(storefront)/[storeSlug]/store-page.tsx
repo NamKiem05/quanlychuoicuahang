@@ -91,6 +91,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     { data: socialLinks },
     { data: brandColorRow },
     { data: deliveryMinimumRow },
+    transferAvailable,
   ] = await Promise.all([
     supabase
       .from("categories")
@@ -135,7 +136,11 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
     // Separate query: before migration 202612090005 the column is missing and the preset colour is used.
     supabase.from("stores").select("brand_color").eq("id", store.id).maybeSingle(),
     supabase.from("stores").select("delivery_min_order_vnd, pickup_enabled").eq("id", store.id).maybeSingle(),
+    // QR transfer is offered only once the store's SePay connection is live (migration 202612210002).
+    // Before that migration the function is missing and the bank account alone decides, as before.
+    supabase.rpc("store_bank_transfer_available", { target_store: store.id }),
   ]);
+  const bankTransferAvailable = transferAvailable.error ? true : transferAvailable.data === true;
   const { data: categoryRows } = categoryResult.error?.code === "42703" || categoryResult.error?.code === "PGRST204"
     ? await supabase.from("categories").select("id, name").eq("store_id", store.id).eq("is_active", true).order("sort_order")
     : categoryResult;
@@ -321,7 +326,7 @@ export default async function StorePage({ params, searchParams, hosted, view }: 
         // A store that only delivers turns pickup off (only while delivery is on).
         pickup_enabled: deliveryMinimumRow?.pickup_enabled !== false || !store.delivery_enabled,
         ghnCheckoutEnabled: ghnCheckoutEnabled === true,
-        bankTransfer: paymentSettings ?? null,
+        bankTransfer: bankTransferAvailable ? paymentSettings ?? null : null,
         orderHours: (schedule?.order_hours ?? null) as OrderHours | null,
         zalo_url: socialLinks?.zalo_url ?? null,
         facebook_url: socialLinks?.facebook_url ?? null,
