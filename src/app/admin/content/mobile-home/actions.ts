@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { recordAdminActivity } from "@/lib/admin/activity-log";
 import { findProvince } from "@/lib/vietnam-provinces";
-import { bannerImageProblem, imageInfo } from "@/lib/image-info";
+import { bannerImageProblem, categoryImageMaxBytes, categoryImageProblem, imageInfo } from "@/lib/image-info";
 import {
   appRoutes, audiences, contentKeys, categoryIcons, dataSources, isSectionType, layoutsFor, sectionTypes, settingsProblem,
   sourcesFor, targetTypes, vietnamTime, weightFields, type HomeSection, type SectionType,
@@ -43,19 +43,39 @@ function backWith(detail: string, id?: string, anchor = ""): never {
 }
 
 /**
- * Uploads a banner or campaign image to platform-assets/homepage/ after reading what the file
+ * Uploads a homepage image to platform-assets/homepage/ after reading what the file
  * really is (format, size in bytes and pixels). Returns the public URL, null when no file was
  * chosen, or a reason when the file is refused.
  */
-async function uploadHomepageImage(supabase: Client, file: FormDataEntryValue | null): Promise<string | null | { problem: string }> {
+async function uploadHomepageImage(supabase: Client, file: FormDataEntryValue | null, kind: "banner" | "category" = "banner"): Promise<string | null | { problem: string }> {
   if (!(file instanceof File) || file.size === 0) return null;
-  if (file.size > 2 * 1024 * 1024) return { problem: "Ảnh tối đa 2 MB." };
+  const storageLimit = 2 * 1024 * 1024;
+  const category = kind === "category";
+  const validate = category ? categoryImageProblem : bannerImageProblem;
+  if (file.size > (category ? categoryImageMaxBytes : storageLimit)) {
+    return { problem: category ? "Ảnh tối đa 3 MB." : "Ảnh tối đa 2 MB." };
+  }
   const bytes = new Uint8Array(await file.arrayBuffer());
   const info = imageInfo(bytes);
-  const problem = bannerImageProblem(info, bytes.length);
+  const problem = validate(info, bytes.length);
   if (problem || !info) return { problem: problem ?? "Ảnh không hợp lệ." };
-  const path = `homepage/${randomUUID()}.${info.ext}`;
-  const { error } = await supabase.storage.from("platform-assets").upload(path, bytes, { contentType: info.type, upsert: false, cacheControl: "31536000" });
+  let body: Uint8Array = bytes;
+  let format = info;
+  // The shared storage bucket accepts at most 2 MiB. Keep smaller originals untouched.
+  if (category && bytes.length > storageLimit) {
+    try {
+      const { default: sharp } = await import("sharp");
+      body = await sharp(bytes, { limitInputPixels: 4096 * 4096 }).autoOrient()
+        .resize(512, 512, { fit: "inside", withoutEnlargement: true }).webp({ lossless: true }).toBuffer();
+      const optimized = imageInfo(body);
+      if (!optimized || body.length > storageLimit) return { problem: "Không thể tối ưu ảnh. Hãy chọn ảnh nhỏ hơn." };
+      format = optimized;
+    } catch {
+      return { problem: "Không xử lý được ảnh danh mục. Hãy chọn ảnh khác." };
+    }
+  }
+  const path = `homepage/${randomUUID()}.${format.ext}`;
+  const { error } = await supabase.storage.from("platform-assets").upload(path, body, { contentType: format.type, upsert: false, cacheControl: "31536000" });
   if (error) return { problem: "Không tải được ảnh lên. Kiểm tra quyền content.manage và bucket platform-assets." };
   return supabase.storage.from("platform-assets").getPublicUrl(path).data.publicUrl;
 }
@@ -337,6 +357,10 @@ export async function saveItem(form: FormData) {
       const tint = String(form.get("tint") ?? "").trim();
       const soft = String(form.get("soft") ?? "").trim();
       if (!Object.hasOwn(categoryIcons, icon) || (tint && !hex.test(tint)) || (soft && !hex.test(soft))) back("invalid", sectionId);
+      const uploaded = await uploadHomepageImage(supabase, form.get("image_file"), "category");
+      if (uploaded && typeof uploaded === "object") backWith(uploaded.problem, sectionId, "#items");
+      if (uploaded) fields.image_url = uploaded;
+      else if (form.get("remove_image") === "on") fields.image_url = null;
       Object.assign(fields, { icon, tint: tint || null, soft: soft || null });
     }
   }
@@ -356,7 +380,23 @@ export async function changeItem(form: FormData) {
   const sectionId = String(form.get("section_id") ?? "");
   const itemId = String(form.get("item_id") ?? "");
   const change = String(form.get("change") ?? "");
-  if (!uuid.test(sectionId) || !uuid.test(itemId) || !["up", "down", "on", "off", "delete"].includes(change)) back("invalid");
+  if (!uuid.test(sectionId) || !uuid.test(itemId) || !["up", "down", "on", "off", "delete", "copy-banner", "move-banner"].includes(change)) back("invalid");
+  if (change === "copy-banner") {
+    const { data: source } = await supabase.from("homepage_section_items")
+      .select("title, subtitle, tag, image_url, target_type, target_value, start_at, end_at, province_codes, store_id")
+      .eq("section_id", sectionId).eq("id", itemId).eq("item_type", "banner").maybeSingle();
+    if (!source) back("failed", sectionId, "#items");
+    const { data: last, error } = await supabase.from("homepage_section_items").select("sort_order")
+      .eq("section_id", sectionId).order("sort_order", { ascending: false }).limit(1).maybeSingle();
+    if (error) back("failed", sectionId, "#items");
+    const copy = await supabase.from("homepage_section_items").insert({
+      ...source, item_type: "banner", section_id: sectionId, is_active: false, sort_order: (last?.sort_order ?? 0) + 10,
+      title: Array.from(String(source.title)).slice(0, 70).join("") + " (bản sao)",
+    }).select("id").single();
+    if (copy.error || !copy.data) back("failed", sectionId, "#items");
+    await recordAdminActivity(supabase, "content.mobile_home_item_add", { type: "content", id: copy.data.id }, { section_id: sectionId, source: itemId });
+    back("banner-copied", sectionId, "#items");
+  }
   if (change === "delete") {
     const { error } = await supabase.from("homepage_section_items").delete().eq("id", itemId).eq("section_id", sectionId);
     if (error) back("failed", sectionId);
@@ -364,14 +404,26 @@ export async function changeItem(form: FormData) {
     const { error } = await supabase.from("homepage_section_items").update({ is_active: change === "on" }).eq("id", itemId).eq("section_id", sectionId);
     if (error) back("failed", sectionId);
   } else {
-    const { data: rows } = await supabase.from("homepage_section_items").select("id").eq("section_id", sectionId).order("sort_order").order("created_at");
+    const { data: rows, error: readError } = await supabase.from("homepage_section_items").select("id, item_type, sort_order").eq("section_id", sectionId).order("sort_order").order("created_at");
+    if (readError || !rows) back("failed", sectionId, "#items");
     const ids = (rows ?? []).map((row) => row.id as string);
     const at = ids.indexOf(itemId);
-    const to = change === "up" ? at - 1 : at + 1;
+    const drag = change === "move-banner";
+    if (drag && (rows.some(row => row.item_type !== "banner") || form.get("order") !== JSON.stringify(ids))) back("stale", sectionId, "#items");
+    const to = drag ? ids.indexOf(String(form.get("target_id"))) : change === "up" ? at - 1 : at + 1;
     if (at < 0 || to < 0 || to >= ids.length) back("invalid", sectionId);
-    [ids[at], ids[to]] = [ids[to], ids[at]];
+    ids.splice(at, 1);
+    ids.splice(to, 0, itemId);
+    const ranks = new Map(rows.map(row => [row.id, Number(row.sort_order)]));
+    const left = ranks.get(ids[to - 1]);
+    const right = ranks.get(ids[to + 1]);
+    const rank = left === undefined ? (right ?? 20) - 10 : right === undefined ? left + 10 : Math.floor((left + right) / 2);
+    // Only renumber when there is no integer between the two neighbours.
+    const single = rows[at].item_type === "banner" && (left === undefined || rank > left) && (right === undefined || rank < right);
     for (const [index, id] of ids.entries()) {
-      const { error } = await supabase.from("homepage_section_items").update({ sort_order: (index + 1) * 10 }).eq("id", id);
+      const sort_order = single ? rank : (index + 1) * 10;
+      if ((single && id !== itemId) || ranks.get(id) === sort_order) continue;
+      const { error } = await supabase.from("homepage_section_items").update({ sort_order }).eq("section_id", sectionId).eq("id", id);
       if (error) back("failed", sectionId);
     }
   }

@@ -1,0 +1,63 @@
+.keyword-board {
+  max-width: 1080px;
+  margin: auto;
+}
+.keyword-board > a,
+.keyword-actions span {
+  color: #2563eb;
+}
+.keyword-board h1 {
+  margin-top: 16px;
+}
+.keyword-board h2 {
+  font-size: 17px;
+  margin: 12px 0;
+}
+.keyword-board form {
+  background: #fff;
+  border: 1px solid #dbe3ed;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 14px 0;
+}
+.keyword-fields {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 16px;
+}
+.keyword-fields label {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.keyword-fields input,
+.keyword-fields textarea {
+  width: 100%;
+  font: inherit;
+  font-weight: 400;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  resize: vertical;
+}
+.keyword-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.keyword-actions label {
+  margin-right: auto;
+}
+.keyword-actions .keyword-error {
+  color: #b42318;
+}
+@media (max-width: 700px) {
+  .keyword-fields {
+    grid-template-columns: 1fr;
+  }
+}

@@ -44,6 +44,15 @@ export function imageInfo(bytes: Uint8Array): ImageInfo | null {
   return null;
 }
 
+export const categoryImageMaxBytes = 3 * 1024 * 1024;
+
+export function categoryImageProblem(info: ImageInfo | null, size: number) {
+  if (size > categoryImageMaxBytes) return "Ảnh tối đa 3 MB.";
+  if (!info || !info.width || !info.height) return "Ảnh phải là PNG, JPG hoặc WebP hợp lệ.";
+  if (Math.max(info.width, info.height) > 4096) return "Mỗi chiều ảnh danh mục tối đa 4096 px.";
+  return null;
+}
+
 /** Why an image cannot be a home page banner (or a promotion image), in Vietnamese; null when fine. */
 export function bannerImageProblem(info: ImageInfo | null, size: number) {
   if (size > 2 * 1024 * 1024) return "Ảnh tối đa 2 MB.";

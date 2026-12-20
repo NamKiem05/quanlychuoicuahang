@@ -52,6 +52,7 @@ export default async function MobileHomePreviewPage({ searchParams }: { searchPa
         ? { title: String(item.title ?? ""), line: String(item.subtitle ?? ""), tag: "GrowDesk", image: typeof item.image_url === "string" ? item.image_url : null }
         : { title: String(item.code ?? ""), line: String(item.store_name ?? ""), tag: "Của quán" };
       case "content": return { title: String(item.body ?? ""), line: item.button_label ? `[${String(item.button_label)}]` : "", image: typeof item.image_url === "string" ? item.image_url : null };
+      case "category":
       case "banner": return { title: String(item.title ?? ""), line: String(item.subtitle ?? ""), image: typeof item.image_url === "string" ? item.image_url : null };
       default: return { title: String(item.title ?? ""), line: "" };
     }

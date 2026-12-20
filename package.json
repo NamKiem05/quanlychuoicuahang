@@ -30,7 +30,8 @@
     "qrcode.react": "^4.2.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "read-excel-file": "^9.3.24"
+    "read-excel-file": "^9.3.24",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

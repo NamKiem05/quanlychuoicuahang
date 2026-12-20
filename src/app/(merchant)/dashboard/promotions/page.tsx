@@ -1,3 +1,5 @@
+import Loyalty from './loyalty';
+import Link from "next/link";
 import { requireFeature } from "@/lib/mvp-features";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -25,9 +27,9 @@ function formatDate(value: string | null) {
   return value ? value.split("-").reverse().join("/") : "Không giới hạn";
 }
 
-export default async function MerchantPromotionsPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
+export default async function MerchantPromotionsPage({ searchParams }: { searchParams: Promise<{ message?: string;loyalty?:string }> }) {
   requireFeature("promotions");
-  const [{ supabase, store }, query] = await Promise.all([requireDashboardPage("/dashboard/promotions"), searchParams]);
+  const [{ supabase, store, membership }, query] = await Promise.all([requireDashboardPage("/dashboard/promotions"), searchParams]);
   if (!store) redirect("/dashboard");
   await requireMerchantFeature(supabase, store.id, "promotions");
 
@@ -43,8 +45,10 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
     <main className="admin-content promotions-page">
       <div className="dashboard-kicker">ƯU ĐÃI CHO KHÁCH HÀNG</div>
       <h1 className="admin-page-title">Mã giảm giá</h1>
+      {membership?.role === "owner" && <Link href="/dashboard/promotions/flash-sale" style={{color:"#2563eb",fontWeight:600}}>Đăng ký Flash Sale →</Link>}
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
+      {membership?.role==="owner"&&<Loyalty shop={store.id} result={query.loyalty}/>}
       <section className="dashboard-card promo-create">
         <div className="dashboard-card-heading">
           <div><span className="card-number">01</span><h2>Tạo mã mới</h2></div>

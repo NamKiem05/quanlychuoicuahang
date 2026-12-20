@@ -1,0 +1,120 @@
+.fs-board {
+  max-width: 1120px;
+  margin: auto;
+  color: #172033;
+}
+.fs-board a,
+.fs-board b,
+.fs-board .fs-ok {
+  color: #2563eb;
+}
+.fs-board h1 {
+  margin: 16px 0 6px;
+}
+.fs-board h2 {
+  font-size: 18px;
+  margin-top: 24px;
+}
+.fs-board p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #52637a;
+  margin: 6px 0;
+}
+.fs-board .fs-error {
+  color: #b42318;
+}
+.fs-card {
+  background: white;
+  border: 1px solid #dbe3ed;
+  border-radius: 8px;
+  margin: 16px 0;
+  padding: clamp(14px, 2vw, 24px);
+  overflow-wrap: anywhere;
+}
+.fs-card summary {
+  cursor: pointer;
+  color: #2563eb;
+  font-weight: 600;
+}
+.fs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.fs-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+}
+.fs-card form .fs-line,
+.fs-card form.fs-line {
+  margin-top: 16px;
+  align-items: end;
+}
+.fs-item {
+  border-top: 1px solid #e5eaf2;
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.fs-line > div,
+.fs-card label {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.fs-card label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.fs-card input,
+.fs-card select,
+.fs-card button {
+  height: 40px;
+  background: white;
+  font: inherit;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  min-width: 0;
+  color: inherit;
+}
+.fs-card .fs-auto {
+  display: flex;
+  align-items: center;
+}
+.fs-card button {
+  cursor: pointer;
+  color: #2255bc;
+  font-weight: 600;
+}
+.fs-card button:hover {
+  border-color: #2563eb;
+}
+.fs-card .fs-primary {
+  background: #2563eb;
+  color: white;
+  border-color: #2563eb;
+}
+.fs-card button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+@media (max-width: 560px) {
+  .fs-line > label,
+  .fs-line > div {
+    flex-basis: 100%;
+  }
+  .fs-card input,
+  .fs-card select {
+    font-size: 16px;
+    width: 100%;
+  }
+  .fs-card input[type="checkbox"] {
+    width: auto;
+  }
+}

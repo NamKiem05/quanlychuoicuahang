@@ -69,6 +69,8 @@ export default async function MobileHomePage({ searchParams }: { searchParams: P
       <div><div className="dashboard-kicker">QUẢN LÝ NỘI DUNG</div><h1 className="admin-page-title">Trang chủ app khách hàng</h1>
         <p>Sửa bản nháp, xem trước rồi xuất bản. App khách hàng chỉ đọc phiên bản đang xuất bản và nhận thay đổi trong khoảng 1 phút.</p></div>
       <div className="mh-head-actions">
+        <Link className="content-secondary" href="/admin/content/search-keywords">Từ khóa tìm kiếm</Link>
+        <Link className="content-secondary" href="/admin/content/flash-sale">Flash Sale</Link>
         <Link className="content-secondary mh-preview-link" href="/admin/content/mobile-home/versions"><SidebarIcon name="history" />Lịch sử</Link>
         <Link className="content-secondary mh-preview-link" href="/admin/content/mobile-home/preview"><SidebarIcon name="mobile" />Xem trước App</Link>
       </div>
