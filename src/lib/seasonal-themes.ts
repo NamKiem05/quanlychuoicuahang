@@ -34,9 +34,6 @@ export const seasonalColorLabels: Record<SeasonalColorKey, { label: string; hint
 export const seasonalImageKeys = ["thumbnail", "banner", "logo", "decoration", "background", "icon", "illustration",
   "scene", "section_badge", "section_badge_2", "section_badge_3", "edge", "divider", "tabbar", "box_background", "corner_left", "corner_right",
   "tabbar_background", "tab_home", "tab_favorites", "tab_orders", "tab_notifications", "tab_account"] as const;
-/** Pictures that dress the app's home page; the editor shows them in their own group. */
-export const seasonalDecorKeys = ["box_background", "background", "scene", "section_badge", "section_badge_2", "section_badge_3", "edge", "divider", "tabbar", "corner_left", "corner_right",
-  "tabbar_background", "tab_home", "tab_favorites", "tab_orders", "tab_notifications", "tab_account"] as const;
 export type SeasonalImageKey = (typeof seasonalImageKeys)[number];
 export const seasonalImageLabels: Record<SeasonalImageKey, { label: string; hint: string; ratio: string; fit: "cover" | "contain" }> = {
   thumbnail: { label: "Ảnh đại diện", hint: "Hiện trong danh sách chủ đề", ratio: "16 / 9", fit: "cover" },
