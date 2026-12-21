@@ -80,6 +80,25 @@ export function sectionSlotOf(key: string): { slot: SeasonalSectionSlot; code: s
   return match && SEASONAL_SECTION_CODE.test(match[2]) ? { slot: match[1] as SeasonalSectionSlot, code: match[2] } : null;
 }
 export const sectionCodeOf = (key: string) => sectionSlotOf(key)?.code ?? null;
+
+/** Pictures shown small on the app (stickers, corners, tab icons): kept at 256 px. */
+const SMALL_PICTURES = new Set<string>(["logo", "icon", "corner_left", "corner_right", "section_badge", "section_badge_2", "section_badge_3",
+  "tab_home", "tab_favorites", "tab_orders", "tab_notifications", "tab_account"]);
+
+/**
+ * The longest side, in pixels, a theme picture is stored at: about what a phone shows (1080 px wide
+ * screens), no more. A bigger picture only costs the customer data and makes the app stutter.
+ */
+export function seasonalImageMaxSide(key: string): number {
+  const slot = sectionSlotOf(key)?.slot;
+  if (slot) return slot === "box" ? 1080 : 256;
+  if (SMALL_PICTURES.has(key)) return 256;
+  if (key === "decoration") return 384;
+  if (key === "thumbnail") return 720;
+  // The wallpaper is tall: 1080 × 1920 fits.
+  if (key === "background") return 1920;
+  return 1080;
+}
 export type SeasonalSection = { code: string; title: string; type: string; active: boolean };
 
 export const seasonalEffectKeys = ["snow", "apricot_blossom", "peach_blossom", "fireworks", "hearts", "sparkle"] as const;

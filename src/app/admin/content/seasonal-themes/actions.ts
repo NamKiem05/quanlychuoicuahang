@@ -6,10 +6,10 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { recordAdminActivity } from "@/lib/admin/activity-log";
-import { bannerImageProblem, categoryImageProblem, imageInfo, platformImageMaxBytes } from "@/lib/image-info";
+import { bannerImageProblem, categoryImageProblem, imageInfo, platformImageMaxBytes, type ImageInfo } from "@/lib/image-info";
 import {
   SEASONAL_CODE, fromVietnamInput, isSeasonalImagePath, seasonalColorKeys, seasonalConfigProblem, seasonalEffectKeys,
-  sectionCodeOf, sectionSlotOf, seasonalSectionSlots, seasonalImageKeys, seasonalKinds, seasonalPresets, seasonalAudiences, type SeasonalConfig, type SeasonalIntensity, type SeasonalKind,
+  sectionCodeOf, sectionSlotOf, seasonalImageMaxSide, seasonalSectionSlots, seasonalImageKeys, seasonalKinds, seasonalPresets, seasonalAudiences, type SeasonalConfig, type SeasonalIntensity, type SeasonalKind,
 } from "@/lib/seasonal-themes";
 
 const page = "/admin/content/seasonal-themes";
@@ -42,16 +42,43 @@ function problemOf(error: { code?: string; message?: string } | null): string {
   return "failed";
 }
 
-/** Uploads one theme picture after reading what the file really is. Returns its storage path. */
-async function uploadImage(supabase: Client, file: FormDataEntryValue | null, banner: boolean): Promise<string | null | { problem: string }> {
+/**
+ * Shrinks a picture to the size the app shows it at and stores it as WebP (transparency kept).
+ * The original stays when it is already that small and lighter than the WebP. Null if the picture
+ * cannot be read.
+ */
+async function optimized(bytes: Uint8Array, info: ImageInfo, maxSide: number): Promise<{ body: Uint8Array; info: ImageInfo } | null> {
+  try {
+    const { default: sharp } = await import("sharp");
+    const output = await sharp(bytes, { limitInputPixels: 4096 * 4096 }).autoOrient()
+      .resize(maxSide, maxSide, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 82, alphaQuality: 90, effort: 4 }).toBuffer();
+    const body = new Uint8Array(output);
+    const result = imageInfo(body);
+    if (!result) return null;
+    const fits = Math.max(info.width, info.height) <= maxSide;
+    return fits && bytes.length <= body.length ? { body: bytes, info } : { body, info: result };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Uploads one theme picture after reading what the file really is, shrunk for its place on the app
+ * (seasonalImageMaxSide). Returns its storage path.
+ */
+async function uploadImage(supabase: Client, file: FormDataEntryValue | null, key: string): Promise<string | null | { problem: string }> {
   if (!(file instanceof File) || file.size === 0) return null;
   if (file.size > platformImageMaxBytes) return { problem: "image-size" };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const info = imageInfo(bytes);
   if (!info) return { problem: "image" };
+  const banner = key === "banner";
   if ((banner ? bannerImageProblem : categoryImageProblem)(info, bytes.length)) return { problem: banner ? "image-banner" : "image" };
-  const path = `seasonal/${randomUUID()}.${info.ext}`;
-  const { error } = await supabase.storage.from("platform-assets").upload(path, bytes, { contentType: info.type, upsert: false, cacheControl: "31536000" });
+  const ready = await optimized(bytes, info, seasonalImageMaxSide(key));
+  if (!ready) return { problem: "image" };
+  const path = `seasonal/${randomUUID()}.${ready.info.ext}`;
+  const { error } = await supabase.storage.from("platform-assets").upload(path, ready.body, { contentType: ready.info.type, upsert: false, cacheControl: "31536000" });
   if (error) return { problem: "upload" };
   return path;
 }
@@ -64,7 +91,7 @@ export async function uploadSeasonalImage(form: FormData): Promise<{ path: strin
   const supabase = await admin();
   const key = text(form, "key");
   if (!(seasonalImageKeys as readonly string[]).includes(key) && !sectionCodeOf(key)) return { problem: "invalid" };
-  const uploaded = await uploadImage(supabase, form.get("file"), key === "banner");
+  const uploaded = await uploadImage(supabase, form.get("file"), key);
   if (!uploaded) return { problem: "image" };
   return typeof uploaded === "string" ? { path: uploaded } : uploaded;
 }
@@ -83,7 +110,7 @@ async function configFromForm(supabase: Client, form: FormData): Promise<Seasona
 
   const images: SeasonalConfig["images"] = {};
   for (const key of seasonalImageKeys) {
-    const uploaded = await uploadImage(supabase, form.get(`image_${key}`), key === "banner");
+    const uploaded = await uploadImage(supabase, form.get(`image_${key}`), key);
     if (uploaded && typeof uploaded === "object") return uploaded;
     if (uploaded) { images[key] = uploaded; continue; }
     if (form.get(`remove_${key}`) === "on") continue;
@@ -100,7 +127,7 @@ async function configFromForm(supabase: Client, form: FormData): Promise<Seasona
   for (const key of keys) {
     const { slot, code } = sectionSlotOf(key)!;
     const map = (config[seasonalSectionSlots[slot]] ??= {});
-    const uploaded = await uploadImage(supabase, form.get(`image_${key}`), false);
+    const uploaded = await uploadImage(supabase, form.get(`image_${key}`), key);
     if (uploaded && typeof uploaded === "object") return uploaded;
     if (uploaded) { map[code] = uploaded; continue; }
     if (form.get(`remove_${key}`) === "on") continue;
