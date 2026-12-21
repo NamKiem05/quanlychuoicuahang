@@ -14,6 +14,10 @@ function colorVars(colors: SeasonalConfig["colors"]): CSSProperties {
   return vars as CSSProperties;
 }
 
+/** The app's tabs, in order, with the picture that can replace each icon. */
+const previewTabs = [["tab_home", "Trang chủ"], ["tab_favorites", "Yêu thích"], ["tab_orders", "Đơn hàng"],
+  ["tab_notifications", "Thông báo"], ["tab_account", "Tài khoản"]] as const;
+
 const stores = [
   { name: "Cơm tấm Phúc Lộc", meta: "4.8 ★ · 1,2 km · 20 phút", tag: "Giảm 20%" },
   { name: "Trà sữa Mây", meta: "4.6 ★ · 0,8 km · 15 phút", tag: "Freeship" },
@@ -49,6 +53,16 @@ export default function SeasonalPreview({ config, images, device, storeName = "Q
     </div>
     : <h4>{title}</h4>;
 
+  // Over a wallpaper (and no header picture) the app's header is see-through, its text on dark glass.
+  // The inside of the app's section boxes (here the store cards stand in for them).
+  const boxStyle = images.box_background ? { backgroundImage: `url("${images.box_background}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined;
+  const phoneHeader = <header className="sp-header" data-clear={images.background && !images.scene ? true : undefined}>
+    <div className="sp-header-top">{logo}<div><small>Giao đến</small><b>Quận 1, TP.HCM</b></div></div>
+    <p className="sp-greeting">{icon}{config.greeting || "Hôm nay ăn gì?"}</p>
+    <span className="sp-search">Tìm món, tìm quán…</span>
+    {decoration}
+  </header>;
+
   if (device === "desktop") {
     return <div className="sp-desktop" style={style}>
       <div className="sp-browser"><i /><i /><i /><span>growdesk.vn/quan-cua-ban</span></div>
@@ -73,30 +87,34 @@ export default function SeasonalPreview({ config, images, device, storeName = "Q
     </div>;
   }
 
+  // On the app the wallpaper lies under the whole page, still while the page scrolls.
+  const screenStyle = images.background ? { backgroundImage: `url("${images.background}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined;
   return <div className="sp-phone" style={style}>
-    <div className="sp-screen">
-      <header className="sp-header" style={headerStyle}>
-        <div className="sp-header-top">{logo}<div><small>Giao đến</small><b>Quận 1, TP.HCM</b></div></div>
-        <p className="sp-greeting">{icon}{config.greeting || "Hôm nay ăn gì?"}</p>
-        <span className="sp-search">Tìm món, tìm quán…</span>
-        {decoration}
-      </header>
-      {/* eslint-disable-next-line @next/next/no-img-element -- As above. */}
-      {images.scene ? <div className="sp-scene"><img src={images.scene} alt="" /></div> : null}
+    <div className="sp-screen" style={screenStyle}>
+      {/* On the app the scene sits under the header and the band takes the picture's shape. */}
+      {images.scene ? <div className="sp-scene-band">
+        {/* eslint-disable-next-line @next/next/no-img-element -- As above. */}
+        <img src={images.scene} alt="" />{phoneHeader}
+      </div> : phoneHeader}
       <div className="sp-banner">{banner}</div>
       <div className="sp-chips">{["Cơm", "Bún phở", "Trà sữa", "Ăn vặt"].map((chip, index) =>
         <span key={chip} data-active={index === 0 || undefined}>{chip}</span>)}</div>
       {sectionTitle("Quán gần bạn")}
-      {stores.map((store) => <article className="sp-store" key={store.name}>
+      {stores.map((store) => <article className="sp-store" key={store.name} style={boxStyle}>
         <span className="sp-thumb" />
         <div><b>{store.name}</b><small>{store.meta}</small><em>{store.tag}</em></div>
       </article>)}
       {/* eslint-disable-next-line @next/next/no-img-element -- As above. */}
       {images.divider ? <img className="sp-divider" src={images.divider} alt="" /> : null}
       <button type="button" className="sp-button" tabIndex={-1}>Đặt món ngay</button>
-      <nav className="sp-tabs">{/* eslint-disable-next-line @next/next/no-img-element -- As above. */}
-        {images.tabbar ? <img className="sp-tabbar" src={images.tabbar} alt="" /> : null}{["Trang chủ", "Khám phá", "Đơn hàng", "Tài khoản"].map((tab, index) =>
-        <span key={tab} data-active={index === 0 || undefined}><i />{tab}</span>)}</nav>
+      <nav className="sp-tabs" data-dark={config.colors?.tabbar && readableOn(config.colors.tabbar) === "#FFFFFF" ? true : undefined}
+        style={images.tabbar_background ? { backgroundImage: `url("${images.tabbar_background}")` } : undefined}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- As above. */}
+        {images.tabbar ? <img className="sp-tabbar" src={images.tabbar} alt="" /> : null}{previewTabs.map(([key, tab], index) =>
+        <span key={key} data-active={index === 0 || undefined}>{images[key]
+          // eslint-disable-next-line @next/next/no-img-element -- As above.
+          ? <img className="sp-tab-icon" src={images[key]!} alt="" />
+          : <i />}{tab}</span>)}</nav>
       <SeasonEffects effects={config.effects} loop />
     </div>
   </div>;

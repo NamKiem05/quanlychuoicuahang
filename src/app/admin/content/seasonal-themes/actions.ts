@@ -9,7 +9,7 @@ import { recordAdminActivity } from "@/lib/admin/activity-log";
 import { bannerImageProblem, categoryImageProblem, imageInfo, platformImageMaxBytes } from "@/lib/image-info";
 import {
   SEASONAL_CODE, fromVietnamInput, isSeasonalImagePath, seasonalColorKeys, seasonalConfigProblem, seasonalEffectKeys,
-  seasonalImageKeys, seasonalKinds, seasonalPresets, seasonalAudiences, type SeasonalConfig, type SeasonalIntensity, type SeasonalKind,
+  sectionCodeOf, sectionSlotOf, seasonalSectionSlots, seasonalImageKeys, seasonalKinds, seasonalPresets, seasonalAudiences, type SeasonalConfig, type SeasonalIntensity, type SeasonalKind,
 } from "@/lib/seasonal-themes";
 
 const page = "/admin/content/seasonal-themes";
@@ -56,6 +56,19 @@ async function uploadImage(supabase: Client, file: FormDataEntryValue | null, ba
   return path;
 }
 
+/**
+ * Uploads one picture ahead of a save. The editor sends each new picture this way, one per
+ * request, so a save never carries several files at once (server actions take 4.5 MB a request).
+ */
+export async function uploadSeasonalImage(form: FormData): Promise<{ path: string } | { problem: string }> {
+  const supabase = await admin();
+  const key = text(form, "key");
+  if (!(seasonalImageKeys as readonly string[]).includes(key) && !sectionCodeOf(key)) return { problem: "invalid" };
+  const uploaded = await uploadImage(supabase, form.get("file"), key === "banner");
+  if (!uploaded) return { problem: "image" };
+  return typeof uploaded === "string" ? { path: uploaded } : uploaded;
+}
+
 /** Builds the draft config from the editor form; pictures are uploaded on the way. */
 async function configFromForm(supabase: Client, form: FormData): Promise<SeasonalConfig | { problem: string }> {
   const config: SeasonalConfig = {};
@@ -78,6 +91,34 @@ async function configFromForm(supabase: Client, form: FormData): Promise<Seasona
     if (current && isSeasonalImagePath(current)) images[key] = current;
   }
   if (Object.keys(images).length) config.images = images;
+
+  // A home section's own pictures: fields image_/current_/remove_<slot>-<code>, slot box, cornerl or cornerr.
+  const keys = new Set([...form.keys()].flatMap((name) => {
+    const key = /^(?:image|current)_(.+)$/.exec(name)?.[1];
+    return key && sectionSlotOf(key) ? [key] : [];
+  }));
+  for (const key of keys) {
+    const { slot, code } = sectionSlotOf(key)!;
+    const map = (config[seasonalSectionSlots[slot]] ??= {});
+    const uploaded = await uploadImage(supabase, form.get(`image_${key}`), false);
+    if (uploaded && typeof uploaded === "object") return uploaded;
+    if (uploaded) { map[code] = uploaded; continue; }
+    if (form.get(`remove_${key}`) === "on") continue;
+    const current = text(form, `current_${key}`);
+    if (current && isSeasonalImagePath(current)) map[code] = current;
+  }
+  for (const map of Object.values(seasonalSectionSlots)) if (config[map] && !Object.keys(config[map]!).length) delete config[map];
+
+  // Title colour per home section: fields section_color_<code>.
+  const titleColors: Record<string, string> = {};
+  for (const [name, raw] of form.entries()) {
+    const code = /^section_color_(.+)$/.exec(name)?.[1];
+    if (!code || !sectionCodeOf(`box-${code}`) || typeof raw !== "string" || !raw.trim()) continue;
+    const value = raw.trim().toUpperCase();
+    if (!HEX.test(value)) return { problem: "color" };
+    titleColors[code] = value;
+  }
+  if (Object.keys(titleColors).length) config.section_title_colors = titleColors;
 
   const effects: SeasonalConfig["effects"] = {};
   for (const key of seasonalEffectKeys) {

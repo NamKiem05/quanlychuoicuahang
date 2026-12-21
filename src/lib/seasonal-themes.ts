@@ -16,7 +16,7 @@ export const seasonalKinds = {
 } as const;
 export type SeasonalKind = keyof typeof seasonalKinds;
 
-export const seasonalColorKeys = ["primary", "secondary", "accent", "button", "background", "surface", "text", "border"] as const;
+export const seasonalColorKeys = ["primary", "secondary", "accent", "button", "background", "surface", "text", "border", "section_title", "tabbar"] as const;
 export type SeasonalColorKey = (typeof seasonalColorKeys)[number];
 export const seasonalColorLabels: Record<SeasonalColorKey, { label: string; hint: string; fallback: string }> = {
   primary: { label: "Màu chính", hint: "Đầu trang, mục đang chọn", fallback: "#2563EB" },
@@ -27,29 +27,60 @@ export const seasonalColorLabels: Record<SeasonalColorKey, { label: string; hint
   surface: { label: "Màu thẻ", hint: "Nền thẻ quán, thẻ món", fallback: "#FFFFFF" },
   text: { label: "Màu chữ", hint: "Chữ chính", fallback: "#1E293B" },
   border: { label: "Màu viền", hint: "Đường viền, đường kẻ", fallback: "#E2E8F0" },
+  tabbar: { label: "Màu thanh menu", hint: "Thanh menu dưới cùng app. Chữ và biểu tượng tự đổi sáng/tối cho dễ đọc", fallback: "#FFFFFF" },
+  section_title: { label: "Màu chữ tiêu đề mục", hint: "Tiêu đề trên khung có ảnh nền (app). Trống: chữ tối trên nhãn trắng", fallback: "#1E293B" },
 };
 
 export const seasonalImageKeys = ["thumbnail", "banner", "logo", "decoration", "background", "icon", "illustration",
-  "scene", "section_badge", "section_badge_2", "section_badge_3", "edge", "divider", "tabbar"] as const;
+  "scene", "section_badge", "section_badge_2", "section_badge_3", "edge", "divider", "tabbar", "box_background", "corner_left", "corner_right",
+  "tabbar_background", "tab_home", "tab_favorites", "tab_orders", "tab_notifications", "tab_account"] as const;
 /** Pictures that dress the app's home page; the editor shows them in their own group. */
-export const seasonalDecorKeys = ["scene", "section_badge", "section_badge_2", "section_badge_3", "edge", "divider", "tabbar"] as const;
+export const seasonalDecorKeys = ["box_background", "background", "scene", "section_badge", "section_badge_2", "section_badge_3", "edge", "divider", "tabbar", "corner_left", "corner_right",
+  "tabbar_background", "tab_home", "tab_favorites", "tab_orders", "tab_notifications", "tab_account"] as const;
 export type SeasonalImageKey = (typeof seasonalImageKeys)[number];
 export const seasonalImageLabels: Record<SeasonalImageKey, { label: string; hint: string; ratio: string; fit: "cover" | "contain" }> = {
   thumbnail: { label: "Ảnh đại diện", hint: "Hiện trong danh sách chủ đề", ratio: "16 / 9", fit: "cover" },
   banner: { label: "Banner trang chủ", hint: "Ảnh ngang ở đầu trang chủ, tỉ lệ 2:1", ratio: "2 / 1", fit: "cover" },
   logo: { label: "Logo sự kiện", hint: "Thay logo trên đầu trang trong thời gian sự kiện, ảnh vuông", ratio: "1 / 1", fit: "contain" },
   decoration: { label: "Hình trang trí đầu trang", hint: "Ảnh PNG/WebP nền trong suốt, đặt ở góc phải đầu trang", ratio: "3 / 1", fit: "contain" },
-  background: { label: "Họa tiết nền đầu trang", hint: "Ảnh lặp mờ phía sau đầu trang", ratio: "3 / 1", fit: "cover" },
+  background: { label: "Hình nền trang chủ", hint: "Ảnh dọc (vd 1080×1920) phủ cả trang chủ app; banner, danh mục, thẻ quán và thẻ món nằm đè lên, ảnh đứng yên khi cuộn. Nên dùng ảnh nhạt, ít chi tiết để chữ dễ đọc", ratio: "9 / 16", fit: "cover" },
   icon: { label: "Biểu tượng", hint: "Biểu tượng nhỏ cạnh lời chào", ratio: "1 / 1", fit: "contain" },
   illustration: { label: "Ảnh minh họa", hint: "Dùng ở trang trống (giỏ hàng trống, chưa có đơn)", ratio: "4 / 3", fit: "contain" },
-  scene: { label: "Cảnh nền đầu trang", hint: "Ảnh ngang tỉ lệ 3:1 (vd 1200×400) nối liền dưới đầu trang chủ: làng tuyết, phố Tết… Phần trên nên trùng màu chính", ratio: "3 / 1", fit: "cover" },
+  box_background: { label: "Hình nền khung mục", hint: "Ảnh ngang (vd 1200×600) làm nền bên trong các khung trên trang chủ app: khung món, khung quán, khung danh mục. Thẻ món và thẻ quán nằm trên ảnh, nên dùng ảnh nhạt", ratio: "2 / 1", fit: "cover" },
+  scene: { label: "Ảnh nền đầu trang", hint: "Ảnh ngang (vd 1200×600) nằm dưới địa chỉ, ô tìm kiếm và thanh trạng thái: làng tuyết, phố Tết… Khung đầu trang co giãn theo tỉ lệ ảnh (cao tối đa 40% màn hình) và thu lại khi cuộn. Phần trên ảnh nên thoáng để chữ dễ đọc", ratio: "2 / 1", fit: "cover" },
   section_badge: { label: "Huy hiệu tiêu đề mục 1", hint: "PNG nền trong suốt, vuông (vd 240×240): chuông, hộp quà… gắn ở góc tiêu đề mỗi mục", ratio: "1 / 1", fit: "contain" },
   section_badge_2: { label: "Huy hiệu tiêu đề mục 2", hint: "Không bắt buộc. Có 2–3 huy hiệu thì các mục dùng lần lượt", ratio: "1 / 1", fit: "contain" },
   section_badge_3: { label: "Huy hiệu tiêu đề mục 3", hint: "Không bắt buộc", ratio: "1 / 1", fit: "contain" },
   edge: { label: "Viền trang trí", hint: "Dải PNG trong suốt thấp, lặp ngang (vd 400×40): tuyết đọng, dây hoa… phủ lên mép trên tiêu đề mục", ratio: "10 / 1", fit: "contain" },
   divider: { label: "Ảnh giữa các mục", hint: "PNG trong suốt, ngang 4:1 (vd 1200×300): xe tuần lộc, đèn lồng… hiện một lần giữa trang chủ", ratio: "4 / 1", fit: "contain" },
+  corner_left: { label: "Ảnh góc trên trái khung", hint: "PNG nền trong suốt, vuông (vd 200×200): chuông, ngôi sao… nằm ở góc trên bên trái mọi khung mục, nhô nhẹ ra ngoài mép", ratio: "1 / 1", fit: "contain" },
+  corner_right: { label: "Ảnh góc trên phải khung", hint: "PNG nền trong suốt, vuông (vd 200×200): hộp quà, người tuyết… nằm ở góc trên bên phải mọi khung mục", ratio: "1 / 1", fit: "contain" },
+  tabbar_background: { label: "Ảnh nền thanh menu", hint: "Ảnh ngang dài (vd 1200×180) phủ cả thanh menu dưới cùng. Nên dùng ảnh nhạt hoặc đặt thêm Màu thanh menu để chữ dễ đọc", ratio: "8 / 1", fit: "cover" },
+  tab_home: { label: "Biểu tượng tab Trang chủ", hint: "PNG nền trong suốt, vuông (vd 96×96): cây thông, ngôi nhà tuyết. Thay biểu tượng của tab này", ratio: "1 / 1", fit: "contain" },
+  tab_favorites: { label: "Biểu tượng tab Yêu thích", hint: "PNG nền trong suốt, vuông (vd 96×96): trái tim, ngôi sao. Thay biểu tượng của tab này", ratio: "1 / 1", fit: "contain" },
+  tab_orders: { label: "Biểu tượng tab Đơn hàng", hint: "PNG nền trong suốt, vuông (vd 96×96): hộp quà, túi quà. Thay biểu tượng của tab này", ratio: "1 / 1", fit: "contain" },
+  tab_notifications: { label: "Biểu tượng tab Thông báo", hint: "PNG nền trong suốt, vuông (vd 96×96): chuông Noel. Thay biểu tượng của tab này", ratio: "1 / 1", fit: "contain" },
+  tab_account: { label: "Biểu tượng tab Tài khoản", hint: "PNG nền trong suốt, vuông (vd 96×96): ông già Noel, người tuyết. Thay biểu tượng của tab này", ratio: "1 / 1", fit: "contain" },
   tabbar: { label: "Trang trí thanh tab", hint: "Dải PNG trong suốt ngang 8:1 (vd 1200×150) nằm trên mép thanh tab dưới cùng", ratio: "8 / 1", fit: "contain" },
 };
+
+/** Home section types the app draws inside a box, so they can take their own box picture. */
+export const seasonalBoxedSectionTypes = ["categories", "time_based", "featured_products", "best_selling_products", "for_you",
+  "discounted_products", "popular_stores", "new_stores", "favorite_stores", "recent_stores"] as const;
+export const SEASONAL_SECTION_CODE = /^[a-z][a-z0-9_]{1,59}$/;
+export const SEASONAL_SECTION_IMAGES_MAX = 40;
+/** Form and upload key of a section's box picture: "box-<code>" (codes have no "-", so no clash with picture keys). */
+/** A home section's own pictures: its box background and its two top-corner pictures, each its own config map. */
+export const seasonalSectionSlots = { box: "section_images", cornerl: "section_corner_left", cornerr: "section_corner_right" } as const;
+export type SeasonalSectionSlot = keyof typeof seasonalSectionSlots;
+/** The form and upload key of a section picture, e.g. box-featured_products or cornerl-categories. */
+export const sectionImageKey = (code: string, slot: SeasonalSectionSlot = "box") => `${slot}-${code}`;
+export function sectionSlotOf(key: string): { slot: SeasonalSectionSlot; code: string } | null {
+  const match = /^(box|cornerl|cornerr)-(.+)$/.exec(key);
+  return match && SEASONAL_SECTION_CODE.test(match[2]) ? { slot: match[1] as SeasonalSectionSlot, code: match[2] } : null;
+}
+export const sectionCodeOf = (key: string) => sectionSlotOf(key)?.code ?? null;
+export type SeasonalSection = { code: string; title: string; type: string; active: boolean };
 
 export const seasonalEffectKeys = ["snow", "apricot_blossom", "peach_blossom", "fireworks", "hearts", "sparkle"] as const;
 export type SeasonalEffectKey = (typeof seasonalEffectKeys)[number];
@@ -67,6 +98,12 @@ export type SeasonalIntensity = 1 | 2 | 3;
 export type SeasonalConfig = {
   colors?: Partial<Record<SeasonalColorKey, string>>;
   images?: Partial<Record<SeasonalImageKey, string>>;
+  /** Box picture per home section code; the app falls back to images.box_background. */
+  section_images?: Record<string, string>;
+  section_corner_left?: Record<string, string>;
+  section_corner_right?: Record<string, string>;
+  /** Title colour per home section code on a box picture; wins over colors.section_title. */
+  section_title_colors?: Record<string, string>;
   effects?: Partial<Record<SeasonalEffectKey, { enabled: boolean; intensity: SeasonalIntensity }>>;
   greeting?: string;
 };
@@ -128,6 +165,18 @@ export function seasonalConfigProblem(config: SeasonalConfig): string | null {
   }
   for (const [key, value] of Object.entries(config.images ?? {})) {
     if (!(seasonalImageKeys as readonly string[]).includes(key) || !isSeasonalImagePath(value)) return "Ảnh không hợp lệ.";
+  }
+  for (const map of Object.values(seasonalSectionSlots)) {
+    const sectionImages = Object.entries(config[map] ?? {});
+    if (sectionImages.length > SEASONAL_SECTION_IMAGES_MAX) return "Quá nhiều ảnh riêng của mục.";
+    for (const [code, value] of sectionImages) {
+      if (!SEASONAL_SECTION_CODE.test(code) || !isSeasonalImagePath(value)) return "Ảnh không hợp lệ.";
+    }
+  }
+  const titleColors = Object.entries(config.section_title_colors ?? {});
+  if (titleColors.length > SEASONAL_SECTION_IMAGES_MAX) return "Quá nhiều màu tiêu đề mục.";
+  for (const [code, value] of titleColors) {
+    if (!SEASONAL_SECTION_CODE.test(code) || !HEX.test(String(value))) return "Màu phải có dạng #RRGGBB.";
   }
   for (const [key, value] of Object.entries(config.effects ?? {})) {
     if (!(seasonalEffectKeys as readonly string[]).includes(key) || typeof value?.enabled !== "boolean" || ![1, 2, 3].includes(value.intensity)) return "Hiệu ứng không hợp lệ.";

@@ -5,8 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import Toast from "@/components/ui/toast";
 import {
-  SEASONAL_THEME_COLUMNS, hasUnpublishedSeasonalChanges, seasonalAssetUrl, seasonalImageKeys, seasonalStatus,
-  type SeasonalImageKey, type SeasonalThemeRow,
+  SEASONAL_THEME_COLUMNS, hasUnpublishedSeasonalChanges, seasonalAssetUrl, seasonalBoxedSectionTypes, seasonalImageKeys, seasonalSectionSlots, seasonalStatus, sectionImageKey,
+  type SeasonalImageKey, type SeasonalSection, type SeasonalSectionSlot, type SeasonalThemeRow,
 } from "@/lib/seasonal-themes";
 import { seasonalThemeAction } from "../actions";
 import { messages, successMessages } from "../messages";
@@ -25,15 +25,21 @@ export default async function SeasonalThemeEditPage({ params, searchParams }: { 
   if (!UUID.test(id)) notFound();
   const supabase = await createClient();
   await requirePlatformPermission(supabase, "content.manage");
-  const [{ data, error }, { data: versions }] = await Promise.all([
+  const [{ data, error }, { data: versions }, { data: sectionRows }] = await Promise.all([
     supabase.from("seasonal_themes").select(SEASONAL_THEME_COLUMNS).eq("id", id).maybeSingle(),
     supabase.from("seasonal_theme_versions").select("revision, published_at").eq("theme_id", id).order("revision", { ascending: false }).limit(20),
+    supabase.from("homepage_sections").select("code, title, section_type, is_active")
+      .in("section_type", [...seasonalBoxedSectionTypes]).order("sort_order"),
   ]);
   if (error) throw new Error("Không tải được chủ đề.");
   if (!data) notFound();
   const theme = data as SeasonalThemeRow;
   const status = seasonalStatus(theme);
   const imageUrls = Object.fromEntries(seasonalImageKeys.map((key) => [key, seasonalAssetUrl(theme.draft.images?.[key])])) as Record<SeasonalImageKey, string | null>;
+  const sections: SeasonalSection[] = (sectionRows ?? []).map((row) => ({ code: row.code, title: row.title, type: row.section_type, active: row.is_active }));
+  // Keyed by form key: box-<code>, cornerl-<code>, cornerr-<code>.
+  const sectionUrls = Object.fromEntries(sections.flatMap((section) => (Object.keys(seasonalSectionSlots) as SeasonalSectionSlot[]).map((slot) =>
+    [sectionImageKey(section.code, slot), seasonalAssetUrl(theme.draft[seasonalSectionSlots[slot]]?.[section.code])])));
   const notice = message ? messages[message] : undefined;
 
   return <main className="admin-content content-page st-page">
@@ -50,7 +56,7 @@ export default async function SeasonalThemeEditPage({ params, searchParams }: { 
     </header>
     <Toast message={notice} variant={message && successMessages.includes(message) ? "success" : "error"} />
 
-    <ThemeEditor key={theme.updated_at} theme={theme} imageUrls={imageUrls} />
+    <ThemeEditor key={theme.updated_at} theme={theme} imageUrls={imageUrls} sections={sections} sectionUrls={sectionUrls} />
 
     <section className="content-card st-versions" aria-labelledby="st-versions-title">
       <h2 id="st-versions-title">Phiên bản đã xuất bản</h2>
