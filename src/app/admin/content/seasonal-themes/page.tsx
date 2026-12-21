@@ -3,7 +3,6 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
-import { ImagePreview } from "@/components/ui/image-field";
 import Toast from "@/components/ui/toast";
 import {
   SEASONAL_THEME_COLUMNS, hasUnpublishedSeasonalChanges, seasonalAssetUrl, seasonalAudiences, seasonalKinds, seasonalOverlaps, seasonalStatus,
@@ -32,11 +31,42 @@ async function staffNames(ids: string[]): Promise<Map<string, string>> {
   return names;
 }
 
-function RowAction({ theme, action, label, tone }: { theme: SeasonalThemeRow; action: string; label: string; tone?: "danger" }) {
+function RowAction({ theme, action, label }: { theme: SeasonalThemeRow; action: string; label: string }) {
   return <form action={seasonalThemeAction}>
     <input type="hidden" name="id" value={theme.id} /><input type="hidden" name="label" value={theme.name} /><input type="hidden" name="action" value={action} />
-    <button type="submit" className="st-link" data-tone={tone}>{label}</button>
+    <button type="submit" className="ui-btn ui-btn-outline ui-btn-sm">{label}</button>
   </form>;
+}
+
+/** When the theme shows, in plain words ("— → —" told admins nothing). */
+function schedule(theme: SeasonalThemeRow): string {
+  if (theme.activation === "manual") return theme.manual_active ? "Bật thủ công · đang bật" : "Bật thủ công · đang tắt";
+  if (theme.starts_at && theme.ends_at) return `${when(theme.starts_at)} → ${when(theme.ends_at)}`;
+  if (theme.starts_at) return `Từ ${when(theme.starts_at)}`;
+  if (theme.ends_at) return `Đến ${when(theme.ends_at)}`;
+  return "Chưa đặt lịch";
+}
+
+const PALETTE = ["primary", "secondary", "accent", "background"] as const;
+const isHex = (value: unknown): value is string => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+
+/** The theme's draft colours, for the cover and the swatch strip. Only hex values reach a style attribute. */
+function palette(theme: SeasonalThemeRow | undefined): string[] {
+  const colors = theme?.draft.colors ?? {};
+  return PALETTE.map((key) => colors[key]).filter(isHex);
+}
+
+function NowCard({ label, name, theme }: { label: string; name: string | undefined; theme: SeasonalThemeRow | undefined }) {
+  const color = palette(theme)[0];
+  return <div className="st-now-card" data-live={name ? true : undefined}>
+    <span className="st-now-dot" style={color ? { background: color } : undefined} aria-hidden />
+    <div>
+      <span>{label}</span>
+      <b>{name ?? "Giao diện thường"}</b>
+      <small>{name ? "Khách đang thấy chủ đề này" : "Không có chủ đề nào đang chạy"}</small>
+    </div>
+    {theme ? <Link className="st-now-link" href={`/admin/content/seasonal-themes/${theme.id}`}>Mở</Link> : null}
+  </div>;
 }
 
 export default async function SeasonalThemesPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
@@ -54,6 +84,9 @@ export default async function SeasonalThemesPage({ searchParams }: { searchParam
   const overlaps = seasonalOverlaps(themes);
   const names = await staffNames([...new Set(themes.flatMap((theme) => [theme.created_by, theme.updated_by]).filter((id): id is string => Boolean(id)))]);
   const notice = message ? messages[message] : undefined;
+  const byId = new Map(themes.map((theme) => [theme.id, theme]));
+  const appTheme = appLive.data?.theme?.id ? byId.get(appLive.data.theme.id) : undefined;
+  const storesTheme = storesLive.data?.theme?.id ? byId.get(storesLive.data.theme.id) : undefined;
 
   return <main className="admin-content content-page st-page">
     <header className="content-heading">
@@ -66,8 +99,8 @@ export default async function SeasonalThemesPage({ searchParams }: { searchParam
     <Toast message={notice} variant={message && successMessages.includes(message) ? "success" : "error"} />
 
     <section className="st-now" aria-label="Đang hiển thị">
-      <div><span>App GrowFood đang dùng</span><b>{appLive.data?.theme?.name ?? "Giao diện thường"}</b></div>
-      <div><span>Website cửa hàng (quán tham gia)</span><b>{storesLive.data?.theme?.name ?? "Giao diện thường"}</b></div>
+      <NowCard label="App GrowFood" name={appLive.data?.theme?.name} theme={appTheme} />
+      <NowCard label="Website cửa hàng (quán tham gia)" name={storesLive.data?.theme?.name} theme={storesTheme} />
     </section>
 
     <div className="content-workspace st-workspace">
@@ -75,43 +108,57 @@ export default async function SeasonalThemesPage({ searchParams }: { searchParam
         <div className="content-card-heading"><h2 id="st-list-title">Danh sách chủ đề</h2><span>{themes.length} chủ đề</span></div>
         {themesResult.error ? <p className="content-empty" role="alert">Không tải được danh sách. Kiểm tra migration 202612210004_seasonal_themes.sql.</p>
           : !themes.length ? <p className="content-empty">Chưa có chủ đề nào. Tạo chủ đề đầu tiên ở khung bên phải.</p>
-          : <div className="ui-table-wrap"><table className="ui-table st-table">
-            <thead><tr><th>Chủ đề</th><th>Trạng thái</th><th>Thời gian</th><th>Áp dụng cho</th><th>Cập nhật</th><th><span className="sr-only">Thao tác</span></th></tr></thead>
-            <tbody>{themes.map((theme) => {
-              const status = seasonalStatus(theme);
-              const outranked = status.key === "live" && !shownIds.has(theme.id);
-              const clash = overlaps.get(theme.id);
-              const thumbnail = seasonalAssetUrl(theme.draft.images?.thumbnail ?? theme.draft.images?.banner);
-              return <tr key={theme.id}>
-                <td><div className="st-name">
-                  <div className="st-thumb"><ImagePreview src={thumbnail} ratio="16 / 9" empty={<span className="st-thumb-swatch" style={{ background: theme.draft.colors?.primary ?? "#e2e8f0" }} />} /></div>
-                  <div><Link href={`/admin/content/seasonal-themes/${theme.id}`}><b>{theme.name}</b></Link>
-                    <small>{seasonalKinds[theme.kind]} · <code>{theme.code}</code> · ưu tiên {theme.priority}</small>
-                    {clash ? <small className="content-note">Trùng lịch với: {clash.join(", ")}</small> : null}</div>
-                </div></td>
-                <td><span className="content-badge" data-state={status.tone === "on" ? undefined : status.tone}>{status.label}</span>
-                  {shownIds.has(theme.id) ? <small className="st-sub">Đang hiển thị</small> : outranked ? <small className="st-sub">Bị chủ đề ưu tiên hơn che</small> : null}
-                  {theme.published && hasUnpublishedSeasonalChanges(theme) ? <small className="st-sub">Có thay đổi chưa xuất bản</small> : null}</td>
-                <td>{theme.activation === "manual" ? <small>Thủ công</small> : <small>{when(theme.starts_at)}<br />→ {when(theme.ends_at)}</small>}</td>
-                <td><small>{seasonalAudiences[theme.audience]}</small></td>
-                <td><small>{when(theme.updated_at)}<br />{names.get(theme.updated_by ?? "") ?? names.get(theme.created_by ?? "") ?? "Quản trị viên"}</small></td>
-                <td><div className="st-row-actions">
-                  <Link className="st-link" href={`/admin/content/seasonal-themes/${theme.id}`}>Sửa & xem trước</Link>
-                  {theme.activation === "manual" && theme.published && !theme.paused
-                    ? <RowAction theme={theme} action={theme.manual_active ? "deactivate" : "activate"} label={theme.manual_active ? "Tắt" : "Kích hoạt"} /> : null}
-                  {theme.published ? <RowAction theme={theme} action={theme.paused ? "resume" : "pause"} label={theme.paused ? "Tiếp tục" : "Tạm dừng"} /> : null}
-                  <RowAction theme={theme} action="duplicate" label="Nhân bản" />
-                  <details className="st-delete"><summary className="st-link" data-tone="danger">Xóa</summary>
-                    <form action={seasonalThemeAction}>
-                      <input type="hidden" name="id" value={theme.id} /><input type="hidden" name="label" value={theme.name} /><input type="hidden" name="action" value="delete" />
-                      <label><input type="checkbox" name="confirm" required /> Xóa hẳn “{theme.name}” và các phiên bản của nó</label>
-                      <button type="submit" className="ui-btn ui-btn-danger ui-btn-sm">Xóa chủ đề</button>
-                    </form>
-                  </details>
-                </div></td>
-              </tr>;
-            })}</tbody>
-          </table></div>}
+          : <ul className="st-list">{themes.map((theme) => {
+            const status = seasonalStatus(theme);
+            const shown = shownIds.has(theme.id);
+            const outranked = status.key === "live" && !shown;
+            const clash = overlaps.get(theme.id);
+            const colors = palette(theme);
+            const thumbnail = seasonalAssetUrl(theme.draft.images?.thumbnail ?? theme.draft.images?.illustration ?? theme.draft.images?.banner);
+            const href = `/admin/content/seasonal-themes/${theme.id}`;
+            const editor = names.get(theme.updated_by ?? "") ?? names.get(theme.created_by ?? "") ?? "Quản trị viên";
+            return <li key={theme.id} className="st-item" data-shown={shown ? true : undefined}>
+              <Link href={href} className="st-cover" tabIndex={-1} aria-hidden
+                style={colors.length ? { background: `linear-gradient(135deg, ${colors[0]}, ${colors[1] ?? colors[0]})` } : undefined}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- Public Supabase storage URL; next/image would need the host allow-listed. */}
+                {thumbnail ? <img src={thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span>{seasonalKinds[theme.kind]}</span>}
+              </Link>
+
+              <div className="st-body">
+                <div className="st-title">
+                  <Link href={href}>{theme.name}</Link>
+                  <span className="content-badge" data-state={status.tone === "on" ? undefined : status.tone}>{status.label}</span>
+                  {shown ? <span className="st-flag">Khách đang thấy</span> : null}
+                </div>
+                <p className="st-meta">{seasonalKinds[theme.kind]} · <code>{theme.code}</code> · Ưu tiên {theme.priority}</p>
+                <dl className="st-facts">
+                  <div><dt>Thời gian</dt><dd data-empty={schedule(theme) === "Chưa đặt lịch" ? true : undefined}>{schedule(theme)}</dd></div>
+                  <div><dt>Áp dụng cho</dt><dd>{seasonalAudiences[theme.audience]}</dd></div>
+                  <div><dt>Cập nhật</dt><dd>{when(theme.updated_at)} · {editor}</dd></div>
+                </dl>
+                {colors.length ? <div className="st-palette" aria-label="Bảng màu">{colors.map((color) => <i key={color} style={{ background: color }} title={color} />)}</div> : null}
+                {!theme.published ? <p className="st-alert">Chưa xuất bản: khách chưa thấy chủ đề này.</p>
+                  : hasUnpublishedSeasonalChanges(theme) ? <p className="st-alert">Có thay đổi chưa xuất bản.</p> : null}
+                {outranked ? <p className="st-alert">Đang bị chủ đề có độ ưu tiên cao hơn che.</p> : null}
+                {clash ? <p className="st-alert" data-tone="danger">Trùng lịch với: {clash.join(", ")}</p> : null}
+              </div>
+
+              <div className="st-item-actions">
+                <Link className="ui-btn ui-btn-primary ui-btn-sm" href={href}>Sửa & xem trước</Link>
+                {theme.activation === "manual" && theme.published && !theme.paused
+                  ? <RowAction theme={theme} action={theme.manual_active ? "deactivate" : "activate"} label={theme.manual_active ? "Tắt" : "Kích hoạt"} /> : null}
+                {theme.published ? <RowAction theme={theme} action={theme.paused ? "resume" : "pause"} label={theme.paused ? "Tiếp tục" : "Tạm dừng"} /> : null}
+                <RowAction theme={theme} action="duplicate" label="Nhân bản" />
+                <details className="st-delete"><summary className="ui-btn ui-btn-ghost ui-btn-sm">Xóa</summary>
+                  <form action={seasonalThemeAction}>
+                    <input type="hidden" name="id" value={theme.id} /><input type="hidden" name="label" value={theme.name} /><input type="hidden" name="action" value="delete" />
+                    <label><input type="checkbox" name="confirm" required /> Xóa hẳn “{theme.name}” và các phiên bản của nó</label>
+                    <button type="submit" className="ui-btn ui-btn-danger ui-btn-sm">Xóa chủ đề</button>
+                  </form>
+                </details>
+              </div>
+            </li>;
+          })}</ul>}
       </section>
 
       <aside className="content-card content-side" aria-labelledby="st-create-title">
