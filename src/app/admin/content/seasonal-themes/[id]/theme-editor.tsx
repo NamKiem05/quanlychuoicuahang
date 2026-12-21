@@ -11,6 +11,7 @@ import {
 import { saveSeasonalTheme, uploadSeasonalImage } from "../actions";
 import { messages } from "../messages";
 import SeasonalPreview, { type PreviewImages } from "../seasonal-preview";
+import AppPreview from "./app-preview";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 type Effects = NonNullable<SeasonalConfig["effects"]>;
@@ -299,7 +300,7 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
 
       <section className="content-card" aria-labelledby="st-images">
         <h2 id="st-images">Hình ảnh</h2>
-        <p className="st-note">PNG, JPG hoặc WebP, tối đa 3 MB mỗi ảnh. Ảnh được tải lên khi bấm Lưu nháp hoặc Xuất bản.</p>
+        <p className="st-note">PNG, JPG hoặc WebP, tối đa 3 MB mỗi ảnh. Ảnh được tự thu nhỏ và nén (WebP) cho vừa điện thoại khi bấm Lưu nháp hoặc Xuất bản.</p>
         <div className="st-images st-images-basic" key={resetKey}>{BASIC_IMAGES.map(imageField)}</div>
       </section>
 
@@ -373,6 +374,7 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
       {uploading ? <p className="content-meta" role="status">{uploading}</p> : null}
       {uploadProblem ? <p className="st-error" role="alert">{uploadProblem}</p> : null}
       <small className="content-meta">Khách chỉ thấy bản đã xuất bản. Lưu nháp không làm thay đổi app.</small>
+      <AppPreview themeId={theme.id} />
     </aside>
   </form>;
 }
