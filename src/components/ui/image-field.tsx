@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 
 /** Only show sources the browser can load safely: http(s), same-origin paths, local blobs, inline images. */
 export function previewableSrc(src: string | null | undefined): string | null {
@@ -71,7 +71,15 @@ type FieldProps = {
   fit?: "cover" | "contain";
   square?: boolean;
   className?: string;
+  /** Told the image shown now (a chosen file, the link or the saved image), for a live preview elsewhere. */
+  onPreviewChange?: (src: string | null) => void;
+  /** Lets a parent remove the image (or undo that) from outside the field, e.g. from a collapsed row. */
+  handle?: Ref<ImageFieldHandle>;
+  /** Told whether the saved image is marked to be removed on save. */
+  onRemovedChange?: (removed: boolean) => void;
 };
+
+export type ImageFieldHandle = { remove: () => void; undo: () => void };
 
 const DEFAULT_ACCEPT = "image/png,image/jpeg,image/webp";
 
@@ -81,7 +89,7 @@ const DEFAULT_ACCEPT = "image/png,image/jpeg,image/webp";
  * so the server reads the same form data as before.
  */
 export function ImageField({ label, hint, fileName, urlName, removeName, defaultUrl, accept = DEFAULT_ACCEPT, maxBytes = 3 * 1024 * 1024,
-  urlPlaceholder = "https://…", urlLabel = "Hoặc dán link ảnh (https://)", urlMaxLength = 1000, ratio, fit, square, className }: FieldProps) {
+  urlPlaceholder = "https://…", urlLabel = "Hoặc dán link ảnh (https://)", urlMaxLength = 1000, ratio, fit, square, className, onPreviewChange, handle, onRemovedChange }: FieldProps) {
   const id = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(defaultUrl ?? "");
@@ -128,6 +136,7 @@ export function ImageField({ label, hint, fileName, urlName, removeName, default
 
   const saved = removed ? null : urlName ? url : defaultUrl;
   const shown = file?.src ?? saved ?? null;
+  useEffect(() => { onPreviewChange?.(previewableSrc(shown)); }, [onPreviewChange, shown]);
   const canRemove = Boolean(file || (urlName ? url : removeName && defaultUrl && !removed));
   const remove = () => {
     clearFile();
@@ -135,6 +144,8 @@ export function ImageField({ label, hint, fileName, urlName, removeName, default
     if (urlName) setUrl("");
     else if (removeName && defaultUrl) setRemoved(true);
   };
+  useImperativeHandle(handle, () => ({ remove, undo: () => setRemoved(false) }));
+  useEffect(() => { onRemovedChange?.(removed); }, [onRemovedChange, removed]);
 
   return <div className={["ui-image", className].filter(Boolean).join(" ")}>
     <span className="ui-image-label" id={`${id}-label`}>{label}</span>

@@ -1,0 +1,28 @@
+// Notices after a change on the seasonal theme pages (?message=…).
+export const messages: Record<string, string> = {
+  created: "Đã tạo chủ đề (bản nháp) từ mẫu có sẵn. Chỉnh rồi bấm Xuất bản.",
+  saved: "Đã lưu bản nháp. Khách chưa thấy thay đổi cho tới khi bấm Xuất bản.",
+  published: "Đã xuất bản. App nhận chủ đề mới trong vài phút, đúng theo lịch đã đặt.",
+  paused: "Đã tạm dừng. Chủ đề không hiện cho tới khi bấm Tiếp tục.",
+  resumed: "Đã cho chạy tiếp theo lịch.",
+  activated: "Đã kích hoạt chủ đề.",
+  deactivated: "Đã tắt chủ đề.",
+  duplicated: "Đã nhân bản thành bản nháp mới.",
+  deleted: "Đã xóa chủ đề.",
+  restored: "Đã đưa phiên bản cũ vào bản nháp. Xem trước rồi bấm Xuất bản để áp dụng.",
+  invalid: "Thông tin chưa hợp lệ. Mã chủ đề chỉ gồm chữ thường, số và dấu gạch ngang.",
+  dates: "Thời điểm kết thúc phải sau thời điểm bắt đầu.",
+  schedule: "Chủ đề tự động cần có thời điểm bắt đầu và kết thúc trước khi xuất bản.",
+  "publish-first": "Hãy xuất bản chủ đề trước khi kích hoạt.",
+  code: "Mã chủ đề đã được dùng cho chủ đề khác.",
+  color: "Màu phải có dạng #RRGGBB.",
+  config: "Cấu hình chưa hợp lệ (màu, ảnh, hiệu ứng hoặc lời chào).",
+  image: "Ảnh phải là PNG, JPG hoặc WebP hợp lệ, mỗi chiều tối đa 4096 px.",
+  "image-banner": "Banner cần ảnh ngang ít nhất 800×300 px, tỉ lệ từ 3:2 đến 4:1.",
+  "image-size": "Ảnh tối đa 3 MB.",
+  upload: "Không tải được ảnh lên. Kiểm tra quyền content.manage rồi thử lại.",
+  confirm: "Hãy tick ô xác nhận trước khi xóa.",
+  forbidden: "Tài khoản không có quyền quản lý nội dung.",
+  failed: "Chưa lưu được. Thử lại sau ít phút.",
+};
+export const successMessages = ["created", "saved", "published", "paused", "resumed", "activated", "deactivated", "duplicated", "deleted", "restored"];
