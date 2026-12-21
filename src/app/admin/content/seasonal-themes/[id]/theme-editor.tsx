@@ -156,7 +156,8 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
       const data = new FormData();
       data.set("key", key);
       data.set("file", input.files![0]);
-      const result = await uploadSeasonalImage(data).catch(() => ({ problem: "upload" }));
+      // A thrown call never reached the action (stale page after a deploy, network): not a storage refusal.
+      const result = await uploadSeasonalImage(data).catch(() => ({ problem: "unreachable" }));
       if ("problem" in result) {
         setUploading(null);
         setUploadProblem(`${labelOf(key)}: ${messages[result.problem] ?? messages.failed}`);
