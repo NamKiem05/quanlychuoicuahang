@@ -92,7 +92,7 @@ export default async function MerchantPaymentPage({ searchParams }: { searchPara
         )}
       </section>
 
-      <section className="pay-card">
+      <section className="pay-card" id="sepay-setup">
         <div className="pay-card-heading">
           <span className="pay-card-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>

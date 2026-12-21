@@ -27,7 +27,7 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
   const [{ supabase, membership, store }, query] = await Promise.all([requireDashboardPage("/dashboard/store"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   const owner = membership.role === "owner";
-  const [{ data: locationCoordinates }, { data: details, error: detailsError }, { data: social, error: socialError }, { data: provinceRow, error: provinceError }, { data: planAllowsOrders }, { data: payment }, categories, mode, preparation] = await Promise.all([
+  const [{ data: locationCoordinates }, { data: details, error: detailsError }, { data: social, error: socialError }, { data: provinceRow, error: provinceError }, { data: planAllowsOrders }, { data: qrLive }, categories, mode, preparation] = await Promise.all([
     supabase.rpc("get_store_location_coordinates", { requested_store_id: store.id }).maybeSingle(),
     supabase.from("stores").select("order_hours, description, logo_url, business_category_id").eq("id", store.id).maybeSingle(),
     // Separate query: before migration 202611300011 the columns are missing and only these fields hide.
@@ -35,7 +35,8 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
     // Separate for the same reason (migration 202612090004).
     supabase.from("stores").select("province_code, ward_code").eq("id", store.id).maybeSingle(),
     supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
-    supabase.from("store_payment_methods").select("is_enabled").eq("store_id", store.id).maybeSingle(),
+    // QR shows to customers only while SePay is connected too (migration 202612210002).
+    supabase.rpc("store_bank_transfer_available", { target_store: store.id }),
     loadStoreCategoryOptions(supabase),
     getStoreMode(store.id),
     supabase.from("stores").select("preparation_minutes").eq("id", store.id).maybeSingle(),
@@ -51,7 +52,7 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
   const takingOrders = store.accepts_orders && planAllowsOrders !== false;
 
   const related = [
-    { href: "/dashboard/payment", title: "Thanh toán", text: payment?.is_enabled ? "Chuyển khoản QR đang bật" : "Chưa bật chuyển khoản QR", done: Boolean(payment?.is_enabled) },
+    { href: "/dashboard/payment", title: "Thanh toán", text: qrLive === true ? "Khách quét được mã QR" : "Khách chưa quét được mã QR", done: qrLive === true },
     { href: "/dashboard/shipping", title: "Giao hàng", text: store.delivery_enabled ? `Giao trong ${(store.delivery_radius_m / 1000).toLocaleString("vi-VN")} km` : "Chỉ nhận tại quán", done: Boolean(store.delivery_enabled) },
     { href: "/dashboard/appearance", title: "Logo và giao diện", text: details?.logo_url ? "Đã có logo" : "Chưa có logo", done: Boolean(details?.logo_url) },
   ];

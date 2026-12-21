@@ -10,8 +10,8 @@
 .ready-checklist li b { color: #0f172a; font-size: 14px; }
 .ready-checklist li b small { color: #64748b; font-size: 12px; font-weight: 500; }
 .ready-checklist li > div > span { color: #64748b; font-size: 12.5px; }
-.ready-checklist li > a { flex: none; padding: 7px 12px; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; }
-.ready-checklist li > a:hover { background: #1e40af; }
+.ready-checklist li > :is(a, button) { flex: none; border: 0; font-family: inherit; cursor: pointer; padding: 7px 12px; border-radius: 8px; background: #1d4ed8; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; }
+.ready-checklist li > :is(a, button):hover { background: #1e40af; }
 .ready-checklist-mark { display: grid; flex: none; width: 22px; height: 22px; place-items: center; border: 2px solid #cbd5e1; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 800; }
 .ready-checklist li.is-done .ready-checklist-mark { border-color: #16a34a; background: #16a34a; }
 .ready-checklist li.is-done b { color: #64748b; text-decoration: line-through; }
@@ -22,5 +22,6 @@
 @media (max-width: 640px) {
   .ready-checklist { padding: 14px; }
   .ready-checklist li { flex-wrap: wrap; }
-  .ready-checklist li > a { margin-left: 34px; }
+  .ready-checklist li > div { flex-basis: calc(100% - 34px); }
+  .ready-checklist li > :is(a, button) { margin-left: 34px; }
 }
