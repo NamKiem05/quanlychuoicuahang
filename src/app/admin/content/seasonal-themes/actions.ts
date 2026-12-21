@@ -58,7 +58,8 @@ async function optimized(bytes: Uint8Array, info: ImageInfo, maxSide: number): P
     if (!result) return null;
     const fits = Math.max(info.width, info.height) <= maxSide;
     return fits && bytes.length <= body.length ? { body: bytes, info } : { body, info: result };
-  } catch {
+  } catch (error) {
+    console.error("[seasonal-themes] image optimise failed:", error instanceof Error ? error.message : error);
     return null;
   }
 }
@@ -79,7 +80,11 @@ async function uploadImage(supabase: Client, file: FormDataEntryValue | null, ke
   if (!ready) return { problem: "image" };
   const path = `seasonal/${randomUUID()}.${ready.info.ext}`;
   const { error } = await supabase.storage.from("platform-assets").upload(path, ready.body, { contentType: ready.info.type, upsert: false, cacheControl: "31536000" });
-  if (error) return { problem: "upload" };
+  if (error) {
+    // The storage reason (policy, size, type) for the server log; the admin sees the plain notice.
+    console.error("[seasonal-themes] upload refused:", error.message);
+    return { problem: "upload" };
+  }
   return path;
 }
 

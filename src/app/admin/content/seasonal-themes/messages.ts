@@ -21,6 +21,8 @@ export const messages: Record<string, string> = {
   "image-banner": "Banner cần ảnh ngang ít nhất 800×300 px, tỉ lệ từ 3:2 đến 4:1.",
   "image-size": "Ảnh tối đa 3 MB.",
   upload: "Không tải được ảnh lên. Kiểm tra quyền content.manage rồi thử lại.",
+  // The upload request itself failed: most often a page opened before a new version went live.
+  unreachable: "Không gửi được ảnh: trang đã cũ hoặc mất kết nối. Tải lại trang (F5) rồi thử lại.",
   confirm: "Hãy tick ô xác nhận trước khi xóa.",
   forbidden: "Tài khoản không có quyền quản lý nội dung.",
   failed: "Chưa lưu được. Thử lại sau ít phút.",
