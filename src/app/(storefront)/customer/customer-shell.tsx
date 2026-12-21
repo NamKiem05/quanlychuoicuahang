@@ -17,7 +17,7 @@ export default function CustomerShell({ children, store, name, avatarUrl }: { ch
   const [count, setCount] = useState(0);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
-  useEffect(() => { if (!store) return; const frame = requestAnimationFrame(() => { try { const lines: unknown = JSON.parse(sessionStorage.getItem(`growdesk-cart:${store.id}`) || "[]"); if (Array.isArray(lines)) setCount(lines.reduce((sum, line) => sum + (Number.isInteger(line?.quantity) ? line.quantity : 0), 0)); } catch {} }); return () => cancelAnimationFrame(frame); }, [store]);
+  useEffect(() => { if (!store) return; const frame = requestAnimationFrame(() => { try { const lines: unknown = JSON.parse(sessionStorage.getItem(`growdesk-cart:${store.id}`) || "[]"); if (Array.isArray(lines)) setCount(lines.reduce((sum, line) => sum + (Number.isInteger(line?.quantity) ? line.quantity : 0), 0)); } catch { /* Storage blocked or cart unreadable: keep the badge at 0. */ } }); return () => cancelAnimationFrame(frame); }, [store]);
   const home = store ? `/${encodeURIComponent(store.slug)}` : "/";
   async function signOut() {
     if (signingOut) return;
