@@ -1,0 +1,206 @@
+/**
+ * Seasonal themes (migration 202612210004): a layer of colours, pictures and light effects the
+ * platform puts over its surfaces for a period. Shared by the admin pages and the preview; the
+ * database checks the same rules again (seasonal_theme_config_valid).
+ */
+
+export const seasonalKinds = {
+  tet: "Tết Nguyên Đán",
+  christmas: "Giáng sinh",
+  valentine: "Valentine",
+  halloween: "Halloween",
+  mid_autumn: "Trung thu",
+  black_friday: "Black Friday",
+  womens_day: "Quốc tế Phụ nữ",
+  custom: "Sự kiện khác",
+} as const;
+export type SeasonalKind = keyof typeof seasonalKinds;
+
+export const seasonalColorKeys = ["primary", "secondary", "accent", "button", "background", "surface", "text", "border"] as const;
+export type SeasonalColorKey = (typeof seasonalColorKeys)[number];
+export const seasonalColorLabels: Record<SeasonalColorKey, { label: string; hint: string; fallback: string }> = {
+  primary: { label: "Màu chính", hint: "Đầu trang, mục đang chọn", fallback: "#2563EB" },
+  secondary: { label: "Màu phụ", hint: "Chữ phụ trên nền màu chính", fallback: "#64748B" },
+  accent: { label: "Màu nhấn", hint: "Huy hiệu, điểm nhấn nhỏ", fallback: "#F59E0B" },
+  button: { label: "Màu nút", hint: "Nút chính (chữ trắng)", fallback: "#2563EB" },
+  background: { label: "Màu nền", hint: "Nền trang", fallback: "#F8FAFC" },
+  surface: { label: "Màu thẻ", hint: "Nền thẻ quán, thẻ món", fallback: "#FFFFFF" },
+  text: { label: "Màu chữ", hint: "Chữ chính", fallback: "#1E293B" },
+  border: { label: "Màu viền", hint: "Đường viền, đường kẻ", fallback: "#E2E8F0" },
+};
+
+export const seasonalImageKeys = ["thumbnail", "banner", "logo", "decoration", "background", "icon", "illustration",
+  "scene", "section_badge", "section_badge_2", "section_badge_3", "edge", "divider", "tabbar"] as const;
+/** Pictures that dress the app's home page; the editor shows them in their own group. */
+export const seasonalDecorKeys = ["scene", "section_badge", "section_badge_2", "section_badge_3", "edge", "divider", "tabbar"] as const;
+export type SeasonalImageKey = (typeof seasonalImageKeys)[number];
+export const seasonalImageLabels: Record<SeasonalImageKey, { label: string; hint: string; ratio: string; fit: "cover" | "contain" }> = {
+  thumbnail: { label: "Ảnh đại diện", hint: "Hiện trong danh sách chủ đề", ratio: "16 / 9", fit: "cover" },
+  banner: { label: "Banner trang chủ", hint: "Ảnh ngang ở đầu trang chủ, tỉ lệ 2:1", ratio: "2 / 1", fit: "cover" },
+  logo: { label: "Logo sự kiện", hint: "Thay logo trên đầu trang trong thời gian sự kiện, ảnh vuông", ratio: "1 / 1", fit: "contain" },
+  decoration: { label: "Hình trang trí đầu trang", hint: "Ảnh PNG/WebP nền trong suốt, đặt ở góc phải đầu trang", ratio: "3 / 1", fit: "contain" },
+  background: { label: "Họa tiết nền đầu trang", hint: "Ảnh lặp mờ phía sau đầu trang", ratio: "3 / 1", fit: "cover" },
+  icon: { label: "Biểu tượng", hint: "Biểu tượng nhỏ cạnh lời chào", ratio: "1 / 1", fit: "contain" },
+  illustration: { label: "Ảnh minh họa", hint: "Dùng ở trang trống (giỏ hàng trống, chưa có đơn)", ratio: "4 / 3", fit: "contain" },
+  scene: { label: "Cảnh nền đầu trang", hint: "Ảnh ngang tỉ lệ 3:1 (vd 1200×400) nối liền dưới đầu trang chủ: làng tuyết, phố Tết… Phần trên nên trùng màu chính", ratio: "3 / 1", fit: "cover" },
+  section_badge: { label: "Huy hiệu tiêu đề mục 1", hint: "PNG nền trong suốt, vuông (vd 240×240): chuông, hộp quà… gắn ở góc tiêu đề mỗi mục", ratio: "1 / 1", fit: "contain" },
+  section_badge_2: { label: "Huy hiệu tiêu đề mục 2", hint: "Không bắt buộc. Có 2–3 huy hiệu thì các mục dùng lần lượt", ratio: "1 / 1", fit: "contain" },
+  section_badge_3: { label: "Huy hiệu tiêu đề mục 3", hint: "Không bắt buộc", ratio: "1 / 1", fit: "contain" },
+  edge: { label: "Viền trang trí", hint: "Dải PNG trong suốt thấp, lặp ngang (vd 400×40): tuyết đọng, dây hoa… phủ lên mép trên tiêu đề mục", ratio: "10 / 1", fit: "contain" },
+  divider: { label: "Ảnh giữa các mục", hint: "PNG trong suốt, ngang 4:1 (vd 1200×300): xe tuần lộc, đèn lồng… hiện một lần giữa trang chủ", ratio: "4 / 1", fit: "contain" },
+  tabbar: { label: "Trang trí thanh tab", hint: "Dải PNG trong suốt ngang 8:1 (vd 1200×150) nằm trên mép thanh tab dưới cùng", ratio: "8 / 1", fit: "contain" },
+};
+
+export const seasonalEffectKeys = ["snow", "apricot_blossom", "peach_blossom", "fireworks", "hearts", "sparkle"] as const;
+export type SeasonalEffectKey = (typeof seasonalEffectKeys)[number];
+export const seasonalEffectLabels: Record<SeasonalEffectKey, string> = {
+  snow: "Tuyết rơi",
+  apricot_blossom: "Hoa mai rơi",
+  peach_blossom: "Hoa đào rơi",
+  fireworks: "Pháo hoa",
+  hearts: "Trái tim bay",
+  sparkle: "Ánh sáng lấp lánh",
+};
+export const seasonalIntensityLabels = { 1: "Nhẹ", 2: "Vừa", 3: "Nhiều" } as const;
+export type SeasonalIntensity = 1 | 2 | 3;
+
+export type SeasonalConfig = {
+  colors?: Partial<Record<SeasonalColorKey, string>>;
+  images?: Partial<Record<SeasonalImageKey, string>>;
+  effects?: Partial<Record<SeasonalEffectKey, { enabled: boolean; intensity: SeasonalIntensity }>>;
+  greeting?: string;
+};
+
+export const seasonalAudiences = {
+  app: "App GrowFood",
+  stores: "Website cửa hàng (quán tự chọn tham gia)",
+  all: "App và website cửa hàng",
+} as const;
+export type SeasonalAudience = keyof typeof seasonalAudiences;
+
+export type SeasonalThemeRow = {
+  id: string;
+  code: string;
+  name: string;
+  kind: SeasonalKind;
+  draft: SeasonalConfig;
+  published: SeasonalConfig | null;
+  revision: number;
+  activation: "auto" | "manual";
+  starts_at: string | null;
+  ends_at: string | null;
+  manual_active: boolean;
+  time_zone: string;
+  paused: boolean;
+  priority: number;
+  audience: SeasonalAudience;
+  created_by: string | null;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+  published_at: string | null;
+};
+
+export const SEASONAL_THEME_COLUMNS =
+  "id, code, name, kind, draft, published, revision, activation, starts_at, ends_at, manual_active, time_zone, paused, priority, audience, created_by, updated_by, created_at, updated_at, published_at";
+
+/** Ready-made starting points; the admin can change everything afterwards. */
+export const seasonalPresets: Record<SeasonalKind, SeasonalConfig> = {
+  tet: { greeting: "Chúc mừng năm mới", colors: { primary: "#C8102E", secondary: "#FCE7B2", accent: "#F5B700", button: "#C8102E", background: "#FFF8F0", surface: "#FFFFFF", text: "#2B1B17", border: "#F1D9C4" }, effects: { apricot_blossom: { enabled: true, intensity: 2 } } },
+  christmas: { greeting: "Giáng sinh an lành", colors: { primary: "#B91C1C", secondary: "#DCFCE7", accent: "#15803D", button: "#B91C1C", background: "#F8FAF5", surface: "#FFFFFF", text: "#1F2A1F", border: "#E3E8DD" }, effects: { snow: { enabled: true, intensity: 2 } } },
+  valentine: { greeting: "Valentine ngọt ngào", colors: { primary: "#DB2777", secondary: "#FCE7F3", accent: "#F472B6", button: "#BE185D", background: "#FFF5F8", surface: "#FFFFFF", text: "#3B1A2A", border: "#F7D6E3" }, effects: { hearts: { enabled: true, intensity: 1 } } },
+  halloween: { greeting: "Halloween vui vẻ", colors: { primary: "#C2410C", secondary: "#FFEDD5", accent: "#7C3AED", button: "#C2410C", background: "#FFF8F1", surface: "#FFFFFF", text: "#1C1917", border: "#F3DCC7" }, effects: { sparkle: { enabled: true, intensity: 1 } } },
+  mid_autumn: { greeting: "Trung thu đoàn viên", colors: { primary: "#B45309", secondary: "#FEF3C7", accent: "#D97706", button: "#B45309", background: "#FFFBEB", surface: "#FFFFFF", text: "#292524", border: "#F3E3C0" }, effects: { sparkle: { enabled: true, intensity: 1 } } },
+  black_friday: { greeting: "Black Friday giảm sâu", colors: { primary: "#111827", secondary: "#E5E7EB", accent: "#F59E0B", button: "#111827", background: "#F9FAFB", surface: "#FFFFFF", text: "#111827", border: "#E5E7EB" } },
+  womens_day: { greeting: "Chúc mừng ngày 8/3", colors: { primary: "#BE185D", secondary: "#FCE7F3", accent: "#F59E0B", button: "#BE185D", background: "#FFF7FA", surface: "#FFFFFF", text: "#3B1A2A", border: "#F5D5E2" }, effects: { peach_blossom: { enabled: true, intensity: 1 } } },
+  custom: {},
+};
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const IMAGE_PATH = /^seasonal\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpg|webp)$/;
+export const SEASONAL_CODE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const isSeasonalImagePath = (value: unknown): value is string => typeof value === "string" && IMAGE_PATH.test(value);
+
+/** The same rules as seasonal_theme_config_valid, so the form explains a refusal before the database does. */
+export function seasonalConfigProblem(config: SeasonalConfig): string | null {
+  for (const [key, value] of Object.entries(config.colors ?? {})) {
+    if (!(seasonalColorKeys as readonly string[]).includes(key) || !HEX.test(String(value))) return "Màu phải có dạng #RRGGBB.";
+  }
+  for (const [key, value] of Object.entries(config.images ?? {})) {
+    if (!(seasonalImageKeys as readonly string[]).includes(key) || !isSeasonalImagePath(value)) return "Ảnh không hợp lệ.";
+  }
+  for (const [key, value] of Object.entries(config.effects ?? {})) {
+    if (!(seasonalEffectKeys as readonly string[]).includes(key) || typeof value?.enabled !== "boolean" || ![1, 2, 3].includes(value.intensity)) return "Hiệu ứng không hợp lệ.";
+  }
+  if (config.greeting !== undefined && (config.greeting.length > 60 || /[<>]/.test(config.greeting))) return "Lời chào tối đa 60 ký tự và không chứa dấu < >.";
+  return null;
+}
+
+/** Public address of a picture in platform-assets. */
+export function seasonalAssetUrl(path: string | null | undefined, base = process.env.NEXT_PUBLIC_SUPABASE_URL): string | null {
+  if (!isSeasonalImagePath(path) || !base) return null;
+  return `${base.replace(/\/$/, "")}/storage/v1/object/public/platform-assets/${path}`;
+}
+
+export type SeasonalStatus = { key: "draft" | "paused" | "off" | "scheduled" | "live" | "ended"; label: string; tone: "on" | "off" | "wait" };
+
+/** Where a theme stands now, from its schedule (the same rule as seasonal_theme_is_live). */
+export function seasonalStatus(theme: Pick<SeasonalThemeRow, "published" | "paused" | "activation" | "manual_active" | "starts_at" | "ends_at">, now = Date.now()): SeasonalStatus {
+  if (!theme.published) return { key: "draft", label: "Bản nháp", tone: "off" };
+  if (theme.paused) return { key: "paused", label: "Tạm dừng", tone: "off" };
+  if (theme.activation === "manual") return theme.manual_active ? { key: "live", label: "Đang chạy", tone: "on" } : { key: "off", label: "Đã tắt", tone: "off" };
+  if (theme.starts_at && now < Date.parse(theme.starts_at)) return { key: "scheduled", label: "Đã lên lịch", tone: "wait" };
+  if (theme.ends_at && now >= Date.parse(theme.ends_at)) return { key: "ended", label: "Đã kết thúc", tone: "off" };
+  return { key: "live", label: "Đang chạy", tone: "on" };
+}
+
+/** Same value whatever the key order (JSON from the database is not ordered). */
+function canonical(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === "object") return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical((value as Record<string, unknown>)[key])]));
+  return value;
+}
+export const hasUnpublishedSeasonalChanges = (theme: Pick<SeasonalThemeRow, "draft" | "published">) =>
+  !theme.published || JSON.stringify(canonical(theme.draft)) !== JSON.stringify(canonical(theme.published));
+
+/** Themes on auto schedules whose windows overlap and that reach the same audience. */
+export function seasonalOverlaps(themes: SeasonalThemeRow[]): Map<string, string[]> {
+  const reaches = (a: SeasonalAudience, b: SeasonalAudience) => a === "all" || b === "all" || a === b;
+  const scheduled = themes.filter((theme) => theme.published && !theme.paused && theme.activation === "auto" && theme.starts_at && theme.ends_at);
+  const overlaps = new Map<string, string[]>();
+  for (const a of scheduled) for (const b of scheduled) {
+    if (a.id === b.id || !reaches(a.audience, b.audience)) continue;
+    if (Date.parse(a.starts_at!) < Date.parse(b.ends_at!) && Date.parse(b.starts_at!) < Date.parse(a.ends_at!)) {
+      overlaps.set(a.id, [...(overlaps.get(a.id) ?? []), b.name]);
+    }
+  }
+  return overlaps;
+}
+
+/** WCAG contrast ratio between two #RRGGBB colours. */
+export function contrastRatio(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((index) => {
+      const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
+      return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  if (!HEX.test(a) || !HEX.test(b)) return 21;
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** White or dark text, whichever reads better on a background colour (badges on the accent colour). */
+export const readableOn = (background: string) => (contrastRatio("#FFFFFF", background) >= 4.5 ? "#FFFFFF" : "#1E293B");
+
+const vnDateTime = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+/** An instant as the value of a datetime-local input, in Vietnam time. */
+export const toVietnamInput = (iso: string | null) => (iso ? vnDateTime.format(new Date(iso)).replace(" ", "T") : "");
+/** A datetime-local value typed in Vietnam time (UTC+7, no daylight saving) as an ISO instant. */
+export function fromVietnamInput(value: FormDataEntryValue | null): string | null {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(text)) return null;
+  const date = new Date(`${text}:00+07:00`);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}

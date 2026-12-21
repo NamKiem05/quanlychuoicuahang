@@ -19,6 +19,7 @@ test("every logged admin action has a Vietnamese label and a known group", () =>
     ...["publish", "retire", "draft", "delete"].map((o) => `plan.${o}`),
     "payment.refund", "payment.dismiss", "monitoring.grant_read", "monitoring.revoke_read", "monitoring.rule_create", "monitoring.rule_update",
     "content.faq_create", "content.faq_update",
+    ...["publish", "pause", "resume", "activate", "deactivate", "duplicate", "delete", "restore"].map((a) => `content.seasonal_theme_${a}`),
     ...["toggle", "publish", "draft", "item_update", "item_add", "item_toggle", "item_delete", "item_move"].map((a) => `content.mobile_home_${a}`), "plan.create", "plan.update", "category.create", "category.update",
     ...["create", "update", "lock", "unlock", "remove_two_factor", "change_email"].map((a) => `account.${a}`),
   ];

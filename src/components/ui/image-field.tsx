@@ -71,6 +71,8 @@ type FieldProps = {
   fit?: "cover" | "contain";
   square?: boolean;
   className?: string;
+  /** Told the image shown now (a chosen file, the link or the saved image), for a live preview elsewhere. */
+  onPreviewChange?: (src: string | null) => void;
 };
 
 const DEFAULT_ACCEPT = "image/png,image/jpeg,image/webp";
@@ -81,7 +83,7 @@ const DEFAULT_ACCEPT = "image/png,image/jpeg,image/webp";
  * so the server reads the same form data as before.
  */
 export function ImageField({ label, hint, fileName, urlName, removeName, defaultUrl, accept = DEFAULT_ACCEPT, maxBytes = 3 * 1024 * 1024,
-  urlPlaceholder = "https://…", urlLabel = "Hoặc dán link ảnh (https://)", urlMaxLength = 1000, ratio, fit, square, className }: FieldProps) {
+  urlPlaceholder = "https://…", urlLabel = "Hoặc dán link ảnh (https://)", urlMaxLength = 1000, ratio, fit, square, className, onPreviewChange }: FieldProps) {
   const id = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(defaultUrl ?? "");
@@ -128,6 +130,7 @@ export function ImageField({ label, hint, fileName, urlName, removeName, default
 
   const saved = removed ? null : urlName ? url : defaultUrl;
   const shown = file?.src ?? saved ?? null;
+  useEffect(() => { onPreviewChange?.(previewableSrc(shown)); }, [onPreviewChange, shown]);
   const canRemove = Boolean(file || (urlName ? url : removeName && defaultUrl && !removed));
   const remove = () => {
     clearFile();
