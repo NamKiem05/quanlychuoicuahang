@@ -3,6 +3,7 @@ import Link from "next/link";
 import OverviewRevenue, { type RevenueSearchParams } from "@/components/dashboard/overview-revenue";
 import { loadStoreCategoryOptions, storeCategoryChoices } from "@/lib/mvp-store-categories";
 import { featureEnabled } from "@/lib/mvp-features";
+import { getStoreBannerUrls } from "@/lib/store-appearance";
 import ReadyChecklist, { type ReadyChecklistState } from "./ready-checklist";
 import PlanUsage from "./plan-usage";
 import MerchantInsights, { type MerchantInsights as MerchantInsightsData } from "./merchant-insights";
@@ -50,6 +51,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     { count: activeDishCount },
     { data: orderHoursRow },
     { data: bankTransferRow },
+    { data: qrLive },
+    { data: locationRow },
+    { data: imageRow },
+    { count: photoDishCount },
     planUsage,
     ownerPlan,
     ownerTrial,
@@ -64,6 +69,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     supabase.from("products").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "active"),
     supabase.from("stores").select("order_hours").eq("id", store.id).maybeSingle(),
     supabase.from("store_payment_methods").select("store_id").eq("store_id", store.id).eq("is_enabled", true).maybeSingle(),
+    // Customers see the QR option only while SePay confirms payments (migration 202612210002).
+    supabase.rpc("store_bank_transfer_available", { target_store: store.id }),
+    supabase.rpc("get_store_location_coordinates", { requested_store_id: store.id }).maybeSingle(),
+    supabase.from("stores").select("logo_url, banner_url, banner_urls").eq("id", store.id).maybeSingle(),
+    supabase.from("products").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "active").not("image_url", "is", null),
     getStorePlanUsage(supabase, store.id),
     // Plan end for the expiry banner; only the owner pays, and legacy stores have no plan rows.
     membership?.role === "owner" ? getMerchantPlanStatus(supabase) : null,
@@ -86,11 +96,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     hasDishes: (activeDishCount ?? 0) > 0,
     acceptingOrders: store.accepts_orders && planAllowsOrders === true,
     hasOrderHours: orderHoursRow?.order_hours != null,
-    hasBankTransfer: Boolean(bankTransferRow),
+    hasLocation: (locationRow as { latitude: number | null; longitude: number | null } | null)?.latitude != null,
+    hasLogo: Boolean(imageRow?.logo_url),
+    hasCover: getStoreBannerUrls(imageRow?.banner_urls, imageRow?.banner_url ?? null).length > 0,
+    dishCount: activeDishCount ?? 0,
+    photoDishCount: photoDishCount ?? 0,
+    hasBankAccount: Boolean(bankTransferRow),
+    qrLive: qrLive === true,
     deliveryEnabled: store.delivery_enabled,
   };
   // Owners see the checklist until the store can sell and has received its first order.
-  const readyToSell = checklist.approved && checklist.hasDishes && checklist.acceptingOrders;
+  // Without a location the store is missing from the app's nearby lists, so that step counts too.
+  const readyToSell = checklist.approved && checklist.hasDishes && checklist.acceptingOrders && checklist.hasLocation;
   const showChecklist = membership?.role === "owner" && (!readyToSell || (overviewReady && Number(overview.total_orders) === 0));
 
   const acceptingState = store.status !== "active"
