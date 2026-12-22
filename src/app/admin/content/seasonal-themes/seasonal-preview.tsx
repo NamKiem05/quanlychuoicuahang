@@ -19,8 +19,8 @@ const previewTabs = [["tab_home", "Trang chủ"], ["tab_favorites", "Yêu thích
   ["tab_notifications", "Thông báo"], ["tab_account", "Tài khoản"]] as const;
 
 const stores = [
-  { name: "Cơm tấm Phúc Lộc", meta: "4.8 ★ · 1,2 km · 20 phút", tag: "Giảm 20%" },
-  { name: "Trà sữa Mây", meta: "4.6 ★ · 0,8 km · 15 phút", tag: "Freeship" },
+  { name: "Cơm tấm Phúc Lộc", meta: "4.8 ★ · 1,2 km · 20 phút", tag: "Giảm 20%", price: "Từ 35.000 ₫" },
+  { name: "Trà sữa Mây", meta: "4.6 ★ · 0,8 km · 15 phút", tag: "Freeship", price: "Từ 25.000 ₫" },
 ];
 const dishes = ["Bánh chưng", "Gà luộc lá chanh", "Nem rán", "Canh măng"];
 
@@ -102,7 +102,7 @@ export default function SeasonalPreview({ config, images, device, storeName = "Q
       {sectionTitle("Quán gần bạn")}
       {stores.map((store) => <article className="sp-store" key={store.name} style={boxStyle}>
         <span className="sp-thumb" />
-        <div><b>{store.name}</b><small>{store.meta}</small><em>{store.tag}</em></div>
+        <div><b>{store.name}</b><small>{store.meta}</small><strong>{store.price}</strong><em>{store.tag}</em></div>
       </article>)}
       {/* eslint-disable-next-line @next/next/no-img-element -- As above. */}
       {images.divider ? <img className="sp-divider" src={images.divider} alt="" /> : null}

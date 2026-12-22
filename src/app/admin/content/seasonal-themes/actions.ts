@@ -141,16 +141,15 @@ async function configFromForm(supabase: Client, form: FormData): Promise<Seasona
   }
   for (const map of Object.values(seasonalSectionSlots)) if (config[map] && !Object.keys(config[map]!).length) delete config[map];
 
-  // Title colour per home section: fields section_color_<code>.
-  const titleColors: Record<string, string> = {};
+  // Colours per home section: fields section_color_<code> (title), section_text_<code>, section_price_<code>.
+  const sectionColorFields = { color: "section_title_colors", text: "section_text_colors", price: "section_price_colors" } as const;
   for (const [name, raw] of form.entries()) {
-    const code = /^section_color_(.+)$/.exec(name)?.[1];
-    if (!code || !sectionCodeOf(`box-${code}`) || typeof raw !== "string" || !raw.trim()) continue;
+    const match = /^section_(color|text|price)_(.+)$/.exec(name);
+    if (!match || !sectionCodeOf(`box-${match[2]}`) || typeof raw !== "string" || !raw.trim()) continue;
     const value = raw.trim().toUpperCase();
     if (!HEX.test(value)) return { problem: "color" };
-    titleColors[code] = value;
+    (config[sectionColorFields[match[1] as keyof typeof sectionColorFields]] ??= {})[match[2]] = value;
   }
-  if (Object.keys(titleColors).length) config.section_title_colors = titleColors;
 
   const effects: SeasonalConfig["effects"] = {};
   for (const key of seasonalEffectKeys) {
