@@ -13,26 +13,42 @@ import { canOpen, fullAccess } from "@/lib/platform-permissions";
 
 type MenuItem = { label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; href?: string; feature?: MvpFeature; children?: { label: string; href?: string; icon?: Parameters<typeof SidebarIcon>[0]["name"] }[] };
 const allGroups: { label: string; items: MenuItem[] }[] = [
-  { label: "Tổng quan", items: [{ href: "/admin", label: "Dashboard", icon: "overview" }] },
-  { label: "Quản lý kinh doanh", items: [
+  { label: "Tổng quan", items: [
+    { href: "/admin", label: "Dashboard", icon: "overview" },
+    { href: "/admin/reports", label: "Báo cáo & thống kê", icon: "chart" },
+  ] },
+  { label: "Cửa hàng & đơn hàng", items: [
     { href: "/admin/stores", label: "Quản lý cửa hàng", icon: "store" },
     { href: "/admin/accounts", label: "Quản lý tài khoản", icon: "accounts" },
-    { href: "/admin/plans", label: "Gói dịch vụ", icon: "layers" },
-    { href: "/admin/subscriptions", label: "Đăng ký dịch vụ", icon: "calendar" },
-    { href: "/admin/plan-payments", label: "Thanh toán & giao dịch", icon: "payment" },
-    { href: "/admin/invoices", label: "Hóa đơn", icon: "orders", feature: "serviceInvoices" },
     { href: "/admin/orders", label: "Đơn hàng", icon: "bag" },
     { label: "Quản lý vận chuyển", icon: "delivery", feature: "ghn", children: [
       { href: "/admin/shipping", label: "Tổng quan vận chuyển" },
       { href: "/admin/shipping/providers", label: "Nhà cung cấp" },
       { href: "/admin/shipping/accounts", label: "Tài khoản vận chuyển" },
     ] },
-  ] },
-  { label: "Quản lý nền tảng", items: [
-    { href: "/admin/domains", label: "Tên miền & Website", icon: "domains", feature: "customDomains" },
-    { label: "Quản lý giao diện", icon: "appearance", feature: "themeStudio", children: themeAdminMenu.map(item => ({ ...item, href: themeAdminPath(item.slug) })) },
     { href: "/admin/business-categories", label: "Danh mục ngành hàng", icon: "folders" },
-    { label: "Pháp lý & chính sách", icon: "orders", children: [
+    { href: "/admin/domains", label: "Tên miền & Website", icon: "domains", feature: "customDomains" },
+  ] },
+  // What GrowDesk sells to stores. The homepage price table reads this plan catalog too.
+  { label: "Gói dịch vụ & doanh thu", items: [
+    { href: "/admin/plans", label: "Gói dịch vụ", icon: "layers" },
+    { href: "/admin/subscriptions", label: "Đăng ký dịch vụ", icon: "calendar" },
+    { href: "/admin/plan-payments", label: "Thanh toán & giao dịch", icon: "payment" },
+    { href: "/admin/invoices", label: "Hóa đơn", icon: "orders", feature: "serviceInvoices" },
+  ] },
+  { label: "Nội dung & giao diện", items: [
+    { label: "Website GrowDesk", icon: "desktop", children: [
+      { label: "Quản lý trang giới thiệu" },
+      { label: "Quản lý bài viết" },
+      { label: "Quản lý FAQ", href: "/admin/content/faq" },
+      { label: "Dải thông báo trang chủ", href: "/admin/content/banner" },
+    ] },
+    { label: "App khách hàng", icon: "mobile", children: [
+      { label: "Trang chủ app khách hàng", href: "/admin/content/mobile-home" },
+      { label: "Chủ đề theo mùa", href: "/admin/content/seasonal-themes" },
+    ] },
+    { label: "Quản lý giao diện", icon: "appearance", feature: "themeStudio", children: themeAdminMenu.map(item => ({ ...item, href: themeAdminPath(item.slug) })) },
+    { label: "Pháp lý & chính sách", icon: "shield", children: [
       { label: "Tổng quan", href: "/admin/legal" },
       { label: "Điều khoản dịch vụ", href: "/admin/legal/terms-of-service" },
       { label: "Chính sách bảo mật", href: "/admin/legal/privacy-policy" },
@@ -41,27 +57,19 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
       { label: "Giấy phép giao diện", href: "/admin/legal/theme-license" },
       { label: "Lịch sử chấp thuận", href: "/admin/legal/chap-thuan" },
     ] },
-    { label: "Quản lý nội dung", icon: "pages", children: [
-      { label: "Quản lý trang giới thiệu" },
-      // Prices shown on the homepage come from the plan catalog, so this opens the plans page.
-      { label: "Quản lý bảng giá", href: "/admin/plans" },
-      { label: "Quản lý bài viết" },
-      { label: "Quản lý FAQ", href: "/admin/content/faq" },
-      { label: "Dải thông báo trang chủ", href: "/admin/content/banner" },
-      { label: "Trang chủ app khách hàng", href: "/admin/content/mobile-home" },
-      { label: "Chủ đề theo mùa", href: "/admin/content/seasonal-themes" },
-    ] },
   ] },
   { label: "Chăm sóc khách hàng", items: [
     { href: "/admin/tickets", label: "Hỗ trợ khách hàng", icon: "headset" },
     { href: "/admin/messages", label: "Live Chat", icon: "support" },
     { href: "/admin/notifications", label: "Thông báo", icon: "bell" },
     { href: "/admin/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },
-    { href: "/admin/feedback", label: "Đánh giá phần mềm", icon: "reviews" },
+    { href: "/admin/feedback", label: "Đánh giá phần mềm", icon: "megaphone" },
   ] },
   { label: "Hệ thống", items: [
-    { href: "/admin/reports", label: "Báo cáo & thống kê", icon: "chart" },
-    { label: "Giám sát hệ thống", icon: "pulse", children: monitoringMenu },
+    { label: "Nhân viên & phân quyền", icon: "admins", children: [
+      { label: "Quản lý nhân viên", href: "/admin/admins" },
+      { label: "Vai trò và phân quyền", href: "/admin/roles" },
+    ] },
     { label: "Bảo mật", icon: "lock", children: [
       { label: "Tổng quan bảo mật", href: "/admin/security" },
       { label: "Phiên đăng nhập", href: "/admin/security/sessions" },
@@ -71,11 +79,8 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
       { label: "Nhật ký thay đổi dữ liệu", href: "/admin/security/data-log" },
       { label: "Nhật ký thao tác nhân viên", href: "/admin/security/staff-activity" },
     ] },
+    { label: "Giám sát hệ thống", icon: "pulse", children: monitoringMenu },
     { href: "/admin/backups", label: "Sao lưu & khôi phục", icon: "database" },
-    { label: "Nhân viên & phân quyền", icon: "admins", children: [
-      { label: "Quản lý nhân viên", href: "/admin/admins" },
-      { label: "Vai trò và phân quyền", href: "/admin/roles" },
-    ] },
     { href: "/admin/settings", label: "Cấu hình hệ thống", icon: "settings" },
   ] },
 ];
