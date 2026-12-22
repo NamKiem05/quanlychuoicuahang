@@ -16,7 +16,7 @@ export const seasonalKinds = {
 } as const;
 export type SeasonalKind = keyof typeof seasonalKinds;
 
-export const seasonalColorKeys = ["primary", "secondary", "accent", "button", "background", "surface", "text", "border", "section_title", "tabbar"] as const;
+export const seasonalColorKeys = ["primary", "secondary", "accent", "button", "background", "surface", "text", "border", "price", "section_title", "tabbar"] as const;
 export type SeasonalColorKey = (typeof seasonalColorKeys)[number];
 export const seasonalColorLabels: Record<SeasonalColorKey, { label: string; hint: string; fallback: string }> = {
   primary: { label: "Màu chính", hint: "Đầu trang, mục đang chọn", fallback: "#2563EB" },
@@ -25,7 +25,8 @@ export const seasonalColorLabels: Record<SeasonalColorKey, { label: string; hint
   button: { label: "Màu nút", hint: "Nút chính (chữ trắng)", fallback: "#2563EB" },
   background: { label: "Màu nền", hint: "Nền trang", fallback: "#F8FAFC" },
   surface: { label: "Màu thẻ", hint: "Nền thẻ quán, thẻ món", fallback: "#FFFFFF" },
-  text: { label: "Màu chữ", hint: "Chữ chính", fallback: "#1E293B" },
+  text: { label: "Màu chữ", hint: "Chữ chính; trên app: tên món, tên quán, danh mục ở trang chủ", fallback: "#1E293B" },
+  price: { label: "Màu giá", hint: "Giá món ở trang chủ app", fallback: "#2563EB" },
   border: { label: "Màu viền", hint: "Đường viền, đường kẻ", fallback: "#E2E8F0" },
   tabbar: { label: "Màu thanh menu", hint: "Thanh menu dưới cùng app. Chữ và biểu tượng tự đổi sáng/tối cho dễ đọc", fallback: "#FFFFFF" },
   section_title: { label: "Màu chữ tiêu đề mục", hint: "Tiêu đề trên khung có ảnh nền (app). Trống: chữ tối trên nhãn trắng", fallback: "#1E293B" },
@@ -70,6 +71,8 @@ export const SEASONAL_SECTION_IMAGES_MAX = 40;
 /** A home section's own pictures: its box background and its two top-corner pictures, each its own config map. */
 export const seasonalSectionSlots = { box: "section_images", cornerl: "section_corner_left", cornerr: "section_corner_right" } as const;
 export type SeasonalSectionSlot = keyof typeof seasonalSectionSlots;
+/** Colours a home section can set for itself: its title, its cards' text and its prices. */
+export const seasonalSectionColorMaps = ["section_title_colors", "section_text_colors", "section_price_colors"] as const;
 /** The form and upload key of a section picture, e.g. box-featured_products or cornerl-categories. */
 export const sectionImageKey = (code: string, slot: SeasonalSectionSlot = "box") => `${slot}-${code}`;
 export function sectionSlotOf(key: string): { slot: SeasonalSectionSlot; code: string } | null {
@@ -120,6 +123,9 @@ export type SeasonalConfig = {
   section_corner_right?: Record<string, string>;
   /** Title colour per home section code on a box picture; wins over colors.section_title. */
   section_title_colors?: Record<string, string>;
+  /** Card text and price colours per home section code; win over colors.text and colors.price. */
+  section_text_colors?: Record<string, string>;
+  section_price_colors?: Record<string, string>;
   effects?: Partial<Record<SeasonalEffectKey, { enabled: boolean; intensity: SeasonalIntensity }>>;
   greeting?: string;
 };
@@ -159,13 +165,13 @@ export const SEASONAL_THEME_COLUMNS =
 
 /** Ready-made starting points; the admin can change everything afterwards. */
 export const seasonalPresets: Record<SeasonalKind, SeasonalConfig> = {
-  tet: { greeting: "Chúc mừng năm mới", colors: { primary: "#C8102E", secondary: "#FCE7B2", accent: "#F5B700", button: "#C8102E", background: "#FFF8F0", surface: "#FFFFFF", text: "#2B1B17", border: "#F1D9C4" }, effects: { apricot_blossom: { enabled: true, intensity: 2 } } },
-  christmas: { greeting: "Giáng sinh an lành", colors: { primary: "#B91C1C", secondary: "#DCFCE7", accent: "#15803D", button: "#B91C1C", background: "#F8FAF5", surface: "#FFFFFF", text: "#1F2A1F", border: "#E3E8DD" }, effects: { snow: { enabled: true, intensity: 2 } } },
-  valentine: { greeting: "Valentine ngọt ngào", colors: { primary: "#DB2777", secondary: "#FCE7F3", accent: "#F472B6", button: "#BE185D", background: "#FFF5F8", surface: "#FFFFFF", text: "#3B1A2A", border: "#F7D6E3" }, effects: { hearts: { enabled: true, intensity: 1 } } },
-  halloween: { greeting: "Halloween vui vẻ", colors: { primary: "#C2410C", secondary: "#FFEDD5", accent: "#7C3AED", button: "#C2410C", background: "#FFF8F1", surface: "#FFFFFF", text: "#1C1917", border: "#F3DCC7" }, effects: { sparkle: { enabled: true, intensity: 1 } } },
-  mid_autumn: { greeting: "Trung thu đoàn viên", colors: { primary: "#B45309", secondary: "#FEF3C7", accent: "#D97706", button: "#B45309", background: "#FFFBEB", surface: "#FFFFFF", text: "#292524", border: "#F3E3C0" }, effects: { sparkle: { enabled: true, intensity: 1 } } },
-  black_friday: { greeting: "Black Friday giảm sâu", colors: { primary: "#111827", secondary: "#E5E7EB", accent: "#F59E0B", button: "#111827", background: "#F9FAFB", surface: "#FFFFFF", text: "#111827", border: "#E5E7EB" } },
-  womens_day: { greeting: "Chúc mừng ngày 8/3", colors: { primary: "#BE185D", secondary: "#FCE7F3", accent: "#F59E0B", button: "#BE185D", background: "#FFF7FA", surface: "#FFFFFF", text: "#3B1A2A", border: "#F5D5E2" }, effects: { peach_blossom: { enabled: true, intensity: 1 } } },
+  tet: { greeting: "Chúc mừng năm mới", colors: { primary: "#C8102E", secondary: "#FCE7B2", accent: "#F5B700", button: "#C8102E", background: "#FFF8F0", surface: "#FFFFFF", text: "#2B1B17", border: "#F1D9C4", price: "#C8102E" }, effects: { apricot_blossom: { enabled: true, intensity: 2 } } },
+  christmas: { greeting: "Giáng sinh an lành", colors: { primary: "#B91C1C", secondary: "#DCFCE7", accent: "#15803D", button: "#B91C1C", background: "#F8FAF5", surface: "#FFFFFF", text: "#1F2A1F", border: "#E3E8DD", price: "#B91C1C" }, effects: { snow: { enabled: true, intensity: 2 } } },
+  valentine: { greeting: "Valentine ngọt ngào", colors: { primary: "#DB2777", secondary: "#FCE7F3", accent: "#F472B6", button: "#BE185D", background: "#FFF5F8", surface: "#FFFFFF", text: "#3B1A2A", border: "#F7D6E3", price: "#DB2777" }, effects: { hearts: { enabled: true, intensity: 1 } } },
+  halloween: { greeting: "Halloween vui vẻ", colors: { primary: "#C2410C", secondary: "#FFEDD5", accent: "#7C3AED", button: "#C2410C", background: "#FFF8F1", surface: "#FFFFFF", text: "#1C1917", border: "#F3DCC7", price: "#C2410C" }, effects: { sparkle: { enabled: true, intensity: 1 } } },
+  mid_autumn: { greeting: "Trung thu đoàn viên", colors: { primary: "#B45309", secondary: "#FEF3C7", accent: "#D97706", button: "#B45309", background: "#FFFBEB", surface: "#FFFFFF", text: "#292524", border: "#F3E3C0", price: "#B45309" }, effects: { sparkle: { enabled: true, intensity: 1 } } },
+  black_friday: { greeting: "Black Friday giảm sâu", colors: { primary: "#111827", secondary: "#E5E7EB", accent: "#F59E0B", button: "#111827", background: "#F9FAFB", surface: "#FFFFFF", text: "#111827", border: "#E5E7EB", price: "#111827" } },
+  womens_day: { greeting: "Chúc mừng ngày 8/3", colors: { primary: "#BE185D", secondary: "#FCE7F3", accent: "#F59E0B", button: "#BE185D", background: "#FFF7FA", surface: "#FFFFFF", text: "#3B1A2A", border: "#F5D5E2", price: "#BE185D" }, effects: { peach_blossom: { enabled: true, intensity: 1 } } },
   custom: {},
 };
 
@@ -189,10 +195,12 @@ export function seasonalConfigProblem(config: SeasonalConfig): string | null {
       if (!SEASONAL_SECTION_CODE.test(code) || !isSeasonalImagePath(value)) return "Ảnh không hợp lệ.";
     }
   }
-  const titleColors = Object.entries(config.section_title_colors ?? {});
-  if (titleColors.length > SEASONAL_SECTION_IMAGES_MAX) return "Quá nhiều màu tiêu đề mục.";
-  for (const [code, value] of titleColors) {
-    if (!SEASONAL_SECTION_CODE.test(code) || !HEX.test(String(value))) return "Màu phải có dạng #RRGGBB.";
+  for (const map of seasonalSectionColorMaps) {
+    const sectionColors = Object.entries(config[map] ?? {});
+    if (sectionColors.length > SEASONAL_SECTION_IMAGES_MAX) return "Quá nhiều màu riêng của mục.";
+    for (const [code, value] of sectionColors) {
+      if (!SEASONAL_SECTION_CODE.test(code) || !HEX.test(String(value))) return "Màu phải có dạng #RRGGBB.";
+    }
   }
   for (const [key, value] of Object.entries(config.effects ?? {})) {
     if (!(seasonalEffectKeys as readonly string[]).includes(key) || typeof value?.enabled !== "boolean" || ![1, 2, 3].includes(value.intensity)) return "Hiệu ứng không hợp lệ.";

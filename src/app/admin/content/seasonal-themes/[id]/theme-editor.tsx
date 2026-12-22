@@ -83,6 +83,8 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
     Object.fromEntries(seasonalColorKeys.map((key) => [key, theme.draft.colors?.[key] ?? ""])) as Record<SeasonalColorKey, string>);
   const [effects, setEffects] = useState<Effects>(theme.draft.effects ?? {});
   const [titleColors, setTitleColors] = useState<Record<string, string>>(theme.draft.section_title_colors ?? {});
+  const [textColors, setTextColors] = useState<Record<string, string>>(theme.draft.section_text_colors ?? {});
+  const [priceColors, setPriceColors] = useState<Record<string, string>>(theme.draft.section_price_colors ?? {});
   const [greeting, setGreeting] = useState(theme.draft.greeting ?? "");
   const [images, setImages] = useState<PreviewImages>(imageUrls);
   const [device, setDevice] = useState<"mobile" | "desktop">("mobile");
@@ -113,6 +115,8 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
   const config: SeasonalConfig = {
     colors: Object.fromEntries(Object.entries(colors).filter(([, value]) => HEX.test(value))),
     section_title_colors: Object.fromEntries(Object.entries(titleColors).filter(([, value]) => HEX.test(value))),
+    section_text_colors: Object.fromEntries(Object.entries(textColors).filter(([, value]) => HEX.test(value))),
+    section_price_colors: Object.fromEntries(Object.entries(priceColors).filter(([, value]) => HEX.test(value))),
     effects,
     greeting: greeting.trim() || undefined,
   };
@@ -122,6 +126,7 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
     contrastRatio("#FFFFFF", color("primary")) < 3 && "Chữ trắng trên màu chính khó đọc ở đầu trang. Hãy chọn màu chính đậm hơn.",
     contrastRatio(color("text"), color("background")) < 4.5 && "Màu chữ và màu nền quá gần nhau.",
     contrastRatio(color("text"), color("surface")) < 4.5 && "Màu chữ và màu thẻ quá gần nhau.",
+    contrastRatio(color("price"), color("surface")) < 3 && "Màu giá khó đọc trên màu thẻ. Hãy chọn màu giá đậm hơn.",
   ].filter(Boolean) as string[];
 
   const restorePreset = () => {
@@ -224,6 +229,7 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
     const picture = own ?? images.box_background ?? null;
     const ownColor = HEX.test(titleColors[section.code] ?? "") ? titleColors[section.code] : null;
     const color = ownColor ?? (HEX.test(colors.section_title) ? colors.section_title : null);
+    const ownInk = [textColors[section.code], priceColors[section.code]].filter((value) => HEX.test(value ?? "")).length;
     const corners = (["cornerl", "cornerr"] as const).filter((slot) => sectionPics[sectionImageKey(section.code, slot)]).length;
     const sharedCorners = Boolean(images.corner_left || images.corner_right);
     const cornerField = (slot: "cornerl" | "cornerr") => {
@@ -241,7 +247,8 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
       title: <>{section.title}{section.active ? null : <small> · đang tắt</small>}</>,
       summary: <>{own ? <b className="st-set">Ảnh riêng</b> : picture ? "Dùng ảnh chung" : "Chưa có ảnh"}{" · "}
         {corners ? <b className="st-set">{corners} ảnh góc riêng</b> : sharedCorners ? "Góc chung" : "Không có ảnh góc"}{" · "}
-        {color ? <><i className="st-section-dot" style={{ background: color }} />{color.toUpperCase()}{ownColor ? "" : " (chung)"}</> : "Chữ tối trên nhãn trắng"}</>,
+        {color ? <><i className="st-section-dot" style={{ background: color }} />{color.toUpperCase()}{ownColor ? "" : " (chung)"}</> : "Chữ tối trên nhãn trắng"}
+        {ownInk ? <>{" · "}<b className="st-set">Màu chữ/giá riêng</b></> : null}</>,
       children: <>
         <input type="hidden" name={`current_${key}`} value={uploaded[key] ?? theme.draft.section_images?.[section.code] ?? ""} />
         <ImageField label="Ảnh nền khung" hint="Ảnh ngang 2:1, vd 1200×600, nên nhạt" fileName={`image_${key}`} removeName={`remove_${key}`}
@@ -250,6 +257,14 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
         <ColorInput name={`section_color_${section.code}`} label="Màu chữ tiêu đề" hint="Trống: dùng Màu chữ tiêu đề mục chung"
           fallback={HEX.test(colors.section_title) ? colors.section_title : seasonalColorLabels.section_title.fallback}
           value={titleColors[section.code] ?? ""} onChange={(value) => setTitleColors((current) => ({ ...current, [section.code]: value }))} />
+        <div className="st-section-colors">
+          <ColorInput name={`section_text_${section.code}`} label="Màu chữ" hint="Tên món, tên quán, danh mục. Trống: dùng Màu chữ chung"
+            fallback={HEX.test(colors.text) ? colors.text : seasonalColorLabels.text.fallback} value={textColors[section.code] ?? ""}
+            onChange={(value) => setTextColors((current) => ({ ...current, [section.code]: value }))} />
+          <ColorInput name={`section_price_${section.code}`} label="Màu giá" hint="Giá món. Trống: dùng Màu giá chung"
+            fallback={HEX.test(colors.price) ? colors.price : seasonalColorLabels.price.fallback} value={priceColors[section.code] ?? ""}
+            onChange={(value) => setPriceColors((current) => ({ ...current, [section.code]: value }))} />
+        </div>
         <div className="st-corners">{cornerField("cornerl")}{cornerField("cornerr")}</div>
       </> });
   };
@@ -293,7 +308,7 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
       <section className="content-card" aria-labelledby="st-colors">
         <div className="content-card-heading"><h2 id="st-colors">Màu sắc</h2>
           <button type="button" className="content-secondary st-small" onClick={restorePreset}>Khôi phục mặc định của {seasonalKinds[kind]}</button></div>
-        <p className="st-note">Trên app GrowFood, chủ đề dùng màu chính (đầu trang chủ, thanh tab), màu phụ (chữ nhỏ trên đầu trang), màu nhấn (lời chào) và màu chữ tiêu đề mục (tiêu đề trên khung có ảnh nền). Các màu còn lại dành cho website cửa hàng. Để trống thì dùng màu thường. Giỏ hàng, thanh toán và đơn hàng luôn giữ màu thường.</p>
+        <p className="st-note">Trên app GrowFood, chủ đề dùng màu chính (đầu trang chủ, thanh tab), màu phụ (chữ nhỏ trên đầu trang), màu nhấn (lời chào), màu chữ tiêu đề mục (tiêu đề trên khung có ảnh nền), màu chữ (tên món, tên quán, danh mục trong các khung ở trang chủ) và màu giá (giá món ở trang chủ). Mỗi mục còn đặt được màu chữ và màu giá riêng ở phần Hình nền riêng từng mục. Các màu còn lại dành cho website cửa hàng. Để trống thì dùng màu thường. Giỏ hàng, thanh toán và đơn hàng luôn giữ màu thường.</p>
         <div className="st-colors">{seasonalColorKeys.map((key) => <ColorInput key={key} name={`color_${key}`} label={seasonalColorLabels[key].label}
           hint={seasonalColorLabels[key].hint} fallback={seasonalColorLabels[key].fallback} value={colors[key]} onChange={(value) => setColors((current) => ({ ...current, [key]: value }))} />)}</div>
         {warnings.length ? <ul className="st-warnings" role="status">{warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul> : null}
@@ -319,7 +334,7 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
 
       <section className="content-card" aria-labelledby="st-sections">
         <h2 id="st-sections">Hình nền riêng từng mục</h2>
-        <p className="st-note">Bấm vào một mục để đổi ảnh nền, 2 ảnh góc trên và màu chữ tiêu đề của khung đó. Mục nào để trống thì dùng &quot;Hình nền khung mục&quot; ở trên; cả hai trống thì giữ nền thường. Màu chữ tiêu đề: để trống thì dùng &quot;Màu chữ tiêu đề mục&quot; ở phần Màu sắc; cả hai trống thì tiêu đề là chữ tối trên nhãn trắng mờ. Chỉ liệt kê các mục có khung: danh mục, khung món, khung quán.</p>
+        <p className="st-note">Bấm vào một mục để đổi ảnh nền, 2 ảnh góc trên, màu chữ tiêu đề, màu chữ và màu giá của khung đó. Mục nào để trống thì dùng &quot;Hình nền khung mục&quot; ở trên; cả hai trống thì giữ nền thường. Màu chữ tiêu đề: để trống thì dùng &quot;Màu chữ tiêu đề mục&quot; ở phần Màu sắc; cả hai trống thì tiêu đề là chữ tối trên nhãn trắng mờ. Chỉ liệt kê các mục có khung: danh mục, khung món, khung quán.</p>
         {sections.length
           ? <div className="st-sections" key={resetKey}>{sections.map(sectionField)}</div>
           : <p className="content-empty">Trang chủ chưa có mục nào có khung.</p>}
@@ -363,6 +378,8 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
           setColors(Object.fromEntries(seasonalColorKeys.map((key) => [key, theme.draft.colors?.[key] ?? ""])) as Record<SeasonalColorKey, string>);
           setEffects(theme.draft.effects ?? {});
           setTitleColors(theme.draft.section_title_colors ?? {});
+          setTextColors(theme.draft.section_text_colors ?? {});
+          setPriceColors(theme.draft.section_price_colors ?? {});
           setGreeting(theme.draft.greeting ?? "");
           setImages(imageUrls);
           setUploaded({});
