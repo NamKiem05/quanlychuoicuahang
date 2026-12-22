@@ -15,5 +15,5 @@ export async function saveOperations(_previous: Result, form: FormData): Promise
   if (error || !data) return { error: "Chưa lưu được cấu hình. Kiểm tra migration và quyền quản trị." };
   await recordAdminActivity(supabase, "setting.operations", { type: "setting", label: "Vận hành" }, { maintenance: form.get("maintenance_enabled") === "on" });
   revalidatePath("/admin/settings"); revalidatePath("/login"); revalidatePath("/admin/notifications");
-  return { success: "Đã lưu cấu hình vận hành." };
+  return { success: "Đã lưu cấu hình vận hành. Chế độ bảo trì có hiệu lực trên toàn trang trong khoảng 30 giây." };
 }

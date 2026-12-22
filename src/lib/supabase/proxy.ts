@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { authCookieOptions, getSupabaseEnv, hasSupabaseEnv, sessionCookieSettings } from "./env";
 import { recoveryHeaders } from "@/lib/auth/recovery-headers";
 import { twoFactorPath } from "@/lib/auth/two-factor";
+import { readPlatformOperations } from "@/lib/platform-operations-state";
 
 export function getRequestHostname(request: NextRequest) {
   const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
@@ -124,8 +125,9 @@ export async function updateSession(request: NextRequest) {
   const { data: auth } = await supabase.auth.getClaims();
   const exempt = ["/admin", "/login", "/auth", "/api/webhooks", "/_next"].some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
   if (!exempt) {
-    let operations: { maintenance_enabled: boolean; maintenance_message: string } | null = null;
-    try { const result = await supabase.from("platform_operations_settings").select("maintenance_enabled, maintenance_message").eq("id", true).abortSignal(AbortSignal.timeout(2500)).maybeSingle(); operations = result.data; } catch { /* Preserve access when configuration is unavailable. */ }
+    // Shared by every request for 30 seconds (src/lib/platform-operations-state.ts): one query, not one per request.
+    // Unknown (never read successfully) keeps the site open, as before.
+    const operations = (await readPlatformOperations()).value;
     if (operations?.maintenance_enabled === true) {
       const headers = { "Cache-Control": "no-store", "Retry-After": "300" };
       if (path.startsWith("/api/") || !["GET", "HEAD"].includes(request.method)) return carrySessionCookies(NextResponse.json({ error: "maintenance", message: operations.maintenance_message }, { status: 503, headers }));
