@@ -4,7 +4,7 @@ import { authCookieOptions, getSupabaseEnv, hasSupabaseEnv, sessionCookieSetting
 import { recoveryHeaders } from "@/lib/auth/recovery-headers";
 import { twoFactorPath } from "@/lib/auth/two-factor";
 
-function getRequestHostname(request: NextRequest) {
+export function getRequestHostname(request: NextRequest) {
   const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
   const rawHost = forwardedHost || request.headers.get("host") || request.nextUrl.host;
   try {
@@ -14,12 +14,12 @@ function getRequestHostname(request: NextRequest) {
   }
 }
 
-function getPlatformDomain() {
+export function getPlatformDomain() {
   return process.env.NEXT_PUBLIC_PLATFORM_DOMAIN?.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^\.+|[./]+$/g, "") ?? "";
 }
 
 /** "mino" for mino.growdesk.vn (one label, not www); null on the platform domain itself or any other host. */
-function storeSubdomainSlug(hostname: string) {
+export function storeSubdomainSlug(hostname: string) {
   const platformDomain = getPlatformDomain();
   if (!platformDomain || !hostname.endsWith(`.${platformDomain}`)) return null;
   const slug = hostname.slice(0, -(platformDomain.length + 1));
@@ -51,7 +51,7 @@ function storeSubdomainRedirect(request: NextRequest) {
   return NextResponse.redirect(destination, { status: 307, headers: { "Cache-Control": "no-store" } });
 }
 
-async function resolveStoreSlug(request: NextRequest, supabase: Awaited<ReturnType<typeof createServerClient>>) {
+export async function resolveStoreSlug(request: NextRequest, supabase: Awaited<ReturnType<typeof createServerClient>>) {
   const hostname = getRequestHostname(request);
   if (!hostname || hostname === "localhost" || hostname.includes(":")) return null;
 
