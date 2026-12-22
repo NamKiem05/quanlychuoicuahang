@@ -4,6 +4,7 @@ import { authCookieOptions, getSupabaseEnv, hasSupabaseEnv, sessionCookieSetting
 import { recoveryHeaders } from "@/lib/auth/recovery-headers";
 import { twoFactorPath } from "@/lib/auth/two-factor";
 import { readPlatformOperations } from "@/lib/platform-operations-state";
+import { limitByRequest, limitSignedInWrite } from "@/lib/security/request-guard";
 
 export function getRequestHostname(request: NextRequest) {
   const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
@@ -81,6 +82,13 @@ export async function updateSession(request: NextRequest) {
   const subdomainRedirect = storeSubdomainRedirect(request);
   if (subdomainRedirect) return subdomainRedirect;
   const path = request.nextUrl.pathname;
+  // Rate limit first, before any session or database work (src/lib/security/rate-limit-config.ts).
+  // A store website is counted by its host; the platform domain and local hosts are not a store.
+  const hostname = getRequestHostname(request);
+  const platform = getPlatformDomain();
+  const storeHost = hostname && platform && hostname !== platform && hostname !== `www.${platform}` && hostname !== "localhost" && !hostname.includes(":") ? hostname : null;
+  const limited = await limitByRequest(request, storeHost);
+  if (limited) return limited;
   const recoveryCallback = path === "/auth/callback" && request.nextUrl.searchParams.get("next") === "reset-password";
   if (path === "/forgot-password" || path === "/reset-password" || recoveryCallback) {
     return NextResponse.next({ headers: recoveryHeaders });
@@ -123,6 +131,10 @@ export async function updateSession(request: NextRequest) {
   });
 
   const { data: auth } = await supabase.auth.getClaims();
+  if (auth?.claims?.sub) {
+    const userLimited = await limitSignedInWrite(request, String(auth.claims.sub));
+    if (userLimited) return carrySessionCookies(userLimited);
+  }
   const exempt = ["/admin", "/login", "/auth", "/api/webhooks", "/_next"].some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
   if (!exempt) {
     // Shared by every request for 30 seconds (src/lib/platform-operations-state.ts): one query, not one per request.
