@@ -70,6 +70,7 @@ export default async function DishCostsPage({ searchParams }: { searchParams: Pr
             <Link className="fi-button" href="/dashboard/menu">Đến thực đơn</Link></div>
         )}
       </section>
+      <p className="fi-footnote">Khi quán bật &quot;Tự trừ kho theo đơn&quot;, món có công thức lấy giá vốn bằng giá trị nguyên liệu mà đơn đó đã trừ kho. Giá vốn ở bảng này dùng cho món chưa có công thức và các đơn trước lúc bật.</p>
 
       <section className="fi-card" aria-labelledby="fi-cost-history">
         <h2 className="fi-card-title" id="fi-cost-history">Lịch sử thay đổi giá vốn <small>30 lần gần nhất</small></h2>

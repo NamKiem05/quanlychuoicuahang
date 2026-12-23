@@ -70,7 +70,7 @@ export default async function DishProfitPage({ searchParams }: { searchParams: P
         )}
         <Pager page={page} pages={pages} total={total} unit="món" href={(target) => href({ page: target })} />
       </section>
-      <p className="fi-footnote">Doanh thu của món đã trừ phần giảm giá quán chịu và phần hoàn tiền chia theo giá trị từng món; không gồm phí giao. Giá vốn là giá tại thời điểm bán.</p>
+      <p className="fi-footnote">Doanh thu của món đã trừ phần giảm giá quán chịu và phần hoàn tiền chia theo giá trị từng món; không gồm phí giao. Giá vốn là giá tại thời điểm bán; đơn đã trừ kho lấy đúng giá trị nguyên liệu đã trừ.</p>
     </main>
   );
 }
