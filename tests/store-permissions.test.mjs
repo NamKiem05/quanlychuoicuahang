@@ -5,17 +5,17 @@ import {
   allStorePermissions, canMoveOrder, canOpenDashboardPath, dashboardHomeFor, deliversOnly, isStaffRole, parseStorePermissions,
 } from "../src/lib/store-permissions.ts";
 
-// Same lists as store_role_permissions() in its latest definition, 202612060002_store_shipper_role.sql.
+// Same lists as store_role_permissions() in its latest definition, 202612230003_inventory_foundation.sql.
 const roles = {
-  manager: ["orders.process", "orders.kitchen", "orders.handover", "orders.deliver", "payments.collect", "menu.manage", "marketing.manage", "reports.view", "store.settings"],
+  manager: ["orders.process", "orders.kitchen", "orders.handover", "orders.deliver", "payments.collect", "menu.manage", "marketing.manage", "reports.view", "store.settings", "inventory.manage"],
   cashier: ["orders.process", "orders.kitchen", "orders.handover", "orders.deliver", "payments.collect", "reports.view"],
   waiter: ["orders.process", "orders.handover"],
-  kitchen: ["orders.kitchen"],
+  kitchen: ["orders.kitchen", "inventory.manage"],
   shipper: ["orders.deliver"],
 };
 
 test("the roles above are the ones of the migration (SQL and app stay in step)", () => {
-  const sql = readFileSync(new URL("../supabase/migrations/202612060002_store_shipper_role.sql", import.meta.url), "utf8");
+  const sql = readFileSync(new URL("../supabase/migrations/202612230003_inventory_foundation.sql", import.meta.url), "utf8");
   const fromSql = Object.fromEntries([...sql.matchAll(/when '(\w+)' then array\[([^\]]*)\]/g)]
     .map(([, role, list]) => [role, [...list.matchAll(/'([\w.]+)'/g)].map((match) => match[1])]));
   for (const [role, permissions] of Object.entries(roles)) assert.deepEqual(fromSql[role], permissions, role);
@@ -35,13 +35,13 @@ test("only known permissions are kept from the database answer", () => {
 
 test("pages each role can open", () => {
   const pages = ["/dashboard", "/dashboard/menu", "/dashboard/online-orders", "/dashboard/table-orders", "/dashboard/orders",
-    "/dashboard/kitchen", "/dashboard/promotions", "/dashboard/store", "/dashboard/tables", "/dashboard/notifications", "/dashboard/account"];
+    "/dashboard/kitchen", "/dashboard/promotions", "/dashboard/store", "/dashboard/tables", "/dashboard/stock", "/dashboard/notifications", "/dashboard/account"];
   const open = (role) => pages.filter((path) => canOpenDashboardPath(roles[role], path));
   assert.deepEqual(open("manager"), pages);
   assert.deepEqual(open("cashier"), ["/dashboard", "/dashboard/online-orders", "/dashboard/table-orders", "/dashboard/orders",
     "/dashboard/kitchen", "/dashboard/notifications", "/dashboard/account"]);
   assert.deepEqual(open("waiter"), ["/dashboard/online-orders", "/dashboard/table-orders", "/dashboard/orders", "/dashboard/notifications", "/dashboard/account"]);
-  assert.deepEqual(open("kitchen"), ["/dashboard/kitchen", "/dashboard/notifications", "/dashboard/account"]);
+  assert.deepEqual(open("kitchen"), ["/dashboard/kitchen", "/dashboard/stock", "/dashboard/notifications", "/dashboard/account"]);
   assert.deepEqual(open("shipper"), ["/dashboard/online-orders", "/dashboard/notifications", "/dashboard/account"]);
 });
 

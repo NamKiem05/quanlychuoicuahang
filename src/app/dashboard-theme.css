@@ -373,3 +373,6 @@ html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch > 
 html[data-theme="dark"] .admin-platform-shell .fi-page { --fi-series-1: #338ced; --fi-series-2: #e76624; --fi-series-3: #00a888; --fi-bar: #4f8fe6; --fi-faint: #64748b; --fi-blue: #6aa3ff; --fi-blue-deep: #8ab4ff; }
 html[data-theme="dark"] .admin-platform-shell .fi-page .fi-button:not(.is-ghost) { color: #0b1220; }
 html[data-theme="dark"] .admin-platform-shell .fi-page .fi-chip:is([aria-current="true"], [aria-pressed="true"]) { color: #8ab4ff; }
+
+/* Stock dialog: an input inside a unit group (.st-group) is drawn by the group, not as its own field. */
+html[data-theme="dark"] .admin-platform-shell .fi-page .st-group > input:not([type="hidden"]):not([type="file"]) { border: 0; background: transparent; }

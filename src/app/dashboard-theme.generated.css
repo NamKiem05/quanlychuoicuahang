@@ -2345,7 +2345,7 @@ html[data-theme="dark"] .admin-platform-shell .cu-status:is([data-status="cancel
 @media (max-width: 640px) { html[data-theme="dark"] .admin-platform-shell .cu-history tr { border-bottom: 1px solid #29374a; } }
 
 /* src/app/(merchant)/dashboard/finance/finance.css */
-html[data-theme="dark"] .admin-platform-shell .fi-page { --fi-ink: #d3dbef; --fi-text: #c3cddf; --fi-muted: #a7b6cf; --fi-line: #2e3c4e; --fi-hair: #29374a; --fi-frost: #202b35; --fi-sky: #132741; --fi-link: #769df2; --fi-navy: #c3d6f0; }
+html[data-theme="dark"] .admin-platform-shell .fi-page { --fi-ink: #d3dbef; --fi-text: #c3cddf; --fi-muted: #a7b6cf; --fi-line: #2e3c4e; --fi-hair: #29374a; --fi-paper: #1d2736; --fi-frost: #202b35; --fi-sky: #132741; --fi-link: #769df2; --fi-navy: #c3d6f0; }
 html[data-theme="dark"] .admin-platform-shell .fi-button.is-ghost { border-color: #30415c; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .fi-text-button.is-danger { color: #eb8383; }
 html[data-theme="dark"] .admin-platform-shell .fi-chip { background: #111b2c; }
@@ -2363,6 +2363,33 @@ html[data-theme="dark"] .admin-platform-shell .fi-tip { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .fi-table th { background: #1d2535; }
 html[data-theme="dark"] .admin-platform-shell .fi-table tbody tr:hover { background: #16223a; }
 html[data-theme="dark"] .admin-platform-shell .fi-savebar { background: #111b2c; }
+
+/* src/app/(merchant)/dashboard/stock/stock.css */
+html[data-theme="dark"] .admin-platform-shell .st-qty.is-out { color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .st-level.is-ok { background: #164027; color: #b7efcd; }
+html[data-theme="dark"] .admin-platform-shell .st-level.is-low { background: #423913; color: #f6c1a1; }
+html[data-theme="dark"] .admin-platform-shell .st-level.is-out { background: #3f1414; color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .st-status.is-draft { background: #423913; color: #f6c1a1; }
+html[data-theme="dark"] .admin-platform-shell .st-status.is-confirmed { background: #164027; color: #b7efcd; }
+html[data-theme="dark"] .admin-platform-shell .st-lines th { background: #1d2535; }
+html[data-theme="dark"] .admin-platform-shell .st-lines small.st-diff-minus { color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .st-diff-plus { color: #b7efcd; }
+html[data-theme="dark"] .admin-platform-shell .st-diff-minus { color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .st-import-table .is-error { color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .st-dialog { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .st-dialog-head { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .st-dialog .fi-form-actions { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .st-upload-box { border: 1px dashed #33455f; }
+html[data-theme="dark"] .admin-platform-shell .st-upload-box:hover { border-color: #3a5171; }
+html[data-theme="dark"] .admin-platform-shell .st-group { border: 1px solid #2f3c4e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .st-group:focus-within { border-color: #3a5171; }
+html[data-theme="dark"] .admin-platform-shell .st-add-line { border: 1px dashed #30415c; }
+html[data-theme="dark"] .admin-platform-shell .st-icon-button:hover { background: #401319; color: #ef8199; }
+html[data-theme="dark"] .admin-platform-shell .st-sheet-actions { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .st-group.is-invalid { border-color: #65343e; }
+html[data-theme="dark"] .admin-platform-shell .st-kind-body { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .st-kind-tag { background: #3f1414; color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .st-kind:hover .st-kind-body { border-color: #384b64; }
 
 /* src/app/(merchant)/dashboard/menu/import/menu-import.css */
 html[data-theme="dark"] .admin-platform-shell .mi-page { --mi-ink: #d0dbed; --mi-muted: #a6b5cf; --mi-line: #2b3a4f; }

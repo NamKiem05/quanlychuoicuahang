@@ -1,6 +1,7 @@
 /**
  * Store staff roles and permissions (decided 2026-12-06), as seen by the app. The database is the
- * authority: store_role_permissions() (202612060001, shipper added in 202612060002) decides, and
+ * authority: store_role_permissions() (202612060001, shipper added in 202612060002, inventory.manage
+ * in 202612230003) decides, and
  * my_store_access() returns the caller's permissions. The mapping below is only the fallback used
  * before that migration runs (every staff member then keeps the former full staff access).
  * No imports, so the unit tests load this file directly.
@@ -8,7 +9,7 @@
 
 export const storePermissions = [
   "orders.process", "orders.kitchen", "orders.handover", "orders.deliver", "payments.collect",
-  "menu.manage", "marketing.manage", "reports.view", "store.settings",
+  "menu.manage", "marketing.manage", "reports.view", "store.settings", "inventory.manage",
 ] as const;
 export type StorePermission = (typeof storePermissions)[number];
 
@@ -25,10 +26,10 @@ export const staffRoleLabels: Record<StaffRole, string> = {
 
 /** What each role can do, in the words shown to the owner when choosing a role. */
 export const staffRoleDescriptions: Record<StaffRole, string> = {
-  manager: "Mọi việc của cửa hàng trừ việc của chủ: đơn hàng, thu tiền, thực đơn, mã giảm giá, doanh thu.",
+  manager: "Mọi việc của cửa hàng trừ việc của chủ: đơn hàng, thu tiền, thực đơn, mã giảm giá, doanh thu, kho nguyên liệu.",
   cashier: "Xử lý đơn, thu tiền bàn, xác nhận chuyển khoản, xem doanh thu. Không sửa thực đơn.",
   waiter: "Xác nhận món khách gọi, báo đã mang ra bàn hoặc đã giao cho tài xế. Không thu tiền.",
-  kitchen: "Chỉ dùng Màn hình bếp: bắt đầu làm và báo món đã xong.",
+  kitchen: "Dùng Màn hình bếp (bắt đầu làm, báo món đã xong) và kho nguyên liệu: nhập, xuất, kiểm kê. Không thấy giá tiền.",
   shipper: "Chỉ thấy đơn giao tận nơi đã làm xong: nhận đi giao, báo giao thành công và thu tiền khi giao.",
 };
 
@@ -55,6 +56,8 @@ const pageRules: { path: string; exact?: boolean; any: StorePermission[] | null 
   { path: "/dashboard/menu", any: ["menu.manage"] },
   { path: "/dashboard/brands", any: ["menu.manage"] },
   { path: "/dashboard/inventory", any: ["menu.manage"] },
+  // Ingredient stock (202612230003); the database hides money from staff.
+  { path: "/dashboard/stock", any: ["inventory.manage"] },
   { path: "/dashboard/online-orders", any: ["orders.process", "orders.deliver"] },
   { path: "/dashboard/table-orders", any: ["orders.process", "orders.handover", "payments.collect"] },
   // Staff take an order for a table or a takeaway (store_create_staff_order, 202612130007).

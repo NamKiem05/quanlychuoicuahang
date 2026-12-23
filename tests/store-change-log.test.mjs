@@ -25,3 +25,10 @@ test("added rows skip empty values; staff rows use their own verbs", () => {
   assert.equal(ownerChangeVerb("store_staff_invitations", "insert"), "Mời");
   assert.equal(ownerChangeTone("store_payment_methods", {}), "sensitive");
 });
+
+test("stock rows read in plain words", () => {
+  assert.equal(ownerChangeValue("inventory_receipts", "status", "confirmed"), "Đã xác nhận");
+  assert.equal(ownerChangeValue("inventory_issues", "kind", "spoiled"), "Nguyên liệu hỏng");
+  assert.deepEqual(ownerChangeLines("inventory_ingredients", "update", { reference_price_vnd: { old: 120000, new: 150000 } }),
+    [{ label: "Giá mua tham khảo", from: "120.000đ", to: "150.000đ" }]);
+});

@@ -72,6 +72,7 @@ export const sources = [
   "src/app/(merchant)/dashboard/shift-management/shift-management.css",
   "src/app/(merchant)/dashboard/customers/customers.css",
   "src/app/(merchant)/dashboard/finance/finance.css",
+  "src/app/(merchant)/dashboard/stock/stock.css",
   "src/app/(merchant)/dashboard/menu/import/menu-import.css",
   "src/app/(merchant)/dashboard/menu/order/menu-order.css",
   "src/app/(merchant)/dashboard/tables/tables.css",

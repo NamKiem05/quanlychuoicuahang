@@ -1,0 +1,213 @@
+/* Ingredient stock (/dashboard/stock/*): the finance styles (fi-*) plus what stock needs. */
+.st-back { color: var(--fi-link); font-size: 13px; font-weight: 600; text-decoration: none; }
+.st-back:hover { text-decoration: underline; }
+.st-qty { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-qty.is-out { color: #b91c1c; }
+.st-level { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.st-level span { font-size: 9px; }
+.st-level.is-ok { background: #ecfdf3; color: #166534; }
+.st-level.is-low { background: #fffbeb; color: #92400e; }
+.st-level.is-out { background: #fef2f2; color: #b91c1c; }
+.st-status { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.st-status.is-draft { background: #fffbeb; color: #92400e; }
+.st-status.is-confirmed { background: #ecfdf3; color: #166534; }
+.st-status.is-cancelled { background: var(--fi-frost); color: var(--fi-muted); }
+.st-thumb { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border: 1px solid var(--fi-line); border-radius: 8px; background: var(--fi-frost); color: var(--fi-muted); font-size: 15px; font-weight: 700; object-fit: cover; }
+.st-name { display: flex; align-items: center; gap: 10px; min-width: 200px; }
+.st-name > div { display: grid; gap: 2px; min-width: 0; }
+.st-name a { color: var(--fi-ink); font-weight: 650; text-decoration: none; }
+.st-name a:hover { color: var(--fi-link); text-decoration: underline; }
+.st-code { color: var(--fi-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.st-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.st-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.st-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--fi-hair); font-size: 14px; }
+.st-list li:last-child { border-bottom: 0; }
+.st-list small { color: var(--fi-muted); }
+.st-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px 20px; margin: 0; }
+.st-facts div { display: grid; gap: 2px; }
+.st-facts dt { color: var(--fi-muted); font-size: 12px; font-weight: 600; }
+.st-facts dd { margin: 0; color: var(--fi-ink); font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+.st-photo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.st-photo img, .st-photo .st-thumb { width: 88px; height: 88px; font-size: 26px; }
+/* Line editor (receipts, issues) */
+.st-lines { width: 100%; border-collapse: collapse; font-size: 14px; }
+.st-lines th { padding: 9px 8px; border-bottom: 1px solid var(--fi-line); background: #f6f8fc; color: var(--fi-muted); font-size: 12px; font-weight: 650; text-align: left; white-space: nowrap; }
+.st-lines td { padding: 8px; border-bottom: 1px solid var(--fi-hair); vertical-align: top; }
+.st-lines td.is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 16px; }
+.st-lines :is(input, select) { width: 100%; min-width: 0; }
+.st-lines .st-col-ingredient { min-width: 170px; }
+.st-lines .st-col-qty { width: 120px; min-width: 96px; }
+.st-lines .st-col-unit { width: 120px; min-width: 96px; }
+.st-lines .st-col-price { width: 140px; min-width: 120px; }
+.st-lines .st-col-date { width: 140px; min-width: 130px; }
+.st-lines small { display: block; margin-top: 4px; color: var(--fi-muted); font-size: 12px; }
+.st-lines small.st-diff-minus { color: #b91c1c; font-weight: 650; }
+.st-line-tools { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 24px; margin-top: 12px; }
+.st-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.st-actions form { display: contents; }
+
+.st-diff-plus { color: #166534; font-weight: 650; }
+.st-diff-minus { color: #b91c1c; font-weight: 650; }
+.st-import-table td { vertical-align: top; }
+.st-import-table .is-error { color: #b91c1c; }
+@media (max-width: 900px) {
+  .st-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.st-chips { margin-bottom: 14px; }
+.st-summary { margin-bottom: 16px; }
+.st-gap-top { margin-top: 14px; }
+.st-lines td:last-child { width: 1%; padding-top: 10px; white-space: nowrap; }
+
+/* Add/edit dialog (stock-dialog.tsx): header and action bar stay in view while the form scrolls. */
+.st-dialog { width: min(720px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); margin: auto; padding: 0; border: 1px solid var(--fi-line); border-radius: 10px; background: #fff; color: var(--fi-ink); box-shadow: 0 18px 48px rgba(15, 23, 42, .18); overflow: auto; overscroll-behavior: contain; }
+.st-dialog::backdrop { background: rgba(15, 23, 42, .45); }
+.st-dialog-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 24px 16px; border-bottom: 1px solid var(--fi-line); background: #fff; }
+.st-dialog-head h2 { margin: 0; color: var(--fi-ink); font-size: 18px; font-weight: 700; line-height: 1.3; }
+.st-dialog-head p { margin: 4px 0 0; color: var(--fi-muted); font-size: 13px; line-height: 1.5; }
+.st-dialog-close { display: grid; flex: none; width: 34px; height: 34px; margin: -4px -6px 0 0; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--fi-text); cursor: pointer; }
+.st-dialog-close:hover { background: var(--fi-frost); color: var(--fi-ink); }
+.st-dialog-close:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.st-dialog > .fi-card { max-width: none; padding: 20px 24px 0; border: 0; border-radius: 0; box-shadow: none; }
+.st-dialog .fi-form-actions { position: sticky; bottom: 0; z-index: 2; flex-direction: row-reverse; justify-content: flex-start; margin: 24px -24px 0; padding: 14px 24px; border-top: 1px solid var(--fi-line); background: #fff; }
+.st-dialog .fi-form-actions .fi-button { min-height: 40px; }
+.st-dialog .fi-form .admin-error { margin-top: 20px; }
+/* Receipts and issues: a wider dialog for their table of lines; the sheet's own action bar becomes the dialog's. */
+@media (min-width: 641px) { .st-dialog.is-wide { width: min(1080px, calc(100vw - 32px)); } }
+.st-dialog .st-sheet-actions { border-radius: 0; }
+
+/* Ingredient form: picture beside the name, then titled groups. */
+.st-form-intro { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 20px; align-items: start; }
+.st-fields-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.st-form-section { min-width: 0; margin: 24px 0 0; padding: 20px 0 0; border: 0; border-top: 1px solid var(--fi-hair); }
+.st-form-section > legend { float: left; width: 100%; margin: 0 0 14px; padding: 0; color: var(--fi-ink); font-size: 15px; font-weight: 700; }
+.st-form-section > legend + * { clear: both; }
+.st-section-hint { margin: 10px 0 0; line-height: 1.5; }
+
+.st-upload { display: grid; justify-items: center; gap: 8px; }
+.st-upload-box { position: relative; display: grid; width: 112px; height: 112px; place-content: center; justify-items: center; gap: 6px; overflow: hidden; border: 1px dashed #c3d1e4; border-radius: 10px; background: var(--fi-paper); color: var(--fi-muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color .15s ease-out, background-color .15s ease-out, color .15s ease-out; }
+.st-upload-box:hover { border-color: #86b3ef; background: var(--fi-sky); color: var(--fi-link); }
+.st-upload-box:focus-within { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.st-upload-box.has-image { border-style: solid; border-color: var(--fi-line); }
+.st-upload-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.st-upload-box .admin-sidebar-icon { width: 24px; height: 24px; }
+
+/* An input with fixed text before or after it (unit, "1 kg ="), drawn as one field. */
+.st-group { display: flex; align-items: center; min-height: 39px; overflow: hidden; border: 1px solid #e1e7ef; border-radius: 8px; background: #fff; font-weight: 500; }
+.st-group:focus-within { border-color: #86b3ef; box-shadow: 0 0 0 3px rgba(59, 130, 246, .18); }
+.st-group > span { flex: none; max-width: 45%; overflow: hidden; padding: 0 12px; color: var(--fi-muted); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.st-group > span:first-child { padding-right: 0; }
+.st-group > input:first-child + span { padding-left: 0; }
+/* Beats the base field rule of finance.css (.fi-page :is(input:not(...))). */
+.fi-page .st-group > input:not([type="hidden"]):not([type="file"]) { flex: 1 1 auto; min-width: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.st-group > input:first-child { padding-right: 8px; }
+.st-group > span:first-child + input { padding-left: 8px; }
+.st-group.is-disabled { background: var(--fi-frost); }
+
+@media (max-width: 640px) {
+  .st-dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+  .st-dialog-head { padding: 14px 16px 12px; }
+  .st-dialog > .fi-card { padding: 16px 16px 0; }
+  .st-dialog .fi-form-actions { flex-direction: column; margin: 20px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .st-dialog .fi-form-actions .fi-button { min-height: 46px; }
+  .st-form-intro { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .st-upload { grid-auto-flow: column; justify-content: start; align-items: center; gap: 14px; }
+  .st-upload-box { width: 88px; height: 88px; }
+  .st-fields-2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Receipt and issue sheets: one card, titled groups, totals beside "Thêm dòng", actions kept in view. */
+.st-sheet { max-width: 1100px; }
+.st-form-section.is-first { margin-top: 0; padding-top: 0; border-top: 0; }
+.st-sheet .st-fields-2 { max-width: 760px; }
+.st-add-line { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 1px dashed #bfd3f3; border-radius: 8px; background: transparent; color: var(--fi-link); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.st-add-line:hover:not(:disabled) { border-style: solid; background: var(--fi-sky); }
+.st-add-line:disabled { color: var(--fi-faint); cursor: not-allowed; }
+.st-add-line:focus-visible, .st-icon-button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.st-icon-button { display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--fi-muted); cursor: pointer; }
+.st-icon-button:hover { background: #fff1f3; color: #e11d48; }
+
+.st-totals { display: grid; gap: 10px; width: min(360px, 100%); margin: 0; color: var(--fi-text); font-size: 14px; }
+.st-totals > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.st-totals dt { font-weight: 500; }
+.st-totals dd { margin: 0; color: var(--fi-ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.st-totals .has-field dd { width: 170px; }
+.st-totals .is-total { padding-top: 12px; border-top: 1px solid var(--fi-line); }
+.st-totals .is-total dt { color: var(--fi-ink); font-weight: 700; }
+.st-totals .is-total dd { font-size: 20px; font-weight: 750; }
+.st-totals > p { margin: 0; line-height: 1.5; }
+
+.st-sheet-actions { position: sticky; bottom: 0; z-index: 2; flex-direction: row-reverse; align-items: center; justify-content: flex-start; margin: 24px -22px -20px; padding: 14px 22px; border-top: 1px solid var(--fi-line); border-radius: 0 0 14px 14px; background: #fff; }
+.st-sheet-actions > p { margin: 0 auto 0 0; }
+
+@media (max-width: 760px) {
+  .st-line-tools { flex-direction: column; align-items: stretch; }
+  .st-add-line { justify-content: center; }
+  .st-totals { width: 100%; }
+  /* The phone keeps its bottom bar fixed: the actions stay at the end of the sheet. */
+  .st-sheet-actions { position: static; flex-direction: column; align-items: stretch; margin: 20px -16px -16px; padding: 14px 16px 16px; }
+  .st-sheet-actions > p { margin: 0; order: 1; text-align: center; }
+}
+
+/* SidebarIcon carries .admin-sidebar-icon, which the sidebar paints white with !important: icons on
+   these pages take the colour of their control instead (as account-hub.css does). */
+:is(.st-dialog-close, .st-upload-box, .st-add-line, .st-icon-button) .admin-sidebar-icon { flex: none; color: currentColor !important; }
+.st-add-line .admin-sidebar-icon { width: 16px; height: 16px; }
+
+/* Count sheet (counts/count-sheet.tsx). */
+.st-count-help { margin: -4px 0 14px; line-height: 1.5; }
+.st-count-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 12px; }
+.st-count-tools .fi-search { flex: 0 1 340px; }
+.st-check { display: inline-flex; align-items: center; gap: 8px; color: var(--fi-text); font-size: 14px; font-weight: 600; cursor: pointer; }
+.st-check input { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--fi-blue); }
+.st-count-table td { vertical-align: middle; }
+.st-count-table td.is-num { padding-top: 8px; }
+.st-count-table .st-col-count { width: 200px; min-width: 170px; }
+.st-count-table th.is-num { text-align: right; }
+.st-count-name { display: block; color: var(--fi-ink); font-weight: 650; }
+.st-diff-zero { color: var(--fi-muted); }
+.st-group.is-invalid { border-color: #f4a3b3; }
+.st-group.is-invalid:focus-within { box-shadow: 0 0 0 3px rgba(225, 29, 72, .16); }
+.st-line-tools.is-end { justify-content: flex-end; }
+.st-count-empty { margin: 12px 0 0; text-align: center; }
+
+@media (max-width: 760px) {
+  /* Count rows become blocks: name on top, then stock, the count field and the difference. */
+  .st-count-table, .st-count-table tbody { display: block; }
+  .st-count-table thead { display: none; }
+  .st-count-table tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--fi-hair); }
+  .st-count-table tr[hidden] { display: none; }
+  .st-count-table td { padding: 0; border: 0; }
+  .st-count-table td:first-child, .st-count-table .st-count-cell { grid-column: 1 / -1; }
+  .st-count-table .st-count-cell { order: 3; }
+  .st-count-table td.is-num { padding: 0; text-align: left; }
+  .st-count-table td[data-label="Chênh lệch"] { order: 2; text-align: right; }
+  .st-count-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; color: var(--fi-muted); font-size: 12px; font-weight: 600; }
+  .st-count-table td:last-child { width: auto; padding-top: 0; }
+}
+
+/* Issue sheet: the kind is a choice of four cards; the lines show what stays in stock. */
+.st-kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.st-kind { position: relative; display: block; cursor: pointer; }
+.st-kind input { position: absolute; top: 14px; left: 12px; margin: 0; accent-color: var(--fi-blue); }
+.st-kind-body { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 11px 12px 12px 36px; border: 1px solid var(--fi-line); border-radius: 8px; background: #fff; }
+.st-kind-body b { color: var(--fi-ink); font-size: 14px; font-weight: 650; }
+.st-kind-body small { color: var(--fi-muted); font-size: 12.5px; line-height: 1.45; }
+.st-kind-tag { align-self: flex-start; margin-top: 2px; padding: 1px 7px; border-radius: 4px; background: #fef2f2; color: #b91c1c; font-size: 11.5px; font-weight: 650; }
+.st-kind:hover .st-kind-body { border-color: #b6c6dc; }
+.st-kind input:checked + .st-kind-body { border-color: var(--fi-blue); background: var(--fi-sky); box-shadow: inset 0 0 0 1px var(--fi-blue); }
+.st-kind input:focus-visible + .st-kind-body { outline: 2px solid var(--fi-blue); outline-offset: 2px; }
+.st-issue-lines .st-col-left { width: 150px; }
+.st-issue-lines td.is-num { padding-top: 18px; white-space: nowrap; }
+@media (max-width: 900px) { .st-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .st-issue-lines, .st-issue-lines tbody { display: block; }
+  .st-issue-lines thead { display: none; }
+  .st-issue-lines tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px 12px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--fi-hair); }
+  .st-issue-lines td { padding: 0; border: 0; }
+  .st-issue-lines td:first-child { grid-column: 1 / -1; }
+  .st-issue-lines td.is-num { grid-column: 1 / 3; padding: 0; text-align: left; }
+  .st-issue-lines td:last-child { grid-column: 3; grid-row: 2; width: auto; padding-top: 0; }
+  .st-issue-lines td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; color: var(--fi-muted); font-size: 12px; font-weight: 600; }
+  .st-issue-lines td.is-num::before { display: inline; margin-right: 6px; }
+}
+@media (max-width: 480px) { .st-kinds { grid-template-columns: minmax(0, 1fr); } }

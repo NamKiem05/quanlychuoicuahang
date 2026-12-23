@@ -5,6 +5,7 @@ import { useActionState, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { expenseCategories, financeReceiptBucket, formatMoneyInput, receiptTypes } from "@/lib/finance";
 import { formatBytes, maxInputBytes, maxUploadBytes, prepareImageUpload } from "@/lib/image-compress";
+import { submitKeepingValues } from "@/lib/submit-keeping-values";
 import { saveExpense, type ExpenseFormState } from "./actions";
 
 export type ExpenseInitial = {
@@ -12,8 +13,10 @@ export type ExpenseInitial = {
   receiptPath: string | null; receiptUrl: string | null;
 };
 
-/** Money field: shows "1.250.000" while typing, sends the digits. */
-export function MoneyInput({ name, defaultValue, label, required, id }: { name: string; defaultValue: number | null; label?: string; required?: boolean; id?: string }) {
+/** Money field: shows "1.250.000" while typing, sends the digits. onValueChange reports the amount as it is typed. */
+export function MoneyInput({ name, defaultValue, label, required, id, onValueChange }: {
+  name: string; defaultValue: number | null; label?: string; required?: boolean; id?: string; onValueChange?: (value: number) => void;
+}) {
   const [text, setText] = useState(formatMoneyInput(defaultValue));
   return (
     <span className="fi-money-input">
@@ -21,6 +24,7 @@ export function MoneyInput({ name, defaultValue, label, required, id }: { name: 
         onChange={(event) => {
           const digits = event.target.value.replace(/\D/g, "").slice(0, 12);
           setText(digits ? Number(digits).toLocaleString("vi-VN") : "");
+          onValueChange?.(digits ? Number(digits) : 0);
         }} />
       <span aria-hidden="true">đ</span>
     </span>
@@ -28,16 +32,24 @@ export function MoneyInput({ name, defaultValue, label, required, id }: { name: 
 }
 
 export default function ExpenseForm({ storeId, initial }: { storeId: string; initial: ExpenseInitial }) {
-  const [state, action, pending] = useActionState<ExpenseFormState, FormData>(saveExpense, { error: null });
   const [receipt, setReceipt] = useState({ path: initial.receiptPath, url: initial.receiptUrl, uploaded: false });
+  // A failed save removes the file uploaded for it (server side): the saved receipt is shown again and
+  // the chosen file is uploaded anew on the next try.
+  const [state, action, pending] = useActionState<ExpenseFormState, FormData>(async (previous, data) => {
+    const result = await saveExpense(previous, data);
+    if (result.error && data.get("receipt_uploaded") === "1") setReceipt({ path: initial.receiptPath, url: initial.receiptUrl, uploaded: false });
+    return result;
+  }, { error: null });
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   /** The receipt is uploaded first (straight to the private bucket), then the form is sent with its path. */
+  const send = submitKeepingValues(action);
+  const uploadedForThisSend = useRef(false);
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    if (!file) return;
+    if (!file || uploadedForThisSend.current) { uploadedForThisSend.current = false; send(event); return; }
     event.preventDefault();
     setUploadError(null);
     setUploading(true);
@@ -50,7 +62,7 @@ export default function ExpenseForm({ storeId, initial }: { storeId: string; ini
       const { error } = await createClient().storage.from(financeReceiptBucket).upload(path, prepared.blob, { contentType: prepared.type, upsert: false });
       if (error) { setUploadError("Chưa tải được ảnh hóa đơn lên. Hãy thử lại."); return; }
       setReceipt({ path, url: null, uploaded: true });
-      setFile(null);
+      uploadedForThisSend.current = true;
       // Sent once React has written the new path into the hidden field.
       requestAnimationFrame(() => formRef.current?.requestSubmit());
     } finally {
@@ -60,7 +72,7 @@ export default function ExpenseForm({ storeId, initial }: { storeId: string; ini
 
   const busy = pending || uploading;
   return (
-    <form ref={formRef} action={action} onSubmit={onSubmit} className="fi-card fi-form" noValidate={false}>
+    <form ref={formRef} onSubmit={onSubmit} className="fi-card fi-form" noValidate={false}>
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="receipt_path" value={receipt.path ?? ""} />
       <input type="hidden" name="receipt_uploaded" value={receipt.uploaded ? "1" : ""} />

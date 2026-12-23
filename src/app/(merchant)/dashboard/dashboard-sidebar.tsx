@@ -47,6 +47,16 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/dashboard/finance/dishes", label: "Lợi nhuận món", icon: "chart", ownerOnly: true, planFeature: "finance" },
     { href: "/dashboard/finance/reports", label: "Báo cáo tài chính", icon: "pages", ownerOnly: true, planFeature: "finance" },
   ] },
+  // Ingredient stock (202612230003): owner, manager and kitchen (inventory.manage); money for the owner only.
+  { label: "Kho nguyên liệu", items: [
+    { href: "/dashboard/stock", label: "Tổng quan kho", icon: "warehouse", foodOnly: true, planFeature: "inventory" },
+    { href: "/dashboard/stock/ingredients", label: "Nguyên liệu", icon: "box", foodOnly: true, planFeature: "inventory" },
+    { href: "/dashboard/stock/receipts", label: "Nhập kho", icon: "arrowDown", foodOnly: true, planFeature: "inventory" },
+    { href: "/dashboard/stock/issues", label: "Xuất kho", icon: "arrowUp", foodOnly: true, planFeature: "inventory" },
+    { href: "/dashboard/stock/counts", label: "Kiểm kê", icon: "layers", foodOnly: true, planFeature: "inventory" },
+    { href: "/dashboard/stock/suppliers", label: "Nhà cung cấp", icon: "delivery", foodOnly: true, planFeature: "inventory" },
+    { href: "/dashboard/stock/history", label: "Lịch sử kho", icon: "history", foodOnly: true, planFeature: "inventory" },
+  ] },
   { label: "Khách hàng & marketing", items: [
     { href: "/dashboard/customers", label: "Khách hàng", icon: "accounts", planFeature: "customers" },
     { href: "/dashboard/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },

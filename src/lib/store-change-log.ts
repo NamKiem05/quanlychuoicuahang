@@ -5,6 +5,7 @@
 import { columnLabel, formatChangeValue } from "./security/data-change-labels.ts";
 import { staffRoleLabels } from "./store-permissions.ts";
 import { expenseCategories } from "./finance.ts";
+import { issueKinds } from "./inventory.ts";
 
 export const ownerChangeGroups = {
   "": "Tất cả",
@@ -14,6 +15,7 @@ export const ownerChangeGroups = {
   staff: "Nhân viên",
   promotions: "Mã khuyến mãi",
   finance: "Tài chính",
+  inventory: "Kho nguyên liệu",
 } as const;
 export type OwnerChangeGroup = keyof typeof ownerChangeGroups;
 
@@ -30,6 +32,12 @@ export const ownerTableLabels: Record<string, string> = {
   product_costs: "Giá vốn món",
   store_expenses: "Khoản chi",
   order_adjustments: "Hoàn tiền đơn",
+  inventory_ingredients: "Nguyên liệu",
+  inventory_suppliers: "Nhà cung cấp",
+  inventory_receipts: "Phiếu nhập kho",
+  inventory_issues: "Phiếu xuất kho",
+  inventory_counts: "Phiếu kiểm kê",
+  inventory_warehouses: "Kho",
 };
 
 /** Verb of the row: adding a staff member reads "Thêm", an invitation "Mời"… */
@@ -50,6 +58,8 @@ const statusNames: Record<string, Record<string, string>> = {
   products: { draft: "Nháp", active: "Đang bán", archived: "Đã ẩn" },
   stores: { draft: "Bản nháp", pending: "Chờ duyệt", active: "Đang hoạt động", suspended: "Tạm khóa" },
   store_staff_invitations: { pending: "Chờ trả lời", accepted: "Đã nhận lời", declined: "Đã từ chối", revoked: "Đã hủy", expired: "Hết hạn" },
+  inventory_receipts: { draft: "Nháp", confirmed: "Đã xác nhận", cancelled: "Đã hủy" },
+  inventory_counts: { draft: "Nháp", confirmed: "Đã xác nhận", cancelled: "Đã hủy" },
 };
 const valueNames: Record<string, Record<string, string>> = {
   staff_role: staffRoleLabels,
@@ -58,7 +68,7 @@ const valueNames: Record<string, Record<string, string>> = {
   selection_mode: { single: "Chọn một", multiple: "Chọn nhiều" },
   category: expenseCategories,
   method: { direct: "Nhập trực tiếp", recipe: "Từ nguyên liệu" },
-  kind: { refund: "Hoàn tiền" },
+  kind: { refund: "Hoàn tiền", ...issueKinds },
   storefront_style: { original: "Nguyên bản", modern: "Hiện đại", cozy: "Ấm cúng", minimal: "Tối giản", bold: "Nổi bật", fresh: "Tươi mới", classic: "Cổ điển" },
 };
 const imageColumns = new Set(["image_url", "logo_url", "banner_url", "banner_urls", "favicon_url"]);
