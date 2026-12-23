@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ownerChangeLines, ownerChangeTone, ownerChangeValue, ownerChangeVerb } from "../src/lib/store-change-log.ts";
+import { ownerChangeLines, ownerChangeTone, ownerChangeValue, ownerChangeVerb, ownerTableLabels } from "../src/lib/store-change-log.ts";
 
 test("price update reads as old → new money", () => {
   assert.deepEqual(ownerChangeLines("products", "update", { price_vnd: { old: 50000, new: 55000 } }),
@@ -42,4 +42,9 @@ test("recipe rows read in plain words", () => {
 
 test("the sales switch reads in plain words", () => {
   assert.equal(ownerChangeLines("inventory_warehouses", "update", { sales_since: { old: null, new: "2026-12-24T01:00:00+00:00" } })[0].label, "Tự trừ kho theo đơn từ");
+});
+
+test("a transfer reads as a stock document", () => {
+  assert.equal(ownerTableLabels.inventory_transfers, "Phiếu điều chuyển kho");
+  assert.equal(ownerChangeLines("inventory_transfers", "insert", { transferred_on: "2026-12-24" })[0].label, "Ngày điều chuyển");
 });

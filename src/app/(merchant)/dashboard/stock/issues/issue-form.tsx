@@ -5,6 +5,7 @@ import { issueKinds, isIssueKind, type IssueKind } from "@/lib/inventory";
 import { submitKeepingValues } from "@/lib/submit-keeping-values";
 import LineEditor, { type IngredientOption } from "../line-editor";
 import { useStockDialog } from "../stock-dialog";
+import WarehouseField, { type WarehouseChoice } from "../warehouse-field";
 import { createIssue, type IssueFormState } from "./actions";
 
 /** What each kind is for, and a reason that fits it. Spoiled and disposed goods are the store's loss. */
@@ -16,7 +17,9 @@ const kindDetails: Record<IssueKind, { note: string; example: string; loss: bool
 };
 
 /** A stock issue in the dialog of the issue list: kind, date and reason, the lines with what stays in stock, then post (asks first). */
-export default function IssueForm({ requestKey, options, today, kind }: { requestKey: string; options: IngredientOption[]; today: string; kind: string }) {
+export default function IssueForm({ requestKey, options, today, kind, warehouses }: {
+  requestKey: string; options: IngredientOption[]; today: string; kind: string; warehouses: WarehouseChoice[];
+}) {
   const dialog = useStockDialog();
   const [state, action, pending] = useActionState<IssueFormState, FormData>(async (previous, data) => {
     const result = await createIssue(previous, data);
@@ -24,6 +27,8 @@ export default function IssueForm({ requestKey, options, today, kind }: { reques
     return result;
   }, { error: null });
   const [chosen, setChosen] = useState<IssueKind>(isIssueKind(kind) ? kind : "internal_use");
+  const several = warehouses.length > 1;
+  const [warehouse, setWarehouse] = useState((warehouses.find((item) => item.is_default) ?? warehouses[0])?.id ?? "");
 
   return (
     <form onSubmit={submitKeepingValues(action)} className="fi-card fi-form st-form st-sheet">
@@ -44,15 +49,17 @@ export default function IssueForm({ requestKey, options, today, kind }: { reques
           ))}
         </div>
         <div className="fi-fields st-fields-2 st-gap-top">
+          <WarehouseField label="Xuất từ kho" warehouses={warehouses} value={warehouse} onChange={setWarehouse}
+            hint="Tồn kho và giá vốn lấy theo kho này." />
           <label className="fi-field"><span>Ngày xuất</span><input type="date" name="issued_on" defaultValue={today} max={today} required /></label>
-          <label className="fi-field"><span>Lý do</span>
+          <label className={several ? "fi-field is-wide" : "fi-field"}><span>Lý do</span>
             <input name="reason" required minLength={3} maxLength={250} placeholder={kindDetails[chosen].example} /></label>
         </div>
       </fieldset>
 
       <fieldset className="st-form-section">
         <legend>Nguyên liệu xuất</legend>
-        <LineEditor options={options} withPrice={false} summary={({ lines, short }) => (
+        <LineEditor options={options} withPrice={false} warehouseId={several ? warehouse : undefined} summary={({ lines, short }) => (
           <dl className="st-totals">
             <div><dt>Số nguyên liệu xuất</dt><dd>{lines}</dd></div>
             {short > 0 && <div><dt className="st-diff-minus">Vượt tồn kho</dt><dd className="st-diff-minus">{short} dòng</dd></div>}

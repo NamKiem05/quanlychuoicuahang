@@ -74,3 +74,23 @@ export async function loadSupplierOptions(supabase: Supabase, storeId: string) {
   const { data } = await supabase.rpc("inventory_suppliers_list", { p_store: storeId, p_search: null, p_include_inactive: false });
   return ((Array.isArray(data) ? data : []) as { id: string; name: string }[]).map(({ id, name }) => ({ id, name }));
 }
+
+/** A warehouse as the stock pages list it (value for the owner only). */
+export type Warehouse = {
+  id: string; name: string; is_default: boolean; active: boolean; sales: boolean; sales_since: string | null; created_at: string;
+  in_stock: number; negative: number; value: number | null; drafts: number;
+};
+
+/**
+ * The store's warehouses (migration 202612240003). `active` are the ones documents can name; a store
+ * with one warehouse never sees a warehouse choice. The default comes first.
+ */
+export async function loadWarehouses(supabase: Supabase, storeId: string) {
+  const { data, error } = await supabase.rpc("inventory_warehouses_list", { p_store: storeId });
+  const list = (data ?? {}) as { rows?: Warehouse[]; can_manage?: boolean; limit?: number };
+  const rows = Array.isArray(list.rows) ? list.rows : [];
+  return { error, rows, active: rows.filter((row) => row.active), canManage: Boolean(list.can_manage), limit: Number(list.limit ?? 5) };
+}
+
+/** The name of a warehouse for pickers: "Kho chính · Đang trừ khi bán". */
+export const warehouseChoices = (rows: Warehouse[]) => rows.map(({ id, name, is_default, sales }) => ({ id, name, is_default, sales }));

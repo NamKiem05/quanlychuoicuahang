@@ -8,6 +8,8 @@ import { formatQuantity, parseQuantity } from "@/lib/inventory";
 export type IngredientOption = {
   id: string; code: string; name: string; category: string; base_unit: string; purchase_unit: string | null;
   purchase_factor: number | null; qty: number; reference_price: number | null;
+  /** Stock in each warehouse that holds some (202612240003). */
+  stock?: Record<string, number>;
 };
 export type EditorLine = { ingredient_id: string; unit: "base" | "purchase"; quantity: string; unit_price?: string; expiry_date?: string };
 
@@ -23,10 +25,12 @@ const blank = (): Row => ({ key: nextKey++, ingredient_id: "", unit: "base", qua
  * a warning when a line asks for more than there is). Sent as JSON in a hidden field `lines`; the
  * server checks every line again and the database decides. `summary` draws the totals beside
  * "+ Thêm dòng". An issue also shows what each ingredient keeps once the lines are taken out.
+ * With `warehouseId` the stock shown is that warehouse's (issues and transfers take from it), else the store's.
  */
-export default function LineEditor({ options, withPrice, initial, summary }: {
-  options: IngredientOption[]; withPrice: boolean; initial?: EditorLine[]; summary?: (totals: LineTotals) => ReactNode;
+export default function LineEditor({ options, withPrice, initial, summary, warehouseId }: {
+  options: IngredientOption[]; withPrice: boolean; initial?: EditorLine[]; summary?: (totals: LineTotals) => ReactNode; warehouseId?: string;
 }) {
+  const stockOf = (option: IngredientOption) => warehouseId ? Number(option.stock?.[warehouseId] ?? 0) : Number(option.qty);
   const [rows, setRows] = useState<Row[]>(() => initial?.length ? initial.map((line) => ({ ...line, key: nextKey++ })) : [blank()]);
   const byId = useMemo(() => new Map(options.map((option) => [option.id, option])), [options]);
   const groups = useMemo(() => {
@@ -51,7 +55,7 @@ export default function LineEditor({ options, withPrice, initial, summary }: {
       const otherFactor = other.unit === "purchase" && option?.purchase_factor ? Number(option.purchase_factor) : 1;
       return sum + Number(parseQuantity(other.quantity) ?? 0) * otherFactor;
     }, 0);
-    const remaining = !withPrice && option ? Number(option.qty) - asked : null;
+    const remaining = !withPrice && option ? stockOf(option) - asked : null;
     return { row, option, baseQuantity, amount, remaining, short: remaining !== null && remaining < 0, badQuantity: Boolean(row.quantity.trim()) && !parseQuantity(row.quantity) };
   });
   const totals: LineTotals = {
@@ -87,7 +91,7 @@ export default function LineEditor({ options, withPrice, initial, summary }: {
                   <optgroup key={group} label={group}>{items.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.code})</option>)}</optgroup>
                 ))}
               </select>
-              {option && <small>Tồn: {formatQuantity(option.qty)} {option.base_unit}</small>}
+              {option && <small>Tồn: {formatQuantity(stockOf(option))} {option.base_unit}</small>}
               {short && <small className="st-diff-minus" role="alert">Vượt quá tồn kho hiện có.</small>}
             </td>
             <td data-label="Số lượng">

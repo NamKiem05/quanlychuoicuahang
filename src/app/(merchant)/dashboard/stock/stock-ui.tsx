@@ -11,11 +11,13 @@ const tabs = [
   { href: "/dashboard/stock/ingredients", label: "Nguyên liệu" },
   { href: "/dashboard/stock/receipts", label: "Nhập kho" },
   { href: "/dashboard/stock/issues", label: "Xuất kho" },
+  { href: "/dashboard/stock/transfers", label: "Điều chuyển" },
   { href: "/dashboard/stock/counts", label: "Kiểm kê" },
   { href: "/dashboard/stock/recipes", label: "Công thức" },
   { href: "/dashboard/stock/sales", label: "Bán hàng" },
   { href: "/dashboard/stock/suppliers", label: "Nhà cung cấp" },
   { href: "/dashboard/stock/history", label: "Lịch sử kho" },
+  { href: "/dashboard/stock/warehouses", label: "Các kho" },
 ] as const;
 export type StockTab = (typeof tabs)[number]["href"];
 

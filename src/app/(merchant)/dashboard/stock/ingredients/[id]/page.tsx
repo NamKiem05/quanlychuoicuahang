@@ -16,8 +16,9 @@ type Ingredient = {
   id: string; code: string; name: string; category: string; image_path: string | null; base_unit: string; purchase_unit: string | null;
   purchase_factor: number | null; min_stock: number; active: boolean; note: string; qty: number; can_see_cost: boolean; locked_unit: boolean;
   reference_price: number | null; average_cost: number | null; value: number | null;
-  lots: { received_on: string; expiry_date: string | null; qty_received: number; qty_remaining: number; source: string; unit_cost: number | null }[];
-  movements: { id: number; kind: string; occurred_on: string; created_at: string; qty_delta: number; qty_after: number; unit_cost: number | null; value_delta: number | null; document: string | null }[];
+  warehouses?: { id: string; name: string; qty: number; value: number | null; average_cost: number | null }[];
+  lots: { received_on: string; expiry_date: string | null; qty_received: number; qty_remaining: number; source: string; unit_cost: number | null; warehouse?: string | null }[];
+  movements: { id: number; kind: string; occurred_on: string; created_at: string; qty_delta: number; qty_after: number; unit_cost: number | null; value_delta: number | null; document: string | null; warehouse?: string | null }[];
   prices: { old: number | null; new: number | null; source: string; at: string; by: string | null }[] | null;
 };
 
@@ -35,6 +36,9 @@ export default async function IngredientPage({ params, searchParams }: { params:
   if (error?.code === "P0002") notFound();
   if (error || !data) return <StockError header={<StockHeader title="Nguyên liệu" active="/dashboard/stock/ingredients" back={back} description="" />} text={stockErrorText[stockFailure(error)]} />;
   const item = data as Ingredient;
+  // Per warehouse once the store has more than one (an inactive warehouse is listed while it holds some).
+  const stockByWarehouse = item.warehouses ?? [];
+  const several = stockByWarehouse.length > 1;
   const images = await signedImages(supabase, ingredientImageBucket, [item.image_path]);
   const notice = stockMessages[query.message ?? ""];
   // The edit form is mounted afresh when the saved values change (see StockDialog).
@@ -86,15 +90,36 @@ export default async function IngredientPage({ params, searchParams }: { params:
         {item.note && <p className="fi-note st-gap-top">{item.note}</p>}
       </section>
 
+      {several && (
+        <section className="fi-card" aria-labelledby="st-by-warehouse">
+          <h2 className="fi-card-title" id="st-by-warehouse">Tồn theo kho</h2>
+          <div className="fi-table-wrap"><table className="fi-table">
+            <thead><tr><th>Kho</th><th className="is-num">Tồn kho</th>{item.can_see_cost && <><th className="is-num">Giá vốn bình quân</th><th className="is-num">Giá trị tồn</th></>}</tr></thead>
+            <tbody>{stockByWarehouse.map((row) => (
+              <tr key={row.id}>
+                <td>{row.name}</td>
+                <td className="is-num"><Qty value={Number(row.qty)} unit={item.base_unit} /></td>
+                {item.can_see_cost && <>
+                  <td className="is-num">{row.average_cost === null ? <small>—</small> : `${Number(row.average_cost).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} đ/${item.base_unit}`}</td>
+                  <td className="is-num"><Money value={Number(row.value ?? 0)} /></td>
+                </>}
+              </tr>
+            ))}</tbody>
+          </table></div>
+          <p className="fi-note">Mang hàng giữa các kho bằng <Link className="fi-link" href="/dashboard/stock/transfers?add=1">phiếu điều chuyển</Link>.</p>
+        </section>
+      )}
+
       <section className="fi-card" aria-labelledby="st-lots">
         <h2 className="fi-card-title" id="st-lots">Lô hàng còn tồn</h2>
         {item.lots.length ? (
           <div className="fi-table-wrap"><table className="fi-table">
-            <thead><tr><th>Ngày nhập</th><th>Hạn sử dụng</th><th>Nguồn</th><th className="is-num">Đã nhập</th><th className="is-num">Còn lại</th>{item.can_see_cost && <th className="is-num">Giá vốn / {item.base_unit}</th>}</tr></thead>
+            <thead><tr><th>Ngày nhập</th><th>Hạn sử dụng</th>{several && <th>Kho</th>}<th>Nguồn</th><th className="is-num">Đã nhập</th><th className="is-num">Còn lại</th>{item.can_see_cost && <th className="is-num">Giá vốn / {item.base_unit}</th>}</tr></thead>
             <tbody>{item.lots.map((lot, index) => (
               <tr key={index}>
                 <td>{formatDay(lot.received_on)}</td><td>{lot.expiry_date ? formatDay(lot.expiry_date) : <small>Không có</small>}</td>
-                <td>{lot.source === "receipt" ? "Phiếu nhập" : "Kiểm kê"}</td>
+                {several && <td>{lot.warehouse ?? "—"}</td>}
+                <td>{lot.source === "receipt" ? "Phiếu nhập" : lot.source === "transfer" ? "Điều chuyển" : "Kiểm kê"}</td>
                 <td className="is-num"><Qty value={Number(lot.qty_received)} unit={item.base_unit} /></td>
                 <td className="is-num"><Qty value={Number(lot.qty_remaining)} unit={item.base_unit} /></td>
                 {item.can_see_cost && <td className="is-num">{Number(lot.unit_cost ?? 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} đ</td>}
@@ -109,12 +134,13 @@ export default async function IngredientPage({ params, searchParams }: { params:
         <h2 className="fi-card-title" id="st-moves">Nhập xuất gần đây</h2>
         {item.movements.length ? (
           <div className="fi-table-wrap"><table className="fi-table">
-            <thead><tr><th>Ngày</th><th>Loại</th><th>Chứng từ</th><th className="is-num">Thay đổi</th><th className="is-num">Tồn sau</th>{item.can_see_cost && <th className="is-num">Giá trị</th>}</tr></thead>
+            <thead><tr><th>Ngày</th><th>Loại</th><th>Chứng từ</th>{several && <th>Kho</th>}<th className="is-num">Thay đổi</th><th className="is-num">{several ? "Tồn kho đó sau" : "Tồn sau"}</th>{item.can_see_cost && <th className="is-num">Giá trị</th>}</tr></thead>
             <tbody>{item.movements.map((row) => (
               <tr key={row.id}>
                 <td className="is-nowrap">{formatDay(row.occurred_on)}<small>{formatTime(row.created_at)}</small></td>
                 <td><span className="fi-tag">{isMovementKind(row.kind) ? movementKinds[row.kind] : row.kind}</span></td>
                 <td>{row.document ?? "—"}</td>
+                {several && <td>{row.warehouse ?? "—"}</td>}
                 <td className="is-num"><Qty value={Number(row.qty_delta)} unit={item.base_unit} signed /></td>
                 <td className="is-num"><Qty value={Number(row.qty_after)} unit={item.base_unit} /></td>
                 {item.can_see_cost && <td className="is-num"><Money value={Number(row.value_delta ?? 0)} signed /></td>}

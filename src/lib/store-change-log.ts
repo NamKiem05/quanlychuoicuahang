@@ -39,6 +39,7 @@ export const ownerTableLabels: Record<string, string> = {
   inventory_counts: "Phiếu kiểm kê",
   inventory_warehouses: "Kho",
   inventory_recipes: "Công thức",
+  inventory_transfers: "Phiếu điều chuyển kho",
 };
 
 /** Verb of the row: adding a staff member reads "Thêm", an invitation "Mời"… */

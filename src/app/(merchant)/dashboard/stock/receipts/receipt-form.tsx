@@ -7,10 +7,11 @@ import { submitKeepingValues } from "@/lib/submit-keeping-values";
 import { MoneyInput } from "../../finance/expenses/expense-form";
 import LineEditor, { type EditorLine, type IngredientOption } from "../line-editor";
 import { useStockDialog } from "../stock-dialog";
+import WarehouseField, { type WarehouseChoice } from "../warehouse-field";
 import { saveReceipt, type ReceiptFormState } from "./actions";
 
 export type ReceiptInitial = {
-  id: string | null; requestKey: string | null; supplierId: string; receivedOn: string; shippingFee: number | null; note: string; lines: EditorLine[];
+  id: string | null; requestKey: string | null; supplierId: string; warehouseId: string; receivedOn: string; shippingFee: number | null; note: string; lines: EditorLine[];
 };
 
 /**
@@ -18,8 +19,8 @@ export type ReceiptInitial = {
  * draft" or "save and confirm" (asks first: it cannot be undone). The totals shown are a preview;
  * the database computes the receipt's amounts again.
  */
-export default function ReceiptForm({ initial, options, suppliers, today }: {
-  initial: ReceiptInitial; options: IngredientOption[]; suppliers: { id: string; name: string }[]; today: string;
+export default function ReceiptForm({ initial, options, suppliers, today, warehouses }: {
+  initial: ReceiptInitial; options: IngredientOption[]; suppliers: { id: string; name: string }[]; today: string; warehouses: WarehouseChoice[];
 }) {
   const dialog = useStockDialog();
   const [state, action, pending] = useActionState<ReceiptFormState, FormData>(async (previous, data) => {
@@ -28,6 +29,8 @@ export default function ReceiptForm({ initial, options, suppliers, today }: {
     return result;
   }, { error: null });
   const [shipping, setShipping] = useState(initial.shippingFee ?? 0);
+  const several = warehouses.length > 1;
+  const [warehouse, setWarehouse] = useState(initial.warehouseId || (warehouses.find((item) => item.is_default) ?? warehouses[0])?.id || "");
 
   return (
     <form onSubmit={submitKeepingValues(action)} className="fi-card fi-form st-form st-sheet">
@@ -44,14 +47,15 @@ export default function ReceiptForm({ initial, options, suppliers, today }: {
             </select>
             <small className="fi-hint">Chưa có trong danh sách? <Link className="fi-link" href="/dashboard/stock/suppliers?add=1">Thêm nhà cung cấp</Link></small></label>
           <label className="fi-field"><span>Ngày nhập</span><input type="date" name="received_on" defaultValue={initial.receivedOn} max={today} required /></label>
-          <label className="fi-field is-wide"><span>Ghi chú <small>(không bắt buộc)</small></span>
+          <WarehouseField label="Nhập vào kho" warehouses={warehouses} value={warehouse} onChange={setWarehouse} />
+          <label className={several ? "fi-field" : "fi-field is-wide"}><span>Ghi chú <small>(không bắt buộc)</small></span>
             <input name="note" defaultValue={initial.note} maxLength={500} placeholder="Số hóa đơn, người giao hàng…" /></label>
         </div>
       </fieldset>
 
       <fieldset className="st-form-section">
         <legend>Nguyên liệu nhập</legend>
-        <LineEditor options={options} withPrice initial={initial.lines} summary={({ goods }) => (
+        <LineEditor options={options} withPrice initial={initial.lines} warehouseId={several ? warehouse : undefined} summary={({ goods }) => (
           <dl className="st-totals">
             <div><dt>Tiền hàng</dt><dd>{formatVnd(goods)}</dd></div>
             <div className="has-field"><dt><label htmlFor="st-shipping">Phí vận chuyển</label></dt>

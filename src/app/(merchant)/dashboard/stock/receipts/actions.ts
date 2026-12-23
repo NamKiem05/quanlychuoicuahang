@@ -33,12 +33,14 @@ export async function saveReceipt(_previous: ReceiptFormState, form: FormData): 
   const feeText = String(form.get("shipping_fee") ?? "").trim();
   const fee = feeText ? parseMoney(feeText, 1_000_000_000) : 0;
   if (fee === null) return { error: "Phí vận chuyển không hợp lệ." };
+  const warehouse = String(form.get("warehouse_id") ?? "");
+  if (warehouse && !uuidPattern.test(warehouse)) return { error: "Kho không hợp lệ. Hãy tải lại trang." };
   const lines = readDocumentLines(form.get("lines"), true);
   if ("error" in lines) return { error: lines.error };
 
   const { data, error } = await supabase.rpc("inventory_save_receipt", {
     p_store: store.id, p_id: id || null, p_key: id ? null : key,
-    p_header: { supplier_id: supplier || null, received_on: receivedOn, shipping_fee: String(fee), note: String(form.get("note") ?? "").trim().slice(0, 500) },
+    p_header: { supplier_id: supplier || null, warehouse_id: warehouse || null, received_on: receivedOn, shipping_fee: String(fee), note: String(form.get("note") ?? "").trim().slice(0, 500) },
     p_lines: lines.lines,
   });
   if (error || typeof data !== "string") return { error: stockErrorMessage(error, "Chưa lưu được phiếu nhập. Hãy thử lại.") };

@@ -5,7 +5,7 @@ import Toast from "@/components/ui/toast";
 import { vietnamDay } from "@/lib/finance";
 import { documentStatuses, formatQuantity, isDocumentStatus } from "@/lib/inventory";
 import ConfirmButton from "../../../finance/confirm-button";
-import { loadIngredientOptions, loadSupplierOptions, requireStockPage, stockErrorText, stockFailure, stockNotices, uuidPattern } from "../../stock-data";
+import { loadIngredientOptions, loadSupplierOptions, loadWarehouses, requireStockPage, warehouseChoices, stockErrorText, stockFailure, stockNotices, uuidPattern } from "../../stock-data";
 import { Money, StockError, StockHeader, StockNotice, formatDay, formatTime, stockMessages } from "../../stock-ui";
 import { closeReceipt } from "../actions";
 import StockDialog from "../../stock-dialog";
@@ -14,7 +14,8 @@ import ReceiptForm from "../receipt-form";
 export const metadata: Metadata = { title: "Phiếu nhập | GrowDesk" };
 
 type Receipt = {
-  id: string; code: string; status: string; received_on: string; supplier_id: string | null; supplier: string | null; shipping_fee: number; note: string;
+  id: string; code: string; status: string; received_on: string; supplier_id: string | null; supplier: string | null;
+  warehouse_id: string; warehouse: string | null; shipping_fee: number; note: string;
   total: number | null; created_at: string; confirmed_at: string | null; created_by_name: string | null; confirmed_by_name: string | null;
   lines: { id: string; ingredient_id: string; ingredient: string; code: string; unit: string; unit_label: string; base_unit: string; factor: number;
     quantity: number; base_quantity: number; unit_price: number; amount: number; shipping: number | null; expiry_date: string | null }[];
@@ -41,11 +42,12 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
   const statusLabel = isDocumentStatus(receipt.status) ? documentStatuses[receipt.status] : receipt.status;
 
   const draft = receipt.status === "draft";
+  const warehouses = await loadWarehouses(supabase, store.id);
   let actions = <Link className="fi-button is-ghost" href="/dashboard/stock/receipts?add=1">+ Phiếu nhập mới</Link>;
   if (draft) {
     const [ingredients, suppliers] = await Promise.all([loadIngredientOptions(supabase, store.id), loadSupplierOptions(supabase, store.id)]);
     const initial = {
-      id, requestKey: null, supplierId: receipt.supplier_id ?? "", receivedOn: receipt.received_on, shippingFee: Number(receipt.shipping_fee) || null, note: receipt.note,
+      id, requestKey: null, supplierId: receipt.supplier_id ?? "", warehouseId: receipt.warehouse_id, receivedOn: receipt.received_on, shippingFee: Number(receipt.shipping_fee) || null, note: receipt.note,
       lines: receipt.lines.map((line) => ({ ingredient_id: line.ingredient_id, unit: line.unit === "purchase" ? "purchase" as const : "base" as const, quantity: formatQuantity(line.quantity),
         unit_price: Number(line.unit_price).toLocaleString("vi-VN"), expiry_date: line.expiry_date ?? "" })),
     };
@@ -59,7 +61,8 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
         <StockDialog wide trigger="Sửa phiếu nháp" triggerClassName="fi-button is-ghost" title={`Sửa phiếu nhập ${receipt.code}`} detailBase="/dashboard/stock/receipts"
           description="Phiếu nháp chưa tính vào kho. Lưu nháp để sửa tiếp, hoặc xác nhận để cộng vào kho.">
           {ingredients.error ? <p className="admin-error" role="alert">{stockErrorText[stockFailure(ingredients.error)]}</p>
-            : <ReceiptForm key={JSON.stringify(initial)} options={ingredients.options} suppliers={suppliers} today={vietnamDay(new Date())} initial={initial} />}
+            : <ReceiptForm key={JSON.stringify(initial)} options={ingredients.options} suppliers={suppliers} today={vietnamDay(new Date())} initial={initial}
+              warehouses={warehouseChoices(warehouses.active)} />}
         </StockDialog>
         <form action={closeReceipt}>
           <input type="hidden" name="id" value={id} />
@@ -81,6 +84,7 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
         <dl className="st-facts">
           <div><dt>Trạng thái</dt><dd><span className={`st-status is-${receipt.status}`}>{statusLabel}</span></dd></div>
           <div><dt>Ngày nhập</dt><dd>{formatDay(receipt.received_on)}</dd></div>
+          {warehouses.rows.length > 1 && <div><dt>Nhập vào kho</dt><dd>{receipt.warehouse ?? "—"}</dd></div>}
           <div><dt>Nhà cung cấp</dt><dd>{receipt.supplier_id ? <Link className="fi-link" href={`/dashboard/stock/suppliers/${receipt.supplier_id}`}>{receipt.supplier}</Link> : "—"}</dd></div>
           <div><dt>Người lập</dt><dd>{receipt.created_by_name ?? "—"}<br /><small>{formatTime(receipt.created_at)}</small></dd></div>
           {receipt.confirmed_at && <div><dt>Người xác nhận</dt><dd>{receipt.confirmed_by_name ?? "—"}<br /><small>{formatTime(receipt.confirmed_at)}</small></dd></div>}

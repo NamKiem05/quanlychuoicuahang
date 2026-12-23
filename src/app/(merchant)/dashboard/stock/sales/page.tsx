@@ -5,7 +5,7 @@ import { readPeriod } from "@/lib/finance";
 import { PeriodFilter } from "../../finance/finance-ui";
 import { requireStockPage, stockErrorText, stockFailure, stockNotices } from "../stock-data";
 import { Money, Pager, Qty, StockError, StockHeader, StockNotice, formatTime, stockMessages } from "../stock-ui";
-import { SalesCard, salesMessage, type SalesState } from "./sales-ui";
+import { SalesCard, salesMessage, type OverviewWarehouse, type SalesState } from "./sales-ui";
 
 export const metadata: Metadata = { title: "Bán hàng trừ kho | GrowDesk" };
 
@@ -46,7 +46,7 @@ export default async function StockSalesPage({ searchParams }: { searchParams: P
   ]);
   const error = overview.error ?? result.error;
   if (error || !overview.data || !result.data) return <StockError header={header} text={stockErrorText[stockFailure(error)]} />;
-  const sales = (overview.data as { sales: SalesState }).sales;
+  const { sales, warehouses } = overview.data as { sales: SalesState; warehouses?: OverviewWarehouse[] };
 
   const views = (
     <div className="fi-chips st-chips" role="group" aria-label="Xem theo">
@@ -59,7 +59,7 @@ export default async function StockSalesPage({ searchParams }: { searchParams: P
     <main className="admin-content fi-page">
       {header}
       {notice && <Toast message={notice.text} variant={notice.tone} />}
-      <SalesCard sales={sales} isOwner={isOwner} back="sales" />
+      <SalesCard sales={sales} isOwner={isOwner} back="sales" warehouses={warehouses ?? []} />
       {views}
       <PeriodFilter period={period} action="/dashboard/stock/sales" hidden={{ view: view === "usage" ? "usage" : "", status }} />
       {view === "orders" ? <OrdersView list={result.data as SalesList} status={status} periodQuery={periodQuery} page={page} href={href} />

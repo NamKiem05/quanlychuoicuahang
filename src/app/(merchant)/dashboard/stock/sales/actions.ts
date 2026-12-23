@@ -2,22 +2,27 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireExpectedStore } from "@/lib/active-store";
-import { getStockAccess } from "../stock-data";
+import { getStockAccess, uuidPattern } from "../stock-data";
 
 /*
  * Stock follows sales (migration 202612240002). The switch is the owner's; the database checks it again
- * (inventory_set_sales_deduct) and records the change in the owner's change log.
+ * (inventory_set_sales_deduct) and records the change in the owner's change log. Since 202612240003 the
+ * form may name the warehouse sales take from: turning on there, or moving the switch there when it is on.
  */
 export async function setSalesDeduct(form: FormData) {
+  const back = form.get("back") === "warehouses" ? "/dashboard/stock/warehouses" : "/dashboard/stock";
   const access = await getStockAccess();
-  if (access.status !== "ok" || !access.isOwner) redirect("/dashboard/stock?message=forbidden");
+  if (access.status !== "ok" || !access.isOwner) redirect(`${back}?message=forbidden`);
   const { context: { supabase }, store } = access;
   requireExpectedStore(form, store.id);
   const on = form.get("on") === "true";
-  const { error } = await supabase.rpc("inventory_set_sales_deduct", { p_store: store.id, p_on: on });
-  if (error) redirect(`/dashboard/stock?message=${error.code === "42501" ? "forbidden" : "failed"}`);
+  const warehouse = String(form.get("warehouse_id") ?? "");
+  if (warehouse && !uuidPattern.test(warehouse)) redirect(`${back}?message=failed`);
+  const moving = on && Boolean(warehouse) && form.get("move") === "true";
+  const { error } = await supabase.rpc("inventory_set_sales_deduct", { p_store: store.id, p_on: on, p_warehouse: warehouse || null });
+  if (error) redirect(`${back}?message=${error.code === "42501" ? "forbidden" : "failed"}`);
   revalidatePath("/dashboard/stock", "layout");
-  redirect(`/dashboard/stock?message=${on ? "sales-on" : "sales-off"}`);
+  redirect(`${back}?message=${moving ? "sales-moved" : on ? "sales-on" : "sales-off"}`);
 }
 
 /** Posts the sales that failed again, with today's recipes and costs. */

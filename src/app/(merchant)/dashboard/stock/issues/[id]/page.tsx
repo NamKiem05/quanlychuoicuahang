@@ -9,7 +9,7 @@ import { Money, StockError, StockHeader, StockNotice, formatDay, formatTime, sto
 export const metadata: Metadata = { title: "Phiếu xuất | GrowDesk" };
 
 type Issue = {
-  id: string; code: string; kind: string; reason: string; issued_on: string; created_at: string; can_see_cost: boolean; value: number | null; created_by_name: string | null;
+  id: string; code: string; kind: string; reason: string; issued_on: string; warehouse: string | null; created_at: string; can_see_cost: boolean; value: number | null; created_by_name: string | null;
   lines: { ingredient: string; code: string; unit_label: string; base_unit: string; quantity: number; base_quantity: number; unit_cost: number | null; value: number | null }[];
 };
 
@@ -37,6 +37,7 @@ export default async function IssuePage({ params, searchParams }: { params: Prom
         <dl className="st-facts">
           <div><dt>Loại xuất</dt><dd>{isIssueKind(issue.kind) ? issueKinds[issue.kind] : issue.kind}</dd></div>
           <div><dt>Ngày xuất</dt><dd>{formatDay(issue.issued_on)}</dd></div>
+          <div><dt>Xuất từ kho</dt><dd>{issue.warehouse ?? "—"}</dd></div>
           <div><dt>Người xuất</dt><dd>{issue.created_by_name ?? "—"}<br /><small>{formatTime(issue.created_at)}</small></dd></div>
           {issue.can_see_cost && <div><dt>Giá trị xuất</dt><dd><Money value={Number(issue.value ?? 0)} /></dd></div>}
         </dl>

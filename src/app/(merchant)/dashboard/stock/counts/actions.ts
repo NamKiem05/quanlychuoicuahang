@@ -19,8 +19,10 @@ export async function startCount(_previous: CountStartState, form: FormData): Pr
   requireExpectedStore(form, store.id);
   const key = String(form.get("request_key") ?? "");
   if (!uuidPattern.test(key)) return { error: "Phiếu không hợp lệ. Hãy tải lại trang." };
+  const warehouse = String(form.get("warehouse_id") ?? "");
+  if (warehouse && !uuidPattern.test(warehouse)) return { error: "Kho không hợp lệ. Hãy tải lại trang." };
   const { data, error } = await supabase.rpc("inventory_start_count", {
-    p_store: store.id, p_key: key, p_category: String(form.get("category") ?? "").trim() || null, p_note: String(form.get("note") ?? "").trim().slice(0, 500),
+    p_store: store.id, p_key: key, p_warehouse: warehouse || null, p_category: String(form.get("category") ?? "").trim() || null, p_note: String(form.get("note") ?? "").trim().slice(0, 500),
   });
   if (error?.message?.includes("nothing to count")) return { error: "Không có nguyên liệu đang dùng nào trong nhóm đã chọn." };
   if (error || typeof data !== "string") return { error: stockErrorMessage(error, "Chưa tạo được phiếu kiểm kê. Hãy thử lại.") };

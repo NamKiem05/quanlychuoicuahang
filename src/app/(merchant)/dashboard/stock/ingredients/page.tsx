@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Toast from "@/components/ui/toast";
 import { formatQuantity, ingredientFilters, ingredientImageBucket, readIngredientFilter } from "@/lib/inventory";
-import { requireStockPage, signedImages, stockErrorText, stockFailure, stockNotices } from "../stock-data";
+import { loadWarehouses, requireStockPage, signedImages, stockErrorText, stockFailure, stockNotices } from "../stock-data";
 import { LevelBadge, Money, Pager, Qty, StockError, StockHeader, StockNotice, Thumb, stockMessages } from "../stock-ui";
 import StockDialog from "../stock-dialog";
 import IngredientForm from "./ingredient-form";
@@ -10,7 +10,7 @@ import IngredientForm from "./ingredient-form";
 export const metadata: Metadata = { title: "Nguyên liệu | GrowDesk" };
 
 const pageSize = 30;
-type Search = { q?: string; category?: string; filter?: string; page?: string; message?: string; add?: string };
+type Search = { q?: string; category?: string; filter?: string; warehouse?: string; page?: string; message?: string; add?: string };
 type Row = {
   id: string; code: string; name: string; category: string; image_path: string | null; base_unit: string; purchase_unit: string | null;
   purchase_factor: number | null; min_stock: number; active: boolean; qty: number; reserved?: number; reference_price: number | null; average_cost: number | null; value: number | null;
@@ -27,8 +27,11 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
   const filter = readIngredientFilter(query.filter);
   const page = Math.max(1, Math.min(10_000, Number.parseInt(String(query.page ?? "1"), 10) || 1));
   const notice = stockMessages[query.message ?? ""];
+  // Stock of one warehouse (?warehouse=), only among the store's own; the database checks it again.
+  const warehouses = await loadWarehouses(supabase, store.id);
+  const warehouse = warehouses.rows.find((row) => row.id === query.warehouse) ?? null;
   const href = (changes: Record<string, string | number>) => {
-    const values = { q: search, category, filter, page, ...changes };
+    const values = { q: search, category, filter, warehouse: warehouse?.id ?? "", page, ...changes };
     const params = new URLSearchParams(Object.entries(values)
       .filter(([key, value]) => value !== "" && !(key === "page" && Number(value) === 1) && !(key === "filter" && value === "active"))
       .map(([key, value]) => [key, String(value)]));
@@ -50,12 +53,13 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
   </>} description="Danh sách nguyên liệu, đơn vị quy đổi và tồn kho hiện tại. Tồn kho chỉ thay đổi qua phiếu nhập, phiếu xuất và kiểm kê." />;
   const { data, error } = await supabase.rpc("inventory_ingredients_list", {
     p_store: store.id, p_search: search, p_category: category, p_filter: filter, p_limit: pageSize, p_offset: (page - 1) * pageSize,
+    p_warehouse: warehouse?.id ?? null,
   });
   if (error || !data) return <StockError header={header([])} text={stockErrorText[stockFailure(error)]} />;
   const list = data as List;
   const images = await signedImages(supabase, ingredientImageBucket, list.rows.map((row) => row.image_path));
   const pages = Math.max(1, Math.ceil(Number(list.total) / pageSize));
-  const filtered = Boolean(search || category || filter !== "active");
+  const filtered = Boolean(search || category || filter !== "active" || warehouse);
   const chipCount = (key: keyof typeof ingredientFilters) => key === "all" ? null : Number(list.counts[key] ?? 0);
 
   return (
@@ -63,6 +67,7 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
       {header(list.categories, Number(list.counts.active ?? 0) + Number(list.counts.inactive ?? 0))}
       {notice && <Toast message={notice.text} variant={notice.tone} />}
       <section className="fi-card" aria-label="Danh sách nguyên liệu">
+        {warehouse && <p className="fi-note st-warehouse-note">Đang xem tồn tại kho <b>{warehouse.name}</b>. Tình trạng và giá trị tồn tính theo kho này. <Link className="fi-link" href={href({ warehouse: "", page: 1 })}>Xem tất cả kho</Link></p>}
         <div className="fi-chips st-chips" role="group" aria-label="Lọc theo tình trạng">
           {(Object.keys(ingredientFilters) as (keyof typeof ingredientFilters)[]).map((key) => (
             <Link key={key} className="fi-chip" href={href({ filter: key, page: 1 })} aria-current={filter === key ? "true" : undefined}>
@@ -72,6 +77,13 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
         </div>
         <form className="fi-tools" method="get" role="search">
           {filter !== "active" && <input type="hidden" name="filter" value={filter} />}
+          {warehouses.rows.length > 1 && (
+            <label className="fi-select"><span>Kho</span>
+              <select name="warehouse" defaultValue={warehouse?.id ?? ""}>
+                <option value="">Tất cả kho</option>
+                {warehouses.rows.map((row) => <option key={row.id} value={row.id}>{row.name}{row.active ? "" : " (ngừng dùng)"}</option>)}
+              </select></label>
+          )}
           <label className="fi-search"><span className="fi-sr">Tìm nguyên liệu</span>
             <input name="q" defaultValue={search} maxLength={100} placeholder="Tìm theo tên hoặc mã" autoComplete="off" /></label>
           {list.categories.length > 0 && (

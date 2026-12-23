@@ -30,7 +30,7 @@ begin
     or has_function_privilege('authenticated', 'public.inventory_orders_usage(uuid[])', 'execute')
     or has_function_privilege('authenticated', 'public.inventory_reserved(uuid)', 'execute')
     or has_function_privilege('anon', 'public.inventory_sales_list(uuid,date,date,text,integer,integer)', 'execute')
-    or has_function_privilege('anon', 'public.inventory_set_sales_deduct(uuid,boolean)', 'execute') then
+    or has_function_privilege('anon', 'public.inventory_set_sales_deduct(uuid,boolean,uuid)', 'execute') then
     raise exception 'invalid grants';
   end if;
 

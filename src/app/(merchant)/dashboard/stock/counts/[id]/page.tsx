@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Phiếu kiểm kê | GrowDesk" };
 
 type Count = {
   id: string; code: string; status: string; counted_on: string; category: string | null; note: string; created_at: string; confirmed_at: string | null;
+  warehouse: string | null;
   can_see_cost: boolean; created_by_name: string | null; confirmed_by_name: string | null;
   lines: { ingredient_id: string; ingredient: string; code: string; category: string; base_unit: string; counted_qty: number | null; system_qty: number; diff_qty: number | null; diff_value: number | null }[];
 };
@@ -71,6 +72,7 @@ export default async function CountPage({ params, searchParams }: { params: Prom
         <dl className="st-facts">
           <div><dt>Trạng thái</dt><dd><span className={`st-status is-${count.status}`}>{isDocumentStatus(count.status) ? documentStatuses[count.status] : count.status}</span></dd></div>
           <div><dt>Ngày kiểm</dt><dd>{formatDay(count.counted_on)}</dd></div>
+          <div><dt>Kho</dt><dd>{count.warehouse ?? "—"}</dd></div>
           <div><dt>Người lập</dt><dd>{count.created_by_name ?? "—"}</dd></div>
           {count.confirmed_at && <div><dt>Người xác nhận</dt><dd>{count.confirmed_by_name ?? "—"}<br /><small>{formatTime(count.confirmed_at)}</small></dd></div>}
           {count.status === "confirmed" && <div><dt>Nguyên liệu chênh lệch</dt><dd>{changed.length}</dd></div>}

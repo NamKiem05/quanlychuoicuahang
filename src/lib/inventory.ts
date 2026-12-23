@@ -19,10 +19,19 @@ export function isIssueKind(value: unknown): value is IssueKind {
   return typeof value === "string" && Object.hasOwn(issueKinds, value);
 }
 
-export const movementKinds = { receipt: "Nhập kho", issue: "Xuất kho", count: "Kiểm kê", sale: "Bán hàng" } as const;
+export const movementKinds = {
+  receipt: "Nhập kho", issue: "Xuất kho", count: "Kiểm kê", sale: "Bán hàng", transfer_out: "Chuyển đi", transfer_in: "Chuyển đến",
+} as const;
 export type MovementKind = keyof typeof movementKinds;
 export function isMovementKind(value: unknown): value is MovementKind {
   return typeof value === "string" && Object.hasOwn(movementKinds, value);
+}
+
+/** The ledger filter: one kind, or "transfer" for both sides of a transfer. */
+export const movementFilters = { receipt: "Nhập kho", issue: "Xuất kho", count: "Kiểm kê", sale: "Bán hàng", transfer: "Điều chuyển" } as const;
+export type MovementFilter = keyof typeof movementFilters;
+export function isMovementFilter(value: unknown): value is MovementFilter {
+  return typeof value === "string" && Object.hasOwn(movementFilters, value);
 }
 
 export const documentStatuses = { draft: "Nháp", confirmed: "Đã xác nhận", cancelled: "Đã hủy" } as const;
@@ -320,6 +329,14 @@ export function stockErrorMessage(error: { code?: string; message?: string; deta
     case "PGRST202": case "42883": case "42P01": return "Cần chạy migration 202612230003_inventory_foundation.sql trước khi dùng kho nguyên liệu.";
     case "22023": case "23514": case "22003": {
       const line = error.message?.match(/line (\d+)/)?.[1];
+      if (error.message?.includes("unknown warehouse")) return "Kho đã chọn không còn dùng hoặc không thuộc quán. Hãy tải lại trang và chọn kho khác.";
+      if (error.message?.includes("same warehouse")) return "Kho chuyển đi và kho nhận phải khác nhau.";
+      if (error.message?.includes("warehouse limit")) return "Quán đã có đủ 5 kho đang dùng. Hãy ngừng dùng một kho trước khi thêm kho mới.";
+      if (error.message?.includes("invalid warehouse name")) return "Tên kho cần từ 2 đến 80 ký tự.";
+      if (error.message?.includes("default warehouse stays")) return "Kho mặc định luôn được dùng, không ngừng dùng được.";
+      if (error.message?.includes("sales warehouse stays")) return "Kho này đang bị trừ khi bán. Hãy chọn kho khác để trừ khi bán trước.";
+      if (error.message?.includes("warehouse has stock")) return "Kho còn hàng (hoặc đang âm). Hãy điều chuyển hết sang kho khác hoặc kiểm kê về 0 trước.";
+      if (error.message?.includes("warehouse has drafts")) return "Kho còn phiếu nhập hoặc phiếu kiểm kê nháp. Hãy xác nhận hoặc hủy các phiếu đó trước.";
       if (error.message?.includes("duplicate ingredient")) return `Dòng ${line}: nguyên liệu bị lặp, hãy gộp vào một dòng.`;
       if (error.message?.includes("uses itself")) return line ? `Dòng ${line}: bán thành phẩm không được dùng chính nó.` : "Bán thành phẩm đang dùng lại chính nó qua một bán thành phẩm khác.";
       if (error.message?.includes("without price")) return "Công thức còn nguyên liệu chưa có giá. Hãy nhập kho hoặc ghi giá tham khảo cho nguyên liệu đó trước.";

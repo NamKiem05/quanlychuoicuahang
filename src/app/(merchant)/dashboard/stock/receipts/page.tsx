@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import Toast from "@/components/ui/toast";
 import { vietnamDay } from "@/lib/finance";
 import { documentStatuses, isDocumentStatus } from "@/lib/inventory";
-import { loadIngredientOptions, loadSupplierOptions, requireStockPage, stockErrorText, stockFailure, stockNotices } from "../stock-data";
+import { loadIngredientOptions, loadSupplierOptions, loadWarehouses, requireStockPage, warehouseChoices, stockErrorText, stockFailure, stockNotices } from "../stock-data";
 import { Money, Pager, StockError, StockHeader, StockNotice, formatDay, formatTime, stockMessages } from "../stock-ui";
 import StockDialog from "../stock-dialog";
 import ReceiptForm from "./receipt-form";
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Nhập kho | GrowDesk" };
 
 const pageSize = 30;
 type Search = { status?: string; page?: string; message?: string; add?: string };
-type Row = { id: string; code: string; status: string; received_on: string; supplier: string | null; lines: number; amount: number; created_at: string; created_by_name: string | null };
+type Row = { id: string; code: string; status: string; received_on: string; supplier: string | null; warehouse: string | null; lines: number; amount: number; created_at: string; created_by_name: string | null };
 
 export default async function ReceiptsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const access = await requireStockPage("/dashboard/stock/receipts");
@@ -33,13 +33,16 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
   };
 
   const description = "Phiếu nhập hàng từ nhà cung cấp. Phiếu nháp chưa tính vào kho; khi xác nhận, tồn kho và giá vốn bình quân được cập nhật và phiếu không sửa được nữa.";
-  const [{ data, error }, ingredients, suppliers] = await Promise.all([
+  const [{ data, error }, ingredients, suppliers, warehouses] = await Promise.all([
     supabase.rpc("inventory_receipts_list", {
       p_store: store.id, p_status: status || null, p_from: null, p_to: null, p_limit: pageSize, p_offset: (page - 1) * pageSize,
     }),
     loadIngredientOptions(supabase, store.id),
     loadSupplierOptions(supabase, store.id),
+    loadWarehouses(supabase, store.id),
   ]);
+  // The warehouse column only once the store has more than one warehouse.
+  const showWarehouse = warehouses.rows.length > 1;
   if (error || !data) return <StockError header={<StockHeader title="Nhập kho" active="/dashboard/stock/receipts" description={description} />} text={stockErrorText[stockFailure(error)]} />;
   const list = data as { total: number; rows: Row[] };
   const pages = Math.max(1, Math.ceil(Number(list.total) / pageSize));
@@ -49,8 +52,8 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
     <StockDialog wide trigger="+ Tạo phiếu nhập" title="Tạo phiếu nhập" detailBase="/dashboard/stock/receipts" openOnLoad={query.add === "1"}
       description="Ghi số lượng và đơn giá theo hóa đơn. Lưu nháp để sửa sau, hoặc xác nhận ngay để cộng vào kho.">
       {ingredients.error ? <p className="admin-error" role="alert">{stockErrorText[stockFailure(ingredients.error)]}</p>
-        : ingredients.options.length ? <ReceiptForm options={ingredients.options} suppliers={suppliers} today={today}
-          initial={{ id: null, requestKey: randomUUID(), supplierId: "", receivedOn: today, shippingFee: null, note: "", lines: [] }} />
+        : ingredients.options.length ? <ReceiptForm options={ingredients.options} suppliers={suppliers} today={today} warehouses={warehouseChoices(warehouses.active)}
+          initial={{ id: null, requestKey: randomUUID(), supplierId: "", warehouseId: "", receivedOn: today, shippingFee: null, note: "", lines: [] }} />
         : <div className="fi-empty"><b>Chưa có nguyên liệu nào</b><p>Thêm nguyên liệu trước rồi mới nhập kho được.</p>
           <Link className="fi-button" href="/dashboard/stock/ingredients?add=1">+ Thêm nguyên liệu</Link></div>}
     </StockDialog>
@@ -70,12 +73,13 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
         </div>
         {list.rows.length ? (
           <div className="fi-table-wrap"><table className="fi-table">
-            <thead><tr><th>Số phiếu</th><th>Ngày nhập</th><th>Nhà cung cấp</th><th className="is-num">Số dòng</th><th className="is-num">Tổng tiền</th><th>Trạng thái</th><th>Người lập</th></tr></thead>
+            <thead><tr><th>Số phiếu</th><th>Ngày nhập</th><th>Nhà cung cấp</th>{showWarehouse && <th>Kho</th>}<th className="is-num">Số dòng</th><th className="is-num">Tổng tiền</th><th>Trạng thái</th><th>Người lập</th></tr></thead>
             <tbody>{list.rows.map((row) => (
               <tr key={row.id}>
                 <td><Link className="fi-link" href={`/dashboard/stock/receipts/${row.id}`}>{row.code}</Link></td>
                 <td className="is-nowrap">{formatDay(row.received_on)}</td>
                 <td>{row.supplier ?? <small>—</small>}</td>
+                {showWarehouse && <td>{row.warehouse ?? "—"}</td>}
                 <td className="is-num">{row.lines}</td>
                 <td className="is-num"><Money value={Number(row.amount)} /></td>
                 <td><span className={`st-status is-${row.status}`}>{isDocumentStatus(row.status) ? documentStatuses[row.status] : row.status}</span></td>

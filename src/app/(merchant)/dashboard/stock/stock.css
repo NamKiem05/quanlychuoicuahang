@@ -253,3 +253,20 @@
 .st-sales-facts { display: grid; gap: 6px; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--fi-hair); list-style: none; font-size: 14px; }
 .st-sales-facts .is-warning { color: #92400e; }
 .st-sales-failed { margin: 14px 0 0; }
+.st-sales-head .fi-note + .fi-note { margin-top: 6px; }
+.st-sales-switch { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.st-sales-move { margin: 14px 0 0; }
+
+/* Warehouses and transfers (202612240003). */
+.st-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 10px; }
+.st-card-head .fi-card-title { margin: 0; }
+.st-row-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 14px; }
+.st-row-actions form { margin: 0; }
+.st-link-button { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--fi-link); font-size: 14px; font-weight: 600; }
+.st-link-button:hover { text-decoration: underline; }
+.st-link-button:disabled { color: var(--fi-muted); cursor: default; text-decoration: none; }
+.st-warehouse-note { margin: 0 0 12px; }
+
+/* Danh sách kho: cột tên kho đủ rộng để phần mô tả không vỡ từng chữ trên điện thoại. */
+.st-warehouse-table th:first-child,
+.st-warehouse-table td:first-child { min-width: 220px; }

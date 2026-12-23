@@ -27,11 +27,13 @@ export async function createIssue(_previous: IssueFormState, form: FormData): Pr
   if (reason.length < 3 || reason.length > 250) return { error: "Hãy ghi lý do xuất kho (3–250 ký tự)." };
   const issuedOn = String(form.get("issued_on") ?? "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(issuedOn)) return { error: "Hãy chọn ngày xuất." };
+  const warehouse = String(form.get("warehouse_id") ?? "");
+  if (warehouse && !uuidPattern.test(warehouse)) return { error: "Kho không hợp lệ. Hãy tải lại trang." };
   const lines = readDocumentLines(form.get("lines"), false);
   if ("error" in lines) return { error: lines.error };
 
   const { data, error } = await supabase.rpc("inventory_create_issue", {
-    p_store: store.id, p_key: key, p_header: { kind, reason, issued_on: issuedOn }, p_lines: lines.lines,
+    p_store: store.id, p_key: key, p_header: { kind, reason, issued_on: issuedOn, warehouse_id: warehouse || null }, p_lines: lines.lines,
   });
   if (error || typeof data !== "string") return { error: stockErrorMessage(error, "Chưa ghi được phiếu xuất. Hãy thử lại.") };
   revalidatePath("/dashboard/stock", "layout");

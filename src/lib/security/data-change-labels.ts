@@ -64,6 +64,8 @@ const columnLabels: Record<string, string> = {
   yield_qty: "Sản lượng mỗi mẻ", yield_unit: "Đơn vị sản lượng", version: "Phiên bản",
   // Stock follows sales (202612240002).
   sales_since: "Tự trừ kho theo đơn từ",
+  // Warehouses and transfers (202612240003).
+  transferred_on: "Ngày điều chuyển",
 };
 export const columnLabel = (column: string) => columnLabels[column] ?? column;
 
