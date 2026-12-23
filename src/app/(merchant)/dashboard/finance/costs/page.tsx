@@ -10,7 +10,7 @@ import { fillMissingCosts, saveDishCosts } from "./actions";
 export const metadata: Metadata = { title: "Giá vốn món | GrowDesk" };
 
 type Search = { message?: string; count?: string };
-type CostHistory = { product_name: string; old_cost_vnd: number | null; new_cost_vnd: number | null; changed_at: string; changed_by_name: string | null };
+type CostHistory = { product_name: string; old_cost_vnd: number | null; new_cost_vnd: number | null; changed_at: string; changed_by_name: string | null; source?: "manual" | "recipe" };
 type CostData = { dishes: CostDish[]; history: CostHistory[]; uncosted_orders: number };
 
 function messageFor(query: Search): { text: string; tone: "success" | "error" } | null {
@@ -28,7 +28,7 @@ function messageFor(query: Search): { text: string; tone: "success" | "error" } 
 }
 
 /*
- * Dish costs (method A: typed directly). A cost is copied into each sale when the order is
+ * Dish costs: typed directly (method A) or following the dish's recipe in Stock (method B). A cost is copied into each sale when the order is
  * recognised, so changing it never changes past reports; every change is kept in the history.
  */
 export default async function DishCostsPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -79,13 +79,13 @@ export default async function DishCostsPage({ searchParams }: { searchParams: Pr
               <li key={`${row.changed_at}-${index}`}>
                 <b>{row.product_name}</b>
                 <span>{row.old_cost_vnd === null ? "Chưa có" : `${Number(row.old_cost_vnd).toLocaleString("vi-VN")} đ`} → {row.new_cost_vnd === null ? "Bỏ giá vốn" : `${Number(row.new_cost_vnd).toLocaleString("vi-VN")} đ`}</span>
-                <small>{row.changed_by_name ?? "—"} · {new Date(row.changed_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</small>
+                <small>{row.source === "recipe" ? "Tự cập nhật theo công thức" : row.changed_by_name ?? "—"} · {new Date(row.changed_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</small>
               </li>
             ))}
           </ul>
         ) : <p className="fi-note">Chưa có thay đổi nào.</p>}
       </section>
-      <p className="fi-footnote">Giá vốn tính theo món, chưa tính riêng cho tùy chọn (topping, size). Tính giá vốn từ nguyên liệu sẽ có ở giai đoạn sau.</p>
+      <p className="fi-footnote">Giá vốn tính theo món, chưa tính riêng cho tùy chọn (topping, size). Muốn giá vốn tự tính từ nguyên liệu, ghi công thức cho món ở Kho › Công thức món rồi chọn “Tự tính theo công thức” (gói Nâng cao).</p>
     </main>
   );
 }

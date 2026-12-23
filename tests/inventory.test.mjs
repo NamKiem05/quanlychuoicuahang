@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  cleanIngredientCode, daysUntil, formatQuantity, formatStock, parseQuantity, readDocumentLines, readIngredientFilter,
+  cleanIngredientCode, daysUntil, foodCostLevel, foodCostPercent, formatQuantity, formatStock, formatUnitCost, parseQuantity, parseWaste,
+  readDocumentLines, readIngredientFilter, readRecipeLines, withWaste,
   readIngredientSheet, stockErrorMessage, stockLevel, validateIngredient,
 } from "../src/lib/inventory.ts";
 
@@ -94,4 +95,43 @@ test("database errors in plain words", () => {
   assert.match(stockErrorMessage({ code: "42501" }), /không có quyền/);
   assert.match(stockErrorMessage({ code: "PGRST202" }), /202612230003/);
   assert.equal(stockErrorMessage(null, "x"), "x");
+});
+
+test("recipe waste and lines from the editor", () => {
+  assert.equal(parseWaste(""), "0");
+  assert.equal(parseWaste("12,5"), "12.5");
+  assert.equal(parseWaste("99.99"), "99.99");
+  assert.equal(parseWaste("100"), null);
+  assert.equal(parseWaste("-1"), null);
+  assert.equal(parseWaste("abc"), null);
+
+  const beef = "i:11111111-1111-4111-8111-111111111111";
+  const broth = "p:22222222-2222-4222-8222-222222222222";
+  assert.deepEqual(readRecipeLines(JSON.stringify([
+    { ref: beef, quantity: "100", waste_pct: "10" }, { ref: broth, quantity: "0,5", waste_pct: "" }, { ref: "", quantity: "", waste_pct: "" },
+  ])), { lines: [
+    { ingredient_id: "11111111-1111-4111-8111-111111111111", quantity: "100", waste_pct: "10" },
+    { prep_id: "22222222-2222-4222-8222-222222222222", quantity: "0.5", waste_pct: "0" },
+  ] });
+  assert.match(readRecipeLines(JSON.stringify([{ ref: beef, quantity: "1" }, { ref: beef, quantity: "2" }])).error, /lặp/);
+  assert.match(readRecipeLines(JSON.stringify([{ ref: "", quantity: "5" }])).error, /chọn nguyên liệu/);
+  assert.match(readRecipeLines(JSON.stringify([{ ref: beef, quantity: "0" }])).error, /lớn hơn 0/);
+  assert.match(readRecipeLines(JSON.stringify([{ ref: beef, quantity: "1", waste_pct: "100" }])).error, /hao hụt/);
+  assert.match(readRecipeLines("[]").error, /ít nhất một/);
+  assert.match(readRecipeLines("not json").error, /không hợp lệ/);
+});
+
+test("recipe cost figures", () => {
+  assert.equal(Math.round(withWaste(100, 10) * 1000) / 1000, 110);
+  assert.equal(withWaste(200, 0), 200);
+  assert.equal(foodCostPercent(31_000, 65_000), 47.69);
+  assert.equal(foodCostPercent(null, 65_000), null);
+  assert.equal(foodCostPercent(10_000, 0), null);
+  assert.equal(foodCostLevel(47.69), "high");
+  assert.equal(foodCostLevel(36), "watch");
+  assert.equal(foodCostLevel(30), "ok");
+  assert.equal(foodCostLevel(null), null);
+  assert.equal(formatUnitCost(0.35, "g"), "0,35 đ/g");
+  assert.equal(formatUnitCost(250, "g"), "250 đ/g");
+  assert.equal(formatUnitCost(1250.6, "kg"), "1.251 đ/kg");
 });

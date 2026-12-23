@@ -38,6 +38,7 @@ export const ownerTableLabels: Record<string, string> = {
   inventory_issues: "Phiếu xuất kho",
   inventory_counts: "Phiếu kiểm kê",
   inventory_warehouses: "Kho",
+  inventory_recipes: "Công thức",
 };
 
 /** Verb of the row: adding a staff member reads "Thêm", an invitation "Mời"… */
@@ -67,8 +68,8 @@ const valueNames: Record<string, Record<string, string>> = {
   discount_type: { percent: "Giảm theo %", fixed: "Giảm số tiền" },
   selection_mode: { single: "Chọn một", multiple: "Chọn nhiều" },
   category: expenseCategories,
-  method: { direct: "Nhập trực tiếp", recipe: "Từ nguyên liệu" },
-  kind: { refund: "Hoàn tiền", ...issueKinds },
+  method: { direct: "Nhập trực tiếp", recipe: "Theo công thức" },
+  kind: { refund: "Hoàn tiền", dish: "Món", prep: "Bán thành phẩm", ...issueKinds },
   storefront_style: { original: "Nguyên bản", modern: "Hiện đại", cozy: "Ấm cúng", minimal: "Tối giản", bold: "Nổi bật", fresh: "Tươi mới", classic: "Cổ điển" },
 };
 const imageColumns = new Set(["image_url", "logo_url", "banner_url", "banner_urls", "favicon_url"]);

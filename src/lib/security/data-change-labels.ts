@@ -60,6 +60,8 @@ const columnLabels: Record<string, string> = {
   reference_price_vnd: "Giá mua tham khảo", min_stock: "Tồn tối thiểu", contact_name: "Người liên hệ", received_on: "Ngày nhập",
   shipping_fee_vnd: "Phí vận chuyển", total_vnd: "Tổng tiền", counted_on: "Ngày kiểm kê", issued_on: "Ngày xuất",
   total_value: "Giá trị xuất", is_default: "Kho mặc định", confirmed_at: "Xác nhận lúc",
+  // Recipes (202612240001).
+  yield_qty: "Sản lượng mỗi mẻ", yield_unit: "Đơn vị sản lượng", version: "Phiên bản",
 };
 export const columnLabel = (column: string) => columnLabels[column] ?? column;
 

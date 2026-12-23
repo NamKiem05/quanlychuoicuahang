@@ -12,6 +12,7 @@ const tabs = [
   { href: "/dashboard/stock/receipts", label: "Nhập kho" },
   { href: "/dashboard/stock/issues", label: "Xuất kho" },
   { href: "/dashboard/stock/counts", label: "Kiểm kê" },
+  { href: "/dashboard/stock/recipes", label: "Công thức" },
   { href: "/dashboard/stock/suppliers", label: "Nhà cung cấp" },
   { href: "/dashboard/stock/history", label: "Lịch sử kho" },
 ] as const;

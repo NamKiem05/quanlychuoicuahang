@@ -176,6 +176,81 @@ export function readDocumentLines(json: unknown, withPrice: boolean): { lines: D
   return { lines };
 }
 
+/* Recipes (phase 2, 202612240001). */
+
+/** Where the cost of an ingredient comes from (inventory_unit_cost), or of a prep line. */
+export const costSourceLabels = {
+  average: "Bình quân tồn kho",
+  last: "Giá vốn lần cuối",
+  reference: "Giá tham khảo",
+  prep: "Theo bán thành phẩm",
+} as const;
+export function costSourceLabel(source: unknown) {
+  return typeof source === "string" && source in costSourceLabels ? costSourceLabels[source as keyof typeof costSourceLabels] : "Chưa có giá";
+}
+
+/** A recipe line as the editor sends it: "i:<id>" for an ingredient, "p:<id>" for a prep. */
+export type RecipeEditorLine = { ref: string; quantity: string; waste_pct: string };
+export type RecipeLineInput = { ingredient_id?: string; prep_id?: string; quantity: string; waste_pct: string };
+export const maxRecipeLines = 100;
+
+/** Waste in percent: empty is 0; "12,5" and "12.5" are accepted; from 0 to 99,99. */
+export function parseWaste(input: unknown): string | null {
+  const text = String(input ?? "").trim().replace(",", ".");
+  if (!text) return "0";
+  if (!/^\d{1,2}(\.\d{1,2})?$/.test(text)) return null;
+  return String(Number(text));
+}
+
+/**
+ * Lines of a recipe from the editor (JSON). Rows without an ingredient and a quantity are dropped (the
+ * editor keeps one empty row); returns the lines for the database or the first problem.
+ */
+export function readRecipeLines(json: unknown): { lines: RecipeLineInput[] } | { error: string } {
+  let value: unknown;
+  try { value = JSON.parse(String(json ?? "")); } catch { return { error: "Danh sách nguyên liệu không hợp lệ." }; }
+  if (!Array.isArray(value)) return { error: "Danh sách nguyên liệu không hợp lệ." };
+  const lines: RecipeLineInput[] = [];
+  const seen = new Set<string>();
+  for (const [index, item] of value.entries()) {
+    const at = `Dòng ${index + 1}`;
+    if (!item || typeof item !== "object") return { error: `${at}: không hợp lệ.` };
+    const row = item as Record<string, unknown>;
+    const ref = String(row.ref ?? "");
+    const typed = String(row.quantity ?? "").trim();
+    if (!ref && !typed) continue;
+    const match = /^([ip]):([0-9a-f-]{36})$/i.exec(ref);
+    if (!match || !uuidPattern.test(match[2])) return { error: `${at}: hãy chọn nguyên liệu.` };
+    if (seen.has(ref)) return { error: `${at}: nguyên liệu bị lặp, hãy gộp vào một dòng.` };
+    seen.add(ref);
+    const quantity = parseQuantity(typed, { max: 1_000_000 });
+    if (!quantity) return { error: `${at}: định lượng phải lớn hơn 0 (tối đa 3 chữ số thập phân).` };
+    const waste = parseWaste(row.waste_pct);
+    if (waste === null) return { error: `${at}: hao hụt từ 0 đến 99,99%.` };
+    lines.push(match[1] === "i" ? { ingredient_id: match[2], quantity, waste_pct: waste } : { prep_id: match[2], quantity, waste_pct: waste });
+  }
+  if (!lines.length) return { error: "Hãy thêm ít nhất một nguyên liệu vào công thức." };
+  if (lines.length > maxRecipeLines) return { error: `Mỗi công thức tối đa ${maxRecipeLines} dòng.` };
+  return { lines };
+}
+
+/** The quantity a line costs: what goes into the dish plus its waste (100 g with 10% waste is 110 g). */
+export function withWaste(quantity: number, wastePct: number) {
+  return quantity * (1 + wastePct / 100);
+}
+
+/** Food cost: the share of the selling price spent on ingredients, in percent (2 decimals), or null. */
+export function foodCostPercent(cost: number | null, selling: number) {
+  if (cost === null || !(selling > 0)) return null;
+  return Math.round((cost / selling) * 10_000) / 100;
+}
+
+/** "Cao" from 40% of the selling price, "Cần xem" from 35%: a common F&B rule of thumb, not a law. */
+export function foodCostLevel(percent: number | null): "high" | "watch" | "ok" | null {
+  if (percent === null) return null;
+  return percent >= 40 ? "high" : percent >= 35 ? "watch" : "ok";
+}
+
 /* Ingredient import sheet: the heading row among the first 10 rows, columns in any order. */
 const plain = (value: unknown) => String(value ?? "").toLocaleLowerCase("vi-VN").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .replace(/đ/g, "d").replace(/[^a-z0-9]+/g, " ").trim();
@@ -237,11 +312,20 @@ export function stockErrorMessage(error: { code?: string; message?: string; deta
       return `Không đủ tồn kho${name ? ` cho "${name}"` : ""}. Phiếu chưa được ghi, hãy kiểm tra số lượng.`;
     }
     case "55000": return "Phiếu đã xác nhận hoặc đã hủy nên không sửa được nữa.";
+    case "P0006": return "Công thức vừa được người khác sửa. Hãy tải lại trang để xem bản mới rồi sửa tiếp.";
+    case "23503": return "Bán thành phẩm này đang được dùng trong công thức khác nên chưa xóa được. Hãy ngừng dùng thay vì xóa.";
     case "23505": return "Tên hoặc mã này đã có trong kho của quán.";
     case "P0002": return "Không tìm thấy dữ liệu này nữa. Hãy tải lại trang.";
     case "PGRST202": case "42883": case "42P01": return "Cần chạy migration 202612230003_inventory_foundation.sql trước khi dùng kho nguyên liệu.";
     case "22023": case "23514": case "22003": {
       const line = error.message?.match(/line (\d+)/)?.[1];
+      if (error.message?.includes("duplicate ingredient")) return `Dòng ${line}: nguyên liệu bị lặp, hãy gộp vào một dòng.`;
+      if (error.message?.includes("uses itself")) return line ? `Dòng ${line}: bán thành phẩm không được dùng chính nó.` : "Bán thành phẩm đang dùng lại chính nó qua một bán thành phẩm khác.";
+      if (error.message?.includes("without price")) return "Công thức còn nguyên liệu chưa có giá. Hãy nhập kho hoặc ghi giá tham khảo cho nguyên liệu đó trước.";
+      if (error.message?.includes("recipe has no lines")) return "Hãy thêm ít nhất một nguyên liệu vào công thức.";
+      if (error.message?.includes("nesting too deep")) return "Bán thành phẩm lồng nhau quá nhiều tầng (tối đa 6).";
+      if (error.message?.includes("invalid yield")) return "Sản lượng mỗi mẻ phải lớn hơn 0 và có đơn vị.";
+      if (error.message?.includes("invalid name")) return "Tên bán thành phẩm cần từ 2 đến 120 ký tự.";
       if (error.message?.includes("inactive")) return `Dòng ${line}: nguyên liệu đã ngừng dùng.`;
       if (error.message?.includes("unknown ingredient")) return `Dòng ${line}: không tìm thấy nguyên liệu.`;
       if (error.message?.includes("unit")) return line ? `Dòng ${line}: nguyên liệu không có đơn vị mua hàng này.` : "Đơn vị mua hàng không hợp lệ.";
@@ -254,4 +338,10 @@ export function stockErrorMessage(error: { code?: string; message?: string; deta
     }
     default: return fallback;
   }
+}
+
+/** A price per base unit (đ/g, đ/ml): small prices keep up to two decimals so 0,35 đ/g does not read as 0 đ. */
+export function formatUnitCost(value: number, unit: string) {
+  const digits = Math.abs(value) < 100 ? 2 : 0;
+  return `${value.toLocaleString("vi-VN", { maximumFractionDigits: digits })} đ/${unit}`;
 }

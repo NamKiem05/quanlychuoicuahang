@@ -1,0 +1,147 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { randomUUID } from "node:crypto";
+import Toast from "@/components/ui/toast";
+import { dishUnitMargin } from "@/lib/finance";
+import { foodCostLevel, foodCostPercent, formatQuantity } from "@/lib/inventory";
+import { requireStockPage, stockFailure, stockNotices } from "../stock-data";
+import StockDialog from "../stock-dialog";
+import { Money, StockError, StockHeader, StockNotice, formatTime, stockMessages } from "../stock-ui";
+import { RecipeViews, loadRecipeOptions, recipeMigrationText } from "./recipe-data";
+import RecipeForm from "./recipe-form";
+
+export const metadata: Metadata = { title: "Công thức món | GrowDesk" };
+
+type Dish = {
+  product_id: string; name: string; status: string; category: string | null; price_vnd: number; sale_price_vnd: number | null;
+  recipe_id: string | null; version: number | null; updated_at: string | null; lines: number; method: "direct" | "recipe" | null;
+  recipe_cost: number | null; missing: number | null; unit_cost_vnd: number | null;
+};
+type Prep = {
+  id: string; name: string; yield_qty: number; yield_unit: string; active: boolean; version: number; updated_at: string;
+  lines: number; used_in: number; batch_cost: number | null; missing: number;
+};
+type Overview = { can_see_cost: boolean; dishes: Dish[]; preps: Prep[] };
+
+const messages = {
+  ...stockMessages,
+  "recipe-deleted": { text: "Đã xóa công thức.", tone: "success" as const },
+  "prep-in-use": { text: "Bán thành phẩm đang được dùng trong công thức khác nên chưa xóa được.", tone: "error" as const },
+};
+const levelText = { high: "Cao", watch: "Cần xem", ok: "Ổn" } as const;
+
+/*
+ * Recipes: what goes into one portion of each dish, and the semi-finished items (broth, sauce) made in
+ * batches. Kitchen and managers edit quantities; the owner also sees the cost and the food-cost share.
+ */
+export default async function RecipesPage({ searchParams }: { searchParams: Promise<{ view?: string; filter?: string; message?: string; add?: string }> }) {
+  const access = await requireStockPage("/dashboard/stock/recipes");
+  if (access.status !== "ok") return <StockNotice {...stockNotices[access.status]} />;
+  const { context: { supabase }, store, isOwner } = access;
+  const query = await searchParams;
+  const view = query.view === "preps" ? "preps" : "dishes";
+  const notice = messages[(query.message ?? "") as keyof typeof messages];
+  const description = "Định lượng nguyên liệu cho một phần mỗi món và cho từng mẻ bán thành phẩm. Giá vốn món tính từ giá bình quân của nguyên liệu trong kho.";
+
+  const [{ data, error }, recipeOptions] = await Promise.all([
+    supabase.rpc("inventory_recipes_overview", { p_store: store.id }),
+    view === "preps" ? loadRecipeOptions(supabase, store.id) : Promise.resolve(null),
+  ]);
+  if (error || !data) {
+    const failure = stockFailure(error);
+    return <StockError header={<StockHeader title="Công thức món" active="/dashboard/stock/recipes" description={description} />}
+      text={failure === "migration" ? recipeMigrationText : failure === "forbidden" ? "Bạn không có quyền xem công thức của quán này." : "Chưa tải được công thức. Vui lòng tải lại trang."} />;
+  }
+  const overview = data as Overview;
+  const canSeeCost = overview.can_see_cost;
+
+  const addPrep = view === "preps" && recipeOptions ? (
+    <StockDialog wide trigger="+ Thêm bán thành phẩm" title="Thêm bán thành phẩm" detailBase="/dashboard/stock/recipes/preps" openOnLoad={query.add === "1"}
+      description="Nước dùng, nước sốt, thịt ướp… làm theo mẻ rồi dùng trong công thức món.">
+      <RecipeForm key={overview.preps.length} target={{ kind: "prep", id: null, requestKey: randomUUID() }} canSeeCost={canSeeCost}
+        options={recipeOptions.options} initial={{ name: "", yieldQty: "", yieldUnit: "lít", note: "", version: null, lines: [] }} />
+    </StockDialog>
+  ) : undefined;
+
+  const dishes = overview.dishes;
+  const withRecipe = dishes.filter((dish) => dish.recipe_id).length;
+  const shown = query.filter === "missing" ? dishes.filter((dish) => !dish.recipe_id) : dishes;
+
+  return (
+    <main className="admin-content fi-page">
+      <StockHeader title="Công thức món" active="/dashboard/stock/recipes" description={description} actions={addPrep} />
+      {notice && <Toast message={notice.text} variant={notice.tone} />}
+      <RecipeViews active={view} owner={isOwner} />
+
+      {view === "dishes" ? (
+        <section className="fi-card" aria-label="Công thức từng món">
+          <div className="fi-tools">
+            <p className="fi-note">{withRecipe}/{dishes.length} món đã có công thức.</p>
+            <div className="fi-chips" role="group" aria-label="Lọc món">
+              <Link className="fi-chip" href="/dashboard/stock/recipes" aria-current={query.filter !== "missing" ? "true" : undefined}>Tất cả <span>{dishes.length}</span></Link>
+              <Link className="fi-chip" href="/dashboard/stock/recipes?filter=missing" aria-current={query.filter === "missing" ? "true" : undefined}>Chưa có công thức <span>{dishes.length - withRecipe}</span></Link>
+            </div>
+          </div>
+          {shown.length ? (
+            <div className="fi-table-wrap"><table className="fi-table">
+              <thead><tr><th>Món</th><th>Công thức</th>
+                {canSeeCost && <><th className="is-num">Giá bán</th><th className="is-num">Giá vốn công thức</th><th className="is-num">Tỷ lệ giá vốn</th><th>Giá vốn ở Tài chính</th></>}
+              </tr></thead>
+              <tbody>{shown.flatMap((dish, index) => {
+                const selling = dishUnitMargin(Number(dish.price_vnd), dish.sale_price_vnd === null ? null : Number(dish.sale_price_vnd), null).selling;
+                const cost = dish.recipe_cost === null || dish.missing ? null : Math.round(Number(dish.recipe_cost));
+                const percent = foodCostPercent(cost, selling);
+                const level = foodCostLevel(percent);
+                const heading = index === 0 || shown[index - 1].category !== dish.category;
+                return [
+                  heading ? <tr key={`c-${dish.product_id}`} className="fi-group-row"><th colSpan={canSeeCost ? 6 : 2}>{dish.category ?? "Chưa phân loại"}</th></tr> : null,
+                  <tr key={dish.product_id}>
+                    <td><Link className="fi-link" href={`/dashboard/stock/recipes/dishes/${dish.product_id}`}>{dish.name}</Link>{dish.status !== "active" && <small>Nháp</small>}</td>
+                    <td>{dish.recipe_id ? <>{dish.lines} nguyên liệu{Number(dish.missing) > 0 && canSeeCost && <small className="st-diff-minus">Thiếu giá {dish.missing} dòng</small>}
+                      <small>Phiên bản {dish.version} · {formatTime(dish.updated_at)}</small></> : <small>Chưa có</small>}</td>
+                    {canSeeCost && <>
+                      <td className="is-num"><Money value={selling} /></td>
+                      <td className="is-num">{cost === null ? "—" : <Money value={cost} />}</td>
+                      <td className="is-num">{percent === null ? "—" : <span className={`st-food-cost is-${level}`}>{percent.toLocaleString("vi-VN")}%<small>{level ? levelText[level] : ""}</small></span>}</td>
+                      <td>{dish.method === "recipe" ? <span className="fi-tag">Theo công thức</span>
+                        : dish.unit_cost_vnd !== null ? <>Nhập tay <Money value={Number(dish.unit_cost_vnd)} /></> : <small>Chưa có</small>}</td>
+                    </>}
+                  </tr>,
+                ];
+              })}</tbody>
+            </table></div>
+          ) : (
+            <div className="fi-empty">{dishes.length ? <><b>Món nào cũng đã có công thức</b><p>Mở từng món để xem hoặc sửa định lượng.</p></>
+              : <><b>Quán chưa có món nào</b><p>Thêm món vào thực đơn trước, rồi quay lại ghi công thức.</p><Link className="fi-button" href="/dashboard/menu">Đến thực đơn</Link></>}</div>
+          )}
+        </section>
+      ) : (
+        <section className="fi-card" aria-label="Bán thành phẩm">
+          {recipeOptions?.error && <p className="admin-error" role="alert">Chưa tải được danh sách nguyên liệu cho công thức.</p>}
+          {overview.preps.length ? (
+            <div className="fi-table-wrap"><table className="fi-table">
+              <thead><tr><th>Bán thành phẩm</th><th className="is-num">Sản lượng mỗi mẻ</th><th className="is-num">Nguyên liệu</th><th className="is-num">Dùng trong</th>
+                {canSeeCost && <><th className="is-num">Giá vốn 1 mẻ</th><th className="is-num">Giá vốn 1 đơn vị</th></>}</tr></thead>
+              <tbody>{overview.preps.map((prep) => (
+                <tr key={prep.id}>
+                  <td><Link className="fi-link" href={`/dashboard/stock/recipes/preps/${prep.id}`}>{prep.name}</Link>{!prep.active && <small>Ngừng dùng</small>}</td>
+                  <td className="is-num">{formatQuantity(prep.yield_qty)} {prep.yield_unit}</td>
+                  <td className="is-num">{prep.lines}</td>
+                  <td className="is-num">{prep.used_in ? `${prep.used_in} công thức` : "—"}</td>
+                  {canSeeCost && <>
+                    <td className="is-num">{prep.missing ? <span className="st-diff-minus">Thiếu giá</span> : <Money value={Math.round(Number(prep.batch_cost))} />}</td>
+                    <td className="is-num">{prep.missing ? "—" : <><Money value={Math.round(Number(prep.batch_cost) / Number(prep.yield_qty))} />/{prep.yield_unit}</>}</td>
+                  </>}
+                </tr>
+              ))}</tbody>
+            </table></div>
+          ) : (
+            <div className="fi-empty"><b>Chưa có bán thành phẩm nào</b>
+              <p>Ghi công thức cho những thứ bếp nấu theo mẻ (nước dùng, nước sốt) để món dùng lại, giá vốn tính đến từng nguyên liệu.</p>
+              <Link className="fi-button" href="/dashboard/stock/recipes?view=preps&add=1">+ Thêm bán thành phẩm</Link></div>
+          )}
+        </section>
+      )}
+    </main>
+  );
+}

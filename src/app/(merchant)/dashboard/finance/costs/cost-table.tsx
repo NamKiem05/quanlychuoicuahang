@@ -1,18 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { dishUnitMargin, formatMoneyInput, formatPercent, parseMoney } from "@/lib/finance";
 
 export type CostDish = {
   product_id: string; name: string; status: string; category: string | null;
   price_vnd: number; sale_price_vnd: number | null; unit_cost_vnd: number | null;
+  /** "recipe": the cost follows the dish's recipe in Stock and is not typed here. */
+  method: "direct" | "recipe" | null; has_recipe: boolean;
 };
 
 const statusLabels: Record<string, string> = { active: "Đang bán", draft: "Nháp" };
 
 /**
- * Dish cost table (method A: the cost typed directly). Shows the selling price (sale price while one
- * is set), the profit and margin per unit while typing; saved together with one button.
+ * Dish cost table. A typed cost (method A) is edited here; a dish costed from its recipe (method B,
+ * Stock › Công thức) is shown read-only with a link to the recipe. Shows the selling price (sale price
+ * while one is set), the profit and margin per unit while typing; saved together with one button.
  */
 export default function CostTable({ dishes }: { dishes: CostDish[] }) {
   const [typed, setTyped] = useState<Record<string, string>>(() =>
@@ -61,7 +65,10 @@ export default function CostTable({ dishes }: { dishes: CostDish[] }) {
               <tr key={dish.product_id} hidden={!visible}>
                 <td><b>{dish.name}</b>{dish.status !== "active" && <small>{statusLabels[dish.status] ?? dish.status}</small>}</td>
                 <td className="is-num">{unit.selling.toLocaleString("vi-VN")} đ{unit.selling !== Number(dish.price_vnd) && <small>Giá gốc {Number(dish.price_vnd).toLocaleString("vi-VN")} đ</small>}</td>
-                <td className="is-num">
+                <td className="is-num">{dish.method === "recipe" ? <>
+                  {dish.unit_cost_vnd === null ? "—" : `${Number(dish.unit_cost_vnd).toLocaleString("vi-VN")} đ`}
+                  <small><Link className="fi-link" href={`/dashboard/stock/recipes/dishes/${dish.product_id}`}>Theo công thức</Link></small>
+                </> : <>
                   <input type="hidden" name={`was_${dish.product_id}`} value={dish.unit_cost_vnd === null ? "" : String(dish.unit_cost_vnd)} />
                   <span className="fi-money-input is-compact">
                     <input name={`cost_${dish.product_id}`} inputMode="numeric" autoComplete="off" placeholder="Chưa nhập" value={text}
@@ -72,7 +79,8 @@ export default function CostTable({ dishes }: { dishes: CostDish[] }) {
                       }} />
                     <span aria-hidden="true">đ</span>
                   </span>
-                </td>
+                  {dish.has_recipe && <small><Link className="fi-link" href={`/dashboard/stock/recipes/dishes/${dish.product_id}`}>Có công thức</Link></small>}
+                </>}</td>
                 <td className="is-num">{unit.profit === null ? <small>—</small> : `${unit.profit.toLocaleString("vi-VN")} đ`}</td>
                 <td className="is-num">{formatPercent(unit.margin)}</td>
               </tr>,

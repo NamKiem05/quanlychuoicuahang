@@ -54,6 +54,7 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/dashboard/stock/receipts", label: "Nhập kho", icon: "arrowDown", foodOnly: true, planFeature: "inventory" },
     { href: "/dashboard/stock/issues", label: "Xuất kho", icon: "arrowUp", foodOnly: true, planFeature: "inventory" },
     { href: "/dashboard/stock/counts", label: "Kiểm kê", icon: "layers", foodOnly: true, planFeature: "inventory" },
+    { href: "/dashboard/stock/recipes", label: "Công thức món", icon: "menu", foodOnly: true, planFeature: "inventory" },
     { href: "/dashboard/stock/suppliers", label: "Nhà cung cấp", icon: "delivery", foodOnly: true, planFeature: "inventory" },
     { href: "/dashboard/stock/history", label: "Lịch sử kho", icon: "history", foodOnly: true, planFeature: "inventory" },
   ] },

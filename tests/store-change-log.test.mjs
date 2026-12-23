@@ -32,3 +32,10 @@ test("stock rows read in plain words", () => {
   assert.deepEqual(ownerChangeLines("inventory_ingredients", "update", { reference_price_vnd: { old: 120000, new: 150000 } }),
     [{ label: "Giá mua tham khảo", from: "120.000đ", to: "150.000đ" }]);
 });
+
+test("recipe rows read in plain words", () => {
+  assert.equal(ownerChangeValue("inventory_recipes", "kind", "prep"), "Bán thành phẩm");
+  assert.equal(ownerChangeValue("product_costs", "method", "recipe"), "Theo công thức");
+  assert.deepEqual(ownerChangeLines("inventory_recipes", "update", { yield_qty: { old: 10, new: 20 } }),
+    [{ label: "Sản lượng mỗi mẻ", from: "10", to: "20" }]);
+});
