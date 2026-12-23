@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatVnd, periodLabel, periodPresets, periodQuery, type Period, type PeriodPreset } from "@/lib/finance";
+import PageGuideButton from "../page-guide";
 import "./finance.css";
 
 const tabs = [
@@ -20,7 +21,10 @@ export function FinanceHeader({ title, description, active, period, actions }: {
     <>
       <header className="fi-head">
         <div>
-          <span className="fi-kicker">Tài chính{period ? ` · ${periodLabel(period)}` : ""}</span>
+          <div className="fi-kicker-row">
+            <span className="fi-kicker">Tài chính{period ? ` · ${periodLabel(period)}` : ""}</span>
+            <PageGuideButton page={active} />
+          </div>
           <h1>{title}</h1>
           <p>{description}</p>
         </div>

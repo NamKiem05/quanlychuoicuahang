@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatQuantity, stockLevel, stockLevelLabels } from "@/lib/inventory";
+import PageGuideButton from "../page-guide";
 import "../finance/finance.css";
 import "./stock.css";
 
@@ -29,7 +30,10 @@ export function StockHeader({ title, description, active, actions, back }: {
     <>
       <header className="fi-head">
         <div>
-          {back ? <Link className="st-back" href={back.href}>← {back.label}</Link> : <span className="fi-kicker">Kho nguyên liệu</span>}
+          <div className="fi-kicker-row">
+            {back ? <Link className="st-back" href={back.href}>← {back.label}</Link> : <span className="fi-kicker">Kho nguyên liệu</span>}
+            <PageGuideButton page={active} />
+          </div>
           <h1>{title}</h1>
           <p>{description}</p>
         </div>
