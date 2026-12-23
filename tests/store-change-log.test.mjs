@@ -39,3 +39,7 @@ test("recipe rows read in plain words", () => {
   assert.deepEqual(ownerChangeLines("inventory_recipes", "update", { yield_qty: { old: 10, new: 20 } }),
     [{ label: "Sản lượng mỗi mẻ", from: "10", to: "20" }]);
 });
+
+test("the sales switch reads in plain words", () => {
+  assert.equal(ownerChangeLines("inventory_warehouses", "update", { sales_since: { old: null, new: "2026-12-24T01:00:00+00:00" } })[0].label, "Tự trừ kho theo đơn từ");
+});

@@ -8,6 +8,7 @@
 .st-level.is-ok { background: #ecfdf3; color: #166534; }
 .st-level.is-low { background: #fffbeb; color: #92400e; }
 .st-level.is-out { background: #fef2f2; color: #b91c1c; }
+.st-level.is-negative { background: #b91c1c; color: #fff; }
 .st-status { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 650; white-space: nowrap; }
 .st-status.is-draft { background: #fffbeb; color: #92400e; }
 .st-status.is-confirmed { background: #ecfdf3; color: #166534; }
@@ -243,3 +244,12 @@
   .st-danger-zone { justify-content: stretch; }
   .st-danger-zone > * { flex: 1 1 140px; }
 }
+
+/* Stock follows sales: the switch card on the overview and the sales page. */
+.st-sales-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.st-sales-head > div { flex: 1 1 420px; min-width: 0; }
+.st-sales-head .fi-card-title { margin-bottom: 6px; }
+.st-sales-head .fi-note { max-width: 760px; margin: 0; }
+.st-sales-facts { display: grid; gap: 6px; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--fi-hair); list-style: none; font-size: 14px; }
+.st-sales-facts .is-warning { color: #92400e; }
+.st-sales-failed { margin: 14px 0 0; }

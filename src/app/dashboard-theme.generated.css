@@ -2393,6 +2393,7 @@ html[data-theme="dark"] .admin-platform-shell .st-kind:hover .st-kind-body { bor
 html[data-theme="dark"] .admin-platform-shell .st-food-cost.is-ok { color: #abf1c5; }
 html[data-theme="dark"] .admin-platform-shell .st-food-cost.is-watch { color: #f6bf95; }
 html[data-theme="dark"] .admin-platform-shell .st-food-cost.is-high { color: #ef9292; }
+html[data-theme="dark"] .admin-platform-shell .st-sales-facts .is-warning { color: #f6c1a1; }
 
 /* src/app/(merchant)/dashboard/menu/import/menu-import.css */
 html[data-theme="dark"] .admin-platform-shell .mi-page { --mi-ink: #d0dbed; --mi-muted: #a6b5cf; --mi-line: #2b3a4f; }

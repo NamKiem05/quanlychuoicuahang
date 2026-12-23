@@ -62,6 +62,8 @@ const columnLabels: Record<string, string> = {
   total_value: "Giá trị xuất", is_default: "Kho mặc định", confirmed_at: "Xác nhận lúc",
   // Recipes (202612240001).
   yield_qty: "Sản lượng mỗi mẻ", yield_unit: "Đơn vị sản lượng", version: "Phiên bản",
+  // Stock follows sales (202612240002).
+  sales_since: "Tự trừ kho theo đơn từ",
 };
 export const columnLabel = (column: string) => columnLabels[column] ?? column;
 

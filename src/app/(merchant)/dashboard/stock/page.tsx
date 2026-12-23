@@ -1,23 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Toast from "@/components/ui/toast";
 import { daysUntil, formatQuantity, movementKinds, isMovementKind } from "@/lib/inventory";
 import { vietnamDay } from "@/lib/finance";
 import { requireStockPage, stockErrorText, stockFailure, stockNotices } from "./stock-data";
-import { LevelBadge, Money, Qty, StockError, StockHeader, StockNotice, formatDay, formatTime } from "./stock-ui";
+import { LevelBadge, Money, Qty, StockError, StockHeader, StockNotice, formatDay, formatTime, stockMessages } from "./stock-ui";
+import { SalesCard, salesMessage, type SalesState } from "./sales/sales-ui";
 
 export const metadata: Metadata = { title: "Tổng quan kho | GrowDesk" };
 
 type Overview = {
-  can_see_cost: boolean; ingredients: number; low: number; out: number; expiring: number; expired: number; value: number | null; drafts: number;
+  can_see_cost: boolean; ingredients: number; low: number; out: number; negative: number; sales: SalesState; expiring: number; expired: number; value: number | null; drafts: number;
   alerts: { id: string; code: string; name: string; base_unit: string; qty: number; min_stock: number }[];
   lots: { ingredient_id: string; name: string; base_unit: string; expiry_date: string; qty: number }[];
   recent: { id: number; kind: string; occurred_on: string; created_at: string; qty_delta: number; name: string; base_unit: string; value_delta: number | null; document: string | null }[];
 };
 
-export default async function StockOverviewPage() {
+export default async function StockOverviewPage({ searchParams }: { searchParams: Promise<{ message?: string; posted?: string; left?: string }> }) {
   const access = await requireStockPage("/dashboard/stock");
   if (access.status !== "ok") return <StockNotice {...stockNotices[access.status]} />;
-  const { context: { supabase }, store } = access;
+  const { context: { supabase }, store, isOwner } = access;
+  const query = await searchParams;
+  const notice = salesMessage(query) ?? stockMessages[query.message ?? ""];
   const actions = <>
     <Link className="fi-button" href="/dashboard/stock/receipts?add=1">+ Nhập kho</Link>
     <Link className="fi-button is-ghost" href="/dashboard/stock/issues?add=1">Xuất kho</Link>
@@ -50,6 +54,7 @@ export default async function StockOverviewPage() {
   return (
     <main className="admin-content fi-page">
       {header}
+      {notice && <Toast message={notice.text} variant={notice.tone} />}
       {Number(view.drafts) > 0 && (
         <p className="fi-warning">Có {view.drafts} phiếu nhập hoặc phiếu kiểm kê đang ở dạng nháp, chưa tính vào tồn kho.
           <Link href="/dashboard/stock/receipts?status=draft">Xem phiếu nháp</Link></p>
@@ -60,7 +65,7 @@ export default async function StockOverviewPage() {
         <article className="fi-kpi"><span>Sắp hết</span><strong>{formatQuantity(view.low)}</strong>
           <small><Link className="fi-link" href="/dashboard/stock/ingredients?filter=low">Dưới mức tối thiểu</Link></small></article>
         <article className="fi-kpi"><span>Hết hàng</span><strong>{formatQuantity(view.out)}</strong>
-          <small><Link className="fi-link" href="/dashboard/stock/ingredients?filter=out">Tồn bằng 0</Link></small></article>
+          <small><Link className="fi-link" href="/dashboard/stock/ingredients?filter=out">{Number(view.negative) > 0 ? `Trong đó ${view.negative} âm kho` : "Tồn bằng 0"}</Link></small></article>
         <article className="fi-kpi"><span>Lô hết hạn / sắp hết hạn</span><strong>{formatQuantity(view.expired)} / {formatQuantity(view.expiring)}</strong>
           <small>Sắp hết hạn: trong 3 ngày tới</small></article>
         {view.can_see_cost && (
@@ -68,6 +73,8 @@ export default async function StockOverviewPage() {
             <small>Theo giá vốn bình quân</small></article>
         )}
       </section>
+
+      <SalesCard sales={view.sales} isOwner={isOwner} back="overview" />
 
       <div className="st-grid">
         <section className="fi-card" aria-labelledby="st-alerts">
@@ -115,7 +122,7 @@ export default async function StockOverviewPage() {
               </tr>
             ))}</tbody>
           </table></div>
-        ) : <p className="fi-note">Chưa có lần nhập, xuất hay kiểm kê nào được xác nhận.</p>}
+        ) : <p className="fi-note">Chưa có lần nhập, xuất, kiểm kê hay bán hàng nào trừ kho.</p>}
         <Link className="fi-link" href="/dashboard/stock/history">Xem toàn bộ lịch sử kho →</Link>
       </section>
     </main>

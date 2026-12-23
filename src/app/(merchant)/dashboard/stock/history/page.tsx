@@ -15,7 +15,7 @@ type Row = {
   qty_delta: number; qty_after: number; unit_cost: number | null; value_delta: number | null; document_id: string; document: string | null; detail: string | null; created_by_name: string | null;
 };
 type List = { total: number; can_see_cost: boolean; value_in: number | null; value_out: number | null; rows: Row[] };
-const documentPath: Record<string, string> = { receipt: "receipts", issue: "issues", count: "counts" };
+const documentPath: Record<string, string> = { receipt: "receipts", issue: "issues", count: "counts", sale: "sales" };
 
 export default async function StockHistoryPage({ searchParams }: { searchParams: Promise<Search> }) {
   const access = await requireStockPage("/dashboard/stock/history");
@@ -33,7 +33,7 @@ export default async function StockHistoryPage({ searchParams }: { searchParams:
   };
 
   const header = <StockHeader title="Lịch sử kho" active="/dashboard/stock/history"
-    description="Mọi lần nhập, xuất và kiểm kê đã xác nhận, theo thứ tự thời gian. Sổ kho không sửa được: sai sót được điều chỉnh bằng chứng từ mới." />;
+    description="Mọi lần nhập, xuất, kiểm kê đã xác nhận và nguyên liệu trừ theo đơn bán, theo thứ tự thời gian. Sổ kho không sửa được: sai sót được điều chỉnh bằng chứng từ mới." />;
   const [listResult, { options }] = await Promise.all([
     supabase.rpc("inventory_transactions_list", {
       p_store: store.id, p_from: period.from, p_to: period.to, p_ingredient: ingredient || null, p_kind: kind || null,
@@ -52,7 +52,7 @@ export default async function StockHistoryPage({ searchParams }: { searchParams:
       {list.can_see_cost && (
         <section className="fi-kpis is-compact" aria-label="Giá trị nhập xuất trong kỳ">
           <article className="fi-kpi"><span>Giá trị vào kho</span><strong><Money value={Number(list.value_in ?? 0)} /></strong><small>Nhập kho và kiểm kê thừa</small></article>
-          <article className="fi-kpi"><span>Giá trị ra khỏi kho</span><strong><Money value={Number(list.value_out ?? 0)} /></strong><small>Xuất kho và kiểm kê thiếu</small></article>
+          <article className="fi-kpi"><span>Giá trị ra khỏi kho</span><strong><Money value={Number(list.value_out ?? 0)} /></strong><small>Bán hàng, xuất kho và kiểm kê thiếu</small></article>
           <article className="fi-kpi"><span>Số lần biến động</span><strong>{Number(list.total).toLocaleString("vi-VN")}</strong><small>Theo bộ lọc</small></article>
         </section>
       )}

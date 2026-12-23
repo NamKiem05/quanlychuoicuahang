@@ -19,7 +19,7 @@ export function isIssueKind(value: unknown): value is IssueKind {
   return typeof value === "string" && Object.hasOwn(issueKinds, value);
 }
 
-export const movementKinds = { receipt: "Nhập kho", issue: "Xuất kho", count: "Kiểm kê" } as const;
+export const movementKinds = { receipt: "Nhập kho", issue: "Xuất kho", count: "Kiểm kê", sale: "Bán hàng" } as const;
 export type MovementKind = keyof typeof movementKinds;
 export function isMovementKind(value: unknown): value is MovementKind {
   return typeof value === "string" && Object.hasOwn(movementKinds, value);
@@ -75,14 +75,15 @@ export function formatStock(qty: number, baseUnit: string, purchase?: { unit: st
   return `${base} (≈ ${formatQuantity(Math.round(qty / purchase.factor * 1000) / 1000)} ${purchase.unit})`;
 }
 
-export type StockLevel = "out" | "low" | "ok";
-/** Out when nothing is left, low at or under the minimum (when one is set). */
+export type StockLevel = "negative" | "out" | "low" | "ok";
+/** Negative when sales took more than the stock, out when nothing is left, low at or under the minimum (when one is set). */
 export function stockLevel(qty: number, minStock: number): StockLevel {
+  if (qty < 0) return "negative";
   if (!(qty > 0)) return "out";
   if (minStock > 0 && qty <= minStock) return "low";
   return "ok";
 }
-export const stockLevelLabels: Record<StockLevel, string> = { out: "Hết hàng", low: "Sắp hết", ok: "Đủ hàng" };
+export const stockLevelLabels: Record<StockLevel, string> = { negative: "Âm kho", out: "Hết hàng", low: "Sắp hết", ok: "Đủ hàng" };
 
 /** Days until an expiry date (negative when past), counted in Vietnam days. */
 export function daysUntil(expiry: string, today: string) {

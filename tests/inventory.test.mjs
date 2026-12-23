@@ -30,6 +30,7 @@ test("quantity and stock display", () => {
   assert.equal(formatStock(2500, "g", { unit: "kg", factor: 1000 }), "2.500 g (≈ 2,5 kg)");
   assert.equal(formatStock(30, "quả"), "30 quả");
   assert.equal(formatStock(0, "g", { unit: "kg", factor: 1000 }), "0 g");
+  assert.equal(stockLevel(-5, 100), "negative");
   assert.equal(stockLevel(0, 100), "out");
   assert.equal(stockLevel(100, 100), "low");
   assert.equal(stockLevel(101, 100), "ok");

@@ -13,7 +13,7 @@ const pageSize = 30;
 type Search = { q?: string; category?: string; filter?: string; page?: string; message?: string; add?: string };
 type Row = {
   id: string; code: string; name: string; category: string; image_path: string | null; base_unit: string; purchase_unit: string | null;
-  purchase_factor: number | null; min_stock: number; active: boolean; qty: number; reference_price: number | null; average_cost: number | null; value: number | null;
+  purchase_factor: number | null; min_stock: number; active: boolean; qty: number; reserved?: number; reference_price: number | null; average_cost: number | null; value: number | null;
 };
 type List = { total: number; categories: string[]; counts: Record<"active" | "inactive" | "low" | "out", number>; can_see_cost: boolean; rows: Row[] };
 
@@ -97,7 +97,8 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
                   <div><Link href={`/dashboard/stock/ingredients/${row.id}`}>{row.name}</Link>
                     <span className="st-code">{row.code}{row.purchase_unit && row.purchase_factor ? ` · 1 ${row.purchase_unit} = ${formatQuantity(row.purchase_factor)} ${row.base_unit}` : ""}</span></div></div></td>
                 <td>{row.category ? <span className="fi-tag">{row.category}</span> : <small>—</small>}</td>
-                <td className="is-num"><Qty value={Number(row.qty)} unit={row.base_unit} /></td>
+                <td className="is-num"><Qty value={Number(row.qty)} unit={row.base_unit} />
+                  {Number(row.reserved ?? 0) > 0 && <small>Giữ chỗ {formatQuantity(Number(row.reserved))} · Khả dụng {formatQuantity(Number(row.qty) - Number(row.reserved))} {row.base_unit}</small>}</td>
                 <td className="is-num">{Number(row.min_stock) > 0 ? <Qty value={Number(row.min_stock)} unit={row.base_unit} /> : <small>—</small>}</td>
                 <td>{row.active ? <LevelBadge qty={Number(row.qty)} minStock={Number(row.min_stock)} /> : <span className="st-status is-cancelled">Ngừng dùng</span>}</td>
                 {list.can_see_cost && <>

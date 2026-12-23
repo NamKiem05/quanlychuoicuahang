@@ -13,6 +13,7 @@ const tabs = [
   { href: "/dashboard/stock/issues", label: "Xuất kho" },
   { href: "/dashboard/stock/counts", label: "Kiểm kê" },
   { href: "/dashboard/stock/recipes", label: "Công thức" },
+  { href: "/dashboard/stock/sales", label: "Bán hàng" },
   { href: "/dashboard/stock/suppliers", label: "Nhà cung cấp" },
   { href: "/dashboard/stock/history", label: "Lịch sử kho" },
 ] as const;
@@ -62,7 +63,7 @@ export function Qty({ value, unit, signed }: { value: number; unit: string; sign
 /** Stock level as a word with a mark (never colour alone). */
 export function LevelBadge({ qty, minStock }: { qty: number; minStock: number }) {
   const level = stockLevel(qty, minStock);
-  return <span className={`st-level is-${level}`}><span aria-hidden="true">{level === "ok" ? "●" : level === "low" ? "▲" : "■"}</span>{stockLevelLabels[level]}</span>;
+  return <span className={`st-level is-${level}`}><span aria-hidden="true">{level === "ok" ? "●" : level === "low" ? "▲" : level === "negative" ? "▼" : "■"}</span>{stockLevelLabels[level]}</span>;
 }
 
 /** A thumbnail of the ingredient picture, or its first letter. */
