@@ -4,6 +4,7 @@
  */
 import { columnLabel, formatChangeValue } from "./security/data-change-labels.ts";
 import { staffRoleLabels } from "./store-permissions.ts";
+import { expenseCategories } from "./finance.ts";
 
 export const ownerChangeGroups = {
   "": "Tất cả",
@@ -12,6 +13,7 @@ export const ownerChangeGroups = {
   store: "Cấu hình quán",
   staff: "Nhân viên",
   promotions: "Mã khuyến mãi",
+  finance: "Tài chính",
 } as const;
 export type OwnerChangeGroup = keyof typeof ownerChangeGroups;
 
@@ -25,6 +27,9 @@ export const ownerTableLabels: Record<string, string> = {
   stores: "Thông tin quán",
   store_members: "Nhân viên",
   store_staff_invitations: "Lời mời nhân viên",
+  product_costs: "Giá vốn món",
+  store_expenses: "Khoản chi",
+  order_adjustments: "Hoàn tiền đơn",
 };
 
 /** Verb of the row: adding a staff member reads "Thêm", an invitation "Mời"… */
@@ -51,6 +56,9 @@ const valueNames: Record<string, Record<string, string>> = {
   role: { owner: "Chủ cửa hàng", staff: "Nhân viên" },
   discount_type: { percent: "Giảm theo %", fixed: "Giảm số tiền" },
   selection_mode: { single: "Chọn một", multiple: "Chọn nhiều" },
+  category: expenseCategories,
+  method: { direct: "Nhập trực tiếp", recipe: "Từ nguyên liệu" },
+  kind: { refund: "Hoàn tiền" },
   storefront_style: { original: "Nguyên bản", modern: "Hiện đại", cozy: "Ấm cúng", minimal: "Tối giản", bold: "Nổi bật", fresh: "Tươi mới", classic: "Cổ điển" },
 };
 const imageColumns = new Set(["image_url", "logo_url", "banner_url", "banner_urls", "favicon_url"]);

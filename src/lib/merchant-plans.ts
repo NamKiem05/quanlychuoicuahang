@@ -13,6 +13,7 @@ export const planFeatures = [
   { id: "cash_shifts", label: "Đối soát ca và quản lý ca" },
   { id: "customers", label: "Quản lý khách hàng" },
   { id: "ai_menu_import", label: "Đọc thực đơn từ ảnh" },
+  { id: "finance", label: "Quản lý lợi nhuận" },
 ] as const;
 export type PlanFeature = (typeof planFeatures)[number]["id"];
 export const allPlanFeatures: PlanFeature[] = planFeatures.map((feature) => feature.id);

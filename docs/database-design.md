@@ -103,6 +103,26 @@ Khách chỉ gửi yêu cầu hủy khi đơn đang chờ xác nhận hoặc đ�
 - Thống kê bán hàng, lượt xem và yêu thích được tính lại định kỳ bằng pg_cron, không tính lúc khách mở app. Yêu thích, quán đã xem và sự kiện của khách chỉ chủ tài khoản đọc được.
 - Trang quản lý trên web: **Quản lý nội dung → Trang chủ app khách hàng** (`/admin/content/mobile-home`).
 
+## Quản lý lợi nhuận (migration 202612230001)
+
+Chỉ chủ quán, gói có tính năng `finance` (Gói Nâng cao). Trình duyệt không đọc/ghi trực tiếp bảng nào; mọi thao tác qua RPC `finance_*` (SECURITY DEFINER, `search_path = ''`, kiểm tra `finance_can_access`).
+
+| Bảng | Dùng để lưu |
+| --- | --- |
+| `financial_entries` | Sổ ghi nhận doanh thu (ledger): mỗi dòng là phần chênh lệch của một dòng món hoặc của cả đơn (số đơn, phí giao, phần làm tròn hoàn tiền). Không sửa được (trigger chặn UPDATE) |
+| `product_costs` / `product_cost_history` | Giá vốn hiện tại của mỗi món và lịch sử thay đổi |
+| `store_expenses` | Chi phí vận hành: tên, số tiền, 10 danh mục cố định, ngày phát sinh, ghi chú, ảnh hóa đơn (bucket riêng tư `store-finance-receipts`; policy đọc/tải/xóa sửa ở migration 202612230002 để đọc đúng `objects.name`) |
+| `order_adjustments` | Hoàn tiền (toàn phần/một phần) cho đơn đã hoàn tất; `request_key` chống ghi trùng |
+| `finance_resync_queue` | Đơn ghi sổ bị lỗi, cron `growdesk-finance-resync` thử lại mỗi 10 phút |
+
+- **Khi nào ghi nhận:** đơn `status = completed` **và** `payment_status = paid`. Tạo đơn, xác nhận, hay chỉ thanh toán trước đều chưa ghi gì.
+- **Chống ghi trùng:** `finance_post_order()` tính giá trị đúng hiện tại của đơn rồi chỉ ghi phần chênh lệch với sổ (khóa advisory theo đơn). Chạy lại nhiều lần không thêm dòng.
+- **Hủy/hoàn tiền:** thêm dòng âm, ghi vào ngày xảy ra; ngày đã chốt giữ nguyên số liệu.
+- **Giá vốn:** chụp vào sổ lúc ghi nhận đơn; đổi giá vốn sau không làm sai báo cáo cũ. Món bán khi chưa có giá vốn được đếm `uncosted_qty`; `finance_fill_missing_costs()` bù lại theo đúng ngày bán.
+- **Công thức:** Doanh thu = tiền món − giảm giá quán chịu − hoàn tiền + phí giao; Lợi nhuận gộp = Doanh thu − Giá vốn; Lợi nhuận ròng ước tính = Lợi nhuận gộp − Chi phí vận hành trong kỳ. Voucher do GrowDesk tài trợ (`settlement_sponsored`) không tính là quán chịu.
+- **Báo cáo:** `finance_summary`, `finance_dishes`, `finance_expenses` tổng hợp ngay trong database theo index `(store_id, business_date)`; không có bảng tổng hợp riêng nên không cần đồng bộ. `finance_reconcile()` đối chiếu sổ với đơn và ghi lại đơn lệch.
+- **Audit:** `product_costs`, `store_expenses`, `order_adjustments` gắn trigger `audit_data_change`; chủ quán xem ở Lịch sử thay đổi → nhóm Tài chính.
+
 ## Chưa thuộc MVP hiện tại
 
 Tích hợp đơn vị giao hàng, định tuyến theo đường phố, tồn kho nhiều chi nhánh và đánh giá cấp cửa hàng có thể bổ sung sau khi luồng đặt hàng cơ bản ổn định.

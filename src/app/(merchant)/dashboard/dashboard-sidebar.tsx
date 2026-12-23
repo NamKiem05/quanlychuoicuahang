@@ -39,6 +39,14 @@ const groups: { label: string; items: MenuItem[] }[] = [
     // Money of the store: owner only (themePermissions is null for the owner).
     { href: "/dashboard/end-of-day", label: "Báo cáo cuối ngày", icon: "chart", ownerOnly: true },
   ] },
+  // Profit management (202612230001): costs, expenses and profit of the store, owner only.
+  { label: "Tài chính", items: [
+    { href: "/dashboard/finance", label: "Tổng quan tài chính", icon: "pulse", ownerOnly: true, planFeature: "finance" },
+    { href: "/dashboard/finance/expenses", label: "Chi phí", icon: "payment", ownerOnly: true, planFeature: "finance" },
+    { href: "/dashboard/finance/costs", label: "Giá vốn món", icon: "box", ownerOnly: true, planFeature: "finance" },
+    { href: "/dashboard/finance/dishes", label: "Lợi nhuận món", icon: "chart", ownerOnly: true, planFeature: "finance" },
+    { href: "/dashboard/finance/reports", label: "Báo cáo tài chính", icon: "pages", ownerOnly: true, planFeature: "finance" },
+  ] },
   { label: "Khách hàng & marketing", items: [
     { href: "/dashboard/customers", label: "Khách hàng", icon: "accounts", planFeature: "customers" },
     { href: "/dashboard/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },

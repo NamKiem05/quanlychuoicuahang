@@ -1,0 +1,93 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { formatVnd, periodLabel, periodPresets, periodQuery, type Period, type PeriodPreset } from "@/lib/finance";
+import "./finance.css";
+
+const tabs = [
+  { href: "/dashboard/finance", label: "Tổng quan", keepPeriod: true },
+  { href: "/dashboard/finance/expenses", label: "Chi phí", keepPeriod: true },
+  { href: "/dashboard/finance/costs", label: "Giá vốn", keepPeriod: false },
+  { href: "/dashboard/finance/dishes", label: "Lợi nhuận món", keepPeriod: true },
+  { href: "/dashboard/finance/reports", label: "Báo cáo", keepPeriod: true },
+] as const;
+
+/** Page heading with the finance tabs; the period travels with the tabs that use one. */
+export function FinanceHeader({ title, description, active, period, actions }: {
+  title: string; description: string; active: (typeof tabs)[number]["href"]; period?: Period; actions?: ReactNode;
+}) {
+  const query = period ? `?${periodQuery(period)}` : "";
+  return (
+    <>
+      <header className="fi-head">
+        <div>
+          <span className="fi-kicker">Tài chính{period ? ` · ${periodLabel(period)}` : ""}</span>
+          <h1>{title}</h1>
+          <p>{description}</p>
+        </div>
+        {actions && <div className="fi-head-actions">{actions}</div>}
+      </header>
+      <nav className="fi-tabs" aria-label="Quản lý tài chính">
+        {tabs.map((tab) => (
+          <Link key={tab.href} href={`${tab.href}${tab.keepPeriod ? query : ""}`} aria-current={tab.href === active ? "page" : undefined}>{tab.label}</Link>
+        ))}
+      </nav>
+    </>
+  );
+}
+
+/** Preset chips and a custom range, as a GET form (the page reads them from the URL). */
+export function PeriodFilter({ period, action, presets, hidden }: {
+  period: Period; action: string; presets?: readonly PeriodPreset[]; hidden?: Record<string, string>;
+}) {
+  const shown = (presets ?? (Object.keys(periodPresets) as PeriodPreset[])).filter((preset) => preset !== "custom");
+  const extra = hidden ? Object.entries(hidden).filter(([, value]) => value) : [];
+  const link = (preset: PeriodPreset) => `${action}?${new URLSearchParams([["period", preset], ...extra]).toString()}`;
+  return (
+    <section className="fi-period" aria-label="Khoảng thời gian">
+      <div className="fi-chips">
+        {shown.map((preset) => (
+          <Link key={preset} href={link(preset)} className="fi-chip" aria-current={period.preset === preset ? "true" : undefined}>{periodPresets[preset]}</Link>
+        ))}
+      </div>
+      <form method="get" action={action} className="fi-range">
+        <input type="hidden" name="period" value="custom" />
+        {extra.map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
+        <label><span>Từ ngày</span><input type="date" name="from" defaultValue={period.from} max={period.today} required /></label>
+        <label><span>Đến ngày</span><input type="date" name="to" defaultValue={period.to} max={period.today} required /></label>
+        <button type="submit" className="fi-button is-ghost">Xem</button>
+      </form>
+    </section>
+  );
+}
+
+/** Staff, or a database problem: the page has nothing else to show. */
+export function FinanceNotice({ title, text }: { title: string; text: string }) {
+  return (
+    <main className="admin-content fi-page">
+      <div className="fi-blocked" role="alert"><b>{title}</b><p>{text}</p><Link href="/dashboard">← Về tổng quan</Link></div>
+    </main>
+  );
+}
+
+export const ownerOnlyNotice = {
+  title: "Chỉ chủ quán xem được số liệu tài chính",
+  text: "Doanh thu, giá vốn, chi phí và lợi nhuận là thông tin riêng của chủ quán. Hãy liên hệ chủ quán nếu bạn cần số liệu.",
+};
+
+/** Previous / next page links. */
+export function Pager({ page, pages, total, unit, href }: { page: number; pages: number; total: number; unit: string; href: (page: number) => string }) {
+  if (pages <= 1) return null;
+  return (
+    <nav className="fi-pages" aria-label="Phân trang">
+      {page > 1 ? <Link href={href(page - 1)}>← Trước</Link> : <span aria-disabled="true">← Trước</span>}
+      <span>Trang {page} / {pages} · {total.toLocaleString("vi-VN")} {unit}</span>
+      {page < pages ? <Link href={href(page + 1)}>Sau →</Link> : <span aria-disabled="true">Sau →</span>}
+    </nav>
+  );
+}
+
+/** Money with a sign colour only for losses (text stays in the text colours otherwise). */
+export function Money({ value, signed }: { value: number; signed?: boolean }) {
+  const text = `${signed && value > 0 ? "+" : ""}${formatVnd(value)}`;
+  return <span className={value < 0 ? "fi-money is-loss" : "fi-money"}>{text}</span>;
+}

@@ -1,30 +1,10 @@
 import { monitorRoute } from "@/lib/monitoring/collector";
 import { fulfillmentLabels, paymentGroupLabels, paymentKey, paymentMethods } from "@/lib/day-report";
+import { downloadHeaders, sheet, workbook } from "@/lib/spreadsheet-xml";
 import { loadDayReport } from "../report-data";
 
-type Cell = string | number;
 const methodLabels: Record<string, string> = Object.fromEntries(paymentMethods.map((method) => [method.key, method.label]));
 const clock = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" });
-
-function escapeXml(value: unknown) {
-  return String(value ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-}
-/** Text that Excel would read as a formula is prefixed, so a customer name cannot run anything. */
-function safeText(value: string) {
-  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-}
-function cell(value: Cell, style?: string) {
-  const type = typeof value === "number" ? "Number" : "String";
-  return `<Cell${style ? ` ss:StyleID="${style}"` : ""}><Data ss:Type="${type}">${escapeXml(typeof value === "string" ? safeText(value) : value)}</Data></Cell>`;
-}
-function sheet(name: string, header: string[], rows: Cell[][], total?: Cell[]) {
-  const body = rows.map((row) => `<Row>${row.map((value) => cell(value, typeof value === "number" ? "money" : undefined)).join("")}</Row>`).join("");
-  return `<Worksheet ss:Name="${escapeXml(name)}"><Table>`
-    + `<Row>${header.map((label) => cell(label, "head")).join("")}</Row>${body}`
-    + (total ? `<Row>${total.map((value) => cell(value, "total")).join("")}</Row>` : "")
-    + `</Table></Worksheet>`;
-}
 
 async function handle(request: Request) {
   const result = await loadDayReport(new URL(request.url).searchParams.get("date") ?? undefined);
@@ -66,18 +46,9 @@ async function handle(request: Request) {
       methodLabels[paymentKey(order)] ?? order.payment_method, Number(order.subtotal_vnd), Number(order.discount_vnd), Number(order.delivery_fee_vnd), Number(order.total_vnd)]),
     ["Tổng", "", "", "", "", "", report.discount, report.deliveryFees, report.total.amount]);
 
-  const styles = `<Styles><Style ss:ID="head"><Font ss:Bold="1"/><Interior ss:Color="#E8F1FF" ss:Pattern="Solid"/></Style>`
-    + `<Style ss:ID="money"><NumberFormat ss:Format="#,##0"/></Style>`
-    + `<Style ss:ID="total"><Font ss:Bold="1"/><NumberFormat ss:Format="#,##0"/></Style></Styles>`;
-  const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>`
-    + `<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">`
-    + styles + summary + shifts + methods + hours + dishes + orders + `</Workbook>`;
-  return new Response(xml, { headers: {
-    "Content-Type": "application/vnd.ms-excel; charset=utf-8",
-    "Content-Disposition": `attachment; filename="bao-cao-cuoi-ngay-${day.day}.xls"`,
-    "Cache-Control": "private, no-store",
-    "X-Content-Type-Options": "nosniff",
-  } });
+  return new Response(workbook([summary, shifts, methods, hours, dishes, orders]), {
+    headers: downloadHeaders("application/vnd.ms-excel; charset=utf-8", `bao-cao-cuoi-ngay-${day.day}.xls`),
+  });
 }
 
 export const GET = monitorRoute("/dashboard/end-of-day/export", "GET", handle);

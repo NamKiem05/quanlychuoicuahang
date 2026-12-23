@@ -368,3 +368,8 @@ html[data-theme="dark"] .merchant-dashboard-shell .order-notification-popover fo
 html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch-text b { color: #0f172a !important; }
 html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch-text small { color: #64748b !important; }
 html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch > button.order-push-switch-track:not([aria-checked="true"]) { background: #cbd5e1 !important; }
+
+/* Finance (/dashboard/finance): chart series stepped for the dark surface (validated: CVD ΔE 12.8, all ≥ 3:1). */
+html[data-theme="dark"] .admin-platform-shell .fi-page { --fi-series-1: #338ced; --fi-series-2: #e76624; --fi-series-3: #00a888; --fi-bar: #4f8fe6; --fi-faint: #64748b; --fi-blue: #6aa3ff; --fi-blue-deep: #8ab4ff; }
+html[data-theme="dark"] .admin-platform-shell .fi-page .fi-button:not(.is-ghost) { color: #0b1220; }
+html[data-theme="dark"] .admin-platform-shell .fi-page .fi-chip:is([aria-current="true"], [aria-pressed="true"]) { color: #8ab4ff; }

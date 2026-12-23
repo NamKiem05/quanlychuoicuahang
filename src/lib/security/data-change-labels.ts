@@ -53,6 +53,8 @@ const columnLabels: Record<string, string> = {
   platform_name: "Tên nền tảng", contact_email: "Email liên hệ", support_phone: "SĐT hỗ trợ", favicon_url: "Favicon",
   smtp_host: "Máy chủ SMTP", smtp_port: "Cổng SMTP", smtp_username: "Tài khoản SMTP", password_ciphertext: "Mật khẩu SMTP",
   sender_email: "Email gửi", sender_name: "Tên người gửi", sepay_enabled: "SePay", vnpay_enabled: "VNPay",
+  unit_cost_vnd: "Giá vốn", method: "Cách tính giá vốn", title: "Tên khoản chi", category: "Danh mục", spent_on: "Ngày phát sinh",
+  note: "Ghi chú", reason: "Lý do", kind: "Loại",
 };
 export const columnLabel = (column: string) => columnLabels[column] ?? column;
 
