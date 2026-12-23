@@ -27,39 +27,28 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/dashboard/orders", label: "Lịch sử đơn hàng", icon: "history" },
     { label: "Đổi trả & khiếu nại", icon: "returns" },
   ] },
+  // Menu, then the ingredient stock (202612230003): owner, manager and kitchen (inventory.manage); money for the owner only.
+  // Only the everyday stock pages are listed; the others open from the tab bar inside the stock pages.
   { label: "Thực đơn & kho", items: [
     { href: "/dashboard/menu", label: "Quản lý sản phẩm", icon: "box" },
     { href: "/dashboard/brands", label: "Thương hiệu", hideForFood: true, icon: "promotions", feature: "retail" },
     { href: "/dashboard/inventory", label: "Kho hàng", hideForFood: true, icon: "warehouse", feature: "retail" },
+    { href: "/dashboard/stock", label: "Kho nguyên liệu", icon: "warehouse", foodOnly: true, planFeature: "inventory" },
+    { href: "/dashboard/stock/receipts", label: "Nhập kho", icon: "arrowDown", foodOnly: true, planFeature: "inventory" },
+    { href: "/dashboard/stock/counts", label: "Kiểm kê", icon: "layers", foodOnly: true, planFeature: "inventory" },
+    { href: "/dashboard/stock/recipes", label: "Công thức món", icon: "menu", foodOnly: true, planFeature: "inventory" },
   ] },
-  { label: "Ca & doanh thu", items: [
+  { label: "Ca & báo cáo", items: [
     { href: "/dashboard/cash-shift", label: "Đối soát ca", icon: "payment", foodOnly: true, planFeature: "cash_shifts" },
     // Who is in a shift, closing a forgotten shift, cash still to hand over (202612060009): owner only.
     { href: "/dashboard/shift-management", label: "Quản lý ca", icon: "calendar", ownerOnly: true, foodOnly: true, planFeature: "cash_shifts" },
     // Money of the store: owner only (themePermissions is null for the owner).
     { href: "/dashboard/end-of-day", label: "Báo cáo cuối ngày", icon: "chart", ownerOnly: true },
   ] },
-  // Profit management (202612230001): costs, expenses and profit of the store, owner only.
+  // Profit management (202612230001), owner only: the other finance pages open from the finance tab bar.
   { label: "Tài chính", items: [
     { href: "/dashboard/finance", label: "Tổng quan tài chính", icon: "pulse", ownerOnly: true, planFeature: "finance" },
     { href: "/dashboard/finance/expenses", label: "Chi phí", icon: "payment", ownerOnly: true, planFeature: "finance" },
-    { href: "/dashboard/finance/costs", label: "Giá vốn món", icon: "box", ownerOnly: true, planFeature: "finance" },
-    { href: "/dashboard/finance/dishes", label: "Lợi nhuận món", icon: "chart", ownerOnly: true, planFeature: "finance" },
-    { href: "/dashboard/finance/reports", label: "Báo cáo tài chính", icon: "pages", ownerOnly: true, planFeature: "finance" },
-  ] },
-  // Ingredient stock (202612230003): owner, manager and kitchen (inventory.manage); money for the owner only.
-  { label: "Kho nguyên liệu", items: [
-    { href: "/dashboard/stock", label: "Tổng quan kho", icon: "warehouse", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/ingredients", label: "Nguyên liệu", icon: "box", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/receipts", label: "Nhập kho", icon: "arrowDown", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/issues", label: "Xuất kho", icon: "arrowUp", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/transfers", label: "Điều chuyển kho", icon: "swap", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/counts", label: "Kiểm kê", icon: "layers", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/recipes", label: "Công thức món", icon: "menu", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/sales", label: "Bán hàng trừ kho", icon: "bag", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/suppliers", label: "Nhà cung cấp", icon: "delivery", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/history", label: "Lịch sử kho", icon: "history", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/warehouses", label: "Danh sách kho", icon: "folders", foodOnly: true, planFeature: "inventory" },
   ] },
   { label: "Khách hàng & marketing", items: [
     { href: "/dashboard/customers", label: "Khách hàng", icon: "accounts", planFeature: "customers" },
@@ -104,8 +93,20 @@ const items = groups.flatMap((group) => group.items);
 /** Phone dock, last item: the member's account (profile, with the password change one tap further). */
 const mobileAccountItem: MenuItem = { href: "/dashboard/account/profile", label: "Tài khoản", icon: "accounts" };
 
-/** Pages reached from elsewhere (the account menu), not from the sidebar. */
-const otherPageTitles: Record<string, string> = { "/dashboard/account": "Tài khoản" };
+/** Pages reached from elsewhere (the account menu, the stock and finance tab bars), not from the sidebar. */
+const otherPageTitles: Record<string, string> = {
+  "/dashboard/account": "Tài khoản",
+  "/dashboard/stock/ingredients": "Nguyên liệu",
+  "/dashboard/stock/issues": "Xuất kho",
+  "/dashboard/stock/transfers": "Điều chuyển kho",
+  "/dashboard/stock/sales": "Bán hàng trừ kho",
+  "/dashboard/stock/suppliers": "Nhà cung cấp",
+  "/dashboard/stock/history": "Lịch sử kho",
+  "/dashboard/stock/warehouses": "Danh sách kho",
+  "/dashboard/finance/costs": "Giá vốn món",
+  "/dashboard/finance/dishes": "Lợi nhuận món",
+  "/dashboard/finance/reports": "Báo cáo tài chính",
+};
 
 /**
  * Title of the dashboard page at pathname, for the header (page-title.tsx): the label of the menu
@@ -220,8 +221,12 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   const mobileMainItems = storeName ? mobileMainHrefs.map((href) => items.find((item) => item.href === href)!).filter((item) => inMvpScope(item) && canOpenDashboardPath(permissions, item.href!)).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Món ăn", icon: "menu" as const } : mode === "food" && item.href === "/dashboard/table-orders" ? { ...item, label: "Tại bàn" } : item.href === "/dashboard/online-orders" ? { ...item, label: "Online" } : item).concat(mobileAccountItem) : items.slice(0, 1);
   const menuGroups = visibleGroups.filter((group) => group.items.length);
 
+  const matches = (href: string) => href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  // Only the closest link is marked: on /dashboard/stock/receipts "Nhập kho", not also "Kho nguyên liệu".
+  const activeHref = menuGroups.flatMap((group) => group.items).reduce<string | null>((best, item) =>
+    item.href && matches(item.href) && (!best || item.href.length > best.length) ? item.href : best, null);
   function isActive(href: string) {
-    return href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+    return href === activeHref || (!menuGroups.some((group) => group.items.some((item) => item.href === href)) && matches(href));
   }
 
   function renderLink(item: MenuItem) {
