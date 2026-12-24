@@ -384,3 +384,8 @@ html[data-theme="dark"] .admin-platform-shell :is(.tables-page, .tables-print-pa
 
 /* Heading action links ("Xem website"…): the generic dark link colour above would paint the text blue on the blue fill. */
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content a.merchant-heading-action { color: var(--ui-primary-ink); }
+
+/* Overview head buttons are links: keep them out of the generic dark link colour. */
+html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content:is(.mo-page, :has(.mo-page)) a.mo-button:not(.is-ghost) { color: var(--ui-primary-ink); }
+html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content:is(.mo-page, :has(.mo-page)) a.mo-button.is-ghost { border-color: var(--dk-line-strong); background: var(--dk-surface); color: var(--dk-ink); }
+html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content:is(.mo-page, :has(.mo-page)) a.mo-button.is-ghost:hover { border-color: var(--ui-primary); color: var(--ui-primary); }

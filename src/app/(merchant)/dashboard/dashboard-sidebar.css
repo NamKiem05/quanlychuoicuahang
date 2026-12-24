@@ -27,7 +27,7 @@
     --sb-muted: #8190a6; /* 5.5:1 on --sb-bg (#0f172a) */
     --sb-icon: #94a3b8;
     --sb-hover: rgb(255 255 255 / 6%);
-    --sb-active: rgb(255 255 255 / 9%);
+    --sb-active: rgb(255 255 255 / 11%);
     --sb-accent: #3b82f6;
     width: 252px;
     padding: 14px 12px 12px;
@@ -62,7 +62,7 @@
   /* Menu items */
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link {
     gap: 10px; min-height: 36px; padding: 8px 10px;
-    border-radius: 8px; color: var(--sb-text);
+    border-radius: var(--ui-radius-control); color: var(--sb-text);
     font-size: 13.5px; font-weight: 500; line-height: 1.25;
     box-shadow: none;
     transition: background .12s, color .12s;
@@ -74,7 +74,7 @@
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link.active,
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link.active:hover {
     background: var(--sb-active); color: #fff; font-weight: 600;
-    box-shadow: inset 3px 0 0 var(--sb-accent);
+    box-shadow: none;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link.active .admin-sidebar-icon { color: #60a5fa; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link:focus-visible { outline: 2px solid #60a5fa; outline-offset: -2px; }
@@ -127,7 +127,7 @@
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar {
     right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); left: 10px;
     width: auto; padding: 5px;
-    border: 1px solid #e6ebf2; border-radius: 10px; background: #fff;
+    border: 1px solid #e6ebf2; border-radius: var(--ui-radius-card); background: #fff;
     box-shadow: var(--ui-shadow-sm);
     backdrop-filter: none;
   }
@@ -147,13 +147,13 @@
     border-radius: 99px; background: transparent; color: #64748b; transition: background .15s, color .15s;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-link.active {
-    background: transparent; color: #1d5fd1; font-weight: 750;
+    background: transparent; color: var(--ui-primary); font-weight: 750;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-link.active .admin-sidebar-icon {
-    background: #e3edff; color: #1d5fd1;
+    background: var(--ui-primary-soft); color: var(--ui-primary);
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-link:active .admin-sidebar-icon { background: #eef2f7; }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-link:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-link:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: -2px; }
 
   /* Pending orders: a red count on the icon's corner, hidden at zero. */
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .merchant-sidebar-order-badge {
@@ -203,7 +203,7 @@
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link {
     position: relative; min-height: 44px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 12px;
-    border: 0; border-radius: 8px; background: transparent !important; box-shadow: none; color: #334155 !important;
+    border: 0; border-radius: var(--ui-radius-control); background: transparent !important; box-shadow: none; color: #334155 !important;
     font-size: 14.5px; font-weight: 600; line-height: 1.25; white-space: normal; text-align: left;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link::before { content: none; }
@@ -211,8 +211,8 @@
     width: 20px; height: 20px; flex: none; padding: 0; margin: 0; background: transparent; color: #64748b !important;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link:active { background: #f1f5f9 !important; }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link.active { background: #eaf2ff !important; color: #1d5fd1 !important; font-weight: 700; }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link.active .admin-sidebar-icon { color: #1d5fd1 !important; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link.active { background: var(--ui-primary-soft) !important; color: var(--ui-primary) !important; font-weight: 700; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link.active .admin-sidebar-icon { color: var(--ui-primary) !important; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer :is(.merchant-sidebar-unavailable, .merchant-sidebar-locked) { opacity: .55; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-sidebar-unavailable small { display: none; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-sidebar-lock { position: static; margin-left: auto; }

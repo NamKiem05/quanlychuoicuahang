@@ -31,7 +31,7 @@
 /* Left of the header: the menu button, then the name of the page being viewed (page-title.tsx). */
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: -8px; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-title { overflow: hidden; color: #0f172a; font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(a, button, input):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(a, button, input):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
 
 @media (max-width: 760px) {
   .merchant-dashboard-shell.admin-platform-shell .admin-topbar.merchant-topbar { height: 56px; gap: 6px; padding: 0 10px; }
@@ -55,8 +55,8 @@
 .merchant-topbar .order-notification-connection { gap: 6px; color: #64748b; font-size: 12px; }
 .merchant-topbar .order-notification-connection > span { width: 8px; height: 8px; }
 .merchant-topbar .order-notification-connection.connected > span { background: #22c55e; box-shadow: 0 0 0 3px #22c55e2e; }
-.merchant-topbar .order-notification-popover > header .order-notification-mark { padding: 6px 10px; border-radius: 8px; color: #2563eb; font-size: 12.5px; font-weight: 650; }
-.merchant-topbar .order-notification-popover > header .order-notification-mark:hover { background: #eff6ff; }
+.merchant-topbar .order-notification-popover > header .order-notification-mark { padding: 6px 10px; border-radius: var(--ui-radius-control); color: var(--ui-link); font-size: 12.5px; font-weight: 650; }
+.merchant-topbar .order-notification-popover > header .order-notification-mark:hover { background: var(--ui-primary-soft); }
 
 .merchant-topbar .order-notification-list { max-height: min(420px, 60vh); padding: 6px; }
 .merchant-topbar .order-notification-item {
@@ -72,7 +72,7 @@
   text-decoration: none;
 }
 .merchant-topbar .order-notification-item + .order-notification-item { margin-top: 2px; }
-.merchant-topbar .order-notification-item.unread { background: #f1f6ff; }
+.merchant-topbar .order-notification-item.unread { background: var(--ui-primary-soft); }
 .merchant-topbar .order-notification-item:hover { background: #f1f5f9; }
 .merchant-topbar .order-notification-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 8px; background: #dcfce7; color: #15803d; }
 .merchant-topbar .order-notification-icon.cancellation_request { background: #fee2e2; color: #dc2626; }
@@ -85,8 +85,8 @@
 .merchant-topbar .order-notification-meta b { color: #0f172a; font-weight: 700; font-variant-numeric: tabular-nums; }
 .merchant-topbar .order-notification-meta b::before { content: "·"; margin-right: 6px; color: #94a3b8; font-weight: 400; }
 .merchant-topbar .order-notification-time { align-self: start; padding-top: 2px; color: #68768a; font-size: 11.5px; white-space: nowrap; }
-.merchant-topbar .order-notification-item .order-notification-dot { position: absolute; top: 50%; right: 12px; width: 8px; height: 8px; margin: 0; background: #2563eb; transform: translateY(4px); }
-.merchant-topbar .order-notification-item.unread .order-notification-time { color: #2563eb; font-weight: 650; }
+.merchant-topbar .order-notification-item .order-notification-dot { position: absolute; top: 50%; right: 12px; width: 8px; height: 8px; margin: 0; background: var(--ui-primary); transform: translateY(4px); }
+.merchant-topbar .order-notification-item.unread .order-notification-time { color: var(--ui-primary); font-weight: 650; }
 
 .merchant-topbar .order-notification-empty { display: grid; justify-items: center; gap: 4px; padding: 32px 18px; text-align: center; }
 .merchant-topbar .order-notification-empty > span { display: grid; width: 48px; height: 48px; place-items: center; margin-bottom: 6px; border-radius: 8px; background: #f1f5f9; color: #617188; }
@@ -95,7 +95,7 @@
 .merchant-topbar .order-notification-empty small { color: #64748b; font-size: 12.5px; }
 
 .merchant-topbar .order-notification-popover > footer { align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 16px; border-top: 1px solid #eef2f7; background: #f8fafc; }
-.merchant-topbar .order-notification-popover > footer button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; color: #334155; font-size: 12.5px; font-weight: 650; }
+.merchant-topbar .order-notification-popover > footer button { display: inline-flex; align-items: center; gap: 6px; min-height: var(--ui-control-height-sm); padding: 0 12px; border: 1px solid #e2e8f0; border-radius: var(--ui-radius-control); background: #fff; color: #334155; font-size: 12.5px; font-weight: 650; }
 .merchant-topbar .order-notification-popover > footer button:hover { border-color: #cbd5e1; background: #f1f5f9; }
 .merchant-topbar .order-notification-popover > footer .order-notification-sound.on { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
 .merchant-topbar .order-notification-popover > footer button:disabled { opacity: .6; cursor: progress; }
@@ -159,7 +159,7 @@
   font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer;
 }
 .merchant-topbar .notice-center-tabs button:hover { color: #0f172a; }
-.merchant-topbar .notice-center-tabs button[aria-selected="true"] { border-bottom-color: #2563eb; color: #1d4ed8; }
+.merchant-topbar .notice-center-tabs button[aria-selected="true"] { border-bottom-color: var(--ui-primary); color: var(--ui-primary); }
 .merchant-topbar .notice-center-tabs button > span { min-width: 20px; padding: 1px 6px; border-radius: 6px; background: #fee2e2; color: #b91c1c; font-size: 11.5px; font-weight: 750; text-align: center; }
 .merchant-topbar .notice-center-status { padding: 10px 18px 2px; }
 .merchant-topbar .platform-notice-icon { background: #eef2ff; color: #4338ca; }
@@ -172,9 +172,9 @@
 .merchant-topbar .platform-notice-item { align-items: start; }
 .merchant-topbar .order-notification-empty .admin-sidebar-icon { width: 24px; height: 24px; color: #64748b; opacity: 1; }
 .merchant-topbar .notice-center-panel > footer { display: flex; justify-content: center; padding: 12px 16px; border-top: 1px solid #eef2f7; background: #f8fafc; }
-.merchant-topbar .notice-center-all { color: #2563eb; font-size: 13px; font-weight: 650; text-decoration: none; }
+.merchant-topbar .notice-center-all { color: var(--ui-link); font-size: 13px; font-weight: 650; text-decoration: none; }
 .merchant-topbar .notice-center-all:hover { text-decoration: underline; }
-.merchant-topbar :is(.notice-center-tabs button, .notice-center-all, .order-notification-item):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.merchant-topbar :is(.notice-center-tabs button, .notice-center-all, .order-notification-item):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
 
 /* Current plan chip (plan-badge.tsx): left of the bell. Blue for a paid plan, amber for a trial,
    rose when the store has no plan in force. A link to /merchant-plan for the owner. */

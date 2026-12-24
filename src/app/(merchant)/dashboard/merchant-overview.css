@@ -14,7 +14,7 @@
   color: #132b53;
 }
 .merchant-order-distribution header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
-.merchant-order-distribution h2 { margin: 0; font-size: 1.05rem; }
+.merchant-order-distribution h2 { margin: 0; font-size: var(--ui-h2); }
 .merchant-order-distribution header small { color: #5b6f8c; font-size: 12px; }
 .merchant-order-empty { margin: 14px 0 0; color: #5b6f8c; font-size: 13px; }
 /* Order states: donut with leader-line labels, and the list of counts and shares below it. */
@@ -37,8 +37,8 @@
    centre shows that state's count. Pure CSS (:has), keyboard via the focusable legend rows. */
 .merchant-order-donut-segment, .merchant-order-callout, .merchant-order-legend li { transition: opacity .18s, stroke-width .18s, background-color .18s; }
 .merchant-order-donut-segment { cursor: pointer; }
-.merchant-order-legend li { border-radius: 8px; cursor: pointer; outline: none; }
-.merchant-order-legend li:focus-visible { box-shadow: 0 0 0 2px #4f8ff7; }
+.merchant-order-legend li { border-radius: var(--ui-radius-control); cursor: pointer; outline: none; }
+.merchant-order-legend li:focus-visible { box-shadow: 0 0 0 2px var(--ui-focus-color); }
 .merchant-order-donut-center { transition: opacity .18s; }
 .merchant-order-donut-center:not([data-center="all"]) { opacity: 0; }
 .merchant-order-distribution:has([data-group]:is(:hover, :focus-visible)) .merchant-order-donut-center[data-center="all"] { opacity: 0; }
@@ -72,7 +72,7 @@
 }
 
 .merchant-order-side { display: grid; gap: 18px; min-width: 0; }
-.recent-order-status { display: inline-block; white-space: nowrap; border-radius: 10px; padding: 3px 10px; font-size: .8rem; background: #fff1d7; color: #895200; }
+.recent-order-status { display: inline-block; white-space: nowrap; border-radius: var(--ui-radius-badge); padding: 3px 10px; font-size: .8rem; background: #fff1d7; color: #895200; }
 .recent-order-status.status-completed { background: #dcf6ec; color: #087250; }
 .recent-order-status.status-out_for_delivery { background: #e4edff; color: #265bc0; }
 .recent-order-status:is(.status-cancelled,.status-rejected) { background: #fee6e7; color: #aa2837; }

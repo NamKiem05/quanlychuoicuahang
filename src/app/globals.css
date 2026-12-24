@@ -2063,3 +2063,6 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 
 /* Store introduction keeps the owner's line breaks (dashboard → Cấu hình cửa hàng). */
 .store-description { white-space: pre-line; }
+
+/* Store dashboard: the order details modal (shared with admin, rendered in a portal on <body>) uses the modal radius token. */
+body:has(.merchant-dashboard-shell) .order-details-modal { border-radius: var(--ui-radius-modal); }

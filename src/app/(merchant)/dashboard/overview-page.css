@@ -2,7 +2,7 @@
 .mo-page { max-width: 1440px; }
 .mo-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin: 4px 0 20px; }
 .mo-kicker { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #5a779d; font-size: 12.5px; font-weight: 700; }
-.mo-head h1 { margin: 0; color: #172d4d; font-size: clamp(25px, 3vw, 31px); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.mo-head h1 { margin: 0; color: var(--ui-heading); font-size: var(--ui-h1); font-weight: 750; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .mo-head p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 0; }
 .mo-state { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 4px; background: #eef2f7; color: #5c6d85; font-size: 13px; font-weight: 700; }
 .mo-state::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ""; }
@@ -11,15 +11,15 @@
 .mo-state.is-red { background: #fdecec; color: #bf4040; }
 .mo-slug { color: #66778e; font-size: 13px; }
 .mo-head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.mo-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 18px; border: 1px solid #1d5fd1; border-radius: 6px; background: #1d5fd1; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: var(--ui-shadow-sm); }
-.mo-button:hover { background: #174fb0; }
-.mo-button.is-ghost { border-color: #d6e2f1; background: #fff; color: #2d4a70; box-shadow: none; }
-.mo-button.is-ghost:hover { background: #f3f7fd; }
-.mo-button-badge { min-width: 22px; padding: 2px 7px; border-radius: 6px; background: #fff; color: #1d5fd1; font-size: 12px; text-align: center; }
+.mo-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--ui-control-height); padding: 0 18px; border: 1px solid var(--ui-primary); border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.mo-button:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
+.mo-button.is-ghost { border-color: var(--ui-line-strong); background: #fff; color: var(--ui-ink); }
+.mo-button.is-ghost:hover { border-color: var(--ui-primary); background: #fff; color: var(--ui-primary); }
+.mo-button-badge { min-width: 22px; padding: 2px 7px; border-radius: var(--ui-radius-badge); background: var(--ui-primary-ink); color: var(--ui-primary); font-size: 12px; text-align: center; }
 
 /* Tasks: what needs doing now, first on the page */
 .mo-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.mo-task { --tone: #1d5fd1; --tone-soft: #e8f1ff; display: flex; align-items: center; gap: 13px; min-width: 0; padding: 14px 16px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+.mo-task { --tone: var(--ui-primary); --tone-soft: #e8f1ff; display: flex; align-items: center; gap: 13px; min-width: 0; padding: 14px 16px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
 .mo-task.tone-amber { --tone: #c27408; --tone-soft: #fff2dc; }
 .mo-task.tone-red { --tone: #c83c3c; --tone-soft: #fdecec; }
 .mo-task > b { display: grid; flex: 0 0 auto; min-width: 46px; height: 46px; padding: 0 8px; place-items: center; border-radius: 8px; background: var(--tone-soft); color: var(--tone); font-size: 20px; font-variant-numeric: tabular-nums; }
@@ -33,7 +33,7 @@
 .mo-task.is-done > b { background: #f0f3f7; color: #626f80; }
 .mo-task.is-done strong { color: #64768d; font-weight: 600; }
 .mo-task.is-unknown { border-color: #f6d4d4; background: #fff8f8; }
-.mo-task:focus-visible { outline: 2px solid #1d5fd1; outline-offset: 2px; }
+.mo-task:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
 
 /* KPI cards */
 .mo-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
@@ -47,10 +47,10 @@
 .mo-revenue { margin-bottom: 18px; }
 .mo-page .merchant-revenue-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 16px; }
 .mo-page .overview-revenue-card { padding: 22px; border-color: #e3ebf5; border-radius: 8px; box-shadow: var(--ui-shadow-sm); }
-.mo-page .overview-revenue-heading h2 { color: #1d3352; font-size: 17px; }
+.mo-page .overview-revenue-heading h2 { color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
 .mo-page .merchant-order-side { gap: 16px; }
 .mo-page .merchant-order-distribution { padding: 20px; border-color: #e3ebf5; border-radius: 8px; box-shadow: var(--ui-shadow-sm); }
-.mo-page .merchant-order-distribution h2 { color: #1d3352; font-size: 16.5px; }
+.mo-page .merchant-order-distribution h2 { color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
 .mo-page .merchant-order-donut svg { max-width: 360px; margin: 0 auto; }
 .mo-page .plan-usage { margin: 0; padding: 18px 20px; border-color: #e3ebf5; border-radius: 8px; box-shadow: var(--ui-shadow-sm); }
 .mo-page .plan-usage ul { grid-template-columns: 1fr; gap: 12px; }
@@ -60,9 +60,9 @@
 .mo-grid.is-wide { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); margin-top: 18px; }
 .mo-card { min-width: 0; padding: 20px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .mo-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.mo-card-head h2 { margin: 0; color: #1d3352; font-size: 16.5px; }
+.mo-card-head h2 { margin: 0; color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
 .mo-card-head p { margin: 4px 0 0; color: #66778e; font-size: 13px; }
-.mo-card-head > a { flex: none; color: #1d5fd1; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.mo-card-head > a { flex: none; color: var(--ui-link); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .mo-card-head > a:hover { text-decoration: underline; }
 .mo-muted { margin: 6px 0; color: #66778e; font-size: 13.5px; }
 .mo-caption { margin: 14px 0 0; color: #67768b; font-size: 12px; line-height: 1.5; }
@@ -89,7 +89,7 @@
 .mo-order-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid #f0f3f8; }
 .mo-order-list li:first-child { border-top: 0; padding-top: 0; }
 .mo-order-main { display: grid; gap: 2px; min-width: 0; }
-.mo-order-main a { color: #1d5fd1; font-size: 14px; font-weight: 750; text-decoration: none; }
+.mo-order-main a { color: var(--ui-link); font-size: 14px; font-weight: 750; text-decoration: none; }
 .mo-order-main a:hover { text-decoration: underline; }
 .mo-order-main small { overflow: hidden; color: #66778e; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
 .mo-order-main .mo-order-items { color: #4c6380; }
@@ -102,6 +102,12 @@
 .mo-customers strong { color: #4a6283; font-size: 13px; white-space: nowrap; }
 
 .mo-page .merchant-insights { margin-top: 0; }
+
+/* Revenue date range (shared component, overview-revenue.css): merchant control size and the brand primary. */
+.mo-page .overview-revenue-filter :is(input, button) { min-height: var(--ui-control-height); border-radius: var(--ui-radius-control); }
+.mo-page .overview-revenue-filter input:focus { border-color: var(--ui-focus-color); outline: none; box-shadow: var(--ui-focus); }
+.mo-page .overview-revenue-filter button { padding: 0 16px; border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); font-weight: 700; }
+.mo-page .overview-revenue-filter button:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
 
 @media (max-width: 1180px) {
   .mo-page .merchant-revenue-layout { grid-template-columns: minmax(0, 1fr); }
