@@ -7,6 +7,7 @@ import { getStoreBannerUrls } from "@/lib/store-appearance";
 import ReadyChecklist, { type ReadyChecklistState } from "./ready-checklist";
 import PlanUsage from "./plan-usage";
 import MerchantInsights, { type MerchantInsights as MerchantInsightsData } from "./merchant-insights";
+import OperationsOverviewCards, { loadOperationsOverview, stockTasks } from "./operations-overview";
 import { getMerchantPlanStatus, getMerchantTrial, getStorePlanUsage } from "@/lib/merchant-billing";
 import PlanExpiryBanner, { planEndsWithin } from "./plan-expiry-banner";
 import StoreOnboarding from "./store-onboarding";
@@ -59,6 +60,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     ownerPlan,
     ownerTrial,
     insightsResult,
+    operations,
   ] = await Promise.all([
     // Whether the plan lets the store take orders; run with the rest instead of before it.
     supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
@@ -79,6 +81,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     membership?.role === "owner" ? getMerchantPlanStatus(supabase) : null,
     membership?.role === "owner" ? getMerchantTrial(supabase) : null,
     supabase.rpc("get_merchant_insights", { p_store_id: store.id }),
+    // Ingredient stock and profit, for the members their pages are open to.
+    loadOperationsOverview(),
   ]);
   const accessUntil = ownerPlan?.status?.access_until ?? null;
   const planMsLeft = planEndsWithin(accessUntil);
@@ -119,6 +123,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     { key: "new", label: "Đơn chờ xác nhận", value: overviewReady ? Number(overview.new_orders) : null, href: "/dashboard/online-orders", tone: "amber", hint: "Xác nhận để quán bắt đầu làm" },
     { key: "processing", label: "Đơn đang thực hiện", value: overviewReady ? Number(overview.processing_orders) : null, href: "/dashboard/online-orders", tone: "blue", hint: "Đang chuẩn bị hoặc đang giao" },
     ...(showLowStock ? [{ key: "stock", label: "Món sắp hết hàng", value: overviewReady ? Number(overview.low_stock) : null, href: "/dashboard/menu", tone: "red", hint: "Cập nhật số lượng còn lại" }] : []),
+    ...stockTasks(operations.stock),
     ...(featureEnabled("reviews") ? [{ key: "reviews", label: "Đánh giá chưa trả lời", value: reviewCountError ? null : unansweredReviewCount ?? 0, href: "/dashboard/reviews", tone: "blue", hint: "Trả lời để khách thấy quán lắng nghe" }] : []),
   ];
   const todayLabel = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" })
@@ -176,6 +181,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <article className="mo-kpi is-orange"><span>Tổng đơn hàng</span><strong>{count(overview?.total_orders)}</strong>
           <small>{count(overview?.completed_orders)} hoàn tất · {count(overview?.cancelled_orders)} đã hủy</small></article>
       </section>
+
+      <OperationsOverviewCards data={operations} />
 
       <div className="mo-revenue">
         <OverviewRevenue supabase={supabase} storeId={store.id} query={query} path="/dashboard">

@@ -124,7 +124,7 @@ export default function MerchantInsights({ data, error }: { data: MerchantInsigh
             <div className="merchant-insight-heatmap-scroll">
               <table className="merchant-insight-heatmap">
                 <caption className="sr-only">Số đơn theo thứ trong tuần và giờ trong ngày</caption>
-                <thead><tr><th scope="col"><span className="sr-only">Thứ</span></th>{hours.map((hour) => <th key={hour} scope="col">{hour % 3 === 0 ? `${hour}h` : ""}</th>)}</tr></thead>
+                <thead><tr><th scope="col"><span className="sr-only">Thứ</span></th>{hours.map((hour) => <th key={hour} scope="col">{hour % 3 === 0 ? `${hour}h` : <span className="sr-only">{hour}h</span>}</th>)}</tr></thead>
                 <tbody>
                   {shortWeekdays.map((label, dayIndex) => (
                     <tr key={label}>

@@ -18,7 +18,7 @@
 .mo-button-badge { min-width: 22px; padding: 2px 7px; border-radius: var(--ui-radius-badge); background: var(--ui-primary-ink); color: var(--ui-primary); font-size: 12px; text-align: center; }
 
 /* Tasks: what needs doing now, first on the page */
-.mo-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.mo-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .mo-task { --tone: var(--ui-primary); --tone-soft: #e8f1ff; display: flex; align-items: center; gap: 13px; min-width: 0; padding: 14px 16px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
 .mo-task.tone-amber { --tone: #c27408; --tone-soft: #fff2dc; }
 .mo-task.tone-red { --tone: #c83c3c; --tone-soft: #fdecec; }
@@ -108,6 +108,41 @@
 .mo-page .overview-revenue-filter input:focus { border-color: var(--ui-focus-color); outline: none; box-shadow: var(--ui-focus); }
 .mo-page .overview-revenue-filter button { padding: 0 16px; border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); font-weight: 700; }
 .mo-page .overview-revenue-filter button:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
+
+/* Profit and ingredient stock cards (operations-overview.tsx); --ui-* tokens carry their dark values. */
+.mo-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+.mo-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.mo-figures.is-compact { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.mo-figures > div { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-subtle); }
+.mo-figures > div.is-strong { border-color: var(--ui-primary-line); background: var(--ui-primary-soft); }
+.mo-figures > div.is-strong :is(dt, .mo-figure-note) { color: var(--ui-text-2); }
+.mo-figures dt { color: var(--ui-muted); font-size: 12.5px; font-weight: 600; }
+.mo-figures dd { margin: 0; color: var(--ui-ink); font-size: 18px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.mo-figures .mo-figure-note { color: var(--ui-muted); font-size: 12px; font-weight: 400; letter-spacing: 0; }
+.mo-figures .mo-figure-note a { color: var(--ui-link); font-weight: 600; }
+.mo-loss { color: var(--ui-danger); }
+.mo-profit-today { margin: 12px 0 0; color: var(--ui-text-2); font-size: 13px; }
+.mo-profit-today b { color: var(--ui-ink); font-variant-numeric: tabular-nums; }
+.mo-notice { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--ui-radius-control); background: var(--ui-warning-soft); color: var(--ui-text); font-size: 13px; line-height: 1.5; }
+.mo-notice a { color: var(--ui-link); font-weight: 600; }
+.mo-ok { margin: 12px 0 0; color: var(--ui-success); font-size: 13px; }
+.mo-empty { display: grid; justify-items: start; gap: 10px; }
+.mo-empty p { margin: 0; color: var(--ui-muted); font-size: 13.5px; line-height: 1.5; }
+.mo-stock-list { margin: 12px 0 0; padding: 0; list-style: none; }
+.mo-stock-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--ui-line); font-size: 14px; }
+.mo-stock-list a { overflow: hidden; color: var(--ui-ink); font-weight: 600; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.mo-stock-list a:hover { color: var(--ui-link); text-decoration: underline; }
+.mo-stock-list li > span:first-of-type { color: var(--ui-text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mo-stock-list small { color: var(--ui-muted); font-size: 12px; }
+.mo-level { padding: 2px 8px; border-radius: var(--ui-radius-badge); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.mo-level.is-low { background: var(--ui-warning-soft); color: var(--ui-warning); }
+.mo-level.is-out, .mo-level.is-negative { background: var(--ui-danger-soft); color: var(--ui-danger); }
+.mo-level.is-ok { background: var(--ui-success-soft); color: var(--ui-success); }
+@media (max-width: 1280px) { .mo-profit .mo-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .mo-stock-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .mo-stock-list li > span:first-of-type { grid-column: 1; grid-row: 2; }
+}
 
 @media (max-width: 1180px) {
   .mo-page .merchant-revenue-layout { grid-template-columns: minmax(0, 1fr); }
