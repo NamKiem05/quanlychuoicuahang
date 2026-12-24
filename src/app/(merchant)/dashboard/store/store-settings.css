@@ -2,7 +2,7 @@
 .shop-page { display: grid; gap: 18px; width: 100%; max-width: 1240px; padding-bottom: 48px; }
 .shop-header { margin: 4px 0 2px; }
 .shop-header .dashboard-kicker { margin-bottom: 9px; color: #5a779d; font-size: 11px; letter-spacing: .1em; }
-.shop-header .admin-page-title { margin: 0; color: #172d4d; font-size: clamp(26px, 3vw, 32px); letter-spacing: -.035em; }
+.shop-header .admin-page-title { margin: 0; color: var(--ui-heading); font-size: var(--ui-h1); font-weight: 750; letter-spacing: -.02em; }
 .shop-header .dashboard-intro { margin: 8px 0 0; color: #657790; font-size: 14px; }
 
 /* Badges, notes */
@@ -18,13 +18,13 @@
 .shop-hero { display: flex; align-items: center; gap: 18px; padding: 22px 24px; border: 1px solid #dbe7f7; border-radius: 8px; background: #ffffff; box-shadow: var(--ui-shadow-sm); }
 .shop-hero-logo { display: grid; flex: none; width: 64px; height: 64px; place-items: center; overflow: hidden; border: 1px solid #dbe7f7; border-radius: 8px; background: #fff; }
 .shop-hero-logo img { width: 100%; height: 100%; object-fit: cover; }
-.shop-hero-logo > span { color: #1f63d0; font-size: 26px; font-weight: 800; }
+.shop-hero-logo > span { color: var(--ui-primary); font-size: 26px; font-weight: 800; }
 .shop-hero-copy { display: grid; flex: 1; gap: 4px; min-width: 0; }
-.shop-hero-copy h2 { margin: 0; overflow: hidden; color: #172d4d; font-size: 21px; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+.shop-hero-copy h2 { margin: 0; overflow: hidden; color: var(--ui-heading); font-size: 21px; font-weight: 700; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
 .shop-hero-link { margin: 0; overflow: hidden; color: #5b6f88; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .shop-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .shop-hero-actions { display: flex; flex: none; flex-wrap: wrap; gap: 8px; }
-.shop-hero-actions .copy-store-link, .shop-button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid #cfdcef; border-radius: 6px; background: #fff; color: #1f3f6b; font-size: 13px; font-weight: 650; text-decoration: none; cursor: pointer; transition: background .15s, border-color .15s; }
+.shop-hero-actions .copy-store-link, .shop-button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); background: #fff; color: var(--ui-ink); font-size: 13px; font-weight: 650; text-decoration: none; cursor: pointer; transition: background .15s, border-color .15s; }
 .shop-hero-actions .copy-store-link:hover, .shop-button:hover { border-color: #a9c5ec; background: #f5f9ff; }
 
 /* Layout: forms on the left, ordering switch and shortcuts in a sticky column on the right. */
@@ -36,7 +36,7 @@
 /* Cards */
 .shop-card { display: grid; gap: 16px; min-width: 0; padding: 22px 24px; border: 1px solid #e3eaf3; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .shop-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.shop-card-heading h2 { margin: 0 0 4px; color: #172d4d; font-size: 17px; letter-spacing: -.01em; }
+.shop-card-heading h2 { margin: 0 0 4px; color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; letter-spacing: -.01em; }
 .shop-card-heading p { margin: 0; color: #657790; font-size: 13.5px; line-height: 1.55; }
 .shop-card-heading form { margin: 0; }
 
@@ -53,7 +53,7 @@
 
 /* Form */
 .shop-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
-.shop-group { display: flex; align-items: center; gap: 12px; margin: 8px 0 -4px; color: #1f63d0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.shop-group { display: flex; align-items: center; gap: 12px; margin: 8px 0 -4px; color: var(--ui-primary); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .shop-group::after { content: ""; flex: 1; height: 1px; background: #e8eef5; }
 .shop-form > .shop-group:first-child { margin-top: 0; }
 .shop-wide { grid-column: 1 / -1; }
@@ -63,19 +63,19 @@
 .shop-label b { color: #cc4851; }
 .shop-field select:disabled { color: #94a3b8; cursor: not-allowed; }
 .shop-hint { color: #67788e; font-size: 12.5px; line-height: 1.5; }
-.shop-field :is(input, select, textarea) { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid #d5e0ec; border-radius: 6px; background: #fbfdff; color: #0f172a; font: inherit; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
+.shop-field :is(input, select, textarea) { width: 100%; min-height: var(--ui-control-height); padding: 0 13px; border: 1px solid #d5e0ec; border-radius: var(--ui-radius-control); background: #fbfdff; color: #0f172a; font: inherit; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
 .shop-field textarea { min-height: 104px; padding: 11px 13px; line-height: 1.55; resize: vertical; }
-.shop-field :is(input, select, textarea):focus { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
+.shop-field :is(input, select, textarea):focus { border-color: var(--ui-focus-color); background: #fff; box-shadow: var(--ui-focus); }
 .shop-field input[readonly] { background: #f1f5f9; color: #617188; }
 .shop-field :is(input, textarea)::placeholder { color: #a3b1c2; }
 .shop-counter { position: absolute; right: 12px; bottom: 9px; color: #6a7787; font-size: 11.5px; pointer-events: none; }
-.shop-slug { display: flex; overflow: hidden; border: 1px solid #d5e0ec; border-radius: 6px; background: #fbfdff; transition: border-color .15s, box-shadow .15s; }
-.shop-slug:focus-within { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
+.shop-slug { display: flex; overflow: hidden; border: 1px solid #d5e0ec; border-radius: var(--ui-radius-control); background: #fbfdff; transition: border-color .15s, box-shadow .15s; }
+.shop-slug:focus-within { border-color: var(--ui-focus-color); background: #fff; box-shadow: var(--ui-focus); }
 .shop-slug > span { display: flex; align-items: center; max-width: 50%; padding: 0 2px 0 13px; overflow: hidden; color: #67788e; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.shop-field .shop-slug input { min-height: 44px; padding-left: 2px; border: 0; background: transparent; box-shadow: none; }
+.shop-field .shop-slug input { min-height: calc(var(--ui-control-height) - 2px); padding-left: 2px; border: 0; background: transparent; box-shadow: none; }
 .shop-form-footer { display: flex; justify-content: flex-start; padding-top: 4px; }
-.shop-primary, .shop-location .secondary-submit { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: #216bd4; box-shadow: var(--ui-shadow-sm); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .15s, transform .15s; }
-.shop-primary:hover, .shop-location .secondary-submit:hover:not(:disabled) { background: #185bb9; transform: translateY(-1px); }
+.shop-primary, .shop-location .secondary-submit { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ui-control-height); padding: 0 20px; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); font-size: 14px; font-weight: 700; cursor: pointer; transition: background .15s; }
+.shop-primary:hover, .shop-location .secondary-submit:hover:not(:disabled) { background: var(--ui-primary-hover); }
 
 .shop-readonly { display: grid; gap: 0; margin: 0; }
 .shop-readonly div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #eef2f7; font-size: 14px; }
@@ -96,7 +96,7 @@
 .shop-toc { gap: 2px; padding: 16px 18px; }
 .shop-toc > span { margin-bottom: 6px; color: #68768a; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .shop-toc a { padding: 7px 10px; border-radius: 6px; color: #334a66; font-size: 13.5px; font-weight: 600; text-decoration: none; }
-.shop-toc a:hover { background: #f2f7ff; color: #1f63d0; }
+.shop-toc a:hover { background: var(--ui-primary-soft); color: var(--ui-primary); }
 
 /* Order schedule: keeps the editor's own styles (order-hours.css). */
 .shop-page .merchant-order-hours { margin: 0; }
@@ -135,3 +135,6 @@
 .shop-location .store-location-selected > span.is-selected > i { background: #16a34a; }
 .shop-location .store-location-selected code { color: #64748b; }
 .shop-location .store-location-message { color: #475569; }
+
+/* The shared .dashboard-form input radius (globals.css) would otherwise win inside the preparation form. */
+.shop-page .dashboard-form .shop-field :is(input, select, textarea) { border-radius: var(--ui-radius-control); }

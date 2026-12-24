@@ -6,13 +6,17 @@
    (.ui-btn, .ui-input, .ui-field, .ui-table, .ui-badge, .ui-alert, .ui-card, .ui-image), so
    storefronts and pages that are not converted yet keep their look.
 
-   Radius: 4px small controls, 6px inputs and buttons, 8px cards and menus, 10px dialogs.
+   Radius: 4px badges, 6px inputs and buttons, 8px cards, menus and dialogs (10px only for the image viewer).
+   Pages use the role names (--ui-radius-control, --ui-line, --ui-muted …); they alias the base scale below.
    Shadows: none on cards (borders separate surfaces); only floating layers get --ui-shadow-overlay.
    ========================================================================== */
 :root {
   /* Colour */
-  --ui-primary: #2563c9;
-  --ui-primary-hover: #1d52a8;
+  --ui-primary: #1b66d3;
+  --ui-primary-hover: #1458bd;
+  --ui-primary-ink: #ffffff;
+  --ui-primary-line: #bfd3f3;
+  --ui-link: #2563eb;
   --ui-primary-soft: #eaf1fb;
   --ui-bg: #f6f8fa;
   --ui-surface: #ffffff;
@@ -32,7 +36,17 @@
   --ui-danger-soft: #fcebea;
   --ui-info: #2563c9;
   --ui-info-soft: #eaf1fb;
-  --ui-focus: 0 0 0 3px rgb(37 99 201 / 18%);
+  --ui-focus: 0 0 0 3px rgb(59 130 246 / 18%);
+  --ui-focus-color: #3b82f6;
+  --ui-focus-ring: var(--ui-focus);
+  --ui-heading: #132c4c;
+  --ui-ink: var(--ui-text);
+  --ui-muted: var(--ui-text-3);
+  --ui-faint: #94a3b8;
+  --ui-line: var(--ui-border);
+  --ui-line-strong: var(--ui-border-strong);
+  --ui-hair: #eef2f7;
+  --ui-subtle: var(--ui-surface-2);
 
   /* Type */
   --ui-font-xs: 12px;
@@ -45,6 +59,12 @@
   --ui-weight-medium: 500;
   --ui-weight-semibold: 600;
   --ui-weight-bold: 700;
+  --ui-h1: clamp(22px, 2.4vw, 28px);
+  --ui-h2: 17px;
+  --ui-h3: 15px;
+  --ui-body: var(--ui-font-md);
+  --ui-label: var(--ui-font-sm);
+  --ui-caption: var(--ui-font-xs);
 
   /* Spacing (4px steps) */
   --ui-space-1: 4px;
@@ -62,14 +82,28 @@
   --ui-radius-lg: 10px;
   --ui-control-height: 40px;
   --ui-control-height-sm: 32px;
+  --ui-radius-badge: var(--ui-radius-xs);
+  --ui-radius-control: var(--ui-radius-sm);
+  --ui-radius-card: var(--ui-radius-md);
+  --ui-radius-modal: var(--ui-radius-md);
 
   /* Elevation */
   --ui-shadow-sm: 0 1px 2px rgb(15 23 42 / 5%);
   --ui-shadow-overlay: 0 8px 24px rgb(15 23 42 / 12%);
+  --ui-shadow-card: var(--ui-shadow-sm);
+  --ui-shadow-popover: var(--ui-shadow-overlay);
 }
 html[data-theme="dark"]:is(:has(.admin-platform-shell), :has(.merchant-dashboard-shell)) {
-  --ui-primary: #5b9bf0;
-  --ui-primary-hover: #78adf3;
+  --ui-primary: #6aa3ff;
+  --ui-primary-hover: #8ab4ff;
+  --ui-primary-ink: #0b1220;
+  --ui-primary-line: #30415c;
+  --ui-link: #769df2;
+  --ui-focus: 0 0 0 3px rgb(106 165 255 / 28%);
+  --ui-focus-color: #6aa5ff;
+  --ui-heading: #c3d6f0;
+  --ui-faint: #64748b;
+  --ui-hair: #29374a;
   --ui-primary-soft: #1b3156;
   --ui-bg: #0b1220;
   --ui-surface: #111a2b;
@@ -121,7 +155,7 @@ html[data-theme="dark"]:is(:has(.admin-platform-shell), :has(.merchant-dashboard
 .ui-btn:disabled, .ui-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .ui-btn[aria-busy="true"] { cursor: progress; }
 .ui-btn svg { width: 16px; height: 16px; flex: none; }
-.ui-btn-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: #fff; }
+.ui-btn-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); }
 .ui-btn-primary:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
 .ui-btn-outline { border-color: var(--ui-primary); background: transparent; color: var(--ui-primary); }
 .ui-btn-outline:hover { background: var(--ui-primary-soft); border-color: var(--ui-primary); }
@@ -234,3 +268,11 @@ html[data-theme="dark"]:is(:has(.admin-platform-shell), :has(.merchant-dashboard
 .ui-image-dialog::backdrop { background: rgb(15 23 42 / 55%); }
 .ui-image-dialog header { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); padding: var(--ui-space-3) var(--ui-space-4); border-bottom: 1px solid var(--ui-border); color: var(--ui-text); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
 .ui-image-dialog img { display: block; max-width: 100%; max-height: 78vh; margin: 0 auto; object-fit: contain; }
+
+/* ---- Store dashboard shared states ------------------------------------
+   Kept weak (:where) so a page rule still wins until that page is migrated. */
+.merchant-dashboard-shell :where(button, [role="button"], a, summary, input, select, textarea):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
+.merchant-dashboard-shell :where(button, input, select, textarea):disabled { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .merchant-dashboard-shell :where(*) { scroll-behavior: auto; }
+}

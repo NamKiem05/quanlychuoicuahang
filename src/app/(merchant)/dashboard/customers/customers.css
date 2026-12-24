@@ -1,15 +1,15 @@
 /* Customers (/dashboard/customers and /dashboard/customers/[key]). */
-.cu-page { --cu-ink: #142033; --cu-muted: #65758b; --cu-line: #e3e9f2; --cu-blue: #1d64e8; display: grid; gap: 18px; }
+.cu-page { --cu-ink: #142033; --cu-muted: #65758b; --cu-line: #e3e9f2; --cu-blue: var(--ui-primary); display: grid; gap: 18px; }
 .cu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .cu-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
-.cu-head h1 { margin: 0; color: var(--cu-ink); font-size: clamp(22px, 2.6vw, 27px); font-weight: 800; letter-spacing: -.02em; }
+.cu-head h1 { margin: 0; color: var(--ui-heading); font-size: var(--ui-h1); font-weight: 800; letter-spacing: -.02em; }
 .cu-head p { margin: 5px 0 0; color: var(--cu-muted); font-size: 14px; }
 
-.cu-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 18px; border: 1px solid var(--cu-blue); border-radius: 6px; background: var(--cu-blue); color: #fff; font: inherit; font-size: 14px; font-weight: 750; text-decoration: none; cursor: pointer; }
-.cu-button:hover { background: #1652c4; }
-.cu-button.is-ghost { background: #fff; color: var(--cu-blue); }
-.cu-button.is-ghost:hover { background: #eef4fe; }
+.cu-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--ui-control-height); padding: 0 18px; border: 1px solid var(--cu-blue); border-radius: var(--ui-radius-control); background: var(--cu-blue); color: var(--ui-primary-ink); font: inherit; font-size: 14px; font-weight: 750; text-decoration: none; cursor: pointer; }
+.cu-button:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
+.cu-button.is-ghost { border-color: var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text); }
+.cu-button.is-ghost:hover { border-color: var(--ui-primary); background: var(--ui-surface); color: var(--ui-primary); }
 .cu-button svg { width: 18px; height: 18px; }
 
 .cu-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -34,17 +34,17 @@
 .cu-segment { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--cu-line); border-radius: 4px; background: #f7f9fc; color: var(--cu-ink); font-size: 14px; font-weight: 650; text-decoration: none; }
 .cu-segment span { padding: 1px 8px; border-radius: 4px; background: #e7edf6; color: var(--cu-muted); font-size: 12px; font-weight: 750; }
 .cu-segment:hover { border-color: #c6d6f1; }
-.cu-segment[aria-current="page"] { border-color: var(--cu-blue); background: var(--cu-blue); color: #fff; }
+.cu-segment[aria-current="page"] { border-color: var(--cu-blue); background: var(--cu-blue); color: var(--ui-primary-ink); }
 .cu-segment[aria-current="page"] span { background: rgba(255, 255, 255, .22); color: #fff; }
 
 .cu-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .cu-search { position: relative; flex: 1 1 280px; }
 .cu-search svg { position: absolute; top: 50%; left: 12px; width: 18px; height: 18px; color: var(--cu-muted); transform: translateY(-50%); }
-.cu-page .cu-search input, .cu-page .cu-sort select { width: 100%; height: 42px; border: 1px solid #cfdaeb; border-radius: 6px; background: #fff; color: var(--cu-ink); font: inherit; font-size: 14px; }
+.cu-page .cu-search input, .cu-page .cu-sort select { width: 100%; height: var(--ui-control-height); border: 1px solid #cfdaeb; border-radius: var(--ui-radius-control); background: #fff; color: var(--cu-ink); font: inherit; font-size: 14px; }
 .cu-page .cu-search input { padding: 0 12px 0 40px; }
 .cu-sort { display: flex; align-items: center; gap: 8px; color: var(--cu-muted); font-size: 13px; }
 .cu-page .cu-sort select { width: auto; min-width: 190px; padding: 0 10px; }
-.cu-page :is(.cu-search input, .cu-sort select):focus { border-color: var(--cu-blue); outline: 0; box-shadow: 0 0 0 3px #1d64e826; }
+.cu-page :is(.cu-search input, .cu-sort select):focus { border-color: var(--ui-focus-color); outline: 0; box-shadow: var(--ui-focus); }
 .cu-clear { color: var(--cu-muted); font-size: 13px; }
 
 .cu-table-wrap { overflow-x: auto; }

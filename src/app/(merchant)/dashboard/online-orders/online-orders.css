@@ -27,7 +27,7 @@
 .oo-card .to-round-guest a { color: inherit; font-weight: 650; }
 .oo-card .to-round-guest b { color: var(--to-ink); }
 .oo-meta { display: flex; flex-wrap: wrap; gap: 6px; }
-.oo-tag { padding: 3px 9px; border-radius: 8px; background: #eef2f7; color: #475569; font-size: 12px; font-weight: 700; }
+.oo-tag { padding: 3px 9px; border-radius: var(--ui-radius-badge); background: #eef2f7; color: #475569; font-size: 12px; font-weight: 700; }
 .oo-tag.is-delivery { background: #e8f0fd; color: #1a56b0; }
 .oo-tag.is-pickup { background: #f1ecfd; color: #5a3cb8; }
 .oo-tag.is-payment[data-paid] { background: var(--to-green-soft); color: var(--to-green); }

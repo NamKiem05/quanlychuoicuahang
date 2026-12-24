@@ -4,5 +4,5 @@
 .appearance-banner-images .appearance-image-copy span { color: #536780; font-size: 11px; }
 .appearance-banner-images .appearance-image-preview { width: 100%; aspect-ratio: 10 / 3; background: #fff; }
 .appearance-banner-images .appearance-image-actions { width: 100%; }
-.appearance-banner-images input:focus-visible { outline: 2px solid #175fce; outline-offset: 2px; }
-.appearance-banner-images .appearance-file-button:focus-within { outline: 2px solid #175fce; outline-offset: 2px; }
+.appearance-banner-images input:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
+.appearance-banner-images .appearance-file-button:focus-within { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }

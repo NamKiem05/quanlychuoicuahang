@@ -1662,10 +1662,10 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .merchant-dashboard-shell.admin-platform-shell .admin-topbar { height: 68px; padding: 0 clamp(20px, 3vw, 42px); border-color: #e5eaf2; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar-actions { gap: 18px; }
 .merchant-dashboard-shell.admin-platform-shell .admin-page-content { min-height: calc(100vh - 68px); padding: 27px clamp(18px, 2.5vw, 36px) 54px; }
-.merchant-dashboard-shell.admin-platform-shell .admin-page-title { color: #17243a; }
+.merchant-dashboard-shell.admin-platform-shell .admin-page-title { color: var(--ui-heading); font-size: var(--ui-h1); font-weight: 750; letter-spacing: -.02em; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-dashboard-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-dashboard-heading-copy { min-width: 0; flex: 1; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-dashboard-heading .admin-page-title { margin: 4px 0 2px; color: #17243a; font-size: clamp(27px, 2.5vw, 34px); font-weight: 730; letter-spacing: -.9px; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-dashboard-heading .admin-page-title { margin: 4px 0 2px; color: var(--ui-heading); font-size: var(--ui-h1); font-weight: 750; letter-spacing: -.02em; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-dashboard-heading .dashboard-intro { margin: 0; color: #758198; font-size: 11px; }
 .merchant-dashboard-shell.admin-platform-shell .dashboard-kicker,
 .merchant-dashboard-shell.admin-platform-shell .merchant-dashboard .dashboard-kicker { color: #3676d3; }
@@ -1682,7 +1682,7 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .merchant-dashboard-shell.admin-platform-shell .appearance-card .dashboard-card-heading h2,
 .merchant-dashboard-shell.admin-platform-shell .domains-card .dashboard-card-heading h2,
 .merchant-dashboard-shell.admin-platform-shell .admin-list-heading h2,
-.merchant-dashboard-shell.admin-platform-shell .merchant-section-heading h2 { color: #22314a; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-section-heading h2 { color: #22314a; font-size: var(--ui-h2); font-weight: 700; }
 .merchant-dashboard-shell.admin-platform-shell .dashboard-card-heading p,
 .merchant-dashboard-shell.admin-platform-shell .admin-list-heading > div > span { color: #8893a4; }
 .merchant-dashboard-shell.admin-platform-shell .dashboard-form > label,
@@ -1700,13 +1700,19 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .merchant-dashboard-shell.admin-platform-shell .primary-button,
 .merchant-dashboard-shell.admin-platform-shell .dashboard-submit,
 .merchant-dashboard-shell.admin-platform-shell .secondary-submit,
-.merchant-dashboard-shell.admin-platform-shell .order-action:not(.order-action-danger) { border-color: #1b66d3; border-radius: 8px; background: #1b66d3; color: #fff; font-weight: 650; }
+.merchant-dashboard-shell.admin-platform-shell .order-action:not(.order-action-danger) { border-color: var(--ui-primary); border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); font-weight: 650; }
 .merchant-dashboard-shell.admin-platform-shell .primary-button:hover,
 .merchant-dashboard-shell.admin-platform-shell .dashboard-submit:hover,
 .merchant-dashboard-shell.admin-platform-shell .secondary-submit:hover,
-.merchant-dashboard-shell.admin-platform-shell .order-action:not(.order-action-danger):hover { border-color: #1458bd; background: #1458bd; color: #fff; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-heading-action { background: #1b66d3; box-shadow: var(--ui-shadow-sm); }
-.merchant-dashboard-shell.admin-platform-shell .merchant-heading-action:hover { background: #1458bd; }
+.merchant-dashboard-shell.admin-platform-shell .order-action:not(.order-action-danger):hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); color: var(--ui-primary-ink); }
+/* The storefront .primary-button is 45px and lifts on hover; in the dashboard it is a standard 40px control. */
+.merchant-dashboard-shell.admin-platform-shell .primary-button { height: auto; min-height: var(--ui-control-height); }
+.merchant-dashboard-shell.admin-platform-shell .primary-button:hover { transform: none; }
+/* Picking an image is a secondary step inside a form: outline, so the form keeps one filled button. */
+.merchant-dashboard-shell.admin-platform-shell .secondary-submit.product-image-select { border-color: var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text); }
+.merchant-dashboard-shell.admin-platform-shell .secondary-submit.product-image-select:hover { border-color: var(--ui-primary); background: var(--ui-surface); color: var(--ui-primary); }
+.merchant-dashboard-shell.admin-platform-shell .merchant-heading-action { border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); box-shadow: none; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-heading-action:hover { background: var(--ui-primary-hover); }
 .merchant-dashboard-shell.admin-platform-shell .merchant-store-banner { background: #174b9e; box-shadow: var(--ui-shadow-sm); }
 .merchant-dashboard-shell.admin-platform-shell .merchant-store-banner-art { color: #d4e7ff; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -4,13 +4,16 @@
 
 /* Header */
 .cs-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 4px 0 18px; }
-.cs-head h1 { margin: 0; color: var(--cs-ink); font-size: clamp(22px, 2.6vw, 27px); font-weight: 800; letter-spacing: -.02em; }
+.cs-head h1 { margin: 0; color: var(--ui-heading); font-size: var(--ui-h1); font-weight: 800; letter-spacing: -.02em; }
 .cs-head p { margin: 5px 0 0; color: var(--cs-muted); font-size: 14px; }
 .cs-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.cs-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 1px solid var(--cs-line); border-radius: 6px; background: #fff; color: var(--cs-ink); font-size: 14px; font-weight: 650; }
+.cs-chip { display: inline-flex; align-items: center; gap: 8px; min-height: var(--ui-control-height); padding: 0 14px; border: 1px solid var(--cs-line); border-radius: var(--ui-radius-control); background: #fff; color: var(--cs-ink); font-size: 14px; font-weight: 650; }
 .cs-chip svg { color: var(--cs-muted); }
-.cs-refresh { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px; border-radius: 6px; background: var(--cs-blue); color: #fff; font-size: 14px; font-weight: 750; text-decoration: none; box-shadow: var(--ui-shadow-sm); }
-.cs-refresh:hover { background: #1652c4; }
+/* "Làm mới" is a secondary outline button; "Bắt đầu ca" (.cs-start) is the page's one filled action. */
+.cs-refresh { display: inline-flex; align-items: center; gap: 8px; min-height: var(--ui-control-height); padding: 0 16px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text); font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.cs-refresh:hover { border-color: var(--ui-primary); color: var(--ui-primary); }
+.cs-refresh.cs-start { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); }
+.cs-refresh.cs-start:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); color: var(--ui-primary-ink); }
 
 /* KPIs */
 .cs-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
@@ -89,9 +92,16 @@
 .cs-page .cs-count-icon svg { width: 22px; height: 22px; }
 .cs-count-head h2 { margin: 0; color: var(--cs-ink); font-size: 20px; font-weight: 850; letter-spacing: -.01em; }
 .cs-count-head p { margin: 3px 0 0; color: var(--cs-muted); font-size: 13.5px; }
-.cs-bills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* One bill per row until the count card itself is wide enough for two (a 1440px screen gives it ~585px,
+   where two columns cut the value to "500…."). Container query, so the sidebar width does not matter. */
+.cs-count-card { container-type: inline-size; }
+.cs-bills { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cs-bill:last-child:nth-child(odd) { grid-column: auto; max-width: none; }
+@container (min-width: 620px) {
+  .cs-bills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-bill:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: calc(50% - 4px); }
+}
 .cs-bill { --note: #5fb4c9; display: grid; grid-template-columns: 54px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 7px 10px 7px 7px; border: 1px solid #dbe5f4; border-radius: 8px; background: #fff; transition: border-color .15s, box-shadow .15s; }
-.cs-bill:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: calc(50% - 4px); }
 .cs-bill[data-filled] { border-color: color-mix(in srgb, var(--note) 55%, #fff); box-shadow: var(--ui-shadow-sm); }
 .cs-bill[data-value="500000"] { --note: #3fa6b8; }
 .cs-bill[data-value="200000"] { --note: #c86a4f; }
@@ -108,7 +118,7 @@
 .cs-bill-art b { position: absolute; right: 5px; bottom: 3px; color: color-mix(in srgb, var(--note) 75%, #000); font-size: 10px; font-weight: 900; letter-spacing: -.02em; }
 .cs-bill-label { overflow: hidden; color: var(--cs-ink); font-size: 14.5px; font-weight: 750; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
 .cs-bill-qty { display: grid; grid-template-columns: 30px 46px 30px; align-items: center; overflow: hidden; border: 1px solid #cfdaeb; border-radius: 6px; background: #fff; }
-.cs-bill-qty:focus-within { border-color: var(--cs-blue); box-shadow: 0 0 0 3px #1d64e826; }
+.cs-bill-qty:focus-within { border-color: var(--ui-focus-color); box-shadow: var(--ui-focus); }
 .cs-bill-qty:has(input[aria-invalid="true"]) { border-color: #dc2626; }
 .cs-bill-qty button { height: 36px; border: 0; background: #f1f5fc; color: var(--cs-blue); font: inherit; font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer; }
 .cs-bill-qty button:hover:not(:disabled) { background: #e2ebfb; }
@@ -139,7 +149,7 @@
 .cs-page .cs-field input { height: 40px; }
 .cs-page .cs-field input.cs-amount { font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; }
 .cs-page .cs-field textarea { min-height: 64px; padding: 10px 12px; resize: vertical; }
-.cs-page .cs-field input:focus, .cs-page .cs-field textarea:focus { border-color: var(--cs-blue); outline: 0; box-shadow: 0 0 0 3px #1d64e826; }
+.cs-page .cs-field input:focus, .cs-page .cs-field textarea:focus { border-color: var(--ui-focus-color); outline: 0; box-shadow: var(--ui-focus); }
 .cs-page .cs-field input[aria-invalid="true"] { border-color: #dc2626; }
 .cs-note-field { position: relative; }
 .cs-note-field > span em { color: #c2412b; font-style: normal; font-weight: 700; }
@@ -151,11 +161,11 @@
 .cs-input-error { display: block; margin-top: -6px; color: #c2412b; font-size: 12.5px; }
 
 .cs-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; }
-.cs-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 1px solid var(--cs-blue); border-radius: 8px; background: var(--cs-blue); color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: var(--ui-shadow-sm); }
-.cs-button:hover:not(:disabled) { background: #1652c4; }
+.cs-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--ui-control-height); padding: 0 18px; border: 1px solid var(--ui-primary); border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); font: inherit; font-size: 15px; font-weight: 750; cursor: pointer; box-shadow: none; }
+.cs-button:hover:not(:disabled) { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
 .cs-button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
-.cs-button.is-ghost { background: #fff; color: var(--cs-blue); box-shadow: none; }
-.cs-button.is-ghost:hover { background: #f1f6ff; }
+.cs-button.is-ghost { border-color: var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text); }
+.cs-button.is-ghost:hover:not(:disabled) { border-color: var(--ui-primary); background: var(--ui-surface); color: var(--ui-primary); }
 .cs-warning { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #f1e0b8; border-radius: 6px; background: #fffaf0; color: #85662d; font-size: 13px; line-height: 1.5; }
 
 /* Result, owner list and history */
@@ -220,7 +230,7 @@
 .cs-open-form h2 { margin: 0 40px 4px 0; color: var(--cs-ink); font-size: 20px; font-weight: 850; }
 .cs-open-form .cs-amount { height: 48px !important; font-size: 20px !important; }
 .cs-open-hint { margin: 0; color: var(--cs-muted); font-size: 13px; line-height: 1.5; }
-.cs-open-form .cs-button { justify-content: center; width: 100%; min-height: 46px; margin-top: 4px; }
+.cs-open-form .cs-button { justify-content: center; width: 100%; margin-top: 4px; }
 .cs-handover output { display: flex; align-items: center; justify-content: flex-end; height: 40px; padding: 0 12px; border: 1px dashed #b9cdf3; border-radius: 6px; background: #f3f7fe; color: var(--cs-ink); font-weight: 800; font-variant-numeric: tabular-nums; }
 .cs-dialog-close { position: absolute; top: 12px; right: 12px; z-index: 1; display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 6px; background: #e4ecfa; color: var(--cs-ink); font-size: 22px; line-height: 1; cursor: pointer; }
 .cs-dialog-close:hover { background: #d3e0f7; }

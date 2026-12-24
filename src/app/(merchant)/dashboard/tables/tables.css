@@ -1,5 +1,5 @@
 /* Dashboard: dine-in tables and their QR codes. */
-.tables-page { --tables-ink: #172b22; --tables-muted: #65756c; --tables-line: #e3e8e2; --tables-green: #087647; }
+.tables-page { --tables-ink: var(--ui-ink); --tables-muted: var(--ui-muted); --tables-line: var(--ui-line); }
 .tables-alert { margin: 16px 0; padding: 12px 14px; border: 1px solid #f0d2c7; border-radius: 6px; background: #fff5f1; color: #8c3a24; font-size: 14px; }
 
 .tables-button {
@@ -8,21 +8,22 @@
   align-items: center;
   justify-content: center;
   padding: 0 16px;
-  border: 1px solid #d6ddd7;
-  border-radius: 6px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--ui-radius-control);
   background: #fff;
-  color: var(--tables-ink, #172b22);
+  color: var(--tables-ink);
   font: inherit;
   font-size: 14px;
   font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
 }
-.tables-button:hover { border-color: #a9b8ae; }
-.tables-button-primary { border-color: #087647; background: #087647; color: #fff; }
-.tables-button-primary:hover { filter: brightness(1.08); }
-.tables-link { padding: 0; border: 0; background: none; color: #087647; font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer; }
+.tables-button:hover { border-color: var(--ui-primary); color: var(--ui-primary); }
+.tables-page .tables-button-primary, .tables-print-page .tables-button-primary, .tables-dialog .tables-button-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); }
+.tables-page .tables-button-primary:hover, .tables-print-page .tables-button-primary:hover, .tables-dialog .tables-button-primary:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); color: var(--ui-primary-ink); }
+.tables-link { padding: 0; border: 0; background: none; color: var(--ui-link); font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer; }
 .tables-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.table-tile-actions .tables-link { display: inline-flex; align-items: center; min-height: 32px; }
 .tables-link.is-danger { color: #b3402c; }
 
 /* Switch */
@@ -48,12 +49,12 @@
 
 /* Cards and forms */
 .tables-card { margin-top: 18px; padding: 20px; border: 1px solid var(--tables-line); border-radius: 8px; background: #fff; }
-.tables-card h2 { margin: 0 0 14px; color: var(--tables-ink); font-size: 18px; font-weight: 750; }
+.tables-card h2 { margin: 0 0 14px; color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
 .tables-card h2 small { margin-left: 6px; color: var(--tables-muted); font-size: 13px; font-weight: 500; }
 .tables-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(90px, 1fr) auto; align-items: end; gap: 12px; }
 .tables-form label { display: grid; gap: 6px; color: var(--tables-muted); font-size: 13px; font-weight: 600; }
-.tables-form :is(input, select) { width: 100%; min-width: 0; min-height: 40px; padding: 0 11px; border: 1px solid #d6ddd7; border-radius: 6px; background: #fff; color: var(--tables-ink); font: inherit; font-size: 14px; }
-.tables-form :is(input, select):focus { border-color: #087647; outline: 3px solid #08764722; }
+.tables-form :is(input, select) { width: 100%; min-width: 0; min-height: var(--ui-control-height); padding: 0 11px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); background: #fff; color: var(--tables-ink); font: inherit; font-size: 14px; }
+.tables-form :is(input, select):focus { border-color: var(--ui-focus-color); outline: none; box-shadow: var(--ui-focus); }
 .tables-list-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .tables-list-heading h2 { margin: 0; }
 .tables-empty { margin: 0; padding: 26px; border: 1px dashed var(--tables-line); border-radius: 8px; color: var(--tables-muted); text-align: center; font-size: 14px; }
@@ -110,21 +111,21 @@
 
 /* "+ Thêm bàn" dialog. Tailwind's preflight sets margin: 0 on dialog, so it is centred with margin: auto. */
 .tables-list-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.tables-dialog { position: fixed; inset: 0; width: min(440px, calc(100vw - 24px)); height: fit-content; max-height: calc(100dvh - 32px); margin: auto; padding: 22px; border: 0; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-overlay); color: #172b22; overflow: auto; }
+.tables-dialog { position: fixed; inset: 0; width: min(440px, calc(100vw - 24px)); height: fit-content; max-height: calc(100dvh - 32px); margin: auto; padding: 22px; border: 0; border-radius: var(--ui-radius-modal); background: #fff; box-shadow: var(--ui-shadow-overlay); color: var(--ui-ink); overflow: auto; }
 .tables-dialog::backdrop { background: rgba(15, 23, 42, .5); }
-.tables-dialog h2 { margin: 0 40px 4px 0; font-size: 19px; font-weight: 750; }
+.tables-dialog h2 { margin: 0 40px 4px 0; color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
 .tables-dialog > p { margin: 0 0 16px; color: #65756c; font-size: 13.5px; line-height: 1.5; }
 .tables-dialog h2 + form { margin-top: 16px; }
-.tables-dialog-close { position: absolute; top: 14px; right: 14px; display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 6px; background: #eef3ef; color: #172b22; font-size: 22px; line-height: 1; cursor: pointer; }
-.tables-dialog-close:hover { background: #e0e9e2; }
-.tables-dialog .tables-form-dialog { grid-template-columns: minmax(0, 1fr) 110px; gap: 14px 12px; --tables-muted: #65756c; --tables-ink: #172b22; }
+.tables-dialog-close { position: absolute; top: 14px; right: 14px; display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-subtle); color: var(--ui-ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.tables-dialog-close:hover { background: var(--ui-line); }
+.tables-dialog .tables-form-dialog { grid-template-columns: minmax(0, 1fr) 110px; gap: 14px 12px; --tables-muted: var(--ui-muted); --tables-ink: var(--ui-ink); }
 /* React puts hidden inputs first in a form with a server action, so the wide field is marked by class, not :first-child. */
 .tables-dialog .tables-form-dialog > .is-wide { grid-column: 1 / -1; }
 .tables-dialog .tables-form-dialog label small { color: #6d7971; font-weight: 500; }
 .tables-dialog-actions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .tables-dialog-actions .tables-button { min-width: 96px; }
 /* New QR code and delete: below the form, apart from the save button. */
-.tables-dialog-danger { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e3e8e2; }
+.tables-dialog-danger { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--ui-line); }
 @media (max-width: 760px) {
   .tables-dialog .tables-form-dialog { grid-template-columns: minmax(0, 1fr) 96px; }
   .tables-dialog .tables-form-dialog .tables-button { grid-column: auto; }

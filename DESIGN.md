@@ -103,10 +103,11 @@ typography:
     fontSize: "11px"
     fontWeight: 700
 rounded:
-  sm: "8px"
-  md: "10px"
-  lg: "12px"
-  xl: "16px"
+  badge: "4px"
+  control: "6px"
+  card: "8px"
+  modal: "8px"
+  popover: "12px"
   pill: "999px"
   sf-card: "16px"
   sf-hero: "24px"
@@ -122,32 +123,32 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.surface}"
-    rounded: "{rounded.sm}"
-    padding: "0 22px"
-    height: "45px"
+    rounded: "{rounded.control}"
+    padding: "0 18px"
+    height: "40px"
   button-primary-hover:
     backgroundColor: "{colors.primary-deep}"
     textColor: "{colors.surface}"
   button-outline:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.link-blue}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.control}"
     padding: "0 14px"
-    height: "36px"
+    height: "40px"
   icon-button:
     backgroundColor: "transparent"
     textColor: "{colors.slate-soft}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.control}"
     size: "40px"
   input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.midnight-slate}"
-    rounded: "{rounded.sm}"
-    padding: "10px 11px"
-    height: "39px"
+    rounded: "{rounded.control}"
+    padding: "8px 12px"
+    height: "40px"
   card:
     backgroundColor: "{colors.surface}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.card}"
     padding: "{spacing.card}"
   sidebar:
     backgroundColor: "{colors.midnight-slate}"
@@ -155,7 +156,7 @@ components:
     width: "252px"
   sidebar-link:
     textColor: "#cbd5e1"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.control}"
     padding: "8px 10px"
     height: "36px"
   sidebar-link-active:
@@ -393,17 +394,17 @@ Bóng của thẻ món và hero do phong cách quyết định (`--store-style-s
 
 ## Shapes
 
-Bo góc nhẹ; chỉ chip và huy hiệu mới bo tròn hẳn:
+Bo góc nhẹ, kiểu phần mềm quản lý. Từ 2026-12-24 khu quản trị dùng các mức sau, lấy từ token trong `ui-foundation.css`, không ghi số trực tiếp:
 
-| Thành phần | Bo góc |
-|---|---|
-| Nút, ô nhập, mục trên thanh menu | 8px |
-| Nút icon, ô nhỏ | 10–12px |
-| Thẻ nội dung | 13–16px (trang mới dùng 16px) |
-| Popover | 16px |
-| Thanh menu dưới trên điện thoại | 22px |
+| Thành phần | Bo góc | Token |
+|---|---|---|
+| Huy hiệu trạng thái, nhãn | 4px | `--ui-radius-badge` |
+| Nút, ô nhập, select, nút icon, mục trên thanh menu | 6px | `--ui-radius-control` |
+| Thẻ nội dung, bảng, khung cảnh báo | 8px | `--ui-radius-card` |
+| Hộp thoại (modal) | 8px | `--ui-radius-modal` |
+| Popover, menu thả xuống | 12px | — |
 
-Ảnh đại diện là hình tròn. Huy hiệu đếm là viên tròn có viền trắng 2px.
+Không bo tròn hẳn (999px) cho nút hay thẻ. Chỉ ảnh đại diện, icon tròn và huy hiệu đếm (viên tròn, viền trắng 2px) mới tròn.
 
 ### Website cửa hàng
 Hình khối do phong cách quyết định, qua các biến `--store-style-*` trong `storefront-styles.css` (`bg` nền, `radius` thẻ, `cover` ảnh bìa, `action` nút, `weight` độ đậm tiêu đề, `shadow` bóng thẻ):
@@ -428,17 +429,18 @@ Nền trang là màu nền phong cách pha 25% với trắng. Các phần không
 ## Components
 
 ### Buttons
-- **Shape:** bo góc nhẹ (8px).
-- **Primary:** nền Counter Blue, chữ trắng đậm 650, cao 45px, đệm hai bên 22px. Trên điện thoại rộng hết hàng, cao 52–56px.
+- **Shape:** bo 6px (`--ui-radius-control`).
+- **Primary:** nền Counter Blue (`--ui-primary`), chữ trắng đậm 650, cao 40px (`--ui-control-height`), đệm hai bên 18px. Nút nhỏ trong bảng cao 32px (`--ui-control-height-sm`). Trên điện thoại nút chính của form rộng hết hàng.
 - **Hover / Focus:** nền đậm sang Deep Counter Blue; focus hiện viền Signal Blue.
-- **Outline:** nền trắng, viền xanh nhạt, chữ Link Blue, cao 36px, bo 10px, hover nền Sky Tint ("Chỉnh sửa", "Hủy").
+- **Outline:** nền trắng, viền xanh nhạt (`--ui-primary-line`), chữ Link Blue, cao 40px, bo 6px, hover nền Sky Tint ("Chỉnh sửa", "Hủy").
+- **Disabled / đang xử lý:** mờ đi, con trỏ `not-allowed`; khi đang xử lý thì đổi chữ ("Đang lưu…") và khóa nút.
 - **Danger:** chữ Danger Red trên nền đỏ nhạt có viền đỏ (đăng xuất).
 
 ### Header icon buttons
 Chỉ có icon: không viền, không nền, ô vuông 40px, icon 24px màu Slate Soft, đậm thành Midnight Slate khi hover. Dùng cho ☰, chuông và nút sáng/tối. Huy hiệu đếm của chuông nằm ở góc trên bên phải icon.
 
 ### Cards / Containers
-- **Corner Style:** 13–16px.
+- **Corner Style:** 8px (`--ui-radius-card`), bóng `--ui-shadow-card` rất nhẹ.
 - **Background:** Surface đặt trên Cool Paper.
 - **Shadow Strategy:** Card rest hoặc Soft card (xem Elevation & Depth).
 - **Border:** Mist Line 1px.
@@ -446,9 +448,9 @@ Chỉ có icon: không viền, không nền, ô vuông 40px, icon 24px màu Slat
 
 ### Inputs / Fields
 - **Style:**
-  - nền trắng, viền 1px (#e1e7ef), bo 8px, chữ 14px;
-  - cao 39px trong form thường; cao 52–54px trên điện thoại và trong các form chỉ làm một việc (như đổi mật khẩu).
-- **Focus:** viền chuyển xanh nhạt (#86b3ef) kèm vòng sáng xanh nhạt 3px.
+  - nền trắng, viền 1px Mist Line (`--ui-line`), bo 6px, chữ 14px (điện thoại 16px);
+  - cao 40px (`--ui-control-height`) ở mọi form; form chỉ làm một việc (như đổi mật khẩu) có thể cao hơn.
+- **Focus:** viền Signal Blue (`--ui-focus-color`) kèm vòng sáng `--ui-focus` 3px.
 - **Error:** thông báo nằm dưới form, nền đỏ nhạt (#fef2f2), chữ #b91c1c, gắn `role="alert"`.
 
 ### Navigation
@@ -509,6 +511,20 @@ CSS nằm ở `src/components/storefront/` (`storefront-home.css` khung chung, `
   - mỗi mục cao 48px, icon 22px, nhãn 11px; mục đang mở màu `--accent`;
   - số món trong giỏ hiện trên icon Giỏ hàng.
 - **Xem trước ở `/dashboard/appearance`:** bản thu nhỏ dùng chung biến và `data-style` với website thật (`.appearance-preview`). Bản này luôn ở giao diện sáng, kể cả khi khu quản trị đang ở chế độ tối.
+
+## Tokens của khu quản trị
+
+Nguồn duy nhất: `src/app/ui-foundation.css`, nạp ở root layout. Giá trị sáng nằm trên `:root`, giá trị tối trên `html[data-theme="dark"]` khi trang có khu quản trị. File này cũng chứa các class dùng chung `.ui-btn`, `.ui-input`, `.ui-field`, `.ui-table`, `.ui-badge`, `.ui-alert`, `.ui-card` và `.ui-image`. CSS của từng trang dùng tên theo vai trò bên dưới thay cho số trực tiếp. Bộ `--fi-*` của Kho và Tài chính đã trỏ về các token này.
+
+- **Hành động:** `--ui-primary` (#1b66d3), `--ui-primary-hover`, `--ui-primary-ink` (chữ trên nền xanh; tối là #0b1220 cho đủ tương phản), `--ui-primary-soft`, `--ui-primary-line`, `--ui-link`.
+- **Focus:** `--ui-focus` là vòng sáng (box-shadow), `--ui-focus-color` là màu viền hoặc outline. `--ui-focus-ring` là tên khác của `--ui-focus`.
+- **Chữ và nền:** `--ui-heading`, `--ui-text` (= `--ui-ink`), `--ui-text-2`, `--ui-muted` (= `--ui-text-3`), `--ui-faint`, `--ui-line` (= `--ui-border`), `--ui-line-strong` (= `--ui-border-strong`), `--ui-hair`, `--ui-bg`, `--ui-surface`, `--ui-subtle` (= `--ui-surface-2`).
+- **Tín hiệu:** `--ui-success`, `--ui-warning`, `--ui-danger`, `--ui-info`, mỗi màu có bản `-soft` làm nền. Chỉ dùng khi màu mang nghĩa: xong, cần chú ý, lỗi, thông tin.
+- **Hình khối:** `--ui-radius-badge` 4px, `--ui-radius-control` 6px, `--ui-radius-card` 8px, `--ui-radius-modal` 8px (bí danh của `--ui-radius-xs/sm/md`), `--ui-control-height` 40px, `--ui-control-height-sm` 32px (nút trong bảng).
+- **Bóng:** `--ui-shadow-sm` (= `--ui-shadow-card`), `--ui-shadow-overlay` (= `--ui-shadow-popover`).
+- **Cỡ chữ:** `--ui-h1` (22–28px), `--ui-h2` 17px, `--ui-h3` 15px, `--ui-body`/`--ui-font-md` 14px, `--ui-label`/`--ui-font-sm` 13px, `--ui-caption`/`--ui-font-xs` 12px.
+
+Bộ sinh màu tối (`npm run theme:dark`) bỏ qua giá trị `var()`, nên khi thêm token mới phải khai báo luôn giá trị tối trong `ui-foundation.css`.
 
 ## Do's and Don'ts
 

@@ -8,8 +8,8 @@
   --di-muted: #5b6f8c;
   --di-line: #e2e9f3;
   --di-bg: #f5f8fc;
-  --di-accent: #216cdb;
-  --di-accent-ink: #1858b8;
+  --di-accent: #1b66d3;
+  --di-accent-ink: #1458bd;
   --di-wrap: 100%;
   min-height: 0;
   padding: 0 0 112px;
@@ -19,13 +19,13 @@
   font-family: inherit;
   color-scheme: light;
 }
-.dine-in-page.take-order-page :is(button, a, input, textarea):focus-visible { outline: 3px solid #216cdb55; }
+.dine-in-page.take-order-page :is(button, a, input, textarea):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
 html[data-theme="dark"] .dine-in-page.take-order-page { padding: 18px 14px 112px; background: var(--di-bg); }
 
 /* Header */
 .take-order-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
 .take-order-kicker { color: var(--di-accent); font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
-.take-order-head h1 { margin: 6px 0; color: var(--di-ink); font-size: clamp(26px, 3vw, 32px); font-weight: 780; letter-spacing: -.02em; }
+.take-order-head h1 { margin: 6px 0; color: var(--di-ink); font-size: var(--ui-h1); font-weight: 780; letter-spacing: -.02em; }
 .take-order-head p { max-width: 560px; margin: 0; color: var(--di-muted); font-size: 14.5px; line-height: 1.55; }
 .take-order-link {
   display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
@@ -56,7 +56,7 @@ html[data-theme="dark"] .dine-in-page.take-order-page { padding: 18px 14px 112px
 .take-order-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
 .take-order-targets button {
   display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 58px; padding: 8px 12px;
-  border: 1px solid var(--di-line); border-radius: 8px; background: #f8fafd; color: var(--di-ink);
+  border: 1px solid var(--di-line); border-radius: var(--ui-radius-control); background: #f8fafd; color: var(--di-ink);
   font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease;
 }
 .take-order-targets button:hover { border-color: #b9c8dc; }
@@ -89,3 +89,12 @@ html[data-theme="dark"] .dine-in-page.take-order-page { padding: 18px 14px 112px
 .take-order-page .dine-in-primary { background: var(--di-accent); }
 .take-order-page .dine-in-primary:hover:not(:disabled) { background: var(--di-accent-ink); }
 .take-order-page .dine-in-primary:disabled { background: #b7c9e3; }
+
+/* The QR menu is a storefront page with rounder shapes; inside the dashboard it follows the admin radii. */
+.take-order-page :is(.dine-in-search, .dine-in-dish, .dine-in-notice, .dine-in-error, .dine-in-rounds > li) { border-radius: var(--ui-radius-card); }
+.take-order-page :is(.dine-in-categories button, .dine-in-option, .dine-in-stepper, .dine-in-primary, .dine-in-dock button, .dine-in-add, .dine-in-field input, .dine-in-field textarea, .dine-in-category-image, .dine-in-dish-image, .dine-in-cart-count) { border-radius: var(--ui-radius-control); }
+.take-order-page .dine-in-stepper button { border-radius: var(--ui-radius-badge); }
+.take-order-page .dine-in-sheet { border-radius: var(--ui-radius-modal) var(--ui-radius-modal) 0 0; }
+.take-order-page .dine-in-search { box-shadow: none; }
+.take-order-page .dine-in-search input { min-height: 38px; font-size: 14px; }
+.take-order-page .dine-in-add { box-shadow: none; }

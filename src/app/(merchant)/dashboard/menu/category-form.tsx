@@ -44,7 +44,7 @@ function CategoryDeleteForm({ category, disabled }: { category: Category; disabl
       if (!window.confirm(`Xóa danh mục “${category.name}”?`)) event.preventDefault();
     }}>
       {error && <p className="admin-error" role="alert">{error}</p>}
-      <button className="product-visibility-button" type="submit" disabled={pending || disabled}>{pending ? "Đang xóa…" : "Xóa danh mục"}</button>
+      <button className="product-visibility-button is-danger" type="submit" disabled={pending || disabled}>{pending ? "Đang xóa…" : "Xóa danh mục"}</button>
     </form>
   );
 }

@@ -59,7 +59,8 @@
 .fs-hero .admin-page-title {
   margin: 2px 0 4px;
   color: var(--fs-ink);
-  font-size: clamp(24px, 3vw, 30px);
+  font-size: var(--ui-h1);
+  font-weight: 750;
   letter-spacing: -0.03em;
 }
 
@@ -376,7 +377,8 @@
 }
 .fs-section-head h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--ui-h2);
+  font-weight: 700;
 }
 .fs-section-head span {
   padding: 1px 9px;

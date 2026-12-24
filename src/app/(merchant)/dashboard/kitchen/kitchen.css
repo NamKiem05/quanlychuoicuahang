@@ -24,8 +24,10 @@
 .kb-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 
 /* Ticket: the left edge turns amber after 15 minutes and red after 25. */
-.kb-ticket { --kb-accent: var(--to-blue); display: grid; align-content: start; gap: 10px; padding: 14px; border: 1px solid var(--to-line); border-top: 5px solid var(--kb-accent); border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
+.kb-ticket { --kb-accent: var(--to-blue); display: grid; align-content: start; gap: 10px; padding: 14px; border: 1px solid var(--to-line); border-radius: var(--ui-radius-card); background: #fff; box-shadow: var(--ui-shadow-sm); }
 .kb-ticket[data-wait="late"] { --kb-accent: #e8a33a; }
+/* Late and overdue tickets get a full 2px ring in their colour, readable across the kitchen. */
+.kb-ticket:is([data-wait="late"], [data-wait="overdue"]) { border-color: var(--kb-accent); box-shadow: 0 0 0 1px var(--kb-accent), var(--ui-shadow-sm); }
 .kb-ticket[data-wait="overdue"] { --kb-accent: #d93f2b; background: #fffaf9; }
 .kb-ticket[data-attention] { --kb-accent: #94a3b8; opacity: .8; }
 .kb-ticket-head { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; }
@@ -39,11 +41,11 @@
 .kb-ticket-due svg, .kb-ticket-hold svg { width: 15px; height: 15px; margin-top: 1px; }
 .kb-items li { align-items: flex-start; font-size: 16px; font-weight: 650; }
 .kb-ticket form { display: grid; }
-.kb-ticket-action { min-height: 48px; border: 0; border-radius: 8px; background: var(--to-blue); color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
-.kb-ticket-action:hover { background: #1b5fc4; }
-.kb-ticket-action[data-step="ready"] { background: #15803d; }
+.kb-ticket-action { min-height: 48px; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.kb-ticket-action:hover { background: var(--ui-primary-hover); }
+.kb-ticket-action[data-step="ready"] { background: #15803d; color: #fff; }
 .kb-ticket-action[data-step="ready"]:hover { background: #126b33; }
-.kitchen-page .kb-ticket-action:focus-visible { outline: 3px solid #216cdb55; outline-offset: 2px; }
+.kitchen-page .kb-ticket-action:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
 
 @media (max-width: 900px) {
   .kb-columns { grid-template-columns: 1fr; }
@@ -61,9 +63,9 @@
 .kb-soldout-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .kb-soldout-list li { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 12px; border: 1px solid #fecaca; border-radius: 6px; background: #fff; color: #991b1b; font-size: 14px; font-weight: 700; }
 .kb-soldout-list form { margin: 0; }
-.kb-soldout-back { min-height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: #16a34a; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.kb-soldout-back { min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--ui-radius-control); background: #16a34a; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 
-.kb-soldout-dialog { width: min(1080px, calc(100vw - 32px)); max-width: none; max-height: min(88dvh, 900px); margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: 10px; background: #fff; box-shadow: var(--ui-shadow-overlay); color: #0f172a; }
+.kb-soldout-dialog { width: min(1080px, calc(100vw - 32px)); max-width: none; max-height: min(88dvh, 900px); margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--ui-radius-modal); background: #fff; box-shadow: var(--ui-shadow-overlay); color: #0f172a; }
 .kb-soldout-dialog::backdrop { background: #0f172a8c; }
 .kb-soldout-dialog-inner { display: grid; grid-template-rows: auto auto minmax(0, 1fr); max-height: min(88dvh, 900px); }
 .kb-soldout-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 22px 12px; }
@@ -74,7 +76,7 @@
 .kb-soldout-tools { display: grid; gap: 10px; padding: 0 22px 14px; border-bottom: 1px solid #eef2f7; }
 .kb-soldout-search { position: relative; }
 .kb-soldout-search svg { position: absolute; top: 50%; left: 13px; width: 18px; height: 18px; color: #94a3b8; transform: translateY(-50%); pointer-events: none; }
-.kb-soldout-search input { width: 100%; min-height: 44px; padding: 0 14px 0 40px; border: 1px solid #dbe3ee; border-radius: 8px; background: #f8fafc; color: #0f172a; font: inherit; font-size: 14px; outline: none; }
+.kb-soldout-search input { width: 100%; min-height: var(--ui-control-height); padding: 0 14px 0 40px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: #f8fafc; color: #0f172a; font: inherit; font-size: 14px; outline: none; }
 .kb-soldout-search input:focus { border-color: #3b82f6; background: #fff; box-shadow: 0 0 0 3px #3b82f626; }
 .kb-soldout-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
 .kb-soldout-chips button { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid #dbe3ee; border-radius: 6px; background: #fff; color: #334155; font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer; }

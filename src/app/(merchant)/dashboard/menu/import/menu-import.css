@@ -1,5 +1,5 @@
 /* Menu import from photos (/dashboard/menu/import). */
-.mi-page { --mi-ink: #142033; --mi-muted: #65758b; --mi-line: #e3e9f2; --mi-blue: #1d64e8; display: grid; gap: 18px; max-width: 1180px; }
+.mi-page { --mi-ink: #142033; --mi-muted: #65758b; --mi-line: #e3e9f2; --mi-blue: var(--ui-primary); display: grid; gap: 18px; max-width: 1180px; }
 .mi-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .mi-head { display: grid; gap: 6px; margin-top: 4px; }
@@ -35,7 +35,7 @@
 .mi-hint { margin: 0; color: var(--mi-muted); font-size: 13px; line-height: 1.5; }
 
 .mi-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-.mi-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1px solid var(--mi-blue); border-radius: 6px; background: var(--mi-blue); color: #fff; font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
+.mi-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--ui-control-height); padding: 0 20px; border: 1px solid var(--mi-blue); border-radius: var(--ui-radius-control); background: var(--mi-blue); color: var(--ui-primary-ink); font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
 .mi-button:hover:not(:disabled) { background: #1652c4; }
 .mi-button:disabled { opacity: .55; cursor: not-allowed; }
 .mi-button.is-ghost { background: #fff; color: var(--mi-blue); }

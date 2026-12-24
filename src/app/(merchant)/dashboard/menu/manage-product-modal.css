@@ -1,5 +1,5 @@
 /* Edit dialog of a dish / product (product-admin-list.tsx): same look as the "add" dialog (create-catalog-dialogs.css). */
-.manage-product-modal { width: min(100%, 760px); border: 1px solid #dfe9f6; border-radius: 10px; background: #fff; box-shadow: var(--ui-shadow-overlay); color: #1e3554; }
+.manage-product-modal { width: min(100%, 760px); border: 1px solid #dfe9f6; border-radius: var(--ui-radius-modal); background: #fff; box-shadow: var(--ui-shadow-overlay); color: #1e3554; }
 .manage-product-modal .manage-product-modal-header { align-items: center; padding: 20px 24px; border-bottom: 1px solid #d9e5f2; background: #eef5ff; }
 .manage-product-modal .manage-product-modal-header h2 { margin: 4px 0 0; color: #0f2747; font-size: 22px; font-weight: 800; letter-spacing: -.025em; }
 .manage-product-modal .manage-product-modal-header p { margin: 4px 0 0; color: #5b6f88; font-size: 13px; }
@@ -21,7 +21,7 @@
 .manage-product-modal .product-editor-form .catalog-basics > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .manage-product-modal .product-editor-form :is(.catalog-fields, .form-row) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 14px 16px; }
 .manage-product-modal .product-editor-form.product-editor-form label { display: grid; gap: 7px; min-width: 0; color: #334a66; font-size: 13.5px; font-weight: 650; }
-.manage-product-modal .product-editor-form :is(input:not([type=checkbox], [type=file], [type=hidden]), select, textarea) { box-sizing: border-box; width: 100%; min-width: 0; height: auto; min-height: 44px; padding: 10px 13px; border: 1px solid #d5e0ec; border-radius: 6px; background: #fbfdff; color: #0f172a; font: inherit; font-size: 15px; font-weight: 500; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
+.manage-product-modal .product-editor-form :is(input:not([type=checkbox], [type=file], [type=hidden]), select, textarea) { box-sizing: border-box; width: 100%; min-width: 0; height: auto; min-height: var(--ui-control-height); padding: 8px 12px; border: 1px solid #d5e0ec; border-radius: var(--ui-radius-control); background: #fbfdff; color: #0f172a; font: inherit; font-size: 15px; font-weight: 500; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
 .manage-product-modal .product-editor-form :is(input, select, textarea):focus { border-color: #2f7bea; background: #fff; box-shadow: 0 0 0 4px #2f7bea1f; }
 .manage-product-modal .product-editor-form input::placeholder, .manage-product-modal .product-editor-form textarea::placeholder { color: #a3b1c2; }
 .manage-product-modal .product-editor-form textarea { min-height: 84px; resize: vertical; }
@@ -34,7 +34,7 @@
 .manage-product-modal .product-image-field button { min-height: 36px; padding: 0 14px; border-radius: 6px; font-size: 13px; font-weight: 700; }
 
 /* Save, then hide / delete */
-.manage-product-modal .product-editor-form > .secondary-submit { justify-self: end; min-height: 44px; padding: 0 24px; border: 0; border-radius: 6px; background: #2a74e4; box-shadow: var(--ui-shadow-overlay); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+.manage-product-modal .product-editor-form > .secondary-submit { justify-self: end; min-height: var(--ui-control-height); padding: 0 20px; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-primary); box-shadow: none; color: var(--ui-primary-ink); font-size: 14px; font-weight: 700; cursor: pointer; }
 .manage-product-modal .product-editor-form > .secondary-submit:disabled { opacity: .6; cursor: wait; }
 .manage-product-modal .product-editor-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #eef2f7; }
 .manage-product-modal .product-editor-actions .secondary-submit, .manage-product-modal .product-editor-actions .danger-submit { min-height: 40px; padding: 0 16px; border-radius: 6px; font-size: 13.5px; font-weight: 700; cursor: pointer; }

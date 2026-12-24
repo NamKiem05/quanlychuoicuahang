@@ -62,11 +62,11 @@
 .mrv-action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .mrv-action-row form { display: contents; }
 .mrv-report-toggle { margin-left: auto; }
-.mrv-primary { min-height: 40px; padding: 0 18px; border: 0; border-radius: 8px; background: #1b66d3; color: #fff; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.mrv-primary { min-height: var(--ui-control-height); padding: 0 18px; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
 .mrv-primary:hover { background: #1458bd; }
-.mrv-outline { min-height: 36px; padding: 0 16px; border: 1px solid #bfdbfe; border-radius: 6px; background: #fff; color: #2563eb; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.mrv-outline { min-height: var(--ui-control-height-sm); padding: 0 14px; border: 1px solid var(--ui-primary-line); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .mrv-outline:hover { background: #eff6ff; }
-.mrv-text-button { min-height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: #475569; font: inherit; font-size: 13.5px; cursor: pointer; }
+.mrv-text-button { min-height: var(--ui-control-height-sm); padding: 0 8px; border: 0; border-radius: var(--ui-radius-control); background: none; color: #475569; font: inherit; font-size: 13.5px; cursor: pointer; }
 .mrv-text-button:hover { color: #0f172a; background: #f1f5f9; }
 .mrv-text-button.is-danger:hover, .mrv-report-toggle:hover { color: #b91c1c; background: #fef2f2; }
 .mrv-item :is(button, a):disabled { opacity: .6; cursor: progress; }
@@ -76,7 +76,7 @@
 .mrv-field { display: grid; gap: 6px; }
 .mrv-field > span { color: #334155; font-size: 13px; font-weight: 650; }
 .mrv-field small { color: #64748b; font-weight: 400; }
-.mrv-field textarea { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #e1e7ef; border-radius: 8px; background: #fff; color: #0f172a; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
+.mrv-field textarea { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #e1e7ef; border-radius: var(--ui-radius-control); background: #fff; color: #0f172a; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
 .mrv-field textarea:focus-visible { border-color: #86b3ef; outline: none; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18); }
 .mrv-reasons { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; }
 .mrv-reasons legend { margin-bottom: 6px; color: #334155; font-size: 13px; font-weight: 650; }
@@ -103,6 +103,6 @@
   .mrv-tabs a { min-height: 44px; }
   .mrv-bars a { min-height: 36px; }
   .mrv-action-row > .mrv-outline { min-height: 44px; }
-  .mrv-primary { flex: 1 1 100%; min-height: 48px; }
+  .mrv-primary { flex: 1 1 100%; min-height: 44px; }
   .mrv-report-toggle { margin-left: 0; }
 }

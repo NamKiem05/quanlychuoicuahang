@@ -157,8 +157,6 @@ html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .admin-si
 html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .admin-sidebar-bottom { border-top-color: rgb(35 47 67 / 11%); }
 html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .admin-workspace { background: #1d2736; }
 html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .admin-topbar { border-color: #2d394d; background: #111b2c; }
-html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .admin-page-title { color: #cdd8eb; }
-html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .merchant-dashboard-heading .admin-page-title { color: #cdd8eb; }
 html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .merchant-dashboard-heading .dashboard-intro { color: #9eafcb; }
 html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .dashboard-kicker,
 html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .merchant-dashboard .dashboard-kicker { color: #86ade5; }
@@ -227,14 +225,13 @@ html[data-theme="dark"] .admin-platform-shell .admin-sidebar-brand > img { borde
 html[data-theme="dark"] .admin-platform-shell .merchant-order-export a { border: 1px solid #2a3c52; background: #12233e; color: #9dbde0; }
 html[data-theme="dark"] .admin-platform-shell .merchant-order-export a:hover { background: #132843; }
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-orders-header .dashboard-kicker { color: #a4b4ce; }
-html[data-theme="dark"] .merchant-dashboard-shell .merchant-orders-header .admin-page-title { color: #c3d4ed; }
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-orders-header .dashboard-intro { color: #a5b4ce; }
 html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .merchant-orders-page .merchant-order-filters { border: 1px solid #293a50; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .merchant-orders-page .merchant-order-filter-heading { border-bottom: 1px solid #28364b; }
 html[data-theme="dark"] .admin-platform-shell .merchant-orders-page .merchant-order-filter-heading h2 { color: #bed0e6; }
 html[data-theme="dark"] .admin-platform-shell .merchant-orders-page .merchant-order-filter-heading p { color: #a5b5cf; }
 html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .merchant-orders-page .merchant-order-filters > label { color: #a7b6cf; }
-html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .merchant-orders-page .merchant-order-filters :is(input,select) { border-color: #2b3e53; color: #b9c9dd; }
+html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .merchant-orders-page .merchant-order-filters :is(input,select) { color: #b9c9dd; }
 html[data-theme="dark"] .admin-platform-shell .merchant-orders-page .merchant-order-filter-actions a { color: #a5b4cf; }
 html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell .merchant-orders-page .merchant-order-results { border: 1px solid #293a50; background: #111b2c; }
 html[data-theme="dark"] .merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading h2 { color: #bed0e6; }
@@ -281,7 +278,6 @@ html[data-theme="dark"] .admin-platform-shell .merchant-order-stat-orange > span
 html[data-theme="dark"] .admin-platform-shell .merchant-order-stats-error { color: #decaab; }
 html[data-theme="dark"] .admin-platform-shell .merchant-order-unfulfilled-cancel { border-top: 1px solid #2e3c4e; }
 html[data-theme="dark"] .admin-platform-shell .merchant-order-unfulfilled-cancel > summary { color: #f19a94; }
-html[data-theme="dark"] .admin-platform-shell .merchant-order-unfulfilled-cancel :is(select, input) { border: 1px solid #31415e; }
 html[data-theme="dark"] .admin-platform-shell .food-order-table td > small.food-order-note-chip { background: #423913; color: #f6c1a1; }
 html[data-theme="dark"] .admin-platform-shell .food-fulfillment-tag { background: #202b35; color: #c3cddf; }
 html[data-theme="dark"] .admin-platform-shell .food-fulfillment-tag.is-delivery { background: #132741; color: #85a1ef; }
@@ -323,7 +319,7 @@ html[data-theme="dark"] .admin-platform-shell .oo-board:has(#oo-tab-working:focu
 html[data-theme="dark"] .admin-platform-shell .oo-board:has(#oo-tab-handover:focus-visible) .oo-tabs [data-tab="handover"] { outline: 2px solid #3a5170; } }
 
 /* src/app/(merchant)/dashboard/table-orders/table-orders.css */
-html[data-theme="dark"] .admin-platform-shell .table-orders-page { --to-muted: #a9b7d1; --to-line: #2a3a51; --to-soft: #1c2736; --to-blue-soft: #162742; --to-amber: #edc894; --to-amber-soft: #443314; --to-green: #abf1c5; --to-green-soft: #213a2a; }
+html[data-theme="dark"] .admin-platform-shell .table-orders-page { --to-soft: #1c2736; --to-amber: #edc894; --to-amber-soft: #443314; }
 html[data-theme="dark"] .admin-platform-shell .to-ghost { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .to-ghost:hover { border-color: #394a62; }
 html[data-theme="dark"] .admin-platform-shell .to-alert { border: 1px solid #59352e; background: #401913; color: #e8aa9e; }
@@ -352,7 +348,7 @@ html[data-theme="dark"] .admin-platform-shell .to-promo-applied { border: 1px so
 html[data-theme="dark"] .admin-platform-shell .to-promo-applied button { color: #e69f97; }
 html[data-theme="dark"] .admin-platform-shell .to-promo-message { color: #e69f97; }
 html[data-theme="dark"] .admin-platform-shell .to-void > summary { color: #e69f97; }
-html[data-theme="dark"] .admin-platform-shell .to-void :is(select, input) { border: 1px solid #31415e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .to-void :is(select, input) { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .to-void .to-button { border-color: #57312d; background: #3f1612; }
 html[data-theme="dark"] .admin-platform-shell .to-pay-method legend { color: #abbad2; }
 html[data-theme="dark"] .admin-platform-shell .to-pay-method label { border: 1px solid #2e3d53; background: #111b2c; color: #c0cbdd; }
@@ -376,7 +372,7 @@ html[data-theme="dark"] .admin-platform-shell .kb-soldout-dialog { background: #
 html[data-theme="dark"] .admin-platform-shell .kb-soldout-dialog-head p { color: #a7b6cf; }
 html[data-theme="dark"] .admin-platform-shell .kb-soldout-close { border: 1px solid #2e3c4e; background: #111b2c; color: #b8c4d9; }
 html[data-theme="dark"] .admin-platform-shell .kb-soldout-tools { border-bottom: 1px solid #29374a; }
-html[data-theme="dark"] .admin-platform-shell .kb-soldout-search input { border: 1px solid #2e3d53; background: #1f2832; color: #d3dbef; }
+html[data-theme="dark"] .admin-platform-shell .kb-soldout-search input { background: #1f2832; color: #d3dbef; }
 html[data-theme="dark"] .admin-platform-shell .kb-soldout-search input:focus { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .kb-soldout-chips button { border: 1px solid #2e3d53; background: #111b2c; color: #c3cddf; }
 html[data-theme="dark"] .admin-platform-shell .kb-soldout-chips button span { background: #222b35; color: #aab8d1; }
@@ -399,12 +395,8 @@ html[data-theme="dark"] .admin-platform-shell .kb-soldout-none { color: #a7b6cf;
 
 /* src/app/(merchant)/dashboard/menu/products-page.css */
 html[data-theme="dark"] .admin-platform-shell .products-kicker { color: #a4b7cf; }
-html[data-theme="dark"] .admin-platform-shell .products-hero h1 { color: #c3d6f0; }
 html[data-theme="dark"] .admin-platform-shell .products-hero p { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .products-page .products-hero-actions .catalog-open-secondary { border-color: #2d4056; color: #bbcce0; }
-html[data-theme="dark"] .admin-platform-shell .products-page .products-import-link { --import-ink: #d6dded; }
-html[data-theme="dark"] .admin-platform-shell .products-page .products-order-link { border: 1px solid #2d4056; background: #111b2c; color: #bbcce0; }
-html[data-theme="dark"] .admin-platform-shell .products-page .products-order-link:hover { color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .products-stats > div { border: 1px solid #293a50; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .products-stat-icon { background: #132843; color: #89b1e4; }
 html[data-theme="dark"] .admin-platform-shell .products-stat-icon.is-green { background: #1f3c30; color: #a3eed1; }
@@ -417,19 +409,17 @@ html[data-theme="dark"] .admin-platform-shell .products-page .dashboard-card { b
 html[data-theme="dark"] .admin-platform-shell .products-card-heading h2 { color: #c2d5ed; }
 html[data-theme="dark"] .admin-platform-shell .products-card-heading p { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .products-search > span { color: #a5b5cf; }
-html[data-theme="dark"] .admin-platform-shell .products-search input { border: 1px solid #2b3d54; background: #1f2832; color: #c3d2e8; }
+html[data-theme="dark"] .admin-platform-shell .products-search input { background: #1f2832; color: #c3d2e8; }
 html[data-theme="dark"] .admin-platform-shell .products-search input:focus { border-color: #3a5171; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .products-status-filter { background: #202b35; }
 html[data-theme="dark"] .admin-platform-shell .products-status-filter button { color: #aab8d1; }
 html[data-theme="dark"] .admin-platform-shell .products-status-filter button:hover { color: #c3d2e8; }
-html[data-theme="dark"] .admin-platform-shell .products-status-filter button[aria-pressed="true"] { background: #111b2c; color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .products-status-filter button[aria-pressed="true"] { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .products-category-chips button { border: 1px solid #2b3c52; background: #111b2c; color: #b8c6da; }
 html[data-theme="dark"] .admin-platform-shell .products-category-chips button > span { background: #222b35; color: #aab8d1; }
 html[data-theme="dark"] .admin-platform-shell .products-category-chips button:hover { border-color: #324761; }
 html[data-theme="dark"] .admin-platform-shell .products-category-chips button[aria-pressed="true"] > span { background: rgb(17 27 44 / 22%); }
 html[data-theme="dark"] .admin-platform-shell .products-filter-summary { color: #a6b5cf; }
-html[data-theme="dark"] .admin-platform-shell .products-filter-summary button,
-html[data-theme="dark"] .admin-platform-shell .products-empty button { color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .product-admin-card { border: 1px solid #2c3b4e; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .product-admin-card:hover { border-color: #2f425a; }
 html[data-theme="dark"] .admin-platform-shell .product-admin-card-media { background: #202b35; }
@@ -438,7 +428,6 @@ html[data-theme="dark"] .admin-platform-shell .product-admin-card-media .status-
 html[data-theme="dark"] .admin-platform-shell .product-admin-card-media .status-badge.status-draft { background: #453114; color: #f7ce9d; }
 html[data-theme="dark"] .admin-platform-shell .product-admin-card-body > small { color: #a5b4cf; }
 html[data-theme="dark"] .admin-platform-shell .product-admin-card-body > b { color: #c3d6f0; }
-html[data-theme="dark"] .admin-platform-shell .product-admin-card-price strong { color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .product-admin-card-price s { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .product-admin-card-meta { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .product-admin-card-meta.is-sold-out { color: #f19a94; }
@@ -454,31 +443,31 @@ html[data-theme="dark"] .admin-platform-shell .products-page .category-admin-ent
 html[data-theme="dark"] .admin-platform-shell .products-page .category-admin-initial { background: #132842; color: #98b6dd; }
 html[data-theme="dark"] .admin-platform-shell .products-page .category-admin-identity b { color: #c3d2e8; }
 html[data-theme="dark"] .admin-platform-shell .products-page .category-admin-identity small { color: #a6b5cf; }
-html[data-theme="dark"] .admin-platform-shell .products-page .category-admin-edit { border: 1px solid #2b3c52; color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .products-page .category-admin-edit { border: 1px solid #2b3c52; }
 html[data-theme="dark"] .admin-platform-shell .products-page .category-admin-entry details[open] .category-admin-edit { background: #132543; }
 html[data-theme="dark"] .admin-platform-shell .products-page .dashboard-form > label,
 html[data-theme="dark"] .admin-platform-shell .products-page .form-row > label { color: #adbbd3; }
 html[data-theme="dark"] .admin-platform-shell .products-page .dashboard-form input:not([type=checkbox]),
 html[data-theme="dark"] .admin-platform-shell .products-page .dashboard-form select,
-html[data-theme="dark"] .admin-platform-shell .products-page .dashboard-form textarea { border: 1px solid #2b3d53; color: #bed0e4; }
+html[data-theme="dark"] .admin-platform-shell .products-page .dashboard-form textarea { color: #bed0e4; }
 html[data-theme="dark"] .admin-platform-shell .products-page .dashboard-form :is(input, select, textarea):focus-visible { outline: 2px solid #354b66; }
 html[data-theme="dark"] .admin-platform-shell .products-bulk-bar { border: 1px solid #2d4158; background: #12243f; }
 html[data-theme="dark"] .admin-platform-shell .products-bulk-count b { color: #c3d6f0; }
-html[data-theme="dark"] .admin-platform-shell .products-bulk-count span button { color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .products-bulk-count small { color: #e78f9e; }
 html[data-theme="dark"] .admin-platform-shell .products-bulk-move select { border: 1px solid #2d4056; background: #111b2c; color: #bbcce0; }
 html[data-theme="dark"] .admin-platform-shell .products-bulk-button { --bulk-bg: #111b2c; --bulk-hover: #1c2738; --bulk-ink: #bbcce0; --bulk-line: #2d4056; }
 html[data-theme="dark"] .admin-platform-shell .products-bulk-button.is-show { --bulk-bg: #203b2c; --bulk-hover: #244330; --bulk-ink: #aef2cc; --bulk-line: #376b4c; }
 html[data-theme="dark"] .admin-platform-shell .products-bulk-button.is-hide { --bulk-bg: #453314; --bulk-hover: #503b17; --bulk-ink: #f7cc9d; --bulk-line: #6c5938; }
-html[data-theme="dark"] .admin-platform-shell .products-bulk-button.is-move { --bulk-bg: #132543; --bulk-hover: #152949; --bulk-ink: #88adee; --bulk-line: #31425e; }
+html[data-theme="dark"] .admin-platform-shell .products-bulk-button.is-move { --bulk-bg: #132543; --bulk-hover: #152949; --bulk-line: #31425e; }
 html[data-theme="dark"] .admin-platform-shell .products-bulk-button.is-delete { --bulk-bg: #40161d; --bulk-hover: #451a22; --bulk-ink: #e78f9e; --bulk-line: #5e3039; }
 html[data-theme="dark"] .admin-platform-shell .products-bulk-warning { color: #ea96a2; }
 html[data-theme="dark"] .admin-platform-shell .product-select-mark { border: 2px solid #232f43; }
 @media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .products-section-tabs { border: 1px solid #2e3c4e; background: #202b35; } }
 @media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .products-section-tabs button { color: #b8c4d9; } }
 @media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .products-section-tabs button span { background: #272f39; color: #adbbd3; } }
-@media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .products-section-tabs button[aria-selected="true"] { background: #111b2c; color: #88adee; } }
-@media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .products-section-tabs button[aria-selected="true"] span { background: #162844; color: #88adee; } }
+@media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .products-section-tabs button[aria-selected="true"] { background: #111b2c; } }
+@media (max-width: 1100px) { html[data-theme="dark"] .admin-platform-shell .products-section-tabs button[aria-selected="true"] span { background: #162844; } }
+html[data-theme="dark"] .admin-platform-shell .products-page .product-visibility-button.is-danger { border-color: #5e3039; }
 
 /* src/app/(merchant)/dashboard/menu/create-catalog-dialogs.css */
 html[data-theme="dark"] .admin-platform-shell .products-hero-actions button { border: 1px solid #2b3d53; background: #111b2c; color: #a7bbd4; }
@@ -534,7 +523,7 @@ html[data-theme="dark"] .admin-platform-shell .manage-product-modal .product-opt
 html[data-theme="dark"] .admin-platform-shell .option-group-presets { color: #a7b6cf; }
 html[data-theme="dark"] .admin-platform-shell .option-group-presets button { border: 1px dashed #354d68; background: #132741; color: #85a1ef; }
 html[data-theme="dark"] .admin-platform-shell .option-group-presets button:hover { background: #152b48; }
-html[data-theme="dark"] .admin-platform-shell .option-group-fields input:not([type="radio"], [type="checkbox"]) { border: 1px solid #31415e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .option-group-fields input:not([type="radio"], [type="checkbox"]) { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .option-group-mode { background: #202b35; }
 html[data-theme="dark"] .admin-platform-shell .option-group-mode label { color: #b8c4d9; }
 html[data-theme="dark"] .admin-platform-shell .option-group-mode label.is-active { background: #111b2c; color: #d3dbef; }
@@ -869,30 +858,26 @@ html[data-theme="dark"] .admin-platform-shell .mn-pagination a { color: #88adee;
 
 /* src/app/(merchant)/dashboard/end-of-day/end-of-day.css */
 html[data-theme="dark"] .admin-platform-shell .eod-kicker { color: #a4b4ce; }
-html[data-theme="dark"] .admin-platform-shell .eod-head h1 { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .eod-head p { color: #a5b4cf; }
 html[data-theme="dark"] .admin-platform-shell .eod-days { border: 1px solid #2b3e54; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .eod-days > a,
 html[data-theme="dark"] .admin-platform-shell .eod-days > span { color: #b6c9e2; }
 html[data-theme="dark"] .admin-platform-shell .eod-days > a:hover { background: #19283d; }
 html[data-theme="dark"] .admin-platform-shell .eod-days input { border: 1px solid #2a3a51; background: #111b2c; color: #c3d2e8; }
-html[data-theme="dark"] .admin-platform-shell .eod-days button { background: #1a293e; color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .eod-days button { background: #1a293e; }
 html[data-theme="dark"] .admin-platform-shell .eod-button.is-ghost { border-color: #2c3e55; background: #111b2c; color: #b6c9e2; }
 html[data-theme="dark"] .admin-platform-shell .eod-success { border: 1px solid #2f5a45; background: #1d382a; color: #b2ecce; }
 html[data-theme="dark"] .admin-platform-shell .eod-warning { border: 1px solid #5f5231; background: #413113; color: #e3d0ac; }
 html[data-theme="dark"] .admin-platform-shell .eod-blocked { border: 1px solid #293a50; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .eod-blocked b { color: #c2d3e9; }
 html[data-theme="dark"] .admin-platform-shell .eod-blocked p { color: #a5b4cf; }
-html[data-theme="dark"] .admin-platform-shell .eod-blocked a { color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .eod-kpi { border: 1px solid #293a50; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .eod-kpi.is-total { background: #18263b; }
 html[data-theme="dark"] .admin-platform-shell .eod-kpi > span { color: #aab8d1; }
 html[data-theme="dark"] .admin-platform-shell .eod-kpi > strong { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .eod-kpi > small { color: #a5b4cf; }
 html[data-theme="dark"] .admin-platform-shell .eod-card { border: 1px solid #293a50; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .eod-card-head h2 { color: #c2d3e9; }
 html[data-theme="dark"] .admin-platform-shell .eod-card-head p { color: #a5b4cf; }
-html[data-theme="dark"] .admin-platform-shell .eod-card-head > a { color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .eod-muted { color: #a5b4cf; }
 html[data-theme="dark"] .admin-platform-shell .eod-subtitle { color: #bbcce3; }
 html[data-theme="dark"] .admin-platform-shell .eod-table :is(th, td) { border-bottom: 1px solid #27354b; }
@@ -901,7 +886,6 @@ html[data-theme="dark"] .admin-platform-shell .eod-table tbody th b { color: #c2
 html[data-theme="dark"] .admin-platform-shell .eod-table tbody th small { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .eod-table td { color: #b7c6d9; }
 html[data-theme="dark"] .admin-platform-shell .eod-table td strong { color: #c3d4ed; }
-html[data-theme="dark"] .admin-platform-shell .eod-table td a { color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .eod-table tr.is-outside th b { color: #f7cf99; }
 html[data-theme="dark"] .admin-platform-shell .eod-table tfoot :is(th, td) { background: #192738; color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .eod-table tbody tr:hover { background: #12233d; }
@@ -928,7 +912,6 @@ html[data-theme="dark"] .admin-platform-shell .eod-split li { border: 1px solid 
 html[data-theme="dark"] .admin-platform-shell .eod-split span { color: #aab8d1; }
 html[data-theme="dark"] .admin-platform-shell .eod-split b { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .eod-split small { color: #a6b5cf; }
-html[data-theme="dark"] .admin-platform-shell .eod-orders summary { color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .eod-shift-row.is-head span { color: #aab8d1; }
 html[data-theme="dark"] .admin-platform-shell .eod-shift-row input { border: 1px solid #2c3f55; background: #111b2c; color: #c3d2e8; }
 
@@ -1356,7 +1339,6 @@ html[data-theme="dark"] .admin-platform-shell .mrv-note.is-hidden { background: 
 html[data-theme="dark"] .admin-platform-shell .mrv-reply { background: #202b35; }
 html[data-theme="dark"] .admin-platform-shell .mrv-reply > span { color: #b8c4d9; }
 html[data-theme="dark"] .admin-platform-shell .mrv-reply > p { color: #cfd8e6; }
-html[data-theme="dark"] .admin-platform-shell .mrv-outline { border: 1px solid #2e4159; background: #111b2c; color: #769df2; }
 html[data-theme="dark"] .admin-platform-shell .mrv-outline:hover { background: #132741; }
 html[data-theme="dark"] .admin-platform-shell .mrv-text-button { color: #b8c4d9; }
 html[data-theme="dark"] .admin-platform-shell .mrv-text-button:hover { color: #d3dbef; background: #202b35; }
@@ -1994,7 +1976,6 @@ html[data-theme="dark"] .admin-platform-shell .onboard-footer p { color: #a5b4ce
 
 /* src/app/(merchant)/dashboard/store/store-settings.css */
 html[data-theme="dark"] .admin-platform-shell .shop-header .dashboard-kicker { color: #a4b4ce; }
-html[data-theme="dark"] .admin-platform-shell .shop-header .admin-page-title { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .shop-header .dashboard-intro { color: #a5b4ce; }
 html[data-theme="dark"] .admin-platform-shell .shop-badge { --c: #b8c4d9; --b: #222b35; }
 html[data-theme="dark"] .admin-platform-shell .shop-badge.is-good { --c: #b7efcd; --b: #174627; }
@@ -2005,15 +1986,12 @@ html[data-theme="dark"] .admin-platform-shell .shop-alert a { color: #f6bf95; }
 html[data-theme="dark"] .admin-platform-shell .shop-muted { color: #a5b4ce; }
 html[data-theme="dark"] .admin-platform-shell .shop-hero { border: 1px solid #2a3b52; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .shop-hero-logo { border: 1px solid #2a3b52; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .shop-hero-logo > span { color: #89afed; }
-html[data-theme="dark"] .admin-platform-shell .shop-hero-copy h2 { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .shop-hero-link { color: #aab8d1; }
 html[data-theme="dark"] .admin-platform-shell .shop-hero-actions .copy-store-link,
-html[data-theme="dark"] .admin-platform-shell .shop-button { border: 1px solid #2e3f58; background: #111b2c; color: #b6ccea; }
+html[data-theme="dark"] .admin-platform-shell .shop-button { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .shop-hero-actions .copy-store-link:hover,
 html[data-theme="dark"] .admin-platform-shell .shop-button:hover { border-color: #354966; background: #12243f; }
 html[data-theme="dark"] .admin-platform-shell .shop-card { border: 1px solid #293b51; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .shop-card-heading h2 { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .shop-card-heading p { color: #a5b4ce; }
 html[data-theme="dark"] .admin-platform-shell .shop-links a { border: 1px solid #293a4e; }
 html[data-theme="dark"] .admin-platform-shell .shop-links a:hover { border-color: #30435d; background: #12233e; }
@@ -2022,7 +2000,6 @@ html[data-theme="dark"] .admin-platform-shell .shop-links small { color: #a5b4ce
 html[data-theme="dark"] .admin-platform-shell .shop-link-dot { box-shadow: 0 0 0 4px #564e2c; }
 html[data-theme="dark"] .admin-platform-shell .shop-link-dot.is-done { box-shadow: 0 0 0 4px #295036; }
 html[data-theme="dark"] .admin-platform-shell .shop-link-arrow { color: #a6b5cf; }
-html[data-theme="dark"] .admin-platform-shell .shop-group { color: #89afed; }
 html[data-theme="dark"] .admin-platform-shell .shop-group::after { background: #232d38; }
 html[data-theme="dark"] .admin-platform-shell .shop-label { color: #bccbde; }
 html[data-theme="dark"] .admin-platform-shell .shop-label small { color: #a6b5cf; }
@@ -2042,7 +2019,6 @@ html[data-theme="dark"] .admin-platform-shell .shop-location .store-location-map
 html[data-theme="dark"] .admin-platform-shell .shop-location .store-location-picker > .dashboard-help { color: #a5b4ce; }
 html[data-theme="dark"] .admin-platform-shell .shop-toc > span { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .shop-toc a { color: #bccbde; }
-html[data-theme="dark"] .admin-platform-shell .shop-toc a:hover { background: #132440; color: #89afed; }
 html[data-theme="dark"] .admin-platform-shell .shop-page .merchant-order-hours .dashboard-help { color: #a5b4ce; }
 html[data-theme="dark"] .admin-platform-shell .shop-location .store-location-zoom,
 html[data-theme="dark"] .admin-platform-shell .shop-location .store-location-current { border-color: #2e3c4e; }
@@ -2065,7 +2041,6 @@ html[data-theme="dark"] .admin-platform-shell .order-hours-window > span { color
 html[data-theme="dark"] .admin-platform-shell .order-hours-window small { background: #131e41; color: #948de1; }
 html[data-theme="dark"] .admin-platform-shell .order-hours-remove { border: 1px solid #2e3c4e; background: #111b2c; color: #a7b6cf; }
 html[data-theme="dark"] .admin-platform-shell .order-hours-remove:hover { border-color: #552c2c; background: #3f1414; color: #f19a94; }
-html[data-theme="dark"] .admin-platform-shell .order-hours-actions button { color: #85a1ef; }
 html[data-theme="dark"] .admin-platform-shell .order-hours-problem { color: #f19a94; }
 html[data-theme="dark"] .admin-platform-shell .order-hours-closed { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .order-hours-day.is-closed .order-hours-day-toggle b { color: #a6b5cf; }
@@ -2076,15 +2051,12 @@ html[data-theme="dark"] .admin-platform-shell .merchant-order-acceptance-switch:
 
 /* src/app/(merchant)/dashboard/payment/payment.css */
 html[data-theme="dark"] .admin-platform-shell .pay-header .dashboard-kicker { color: #a4b4ce; }
-html[data-theme="dark"] .admin-platform-shell .pay-header .admin-page-title { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .pay-header .dashboard-intro { color: #a5b4ce; }
 html[data-theme="dark"] .admin-platform-shell .pay-page .pay-hint { color: #a5b4ce; }
 html[data-theme="dark"] .admin-platform-shell .pay-status li { border: 1px solid #293b51; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .pay-status small { color: #a5b4ce; }
 html[data-theme="dark"] .admin-platform-shell .pay-status b { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .pay-card { border: 1px solid #293b51; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .pay-card-icon { background: #132543; color: #89afed; }
-html[data-theme="dark"] .admin-platform-shell .pay-card-heading h2 { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .pay-card-heading p { color: #a5b4ce; }
 html[data-theme="dark"] .admin-platform-shell .pay-field > span { color: #bccbde; }
 html[data-theme="dark"] .admin-platform-shell .pay-field :is(input, select) { border: 1px solid #2e4156; background: #12273d; color: #d3dbef; }
@@ -2107,7 +2079,6 @@ html[data-theme="dark"] .admin-platform-shell .sepay-pill { background: #222b35;
 html[data-theme="dark"] .admin-platform-shell .sepay-pill.is-wait { background: #4f4417; color: #f6c1a1; }
 html[data-theme="dark"] .admin-platform-shell .sepay-pill.is-on { background: #174627; color: #b7efcd; }
 html[data-theme="dark"] .admin-platform-shell .sepay-alert { border: 1px solid #6b6037; background: #423913; color: #f6c1a1; }
-html[data-theme="dark"] .admin-platform-shell .sepay-steps > li::before { background: #132543; color: #89afed; }
 html[data-theme="dark"] .admin-platform-shell .sepay-steps > li:not(:last-child)::after { background: #25303e; }
 html[data-theme="dark"] .admin-platform-shell .sepay-steps b { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .sepay-steps span { color: #a5b4ce; }
@@ -2115,14 +2086,11 @@ html[data-theme="dark"] .admin-platform-shell .sepay-steps strong { color: #bccb
 html[data-theme="dark"] .admin-platform-shell .sepay-field > label { color: #bccbde; }
 html[data-theme="dark"] .admin-platform-shell .sepay-field code { border: 1px solid #2b3d54; background: #1b2636; color: #b9ccea; }
 html[data-theme="dark"] .admin-platform-shell .sepay-field button,
-html[data-theme="dark"] .admin-platform-shell .sepay-secondary { border: 1px solid #2c3e56; background: #111b2c; color: #89afed; }
-html[data-theme="dark"] .admin-platform-shell .sepay-field button:hover,
-html[data-theme="dark"] .admin-platform-shell .sepay-secondary:hover { background: #132440; }
+html[data-theme="dark"] .admin-platform-shell .sepay-secondary { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .sepay-note { color: #a5b4ce; }
 html[data-theme="dark"] .admin-platform-shell .sepay-notice { background: #132741; color: #85a1ef; }
 
 /* src/app/(merchant)/dashboard/staff/staff.css */
-html[data-theme="dark"] .admin-platform-shell .store-staff-header h1 { color: #c4d8f2; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-header p,
 html[data-theme="dark"] .admin-platform-shell .store-staff-card-heading p { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-stats article { border: 1px solid #293c50; background: #111b2c; }
@@ -2133,7 +2101,6 @@ html[data-theme="dark"] .admin-platform-shell .store-staff-stat-icon[data-tone="
 html[data-theme="dark"] .admin-platform-shell .store-staff-stat-icon[data-tone="green"] { background: #213b2e; color: #a8f0d3; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-stat-icon[data-tone="amber"] { background: #463414; color: #f6cc8d; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-card { border: 1px solid #293c50; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .store-staff-card-heading h2 { color: #c3d6f0; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-count { background: #19283d; color: #a7beda; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-invite label,
 html[data-theme="dark"] .admin-platform-shell .store-staff-search label { color: #bccbde; }
@@ -2141,10 +2108,7 @@ html[data-theme="dark"] .admin-platform-shell .store-staff-page :is(.store-staff
 html[data-theme="dark"] .admin-platform-shell .store-staff-page :is(.store-staff-invite, .store-staff-change-role) select { border: 1px solid #2e4156; background: #12273d; color: #d3dbef; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-page :is(input, select):focus { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-invite .store-staff-role-hint { background: #18263b; color: #afbdd4; }
-html[data-theme="dark"] .admin-platform-shell .store-staff-role-hint b { color: #8eb3ed; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-note { color: #a5b4ce; }
-html[data-theme="dark"] .admin-platform-shell .store-staff-note a,
-html[data-theme="dark"] .admin-platform-shell .store-staff-search a { color: #89afed; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-warning { border: 1px solid #615132; background: #413113; color: #f7d2a0; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-error,
 html[data-theme="dark"] .admin-platform-shell .store-staff-success { background: #3f1212; color: #ea969b; }
@@ -2159,26 +2123,21 @@ html[data-theme="dark"] .admin-platform-shell .store-staff-person small { color:
 html[data-theme="dark"] .admin-platform-shell .store-staff-role { background: #19283d; color: #a7beda; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-role[data-role="owner"] { background: #213b2e; color: #b1efd4; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-role[data-role="pending"] { background: #463414; color: #f7d2a0; }
-html[data-theme="dark"] .admin-platform-shell .store-staff-resend button { border: 1px solid #2c3d54; background: #12263e; color: #8eb3ed; }
-html[data-theme="dark"] .admin-platform-shell .store-staff-resend button:hover { border-color: #354966; background: #132543; }
+html[data-theme="dark"] .admin-platform-shell .store-staff-change-role button { background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .store-staff-resend button { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-danger { border: 1px solid #572d2e; background: #111b2c; color: #ea969b; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-danger:hover { border-color: #673538; background: #3f1212; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-theme { color: #afbdd4; }
-html[data-theme="dark"] .admin-platform-shell .store-staff-theme summary { color: #89afed; }
 html[data-theme="dark"] .admin-platform-shell .store-staff-empty { border: 1px dashed #2e4156; color: #a5b4ce; }
-html[data-theme="dark"] .admin-platform-shell .store-staff-page :is(a, button, summary):focus-visible { outline: 2px solid #3a5170; }
 
 /* src/app/(merchant)/dashboard/staff-activity/staff-activity.css */
 html[data-theme="dark"] .admin-platform-shell .sa-kicker { color: #a4b4ce; }
-html[data-theme="dark"] .admin-platform-shell .sa-head h1 { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .sa-head p { color: #a5b4cf; }
 html[data-theme="dark"] .admin-platform-shell .sa-days { border: 1px solid #2b3e54; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .sa-days > a,
 html[data-theme="dark"] .admin-platform-shell .sa-days > span { color: #b6c9e2; }
 html[data-theme="dark"] .admin-platform-shell .sa-days > a:hover { background: #19283d; }
-html[data-theme="dark"] .admin-platform-shell .sa-days > a.sa-today { color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .sa-page .sa-days input { border: 1px solid #2a3a51; background: #111b2c; color: #c3d2e8; }
-html[data-theme="dark"] .admin-platform-shell .sa-days button { background: #1a293e; color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .sa-blocked,
 html[data-theme="dark"] .admin-platform-shell .sa-empty { border: 1px solid #293a50; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .sa-empty-icon { background: #162742; color: #88adee; }
@@ -2186,18 +2145,15 @@ html[data-theme="dark"] .admin-platform-shell .sa-blocked b,
 html[data-theme="dark"] .admin-platform-shell .sa-empty b { color: #c2d3e9; }
 html[data-theme="dark"] .admin-platform-shell .sa-blocked p,
 html[data-theme="dark"] .admin-platform-shell .sa-empty p { color: #a5b4cf; }
-html[data-theme="dark"] .admin-platform-shell .sa-blocked a { color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .sa-kpi { border: 1px solid #293a50; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .sa-kpi > span { color: #aab8d1; }
 html[data-theme="dark"] .admin-platform-shell .sa-kpi > strong { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .sa-kpi.is-money > strong { color: #aef0d2; }
 html[data-theme="dark"] .admin-platform-shell .sa-kpi > small { color: #a5b4cf; }
 html[data-theme="dark"] .admin-platform-shell .sa-panel { border: 1px solid #293a50; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .sa-panel-head h2 { color: #c2d3e9; }
 html[data-theme="dark"] .admin-platform-shell .sa-panel-head > span { color: #a5b4cf; }
 html[data-theme="dark"] .admin-platform-shell .sa-person { border: 1px solid #28384e; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .sa-person:hover { border-color: #30435e; background: #12233d; }
-html[data-theme="dark"] .admin-platform-shell .sa-person[aria-current] { background: #12233f; }
 html[data-theme="dark"] .admin-platform-shell .sa-person[data-former] .sa-avatar { background: #162237; color: #9aabc9; }
 html[data-theme="dark"] .admin-platform-shell .sa-avatar { background: #162742; color: #88adee; }
 html[data-theme="dark"] .admin-platform-shell .sa-person-name b { color: #c3d4ed; }
@@ -2267,8 +2223,6 @@ html[data-theme="dark"] .admin-platform-shell .cs-note-field[data-required] text
 html[data-theme="dark"] .admin-platform-shell .cs-note-warn { color: #e69d90; }
 html[data-theme="dark"] .admin-platform-shell .cs-counter-chars { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .cs-input-error { color: #e69d90; }
-html[data-theme="dark"] .admin-platform-shell .cs-button.is-ghost { background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .cs-button.is-ghost:hover { background: #132340; }
 html[data-theme="dark"] .admin-platform-shell .cs-warning { border: 1px solid #5f5231; background: #413113; color: #e3d0ac; }
 html[data-theme="dark"] .admin-platform-shell .cs-figures div.is-expected { border-color: #2e3c58; background: #142541; }
 html[data-theme="dark"] .admin-platform-shell .cs-live { color: #aef0d2; }
@@ -2309,8 +2263,6 @@ html[data-theme="dark"] .admin-platform-shell .sm-blocked { background: #111b2c;
 
 /* src/app/(merchant)/dashboard/customers/customers.css */
 html[data-theme="dark"] .admin-platform-shell .cu-page { --cu-ink: #d0dbed; --cu-muted: #a6b5cf; --cu-line: #2b3a4f; }
-html[data-theme="dark"] .admin-platform-shell .cu-button.is-ghost { background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .cu-button.is-ghost:hover { background: #142541; }
 html[data-theme="dark"] .admin-platform-shell .cu-kpi { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .cu-kpi[data-tone="blue"] .cu-kpi-icon { background: #142544; color: #7ba5f2; }
 html[data-theme="dark"] .admin-platform-shell .cu-kpi[data-tone="green"] .cu-kpi-icon { background: #203c2d; color: #a7f1cc; }
@@ -2345,13 +2297,10 @@ html[data-theme="dark"] .admin-platform-shell .cu-status:is([data-status="cancel
 @media (max-width: 640px) { html[data-theme="dark"] .admin-platform-shell .cu-history tr { border-bottom: 1px solid #29374a; } }
 
 /* src/app/(merchant)/dashboard/finance/finance.css */
-html[data-theme="dark"] .admin-platform-shell .fi-page { --fi-ink: #d3dbef; --fi-text: #c3cddf; --fi-muted: #a7b6cf; --fi-line: #2e3c4e; --fi-hair: #29374a; --fi-paper: #1d2736; --fi-frost: #202b35; --fi-sky: #132741; --fi-link: #769df2; --fi-navy: #c3d6f0; }
-html[data-theme="dark"] .admin-platform-shell .fi-button.is-ghost { border-color: #30415c; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .fi-text-button.is-danger { color: #eb8383; }
 html[data-theme="dark"] .admin-platform-shell .fi-chip { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .fi-chip:hover { border-color: #30415c; }
-html[data-theme="dark"] .admin-platform-shell .fi-page :is(input:not([type="hidden"]):not([type="file"]), select, textarea) { border: 1px solid #2f3c4e; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .fi-page :is(input, select, textarea):focus { border-color: #3a5171; }
+html[data-theme="dark"] .admin-platform-shell .fi-page :is(input:not([type="hidden"]):not([type="file"]), select, textarea) { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .fi-kpi { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .fi-kpi.is-strong { border-color: #30415c; }
 html[data-theme="dark"] .admin-platform-shell .fi-card { background: #111b2c; }
@@ -2384,7 +2333,7 @@ html[data-theme="dark"] .admin-platform-shell .st-dialog-head { background: #111
 html[data-theme="dark"] .admin-platform-shell .st-dialog .fi-form-actions { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .st-upload-box { border: 1px dashed #33455f; }
 html[data-theme="dark"] .admin-platform-shell .st-upload-box:hover { border-color: #3a5171; }
-html[data-theme="dark"] .admin-platform-shell .st-group { border: 1px solid #2f3c4e; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .st-group { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .st-group:focus-within { border-color: #3a5171; }
 html[data-theme="dark"] .admin-platform-shell .st-add-line { border: 1px dashed #30415c; }
 html[data-theme="dark"] .admin-platform-shell .st-icon-button:hover { background: #401319; color: #ef8199; }
@@ -2441,46 +2390,38 @@ html[data-theme="dark"] .admin-platform-shell .mo-index { background: #222b35; c
 html[data-theme="dark"] .admin-platform-shell .mo-name small { color: #f8dca8; }
 html[data-theme="dark"] .admin-platform-shell .mo-count { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .mo-name .mo-status { background: #453314; color: #f7cc9d; }
-html[data-theme="dark"] .admin-platform-shell .mo-thumb { background: #132543; color: #88adee; }
-html[data-theme="dark"] .admin-platform-shell .mo-move button { border: 1px solid #31425e; background: #132543; color: #88adee; }
+html[data-theme="dark"] .admin-platform-shell .mo-thumb { background: #132543; }
+html[data-theme="dark"] .admin-platform-shell .mo-move button { border: 1px solid #31425e; background: #132543; }
 html[data-theme="dark"] .admin-platform-shell .mo-move button:hover:not(:disabled) { background: #152949; }
 html[data-theme="dark"] .admin-platform-shell .mo-bar { border: 1px solid #2d4158; background: #12243f; }
 html[data-theme="dark"] .admin-platform-shell .mo-bar span { color: #bbcce0; }
 html[data-theme="dark"] .admin-platform-shell .mo-reset { border: 1px solid #2d4056; background: #111b2c; color: #bbcce0; }
 
 /* src/app/(merchant)/dashboard/tables/tables.css */
-html[data-theme="dark"] .admin-platform-shell .tables-page { --tables-ink: #d6e9e0; --tables-muted: #acbad2; --tables-line: #2c3b54; }
 html[data-theme="dark"] .admin-platform-shell .tables-alert { border: 1px solid #5b3b2f; background: #402013; color: #e9b6a8; }
-html[data-theme="dark"] .admin-platform-shell .tables-button { border: 1px solid #2f405c; background: #111b2c; color: var(--tables-ink, #d6e9e0); }
-html[data-theme="dark"] .admin-platform-shell .tables-link { color: #adf8d8; }
+html[data-theme="dark"] .admin-platform-shell .tables-button { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .tables-link.is-danger { color: #e5a397; }
 html[data-theme="dark"] .admin-platform-shell .tables-switch { border: 1px solid #615132; background: #413113; }
 html[data-theme="dark"] .admin-platform-shell .tables-switch[data-enabled="true"] { border-color: #336147; background: #1e3828; }
 html[data-theme="dark"] .admin-platform-shell .tables-switch-state { color: #f5d5a5; }
 html[data-theme="dark"] .admin-platform-shell .tables-switch[data-enabled="true"] .tables-switch-state { color: #b2f7d9; }
 html[data-theme="dark"] .admin-platform-shell .tables-card { background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .tables-form :is(input, select) { border: 1px solid #2f405c; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .tables-form :is(input, select) { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .table-tile { background: #121c2e; }
 html[data-theme="dark"] .admin-platform-shell .table-tile[data-active="false"] { background: #142033; }
 html[data-theme="dark"] .admin-platform-shell .table-tile-body .table-tile-status { background: #213c2c; color: #b2f7d9; }
 html[data-theme="dark"] .admin-platform-shell .table-tile-body .table-tile-status.is-off { background: #18253b; color: #afbdd4; }
-html[data-theme="dark"] .admin-platform-shell .tables-dialog { background: #111b2c; color: #d6e9e0; }
+html[data-theme="dark"] .admin-platform-shell .tables-dialog { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .tables-dialog > p { color: #acbad2; }
-html[data-theme="dark"] .admin-platform-shell .tables-dialog-close { background: #162338; color: #d6e9e0; }
-html[data-theme="dark"] .admin-platform-shell .tables-dialog-close:hover { background: #1b2942; }
-html[data-theme="dark"] .admin-platform-shell .tables-dialog .tables-form-dialog { --tables-muted: #acbad2; --tables-ink: #d6e9e0; }
 html[data-theme="dark"] .admin-platform-shell .tables-dialog .tables-form-dialog label small { color: #a9b8d1; }
-html[data-theme="dark"] .admin-platform-shell .tables-dialog-danger { border-top: 1px dashed #2c3b54; }
 
 /* src/app/(merchant)/dashboard/shipping/shipping.css */
 html[data-theme="dark"] .admin-platform-shell .shipping-page { color: #bfd1e8; }
 html[data-theme="dark"] .admin-platform-shell .shipping-page > header > span,
 html[data-theme="dark"] .admin-platform-shell .shipping-kicker { color: #a6b5cf; }
-html[data-theme="dark"] .admin-platform-shell .shipping-page h1 { color: #bfd5ee; }
 html[data-theme="dark"] .admin-platform-shell .shipping-page > header p,
 html[data-theme="dark"] .admin-platform-shell .shipping-card p { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .shipping-card { border: 1px solid #293b51; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .shipping-card h2 { color: #bfd1e8; }
 html[data-theme="dark"] .admin-platform-shell .shipping-card h2 small { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .shipping-status { background: #152136; color: #aab8d1; }
 html[data-theme="dark"] .admin-platform-shell .shipping-status.connected { background: #203c2b; color: #afefd1; }
@@ -2491,7 +2432,7 @@ html[data-theme="dark"] .admin-platform-shell .shipping-connected small { color:
 html[data-theme="dark"] .admin-platform-shell .shipping-connected strong { color: #bed0e3; }
 html[data-theme="dark"] .admin-platform-shell .shipping-connected span { color: #a6b5cf; }
 html[data-theme="dark"] .admin-platform-shell .shipping-actions button,
-html[data-theme="dark"] .admin-platform-shell .shipping-primary { border: 1px solid #2b3e54; background: #111b2c; color: #9dbde0; }
+html[data-theme="dark"] .admin-platform-shell .shipping-primary { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .shipping-actions button:last-child { color: #d99d9b; }
 html[data-theme="dark"] .admin-platform-shell .shipping-fields label { color: #a7b6d0; }
 html[data-theme="dark"] .admin-platform-shell .shipping-fields input { border: 1px solid #2b3d53; color: #c0d2e5; }
@@ -2505,7 +2446,6 @@ html[data-theme="dark"] .admin-platform-shell .shipping-account-list li { border
 html[data-theme="dark"] .admin-platform-shell .shipping-account-list li span:not(.shipping-status) { color: #adbbd3; }
 html[data-theme="dark"] .admin-platform-shell .shipping-selection-fields select { border: 1px solid #2b3d53; background: #111b2c; color: #c0d2e5; }
 html[data-theme="dark"] .admin-platform-shell .shipping-store-delivery .shipping-card-heading { border-bottom: 1px solid #28384e; }
-html[data-theme="dark"] .admin-platform-shell .shipping-store-delivery h2 { color: #bfd5ee; }
 html[data-theme="dark"] .admin-platform-shell .shipping-toggle { border: 1px solid #304155; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .shipping-toggle:hover { border-color: #394b62; }
 html[data-theme="dark"] .admin-platform-shell .shipping-toggle:has(input:checked) { border-color: #364d6a; background: #12243f; }
@@ -2520,7 +2460,6 @@ html[data-theme="dark"] .admin-platform-shell .shipping-delivery-fields :is(inpu
 html[data-theme="dark"] .admin-platform-shell .shipping-input em { color: #9cadca; }
 html[data-theme="dark"] .admin-platform-shell .shipping-delivery-info { border: 1px solid #29394f; background: #12243f; color: #98bee6; }
 html[data-theme="dark"] .admin-platform-shell .shipping-delivery-info p { color: #b0bdd4; }
-html[data-theme="dark"] .admin-platform-shell .shipping-delivery-info a { color: #91b9ed; }
 html[data-theme="dark"] .admin-platform-shell .shipping-delivery-actions { border-top: 1px solid #28384e; background: #182837; }
 html[data-theme="dark"] .admin-platform-shell .shipping-delivery-summary dl > div { border: 1px solid #293a4f; background: #172439; }
 html[data-theme="dark"] .admin-platform-shell .shipping-delivery-summary dt { color: #a6b5cf; }
@@ -2528,7 +2467,6 @@ html[data-theme="dark"] .admin-platform-shell .shipping-delivery-summary dd { co
 
 /* src/app/(merchant)/dashboard/appearance/appearance-v2.css */
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-card { border: 1px solid #2e3c4e; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-card .dashboard-card-heading h2 { color: #d3dbef; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-card .dashboard-card-heading p,
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-card .dashboard-help { color: #a7b6cf; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-image-copy b { color: #d3dbef; }
@@ -2537,18 +2475,14 @@ html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-image
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-banner-images .appearance-image-field { border-color: #2e3c4e; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-style-option,
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-theme-option { border: 1px solid #2e3c4e; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-style-option:has(input:checked),
-html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-theme-option.selected { background: #132741; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-style-option strong,
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-theme-option b { color: #d3dbef; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-style-option small,
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-theme-option small { color: #a7b6cf; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-theme-swatch { box-shadow: inset 0 0 0 2px rgb(35 47 67 / 60%); }
-html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-theme-check { color: #85a1ef; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-copy b { color: #d3dbef; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-copy small { color: #a7b6cf; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color { border: 1px dashed #31415e; background: #1f2832; }
-html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color.selected { background: #132741; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-picker input[type="color"] { border: 2px solid #232f43; box-shadow: 0 0 0 1px #31415e, var(--ui-shadow-sm); }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-picker b { color: #d3dbef; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-picker small { color: #a7b6cf; }
@@ -2556,15 +2490,11 @@ html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custo
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-hex input { border: 1px solid #31415e; background: #111b2c; color: #d3dbef; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-reset { border: 1px solid #31415e; background: #111b2c; color: #c3cddf; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-custom-color-warning { background: #443514; color: #f8dca8; }
-html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-open-store { color: #85a1ef; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-open-store:hover { background: #12203f; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-layout-preset { border-color: #2e3c4e; }
-html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-layout-preset:not(.selected):hover { border-color: #2e4159; background: #12253e; }
-html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-layout-preset.selected { background: #132741; }
+html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-layout-preset:not(.selected):hover { background: #12253e; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-row { border-top-color: #29374a; }
-html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-position { background: #132741; color: #769df2; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-required { color: #a7b6cf; }
-html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-visibility { border-color: #2e4159; background: #132741; color: #85a1ef; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-row.is-hidden .appearance-section-visibility { border-color: #2e3c4e; background: #1f2832; color: #a7b6cf; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-section-move button { border-color: #2e3c4e; color: #b8c4d9; }
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-layout-mini { border-color: #2e3c4e; }

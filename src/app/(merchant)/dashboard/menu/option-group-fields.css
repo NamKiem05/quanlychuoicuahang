@@ -4,7 +4,7 @@
 .option-group-presets button { padding: 5px 10px; border: 1px dashed #93c5fd; border-radius: 6px; background: #eff6ff; color: #1d4ed8; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .option-group-presets button:hover { border-style: solid; background: #dbeafe; }
 .option-group-name { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
-.option-group-fields input:not([type="radio"], [type="checkbox"]) { min-height: 38px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; font-weight: 400; }
+.option-group-fields input:not([type="radio"], [type="checkbox"]) { min-height: var(--ui-control-height); padding: 0 10px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); background: #fff; font: inherit; font-size: 14px; font-weight: 400; }
 .option-group-fields input:focus-visible { border-color: #3b82f6; outline: 2px solid rgb(59 130 246 / 25%); }
 .option-group-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .option-group-mode { display: inline-flex; padding: 3px; border-radius: 6px; background: #f1f5f9; }
@@ -18,7 +18,7 @@
 .option-group-rows { display: grid; gap: 6px; }
 .option-group-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 34px; gap: 6px; align-items: center; }
 .option-group-row-head { color: #64748b; font-size: 12px; font-weight: 600; }
-.option-group-row-remove { width: 34px; height: 34px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #64748b; font-size: 18px; line-height: 1; cursor: pointer; }
+.option-group-row-remove { width: 34px; height: 34px; border: 1px solid #e2e8f0; border-radius: var(--ui-radius-control); background: #fff; color: #64748b; font-size: 18px; line-height: 1; cursor: pointer; }
 .option-group-row-remove:hover:not(:disabled) { border-color: #fecaca; background: #fef2f2; color: #b42318; }
 .option-group-row-remove:disabled { opacity: .35; cursor: not-allowed; }
 .option-group-add-row { justify-self: start; padding: 6px 2px; border: 0; background: none; color: #1d4ed8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }

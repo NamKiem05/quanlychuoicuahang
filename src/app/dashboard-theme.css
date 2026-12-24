@@ -276,8 +276,9 @@ html[data-theme="dark"] .admin-platform-shell :is(.status-badge.status-suspended
 html[data-theme="dark"] .admin-platform-shell .table-orders-page { --to-ink: var(--dk-ink); }
 html[data-theme="dark"] .admin-platform-shell .table-orders-page :is(.to-bill-badge, .kb-count) { background: var(--dk-accent-bg) !important; color: var(--dk-ink) !important; }
 html[data-theme="dark"] .admin-platform-shell .to-item-qty { color: var(--dk-ink) !important; }
-html[data-theme="dark"] .admin-platform-shell .table-orders-page .to-settle { background: #2563eb !important; color: #fff !important; }
-html[data-theme="dark"] .admin-platform-shell .table-orders-page .to-settle:hover { background: #1d4ed8 !important; }
+/* Primary buttons of the boards: the generated .to-ghost/.to-button fills would otherwise win over is-primary. */
+html[data-theme="dark"] .admin-platform-shell .table-orders-page :is(a, button):is(.to-ghost, .to-button).is-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); }
+html[data-theme="dark"] .admin-platform-shell .table-orders-page :is(a, button):is(.to-ghost, .to-button).is-primary:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
 
 /* Staff activity: the action count chip is a dark fill in light mode. */
 html[data-theme="dark"] .admin-platform-shell .sa-person-count { background: var(--dk-accent-bg) !important; color: var(--dk-ink) !important; }
@@ -294,7 +295,6 @@ html[data-theme="dark"] .admin-platform-shell .cs-page .cs-tally > div[data-kind
 html[data-theme="dark"] .admin-platform-shell .cs-page .cs-tally > div[data-kind="match"] b { color: #6ee7a8 !important; }
 html[data-theme="dark"] .admin-platform-shell .cs-page .cs-tally-icon.is-scale { background: #23406f !important; color: #8ab4ff !important; }
 html[data-theme="dark"] .admin-platform-shell .cs-page :is(.cs-bill input, .cs-field input, .cs-field textarea) { border-color: var(--dk-line-strong) !important; background: var(--dk-bg) !important; color: var(--dk-ink) !important; }
-html[data-theme="dark"] .admin-platform-shell .cs-page .cs-button.is-ghost { background: transparent !important; color: #8ab4ff !important; }
 html[data-theme="dark"] .admin-platform-shell .cs-page .cs-donut-track { stroke: var(--dk-surface-2); }
 html[data-theme="dark"] .admin-platform-shell .cs-page .cs-bill-qty { border-color: var(--dk-line-strong) !important; background: var(--dk-bg) !important; }
 html[data-theme="dark"] .admin-platform-shell .cs-page .cs-bill-qty button { background: var(--dk-surface-2) !important; color: #8ab4ff !important; }
@@ -317,14 +317,15 @@ html[data-theme="dark"] .admin-platform-shell .cs-page :is(.sm-panel, .sm-people
 html[data-theme="dark"] .admin-platform-shell .cu-page { --cu-ink: var(--dk-ink); --cu-muted: var(--dk-ink-3); --cu-line: var(--dk-line); --cu-blue: #6aa3ff; }
 html[data-theme="dark"] .admin-platform-shell .cu-page :is(.cu-card, .cu-kpi) { background: var(--dk-surface) !important; }
 html[data-theme="dark"] .admin-platform-shell .cu-page :is(.cu-search input, .cu-sort select) { border-color: var(--dk-line-strong) !important; background: var(--dk-bg) !important; color: var(--dk-ink) !important; color-scheme: dark; }
-html[data-theme="dark"] .admin-platform-shell .cu-page .cu-button { color: #0b1220 !important; }
-html[data-theme="dark"] .admin-platform-shell .cu-page .cu-button.is-ghost { background: transparent !important; color: #8ab4ff !important; }
 html[data-theme="dark"] .admin-platform-shell .cu-page .cu-segment[aria-current="page"] { background: #6aa3ff !important; border-color: #6aa3ff !important; color: #0b1220 !important; }
 html[data-theme="dark"] .admin-platform-shell .cu-page .cu-segment[aria-current="page"] span { color: #0b1220 !important; }
 
 /* Menu: the yellow "Nhập thực đơn" button keeps black text (the generator lightens dark text). */
-html[data-theme="dark"] .admin-platform-shell .products-page .products-import-link { --import-ink: #111827; }
 /* Menu page: dishes / categories tab bar. */
+/* Menu: the generated fills of the plain hero buttons and category chips would otherwise win over the primary / pressed ones. */
+html[data-theme="dark"] .admin-platform-shell .products-page .products-hero-actions .catalog-open-primary,
+html[data-theme="dark"] .admin-platform-shell .products-page .products-category-chips button[aria-pressed="true"] { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); }
+html[data-theme="dark"] .admin-platform-shell .products-page .products-hero-actions .catalog-open-primary:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
 html[data-theme="dark"] .admin-platform-shell .products-section-tabs { border-color: var(--dk-line) !important; background: var(--dk-bg) !important; }
 html[data-theme="dark"] .admin-platform-shell .products-section-tabs button { color: var(--dk-ink-3) !important; }
 html[data-theme="dark"] .admin-platform-shell .products-section-tabs button span { background: var(--dk-line) !important; color: var(--dk-ink-3) !important; }
@@ -370,9 +371,16 @@ html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch-te
 html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch > button.order-push-switch-track:not([aria-checked="true"]) { background: #cbd5e1 !important; }
 
 /* Finance (/dashboard/finance): chart series stepped for the dark surface (validated: CVD ΔE 12.8, all ≥ 3:1). */
-html[data-theme="dark"] .admin-platform-shell .fi-page { --fi-series-1: #338ced; --fi-series-2: #e76624; --fi-series-3: #00a888; --fi-bar: #4f8fe6; --fi-faint: #64748b; --fi-blue: #6aa3ff; --fi-blue-deep: #8ab4ff; }
+html[data-theme="dark"] .admin-platform-shell .fi-page { --fi-series-1: #338ced; --fi-series-2: #e76624; --fi-series-3: #00a888; --fi-bar: #4f8fe6; }
 html[data-theme="dark"] .admin-platform-shell .fi-page .fi-button:not(.is-ghost) { color: #0b1220; }
 html[data-theme="dark"] .admin-platform-shell .fi-page .fi-chip:is([aria-current="true"], [aria-pressed="true"]) { color: #8ab4ff; }
 
 /* Stock dialog: an input inside a unit group (.st-group) is drawn by the group, not as its own field. */
 html[data-theme="dark"] .admin-platform-shell .fi-page .st-group > input:not([type="hidden"]):not([type="file"]) { border: 0; background: transparent; }
+
+/* Tables page: primary buttons keep the brand fill over the generated dark .tables-button rule. */
+html[data-theme="dark"] .admin-platform-shell :is(.tables-page, .tables-print-page, .tables-dialog) .tables-button.tables-button-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); }
+html[data-theme="dark"] .admin-platform-shell :is(.tables-page, .tables-print-page, .tables-dialog) .tables-button.tables-button-primary:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
+
+/* Heading action links ("Xem website"…): the generic dark link colour above would paint the text blue on the blue fill. */
+html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content a.merchant-heading-action { color: var(--ui-primary-ink); }

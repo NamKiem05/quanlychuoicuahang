@@ -41,13 +41,13 @@
 .promo-field-wide { grid-column: 1 / -1; }
 
 .promo-form :is(input[type="text"], input:not([type]), input[type="number"], input[type="date"]) {
-  width: 100%; min-width: 0; height: 42px; padding: 0 12px;
-  border: 1px solid var(--promo-line); border-radius: 8px; outline: 0;
+  width: 100%; min-width: 0; height: var(--ui-control-height); padding: 0 12px;
+  border: 1px solid var(--promo-line); border-radius: var(--ui-radius-control); outline: 0;
   background: var(--promo-field); color: var(--promo-ink); font: inherit; font-size: 14px; font-weight: 400;
   transition: border-color .15s, box-shadow .15s;
 }
 .promo-form input::placeholder { color: #94a3b8; }
-.promo-form input:focus { border-color: var(--promo-primary); box-shadow: 0 0 0 3px #1b66d322; }
+.promo-form input:focus { border-color: var(--ui-focus-color); box-shadow: var(--ui-focus); }
 .promo-form .promo-code-input { text-transform: uppercase; letter-spacing: .08em; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 600; }
 .promo-form .promo-code-input::placeholder { letter-spacing: .04em; font-weight: 400; }
 
@@ -57,7 +57,7 @@
 .promo-affix i { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--promo-ink-3); font-size: 13px; font-style: normal; font-weight: 600; pointer-events: none; }
 
 /* Percent / fixed amount as two buttons. */
-.promo-segment { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; height: 42px; padding: 4px; border: 1px solid var(--promo-line); border-radius: 8px; background: var(--promo-surface-2); }
+.promo-segment { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; height: var(--ui-control-height); padding: 3px; border: 1px solid var(--promo-line); border-radius: var(--ui-radius-control); background: var(--promo-surface-2); }
 .promo-segment label { position: relative; display: flex; cursor: pointer; }
 .promo-segment input { position: absolute; opacity: 0; pointer-events: none; }
 .promo-segment span { flex: 1; display: grid; place-items: center; border-radius: 6px; color: var(--promo-ink-2); font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
@@ -84,9 +84,9 @@
 .promo-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--promo-line-soft); }
 .promo-form-foot p { margin: 0; color: var(--promo-ink-3); font-size: 12.5px; line-height: 1.5; }
 .promo-primary {
-  flex: none; height: 42px; padding: 0 22px; border: 0; border-radius: 8px;
+  flex: none; height: var(--ui-control-height); padding: 0 20px; border: 0; border-radius: var(--ui-radius-control);
   background: var(--promo-primary); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-  box-shadow: var(--ui-shadow-sm); transition: background .15s;
+  box-shadow: none; transition: background .15s;
 }
 .promo-primary:hover { background: var(--promo-primary-deep); }
 .promo-primary:focus-visible { outline: 2px solid var(--promo-primary); outline-offset: 2px; }
@@ -130,7 +130,7 @@
 .promo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .promo-actions form { margin: 0; }
 .promo-button {
-  height: 34px; padding: 0 14px; border: 1px solid var(--promo-line); border-radius: 8px;
+  height: var(--ui-control-height-sm); padding: 0 14px; border: 1px solid var(--promo-line); border-radius: var(--ui-radius-control);
   background: var(--promo-field); color: var(--promo-ink-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
   transition: border-color .15s, background .15s, color .15s;
 }
