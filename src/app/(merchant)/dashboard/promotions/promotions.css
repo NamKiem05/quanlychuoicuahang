@@ -1,189 +1,255 @@
-/* Promotions page ("Mã giảm giá"): a create form in labelled groups and the store's codes as tickets.
-   Own promo-* classes, so the old 9–10px base rules in globals.css (dashboard-form, promotion-*) do not
-   apply. Colours follow DESIGN.md (primary #1b66d3, slate text); dark theme at the end. */
+/* Promotions page ("Mã giảm giá"): header with the create button, tabs (codes / loyalty / Flash Sale),
+   a stats strip, the codes as a table (cards on phones) and the create form in a dialog.
+   Built only on the --ui-* tokens of ui-foundation.css, which carry their own dark values,
+   so the page needs no dark rules of its own. Loyalty-only parts are in loyalty.css. */
 
-.promotions-page {
-  --promo-primary: #1b66d3;
-  --promo-primary-deep: #1458bd;
-  --promo-primary-soft: #eaf2fd;
-  --promo-ink: #0f172a;
-  --promo-ink-2: #475569;
-  --promo-ink-3: var(--ui-muted);
-  --promo-line: #e2e8f0;
-  --promo-line-soft: #eef2f7;
-  --promo-field: #ffffff;
-  --promo-surface-2: #f8fafc;
-  --promo-green: #15803d;
-  --promo-green-soft: #e8f6ee;
-  --promo-amber: #b45309;
-  --promo-amber-soft: #fef3e2;
-  --promo-red: #c2410c;
+.promotions-page { display: grid; align-content: start; gap: 20px; }
+/* Grid items may shrink below their content, so the wide table scrolls inside its panel. */
+.promotions-page > *, .shop-loyalty > *, .loyalty-grid > * { min-width: 0; }
+
+/* ---------- Header and tabs ---------- */
+
+.promo-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.promo-header .admin-page-title { margin: 4px 0 0; }
+.promo-header p { max-width: 640px; margin: 6px 0 0; color: var(--ui-muted); font-size: 14px; line-height: 1.5; }
+
+.promo-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--ui-line); scrollbar-width: none; }
+.promo-tabs a {
+  display: inline-flex; flex: none; align-items: center; gap: 6px; margin-bottom: -1px; padding: 10px 14px;
+  border-bottom: 2px solid transparent; color: var(--ui-muted); font-size: 14px; font-weight: 650; text-decoration: none; white-space: nowrap;
 }
+.promo-tabs a:hover { color: var(--ui-ink); }
+.promo-tabs a[aria-current="page"] { border-bottom-color: var(--ui-primary); color: var(--ui-ink); }
+.promo-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
-.promotions-page .dashboard-card-heading p { font-size: 13px; color: var(--promo-ink-3); }
-.promotions-page .promo-create, .promotions-page .promo-list-card { margin-top: 18px; }
-
-/* ---------- Create form ---------- */
-
-.promo-form { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-
-.promo-group {
-  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px;
-  margin: 0; padding: 18px 0; border: 0; border-top: 1px solid var(--promo-line-soft);
+/* Flash Sale is the platform campaign on another page: an orange button beside the create button. */
+.promo-flash {
+  display: inline-flex; align-items: center; gap: 10px; min-height: var(--ui-control-height); padding: 4px 14px 4px 5px;
+  border: 1px solid color-mix(in srgb, var(--ui-warning) 45%, transparent); border-radius: var(--ui-radius-control);
+  background: var(--ui-warning-soft); text-decoration: none; transition: border-color .15s, background .15s;
 }
-.promo-group:first-child { border-top: 0; padding-top: 8px; }
-.promo-group legend { float: left; display: flex; flex-direction: column; gap: 4px; padding: 0; }
-.promo-group legend b { color: var(--promo-ink); font-size: 14px; font-weight: 700; }
-.promo-group legend small { color: var(--promo-ink-3); font-size: 12.5px; line-height: 1.5; }
+.promo-flash:hover { border-color: var(--ui-warning); }
+.promo-flash-icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 4px; background: #e8572a; color: #fff; }
+.promo-flash-text { display: grid; line-height: 1.25; }
+.promo-flash-text b { color: var(--ui-warning); font-size: 14px; font-weight: 700; }
+.promo-flash-text small { color: var(--ui-text-2); font-size: 12px; font-weight: 500; }
 
-.promo-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
-.promo-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; color: var(--promo-ink-2); font-size: 13px; font-weight: 600; }
-.promo-field-wide { grid-column: 1 / -1; }
+/* The dashboard dark theme paints every link of the content blue (dashboard-theme.css, specificity 0,4,2);
+   these links keep their own colours in both themes. */
+.admin-platform-shell .admin-page-content > .admin-content.promotions-page .promo-tabs a { color: var(--ui-muted); }
+.admin-platform-shell .admin-page-content > .admin-content.promotions-page .promo-tabs a:is(:hover, [aria-current="page"]) { color: var(--ui-ink); }
+.admin-platform-shell .admin-page-content > .admin-content.promotions-page .promo-filter a { color: var(--ui-text-2); }
+.admin-platform-shell .admin-page-content > .admin-content.promotions-page .promo-filter a:hover { color: var(--ui-ink); }
+.admin-platform-shell .admin-page-content > .admin-content.promotions-page .promo-filter a[aria-current="page"] { color: var(--ui-primary); }
+.admin-platform-shell .admin-page-content > .admin-content.promotions-page .promo-empty a { color: var(--ui-link); }
+
+/* ---------- Stats strip ---------- */
+
+.promo-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.promo-stats > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
+.promo-stats dt { color: var(--ui-muted); font-size: 13px; font-weight: 600; }
+.promo-stats dd { margin: 0; color: var(--ui-ink); font-size: 24px; font-weight: 750; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.promo-stats dd small { color: var(--ui-muted); font-size: 14px; font-weight: 600; }
+.promo-stats dd .promo-status { font-size: 13px; vertical-align: middle; }
+
+/* ---------- Panels ---------- */
+
+.promo-panel { container: promo-panel / inline-size; min-width: 0; padding: 18px 20px 20px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
+.promo-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 16px; }
+.promo-panel-head h2 { margin: 0; color: var(--ui-ink); font-size: var(--ui-h2); font-weight: 700; }
+.promo-panel-head p { max-width: 620px; margin: 4px 0 0; color: var(--ui-muted); font-size: 13px; line-height: 1.5; }
+
+/* Status filter: segmented links with counts. */
+.promo-filter { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-subtle); }
+.promo-filter a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 4px;
+  color: var(--ui-text-2); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.promo-filter a span { color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+.promo-filter a:hover { color: var(--ui-ink); }
+.promo-filter a[aria-current="page"] { background: var(--ui-surface); color: var(--ui-primary); box-shadow: var(--ui-shadow-sm); }
+.promo-filter a[aria-current="page"] span { color: inherit; }
+
+/* ---------- Codes table ---------- */
+
+.promo-table-wrap { position: relative; margin: 0 -20px -20px; overflow-x: auto; border-top: 1px solid var(--ui-line); }
+.promo-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.promo-table thead th {
+  padding: 10px 16px; border-bottom: 1px solid var(--ui-line); background: var(--ui-subtle);
+  color: var(--ui-muted); font-size: 12.5px; font-weight: 650; text-align: left; white-space: nowrap;
+}
+.promo-table tbody :is(th, td) { padding: 12px 16px; border-bottom: 1px solid var(--ui-line); color: var(--ui-ink); font-weight: 400; text-align: left; vertical-align: middle; }
+.promo-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.promo-table tbody tr:hover { background: var(--ui-subtle); }
+.promo-table :is(thead th, tbody :is(th, td)):first-child { padding-left: 20px; }
+.promo-table :is(thead th, tbody td):last-child { padding-right: 20px; }
+.promo-table tbody tr[data-group="ended"] :is(.promo-code, .promo-amount) { color: var(--ui-muted); }
+
+.promo-code { display: block; color: var(--ui-ink); font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 15px; font-weight: 700; letter-spacing: .05em; }
+.promo-amount { font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.promo-table td[data-label="Đơn tối thiểu"], .promo-table td[data-label="Thời gian"] { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.promo-visibility { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; color: var(--ui-muted); font-size: 12.5px; font-weight: 500; }
+.promo-visibility::before { content: ""; width: 7px; height: 7px; border: 1.5px solid currentColor; border-radius: 50%; }
+.promo-visibility[data-public="true"] { color: var(--ui-primary); }
+.promo-visibility[data-public="true"]::before { background: currentColor; }
+
+.promo-usage { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.promo-usage small { color: var(--ui-muted); font-size: 13px; }
+.promo-bar { display: block; width: 100%; max-width: 120px; height: 4px; margin-top: 6px; border-radius: 4px; background: var(--ui-line); overflow: hidden; }
+.promo-bar i { display: block; height: 100%; border-radius: inherit; background: var(--ui-primary); }
+
+.promo-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: var(--ui-radius-badge); background: var(--ui-success-soft); color: var(--ui-success); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.promo-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.promo-status[data-group="soon"] { background: var(--ui-warning-soft); color: var(--ui-warning); }
+.promo-status[data-group="ended"] { background: var(--ui-subtle); color: var(--ui-muted); }
+
+.promo-row-actions { width: 1%; white-space: nowrap; }
+.promo-row-actions form { display: inline-block; margin: 0 0 0 8px; }
+.promo-row-actions form:first-child { margin-left: 0; }
+
+.promo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.promo-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 16px; border: 1px dashed var(--ui-line-strong); border-radius: var(--ui-radius-card); text-align: center; }
+.promo-empty b { color: var(--ui-ink); font-size: 15px; }
+.promo-empty p { margin: 0; color: var(--ui-muted); font-size: 13px; }
+.promo-empty a { color: var(--ui-link); font-weight: 600; }
+.promo-load-error { margin: 0; padding: 12px 16px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-danger-soft); color: var(--ui-danger); font-size: 14px; }
+
+/* ---------- Buttons ---------- */
+
+.promo-primary {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: var(--ui-control-height); padding: 0 18px;
+  border: 0; border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .15s;
+}
+.promo-primary:hover { background: var(--ui-primary-hover); }
+.promo-primary:disabled { cursor: progress; opacity: .7; }
+.promo-primary .admin-sidebar-icon { width: 18px; height: 18px; color: currentColor !important; }
+
+.promo-button {
+  height: var(--ui-control-height-sm); padding: 0 12px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control);
+  background: var(--ui-surface); color: var(--ui-text-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.promo-button:hover { border-color: var(--ui-line-strong); background: var(--ui-subtle); color: var(--ui-ink); }
+.promo-button[data-variant="danger"]:hover { border-color: var(--ui-danger); background: var(--ui-danger-soft); color: var(--ui-danger); }
+.promo-button[data-variant="primary"] { border-color: var(--ui-primary-line); background: var(--ui-primary-soft); color: var(--ui-primary); }
+.promo-button[data-variant="primary"]:hover { border-color: var(--ui-primary); }
+.promotions-page :is(.promo-primary, .promo-button, .promo-flash, .promo-tabs a, .promo-filter a):focus-visible,
+.promo-dialog :is(.promo-primary, .promo-button, .promo-dialog-close):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
+
+/* ---------- Form parts (create dialog and loyalty) ---------- */
+
+.promo-form { display: flex; flex-direction: column; gap: 16px; margin: 0; }
+.promo-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.promo-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: var(--ui-text-2); font-size: 13px; font-weight: 600; }
+.promo-field > small { color: var(--ui-muted); font-size: 12.5px; font-weight: 400; line-height: 1.45; }
 
 .promo-form :is(input[type="text"], input:not([type]), input[type="number"], input[type="date"]) {
   width: 100%; min-width: 0; height: var(--ui-control-height); padding: 0 12px;
-  border: 1px solid var(--promo-line); border-radius: var(--ui-radius-control); outline: 0;
-  background: var(--promo-field); color: var(--promo-ink); font: inherit; font-size: 14px; font-weight: 400;
+  border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); outline: 0;
+  background: var(--ui-surface); color: var(--ui-ink); color-scheme: light dark; font: inherit; font-size: 14px; font-weight: 400;
   transition: border-color .15s, box-shadow .15s;
 }
-.promo-form input::placeholder { color: #94a3b8; }
+.promo-form input::placeholder { color: var(--ui-placeholder); }
 .promo-form input:focus { border-color: var(--ui-focus-color); box-shadow: var(--ui-focus); }
 .promo-form .promo-code-input { text-transform: uppercase; letter-spacing: .08em; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 600; }
-.promo-form .promo-code-input::placeholder { letter-spacing: .04em; font-weight: 400; }
+.promo-form .promo-code-input::placeholder { letter-spacing: .04em; font-weight: 400; text-transform: none; }
 
-/* Number with a unit on the right (₫, lượt). */
+/* Number with its unit on the right (₫, %, lượt, ngày). */
 .promo-affix { position: relative; display: block; }
 .promo-affix input { padding-right: 52px !important; }
-.promo-affix i { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--promo-ink-3); font-size: 13px; font-style: normal; font-weight: 600; pointer-events: none; }
+.promo-affix i { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--ui-muted); font-size: 13px; font-style: normal; font-weight: 600; pointer-events: none; }
 
-/* Percent / fixed amount as two buttons. */
-.promo-segment { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; height: var(--ui-control-height); padding: 3px; border: 1px solid var(--promo-line); border-radius: var(--ui-radius-control); background: var(--promo-surface-2); }
+/* Percent / amount as two buttons. */
+.promo-segment { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; height: var(--ui-control-height); padding: 3px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); background: var(--ui-subtle); }
 .promo-segment label { position: relative; display: flex; cursor: pointer; }
 .promo-segment input { position: absolute; opacity: 0; pointer-events: none; }
-.promo-segment span { flex: 1; display: grid; place-items: center; border-radius: 6px; color: var(--promo-ink-2); font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
-.promo-segment input:checked + span { background: var(--promo-field); color: var(--promo-primary); box-shadow: var(--ui-shadow-sm); }
-.promo-segment input:focus-visible + span { outline: 2px solid var(--promo-primary); outline-offset: 1px; }
+.promo-segment span { flex: 1; display: grid; place-items: center; border-radius: 4px; color: var(--ui-text-2); font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
+.promo-segment input:checked + span { background: var(--ui-surface); color: var(--ui-primary); box-shadow: var(--ui-shadow-sm); }
+.promo-segment input:focus-visible + span { outline: 2px solid var(--ui-focus-color); outline-offset: 1px; }
 
-/* "Hiện trên app khách hàng" switch. */
+/* On/off switch with its explanation. */
 .promo-switch {
-  position: relative; display: flex; align-items: center; gap: 14px; margin-top: 6px; padding: 14px 16px;
-  border: 1px solid var(--promo-line); border-radius: 6px; background: var(--promo-surface-2); cursor: pointer;
+  position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+  border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-subtle); cursor: pointer;
   transition: border-color .15s, background .15s;
 }
-.promo-switch:has(input:checked) { border-color: #b9d3f6; background: var(--promo-primary-soft); }
+.promo-switch:has(input:checked) { border-color: var(--ui-primary-line); background: var(--ui-primary-soft); }
 .promo-switch input { position: absolute; opacity: 0; pointer-events: none; }
-.promo-switch-track { position: relative; flex: none; width: 42px; height: 24px; border-radius: 999px; background: #cbd5e1; transition: background .15s; }
-.promo-switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: var(--ui-shadow-sm); transition: transform .15s; }
-.promo-switch input:checked + .promo-switch-track { background: var(--promo-primary); }
+.promo-switch-track { position: relative; flex: none; width: 40px; height: 22px; border-radius: 999px; background: var(--ui-line-strong); transition: background .15s; }
+.promo-switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--ui-surface); transition: transform .15s; }
+.promo-switch input:checked + .promo-switch-track { background: var(--ui-primary); }
 .promo-switch input:checked + .promo-switch-track::after { transform: translateX(18px); }
-.promo-switch input:focus-visible + .promo-switch-track { outline: 2px solid var(--promo-primary); outline-offset: 2px; }
+.promo-switch input:focus-visible + .promo-switch-track { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
 .promo-switch-text { display: flex; flex-direction: column; gap: 3px; }
-.promo-switch-text b { color: var(--promo-ink); font-size: 14px; }
-.promo-switch-text small { color: var(--promo-ink-3); font-size: 12.5px; line-height: 1.5; }
+.promo-switch-text b { color: var(--ui-ink); font-size: 14px; }
+.promo-switch-text small { color: var(--ui-muted); font-size: 12.5px; line-height: 1.45; }
 
-.promo-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--promo-line-soft); }
-.promo-form-foot p { margin: 0; color: var(--promo-ink-3); font-size: 12.5px; line-height: 1.5; }
-.promo-primary {
-  flex: none; height: var(--ui-control-height); padding: 0 20px; border: 0; border-radius: var(--ui-radius-control);
-  background: var(--promo-primary); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-  box-shadow: none; transition: background .15s;
+.promo-form-note { margin: 0; color: var(--ui-muted); font-size: 12.5px; line-height: 1.5; }
+.promo-form-error { margin: 0; padding: 10px 12px; border-radius: var(--ui-radius-control); background: var(--ui-danger-soft); color: var(--ui-danger); font-size: 13px; line-height: 1.5; }
+.promo-form-foot { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---------- Create dialog ---------- */
+
+.promo-dialog {
+  width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); margin: auto; padding: 0;
+  border: 1px solid var(--ui-line); border-radius: var(--ui-radius-modal); background: var(--ui-surface); color: var(--ui-ink);
+  box-shadow: var(--ui-shadow-overlay); overflow: auto; overscroll-behavior: contain;
 }
-.promo-primary:hover { background: var(--promo-primary-deep); }
-.promo-primary:focus-visible { outline: 2px solid var(--promo-primary); outline-offset: 2px; }
-
-/* ---------- Codes as tickets ---------- */
-
-.promo-tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; margin-top: 8px; }
-
-.promo-ticket { --tone: var(--promo-primary); --tone-deep: var(--promo-primary-deep); display: flex; min-width: 0; border: 1px solid var(--promo-line); border-radius: 8px; background: var(--promo-field); overflow: hidden; }
-.promo-ticket[data-tone="soon"] { --tone: #d97706; --tone-deep: #b45309; }
-.promo-ticket[data-tone="off"] { --tone: #94a3b8; --tone-deep: #64748b; }
-
-/* Left stub with the discount, cut from the body by a dashed line. */
-.promo-stub {
-  flex: none; width: 116px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 16px 8px;
-  background: var(--tone); color: #fff; text-align: center;
-}
-.promo-stub small { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
-.promo-stub strong { font-size: 22px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
-
-.promo-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 14px 20px; border-left: 2px dashed var(--promo-line); }
-.promo-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.promo-title b { color: var(--promo-ink); font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 16px; font-weight: 700; letter-spacing: .06em; }
-.promo-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 4px; background: var(--promo-green-soft); color: var(--promo-green); font-size: 12px; font-weight: 600; }
-.promo-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.promo-status[data-tone="soon"] { background: var(--promo-amber-soft); color: var(--promo-amber); }
-.promo-status[data-tone="off"] { background: #f1f5f9; color: var(--promo-ink-3); }
-
-.promo-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
-.promo-meta > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.promo-meta dt { color: var(--promo-ink-3); font-size: 11.5px; font-weight: 600; }
-.promo-meta dd { margin: 0; color: var(--promo-ink); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-.promo-bar { display: block; height: 4px; margin-top: 3px; border-radius: 4px; background: var(--promo-line-soft); overflow: hidden; }
-.promo-bar i { display: block; height: 100%; border-radius: inherit; background: var(--tone); }
-
-.promo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--promo-line-soft); }
-.promo-visibility { display: inline-flex; align-items: center; gap: 6px; color: var(--promo-ink-3); font-size: 12.5px; }
-.promo-visibility::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; }
-.promo-visibility[data-public="true"] { color: var(--promo-primary); font-weight: 600; }
-.promo-visibility[data-public="true"]::before { background: currentColor; }
-.promo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.promo-actions form { margin: 0; }
-.promo-button {
-  height: var(--ui-control-height-sm); padding: 0 14px; border: 1px solid var(--promo-line); border-radius: var(--ui-radius-control);
-  background: var(--promo-field); color: var(--promo-ink-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
-  transition: border-color .15s, background .15s, color .15s;
-}
-.promo-button:hover { border-color: #cbd5e1; background: var(--promo-surface-2); color: var(--promo-ink); }
-.promo-button[data-variant="danger"]:hover { border-color: #fdba9a; background: #fff4ee; color: var(--promo-red); }
-.promo-button[data-variant="primary"] { border-color: #b9d3f6; background: var(--promo-primary-soft); color: var(--promo-primary); }
-.promo-button[data-variant="primary"]:hover { border-color: var(--promo-primary); }
-.promo-button:focus-visible { outline: 2px solid var(--promo-primary); outline-offset: 2px; }
-
-.promo-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 8px; padding: 36px 16px; border: 1px dashed var(--promo-line); border-radius: 8px; text-align: center; }
-.promo-empty b { color: var(--promo-ink); font-size: 15px; }
-.promo-empty p { margin: 0; color: var(--promo-ink-3); font-size: 13px; }
+.promo-dialog::backdrop { background: rgb(15 23 42 / 45%); }
+.promo-dialog-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 24px 16px; border-bottom: 1px solid var(--ui-line); background: var(--ui-surface); }
+.promo-dialog-head h2 { margin: 0; color: var(--ui-ink); font-size: 18px; font-weight: 700; line-height: 1.3; }
+.promo-dialog-head p { margin: 4px 0 0; color: var(--ui-muted); font-size: 13px; line-height: 1.5; }
+.promo-dialog-close { display: grid; flex: none; width: 34px; height: 34px; margin: -4px -6px 0 0; place-items: center; border: 0; border-radius: var(--ui-radius-control); background: transparent; color: var(--ui-text-2); cursor: pointer; }
+.promo-dialog-close:hover { background: var(--ui-subtle); color: var(--ui-ink); }
+.promo-dialog-close .admin-sidebar-icon { color: currentColor !important; }
+.promo-dialog-body { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; }
+.promo-dialog-foot { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--ui-line); background: var(--ui-surface); }
+.promo-dialog-foot .promo-button { height: var(--ui-control-height); padding: 0 16px; font-size: 14px; }
 
 /* ---------- Narrow screens ---------- */
 
-@media (max-width: 900px) {
-  .promo-group { grid-template-columns: 1fr; gap: 12px; }
+@media (max-width: 1100px) {
+  .promo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 560px) {
-  .promo-fields { grid-template-columns: 1fr; }
-  .promo-form-foot { flex-direction: column; align-items: stretch; }
-  .promo-meta { grid-template-columns: 1fr 1fr; }
-  /* Ticket turns vertical: the discount becomes a band on top. */
-  .promo-ticket { flex-direction: column; }
-  .promo-stub { width: auto; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 12px 16px; }
-  .promo-stub strong { font-size: 20px; }
-  .promo-body { padding: 14px 16px; border-left: 0; border-top: 2px dashed var(--promo-line); }
+
+/* A panel too narrow for the table (phones, tablets beside the sidebar): each code becomes a card,
+   its cells label themselves. Measured on the panel, not the window, as the sidebar takes 250px. */
+@container promo-panel (max-width: 820px) {
+  .promo-table-wrap { margin: 0; overflow: visible; border-top: 0; }
+  .promo-table thead { display: none; }
+  .promo-table, .promo-table tbody { display: block; }
+  .promo-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+  .promo-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 10px 12px; padding: 14px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); }
+  .promo-table tbody tr:hover { background: transparent; }
+  .promo-table tbody :is(th, td) { display: block; padding: 0 !important; border: 0; white-space: normal; }
+  .promo-table tbody th[data-label="Mã"] { grid-column: 1 / -1; }
+  .promo-table tbody td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; color: var(--ui-muted); font-size: 12px; font-weight: 600; }
+  .promo-row-actions { grid-column: 1 / -1; width: auto; display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 10px !important; border-top: 1px solid var(--ui-line) !important; }
+  .promo-row-actions form { margin: 0; }
+  .promo-row-actions .promo-button { width: 100%; height: var(--ui-control-height); }
 }
-/* Phones zoom into inputs under 16px when focused. */
+
 @media (max-width: 760px) {
+  .promo-header-actions { width: 100%; }
+  .promo-header-actions > * { flex: 1 1 100%; }
+  .promo-panel { padding: 16px; }
+  .promo-filter { width: 100%; }
+  .promo-filter a { flex: 1 1 auto; justify-content: center; }
+
+  .promo-fields { grid-template-columns: 1fr; }
+  .promo-dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+  .promo-dialog-head { padding: 14px 16px 12px; }
+  .promo-dialog-body { padding: 16px; }
+  .promo-dialog-foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .promo-dialog-foot > * { flex: 1; }
+  /* Phones zoom into inputs under 16px when focused. */
   .promo-form input { font-size: 16px !important; }
 }
-
-/* ---------- Dark theme ---------- */
-
-html[data-theme="dark"] .promotions-page {
-  --promo-ink: var(--dk-ink);
-  --promo-ink-2: var(--dk-ink-2);
-  --promo-ink-3: var(--dk-ink-3);
-  --promo-line: var(--dk-line);
-  --promo-line-soft: var(--dk-line);
-  --promo-field: var(--dk-surface);
-  --promo-surface-2: var(--dk-surface-2);
-  --promo-primary-soft: var(--dk-accent-bg);
-  --promo-green-soft: #11301f;
-  --promo-green: #7be0a2;
-  --promo-amber-soft: #3a2a10;
-  --promo-amber: #f5c26b;
+@media (max-width: 420px) {
+  .promo-stats { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .promo-stats > div { padding: 12px; }
+  .promo-stats dd { font-size: 20px; }
 }
-html[data-theme="dark"] .promotions-page .promo-form input { color-scheme: dark; }
-html[data-theme="dark"] .promotions-page .promo-segment input:checked + span { background: var(--dk-accent-bg); color: var(--dk-accent); box-shadow: none; }
-html[data-theme="dark"] .promotions-page .promo-switch:has(input:checked) { border-color: #2a4a7d; }
-html[data-theme="dark"] .promotions-page .promo-status[data-tone="off"] { background: var(--dk-surface-2); }
-html[data-theme="dark"] .promotions-page .promo-visibility[data-public="true"],
-html[data-theme="dark"] .promotions-page .promo-button[data-variant="primary"] { color: var(--dk-accent); }
-html[data-theme="dark"] .promotions-page .promo-button[data-variant="danger"]:hover { border-color: #7c3a22; background: #2a1810; color: #fdba9a; }

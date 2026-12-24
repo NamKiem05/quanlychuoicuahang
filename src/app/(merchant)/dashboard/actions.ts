@@ -4,7 +4,7 @@ import { recordSecurityEvent } from "@/lib/security/events";
 import { parseDimensions, readDimensions } from "@/lib/shipping/packaging";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { createHash, randomBytes } from "node:crypto";
 import { resolveCname, resolveTxt } from "node:dns/promises";
 import { isIP } from "node:net";
@@ -31,7 +31,7 @@ import {
   isSelectableStorefrontStyle,
   storefrontSectionIds,
 } from "@/lib/store-appearance";
-import { getMerchantContext, getStoreMode } from "./data";
+import { dashboardMessages, getMerchantContext, getStoreMode } from "./data";
 import { parsePreparationMinutes } from "@/lib/store-preparation";
 import { getActiveMembership, activeStoreCookie, requireExpectedStore } from "@/lib/active-store";
 import { cookies } from "next/headers";
@@ -718,7 +718,8 @@ export async function deleteCategory(categoryId: string, _previous: string | nul
   redirect(cleanupFailed ? "/dashboard/menu?message=category-delete-image-cleanup-failed" : "/dashboard/menu?message=category-deleted");
 }
 
-export async function createPromotion(formData: FormData) {
+/** Checks and saves a new code; answers with the page message key of the result. */
+async function insertPromotion(formData: FormData): Promise<"promotion-created" | "invalid-promotion" | "promotion-create-failed"> {
   requireFeature("promotions");
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
@@ -745,7 +746,7 @@ export async function createPromotion(formData: FormData) {
     (endsOn && !isValidDateInput(endsOn)) ||
     (endsOn && endsOn < effectiveStart)
   ) {
-    redirect("/dashboard/promotions?message=invalid-promotion");
+    return "invalid-promotion";
   }
 
   const promotionData: {
@@ -771,7 +772,23 @@ export async function createPromotion(formData: FormData) {
   if (startsOn) promotionData.starts_on = startsOn;
 
   const { error } = await supabase.from("store_promotions").insert(promotionData);
-  redirect(error ? "/dashboard/promotions?message=promotion-create-failed" : "/dashboard/promotions?message=promotion-created");
+  return error ? "promotion-create-failed" : "promotion-created";
+}
+
+export async function createPromotion(formData: FormData) {
+  redirect(`/dashboard/promotions?message=${await insertPromotion(formData)}`);
+}
+
+export type PromotionFormState = { error: string | null; created: number };
+
+/** The create dialog of the promotions page: an error stays in the open dialog with what was typed. */
+export async function createPromotionInDialog(previous: PromotionFormState, formData: FormData): Promise<PromotionFormState> {
+  const result = await insertPromotion(formData);
+  if (result !== "promotion-created") return { error: dashboardMessages[result], created: previous.created };
+  revalidatePath("/dashboard/promotions");
+  // The page the dialog sits on comes back with this response, so the new code is listed at once.
+  refresh();
+  return { error: null, created: previous.created + 1 };
 }
 
 /** Show or hide a code in the customer app (get_public_store_promotions). */

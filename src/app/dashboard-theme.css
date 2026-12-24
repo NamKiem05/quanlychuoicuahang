@@ -396,7 +396,6 @@ html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-conte
 html[data-theme="dark"] .admin-platform-shell .shipping-page .shipping-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); }
 html[data-theme="dark"] .admin-platform-shell .order-pagination { border-color: var(--dk-line); background: var(--dk-surface); }
 html[data-theme="dark"] .admin-platform-shell .order-pagination > p { color: var(--dk-ink-2); }
-html[data-theme="dark"] .admin-platform-shell .promo-flash-go { color: #fb923c; }
 html[data-theme="dark"] .admin-platform-shell .card-number { color: var(--ui-primary); }
 html[data-theme="dark"] .admin-platform-shell .account-desk-rows a > small { color: var(--dk-ink-3); }
 html[data-theme="dark"] .admin-platform-shell .account-hub button[type="submit"] > span { color: #f87171; }
