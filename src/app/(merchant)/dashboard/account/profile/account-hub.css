@@ -38,13 +38,13 @@
 .account-hub-list > a + a { border-top: 1px solid #eef2f7; }
 .account-hub-list .admin-sidebar-icon { width: 24px; height: 24px; flex: none; color: #2563eb !important; }
 .account-hub-list span { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 550; }
-.account-hub-list small { overflow: hidden; max-width: 40%; color: #64748b; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.account-hub-list small { overflow: hidden; max-width: 40%; color: #5f6e84; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .account-hub-chevron { width: 20px; height: 20px; flex: none; fill: none; stroke: #94a3b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .account-hub-list > a:hover span { color: #1d4ed8; }
 
 .account-hub-signout {
   display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: center; gap: 10px;
-  border: 1px solid #fca5a5; border-radius: 8px; background: #fff1f2; color: #d82122;
+  border: 1px solid #fca5a5; border-radius: 8px; background: #fff1f2; color: #d42021;
   font: inherit; font-size: 16px; font-weight: 650; cursor: pointer;
 }
 .account-hub-signout:hover { background: #ffe4e6; }
@@ -84,7 +84,7 @@ html[data-theme="dark"] .account-hub-signout { border-color: #7f1d1d; background
 .account-desk-heading > span { display: grid; width: 48px; height: 48px; flex: none; place-items: center; border-radius: 8px; background: #eff6ff; }
 .account-desk-heading .admin-sidebar-icon { width: 26px; height: 26px; color: #2563eb !important; }
 .account-desk-heading h1 { margin: 0; color: #0f172a; font-size: 26px; font-weight: 750; letter-spacing: -.01em; }
-.account-desk-heading p { margin: 2px 0 0; color: #64748b; font-size: 14.5px; }
+.account-desk-heading p { margin: 2px 0 0; color: #5f6e84; font-size: 14.5px; }
 
 /* Two columns from 1280px; below that (sidebar open on a small laptop) the cards stack. */
 .account-desk-grid { display: grid; gap: 20px; align-items: start; }
@@ -109,14 +109,14 @@ html[data-theme="dark"] .account-hub-signout { border-color: #7f1d1d; background
 .account-desk-name > span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #2563eb; color: #fff; font-size: 13px; font-weight: 650; }
 .account-desk-name > span .admin-sidebar-icon { width: 15px; height: 15px; color: #fff !important; }
 .account-desk-identity p { display: flex; align-items: center; gap: 8px; margin: 0; color: #475569; font-size: 15px; overflow-wrap: anywhere; }
-.account-desk-identity p .admin-sidebar-icon { width: 18px; height: 18px; flex: none; color: #64748b !important; }
+.account-desk-identity p .admin-sidebar-icon { width: 18px; height: 18px; flex: none; color: #617087 !important; }
 
 /* Personal details */
 .account-desk-details { display: grid; margin: 0; padding: 0 22px 8px; }
 .account-desk-details > div { display: grid; grid-template-columns: minmax(150px, 40%) minmax(0, 1fr); align-items: center; gap: 12px; min-height: 52px; }
 .account-desk-details > div + div { border-top: 1px solid #eef2f7; }
 .account-desk-details dt { display: flex; align-items: center; gap: 12px; color: #475569; font-size: 14.5px; }
-.account-desk-details dt .admin-sidebar-icon { width: 20px; height: 20px; flex: none; color: #64748b !important; }
+.account-desk-details dt .admin-sidebar-icon { width: 20px; height: 20px; flex: none; color: #617087 !important; }
 .account-desk-details dd { margin: 0; color: #0f172a; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 
 /* Figures: tinted tiles */
@@ -128,8 +128,8 @@ html[data-theme="dark"] .account-hub-signout { border-color: #7f1d1d; background
 .account-desk-stats span { color: #475569; font-size: 13px; }
 .account-desk-stats > .is-blue { background: #eff6ff; } .account-desk-stats > .is-blue .admin-sidebar-icon { color: #2563eb !important; }
 .account-desk-stats > .is-amber { background: #fffbeb; } .account-desk-stats > .is-amber .admin-sidebar-icon { color: #d97706 !important; }
-.account-desk-stats > .is-rose { background: #fff1f2; } .account-desk-stats > .is-rose .admin-sidebar-icon { color: #e11d48 !important; }
-.account-desk-stats > .is-green { background: #f0fdf4; } .account-desk-stats > .is-green .admin-sidebar-icon { color: #16a34a !important; }
+.account-desk-stats > .is-rose { background: #fff1f2; } .account-desk-stats > .is-rose .admin-sidebar-icon { color: #d81c45 !important; }
+.account-desk-stats > .is-green { background: #f0fdf4; } .account-desk-stats > .is-green .admin-sidebar-icon { color: #117f3a !important; }
 
 /* Security rows and sign-in methods */
 .account-desk-rows { display: grid; margin: 0; padding: 0 22px 8px; list-style: none; }
@@ -139,13 +139,13 @@ html[data-theme="dark"] .account-hub-signout { border-color: #7f1d1d; background
 .account-desk-rows :is(a, button):hover > span { color: #1d4ed8; }
 .account-desk-rows :is(a, button, li) > span:not(.account-desk-brand) { flex: 1; min-width: 0; }
 .account-desk-rows .admin-sidebar-icon { width: 22px; height: 22px; flex: none; color: #2563eb !important; }
-.account-desk-rows button .admin-sidebar-icon { color: #dc2626 !important; }
-.account-desk-rows button > span { color: #dc2626; }
-.account-desk-rows a > small { color: #64748b; font-size: 13.5px; }
+.account-desk-rows button .admin-sidebar-icon { color: #d82323 !important; }
+.account-desk-rows button > span { color: #d42222; }
+.account-desk-rows a > small { color: #5f6e84; font-size: 13.5px; }
 .account-desk-brand { display: grid; width: 26px; height: 26px; flex: none; place-items: center; }
 .account-desk-brand.is-facebook { border-radius: 50%; background: #1877f2; color: #fff; font: 800 17px/1 Arial, sans-serif; }
-.account-desk-linked { padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: #617188; font-size: 12.5px; font-weight: 650; }
-.account-desk-linked.is-on { background: #dcfce7; color: #15803d; }
+.account-desk-linked { padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: #5e6d84; font-size: 12.5px; font-weight: 650; }
+.account-desk-linked.is-on { background: #dcfce7; color: #147c3b; }
 .account-desk :is(a, button):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 
 html[data-theme="dark"] .account-desk-heading h1, html[data-theme="dark"] :is(.account-desk-title, .account-desk-name h2, .account-desk-details dd, .account-desk-stats > a, .account-desk-rows :is(a, li)) { color: var(--dk-ink); }
@@ -175,11 +175,11 @@ html[data-theme="dark"] .account-desk-linked.is-on { background: #12351f; color:
 .account-info-edit .admin-sidebar-icon { width: 16px; height: 16px; color: currentColor !important; }
 .account-info-message { margin: 0 22px 8px; padding: 10px 12px; border-radius: 6px; font-size: 14px; }
 .account-info-message.is-error { background: #fef2f2; color: #b91c1c; }
-.account-info-message.is-success { background: #f0fdf4; color: #15803d; }
+.account-info-message.is-success { background: #f0fdf4; color: #147c3b; }
 .account-info-form { display: grid; gap: 14px; padding: 4px 22px 18px; border-bottom: 1px solid #eef2f7; }
 .account-info-form label { display: grid; gap: 7px; }
 .account-info-form label > span { display: flex; align-items: center; gap: 10px; color: #475569; font-size: 14px; font-weight: 600; }
-.account-info-form label .admin-sidebar-icon { width: 18px; height: 18px; color: #64748b !important; }
+.account-info-form label .admin-sidebar-icon { width: 18px; height: 18px; color: #617087 !important; }
 .account-info-form input {
   width: 100%; height: 44px; padding: 0 14px; border: 1px solid #cbd5e1; border-radius: 6px;
   background: #fff; color: #0f172a; font: inherit; font-size: 15px;

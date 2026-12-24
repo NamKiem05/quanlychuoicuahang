@@ -125,7 +125,7 @@
 .st-add-line:disabled { color: var(--fi-faint); cursor: not-allowed; }
 .st-add-line:focus-visible, .st-icon-button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
 .st-icon-button { display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: var(--ui-radius-control); background: transparent; color: var(--fi-muted); cursor: pointer; }
-.st-icon-button:hover { background: #fff1f3; color: #e11d48; }
+.st-icon-button:hover { background: #fff1f3; color: #d31b44; }
 
 .st-totals { display: grid; gap: 10px; width: min(360px, 100%); margin: 0; color: var(--fi-text); font-size: 14px; }
 .st-totals > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -217,8 +217,8 @@
 .fi-kpis.st-recipe-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .st-food-cost { display: inline-flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; font-weight: 650; }
 .fi-table .st-food-cost small, .st-food-cost small { display: inline; margin: 0; font-size: 11.5px; font-weight: 650; }
-.st-food-cost.is-ok { color: #15803d; }
-.st-food-cost.is-watch { color: #b45309; }
+.st-food-cost.is-ok { color: #147c3b; }
+.st-food-cost.is-watch { color: #af5109; }
 .st-food-cost.is-high { color: #b91c1c; }
 .st-recipe-lines .st-col-waste { width: 104px; min-width: 88px; }
 .st-recipe-table tfoot :is(th, td) { border-bottom: 0; background: transparent; }

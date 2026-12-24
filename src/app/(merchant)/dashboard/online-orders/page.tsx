@@ -167,10 +167,10 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
 
       {loadError ? <p className="to-alert" role="alert">Chưa tải được đơn hàng online. Hãy tải lại trang.</p> : <>
         {!delivery && <dl className="to-stats oo-stats">
-          <div className="to-stat" data-tone={columnCount("new") > 0 ? "warn" : undefined}><span className="to-stat-icon"><Icon name="bell" /></span><dt>Đơn mới</dt><dd>{columnCount("new")}</dd></div>
-          <div className="to-stat"><span className="to-stat-icon"><Icon name="flame" /></span><dt>Đang làm</dt><dd>{columnCount("working")}</dd></div>
-          <div className="to-stat"><span className="to-stat-icon"><Icon name="bag" /></span><dt>Chờ giao / chờ lấy</dt><dd>{columnCount("handover")}</dd></div>
-          <div className="to-stat" data-tone={money.length + cancellationRequests > 0 ? "warn" : undefined}><span className="to-stat-icon"><Icon name="alert" /></span><dt>Yêu cầu hủy · việc về tiền</dt><dd>{cancellationRequests} · {money.length}</dd></div>
+          <div className="to-stat" data-tone={columnCount("new") > 0 ? "warn" : undefined}><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="bell" /></span>Đơn mới</dt><dd>{columnCount("new")}</dd></div>
+          <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="flame" /></span>Đang làm</dt><dd>{columnCount("working")}</dd></div>
+          <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="bag" /></span>Chờ giao / chờ lấy</dt><dd>{columnCount("handover")}</dd></div>
+          <div className="to-stat" data-tone={money.length + cancellationRequests > 0 ? "warn" : undefined}><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="alert" /></span>Yêu cầu hủy · việc về tiền</dt><dd>{cancellationRequests} · {money.length}</dd></div>
         </dl>}
         {details.refundsError && <p className="to-alert" role="alert">Chưa tải được thông tin hoàn tiền; đơn chờ hoàn tiền có thể hiện chưa đúng. Hãy tải lại trang.</p>}
 
@@ -184,7 +184,7 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
             {/* On a phone the columns become tabs (CSS only: radio buttons, so the choice survives live refreshes). */}
             <div className="oo-board" data-tabs={boardColumns.length > 1 || undefined}>
               {boardColumns.length > 1 && <>
-                {boardColumns.map((column) => <input key={column.key} className="oo-tab-input sr-only" type="radio" name="oo-tab" id={`oo-tab-${column.key}`} defaultChecked={column.key === firstTab} />)}
+                {boardColumns.map((column) => <input key={column.key} className="oo-tab-input sr-only" type="radio" name="oo-tab" id={`oo-tab-${column.key}`} aria-label={column.title} defaultChecked={column.key === firstTab} />)}
                 <div className="oo-tabs" aria-label="Chọn nhóm đơn">
                   {boardColumns.map((column) => <label key={column.key} htmlFor={`oo-tab-${column.key}`} data-tab={column.key}>
                     {column.tab}<span className="oo-tab-count" data-has={columnCount(column.key) > 0 || undefined}>{columnCount(column.key)}</span>

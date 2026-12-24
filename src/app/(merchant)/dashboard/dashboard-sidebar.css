@@ -137,14 +137,14 @@
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-link {
     position: relative; min-height: 56px; gap: 3px; padding: 5px 0 4px;
-    border-radius: 8px; background: transparent; color: #64748b; box-shadow: none;
+    border-radius: 8px; background: transparent; color: #617087; box-shadow: none;
     font-size: 11px; font-weight: 600; letter-spacing: -.01em;
     -webkit-tap-highlight-color: transparent; transition: color .15s;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-link::before { content: none; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-icon {
     box-sizing: content-box; width: 22px; height: 22px; padding: 4px 16px; margin: 0;
-    border-radius: 99px; background: transparent; color: #64748b; transition: background .15s, color .15s;
+    border-radius: 99px; background: transparent; color: #617087; transition: background .15s, color .15s;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .admin-sidebar-link.active {
     background: transparent; color: var(--ui-primary); font-weight: 750;
@@ -208,7 +208,7 @@
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link::before { content: none; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-icon {
-    width: 20px; height: 20px; flex: none; padding: 0; margin: 0; background: transparent; color: #64748b !important;
+    width: 20px; height: 20px; flex: none; padding: 0; margin: 0; background: transparent; color: #617087 !important;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link:active { background: #f1f5f9 !important; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link.active { background: var(--ui-primary-soft) !important; color: var(--ui-primary) !important; font-weight: 700; }

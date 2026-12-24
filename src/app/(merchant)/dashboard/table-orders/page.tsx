@@ -112,9 +112,9 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
 
       {roundsResult.error ? <p className="to-alert" role="alert">Chưa tải được đơn tại bàn. Hãy tải lại trang.</p> : <>
         <dl className="to-stats">
-          <div className="to-stat"><span className="to-stat-icon"><Icon name="table" /></span><dt>Bàn đang có khách</dt><dd>{bills.length}</dd></div>
-          <div className="to-stat" data-tone={pendingRounds > 0 ? "warn" : undefined}><span className="to-stat-icon"><Icon name="bell" /></span><dt>Lần gọi chờ xác nhận</dt><dd>{pendingRounds}</dd></div>
-          <div className="to-stat"><span className="to-stat-icon"><Icon name="cash" /></span><dt>Chưa thu tiền</dt><dd>{formatPrice(openTotal)}</dd></div>
+          <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="table" /></span>Bàn đang có khách</dt><dd>{bills.length}</dd></div>
+          <div className="to-stat" data-tone={pendingRounds > 0 ? "warn" : undefined}><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="bell" /></span>Lần gọi chờ xác nhận</dt><dd>{pendingRounds}</dd></div>
+          <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="cash" /></span>Chưa thu tiền</dt><dd>{formatPrice(openTotal)}</dd></div>
         </dl>
 
         {bills.length === 0

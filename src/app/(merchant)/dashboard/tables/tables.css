@@ -114,14 +114,14 @@
 .tables-dialog { position: fixed; inset: 0; width: min(440px, calc(100vw - 24px)); height: fit-content; max-height: calc(100dvh - 32px); margin: auto; padding: 22px; border: 0; border-radius: var(--ui-radius-modal); background: #fff; box-shadow: var(--ui-shadow-overlay); color: var(--ui-ink); overflow: auto; }
 .tables-dialog::backdrop { background: rgba(15, 23, 42, .5); }
 .tables-dialog h2 { margin: 0 40px 4px 0; color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
-.tables-dialog > p { margin: 0 0 16px; color: #65756c; font-size: 13.5px; line-height: 1.5; }
+.tables-dialog > p { margin: 0 0 16px; color: #637269; font-size: 13.5px; line-height: 1.5; }
 .tables-dialog h2 + form { margin-top: 16px; }
 .tables-dialog-close { position: absolute; top: 14px; right: 14px; display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-subtle); color: var(--ui-ink); font-size: 22px; line-height: 1; cursor: pointer; }
 .tables-dialog-close:hover { background: var(--ui-line); }
 .tables-dialog .tables-form-dialog { grid-template-columns: minmax(0, 1fr) 110px; gap: 14px 12px; --tables-muted: var(--ui-muted); --tables-ink: var(--ui-ink); }
 /* React puts hidden inputs first in a form with a server action, so the wide field is marked by class, not :first-child. */
 .tables-dialog .tables-form-dialog > .is-wide { grid-column: 1 / -1; }
-.tables-dialog .tables-form-dialog label small { color: #6d7971; font-weight: 500; }
+.tables-dialog .tables-form-dialog label small { color: #656f68; font-weight: 500; }
 .tables-dialog-actions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .tables-dialog-actions .tables-button { min-width: 96px; }
 /* New QR code and delete: below the form, apart from the save button. */

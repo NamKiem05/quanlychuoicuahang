@@ -1,9 +1,9 @@
 /* Store change history (/dashboard/change-log, owner only): type tabs, filters, then changes by day. */
 .cl-page { max-width: 1100px; }
 .cl-head { margin: 4px 0 18px; }
-.cl-kicker { display: block; margin-bottom: 8px; color: #5a779d; font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.cl-kicker { display: block; margin-bottom: 8px; color: #526d90; font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
 .cl-head h1 { margin: 0; color: var(--ui-heading); font-size: var(--ui-h1); font-weight: 750; letter-spacing: -.02em; }
-.cl-head p { max-width: 680px; margin: 7px 0 0; color: #647790; font-size: 14px; line-height: 1.55; }
+.cl-head p { max-width: 680px; margin: 7px 0 0; color: #5c6d83; font-size: 14px; line-height: 1.55; }
 
 .cl-groups { display: flex; gap: 6px; margin-bottom: 12px; padding-bottom: 2px; overflow-x: auto; scrollbar-width: none; }
 .cl-groups a { flex: none; min-height: var(--ui-control-height-sm); padding: 6px 14px; border: 1px solid #dbe5f1; border-radius: var(--ui-radius-control); background: #fff; color: #2d4a70; font-size: 13.5px; font-weight: 650; text-decoration: none; white-space: nowrap; }
@@ -28,24 +28,24 @@
 .cl-entry.is-sensitive .cl-lines { background: #fdf1df; }
 .cl-avatar { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 50%; background: #e3eeff; color: #1d5fd1; font-size: 15px; font-weight: 800; }
 .cl-avatar.is-platform { background: #ede9fe; color: #6d28d9; }
-.cl-avatar.is-system, .cl-avatar.is-former { background: #eef2f6; color: #64748b; }
+.cl-avatar.is-system, .cl-avatar.is-former { background: #eef2f6; color: #5f6e84; }
 .cl-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; min-width: 0; }
 .cl-title { margin: 0; color: #334a67; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
 .cl-title b { color: #172d4d; }
 .cl-title a { color: inherit; text-decoration: none; }
 .cl-title a:hover b { color: #1d5fd1; text-decoration: underline; }
 .cl-title strong { color: #172d4d; }
-.cl-title em { color: #7b8ba0; font-style: normal; }
-.cl-body time { color: #7b8ba0; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.cl-title em { color: #5e6e82; font-style: normal; }
+.cl-body time { color: #5e6e82; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .cl-lines { grid-column: 1 / -1; display: grid; gap: 4px; margin: 8px 0 0; padding: 10px 12px; border-radius: 6px; background: #f6f9fd; list-style: none; }
 .cl-lines li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; color: #334a67; font-size: 13.5px; overflow-wrap: anywhere; }
-.cl-lines span { min-width: 130px; color: #64748b; }
-.cl-lines s { color: #8a99ad; }
+.cl-lines span { min-width: 130px; color: #5f6e84; }
+.cl-lines s { color: var(--ui-muted); }
 .cl-lines i { color: #94a3b8; font-style: normal; }
 .cl-lines b { color: #172d4d; font-weight: 650; }
-.cl-lines .cl-more { color: #64748b; font-style: italic; }
+.cl-lines .cl-more { color: #5f6e84; font-style: italic; }
 
-.cl-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; color: #647790; font-size: 13.5px; }
+.cl-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; color: #5c6d83; font-size: 13.5px; }
 .cl-footer nav { display: flex; align-items: center; gap: 14px; }
 .cl-footer nav a { color: var(--ui-link); font-weight: 700; text-decoration: none; }
 .cl-footer nav span { color: #b6c2d1; }
@@ -56,7 +56,7 @@
 .cl-empty-icon { display: grid; width: 56px; height: 56px; place-items: center; margin-bottom: 4px; border-radius: 8px; background: #e8f0fd; color: #1d5fd1; }
 .cl-empty-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .cl-blocked b, .cl-empty b { color: #1d3352; font-size: 17px; }
-.cl-blocked p, .cl-empty p { max-width: 520px; margin: 0; color: #647790; font-size: 14px; line-height: 1.6; }
+.cl-blocked p, .cl-empty p { max-width: 520px; margin: 0; color: #5c6d83; font-size: 14px; line-height: 1.6; }
 .cl-blocked a { color: var(--ui-link); font-weight: 700; }
 
 @media (max-width: 640px) {

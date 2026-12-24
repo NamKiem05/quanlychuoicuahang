@@ -19,7 +19,7 @@ html[data-theme="dark"] {
   --dk-line-strong: #31415e;
   --dk-ink: #e6edf7;
   --dk-ink-2: #9fb0c7;
-  --dk-ink-3: #71839d;
+  --dk-ink-3: #8496ae;
   --dk-accent: #6aa5ff;
   --dk-accent-bg: #1b3156;
 }
@@ -318,7 +318,7 @@ html[data-theme="dark"] .admin-platform-shell .cu-page { --cu-ink: var(--dk-ink)
 html[data-theme="dark"] .admin-platform-shell .cu-page :is(.cu-card, .cu-kpi) { background: var(--dk-surface) !important; }
 html[data-theme="dark"] .admin-platform-shell .cu-page :is(.cu-search input, .cu-sort select) { border-color: var(--dk-line-strong) !important; background: var(--dk-bg) !important; color: var(--dk-ink) !important; color-scheme: dark; }
 html[data-theme="dark"] .admin-platform-shell .cu-page .cu-segment[aria-current="page"] { background: #6aa3ff !important; border-color: #6aa3ff !important; color: #0b1220 !important; }
-html[data-theme="dark"] .admin-platform-shell .cu-page .cu-segment[aria-current="page"] span { color: #0b1220 !important; }
+html[data-theme="dark"] .admin-platform-shell .cu-page .cu-segment[aria-current="page"] span { background: var(--ui-primary-ink) !important; color: var(--ui-primary) !important; }
 
 /* Menu: the yellow "Nhập thực đơn" button keeps black text (the generator lightens dark text). */
 /* Menu page: dishes / categories tab bar. */
@@ -367,7 +367,7 @@ html[data-theme="dark"] .admin-platform-shell .order-push-switch-track > span { 
 html[data-theme="dark"] .merchant-dashboard-shell .order-notification-popover footer .order-push-switch > button.order-push-switch-track { border: 0 !important; background: var(--dk-line-strong) !important; }
 html[data-theme="dark"] .merchant-dashboard-shell .order-notification-popover footer .order-push-switch > button.order-push-switch-track[aria-checked="true"] { background: #2563eb !important; }
 html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch-text b { color: #0f172a !important; }
-html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch-text small { color: #64748b !important; }
+html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch-text small { color: var(--dk-ink-3) !important; }
 html[data-theme="dark"] .admin-platform-shell .account-hub .order-push-switch > button.order-push-switch-track:not([aria-checked="true"]) { background: #cbd5e1 !important; }
 
 /* Finance (/dashboard/finance): chart series stepped for the dark surface (validated: CVD ΔE 12.8, all ≥ 3:1). */
@@ -389,3 +389,18 @@ html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-conte
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content:is(.mo-page, :has(.mo-page)) a.mo-button:not(.is-ghost) { color: var(--ui-primary-ink); }
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content:is(.mo-page, :has(.mo-page)) a.mo-button.is-ghost { border-color: var(--dk-line-strong); background: var(--dk-surface); color: var(--dk-ink); }
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content:is(.mo-page, :has(.mo-page)) a.mo-button.is-ghost:hover { border-color: var(--ui-primary); color: var(--ui-primary); }
+
+/* Phase 4 contrast fixes (axe, dark theme). Link buttons keep their ink over the generic dark link colour;
+   generated dark rules for a base class would otherwise win over the primary variant. */
+html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content a:is(.eod-button:not(.is-ghost), .ticket-primary) { color: var(--ui-primary-ink); }
+html[data-theme="dark"] .admin-platform-shell .shipping-page .shipping-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); }
+html[data-theme="dark"] .admin-platform-shell .order-pagination { border-color: var(--dk-line); background: var(--dk-surface); }
+html[data-theme="dark"] .admin-platform-shell .order-pagination > p { color: var(--dk-ink-2); }
+html[data-theme="dark"] .admin-platform-shell .promo-flash-go { color: #fb923c; }
+html[data-theme="dark"] .admin-platform-shell .card-number { color: var(--ui-primary); }
+html[data-theme="dark"] .admin-platform-shell .account-desk-rows a > small { color: var(--dk-ink-3); }
+html[data-theme="dark"] .admin-platform-shell .account-hub button[type="submit"] > span { color: #f87171; }
+html[data-theme="dark"] .admin-platform-shell .tables-switch p { color: var(--dk-ink-2); }
+/* The appearance preview panel stays white in dark mode (it mirrors the storefront): its link keeps the light-theme blue. */
+html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content .appearance-page a.appearance-open-store,
+html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content.appearance-page a.appearance-open-store { color: #1b66d3; }

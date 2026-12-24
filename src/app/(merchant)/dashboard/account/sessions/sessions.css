@@ -10,10 +10,10 @@
 .sessions-list li[data-current] .sessions-icon { background: #e8f0ff; color: #1d5fd1; }
 .sessions-copy { display: grid; gap: 3px; min-width: 0; }
 .sessions-copy b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #0f172a; font-size: 14px; }
-.sessions-copy small { color: #64748b; font-size: 12.5px; overflow-wrap: anywhere; }
+.sessions-copy small { color: #5f6e84; font-size: 12.5px; overflow-wrap: anywhere; }
 .sessions-current { padding: 2px 8px; border-radius: 4px; background: #e8f0ff; color: #1d5fd1; font-size: 11px; font-weight: 700; }
 .sessions-end { padding: 6px 12px; border: 1px solid #f2c4c8; border-radius: 8px; background: #fff; color: #b4232f; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-.sessions-note { margin: 12px 0 0; color: #64748b; font-size: 12.5px; }
+.sessions-note { margin: 12px 0 0; color: #5f6e84; font-size: 12.5px; }
 .sessions-page :is(a, button):focus-visible { outline: 2px solid #80b3f6; outline-offset: 2px; }
 html[data-theme="dark"] .sessions-card { border-color: var(--dk-border, #2a3849); background: var(--dk-surface, #111a26); }
 html[data-theme="dark"] .sessions-card-head h2, html[data-theme="dark"] .sessions-copy b { color: var(--dk-ink, #e2e8f0); }

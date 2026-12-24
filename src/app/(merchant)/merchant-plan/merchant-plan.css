@@ -35,7 +35,7 @@
 .merchant-plan-card[data-featured] { border: 1.5px solid #6fa3ea; background: #f0f6ff; box-shadow: var(--ui-shadow-sm); }
 .merchant-plan-badge { position: absolute; top: -1px; right: 18px; padding: 5px 12px; border-radius: 0 0 6px 6px; background: #eef5ff; color: #1d5fd1; font-size: 12px; font-weight: 700; }
 .merchant-plan-card[data-featured] .merchant-plan-badge { background: #236bd0; color: #fff; }
-.merchant-plan-card[data-tier="0"] .merchant-plan-card-icon { background: #e6f7ee; color: #16a34a; }
+.merchant-plan-card[data-tier="0"] .merchant-plan-card-icon { background: #e6f7ee; color: #117f3a; }
 .merchant-plan-card[data-tier="1"] .merchant-plan-card-icon { background: #e8f0ff; color: #2563eb; }
 .merchant-plan-card[data-tier="2"] .merchant-plan-card-icon { background: #efeaff; color: #6d4cf0; }
 .merchant-plan-card[data-tier="3"] .merchant-plan-card-icon { background: #f1ecff; color: #7c3aed; }
@@ -133,7 +133,7 @@
 .merchant-plan-heading { margin-bottom: clamp(16px, 2.5vw, 24px); }
 /* Current plan: a slim white strip instead of a large green banner. */
 .merchant-plan-active { max-width: 760px; margin: 0 auto 14px; padding: 12px 14px 12px 16px; gap: 12px; border-color: #dbe7f5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
-.merchant-plan-active-icon { width: 34px; height: 34px; border-radius: 50%; background: #e6f7ee; color: #16a34a; font-size: 16px; }
+.merchant-plan-active-icon { width: 34px; height: 34px; border-radius: 50%; background: #e6f7ee; color: #117f3a; font-size: 16px; }
 .merchant-plan-page .merchant-plan-active h2 { font-size: 15.5px; }
 .merchant-plan-active p { margin-top: 2px; color: var(--plan-muted); font-size: 13px; }
 .merchant-plan-page .merchant-plan-active .merchant-plan-button { min-height: 38px; padding: 0 14px; border-color: #cfdcf0; background: #fff; color: #1d4ed8; font-size: 13.5px; }
@@ -151,7 +151,7 @@
 .merchant-plan-price span { font-size: 14.5px; }
 
 /* Notes sit just above the button, so the buttons line up across cards. */
-.merchant-plan-card .merchant-plan-card-note { margin-top: auto; padding: 16px 0 0; border-radius: 0; background: none; color: #64748b; font-size: 12.5px; }
+.merchant-plan-card .merchant-plan-card-note { margin-top: auto; padding: 16px 0 0; border-radius: 0; background: none; color: #5f6e84; font-size: 12.5px; }
 .merchant-plan-card .merchant-plan-card-note + form { margin-top: 0; padding-top: 12px; }
 
 .merchant-plan-assurances { max-width: 1000px; margin-inline: auto; }
@@ -167,8 +167,8 @@
 .merchant-plan-page .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .plan-checkout-heading { max-width: 1040px; margin: clamp(20px, 4vw, 36px) auto 20px; }
 .plan-checkout-steps { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 640px; margin: 0 auto clamp(22px, 3.5vw, 34px); padding: 0; list-style: none; counter-reset: none; }
-.plan-checkout-steps li { position: relative; display: grid; justify-items: center; gap: 8px; color: #64748b; font-size: 14px; font-weight: 600; text-align: center; }
-.plan-checkout-steps li span { position: relative; z-index: 1; display: grid; width: 34px; height: 34px; place-items: center; border: 2px solid #cbd5e1; border-radius: 50%; background: #fff; color: #64748b; font-size: 15px; font-weight: 750; }
+.plan-checkout-steps li { position: relative; display: grid; justify-items: center; gap: 8px; color: #617087; font-size: 14px; font-weight: 600; text-align: center; }
+.plan-checkout-steps li span { position: relative; z-index: 1; display: grid; width: 34px; height: 34px; place-items: center; border: 2px solid #cbd5e1; border-radius: 50%; background: #fff; color: #617087; font-size: 15px; font-weight: 750; }
 /* The line to the previous step, blue once that step is reached. */
 .plan-checkout-steps li + li::before { content: ""; position: absolute; top: 16px; right: 50%; left: -50%; height: 3px; border-radius: 3px; background: #dbe3ee; }
 .plan-checkout-steps li:is([data-state="done"], [data-state="current"]) + li[data-state="current"]::before { background: #1d63d8; }
@@ -205,7 +205,7 @@
 .plan-checkout-lines dd b { font-weight: 750; }
 .plan-checkout-lines code { color: #334155; font-size: 13px; font-weight: 650; }
 .plan-checkout-plan { display: inline-block; padding: 4px 14px; border-radius: 4px; background: #e6efff; color: #1d4ed8; font-size: 13.5px; font-weight: 750; }
-.plan-checkout-lines > .plan-checkout-note dd { color: #64748b; font-size: 12.5px; line-height: 1.5; text-align: left; }
+.plan-checkout-lines > .plan-checkout-note dd { color: #617087; font-size: 12.5px; line-height: 1.5; text-align: left; }
 .plan-checkout-lines > .plan-checkout-total { margin-top: 4px; padding-top: 14px; border-top: 1px solid #e5ebf3; }
 .plan-checkout-total dt { color: #0f172a; font-size: 15.5px; font-weight: 750; }
 .plan-checkout-total dd { color: #1d4ed8; font-size: clamp(24px, 2.6vw, 28px); font-weight: 800; letter-spacing: -.02em; }
@@ -216,7 +216,7 @@
 .plan-checkout-pay svg { width: 20px; height: 20px; }
 .plan-checkout-pay:hover { background: #1853b8; }
 .plan-checkout-pay:disabled { background: #b9cbe6; box-shadow: none; cursor: not-allowed; }
-.merchant-plan-page .plan-checkout-hint { margin: 0; color: #64748b; font-size: 12.5px; line-height: 1.5; text-align: center; }
+.merchant-plan-page .plan-checkout-hint { margin: 0; color: #617087; font-size: 12.5px; line-height: 1.5; text-align: center; }
 .merchant-plan-page .plan-checkout-hint.is-strong { padding: 12px; border-radius: 8px; background: #eef5ff; color: #1e3a62; font-size: 13.5px; }
 .merchant-plan-page .plan-checkout-secure { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 12px 0 0; color: #475569; font-size: 13px; }
 .plan-checkout-secure svg { width: 18px; height: 18px; color: #1d63d8; }
@@ -272,10 +272,10 @@ a.plan-checkout-pay { text-decoration: none; }
 .merchant-plan-card .merchant-plan-card-icon { width: 54px; height: 54px; margin: 0; border-radius: 8px; }
 .merchant-plan-page .merchant-plan-card .merchant-plan-card-icon svg { width: 26px; height: 26px; }
 .merchant-plan-page .merchant-plan-card h2 { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
-.merchant-plan-card .merchant-plan-card-desc { margin: 0; color: #64748b; font-size: 13.5px; line-height: 1.45; }
+.merchant-plan-card .merchant-plan-card-desc { margin: 0; color: #5f6e84; font-size: 13.5px; line-height: 1.45; }
 .merchant-plan-price { margin-top: 2px !important; gap: 8px; }
 .merchant-plan-price strong { color: #1d63d8; font-size: clamp(32px, 3.6vw, 40px); font-weight: 800; }
-.merchant-plan-price span { color: #64748b; font-size: 15px; }
+.merchant-plan-price span { color: #5f6e84; font-size: 15px; }
 .merchant-plan-card ul { gap: 12px; margin: 0; padding-top: 18px; border-top: 1px solid #e3eaf3; }
 .merchant-plan-card li { padding-left: 28px; color: #1e293b; font-size: 14.5px; }
 .merchant-plan-card li::before { top: .28em; border-color: #1d63d8; }
@@ -302,7 +302,7 @@ a.plan-checkout-pay { text-decoration: none; }
 }
 
 /* "Muốn chọn gói khác? Đổi gói": the only way out of a pending payment, kept small. */
-.merchant-plan-page .plan-checkout-change-line { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; color: #64748b; font-size: 13px; }
+.merchant-plan-page .plan-checkout-change-line { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; color: #617087; font-size: 13px; }
 .plan-checkout-change-line form { display: inline; }
 .plan-checkout-change { padding: 0; border: 0; background: none; color: var(--plan-blue); font: inherit; font-weight: 700; cursor: pointer; }
 .plan-checkout-change:hover { text-decoration: underline; text-underline-offset: 3px; }

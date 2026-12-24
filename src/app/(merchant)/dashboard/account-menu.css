@@ -5,7 +5,7 @@
 .dashboard-account-avatar { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border-radius: 50%; background: #0f172a; color: #fff; font-size: 13px; font-weight: 700; }
 .dashboard-account-trigger-copy { display: grid; min-width: 0; max-width: 150px; }
 .dashboard-account-trigger-copy b { overflow: hidden; color: #0f172a; font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.dashboard-account-trigger-copy small { margin-top: 1px; color: #64748b; font-size: 12px; }
+.dashboard-account-trigger-copy small { margin-top: 1px; color: #5f6e84; font-size: 12px; }
 .dashboard-account-chevron { display: grid; color: #94a3b8; transition: transform .15s; }
 /* Icons are .admin-sidebar-icon; globals.css paints those white in the merchant shell, so these selectors outrank it. */
 .dashboard-account-trigger .dashboard-account-chevron svg.admin-sidebar-icon { width: 16px; height: 16px; color: inherit; }
@@ -17,13 +17,13 @@
 .dashboard-account-info :is(strong, span, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dashboard-account-info strong { color: #0f172a; font-size: 14px; }
 .dashboard-account-info span { color: #475569; font-size: 12px; }
-.dashboard-account-info small { color: #64748b; font-size: 12px; }
+.dashboard-account-info small { color: #5f6e84; font-size: 12px; }
 .dashboard-account-group { display: grid; gap: 1px; margin: 0; padding: 4px 0; border-top: 1px solid #f1f5f9; }
 .dashboard-account-group :is(a, button) { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: var(--ui-radius-control); background: transparent; color: #334155; font: inherit; font-size: 13.5px; text-align: left; text-decoration: none; cursor: pointer; }
-.dashboard-account .dashboard-account-group .admin-sidebar-icon { width: 17px; height: 17px; flex: none; color: #64748b; }
+.dashboard-account .dashboard-account-group .admin-sidebar-icon { width: 17px; height: 17px; flex: none; color: #617087; }
 .dashboard-account-group :is(a, button):hover { background: #f1f5f9; color: #0f172a; }
 .dashboard-account-group .dashboard-account-signout { color: #b42318; }
-.dashboard-account .dashboard-account-group .dashboard-account-signout .admin-sidebar-icon { color: #d92d20; }
+.dashboard-account .dashboard-account-group .dashboard-account-signout .admin-sidebar-icon { color: #d52c1f; }
 .dashboard-account-group .dashboard-account-signout:hover { background: #fef3f2; color: #912018; }
 .dashboard-account :is(a, button):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
 

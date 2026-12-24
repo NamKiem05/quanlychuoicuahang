@@ -8,7 +8,7 @@
   --promo-primary-soft: #eaf2fd;
   --promo-ink: #0f172a;
   --promo-ink-2: #475569;
-  --promo-ink-3: #64748b;
+  --promo-ink-3: var(--ui-muted);
   --promo-line: #e2e8f0;
   --promo-line-soft: #eef2f7;
   --promo-field: #ffffff;

@@ -5,20 +5,20 @@
 .tf-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .tf-card { display: grid; gap: 20px; padding: 28px 32px; border: 1px solid #e6ecf4; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); color: #1e293b; font-size: 15.5px; line-height: 1.55; }
 .tf-card p { margin: 0; }
-.tf-muted { color: #64748b; font-size: 14.5px; }
+.tf-muted { color: #5f6e84; font-size: 14.5px; }
 
 /* Status header of the card: shield tile, name, state. */
 .tf-summary { display: flex; align-items: center; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid #eef2f7; }
 .tf-summary > div { flex: 1; min-width: 0; }
 .tf-summary-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .tf-summary h2 { margin: 0; color: #0f172a; font-size: 18px; font-weight: 750; }
-.tf-summary p { margin-top: 2px; color: #64748b; font-size: 14.5px; }
+.tf-summary p { margin-top: 2px; color: #5f6e84; font-size: 14.5px; }
 .tf-summary-icon { display: grid; width: 52px; height: 52px; flex: none; place-items: center; border-radius: 8px; background: #f1f5f9; }
-.tf-summary-icon .admin-sidebar-icon { width: 26px; height: 26px; color: #64748b !important; }
+.tf-summary-icon .admin-sidebar-icon { width: 26px; height: 26px; color: #617087 !important; }
 .tf-summary-icon.is-on { background: #dcfce7; }
 .tf-summary-icon.is-on .admin-sidebar-icon { color: #15803d !important; }
 .tf-badge { flex: none; padding: 5px 12px; border-radius: 4px; background: #f1f5f9; color: #475569; font-size: 13.5px; font-weight: 700; }
-.tf-badge.is-on { background: #dcfce7; color: #15803d; }
+.tf-badge.is-on { background: #dcfce7; color: #147c3b; }
 
 /* Numbered steps (setting up, and what turning it on involves). */
 .tf-steps { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; counter-reset: tf-step; }

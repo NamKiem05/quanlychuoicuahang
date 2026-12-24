@@ -122,9 +122,9 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
 
       {ticketsResult.error ? <p className="to-alert" role="alert">Chưa tải được phiếu bếp. Hãy tải lại trang.</p> : <>
         <dl className="to-stats">
-          <div className="to-stat" data-tone={count("confirmed") > 0 ? "warn" : undefined}><span className="to-stat-icon"><Icon name="list" /></span><dt>Chờ làm</dt><dd>{count("confirmed")}</dd></div>
-          <div className="to-stat"><span className="to-stat-icon"><Icon name="flame" /></span><dt>Đang làm</dt><dd>{count("preparing")}</dd></div>
-          <div className="to-stat"><span className="to-stat-icon"><Icon name="bell" /></span><dt>Đơn chờ quầy xác nhận</dt><dd>{upcomingResult.error ? "–" : upcomingResult.count ?? 0}</dd></div>
+          <div className="to-stat" data-tone={count("confirmed") > 0 ? "warn" : undefined}><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="list" /></span>Chờ làm</dt><dd>{count("confirmed")}</dd></div>
+          <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="flame" /></span>Đang làm</dt><dd>{count("preparing")}</dd></div>
+          <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="bell" /></span>Đơn chờ quầy xác nhận</dt><dd>{upcomingResult.error ? "–" : upcomingResult.count ?? 0}</dd></div>
         </dl>
 
         {soldOutDishes.length > 0 && <section className="kb-soldout" aria-label="Món hết hôm nay">

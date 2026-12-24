@@ -30,7 +30,7 @@
 .fi-link { color: var(--fi-link); font-size: 14px; font-weight: 600; text-decoration: none; }
 .fi-link:hover { text-decoration: underline; }
 .fi-text-button { padding: 0; border: 0; background: none; color: var(--fi-link); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.fi-text-button.is-danger { color: #dc2626; }
+.fi-text-button.is-danger { color: #d42222; }
 .fi-page :is(.fi-button, .fi-link, .fi-chip, .fi-tabs a, .fi-text-button):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
 
 /* Period filter */
@@ -75,7 +75,7 @@
 /* Notices */
 .fi-warning { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 12px 16px; border: 1px solid #f5d48a; border-radius: var(--ui-radius-card); background: #fffbeb; color: #78350f; font-size: 14px; }
 .fi-warning a { color: inherit; font-weight: 700; }
-.fi-ok { margin: 0; padding: 12px 16px; border: 1px solid #bbe5c8; border-radius: var(--ui-radius-card); background: #f0fdf4; color: #15803d; font-size: 14px; font-weight: 600; }
+.fi-ok { margin: 0; padding: 12px 16px; border: 1px solid #bbe5c8; border-radius: var(--ui-radius-card); background: #f0fdf4; color: #147c3b; font-size: 14px; font-weight: 600; }
 .fi-blocked { display: grid; gap: 8px; max-width: 560px; padding: 22px; border: 1px solid var(--fi-line); border-radius: var(--ui-radius-card); background: #fff; }
 .fi-blocked b { color: var(--fi-ink); font-size: 17px; }
 .fi-blocked p { margin: 0; color: var(--fi-muted); }

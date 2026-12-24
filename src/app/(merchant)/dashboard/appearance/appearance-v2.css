@@ -10,13 +10,13 @@
 .appearance-page .appearance-card .dashboard-card-heading { margin-bottom: 14px; }
 .appearance-page .appearance-card .dashboard-card-heading h2 { color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
 .appearance-page .appearance-card .dashboard-card-heading p,
-.appearance-page .appearance-card .dashboard-help { color: #64748b; font-size: 13px; }
+.appearance-page .appearance-card .dashboard-help { color: #5f6e84; font-size: 13px; }
 
 /* ---- Brand images: square logo on the left, banners side by side on the right ---- */
 .appearance-page .appearance-images { grid-template-columns: 176px minmax(0, 1fr); gap: 24px; align-items: start; }
 .appearance-page .appearance-image-copy b { color: #0f172a; font-size: 13.5px; }
-.appearance-page .appearance-image-copy span { color: #64748b; font-size: 12px; }
-.appearance-page .appearance-image-preview { border: 1px dashed #cbd5e1; border-radius: 8px; background: #f8fafc; color: #657387; font-size: 12px; }
+.appearance-page .appearance-image-copy span { color: #5f6e84; font-size: 12px; }
+.appearance-page .appearance-image-preview { border: 1px dashed #cbd5e1; border-radius: 8px; background: #f8fafc; color: #626f83; font-size: 12px; }
 .appearance-page .appearance-image-logo .appearance-image-preview { width: 176px; max-width: 176px; aspect-ratio: 1 / 1; }
 .appearance-page .appearance-image-preview img { object-fit: cover; }
 .appearance-page .appearance-image-logo .appearance-image-preview img { object-fit: contain; }
@@ -44,7 +44,7 @@
 .appearance-page .appearance-style-option strong,
 .appearance-page .appearance-theme-option b { color: #0f172a; font-size: 13.5px; }
 .appearance-page .appearance-style-option small,
-.appearance-page .appearance-theme-option small { color: #64748b; font-size: 12px; white-space: normal; }
+.appearance-page .appearance-theme-option small { color: var(--ui-muted); font-size: 12px; white-space: normal; }
 .appearance-page .appearance-style-option > span { display: grid; gap: 3px; }
 .appearance-page .appearance-theme-swatch { width: 32px; height: 32px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 60%); }
 .appearance-page .appearance-theme-check { color: var(--ui-primary); }
@@ -53,12 +53,12 @@
 .appearance-page .appearance-layout-preset { border-radius: 8px; }
 .appearance-page .appearance-layout-preset.selected { border-color: var(--ui-primary); box-shadow: 0 0 0 1px var(--ui-primary); }
 .appearance-page .appearance-layout-preset-copy b { font-size: 13.5px; }
-.appearance-page .appearance-layout-preset-copy small { font-size: 12px; }
+.appearance-page .appearance-layout-preset-copy small { color: var(--ui-muted); font-size: 12px; }
 
 /* ---- Section order list ---- */
 .appearance-page .appearance-section-row { padding: 10px 4px; }
 .appearance-page .appearance-section-copy b { color: #0f172a; font-size: 13.5px; }
-.appearance-page .appearance-section-copy small { color: #64748b; font-size: 12px; }
+.appearance-page .appearance-section-copy small { color: #5f6e84; font-size: 12px; }
 .appearance-page .appearance-section-visibility,
 .appearance-page .appearance-section-move button { min-height: var(--ui-control-height-sm); border-radius: var(--ui-radius-control); font-size: 13px; }
 
@@ -97,7 +97,7 @@
 .appearance-page .appearance-custom-color-picker input[type="color"]::-moz-color-swatch { border: 0; border-radius: 50%; }
 .appearance-page .appearance-custom-color-picker > span { display: grid; gap: 2px; min-width: 0; }
 .appearance-page .appearance-custom-color-picker b { color: #0f172a; font-size: 13.5px; }
-.appearance-page .appearance-custom-color-picker small { color: #64748b; font-size: 12px; }
+.appearance-page .appearance-custom-color-picker small { color: #5f6e84; font-size: 12px; }
 .appearance-page .appearance-custom-color-hex { display: grid; gap: 4px; color: #475569; font-size: 12px; font-weight: 600; }
 .appearance-page .appearance-custom-color-hex input { box-sizing: border-box; width: 100%; height: var(--ui-control-height); padding: 0 10px; border: 1px solid #cbd5e1; border-radius: var(--ui-radius-control); background: #fff; color: #0f172a; font: inherit; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; text-transform: lowercase; }
 .appearance-page .appearance-custom-color-hex input:focus { border-color: var(--ui-focus-color); outline: none; box-shadow: var(--ui-focus); }
@@ -133,10 +133,10 @@
 
 .apv-hero { display: grid; grid-template-columns: minmax(0, 1fr) 92px; align-items: center; gap: 8px; padding: 14px 12px; border-radius: 8px; background: #fff; }
 .apv-hero-copy { display: grid; justify-items: start; gap: 6px; min-width: 0; }
-.apv-open { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 4px; background: #fff; color: #15803d; font-size: 10px; font-weight: 700; box-shadow: var(--ui-shadow-sm); }
+.apv-open { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 4px; background: #fff; color: #147c3b; font-size: 10px; font-weight: 700; box-shadow: var(--ui-shadow-sm); }
 .apv-open i { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
 .apv-hero-copy strong { max-width: 100%; overflow: hidden; color: var(--green); font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; text-overflow: ellipsis; }
-.apv-hero-copy small { color: #64748b; font-size: 10.5px; line-height: 1.4; }
+.apv-hero-copy small { color: #5f6e84; font-size: 10.5px; line-height: 1.4; }
 .apv-button { margin-top: 2px; padding: 6px 12px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; box-shadow: var(--ui-shadow-sm); }
 .apv-hero-image { display: grid; width: 92px; height: 92px; place-items: center; overflow: hidden; border: 4px solid #fff; border-radius: 50%; background: color-mix(in srgb, var(--accent) 18%, #fff); box-shadow: var(--ui-shadow-sm); }
 .apv-hero-image img { width: 100%; height: 100%; object-fit: cover; }
@@ -156,7 +156,7 @@
 .apv-product-foot i { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px; font-style: normal; font-weight: 700; line-height: 1; }
 .apv-review { display: grid; gap: 3px; padding: 9px 10px; border-radius: 6px; background: var(--theme-soft); }
 .apv-review span { color: #f59e0b; font-size: 11px; letter-spacing: 1px; }
-.apv-review small, .apv-story { color: #64748b; font-size: 10.5px; line-height: 1.45; }
+.apv-review small, .apv-story { color: #5f6e84; font-size: 10.5px; line-height: 1.45; }
 .apv-story { display: block; padding: 9px 10px; border: 1px solid color-mix(in srgb, var(--accent) 30%, #fff); border-radius: 6px; background: #f8fafc; }
 
 /* "Hiện đại" style: rounder shapes, as on the storefront. */
@@ -172,13 +172,13 @@
 .appearance-page .appearance-layout-preset.selected { background: var(--ui-primary-soft); }
 .appearance-page .appearance-section-row { border-top-color: #eef2f7; }
 .appearance-page .appearance-section-position { background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 12px; }
-.appearance-page .appearance-section-required { color: #64748b; font-size: 12px; }
+.appearance-page .appearance-section-required { color: #5f6e84; font-size: 12px; }
 .appearance-page .appearance-section-visibility { border-color: var(--ui-primary-line); background: var(--ui-primary-soft); color: var(--ui-primary); }
-.appearance-page .appearance-section-row.is-hidden .appearance-section-visibility { border-color: #e2e8f0; background: #f8fafc; color: #64748b; }
+.appearance-page .appearance-section-row.is-hidden .appearance-section-visibility { border-color: #e2e8f0; background: #f8fafc; color: #5f6e84; }
 .appearance-page .appearance-section-move button { border-color: #e2e8f0; color: #475569; }
 .appearance-page .appearance-preview-heading { border-bottom-color: #eef2f7; }
 .appearance-page .appearance-preview-heading span { color: #475569; }
-.appearance-page .appearance-preview-heading small { color: #64748b; }
+.appearance-page .appearance-preview-heading small { color: #5f6e84; }
 /* Layout preset thumbnails: blue tints instead of the old greens; the banner block is the strongest. */
 .appearance-page .appearance-layout-mini { border-color: #e2e8f0; }
 .appearance-page .mini-section { background: #e2e8f0; }

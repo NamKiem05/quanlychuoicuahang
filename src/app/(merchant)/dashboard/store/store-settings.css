@@ -1,9 +1,9 @@
 /* Merchant store settings (/dashboard/store). */
 .shop-page { display: grid; gap: 18px; width: 100%; max-width: 1240px; padding-bottom: 48px; }
 .shop-header { margin: 4px 0 2px; }
-.shop-header .dashboard-kicker { margin-bottom: 9px; color: #5a779d; font-size: 11px; letter-spacing: .1em; }
+.shop-header .dashboard-kicker { margin-bottom: 9px; color: #526d90; font-size: 11px; letter-spacing: .1em; }
 .shop-header .admin-page-title { margin: 0; color: var(--ui-heading); font-size: var(--ui-h1); font-weight: 750; letter-spacing: -.02em; }
-.shop-header .dashboard-intro { margin: 8px 0 0; color: #657790; font-size: 14px; }
+.shop-header .dashboard-intro { margin: 8px 0 0; color: #5d6e84; font-size: 14px; }
 
 /* Badges, notes */
 .shop-badge { --c: #475569; --b: #eef2f7; display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 4px; background: var(--b); color: var(--c); font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -11,8 +11,8 @@
 .shop-badge.is-warn { --c: #92400e; --b: #fef3c7; }
 .shop-badge.is-muted { --c: #64748b; --b: #f1f5f9; }
 .shop-alert { margin: 0; padding: 11px 14px; border: 1px solid #fde68a; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 13px; line-height: 1.5; }
-.shop-alert a { margin-left: 4px; color: #b45309; font-weight: 700; }
-.shop-muted { margin: 0; color: #67788e; font-size: 13px; }
+.shop-alert a { margin-left: 4px; color: #af5109; font-weight: 700; }
+.shop-muted { margin: 0; color: #5f6e82; font-size: 13px; }
 
 /* Identity */
 .shop-hero { display: flex; align-items: center; gap: 18px; padding: 22px 24px; border: 1px solid #dbe7f7; border-radius: 8px; background: #ffffff; box-shadow: var(--ui-shadow-sm); }
@@ -37,7 +37,7 @@
 .shop-card { display: grid; gap: 16px; min-width: 0; padding: 22px 24px; border: 1px solid #e3eaf3; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .shop-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .shop-card-heading h2 { margin: 0 0 4px; color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; letter-spacing: -.01em; }
-.shop-card-heading p { margin: 0; color: #657790; font-size: 13.5px; line-height: 1.55; }
+.shop-card-heading p { margin: 0; color: #5d6e84; font-size: 13.5px; line-height: 1.55; }
 .shop-card-heading form { margin: 0; }
 
 /* Related settings */
@@ -46,10 +46,10 @@
 .shop-links a:hover { border-color: #bfd4f1; background: #f7faff; }
 .shop-links a > span:nth-child(2) { display: grid; flex: 1; gap: 1px; min-width: 0; }
 .shop-links b { color: #172d4d; font-size: 14px; }
-.shop-links small { color: #67788e; font-size: 12.5px; }
+.shop-links small { color: #5f6e82; font-size: 12.5px; }
 .shop-link-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 4px #fef3c7; }
 .shop-link-dot.is-done { background: #16a34a; box-shadow: 0 0 0 4px #dcfce7; }
-.shop-link-arrow { color: #68768a; }
+.shop-link-arrow { color: #616e80; }
 
 /* Form */
 .shop-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
@@ -59,19 +59,19 @@
 .shop-wide { grid-column: 1 / -1; }
 .shop-field { position: relative; display: grid; gap: 7px; min-width: 0; }
 .shop-label { color: #334a66; font-size: 13px; font-weight: 650; }
-.shop-label small { margin-left: 6px; color: #68768a; font-size: 12px; font-weight: 500; }
-.shop-label b { color: #cc4851; }
+.shop-label small { margin-left: 6px; color: #616e80; font-size: 12px; font-weight: 500; }
+.shop-label b { color: #c83a44; }
 .shop-field select:disabled { color: #94a3b8; cursor: not-allowed; }
-.shop-hint { color: #67788e; font-size: 12.5px; line-height: 1.5; }
+.shop-hint { color: #5f6e82; font-size: 12.5px; line-height: 1.5; }
 .shop-field :is(input, select, textarea) { width: 100%; min-height: var(--ui-control-height); padding: 0 13px; border: 1px solid #d5e0ec; border-radius: var(--ui-radius-control); background: #fbfdff; color: #0f172a; font: inherit; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
 .shop-field textarea { min-height: 104px; padding: 11px 13px; line-height: 1.55; resize: vertical; }
 .shop-field :is(input, select, textarea):focus { border-color: var(--ui-focus-color); background: #fff; box-shadow: var(--ui-focus); }
-.shop-field input[readonly] { background: #f1f5f9; color: #617188; }
+.shop-field input[readonly] { background: #f1f5f9; color: #5e6d84; }
 .shop-field :is(input, textarea)::placeholder { color: #a3b1c2; }
-.shop-counter { position: absolute; right: 12px; bottom: 9px; color: #6a7787; font-size: 11.5px; pointer-events: none; }
+.shop-counter { position: absolute; right: 12px; bottom: 9px; color: #636f7e; font-size: 11.5px; pointer-events: none; }
 .shop-slug { display: flex; overflow: hidden; border: 1px solid #d5e0ec; border-radius: var(--ui-radius-control); background: #fbfdff; transition: border-color .15s, box-shadow .15s; }
 .shop-slug:focus-within { border-color: var(--ui-focus-color); background: #fff; box-shadow: var(--ui-focus); }
-.shop-slug > span { display: flex; align-items: center; max-width: 50%; padding: 0 2px 0 13px; overflow: hidden; color: #67788e; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.shop-slug > span { display: flex; align-items: center; max-width: 50%; padding: 0 2px 0 13px; overflow: hidden; color: #5f6e82; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .shop-field .shop-slug input { min-height: calc(var(--ui-control-height) - 2px); padding-left: 2px; border: 0; background: transparent; box-shadow: none; }
 .shop-form-footer { display: flex; justify-content: flex-start; padding-top: 4px; }
 .shop-primary, .shop-location .secondary-submit { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ui-control-height); padding: 0 20px; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); font-size: 14px; font-weight: 700; cursor: pointer; transition: background .15s; }
@@ -79,12 +79,12 @@
 
 .shop-readonly { display: grid; gap: 0; margin: 0; }
 .shop-readonly div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #eef2f7; font-size: 14px; }
-.shop-readonly dt { color: #67788e; }
+.shop-readonly dt { color: #5f6e82; }
 .shop-readonly dd { margin: 0; color: #172d4d; font-weight: 600; text-align: right; white-space: pre-line; overflow-wrap: anywhere; }
 
 /* Location picker inside the card: larger text than the shared defaults. */
 .shop-location .store-location-map { height: 320px; border-color: #dbe4f0; border-radius: 8px; }
-.shop-location .store-location-picker > .dashboard-help { color: #657790; font-size: 13px; line-height: 1.5; }
+.shop-location .store-location-picker > .dashboard-help { color: #5d6e84; font-size: 13px; line-height: 1.5; }
 .shop-location .store-location-current { border-radius: 6px; font-size: 12.5px; }
 .shop-location .store-location-selected > span { font-size: 13px; }
 .shop-location .store-location-selected code { font-size: 12px; }
@@ -94,13 +94,13 @@
 
 /* Page shortcuts in the side column. */
 .shop-toc { gap: 2px; padding: 16px 18px; }
-.shop-toc > span { margin-bottom: 6px; color: #68768a; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.shop-toc > span { margin-bottom: 6px; color: #616e80; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .shop-toc a { padding: 7px 10px; border-radius: 6px; color: #334a66; font-size: 13.5px; font-weight: 600; text-decoration: none; }
 .shop-toc a:hover { background: var(--ui-primary-soft); color: var(--ui-primary); }
 
 /* Order schedule: keeps the editor's own styles (order-hours.css). */
 .shop-page .merchant-order-hours { margin: 0; }
-.shop-page .merchant-order-hours .dashboard-help { color: #657790; font-size: 13px; line-height: 1.5; }
+.shop-page .merchant-order-hours .dashboard-help { color: #5d6e84; font-size: 13px; line-height: 1.5; }
 .shop-page .merchant-order-hours .dashboard-form label.merchant-hours-checkbox { font-size: 14px; font-weight: 650; }
 
 @media (max-width: 1100px) {
@@ -129,11 +129,11 @@
 .shop-location .store-location-zoom button:hover,
 .shop-location .store-location-current:hover { background: #f1f5f9; }
 .shop-location .store-location-attribution { background: rgba(255, 255, 255, .92); color: #475569; font-size: 10px; }
-.shop-location .store-location-selected > span { color: #64748b; }
+.shop-location .store-location-selected > span { color: #5f6e84; }
 .shop-location .store-location-selected > span > i { background: #cbd5e1; }
-.shop-location .store-location-selected > span.is-selected { color: #15803d; }
+.shop-location .store-location-selected > span.is-selected { color: #147c3b; }
 .shop-location .store-location-selected > span.is-selected > i { background: #16a34a; }
-.shop-location .store-location-selected code { color: #64748b; }
+.shop-location .store-location-selected code { color: #5f6e84; }
 .shop-location .store-location-message { color: #475569; }
 
 /* The shared .dashboard-form input radius (globals.css) would otherwise win inside the preparation form. */
