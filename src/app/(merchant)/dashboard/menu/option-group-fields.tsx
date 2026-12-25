@@ -82,9 +82,11 @@ export default function OptionGroupFields({ names, initial, requiredValue = "on"
               onClick={() => setRows(rows.filter((item) => item.key !== row.key))}>×</button>
           </div>
         ))}
-        <button type="button" className="option-group-add-row" disabled={rows.length >= MAX_OPTIONS}
-          onClick={() => setRows([...rows, { key: rowKey++, name: "", price: "" }])}>+ Thêm lựa chọn</button>
-        <p className="option-group-hint">{filledCount < 2 ? "Cần ít nhất 2 lựa chọn." : `${filledCount}/${MAX_OPTIONS} lựa chọn · để trống phụ thu nếu không tính thêm tiền.`}</p>
+        <div className="option-group-rows-foot">
+          <button type="button" className="option-group-add-row" disabled={rows.length >= MAX_OPTIONS}
+            onClick={() => setRows([...rows, { key: rowKey++, name: "", price: "" }])}>+ Thêm lựa chọn</button>
+          <p className="option-group-hint">{filledCount < 2 ? "Cần ít nhất 2 lựa chọn." : `${filledCount}/${MAX_OPTIONS} lựa chọn · để trống phụ thu nếu không tính thêm tiền.`}</p>
+        </div>
       </div>
       <input type="hidden" name={names.options} value={serialized} />
     </div>

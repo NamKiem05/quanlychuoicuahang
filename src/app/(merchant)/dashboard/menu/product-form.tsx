@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
 import { createProduct, deleteProduct, setProductVisibility, updateProduct } from "../actions";
 import ProductImageField from "./product-image-field";
 import { dimensionFields, type ProductDimensions } from "@/lib/shipping/packaging";
@@ -104,9 +105,9 @@ export default function ProductForm({
         {!product && mode !== "food" && <VariantBuilder onEnabledChange={setHasVariants} />}
         {!product && foodMenu && <DishOptionDrafts />}
         {product ? (
-          <button className="secondary-submit" type="submit" disabled={isUploading}>{isUploading ? "Đang tải ảnh..." : "Lưu thay đổi"}</button>
+          <SaveButton className="secondary-submit" busy={isUploading} label="Lưu thay đổi" />
         ) : (
-          <button className="primary-button dashboard-submit" type="submit" disabled={isUploading}>{isUploading ? "Đang tải ảnh..." : (mode === "food" ? "Thêm món" : "Thêm sản phẩm")}<span>→</span></button>
+          <SaveButton className="primary-button dashboard-submit" busy={isUploading} label={mode === "food" ? "Thêm món" : "Thêm sản phẩm"} arrow />
         )}
       </form>
       {product && (
@@ -125,5 +126,15 @@ export default function ProductForm({
         </div>
       )}
     </>
+  );
+}
+
+/** Waits while the photo is being shrunk, and shows the save in progress (the photo is uploaded then). */
+function SaveButton({ className, busy, label, arrow = false }: { className: string; busy: boolean; label: string; arrow?: boolean }) {
+  const { pending } = useFormStatus();
+  return (
+    <button className={className} type="submit" disabled={busy || pending}>
+      {busy ? "Đang nén ảnh..." : pending ? "Đang lưu..." : label}{arrow && !busy && !pending && <span>→</span>}
+    </button>
   );
 }

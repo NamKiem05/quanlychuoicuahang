@@ -219,6 +219,7 @@ export const dashboardMessages: Record<string, string> = {
   "promotion-visibility-updated": "Đã cập nhật việc hiện mã trên app khách hàng.",
   "invalid-product": "Hãy nhập tên sản phẩm, giá và số lượng tồn kho hợp lệ. Để trống số lượng nếu không giới hạn.",
   "invalid-product-image": "Ảnh không hợp lệ. Hãy chọn ảnh JPG, PNG hoặc WebP tối đa 5 MB.",
+  "product-image-upload-failed": "Chưa tải được ảnh lên nên món chưa được lưu. Hãy kiểm tra kết nối rồi bấm lưu lại.",
   "product-create-failed": "Chưa thêm được sản phẩm. Có thể tên sản phẩm đã tồn tại.",
   "invalid-variants": "Hãy tạo ít nhất một tổ hợp và điền giá, tồn kho cho từng biến thể.",
   "variant-not-ready": "Sản phẩm có biến thể nháp chưa thể mở bán cho đến khi hoàn thiện chọn biến thể và trừ kho.",

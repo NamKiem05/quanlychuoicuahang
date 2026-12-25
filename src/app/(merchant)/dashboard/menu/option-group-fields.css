@@ -1,39 +1,63 @@
 /* Option group editor (size, topping…): one row per choice instead of "name|price" lines. */
-.option-group-fields { display: grid; gap: 12px; }
-.option-group-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #5f6e84; font-size: 12.5px; }
-.option-group-presets button { padding: 5px 10px; border: 1px dashed #93c5fd; border-radius: 6px; background: #eff6ff; color: #1d4ed8; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-.option-group-presets button:hover { border-style: solid; background: #dbeafe; }
-.option-group-name { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
-.option-group-fields input:not([type="radio"], [type="checkbox"]) { min-height: var(--ui-control-height); padding: 0 10px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); background: #fff; font: inherit; font-size: 14px; font-weight: 400; }
-.option-group-fields input:focus-visible { border-color: #3b82f6; outline: 2px solid rgb(59 130 246 / 25%); }
-.option-group-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.option-group-mode { display: inline-flex; padding: 3px; border-radius: 6px; background: #f1f5f9; }
-.option-group-mode label { position: relative; padding: 6px 12px; border-radius: 7px; color: #475569; font-size: 13px; font-weight: 600; cursor: pointer; }
-.option-group-mode label.is-active { background: #fff; color: #0f172a; box-shadow: var(--ui-shadow-sm); }
-.option-group-fields .option-group-mode input[type="radio"] { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
-.option-group-mode label:has(input:focus-visible) { outline: 2px solid #3b82f6; }
-.option-group-required { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
-/* Outranks the generic ".dashboard-form input { width: 100% }" of the create form. */
-.option-group-fields .option-group-required input[type="checkbox"] { flex: none; width: 16px; height: 16px; margin: 0; padding: 0; accent-color: #1d4ed8; }
-.option-group-rows { display: grid; gap: 6px; }
-.option-group-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 34px; gap: 6px; align-items: center; }
-.option-group-row-head { color: #5f6e84; font-size: 12px; font-weight: 600; }
-.option-group-row-remove { width: 34px; height: 34px; border: 1px solid #e2e8f0; border-radius: var(--ui-radius-control); background: #fff; color: #5f6e84; font-size: 18px; line-height: 1; cursor: pointer; }
-.option-group-row-remove:hover:not(:disabled) { border-color: #fecaca; background: #fef2f2; color: #b42318; }
-.option-group-row-remove:disabled { opacity: .35; cursor: not-allowed; }
-.option-group-add-row { justify-self: start; padding: 6px 2px; border: 0; background: none; color: #1d4ed8; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.option-group-add-row:disabled { color: #94a3b8; cursor: not-allowed; }
-.option-group-hint { margin: 0; color: #5f6e84; font-size: 12px; }
+.option-group-fields { display: grid; gap: 14px; }
 
-/* Group cards in the create and edit forms. */
-.option-group-card { display: grid; gap: 12px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
-.option-group-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.option-group-card-head b { color: #0f172a; font-size: 14px; }
+/* Quick presets: small chips, lighter than the form's real buttons. */
+.option-group-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ui-muted); font-size: 13px; }
+.option-group-presets > span { margin-right: 2px; }
+.option-group-presets button { min-height: var(--ui-control-height-sm); padding: 0 12px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.option-group-presets button:hover { border-color: var(--ui-primary-line); background: var(--ui-primary-soft); color: var(--ui-primary); }
+
+.option-group-name { display: grid; gap: 6px; color: var(--ui-text); font-size: 13px; font-weight: 600; }
+.option-group-fields input:not([type="radio"], [type="checkbox"]) { box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--ui-control-height); padding: 0 12px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-ink); font: inherit; font-size: 14px; font-weight: 400; }
+.option-group-fields input::placeholder { color: var(--ui-placeholder); }
+.option-group-fields input:focus-visible { border-color: var(--ui-primary); outline: 2px solid var(--ui-focus-color); outline-offset: 0; }
+
+.option-group-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.option-group-mode { display: inline-flex; padding: 3px; border-radius: var(--ui-radius-control); background: var(--ui-subtle); }
+.option-group-mode label { position: relative; padding: 6px 12px; border-radius: 4px; color: var(--ui-text-2); font-size: 13px; font-weight: 600; cursor: pointer; }
+.option-group-mode label.is-active { background: var(--ui-surface); color: var(--ui-ink); box-shadow: var(--ui-shadow-sm); }
+.option-group-fields .option-group-mode input[type="radio"] { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
+.option-group-mode label:has(input:focus-visible) { outline: 2px solid var(--ui-focus-color); }
+.option-group-required { display: inline-flex; align-items: center; gap: 8px; color: var(--ui-text); font-size: 13px; font-weight: 600; cursor: pointer; }
+/* Outranks the generic ".dashboard-form input { width: 100% }" of the create form. */
+.option-group-fields .option-group-required input[type="checkbox"] { flex: none; width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; accent-color: var(--ui-primary); }
+
+/* Choice rows: name, surcharge, remove — all one control height. */
+.option-group-rows { display: grid; gap: 8px; }
+.option-group-row { display: grid; grid-template-columns: minmax(0, 1fr) 132px var(--ui-control-height); gap: 8px; align-items: center; }
+.option-group-row-head { color: var(--ui-muted); font-size: 12px; font-weight: 600; }
+.option-group-row-remove { display: grid; width: var(--ui-control-height); height: var(--ui-control-height); padding: 0; place-items: center; border: 1px solid transparent; border-radius: var(--ui-radius-control); background: none; color: var(--ui-muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.option-group-row-remove:hover:not(:disabled) { border-color: var(--ui-line); background: var(--ui-danger-soft); color: var(--ui-danger); }
+.option-group-row-remove:disabled { color: var(--ui-line-strong); cursor: not-allowed; }
+.option-group-rows-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.option-group-add-row { min-height: var(--ui-control-height-sm); padding: 0 4px; border: 0; background: none; color: var(--ui-link); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.option-group-add-row:hover:not(:disabled) { text-decoration: underline; }
+.option-group-add-row:disabled { color: var(--ui-placeholder); cursor: not-allowed; }
+.option-group-hint { margin: 0; color: var(--ui-muted); font-size: 12px; }
+
+/* Section and group cards in the create and edit forms. */
+.product-options-manager .product-options-heading { align-items: flex-start; margin-bottom: 14px; }
+.product-options-manager .product-options-heading b { color: var(--ui-heading); font-size: 15px; font-weight: 650; }
+.product-options-manager .product-options-heading small { color: var(--ui-muted); font-size: 13px; line-height: 1.45; }
+.product-options-manager .product-options-heading > span { flex: none; padding: 2px 8px; border-radius: var(--ui-radius-badge); background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 12px; font-weight: 600; }
+.option-group-card { display: grid; gap: 14px; min-width: 0; margin: 0 0 12px; padding: 16px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
+.option-group-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -16px -16px 0; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--ui-line); border-radius: var(--ui-radius-card) var(--ui-radius-card) 0 0; background: var(--ui-subtle); }
+.option-group-card-head b { color: var(--ui-ink); font-size: 14px; font-weight: 650; }
 .option-group-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.option-group-new-button { justify-self: start; padding: 9px 14px; border: 1px dashed #94a3b8; border-radius: 6px; background: #fff; color: #0f172a; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-.option-group-new-button:hover:not(:disabled) { border-color: #3b82f6; color: #1d4ed8; }
-.option-group-text-button { padding: 6px 10px; border: 0; border-radius: 7px; background: none; color: #b42318; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.option-group-text-button:hover { background: #fef2f2; }
+.option-group-new-button { width: 100%; min-height: var(--ui-control-height); padding: 0 14px; border: 1px dashed var(--ui-line-strong); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.option-group-new-button:hover:not(:disabled) { border-color: var(--ui-primary); background: var(--ui-primary-soft); }
+.option-group-new-button:disabled { color: var(--ui-placeholder); cursor: not-allowed; }
+.option-group-text-button { min-height: var(--ui-control-height-sm); padding: 0 10px; border: 0; border-radius: var(--ui-radius-control); background: none; color: var(--ui-danger); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.option-group-text-button:hover { background: var(--ui-danger-soft); }
 @media (max-width: 520px) {
-  .option-group-row { grid-template-columns: minmax(0, 1fr) 92px 34px; }
+  .option-group-row { grid-template-columns: minmax(0, 1fr) 96px var(--ui-control-height); gap: 6px; }
 }
+
+/* Saved groups of a dish in the edit modal: one row each, opened to edit. */
+.product-options-manager .product-option-group-editor { border-top: 1px solid var(--ui-line); }
+.product-options-manager .product-option-group-editor > summary { padding: 12px 0; color: var(--ui-ink); }
+.product-options-manager .product-option-group-editor > summary b { color: var(--ui-ink); font-size: 14px; font-weight: 650; }
+.product-options-manager .product-option-group-editor > summary small { color: var(--ui-muted); font-size: 13px; }
+.product-options-manager .product-option-group-editor > summary > span:last-child { color: var(--ui-muted); font-size: 16px; }
+.product-options-manager .product-option-group-body { padding: 4px 0 14px; border-top: 0; }
+.product-options-manager .product-option-group-editor:last-of-type { margin-bottom: 12px; border-bottom: 1px solid var(--ui-line); }

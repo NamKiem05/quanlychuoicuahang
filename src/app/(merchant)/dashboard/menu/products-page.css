@@ -9,7 +9,7 @@
 .products-hero h1 { margin: 8px 0 6px; color: var(--ui-heading); font-size: var(--ui-h1); font-weight: 750; letter-spacing: -.035em; }
 .products-hero p { margin: 0; color: #5c6e85; font-size: 14px; line-height: 1.55; }
 .products-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.products-page .products-hero-actions button { min-height: var(--ui-control-height); padding: 0 18px; border-radius: 6px; font-size: 14px; font-weight: 700; }
+.products-page .products-hero-actions > button { min-height: var(--ui-control-height); padding: 0 18px; border-radius: 6px; font-size: 14px; font-weight: 700; }
 .products-page .products-hero-actions .catalog-open-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); box-shadow: none; }
 .products-page .products-hero-actions .catalog-open-primary:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
 .products-page .products-hero-actions .catalog-open-secondary { border-color: #d5e1ef; color: #2f4867; }
@@ -171,7 +171,7 @@
   .products-hero h1 { font-size: 24px; }
   .products-hero p { font-size: 13px; }
   .products-hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .products-hero-actions button { width: 100%; min-height: 44px; }
+  .products-hero-actions > button { width: 100%; min-height: 44px; }
   .products-page :is(.products-import-link, .products-order-link) { justify-content: center; }
   .products-stats { gap: 8px; margin-bottom: 14px; }
   .products-stats > div { gap: 10px; padding: 12px; border-radius: 8px; }
@@ -227,3 +227,8 @@
 .products-page .product-visibility-button.is-danger { border-color: #f1bcc6; background: var(--ui-danger-soft); color: var(--ui-danger); }
 .products-page .product-visibility-button.is-danger:hover:not(:disabled) { border-color: var(--ui-danger); background: var(--ui-danger-soft); color: var(--ui-danger); }
 .products-page .secondary-submit { border-radius: var(--ui-radius-control); }
+
+/* Photo picker note ("sẽ được tải lên khi bạn bấm lưu…") in the menu dialogs: readable size. */
+.products-page .product-image-field .product-image-status { color: var(--ui-muted); font-size: 12.5px; }
+.products-page .product-image-field .product-image-status.is-error { color: var(--ui-danger); }
+.products-page .product-image-field .product-image-remove { color: var(--ui-danger); }

@@ -35,6 +35,7 @@ import { dashboardMessages, getMerchantContext, getStoreMode } from "./data";
 import { parsePreparationMinutes } from "@/lib/store-preparation";
 import { getActiveMembership, activeStoreCookie, requireExpectedStore } from "@/lib/active-store";
 import { cookies } from "next/headers";
+import { resolveFormImage } from "@/lib/form-image-upload";
 import { MAX_ORDER_WINDOWS, validateDayWindows, type OrderWindow } from "@/lib/store-order-hours";
 
 /** The plan's product limit was reached (trigger enforce_plan_product_limit, migration 202611300008). */
@@ -676,10 +677,15 @@ export async function saveCategory(
   const storeId = await getManagedStoreId(supabase, userId);
   const name = formText(formData, "name");
   const slug = slugify(name);
-  const imageUrl = formText(formData, "image_url");
   if (!name || !slug || name.length > 100) return "Hãy nhập tên danh mục hợp lệ.";
+  const image = await resolveFormImage(supabase, formData, storeId, "category-");
+  if (!image.ok) return image.reason === "invalid" ? "Ảnh không hợp lệ. Hãy chọn ảnh JPG, PNG hoặc WebP tối đa 5 MB." : "Chưa tải được ảnh lên. Hãy kiểm tra kết nối rồi thử lại.";
+  const imageUrl = image.url;
   const changeImage = formData.has("image_url") && (imageUrl || null) !== previousImage;
-  if (changeImage && imageUrl && !getCategoryImagePath(imageUrl, storeId)) return "Hãy tải ảnh danh mục từ thiết bị của bạn.";
+  if (changeImage && imageUrl && !getCategoryImagePath(imageUrl, storeId)) {
+    if (image.uploaded) await removeOwnedProductImage(supabase, imageUrl, storeId);
+    return "Hãy tải ảnh danh mục từ thiết bị của bạn.";
+  }
   const fields = { name, slug, ...(changeImage ? { image_url: imageUrl || null } : {}) };
   let update = categoryId
     ? supabase.from("categories").update(fields).eq("store_id", storeId).eq("id", categoryId)
@@ -690,8 +696,10 @@ export async function saveCategory(
   const { data, error } = update
     ? await update.select("id").maybeSingle()
     : await supabase.from("categories").insert({ store_id: storeId, ...fields }).select("id").single();
-  if (error?.code === "23505") return "Tên danh mục này đã được dùng. Hãy chọn tên khác.";
-  if (error || !data) return "Chưa lưu được danh mục. Vui lòng tải lại trang và thử lại.";
+  if (error || !data) {
+    if (image.uploaded) await removeOwnedProductImage(supabase, imageUrl, storeId);
+    return error?.code === "23505" ? "Tên danh mục này đã được dùng. Hãy chọn tên khác." : "Chưa lưu được danh mục. Vui lòng tải lại trang và thử lại.";
+  }
 
   const cleanupFailed = categoryId && changeImage && getCategoryImagePath(previousImage, storeId)
     ? await removeOwnedProductImage(supabase, previousImage, storeId)
@@ -870,7 +878,6 @@ export async function createProduct(formData: FormData) {
   const categoryId = formText(formData, "category_id");
   const brandId = formText(formData, "brand_id");
   const variantsText = formText(formData, "variants_json");
-  const imageUrl = formText(formData, "image_url");
   const description = formText(formData, "description");
   const shipping = readDimensions(formData);
   const stockText = formText(formData, "stock_quantity");
@@ -880,16 +887,16 @@ export async function createProduct(formData: FormData) {
 
   if (shipping === false || !name || !slug || name.length > 160 || description.length > 2000 || !Number.isSafeInteger(priceVnd) || priceVnd < 0 || (stockQuantity !== null && (!Number.isSafeInteger(stockQuantity) || stockQuantity < 0 || stockQuantity > 2147483647)) ||
       (lowStockThreshold !== null && (!Number.isInteger(lowStockThreshold) || lowStockThreshold < 0 || lowStockThreshold > 2147483647))) {
-    await removeOwnedProductImage(supabase, imageUrl, storeId);
     redirect("/dashboard/menu?message=invalid-product");
   }
-  if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
-    await removeOwnedProductImage(supabase, imageUrl, storeId);
-    redirect("/dashboard/menu?message=invalid-product-image");
-  }
+  // A new dish only takes a photo uploaded with this form; nothing is uploaded before the form is saved.
+  const image = await resolveFormImage(supabase, formData, storeId, "");
+  if (!image.ok) redirect(`/dashboard/menu?message=${image.reason === "invalid" ? "invalid-product-image" : "product-image-upload-failed"}`);
+  if (!image.uploaded && image.url) redirect("/dashboard/menu?message=invalid-product-image");
+  const imageUrl = image.url;
   const salePrice = readSalePrice(formData, priceVnd);
   if (salePrice === false) {
-    await removeOwnedProductImage(supabase, imageUrl, storeId);
+    await removeOwnedProductImage(supabase, imageUrl || null, storeId);
     redirect("/dashboard/menu?message=invalid-sale-price");
   }
 
@@ -906,7 +913,7 @@ export async function createProduct(formData: FormData) {
     }
     const result = await supabase.rpc(configuredVariants.some((variant) => variant.shipping_dimensions)
       ? "create_product_with_variant_shipping" : "create_product_with_variant_drafts", { target_store: storeId, product_name: name, product_slug: slug, product_category: categoryId || null, product_brand: brandId || null, product_description: description, product_image: imageUrl || null, product_price: priceVnd, product_low_stock: lowStockThreshold ?? 5, requested_variants: configuredVariants });
-    if (result.error) { await removeOwnedProductImage(supabase, imageUrl, storeId); redirect(productLimitReached(result.error) ? "/dashboard/menu?message=plan-product-limit" : "/dashboard/menu?message=variant-create-failed"); }
+    if (result.error) { await removeOwnedProductImage(supabase, imageUrl || null, storeId); redirect(productLimitReached(result.error) ? "/dashboard/menu?message=plan-product-limit" : "/dashboard/menu?message=variant-create-failed"); }
     redirect("/dashboard/menu?message=variant-product-created");
   }
   const openDishOptions = formText(formData, "open_dish_options") === "yes";
@@ -935,23 +942,22 @@ export async function createProduct(formData: FormData) {
       options: parseOptionLines(formText(formData, "options_"+id)),
     }));
     if (groups.length > 40 || groups.some(g => !g.name || g.options.length < 2 || g.options.length > 20 || g.options.includes(null))) {
-      await removeOwnedProductImage(supabase, imageUrl, storeId);
+      await removeOwnedProductImage(supabase, imageUrl || null, storeId);
       redirect("/dashboard/menu?message=invalid-product-options");
     }
     const result = await supabase.rpc("create_dish_with_options", { target_store: storeId, dish, groups });
     if (result.error) {
-      await removeOwnedProductImage(supabase, imageUrl, storeId);
+      await removeOwnedProductImage(supabase, imageUrl || null, storeId);
       redirect(productLimitReached(result.error) ? "/dashboard/menu?message=plan-product-limit" : "/dashboard/menu?message=product-options-save-failed");
     }
-    redirect("/dashboard/menu?message=product-created&edit="+result.data);
+    redirect("/dashboard/menu?message=product-created");
   }
   const insert = supabase.from("products").insert(dish);
-  const { data: created, error } = openDishOptions ? await insert.select("id").single() : await insert;
+  const { error } = await insert;
   if (error) {
-    await removeOwnedProductImage(supabase, imageUrl, storeId);
+    await removeOwnedProductImage(supabase, imageUrl || null, storeId);
     redirect(productLimitReached(error) ? "/dashboard/menu?message=plan-product-limit" : "/dashboard/menu?message=product-create-failed");
   }
-  if (created?.id) redirect(`/dashboard/menu?message=product-created&edit=${created.id}`);
   redirect("/dashboard/menu?message=product-created");
 }
 
@@ -962,7 +968,6 @@ export async function updateProduct(formData: FormData) {
   const name = formText(formData, "name");
   const priceVnd = Number(formText(formData, "price_vnd"));
   const categoryId = formText(formData, "category_id");
-  const imageUrl = formText(formData, "image_url");
   const description = formText(formData, "description");
   const shipping = readDimensions(formData);
   const stockText = formText(formData, "stock_quantity");
@@ -980,9 +985,6 @@ export async function updateProduct(formData: FormData) {
   ) {
     redirect("/dashboard/menu?message=invalid-product-update");
   }
-  if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
-    redirect("/dashboard/menu?message=invalid-product-image");
-  }
   const salePrice = readSalePrice(formData, priceVnd);
   if (salePrice === false) redirect("/dashboard/menu?message=invalid-sale-price");
 
@@ -993,6 +995,11 @@ export async function updateProduct(formData: FormData) {
     .eq("store_id", storeId)
     .maybeSingle();
   if (currentProductError || !currentProduct) redirect("/dashboard/menu?message=product-update-failed");
+  // Keep the current photo, remove it (empty), or take the one uploaded with this form.
+  const image = await resolveFormImage(supabase, formData, storeId, "");
+  if (!image.ok) redirect(`/dashboard/menu?message=${image.reason === "invalid" ? "invalid-product-image" : "product-image-upload-failed"}`);
+  const imageUrl = image.url;
+  if (!image.uploaded && imageUrl && imageUrl !== currentProduct.image_url) redirect("/dashboard/menu?message=invalid-product-image");
 
   const { error } = await supabase
     .from("products")
@@ -1013,7 +1020,7 @@ export async function updateProduct(formData: FormData) {
     .eq("store_id", storeId);
 
   if (error) {
-    if (imageUrl !== currentProduct.image_url) await removeOwnedProductImage(supabase, imageUrl, storeId);
+    if (image.uploaded) await removeOwnedProductImage(supabase, imageUrl, storeId);
     redirect(error.message.includes("variant_checkout_not_ready") ? "/dashboard/menu?message=variant-not-ready"
       : error.message.includes("products_sale_price_below_price") ? "/dashboard/menu?message=invalid-sale-price"
       : "/dashboard/menu?message=product-update-failed");
