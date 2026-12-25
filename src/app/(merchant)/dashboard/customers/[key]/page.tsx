@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { formatPrice, orderStatusLabels, requireDashboardPage } from "../../data";
 import { paymentMethodLabels } from "../../orders/order-details-data";
 import { loadCustomer } from "../customers-data";
-import { Avatar, CustomerIcon, relativeDay } from "../customer-ui";
+import { Avatar, CustomerIcon, Stat, relativeDay } from "../customer-ui";
 import "../customers.css";
 
 export const metadata: Metadata = { title: "Khách hàng | GrowDesk" };
@@ -46,12 +46,12 @@ export default async function CustomerPage({ params }: { params: Promise<{ key: 
         </div>
       </section>
 
-      <section className="cu-kpis" aria-label="Số liệu của khách">
-        <Figure label="Số đơn" value={String(customer.orders)} note={customer.cancelled ? `${customer.cancelled} đơn bị hủy` : "không có đơn hủy"} />
-        <Figure label="Tổng chi" value={formatPrice(customer.spent)} note="đơn đã thanh toán" />
-        <Figure label="Trung bình / đơn" value={formatPrice(average)} note="theo số đơn" />
-        <Figure label="Cách nhận" value={`${customer.delivery_orders} giao · ${customer.pickup_orders} lấy`} note="giao tận nơi · tự đến lấy" />
-      </section>
+      <dl className="cu-stats" aria-label="Số liệu của khách">
+        <Stat label="Số đơn" value={String(customer.orders)} note={customer.cancelled ? `${customer.cancelled} đơn bị hủy` : "không có đơn hủy"} />
+        <Stat label="Tổng chi" value={formatPrice(customer.spent)} note="đơn đã thanh toán" />
+        <Stat label="Trung bình / đơn" value={formatPrice(average)} note="theo số đơn" />
+        <Stat label="Cách nhận" value={`${customer.delivery_orders} giao · ${customer.pickup_orders} lấy`} note="giao tận nơi · tự đến lấy" />
+      </dl>
 
       <div className="cu-detail-grid">
         <section className="cu-card" aria-labelledby="cu-dishes-title">
@@ -82,8 +82,4 @@ export default async function CustomerPage({ params }: { params: Promise<{ key: 
 
 function BackLink() {
   return <Link className="cu-back" href="/dashboard/customers"><CustomerIcon name="back" /> Khách hàng</Link>;
-}
-
-function Figure({ label, value, note }: { label: string; value: string; note: string }) {
-  return <article className="cu-kpi is-plain"><div><small>{label}</small><b>{value}</b><small>{note}</small></div></article>;
 }

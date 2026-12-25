@@ -7,7 +7,7 @@ import {
 } from "@/lib/customers";
 import { formatPrice, requireDashboardPage } from "../data";
 import { loadCustomers } from "./customers-data";
-import { Avatar, CustomerIcon, relativeDay } from "./customer-ui";
+import { Avatar, CustomerIcon, Stat, relativeDay } from "./customer-ui";
 import "./customers.css";
 
 export const metadata: Metadata = { title: "Khách hàng | GrowDesk" };
@@ -38,14 +38,15 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     <main className="admin-content cu-page">
       <Header exportHref={`/dashboard/customers/export${customerQuery({ ...filters, page: 1 })}`} />
 
-      <section className="cu-kpis" aria-label="Tổng quan khách hàng">
-        <Kpi tone="blue" icon="users" label="Tổng khách" value={summary.customers.toLocaleString("vi-VN")} note="đã đặt đơn online" />
-        <Kpi tone="green" icon="repeat" label="Khách quay lại" value={`${returningRate}%`} note={`${summary.returning.toLocaleString("vi-VN")} khách từ 2 đơn`} />
-        <Kpi tone="violet" icon="spark" label="Khách mới" value={summary.new.toLocaleString("vi-VN")} note="trong 30 ngày qua" />
-        <Kpi tone="amber" icon="coins" label="Tổng chi tiêu" value={formatPrice(summary.spent)} note={summary.customers ? `TB ${formatPrice(Math.round(summary.spent / summary.customers))}/khách` : "đơn đã thanh toán"} />
-      </section>
+      <dl className="cu-stats" aria-label="Tổng quan khách hàng">
+        <Stat label="Tổng khách" value={summary.customers.toLocaleString("vi-VN")} note="đã đặt đơn online" />
+        <Stat label="Khách quay lại" value={`${returningRate}%`} note={`${summary.returning.toLocaleString("vi-VN")} khách từ 2 đơn`} />
+        <Stat label="Khách mới" value={summary.new.toLocaleString("vi-VN")} note="trong 30 ngày qua" />
+        <Stat label="Tổng chi tiêu" value={formatPrice(summary.spent)} note={summary.customers ? `TB ${formatPrice(Math.round(summary.spent / summary.customers))}/khách` : "đơn đã thanh toán"} />
+      </dl>
 
       <section className="cu-card" aria-label="Danh sách khách hàng">
+        <div className="cu-panel-head">
         <nav className="cu-segments" aria-label="Nhóm khách">
           {(Object.keys(customerSegments) as CustomerSegment[]).map((segment) => (
             <Link key={segment} href={href({ segment })} className="cu-segment" aria-current={filters.segment === segment ? "page" : undefined} title={customerSegmentHints[segment]}>
@@ -53,6 +54,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
             </Link>
           ))}
         </nav>
+        </div>
 
         <form className="cu-tools" method="get" role="search">
           {filters.segment !== "all" && <input type="hidden" name="segment" value={filters.segment} />}
@@ -81,16 +83,13 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
 
 function Header({ exportHref }: { exportHref: string | null }) {
   return <header className="cu-head">
-    <div><h1>Khách hàng</h1></div>
+    <div>
+      <div className="dashboard-kicker">KHÁCH HÀNG &amp; MARKETING</div>
+      <h1 className="admin-page-title">Khách hàng</h1>
+      <p>Mỗi số điện thoại đặt đơn online là một khách. Xem ai hay quay lại, ai lâu chưa ghé để chăm sóc kịp.</p>
+    </div>
     {exportHref && <a className="cu-button is-ghost" href={exportHref} download><CustomerIcon name="download" /> Xuất CSV</a>}
   </header>;
-}
-
-function Kpi({ tone, icon, label, value, note }: { tone: string; icon: Parameters<typeof CustomerIcon>[0]["name"]; label: string; value: string; note: string }) {
-  return <article className="cu-kpi" data-tone={tone}>
-    <span className="cu-kpi-icon"><CustomerIcon name={icon} /></span>
-    <div><small>{label}</small><b>{value}</b><small>{note}</small></div>
-  </article>;
 }
 
 function CustomerTable({ rows }: { rows: CustomerRow[] }) {
