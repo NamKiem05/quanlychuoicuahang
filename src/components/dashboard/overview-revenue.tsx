@@ -4,6 +4,7 @@ import Link from "next/link";
 import Form from "next/form";
 import { getPlatformPlanRevenue } from "@/lib/platform-plan-revenue";
 import "./overview-revenue.css";
+import { donutCenter, donutCircumference, donutLayout, donutRadius } from "@/lib/donut-chart";
 
 type RevenueDay = {
   revenue_day: string;
@@ -337,43 +338,11 @@ export default async function OverviewRevenue({
   ));
   const totalInGroups = counts.reduce((sum, result) => sum + (result.count ?? 0), 0);
   const unavailable = counts.some(result => result.error || result.count === null);
-  // Donut: part-to-whole of four states, arc length proportional to the count. 2px surface gaps
-  // between segments. Each segment has a leader line out to its label.
-  const center = { x: 190, y: 120 };
-  const radius = 62;
-  const circumference = 2 * Math.PI * radius;
-  const visible = groups.map((group, index) => ({ ...group, count: counts[index].count ?? 0 })).filter((group) => group.count > 0);
-  const gap = visible.length > 1 ? 2.4 : 0;
-  const fixed = (value: number) => value.toFixed(2);
-  const polar = (distance: number, degrees: number) => {
-    const angle = degrees * Math.PI / 180;
-    return { x: center.x + distance * Math.sin(angle), y: center.y - distance * Math.cos(angle) };
-  };
-  let offset = 0;
-  const segments = visible.map((group) => {
-    const length = group.count / Math.max(1, totalInGroups) * circumference;
-    const middle = (offset + length / 2) / circumference * 360;
-    const segment = { ...group, dash: Math.max(0.5, length - gap), offset, middle, right: middle < 180 };
-    offset += length;
-    return segment;
-  });
-  // Labels sit left or right of the ring; on each side they are pushed apart to at least 34 units.
-  const callouts = segments.map((segment) => ({ ...segment, edge: polar(radius + 11, segment.middle), elbow: polar(radius + 26, segment.middle) }));
-  for (const right of [true, false]) {
-    const side = callouts.filter((callout) => callout.right === right).sort((a, b) => a.elbow.y - b.elbow.y);
-    for (let index = 1; index < side.length; index += 1) {
-      side[index].elbow.y = Math.max(side[index].elbow.y, side[index - 1].elbow.y + 34);
-    }
-  }
-  const labels = callouts.map((callout) => {
-    const end = { x: callout.elbow.x + (callout.right ? 16 : -16), y: callout.elbow.y };
-    return {
-      ...callout,
-      leader: `M ${fixed(callout.edge.x)} ${fixed(callout.edge.y)} L ${fixed(callout.elbow.x)} ${fixed(callout.elbow.y)} L ${fixed(end.x)} ${fixed(end.y)}`,
-      end,
-      textX: end.x + (callout.right ? 6 : -6),
-    };
-  });
+  // Donut: part-to-whole of four states, arc length proportional to the count (src/lib/donut-chart.ts).
+  const center = donutCenter;
+  const radius = donutRadius;
+  const circumference = donutCircumference;
+  const { segments, labels } = donutLayout(groups.map((group, index) => ({ ...group, count: counts[index].count ?? 0, value: counts[index].count ?? 0 })));
   const percent = (count: number) => (count * 100 / Math.max(1, totalInGroups)).toLocaleString("vi-VN", { maximumFractionDigits: 1 });
   return <div className="merchant-revenue-layout">
     {revenueCard}

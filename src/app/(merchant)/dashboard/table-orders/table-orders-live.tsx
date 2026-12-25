@@ -1,10 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
-import { settleTableBill, voidTableBill } from "../actions";
+import BankTransferQr from "@/components/retail/bank-transfer-qr";
+import { requestTableTransfer, settleTableBill, voidTableBill, type TableTransferRequest } from "../actions";
+import { tableTransferNote } from "@/lib/table-transfer";
 
 /**
  * Reloads the board when an order of this store changes (realtime, RLS limits it to the store) and
@@ -18,7 +21,12 @@ export default function TableOrdersLive({ storeId }: { storeId: string }) {
     let disposed = false;
     function queueRefresh() {
       if (disposed || document.hidden || timer !== undefined) return;
-      timer = window.setTimeout(() => { timer = undefined; if (!document.hidden) router.refresh(); }, 300);
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        // An open transfer QR keeps the board as it is: the dialog shows the payment itself, then refreshes.
+        if (document.querySelector(".to-qr-dialog[open]")) { queueRefresh(); return; }
+        if (!document.hidden) router.refresh();
+      }, 300);
     }
     const channel = supabase.channel(`table-orders:${storeId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `store_id=eq.${storeId}` }, queueRefresh)
@@ -43,8 +51,33 @@ const money = (value: number) => `${value.toLocaleString("vi-VN")}₫`;
  * discount (preview_store_promotion, same checks as checkout); the settle action applies it again in
  * the database together with the payment, so a preview that went stale only fails the payment.
  */
-export function BillSettle({ storeSlug, tableId, tableName, orderIds, total, disabled, promotions }: {
-  storeSlug: string; tableId: string; tableName: string; orderIds: string[]; total: number; disabled: boolean; promotions: boolean;
+type TransferState =
+  | { mode: "loading" }
+  /** SePay is live: the QR carries the bill's reference and the bill closes when the money arrives. */
+  | { mode: "auto"; requestId: string; reference: string; amount: number; status: "open" | "replaced" | "paid" | "review"; received: number | null; reason: string | null }
+  /** No SePay connection: a readable note, the staff confirm by hand. */
+  | { mode: "manual"; note: string }
+  | { mode: "error"; reason: Exclude<Extract<TableTransferRequest, { ok: false }>["reason"], "sepay-off"> };
+
+const transferErrors: Record<Extract<TransferState, { mode: "error" }>["reason"], string> = {
+  "cash-shift-required": "Bạn cần mở ca trước khi thu tiền.",
+  changed: "Hóa đơn bàn vừa thay đổi. Tải lại trang rồi thu tiền lại.",
+  unconfirmed: "Còn lần gọi món chưa xác nhận. Xác nhận hoặc từ chối trước khi thu tiền.",
+  promotion: "Mã giảm giá không còn dùng được. Bỏ mã rồi thử lại.",
+  failed: "Chưa tạo được mã QR. Thử lại sau ít phút.",
+};
+
+const reviewReasons: Record<string, string> = {
+  amount_mismatch: "số tiền không khớp với hóa đơn",
+  account_mismatch: "tiền vào tài khoản khác với tài khoản của quán",
+  table_bill_changed: "hóa đơn bàn đã thay đổi sau khi khách quét mã",
+};
+
+export function BillSettle({ storeId, storeSlug, tableId, tableName, orderIds, total, disabled, promotions, bank, owner }: {
+  storeId: string; storeSlug: string; tableId: string; tableName: string; orderIds: string[]; total: number; disabled: boolean; promotions: boolean;
+  /** Receiving account set by the owner; null when none is set up yet. */
+  bank: { bank_code: string; bank_name: string; account_number: string; account_name: string } | null;
+  owner: boolean;
 }) {
   const [code, setCode] = useState("");
   const [applied, setApplied] = useState<{ code: string; discount: number } | null>(null);
@@ -54,6 +87,44 @@ export function BillSettle({ storeSlug, tableId, tableName, orderIds, total, dis
   const [method, setMethod] = useState<"cash" | "bank_transfer">("cash");
   const methodLabel = method === "cash" ? "tiền mặt" : "chuyển khoản";
   const payable = applied ? Math.max(0, total - applied.discount) : total;
+  // Transfer: "Thu tiền" opens the QR. With SePay the bill closes by itself when the money arrives
+  // (the dialog polls the request); without it the staff confirm by hand once they see the money.
+  const router = useRouter();
+  const form = useRef<HTMLFormElement>(null);
+  const qrDialog = useRef<HTMLDialogElement>(null);
+  const [transfer, setTransfer] = useState<TransferState>({ mode: "loading" });
+  async function openQr() {
+    qrDialog.current?.showModal();
+    if (!bank || !form.current) { setTransfer({ mode: "manual", note: tableTransferNote(tableName, new Date()) }); return; }
+    setTransfer({ mode: "loading" });
+    const values = new FormData(form.current);
+    values.set("__active_store_id", storeId);
+    let result: TableTransferRequest;
+    try { result = await requestTableTransfer(values); } catch { result = { ok: false, reason: "failed" }; }
+    if (!qrDialog.current?.open) return;
+    if (result.ok) setTransfer({ mode: "auto", requestId: result.requestId, reference: result.reference, amount: result.amount, status: "open", received: null, reason: null });
+    else if (result.reason === "sepay-off") setTransfer({ mode: "manual", note: tableTransferNote(tableName, new Date()) });
+    else setTransfer({ mode: "error", reason: result.reason });
+  }
+  function closeQr() { qrDialog.current?.close(); }
+  const waiting = transfer.mode === "auto" && (transfer.status === "open" || transfer.status === "replaced") ? transfer.requestId : null;
+  useEffect(() => {
+    if (!waiting) return;
+    const supabase = createClient();
+    let stopped = false;
+    const poll = window.setInterval(async () => {
+      const { data } = await supabase.rpc("store_table_bill_transfer_status", { p_store_id: storeId, p_request_id: waiting });
+      if (stopped || !data) return;
+      const row = data as { status: "open" | "replaced" | "paid" | "review"; received_vnd: number | null; review_reason: string | null };
+      if (row.status === "open" || row.status === "replaced") return;
+      setTransfer((current) => current.mode === "auto" && current.requestId === waiting
+        ? { ...current, status: row.status, received: row.received_vnd === null ? null : Number(row.received_vnd), reason: row.review_reason }
+        : current);
+    }, 3000);
+    return () => { stopped = true; window.clearInterval(poll); };
+  }, [waiting, storeId]);
+  const paid = transfer.mode === "auto" && transfer.status === "paid";
+  const due = transfer.mode === "auto" ? transfer.amount : payable;
 
   async function apply() {
     const value = code.trim().toUpperCase();
@@ -75,7 +146,7 @@ export function BillSettle({ storeSlug, tableId, tableName, orderIds, total, dis
   }
 
   return (
-    <form action={settleTableBill} className="to-settle-form">
+    <form ref={form} action={settleTableBill} className="to-settle-form">
       <input type="hidden" name="table_id" value={tableId} />
       {orderIds.map((id) => <input key={id} type="hidden" name="order_ids" value={id} />)}
       <input type="hidden" name="promotion_code" value={applied?.code ?? ""} />
@@ -100,12 +171,59 @@ export function BillSettle({ storeSlug, tableId, tableName, orderIds, total, dis
         {applied && <><div><dt>Tạm tính</dt><dd>{money(total)}</dd></div><div className="is-discount"><dt>Giảm giá ({applied.code})</dt><dd>−{money(applied.discount)}</dd></div></>}
         <div className="is-total"><dt>{applied ? "Khách trả" : "Tổng bàn"}</dt><dd>{money(payable)}</dd></div>
       </dl>
-      <ConfirmSubmit className="to-settle" disabled={disabled}
-        message={applied ? `Thu ${money(payable)} bằng ${methodLabel} của ${tableName} (mã ${applied.code} giảm ${money(applied.discount)}) và đóng hóa đơn?` : `Thu ${money(total)} bằng ${methodLabel} của ${tableName} và đóng hóa đơn?`}>
-        Thu tiền · {money(payable)}
-      </ConfirmSubmit>
+      {method === "bank_transfer"
+        ? <button type="button" className="to-settle" disabled={disabled} onClick={() => void openQr()}>Thu tiền · {money(payable)}</button>
+        : <ConfirmSubmit className="to-settle" disabled={disabled}
+            message={applied ? `Thu ${money(payable)} bằng ${methodLabel} của ${tableName} (mã ${applied.code} giảm ${money(applied.discount)}) và đóng hóa đơn?` : `Thu ${money(total)} bằng ${methodLabel} của ${tableName} và đóng hóa đơn?`}>
+            Thu tiền · {money(payable)}
+          </ConfirmSubmit>}
+      <dialog ref={qrDialog} className="to-qr-dialog" aria-labelledby={`to-qr-title-${tableId}`}
+        onClose={() => { if (paid) router.refresh(); setTransfer({ mode: "loading" }); }}>
+        <header>
+          <div><h2 id={`to-qr-title-${tableId}`}>Chuyển khoản · {tableName}</h2><p>Cho khách quét mã bằng ứng dụng ngân hàng.</p></div>
+          <button type="button" className="to-qr-close" aria-label="Đóng" onClick={closeQr}>×</button>
+        </header>
+        {paid
+          ? <div className="to-qr-done" role="status">
+              <span aria-hidden="true">✓</span>
+              <b>Đã nhận {money(transfer.received ?? due)}</b>
+              <p>SePay đã báo tiền vào tài khoản. Hóa đơn {tableName} đã đóng và ghi nhận là chuyển khoản.</p>
+            </div>
+          : transfer.mode === "loading"
+            ? <p className="to-qr-wait" role="status">Đang tạo mã QR…</p>
+            : transfer.mode === "error"
+              ? <p className="to-qr-missing" role="alert">{transferErrors[transfer.reason]}</p>
+              : !bank
+                ? <p className="to-qr-missing" role="alert">Cửa hàng chưa có tài khoản nhận tiền nên chưa tạo được mã QR.{owner ? <> <Link href="/dashboard/payment">Thiết lập tài khoản →</Link></> : " Hãy báo chủ quán thiết lập ở trang Thanh toán."}</p>
+                : <>
+                  <BankTransferQr details={{ ...bank, amount: due, reference: transfer.mode === "auto" ? transfer.reference : transfer.note }} />
+                  <button type="button" className="to-button to-qr-print" onClick={() => window.print()}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6 M6 18H4v-7h16v7h-2 M7 14h10v7H7z" /></svg>In mã QR
+                  </button>
+                </>}
+        {transfer.mode === "auto" && !paid && (transfer.status === "review"
+          ? <p className="to-qr-review" role="alert">Đã nhận {money(transfer.received ?? 0)} nhưng {reviewReasons[transfer.reason ?? ""] ?? "giao dịch cần kiểm tra"}, nên hóa đơn chưa đóng. Kiểm tra ứng dụng ngân hàng rồi xác nhận tay.</p>
+          : <p className="to-qr-live" role="status"><span aria-hidden="true" />Đang chờ tiền về. Hóa đơn tự đóng khi SePay báo đã nhận đúng {money(due)}.</p>)}
+        {transfer.mode === "manual" && bank && <p className="to-qr-check">Chỉ bấm xác nhận khi đã thấy <b>{money(due)}</b> vào tài khoản. Hóa đơn bàn sẽ đóng và ghi nhận là chuyển khoản.</p>}
+        <footer className={paid ? "is-done" : undefined}>
+          {paid
+            ? <button type="button" className="to-settle" onClick={closeQr}>Xong</button>
+            : <>
+              <button type="button" className="to-button" onClick={closeQr}>Để sau</button>
+              {transfer.mode === "auto" && transfer.status !== "review"
+                ? <QrConfirm quiet label="Khách đã chuyển · Xác nhận tay" />
+                : <QrConfirm label={transfer.mode === "auto" ? "Đã kiểm tra · Đóng hóa đơn" : `Đã nhận ${money(due)} · Đóng hóa đơn`} />}
+            </>}
+        </footer>
+      </dialog>
     </form>
   );
+}
+
+/** Inside the QR dialog: submits the bill (the dialog sits in the settle form). */
+function QrConfirm({ label, quiet }: { label: string; quiet?: boolean }) {
+  const { pending } = useFormStatus();
+  return <button type="submit" className={quiet ? "to-button" : "to-settle"} disabled={pending} aria-busy={pending}>{pending ? "Đang xử lý…" : label}</button>;
 }
 
 const voidReasons = ["Khách bỏ về không thanh toán", "Nhân viên nhập nhầm món", "Khách đổi ý, chưa dùng món"];

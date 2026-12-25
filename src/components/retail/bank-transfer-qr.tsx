@@ -14,7 +14,7 @@ export type BankTransferDetails = {
 export default function BankTransferQr({ details }: { details: BankTransferDetails }) {
   return (
     <section className="bank-transfer-box" aria-label="Thông tin chuyển khoản QR">
-      <div className="bank-transfer-qr">
+      <div className="bank-transfer-qr" aria-hidden="true">
         <VietQR
           bankId={details.bank_code}
           accountNo={details.account_number}

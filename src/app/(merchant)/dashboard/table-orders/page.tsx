@@ -47,7 +47,7 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
   const mode = await getStoreMode(store.id);
   if (mode !== "food") redirectToDashboardHome(permissions, "/dashboard/table-orders");
   // The cash-shift check runs with the board queries; the board is shown only if it passes.
-  const [mustOpenShift, roundsResult, tablesResult, planFeatures] = await Promise.all([
+  const [mustOpenShift, roundsResult, tablesResult, planFeatures, bankResult] = await Promise.all([
     // Staff who take money see the board only during their own open cash shift (waiters never need one).
     mustOpenCashShift({ supabase, storeId: store.id, userId, owner, permissions }),
     supabase.from("orders")
@@ -57,7 +57,10 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
       .order("created_at").limit(300),
     supabase.from("store_tables").select("id, name, area, sort_order").eq("store_id", store.id),
     getPlanFeatures(store.id),
+    // The owner's receiving account (/dashboard/payment): the QR shown when a table pays by transfer.
+    canCollect ? supabase.from("store_payment_methods").select("bank_code, bank_name, account_number, account_name").eq("store_id", store.id).maybeSingle() : null,
   ]);
+  const bank = bankResult?.data ?? null;
   if (mustOpenShift) return <ShiftRequiredModal page="/dashboard/table-orders" />;
   const promotions = planFeatures.includes("promotions");
   const rounds = (roundsResult.data ?? []) as Round[];
@@ -169,8 +172,8 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
                     ? <p className="to-bill-paid"><Icon name="check" /> Bàn đã thanh toán · còn món chưa mang ra. Bàn rời khỏi đây khi mọi món đã phục vụ.</p>
                     : <>
                   {canCollect
-                    ? <BillSettle storeSlug={store.slug} tableId={bill.tableId} tableName={bill.name} orderIds={bill.unpaidIds}
-                        total={bill.total} disabled={bill.pending > 0} promotions={promotions} />
+                    ? <BillSettle storeId={store.id} storeSlug={store.slug} tableId={bill.tableId} tableName={bill.name} orderIds={bill.unpaidIds}
+                        total={bill.total} disabled={bill.pending > 0} promotions={promotions} bank={bank} owner={owner} />
                     : <p className="to-bill-total">Tổng bàn <b>{formatPrice(bill.total)}</b></p>}
                   {canCollect && bill.pending > 0 && <p className="to-bill-hint"><Icon name="bell" /> Xác nhận hoặc từ chối lần gọi đang chờ trước khi thu tiền.</p>}
                   {!canCollect && <p className="to-bill-hint"><Icon name="cash" /> Thu ngân hoặc quản lý thu tiền bàn này.</p>}

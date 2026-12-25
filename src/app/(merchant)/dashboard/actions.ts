@@ -1606,6 +1606,41 @@ export async function settleTableBill(formData: FormData) {
     : `${tableOrdersPath}?message=table-bill-paid`);
 }
 
+export type TableTransferRequest =
+  | { ok: true; requestId: string; reference: string; amount: number }
+  | { ok: false; reason: "sepay-off" | "cash-shift-required" | "changed" | "unconfirmed" | "promotion" | "failed" };
+
+/**
+ * Opens the QR of a table bill when the store's SePay connection is live: the database snapshots the
+ * bill and the amount and returns a reference (GB…) that the webhook uses to close the bill by itself.
+ * "sepay-off" means the store has no live connection: the dialog falls back to confirming by hand.
+ */
+export async function requestTableTransfer(formData: FormData): Promise<TableTransferRequest> {
+  const { supabase, userId } = await getSessionUser(formData);
+  const storeId = await getManagedStoreId(supabase, userId);
+  const tableId = formText(formData, "table_id");
+  const orderIds = formData.getAll("order_ids").map(String);
+  const promotionCode = formText(formData, "promotion_code").toUpperCase();
+  if (!uuidPattern.test(tableId) || orderIds.length < 1 || orderIds.length > 100 || !orderIds.every((id) => uuidPattern.test(id))
+    || (promotionCode && !/^[A-Z0-9][A-Z0-9-]{2,23}$/.test(promotionCode))) {
+    return { ok: false, reason: "failed" };
+  }
+  const { data, error } = await supabase.rpc("store_request_table_bill_transfer", {
+    p_store_id: storeId, p_table_id: tableId, p_order_ids: orderIds, ...(promotionCode ? { p_promotion_code: promotionCode } : {}),
+  });
+  if (error) {
+    const reason = error.message.includes("sepay not connected") || error.code === "PGRST202" ? "sepay-off"
+      : cashShiftRequired(error) ? "cash-shift-required"
+        : error.message.includes("unconfirmed") ? "unconfirmed"
+          : error.message.includes("changed") ? "changed"
+            : error.message.includes("promotion") ? "promotion"
+              : "failed";
+    return { ok: false, reason };
+  }
+  const result = data as { request_id: string; payment_reference: string; amount_vnd: number };
+  return { ok: true, requestId: result.request_id, reference: result.payment_reference, amount: Number(result.amount_vnd) };
+}
+
 /**
  * Voids the rounds shown on a table's bill (guest left without paying, rounds entered by mistake).
  * Owner only, with a reason; store_void_table_bill checks both again and refuses a changed bill.

@@ -177,3 +177,38 @@
   .mo-order-list li { grid-template-columns: minmax(0, 1fr) auto; }
   .mo-order-list .recent-order-status { grid-column: 1 / -1; justify-self: start; }
 }
+
+/* Cash vs transfer, under the order-state donut and drawn like it (shared geometry: src/lib/donut-chart.ts).
+   Categorical slots 1 and 2 of the chart palette (validated for colour-blind readers); "unknown" is a neutral grey. */
+.mo-pay { --mo-pay-transfer: #257de0; --mo-pay-cash: #f47230; --mo-pay-unknown: #c3cad4; }
+.mo-pay-stroke.is-transfer, .mo-pay-callout.is-transfer path { stroke: var(--mo-pay-transfer); }
+.mo-pay-stroke.is-cash, .mo-pay-callout.is-cash path { stroke: var(--mo-pay-cash); }
+.mo-pay-stroke.is-unknown, .mo-pay-callout.is-unknown path { stroke: var(--mo-pay-unknown); }
+.mo-pay-callout.is-transfer circle { fill: var(--mo-pay-transfer); }
+.mo-pay-callout.is-cash circle { fill: var(--mo-pay-cash); }
+.mo-pay-callout.is-unknown circle { fill: var(--mo-pay-unknown); }
+.mo-pay-swatch.is-transfer { background: var(--mo-pay-transfer); }
+.mo-pay-swatch.is-cash { background: var(--mo-pay-cash); }
+.mo-pay-swatch.is-unknown { background: var(--mo-pay-unknown); }
+/* The centre holds an amount of money, longer than an order count. */
+.mo-pay .merchant-order-donut-number.mo-pay-money { font-size: 17px; }
+.mo-pay-label { display: grid; gap: 1px; min-width: 0; }
+.mo-pay-label small { color: var(--ui-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.mo-pay .merchant-order-legend li { grid-template-columns: auto minmax(0, 1fr) auto 40px; }
+.mo-pay .merchant-order-count { font-size: 13px; }
+.mo-pay-note { margin: 10px 0 0; color: var(--ui-muted); font-size: 12px; line-height: 1.5; }
+.mo-pay-note a { color: var(--ui-link); font-weight: 600; text-decoration: none; }
+.mo-pay-note a:hover { text-decoration: underline; }
+/* Linked hover (the dimming of the rest comes from merchant-overview.css). */
+.mo-pay:has([data-group="transfer"]:is(:hover, :focus-visible)) :is(.merchant-order-donut-segment, .merchant-order-callout)[data-group="transfer"] { opacity: 1; }
+.mo-pay:has([data-group="transfer"]:is(:hover, :focus-visible)) .merchant-order-donut-segment[data-group="transfer"] { stroke-width: 24; }
+.mo-pay:has([data-group="transfer"]:is(:hover, :focus-visible)) .merchant-order-legend li[data-group="transfer"] { opacity: 1; background: var(--ui-subtle); }
+.mo-pay:has([data-group="transfer"]:is(:hover, :focus-visible)) .merchant-order-donut-center[data-center="transfer"] { opacity: 1; }
+.mo-pay:has([data-group="cash"]:is(:hover, :focus-visible)) :is(.merchant-order-donut-segment, .merchant-order-callout)[data-group="cash"] { opacity: 1; }
+.mo-pay:has([data-group="cash"]:is(:hover, :focus-visible)) .merchant-order-donut-segment[data-group="cash"] { stroke-width: 24; }
+.mo-pay:has([data-group="cash"]:is(:hover, :focus-visible)) .merchant-order-legend li[data-group="cash"] { opacity: 1; background: var(--ui-subtle); }
+.mo-pay:has([data-group="cash"]:is(:hover, :focus-visible)) .merchant-order-donut-center[data-center="cash"] { opacity: 1; }
+.mo-pay:has([data-group="unknown"]:is(:hover, :focus-visible)) :is(.merchant-order-donut-segment, .merchant-order-callout)[data-group="unknown"] { opacity: 1; }
+.mo-pay:has([data-group="unknown"]:is(:hover, :focus-visible)) .merchant-order-donut-segment[data-group="unknown"] { stroke-width: 24; }
+.mo-pay:has([data-group="unknown"]:is(:hover, :focus-visible)) .merchant-order-legend li[data-group="unknown"] { opacity: 1; background: var(--ui-subtle); }
+.mo-pay:has([data-group="unknown"]:is(:hover, :focus-visible)) .merchant-order-donut-center[data-center="unknown"] { opacity: 1; }

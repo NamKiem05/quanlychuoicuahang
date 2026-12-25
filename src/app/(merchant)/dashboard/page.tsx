@@ -7,6 +7,8 @@ import { getStoreBannerUrls } from "@/lib/store-appearance";
 import ReadyChecklist, { type ReadyChecklistState } from "./ready-checklist";
 import PlanUsage from "./plan-usage";
 import MerchantInsights, { type MerchantInsights as MerchantInsightsData } from "./merchant-insights";
+import PaymentSplitCard from "./payment-split-card";
+import type { PaymentSplit } from "@/lib/payment-split";
 import OperationsOverviewCards, { loadOperationsOverview, stockTasks } from "./operations-overview";
 import { getMerchantPlanStatus, getMerchantTrial, getStorePlanUsage } from "@/lib/merchant-billing";
 import PlanExpiryBanner, { planEndsWithin } from "./plan-expiry-banner";
@@ -61,6 +63,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     ownerTrial,
     insightsResult,
     operations,
+    paymentSplitResult,
   ] = await Promise.all([
     // Whether the plan lets the store take orders; run with the rest instead of before it.
     supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
@@ -83,6 +86,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     supabase.rpc("get_merchant_insights", { p_store_id: store.id }),
     // Ingredient stock and profit, for the members their pages are open to.
     loadOperationsOverview(),
+    // Cash vs transfer of the money received in the last 7 days (card under the orders chart).
+    supabase.rpc("get_merchant_payment_split", { p_store_id: store.id, p_days: 7 }),
   ]);
   const accessUntil = ownerPlan?.status?.access_until ?? null;
   const planMsLeft = planEndsWithin(accessUntil);
@@ -186,6 +191,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <div className="mo-revenue">
         <OverviewRevenue supabase={supabase} storeId={store.id} query={query} path="/dashboard">
+          <PaymentSplitCard split={paymentSplitResult.data as PaymentSplit | null} error={Boolean(paymentSplitResult.error)} owner={membership?.role === "owner"} />
           {planUsage && <PlanUsage usage={planUsage} planName={planUsageName ?? planUsage.plan_code} owner={membership?.role === "owner"} />}
         </OverviewRevenue>
       </div>

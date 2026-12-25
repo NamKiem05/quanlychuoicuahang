@@ -384,6 +384,8 @@ html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-conte
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content:is(.mo-page, :has(.mo-page)) a.mo-button:not(.is-ghost) { color: var(--ui-primary-ink); }
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content:is(.mo-page, :has(.mo-page)) a.mo-button.is-ghost { border-color: var(--dk-line-strong); background: var(--dk-surface); color: var(--dk-ink); }
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content:is(.mo-page, :has(.mo-page)) a.mo-button.is-ghost:hover { border-color: var(--ui-primary); color: var(--ui-primary); }
+/* Cash vs transfer card: the dark steps of the same chart palette slots. */
+html[data-theme="dark"] .admin-platform-shell .mo-pay { --mo-pay-transfer: #338ced; --mo-pay-cash: #e76624; --mo-pay-unknown: #4b5563; }
 
 /* Phase 4 contrast fixes (axe, dark theme). Link buttons keep their ink over the generic dark link colour;
    generated dark rules for a base class would otherwise win over the primary variant. */

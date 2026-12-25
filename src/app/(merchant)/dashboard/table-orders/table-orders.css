@@ -166,3 +166,61 @@
 .to-bill-add:hover { border-color: var(--to-blue); }
 .to-bill-head:has(.to-bill-add) { grid-template-columns: auto 1fr auto auto; }
 @media (max-width: 520px) { .to-bill-head:has(.to-bill-add) { grid-template-columns: auto 1fr auto; } .to-bill-add { grid-column: 1 / -1; justify-content: center; } }
+
+/* Transfer payment of a table bill: the owner's VietQR with amount and note, then the staff confirm. */
+.to-qr-dialog { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow-y: auto; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-modal); background: var(--ui-surface); color: var(--ui-ink); box-shadow: var(--ui-shadow-overlay); }
+.to-qr-dialog::backdrop { background: rgb(15 23 42 / 45%); }
+.to-qr-dialog > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--ui-line); }
+.to-qr-dialog h2 { margin: 0; color: var(--ui-heading); font-size: 17px; font-weight: 700; }
+.to-qr-dialog header p { margin: 4px 0 0; color: var(--ui-muted); font-size: 13px; }
+.to-qr-close { display: grid; flex: none; width: 34px; height: 34px; place-items: center; padding: 0 0 2px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-2); font-size: 20px; line-height: 1; cursor: pointer; }
+.to-qr-close:hover { background: var(--ui-subtle); }
+.to-qr-dialog .bank-transfer-box { width: auto; margin: 16px 20px 0; padding: 16px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
+/* The QR stays dark on white in both themes so every banking app can read it. */
+.to-qr-dialog .bank-transfer-box { gap: 12px; }
+.to-qr-dialog .bank-transfer-qr svg { width: 220px; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 4px; background: #fff; }
+.to-qr-dialog .bank-transfer-details { width: 100%; gap: 4px; color: var(--ui-ink); font-size: 14px; }
+.to-qr-dialog .bank-transfer-details > b { color: var(--ui-heading); font-size: 15px; }
+.to-qr-dialog .bank-transfer-details > span { color: var(--ui-text-2); }
+.to-qr-dialog .bank-transfer-details code { color: var(--ui-ink); font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.to-qr-dialog .bank-transfer-details > div { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--ui-line); color: var(--ui-text-2); font-size: 13.5px; }
+.to-qr-dialog .bank-transfer-details > div strong { color: var(--ui-heading); font-size: 18px; }
+.to-qr-dialog .bank-transfer-hint { margin: 0; color: var(--ui-text-2); font-size: 12.5px; line-height: 1.5; text-align: center; }
+.to-qr-missing { margin: 16px 20px 0; padding: 12px 14px; border-radius: var(--ui-radius-control); background: var(--ui-warning-soft); color: var(--ui-ink); font-size: 13.5px; line-height: 1.5; }
+.to-qr-missing a { color: var(--ui-link); font-weight: 600; }
+.to-qr-check { margin: 14px 20px 0; color: var(--ui-text-2); font-size: 13px; line-height: 1.5; }
+.to-qr-dialog > footer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 16px 20px 20px; }
+.to-qr-dialog > footer .to-button { min-height: 46px; }
+.to-qr-dialog > footer.is-done { grid-template-columns: 1fr; }
+.to-qr-wait { margin: 16px 20px 0; padding: 40px 0; color: var(--ui-text-2); font-size: 14px; text-align: center; }
+/* SePay: waiting for the money, then done or needs a look. */
+.to-qr-live { display: flex; align-items: flex-start; gap: 10px; margin: 14px 20px 0; color: var(--ui-text-2); font-size: 13px; line-height: 1.5; }
+.to-qr-live span { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--ui-primary); animation: to-qr-pulse 1.4s ease-in-out infinite; }
+@keyframes to-qr-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .to-qr-live span { animation: none; } }
+.to-qr-review { margin: 14px 20px 0; padding: 12px 14px; border-radius: var(--ui-radius-control); background: var(--ui-warning-soft); color: var(--ui-ink); font-size: 13.5px; line-height: 1.5; }
+.to-qr-done { display: grid; justify-items: center; gap: 6px; margin: 16px 20px 0; padding: 28px 16px; border-radius: var(--ui-radius-card); background: var(--ui-success-soft); text-align: center; }
+.to-qr-done span { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: var(--ui-success); color: #fff; font-size: 22px; font-weight: 700; }
+.to-qr-done b { color: var(--ui-heading); font-size: 18px; }
+.to-qr-done p { margin: 0; color: var(--ui-text-2); font-size: 13.5px; line-height: 1.5; }
+
+/* "In mã QR": prints only the table name and the transfer box, sized for an 80 mm receipt or a sheet of paper. */
+.to-qr-print { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 40px); margin: 10px 20px 0; min-height: 40px; }
+.to-qr-print svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+@media print {
+  @page { margin: 8mm; }
+  /* The hidden page still takes up room: clip it to one sheet so only the QR prints. */
+  html:has(.to-qr-dialog[open]), html:has(.to-qr-dialog[open]) body { height: 100% !important; overflow: hidden !important; background: #fff !important; }
+  body * { visibility: hidden; }
+  .to-qr-dialog[open] h2, .to-qr-dialog[open] .bank-transfer-box, .to-qr-dialog[open] .bank-transfer-box * { visibility: visible; }
+  .to-qr-dialog[open] { position: absolute; inset: 0 auto auto 0; width: 76mm; max-height: none; margin: 0; overflow: visible; border: 0; background: #fff; box-shadow: none; }
+  .to-qr-dialog::backdrop { display: none; }
+  .to-qr-dialog > header { display: block; padding: 0 0 3mm; border: 0; }
+  .to-qr-dialog h2 { color: #000; font-size: 16px; text-align: center; }
+  .to-qr-dialog header p, .to-qr-close, .to-qr-print, .to-qr-check, .to-qr-live, .to-qr-review, .to-qr-dialog > footer { display: none; }
+  .to-qr-dialog .bank-transfer-box { margin: 0; padding: 0; border: 0; background: #fff; }
+  .to-qr-dialog .bank-transfer-details, .to-qr-dialog .bank-transfer-details :is(b, span, code, strong), .to-qr-dialog .bank-transfer-hint { color: #000; }
+  .to-qr-dialog .bank-transfer-details > div { border-color: #999; color: #000; }
+  .to-qr-dialog .bank-transfer-details > div strong { color: #000; }
+  .to-qr-dialog .bank-transfer-details > div code { max-width: none; white-space: nowrap; }
+}

@@ -93,6 +93,21 @@ async function handle(request: Request) {
     return Response.json({ success: false }, { status: 400 });
   }
 
+  // A table bill has its own reference (GB + 16 hex, store_request_table_bill_transfer): settle the bill.
+  const tableBillReference = transferContent.match(/GB[A-F0-9]{16}/i)?.[0]?.toUpperCase();
+  if (tableBillReference) {
+    const { data: result, error } = await admin.rpc("process_sepay_table_bill_transfer", {
+      requested_store_id: key.store_id,
+      requested_transaction_id: transactionId,
+      requested_account_number: accountNumber,
+      requested_amount_vnd: amount,
+      requested_transfer_content: transferContent,
+      requested_payment_reference: tableBillReference,
+    });
+    if (error) return Response.json({ success: false }, { status: 500 });
+    return sepayResponse(typeof result === "string" ? result : "received");
+  }
+
   const paymentReference = transferContent.match(/GD[A-F0-9]{16}/i)?.[0]?.toUpperCase();
   if (!paymentReference) return sepayResponse("ignored");
 
