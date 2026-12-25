@@ -1,106 +1,150 @@
 /* Merchant "Đánh giá" page (reviews/page.tsx, review-actions.tsx).
    Desktop: score summary in a sticky left column, filter tabs and the review list on the right.
-   Phone: one column, the tabs scroll sideways. */
-.merchant-reviews .mrv-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+   Phone: one column, the tabs scroll sideways. Colours are --ui-* tokens (they carry their dark values);
+   only the star gold is literal. */
+.merchant-reviews { --mrv-star: #f5a524; display: grid; align-content: start; gap: 20px; }
+.merchant-reviews > * { min-width: 0; }
+.merchant-reviews .mrv-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.mrv-header .admin-page-title { margin: 4px 0 0; }
+.mrv-header p { max-width: 640px; margin: 6px 0 0; color: var(--ui-muted); font-size: 14px; line-height: 1.5; }
 
 .mrv-layout { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); align-items: start; gap: 20px; }
 .mrv-side { position: sticky; top: 80px; }
 
-/* Summary: score, star share bars (each a filter link), one line about the rules. */
-.mrv-summary { display: grid; gap: 16px; padding: 22px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
+/* ---------- Summary: score, two facts, star share bars (each a filter link), the rules ---------- */
+
+.mrv-summary { display: grid; gap: 18px; padding: 20px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
 .mrv-score { display: flex; align-items: center; gap: 14px; }
-.mrv-score > b { color: #0f172a; font-size: 44px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.mrv-score > b { color: var(--ui-ink); font-size: 44px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .mrv-score > div { display: grid; gap: 4px; }
-.mrv-score > div > span:last-child { color: #5f6e84; font-size: 13px; }
-.mrv-stars { color: #f5a524; font-size: 16px; letter-spacing: .06em; white-space: nowrap; }
-.mrv-stars > span { color: #d6dbe3; }
+.mrv-score > div > span:last-child { color: var(--ui-muted); font-size: 13px; }
+
+.mrv-stars { color: var(--mrv-star); font-size: 15px; letter-spacing: .06em; white-space: nowrap; }
+.mrv-stars.is-large { font-size: 18px; }
+.mrv-stars > span { color: var(--ui-line-strong); }
+
+.mrv-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+.mrv-facts > div { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-subtle); }
+.mrv-facts dt { color: var(--ui-muted); font-size: 12px; font-weight: 600; }
+.mrv-facts dd { margin: 0; color: var(--ui-ink); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mrv-facts > div.is-todo { border-color: color-mix(in srgb, var(--ui-warning) 40%, transparent); background: var(--ui-warning-soft); }
 
 .mrv-bars { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.mrv-bars a { display: grid; grid-template-columns: 34px minmax(0, 1fr) 32px; align-items: center; gap: 10px; min-height: 32px; padding: 0 8px; margin: 0 -8px; border-radius: 8px; color: #475569; font-size: 13px; text-decoration: none; }
-.mrv-bars a:hover { background: #f1f5f9; }
-.mrv-bars a.is-active { background: #eff6ff; color: #1d4ed8; font-weight: 650; }
-.mrv-bar { height: 8px; overflow: hidden; border-radius: 4px; background: #eef2f7; }
-.mrv-bar > span { display: block; height: 100%; border-radius: inherit; background: #f5a524; }
+.mrv-bars a { display: grid; grid-template-columns: 34px minmax(0, 1fr) 32px; align-items: center; gap: 10px; min-height: 32px; margin: 0 -8px; padding: 0 8px; border-radius: var(--ui-radius-control); font-size: 13px; text-decoration: none; }
+.mrv-bar { height: 8px; overflow: hidden; border-radius: 4px; background: var(--ui-line); }
+.mrv-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--mrv-star); }
 .mrv-bar-count { text-align: right; font-variant-numeric: tabular-nums; }
-.mrv-summary-note { margin: 0; padding-top: 14px; border-top: 1px solid #eef2f7; color: #5f6e84; font-size: 13px; line-height: 1.55; }
+.mrv-summary-note { margin: 0; padding-top: 14px; border-top: 1px solid var(--ui-line); color: var(--ui-muted); font-size: 13px; line-height: 1.55; }
 
-/* Filter tabs: text tabs with a Signal Blue underline, count chips; "Chưa trả lời" count is the to-do. */
+/* ---------- Filter tabs with counts; the "Chưa trả lời" count is the to-do ---------- */
+
 .mrv-main { display: grid; gap: 12px; min-width: 0; }
-.mrv-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid #e2e8f0; scrollbar-width: none; }
+.mrv-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--ui-line); scrollbar-width: none; }
 .mrv-tabs::-webkit-scrollbar { display: none; }
-.mrv-tabs a { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: #5f6e84; font-size: 14px; font-weight: 600; text-decoration: none; }
-.mrv-tabs a:hover { color: #0f172a; }
-.mrv-tabs a.is-active { border-bottom-color: #3b82f6; color: #1d4ed8; }
-.mrv-tabs a > span { min-width: 22px; padding: 1px 7px; border-radius: 4px; background: #f1f5f9; color: #475569; font-size: 12px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-.mrv-tabs a > span.is-todo { background: #fee2e2; color: #b91c1c; }
-.mrv-filter-chip { display: flex; align-items: center; gap: 10px; margin: 0; color: #475569; font-size: 13px; }
-.mrv-filter-chip a { color: #2563eb; font-weight: 600; }
-.mrv-error { margin: 0; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-size: 14px; }
+.mrv-tabs a { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; margin-bottom: -1px; padding: 0 12px; border-bottom: 2px solid transparent; font-size: 14px; font-weight: 600; text-decoration: none; }
+.mrv-tabs a.is-active { border-bottom-color: var(--ui-primary); }
+.mrv-tabs a > span { min-width: 22px; padding: 1px 7px; border-radius: var(--ui-radius-badge); background: var(--ui-subtle); color: var(--ui-text-2); font-size: 12px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.mrv-tabs a > span.is-todo { background: var(--ui-danger-soft); color: var(--ui-danger); }
+.mrv-filter-chip { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--ui-text-2); font-size: 13px; }
+.mrv-error { margin: 0; padding: 10px 12px; border-radius: var(--ui-radius-control); background: var(--ui-danger-soft); color: var(--ui-danger); font-size: 14px; }
 
-/* One review. */
+/* The dashboard dark theme paints every link of the content blue (dashboard-theme.css, specificity 0,4,2);
+   tabs and star rows keep their own colours in both themes. */
+.admin-platform-shell .admin-page-content > .admin-content.merchant-reviews .mrv-tabs a { color: var(--ui-muted); }
+.admin-platform-shell .admin-page-content > .admin-content.merchant-reviews .mrv-tabs a:hover { color: var(--ui-ink); }
+.admin-platform-shell .admin-page-content > .admin-content.merchant-reviews .mrv-tabs a.is-active { color: var(--ui-ink); }
+.admin-platform-shell .admin-page-content > .admin-content.merchant-reviews .mrv-bars a { color: var(--ui-text-2); }
+.admin-platform-shell .admin-page-content > .admin-content.merchant-reviews .mrv-bars a:hover { background: var(--ui-subtle); color: var(--ui-ink); }
+.admin-platform-shell .admin-page-content > .admin-content.merchant-reviews .mrv-bars a.is-active { background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 650; }
+.admin-platform-shell .admin-page-content > .admin-content.merchant-reviews :is(.mrv-filter-chip, .mrv-facts) a { color: var(--ui-link); font-weight: 600; }
+
+/* ---------- One review ---------- */
+
 .mrv-list { display: grid; gap: 12px; }
-.mrv-item { display: grid; gap: 8px; padding: 18px 22px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); scroll-margin-top: 84px; }
-.mrv-item.is-hidden { background: #f8fafc; }
-.mrv-item > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.mrv-tag { padding: 2px 8px; border-radius: 4px; background: #fff7ed; color: #9a3412; font-size: 12px; font-weight: 650; }
-.mrv-tag.is-muted { background: #f1f5f9; color: #475569; }
-.mrv-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; }
-.mrv-who b { color: #0f172a; font-size: 15px; font-weight: 700; }
-.mrv-who span { color: #5f6e84; font-size: 13px; font-variant-numeric: tabular-nums; }
-.mrv-body { max-width: 72ch; margin: 2px 0 0; color: #1e293b; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
-.mrv-body.is-empty { color: #5f6e84; font-size: 14px; font-style: italic; }
-.mrv-note { margin: 0; padding: 9px 12px; border-radius: 6px; font-size: 13px; line-height: 1.5; }
-.mrv-note.is-pending { background: #fff7ed; color: #9a3412; }
-.mrv-note.is-kept { background: #f1f5f9; color: #334155; }
-.mrv-note.is-hidden { background: #fef2f2; color: #b91c1c; }
-.mrv-reply { display: grid; gap: 4px; max-width: 72ch; margin-top: 4px; padding: 12px 14px; border-radius: 8px; background: #f1f5f9; }
-.mrv-reply > span { color: #475569; font-size: 12.5px; font-weight: 650; }
-.mrv-reply > p { margin: 0; color: #1e293b; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
+.mrv-item { display: grid; gap: 12px; padding: 18px 20px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); scroll-margin-top: 84px; }
+.mrv-item.is-todo { border-color: color-mix(in srgb, var(--ui-warning) 40%, var(--ui-line)); }
+.mrv-item.is-hidden { background: var(--ui-subtle); }
+.mrv-item.is-hidden :is(.mrv-body, .mrv-who b) { color: var(--ui-muted); }
 
-/* Actions under a review and the reply / report panel they open. */
-.mrv-actions { margin-top: 4px; }
+.mrv-item > header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.mrv-avatar { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 15px; font-weight: 750; }
+.mrv-who { display: grid; gap: 2px; min-width: 0; margin: 0; }
+.mrv-who b { overflow: hidden; color: var(--ui-ink); font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.mrv-who span { color: var(--ui-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.mrv-rating { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 8px; }
+.mrv-tag { padding: 2px 8px; border-radius: var(--ui-radius-badge); background: var(--ui-warning-soft); color: var(--ui-warning); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.mrv-tag.is-muted { background: var(--ui-surface); color: var(--ui-muted); box-shadow: inset 0 0 0 1px var(--ui-line); }
+
+.mrv-body { max-width: 72ch; margin: 0; color: var(--ui-ink); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.mrv-body.is-empty { color: var(--ui-muted); font-size: 14px; font-style: italic; }
+.mrv-note { margin: 0; padding: 9px 12px; border-radius: var(--ui-radius-control); font-size: 13px; line-height: 1.5; }
+.mrv-note.is-pending { background: var(--ui-warning-soft); color: var(--ui-warning); }
+.mrv-note.is-kept { background: var(--ui-subtle); color: var(--ui-text-2); }
+.mrv-note.is-hidden { background: var(--ui-danger-soft); color: var(--ui-danger); }
+
+/* The store's answer, set off as a reply to the review above it. */
+.mrv-reply { display: grid; gap: 4px; max-width: 72ch; margin-left: 50px; padding: 10px 14px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-subtle); }
+.mrv-reply > span { color: var(--ui-muted); font-size: 12.5px; }
+.mrv-reply > span b { color: var(--ui-primary); font-weight: 700; }
+.mrv-reply > p { margin: 0; color: var(--ui-ink); font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
+
+/* ---------- Actions under a review and the reply / report panel they open ---------- */
+
+.mrv-actions { padding-top: 12px; border-top: 1px solid var(--ui-line); }
 .mrv-action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .mrv-action-row form { display: contents; }
 .mrv-report-toggle { margin-left: auto; }
 .mrv-primary { min-height: var(--ui-control-height); padding: 0 18px; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
-.mrv-primary:hover { background: #1458bd; }
+.mrv-primary:hover { background: var(--ui-primary-hover); }
 .mrv-outline { min-height: var(--ui-control-height-sm); padding: 0 14px; border: 1px solid var(--ui-primary-line); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.mrv-outline:hover { background: #eff6ff; }
-.mrv-text-button { min-height: var(--ui-control-height-sm); padding: 0 8px; border: 0; border-radius: var(--ui-radius-control); background: none; color: #475569; font: inherit; font-size: 13.5px; cursor: pointer; }
-.mrv-text-button:hover { color: #0f172a; background: #f1f5f9; }
-.mrv-text-button.is-danger:hover, .mrv-report-toggle:hover { color: #b91c1c; background: #fef2f2; }
-.mrv-item :is(button, a):disabled { opacity: .6; cursor: progress; }
-.merchant-reviews :is(button, a, textarea, input):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.mrv-outline:hover { background: var(--ui-primary-soft); }
+.mrv-text-button { min-height: var(--ui-control-height-sm); padding: 0 8px; border: 0; border-radius: var(--ui-radius-control); background: none; color: var(--ui-text-2); font: inherit; font-size: 13.5px; cursor: pointer; }
+.mrv-text-button:hover { background: var(--ui-subtle); color: var(--ui-ink); }
+.mrv-text-button.is-danger:hover, .mrv-report-toggle:hover { background: var(--ui-danger-soft); color: var(--ui-danger); }
+.mrv-item :is(button, a):disabled { cursor: progress; opacity: .6; }
+.merchant-reviews :is(button, a, textarea, input):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
 
-.mrv-panel { display: grid; gap: 12px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
+.mrv-panel { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-subtle); }
 .mrv-field { display: grid; gap: 6px; }
-.mrv-field > span { color: #334155; font-size: 13px; font-weight: 650; }
-.mrv-field small { color: #5f6e84; font-weight: 400; }
-.mrv-field textarea { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #e1e7ef; border-radius: var(--ui-radius-control); background: #fff; color: #0f172a; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
-.mrv-field textarea:focus-visible { border-color: #86b3ef; outline: none; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18); }
+.mrv-field > span { color: var(--ui-text-2); font-size: 13px; font-weight: 650; }
+.mrv-field small { color: var(--ui-muted); font-weight: 400; }
+.mrv-field textarea { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-ink); font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
+.mrv-field textarea::placeholder { color: var(--ui-placeholder); }
+.mrv-field textarea:focus-visible { border-color: var(--ui-focus-color); outline: none; box-shadow: var(--ui-focus); }
 .mrv-reasons { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; }
-.mrv-reasons legend { margin-bottom: 6px; color: #334155; font-size: 13px; font-weight: 650; }
-.mrv-reasons label { display: flex; align-items: center; gap: 8px; min-height: 32px; color: #334155; font-size: 14px; }
-.mrv-panel-hint { margin: 0; color: #5f6e84; font-size: 13px; line-height: 1.5; }
+.mrv-reasons legend { margin-bottom: 6px; color: var(--ui-text-2); font-size: 13px; font-weight: 650; }
+.mrv-reasons label { display: flex; align-items: center; gap: 8px; min-height: 32px; color: var(--ui-text-2); font-size: 14px; }
+.mrv-reasons input { accent-color: var(--ui-primary); }
+.mrv-panel-hint { margin: 0; color: var(--ui-muted); font-size: 13px; line-height: 1.5; }
 .mrv-panel-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-.mrv-empty { display: grid; gap: 4px; padding: 32px 22px; border: 1px dashed #e2e8f0; border-radius: 8px; background: #fff; text-align: center; }
-.mrv-empty b { color: #0f172a; font-size: 15px; }
-.mrv-empty p { margin: 0; color: #5f6e84; font-size: 14px; }
+.mrv-empty { display: grid; gap: 4px; padding: 32px 22px; border: 1px dashed var(--ui-line-strong); border-radius: var(--ui-radius-card); background: var(--ui-surface); text-align: center; }
+.mrv-empty b { color: var(--ui-ink); font-size: 15px; }
+.mrv-empty p { margin: 0; color: var(--ui-muted); font-size: 14px; }
+
+/* ---------- Narrow screens ---------- */
 
 @media (max-width: 1100px) {
   .mrv-layout { grid-template-columns: minmax(0, 1fr); }
   .mrv-side { position: static; }
-  .mrv-summary { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 28px; }
+  .mrv-summary { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px 28px; }
+  .mrv-facts { grid-column: 1; }
+  .mrv-bars { grid-column: 2; grid-row: 1 / span 2; }
   .mrv-summary-note { grid-column: 1 / -1; }
 }
 
 @media (max-width: 760px) {
+  .merchant-reviews { gap: 14px; }
   .mrv-layout { gap: 12px; }
   .mrv-summary { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .mrv-facts, .mrv-bars { grid-column: auto; grid-row: auto; }
   .mrv-score > b { font-size: 38px; }
   .mrv-item { padding: 16px; }
-  .mrv-tabs a { min-height: 44px; }
+  /* Stars and tags move under the name. */
+  .mrv-item > header { grid-template-columns: auto minmax(0, 1fr); }
+  .mrv-rating { grid-column: 2; justify-content: flex-start; }
+  .mrv-reply { margin-left: 0; }
   .mrv-bars a { min-height: 36px; }
   .mrv-action-row > .mrv-outline { min-height: 44px; }
   .mrv-primary { flex: 1 1 100%; min-height: 44px; }

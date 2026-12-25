@@ -98,3 +98,23 @@ html[data-theme="dark"] .dine-in-page.take-order-page { padding: 18px 14px 112px
 .take-order-page .dine-in-search { box-shadow: none; }
 .take-order-page .dine-in-search input { min-height: 38px; font-size: 14px; }
 .take-order-page .dine-in-add { box-shadow: none; }
+
+/* Thẻ món dạng dọc: ảnh phía trên, tên + giá + nút phía dưới. Chỉ trong màn Gọi món của nhân viên;
+ * menu QR của khách (dine-in.css) vẫn giữ thẻ ngang. */
+.take-order-page .dine-in-section ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.take-order-page .dine-in-dish { flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+.take-order-page .dine-in-dish-image { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; background: #eef3f9; font-size: 40px; }
+.take-order-page .dine-in-sale { top: 8px; left: 8px; border-radius: var(--ui-radius-badge); }
+.take-order-page .dine-in-count { right: 8px; bottom: 8px; border-radius: var(--ui-radius-badge); }
+.take-order-page .dine-in-dish-body { padding: 12px 14px 14px; }
+.take-order-page .dine-in-dish h3 { display: -webkit-box; margin: 0; overflow: hidden; font-size: 15px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.take-order-page .dine-in-dish p { font-size: 12.5px; }
+.take-order-page .dine-in-dish-foot { flex-wrap: wrap; align-items: flex-end; padding-top: 10px; }
+.take-order-page .dine-in-price s { display: block; margin: 0; }
+@media (max-width: 520px) {
+  .take-order-page .dine-in-section ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .take-order-page .dine-in-dish-body { padding: 10px; }
+  .take-order-page .dine-in-dish p { display: none; }
+  .take-order-page .dine-in-dish-foot { flex-direction: column; align-items: stretch; }
+  .take-order-page .dine-in-add { justify-content: center; }
+}

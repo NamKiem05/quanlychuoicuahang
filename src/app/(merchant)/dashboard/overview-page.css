@@ -18,7 +18,13 @@
 .mo-button-badge { min-width: 22px; padding: 2px 7px; border-radius: var(--ui-radius-badge); background: var(--ui-primary-ink); color: var(--ui-primary); font-size: 12px; text-align: center; }
 
 /* Tasks: what needs doing now, first on the page */
-.mo-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.mo-page { --mo-gap: 16px; }
+/* Flex thay vì grid: hàng cuối khi xuống dòng tự giãn đều, không để một ô lẻ loi. */
+.mo-tasks { display: flex; flex-wrap: wrap; gap: var(--mo-gap); margin-bottom: var(--mo-gap); }
+.mo-tasks > * { flex: 1 1 0; }
+@media (max-width: 1360px) { .mo-tasks > * { flex-basis: calc((100% - 2 * var(--mo-gap)) / 3); } }
+@media (max-width: 860px) { .mo-tasks > * { flex-basis: calc((100% - var(--mo-gap)) / 2); } }
+@media (max-width: 520px) { .mo-tasks > * { flex-basis: 100%; } }
 .mo-task { --tone: var(--ui-primary); --tone-soft: #e8f1ff; display: flex; align-items: center; gap: 13px; min-width: 0; padding: 14px 16px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
 .mo-task.tone-amber { --tone: #c27408; --tone-soft: #fff2dc; }
 .mo-task.tone-red { --tone: #c83c3c; --tone-soft: #fdecec; }
@@ -36,19 +42,20 @@
 .mo-task:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
 
 /* KPI cards */
-.mo-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
-.mo-kpi { --tone: #1d5fd1; position: relative; display: grid; gap: 6px; min-width: 0; padding: 18px; overflow: hidden; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
+.mo-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mo-gap); margin-bottom: var(--mo-gap); }
+.mo-kpi { --tone: #1d5fd1; position: relative; display: grid; gap: 6px; min-width: 0; padding: 20px; overflow: hidden; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .mo-kpi.is-green { --tone: #17945f; }.mo-kpi.is-violet { --tone: #6a4fd3; }.mo-kpi.is-orange { --tone: #d9731a; }
 .mo-kpi > span { color: #5a6f8a; font-size: 13px; font-weight: 700; }
 .mo-kpi > strong { color: #172d4d; font-size: clamp(22px, 2.2vw, 28px); font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
 .mo-kpi > small { color: #5e6e82; font-size: 12.5px; }
 
 /* Revenue card + side column (order states donut, plan usage) from the shared component */
-.mo-revenue { margin-bottom: 18px; }
-.mo-page .merchant-revenue-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 16px; }
-.mo-page .overview-revenue-card { padding: 22px; border-color: #e3ebf5; border-radius: 8px; box-shadow: var(--ui-shadow-sm); }
+.mo-revenue { margin-bottom: var(--mo-gap); }
+/* Cột phải bằng đúng một cột KPI để các mép thẳng hàng. */
+.mo-page .merchant-revenue-layout { grid-template-columns: minmax(0, 1fr) calc((100% - 3 * var(--mo-gap)) / 4); gap: var(--mo-gap); }
+.mo-page .overview-revenue-card { padding: 20px; border-color: #e3ebf5; border-radius: 8px; box-shadow: var(--ui-shadow-sm); }
 .mo-page .overview-revenue-heading h2 { color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
-.mo-page .merchant-order-side { gap: 16px; }
+.mo-page .merchant-order-side { gap: var(--mo-gap); }
 .mo-page .merchant-order-distribution { padding: 20px; border-color: #e3ebf5; border-radius: 8px; box-shadow: var(--ui-shadow-sm); }
 .mo-page .merchant-order-distribution h2 { color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
 .mo-page .merchant-order-donut svg { max-width: 360px; margin: 0 auto; }
@@ -56,8 +63,8 @@
 .mo-page .plan-usage ul { grid-template-columns: 1fr; gap: 12px; }
 
 /* Cards */
-.mo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; margin-bottom: 18px; }
-.mo-grid.is-wide { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); margin-top: 18px; }
+.mo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--mo-gap); margin-bottom: var(--mo-gap); }
+.mo-grid.is-wide { grid-template-columns: minmax(0, 1fr) calc((100% - 3 * var(--mo-gap)) / 4 * 2 + var(--mo-gap)); margin-top: var(--mo-gap); }
 .mo-card { min-width: 0; padding: 20px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .mo-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .mo-card-head h2 { margin: 0; color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
@@ -102,6 +109,12 @@
 .mo-customers strong { color: #4a6283; font-size: 13px; white-space: nowrap; }
 
 .mo-page .merchant-insights { margin-top: 0; }
+/* Phân tích vận hành dùng cùng khoảng cách và cùng mép cột với các hàng phía trên. */
+.mo-page :is(.merchant-insight-tiles, .merchant-insight-grid) { gap: var(--mo-gap); margin-bottom: var(--mo-gap); }
+.mo-page .merchant-insight-tiles article { padding: 20px; }
+.mo-page .merchant-insight-grid:not(.is-three) { grid-template-columns: minmax(0, 1fr) calc((100% - 3 * var(--mo-gap)) / 4); }
+@media (max-width: 1100px) { .mo-page .merchant-insight-grid:not(.is-three) { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 650px) { .mo-page .merchant-insight-tiles article { padding: 14px; } }
 
 /* Revenue date range (shared component, overview-revenue.css): merchant control size and the brand primary. */
 .mo-page .overview-revenue-filter :is(input, button) { min-height: var(--ui-control-height); border-radius: var(--ui-radius-control); }
@@ -112,7 +125,8 @@
 /* Profit and ingredient stock cards (operations-overview.tsx); --ui-* tokens carry their dark values. */
 .mo-grid.is-single { grid-template-columns: minmax(0, 1fr); }
 .mo-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
-.mo-figures.is-compact { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.mo-figures.is-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 520px) { .mo-figures.is-compact { grid-template-columns: minmax(0, 1fr); } }
 .mo-figures > div { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-subtle); }
 .mo-figures > div.is-strong { border-color: var(--ui-primary-line); background: var(--ui-primary-soft); }
 .mo-figures > div.is-strong :is(dt, .mo-figure-note) { color: var(--ui-text-2); }
@@ -149,7 +163,7 @@
   .mo-page .merchant-order-side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .mo-grid.is-wide { grid-template-columns: 1fr; }
 }
-@media (max-width: 1000px) { .mo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { .mo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mo-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .mo-grid, .mo-page .merchant-order-side { grid-template-columns: 1fr; }
   .mo-head { align-items: stretch; flex-direction: column; }
@@ -158,7 +172,7 @@
   .mo-bars { height: 170px; gap: 6px; }
 }
 @media (max-width: 520px) {
-  .mo-kpis, .mo-tasks { gap: 10px; }
+  .mo-page { --mo-gap: 12px; }
   .mo-kpi { padding: 14px; }
   .mo-order-list li { grid-template-columns: minmax(0, 1fr) auto; }
   .mo-order-list .recent-order-status { grid-column: 1 / -1; justify-self: start; }

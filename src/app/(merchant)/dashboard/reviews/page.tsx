@@ -74,13 +74,18 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
   const published = reviews.filter((review) => review.status === "published");
   const average = published.length ? published.reduce((sum, review) => sum + review.rating, 0) / published.length : 0;
   const starCounts = [5, 4, 3, 2, 1].map((value) => ({ value, count: published.filter((review) => review.rating === value).length }));
+  const answered = published.filter((review) => review.owner_reply).length;
+  const answeredShare = published.length ? Math.round((answered / published.length) * 100) : null;
   const viewCounts = Object.fromEntries(views.map((item) => [item.id, reviews.filter((review) => matchesView(review, item.id)).length])) as Record<View, number>;
   const message = query.message ? dashboardMessages[query.message] : undefined;
 
   return (
     <main className="admin-content merchant-reviews">
-      <div className="dashboard-kicker">PHẢN HỒI KHÁCH HÀNG</div>
-      <h1 className="admin-page-title">Đánh giá</h1>
+      <header className="mrv-header">
+        <div className="dashboard-kicker">PHẢN HỒI KHÁCH HÀNG</div>
+        <h1 className="admin-page-title">Đánh giá</h1>
+        <p>Khách chấm sao sau khi đơn hoàn tất. Trả lời công khai để khách khác thấy quán lắng nghe.</p>
+      </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
       <div className="mrv-layout">
@@ -89,10 +94,17 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
             <div className="mrv-score">
               <b>{published.length ? formatScore(average) : "—"}</b>
               <div>
-                <Stars rating={Math.round(average)} className="mrv-stars" />
-                <span>{published.length} đánh giá đang hiển thị</span>
+                <Stars rating={Math.round(average)} className="mrv-stars is-large" />
+                <span>{published.length.toLocaleString("vi-VN")} đánh giá đang hiển thị</span>
               </div>
             </div>
+            <dl className="mrv-facts">
+              <div><dt>Đã trả lời</dt><dd>{answeredShare === null ? "—" : `${answeredShare}%`}</dd></div>
+              <div className={viewCounts.unanswered ? "is-todo" : undefined}>
+                <dt>Chờ trả lời</dt>
+                <dd>{viewCounts.unanswered ? <Link href="/dashboard/reviews?view=unanswered">{viewCounts.unanswered.toLocaleString("vi-VN")} đánh giá</Link> : "Không có"}</dd>
+              </div>
+            </dl>
             <ul className="mrv-bars">
               {starCounts.map(({ value, count }) => {
                 const share = published.length ? Math.round((count / published.length) * 100) : 0;
@@ -100,10 +112,10 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
                 return (
                   <li key={value}>
                     <Link href={active ? "/dashboard/reviews" : `/dashboard/reviews?star=${value}`} className={active ? "is-active" : undefined}
-                      aria-current={active ? "true" : undefined} aria-label={`${value} sao: ${count} đánh giá${active ? ", đang lọc" : ""}`}>
-                      <span>{value} ★</span>
-                      <span className="mrv-bar"><span style={{ width: `${share}%` }} /></span>
-                      <span className="mrv-bar-count">{count}</span>
+                      aria-current={active ? "true" : undefined}>
+                      <span>{value} <span aria-hidden="true">★</span><span className="mrv-visually-hidden">sao:</span></span>
+                      <span className="mrv-bar" aria-hidden="true"><span style={{ width: `${share}%` }} /></span>
+                      <span className="mrv-bar-count">{count}<span className="mrv-visually-hidden"> đánh giá{active ? ", đang lọc" : ""}</span></span>
                     </Link>
                   </li>
                 );
@@ -136,21 +148,24 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
             {shown.map((review) => {
               const note = reportNote(review);
               return (
-                <article className={`mrv-item${review.status === "hidden" ? " is-hidden" : ""}`} id={`review-${review.id}`} key={review.id}>
+                <article className={`mrv-item${review.status === "hidden" ? " is-hidden" : ""}${isUnanswered(review) ? " is-todo" : ""}`} id={`review-${review.id}`} key={review.id}>
                   <header>
-                    <Stars rating={review.rating} className="mrv-stars" />
-                    {isUnanswered(review) && <span className="mrv-tag">Chưa trả lời</span>}
-                    {review.status === "hidden" && <span className="mrv-tag is-muted">Đã ẩn</span>}
+                    <span className="mrv-avatar" aria-hidden="true">{review.display_name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>
+                    <p className="mrv-who">
+                      <b>{review.display_name}</b>
+                      <span>{review.orders ? `Đơn ${review.orders.public_code}` : "Đơn hàng"} · <time dateTime={review.created_at}>{formatDate(review.created_at)}</time></span>
+                    </p>
+                    <div className="mrv-rating">
+                      <Stars rating={review.rating} className="mrv-stars" />
+                      {isUnanswered(review) && <span className="mrv-tag">Chưa trả lời</span>}
+                      {review.status === "hidden" && <span className="mrv-tag is-muted">Đã ẩn</span>}
+                    </div>
                   </header>
-                  <p className="mrv-who">
-                    <b>{review.display_name}</b>
-                    <span>{review.orders ? `Đơn ${review.orders.public_code}` : "Đơn hàng"} · <time dateTime={review.created_at}>{formatDate(review.created_at)}</time></span>
-                  </p>
                   {review.body ? <p className="mrv-body">{review.body}</p> : <p className="mrv-body is-empty">Khách chỉ chấm sao, không viết nhận xét.</p>}
                   {note && <p className={`mrv-note ${note.tone}`}>{note.text}</p>}
                   {review.owner_reply && (
                     <div className="mrv-reply">
-                      <span>Quán đã trả lời · {formatDate(review.owner_replied_at ?? review.created_at)}</span>
+                      <span><b>Quán trả lời</b> · {formatDate(review.owner_replied_at ?? review.created_at)}</span>
                       <p>{review.owner_reply}</p>
                     </div>
                   )}
