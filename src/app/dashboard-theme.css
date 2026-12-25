@@ -124,6 +124,8 @@ html[data-theme="dark"] .merchant-dashboard-shell .order-notification-popover fo
   html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link:active { background: var(--dk-surface-2) !important; }
   html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link.active { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
   html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link.active .admin-sidebar-icon { color: var(--dk-accent) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-nav-children { border-color: var(--dk-line) !important; }
+  html[data-theme="dark"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-nav-children .admin-sidebar-link:not(.active) { color: var(--dk-ink-2) !important; }
 }
 
 /* ---- System monitoring (built on --mon-* tokens) ------------------------ */

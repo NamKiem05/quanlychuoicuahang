@@ -241,3 +241,53 @@
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar,
   html[data-sidebar="collapsed"] .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar { transition: none; }
 }
+
+/* ==========================================================================
+   Parent and child entries: a parent (icon, name, chevron) opens its child pages,
+   indented under it along a thin guide line. One parent is open at a time.
+   ========================================================================== */
+.merchant-nav-section { display: grid; gap: 2px; }
+.merchant-nav-parent { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.merchant-nav-parent-label { flex: 1; min-width: 0; }
+.merchant-nav-chevron { display: inline-flex; flex: none; margin-left: auto; transition: transform .15s ease; }
+.merchant-nav-chevron > svg { width: 14px; height: 14px; }
+.merchant-nav-section[data-open="true"] .merchant-nav-chevron { transform: rotate(180deg); }
+.merchant-nav-parent-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e11d48; }
+.merchant-nav-children { display: grid; gap: 1px; margin: 0 0 6px 19px; padding-left: 10px; }
+.merchant-nav-children[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .merchant-nav-chevron { transition: none; } }
+
+@media (min-width: 761px) {
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-desktop-links { gap: 2px; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-parent { color: var(--sb-text); font-weight: 600; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-parent:hover { background: var(--sb-hover); color: #f8fafc; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-chevron { color: var(--sb-muted); }
+  /* The parent of the open page: blue icon, so it is found even when closed. */
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-section[data-active="true"] > .merchant-nav-parent { color: #fff; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-section[data-active="true"] > .merchant-nav-parent .admin-sidebar-icon { color: #60a5fa; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-children { border-left: 1px solid #334155; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-children .admin-sidebar-link {
+    min-height: 32px; padding: 6px 10px; color: #aebbcd; font-size: 13px; font-weight: 500;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-children a.admin-sidebar-link:hover { color: #f8fafc; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-children .admin-sidebar-link.active { color: #fff; font-weight: 600; }
+}
+
+@media (max-width: 760px) {
+  .merchant-dashboard-shell .merchant-mobile-drawer > nav { gap: 2px; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-nav-parent { color: #0f172a !important; font-weight: 650; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-nav-chevron { color: #94a3b8; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-nav-section[data-active="true"] > .merchant-nav-parent .admin-sidebar-icon { color: var(--ui-primary) !important; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-nav-children { margin-left: 22px; border-left: 1px solid #e2e8f0; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-nav-children .admin-sidebar-link {
+    min-height: 42px; padding: 9px 12px; color: #475569 !important; font-size: 14px; font-weight: 500;
+  }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-nav-children .admin-sidebar-link.active { color: var(--ui-primary) !important; font-weight: 650; }
+}
+/* The chevron is drawn with the icon component: keep it grey when its parent's icon turns blue. */
+@media (min-width: 761px) {
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-section .merchant-nav-parent .merchant-nav-chevron .admin-sidebar-icon { width: 14px; height: 14px; color: var(--sb-muted); }
+}
+@media (max-width: 760px) {
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-nav-section .merchant-nav-parent .merchant-nav-chevron .admin-sidebar-icon { width: 16px; height: 16px; color: #94a3b8 !important; }
+}

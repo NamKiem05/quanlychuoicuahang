@@ -15,11 +15,17 @@ import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
 import "./dashboard-sidebar.css";
 
 type MenuItem = { href?: string; label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; planFeature?: PlanFeature; hideForFood?: boolean; foodOnly?: boolean; feature?: MvpFeature; ownerOnly?: boolean };
+/** A parent entry of the sidebar: a direct link (href) or a group of child pages opened with a click. */
+type MenuSection = { label: string; icon: MenuItem["icon"]; href?: string; items: MenuItem[] };
 /** Items outside the MVP scope are hidden; items without a page are "Sắp có" entries. */
 const inMvpScope = (item: MenuItem) => item.href ? !item.feature || featureEnabled(item.feature) : featureEnabled("comingSoon");
-const groups: { label: string; items: MenuItem[] }[] = [
-  { label: "Tổng quan", items: [{ href: "/dashboard", label: "Dashboard", icon: "overview" }] },
-  { label: "Bán hàng", items: [
+// Ingredient stock (202612230003): owner, manager and kitchen (inventory.manage); money for the owner only.
+const stock = (href: string, label: string): MenuItem => ({ href, label, icon: "warehouse", foodOnly: true, planFeature: "inventory" });
+// Profit management (202612230001): owner only.
+const finance = (href: string, label: string): MenuItem => ({ href, label, icon: "pulse", ownerOnly: true, planFeature: "finance" });
+const groups: MenuSection[] = [
+  { label: "Tổng quan", icon: "overview", href: "/dashboard", items: [{ href: "/dashboard", label: "Dashboard", icon: "overview" }] },
+  { label: "Bán hàng", icon: "bag", items: [
     { href: "/dashboard/online-orders", label: "Đơn hàng Online", icon: "bag" },
     { href: "/dashboard/take-order", label: "Gọi món", icon: "plus", foodOnly: true },
     { href: "/dashboard/table-orders", label: "Đơn tại bàn", icon: "orders", foodOnly: true },
@@ -27,30 +33,41 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { href: "/dashboard/orders", label: "Lịch sử đơn hàng", icon: "history" },
     { label: "Đổi trả & khiếu nại", icon: "returns" },
   ] },
-  // Menu, then the ingredient stock (202612230003): owner, manager and kitchen (inventory.manage); money for the owner only.
-  // Only the everyday stock pages are listed; the others open from the tab bar inside the stock pages.
-  { label: "Thực đơn & kho", items: [
+  { label: "Thực đơn", icon: "menu", items: [
     { href: "/dashboard/menu", label: "Quản lý sản phẩm", icon: "box" },
+    { href: "/dashboard/menu/order", label: "Sắp xếp món", icon: "menu", foodOnly: true },
+    { href: "/dashboard/menu/import", label: "Nhập thực đơn từ file, ảnh", icon: "menu", foodOnly: true },
     { href: "/dashboard/brands", label: "Thương hiệu", hideForFood: true, icon: "promotions", feature: "retail" },
     { href: "/dashboard/inventory", label: "Kho hàng", hideForFood: true, icon: "warehouse", feature: "retail" },
-    { href: "/dashboard/stock", label: "Kho nguyên liệu", icon: "warehouse", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/receipts", label: "Nhập kho", icon: "arrowDown", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/counts", label: "Kiểm kê", icon: "layers", foodOnly: true, planFeature: "inventory" },
-    { href: "/dashboard/stock/recipes", label: "Công thức món", icon: "menu", foodOnly: true, planFeature: "inventory" },
   ] },
-  { label: "Ca & báo cáo", items: [
+  { label: "Kho nguyên liệu", icon: "warehouse", items: [
+    stock("/dashboard/stock", "Tổng quan kho"),
+    stock("/dashboard/stock/ingredients", "Nguyên liệu"),
+    stock("/dashboard/stock/receipts", "Nhập kho"),
+    stock("/dashboard/stock/issues", "Xuất kho"),
+    stock("/dashboard/stock/transfers", "Điều chuyển kho"),
+    stock("/dashboard/stock/counts", "Kiểm kê"),
+    stock("/dashboard/stock/recipes", "Công thức món"),
+    stock("/dashboard/stock/sales", "Bán hàng trừ kho"),
+    stock("/dashboard/stock/suppliers", "Nhà cung cấp"),
+    stock("/dashboard/stock/history", "Lịch sử kho"),
+    stock("/dashboard/stock/warehouses", "Danh sách kho"),
+  ] },
+  { label: "Ca & báo cáo", icon: "calendar", items: [
     { href: "/dashboard/cash-shift", label: "Đối soát ca", icon: "payment", foodOnly: true, planFeature: "cash_shifts" },
     // Who is in a shift, closing a forgotten shift, cash still to hand over (202612060009): owner only.
     { href: "/dashboard/shift-management", label: "Quản lý ca", icon: "calendar", ownerOnly: true, foodOnly: true, planFeature: "cash_shifts" },
     // Money of the store: owner only (themePermissions is null for the owner).
     { href: "/dashboard/end-of-day", label: "Báo cáo cuối ngày", icon: "chart", ownerOnly: true },
   ] },
-  // Profit management (202612230001), owner only: the other finance pages open from the finance tab bar.
-  { label: "Tài chính", items: [
-    { href: "/dashboard/finance", label: "Tổng quan tài chính", icon: "pulse", ownerOnly: true, planFeature: "finance" },
-    { href: "/dashboard/finance/expenses", label: "Chi phí", icon: "payment", ownerOnly: true, planFeature: "finance" },
+  { label: "Tài chính", icon: "pulse", items: [
+    finance("/dashboard/finance", "Tổng quan tài chính"),
+    finance("/dashboard/finance/expenses", "Chi phí"),
+    finance("/dashboard/finance/costs", "Giá vốn món"),
+    finance("/dashboard/finance/dishes", "Lợi nhuận món"),
+    finance("/dashboard/finance/reports", "Báo cáo tài chính"),
   ] },
-  { label: "Khách hàng & marketing", items: [
+  { label: "Khách hàng & marketing", icon: "accounts", items: [
     { href: "/dashboard/customers", label: "Khách hàng", icon: "accounts", planFeature: "customers" },
     { href: "/dashboard/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },
     { label: "Chat khách hàng", icon: "support" },
@@ -60,22 +77,21 @@ const groups: { label: string; items: MenuItem[] }[] = [
     { label: "Bài viết & nội dung", hideForFood: true, icon: "pages" },
     { label: "SEO & Marketing", hideForFood: true, icon: "search" },
   ] },
-  { label: "Nhân viên", items: [
+  { label: "Nhân viên", icon: "admins", items: [
     { href: "/dashboard/staff", label: "Nhân viên & phân quyền", icon: "admins", ownerOnly: true },
     // Who handled which order and how much each one collected: owner only, like the staff page.
     { href: "/dashboard/staff-activity", label: "Hoạt động nhân viên", icon: "history", ownerOnly: true },
     // Who changed prices, promotion codes, the bank account, store settings or staff (202612140014): owner only.
     { href: "/dashboard/change-log", label: "Lịch sử thay đổi", icon: "pages", ownerOnly: true },
   ] },
-  { label: "Quản lý giao diện", items:storeThemeMenu.map((item):MenuItem=>({href:"/dashboard/themes/"+item.slug,label:item.label,icon:item.icon,feature:"themeStudio"})) },
-  { label: "Website", items: [
+  { label: "Quản lý giao diện", icon: "brush", items: storeThemeMenu.map((item): MenuItem => ({ href: "/dashboard/themes/" + item.slug, label: item.label, icon: item.icon, feature: "themeStudio" })) },
+  { label: "Website", icon: "appearance", items: [
     { href: "/dashboard/appearance", label: "Giao diện", icon: "appearance", planFeature: "appearance" },
-
     { label: "Trang nội dung", icon: "pages" },
     { label: "Thư viện media", icon: "image" },
     { href: "/dashboard/domains", label: "Tên miền", icon: "domains", planFeature: "custom_domains", feature: "customDomains" },
   ] },
-  { label: "Cài đặt", items: [
+  { label: "Cài đặt", icon: "settings", items: [
     { href: "/dashboard/store", label: "Cấu hình cửa hàng", icon: "settings" },
     { href: "/dashboard/tables", label: "Bàn & mã QR", icon: "qr", foodOnly: true },
     { href: "/dashboard/payment", label: "Thanh toán", icon: "payment" },
@@ -93,19 +109,9 @@ const items = groups.flatMap((group) => group.items);
 /** Phone dock, last item: the member's account (profile, with the password change one tap further). */
 const mobileAccountItem: MenuItem = { href: "/dashboard/account/profile", label: "Tài khoản", icon: "accounts" };
 
-/** Pages reached from elsewhere (the account menu, the stock and finance tab bars), not from the sidebar. */
+/** Pages reached from elsewhere (the account menu), not from the sidebar. */
 const otherPageTitles: Record<string, string> = {
   "/dashboard/account": "Tài khoản",
-  "/dashboard/stock/ingredients": "Nguyên liệu",
-  "/dashboard/stock/issues": "Xuất kho",
-  "/dashboard/stock/transfers": "Điều chuyển kho",
-  "/dashboard/stock/sales": "Bán hàng trừ kho",
-  "/dashboard/stock/suppliers": "Nhà cung cấp",
-  "/dashboard/stock/history": "Lịch sử kho",
-  "/dashboard/stock/warehouses": "Danh sách kho",
-  "/dashboard/finance/costs": "Giá vốn món",
-  "/dashboard/finance/dishes": "Lợi nhuận món",
-  "/dashboard/finance/reports": "Báo cáo tài chính",
 };
 
 /**
@@ -151,6 +157,9 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   // Tables with an open bill (food stores); null when it cannot be read.
   const [liveOpenTables, setLiveOpenTables] = useState<number | null>(null);
   const pendingTableOrders = liveOpenTables ?? initialOpenTables;
+  // One parent open at a time; null = all closed. Follows the page: opening a page opens its parent.
+  const [openSection, setOpenSection] = useState<string | null>(null);
+  const [followedPath, setFollowedPath] = useState<string | null>(null);
 
   useEffect(() => {
     const open = () => setMenuOpen(true);
@@ -211,7 +220,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   const visibleGroups = (storeName ? groups : groups.slice(0, 1)).map((group) => ({ ...group, items: group.items.filter(item=>{
     if (!inMvpScope(item) || (mode === "food" && item.hideForFood) || (mode !== "food" && item.foodOnly) || (item.ownerOnly && themePermissions !== null)) return false;
     if (item.href && !canOpenDashboardPath(permissions, item.href)) return false;
-    const entry=storeThemeMenu.find(v=>item.href==="/dashboard/themes/"+v.slug);return (!entry||hasThemePermission(themePermissions,entry.permission))&&(brandsEnabled||item.href!=="/dashboard/brands")}).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Quản lý thực đơn", icon: "menu" as const } : item) }));
+    const entry=storeThemeMenu.find(v=>item.href==="/dashboard/themes/"+v.slug);return (!entry||hasThemePermission(themePermissions,entry.permission))&&(brandsEnabled||item.href!=="/dashboard/brands")}).map((item) => mode === "food" && item.href === "/dashboard/menu" ? { ...item, label: "Danh sách món", icon: "menu" as const } : item), ...(mode !== "food" && group.label === "Thực đơn" ? { label: "Sản phẩm", icon: "box" as const } : {}) }));
   // Food stores get the dine-in board in the bottom bar; coupon codes move to the "Cài đặt" menu.
   // The account comes last ("Tài khoản", every member); the store settings are in the ☰ menu.
   // Food stores: "Gọi món" takes the menu slot for everyone who takes orders; the menu stays in the ☰ menu.
@@ -225,16 +234,49 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   // Only the closest link is marked: on /dashboard/stock/receipts "Nhập kho", not also "Kho nguyên liệu".
   const activeHref = menuGroups.flatMap((group) => group.items).reduce<string | null>((best, item) =>
     item.href && matches(item.href) && (!best || item.href.length > best.length) ? item.href : best, null);
+  const activeSection = menuGroups.find((group) => !group.href && group.items.some((item) => item.href === activeHref))?.label ?? null;
+  if (followedPath !== pathname) {
+    setFollowedPath(pathname);
+    setOpenSection(activeSection);
+  }
   function isActive(href: string) {
     return href === activeHref || (!menuGroups.some((group) => group.items.some((item) => item.href === href)) && matches(href));
   }
 
-  function renderLink(item: MenuItem) {
-    if (!item.href) return <span className="admin-sidebar-link merchant-sidebar-unavailable" key={item.label} aria-disabled="true" title="Chức năng chưa được triển khai"><SidebarIcon name={item.icon} />{item.label}<small>Sắp có</small></span>;
-    if (item.planFeature && !planFeatures.includes(item.planFeature)) {
+  const lockedByPlan = (item: MenuItem) => Boolean(item.planFeature && !planFeatures.includes(item.planFeature));
+
+  /** A parent entry: a direct link, or a button that opens its child pages below it. */
+  function renderSection(group: (typeof menuGroups)[number], place: string) {
+    if (group.href) return renderLink({ href: group.href, label: group.label, icon: group.icon });
+    const pages = group.items.filter((item) => item.href);
+    // Every page of the group needs a plan the store lacks: one locked row instead of a list of locks.
+    if (pages.length && pages.every(lockedByPlan)) return renderLink({ ...pages[0], label: group.label, icon: group.icon });
+    const open = openSection === group.label;
+    const holdsActive = group.label === activeSection;
+    const childId = `${place}-${group.label.replace(/[^\p{L}\p{N}]+/gu, "-")}`;
+    // A closed "Bán hàng" still shows that orders or tables are waiting.
+    const waiting = group.items.some((item) => item.href === "/dashboard/online-orders") ? (pendingOrders ?? 0) + (pendingTableOrders ?? 0) : 0;
+    return (
+      <section className="merchant-nav-section" key={group.label} data-open={open} data-active={holdsActive}>
+        <button type="button" className="admin-sidebar-link merchant-nav-parent" aria-expanded={open} aria-controls={childId}
+          onClick={() => setOpenSection(open ? null : group.label)}>
+          <SidebarIcon name={group.icon} />
+          <span className="merchant-nav-parent-label">{group.label}</span>
+          {!open && waiting > 0 && <span className="merchant-nav-parent-dot" aria-label={`${waiting} việc đang chờ`} />}
+          <span className="merchant-nav-chevron"><SidebarIcon name="chevronDown" /></span>
+        </button>
+        <div className="merchant-nav-children" id={childId} hidden={!open}>{group.items.map((item) => renderLink(item, true))}</div>
+      </section>
+    );
+  }
+
+  function renderLink(item: MenuItem, child = false) {
+    const icon = child ? null : <SidebarIcon name={item.icon} />;
+    if (!item.href) return <span className="admin-sidebar-link merchant-sidebar-unavailable" key={item.label} aria-disabled="true" title="Chức năng chưa được triển khai">{icon}{item.label}<small>Sắp có</small></span>;
+    if (lockedByPlan(item)) {
       return (
         <span className="admin-sidebar-link merchant-sidebar-locked" key={item.href} aria-disabled="true" title="Gói hiện tại chưa có tính năng này">
-          <SidebarIcon name={item.icon} />
+          {icon}
           {item.label}
           <span className="sr-only"> (Gói hiện tại chưa có tính năng này)</span>
           <span className="merchant-sidebar-lock"><SidebarIcon name="lock" /></span>
@@ -247,7 +289,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     const isTableOrders = item.href === "/dashboard/table-orders";
     return (
       <Link className={`admin-sidebar-link${active ? " active" : ""}${isOrders || isTableOrders ? " merchant-sidebar-orders-link" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => setMenuOpen(false)}>
-        <SidebarIcon name={item.icon} />
+        {icon}
         {item.label}
         {isOrders && (
           <span className="merchant-sidebar-order-badge" data-has-orders={(pendingOrders ?? 0) > 0}
@@ -271,8 +313,8 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
         <span className="admin-sidebar-wordmark">{storeName ?? platformName}</span>
       </Link>
       <nav className="admin-sidebar-nav dashboard-sidebar-nav" aria-label="Menu cửa hàng">
-        <div className="sidebar-desktop-links">{menuGroups.map((group) => <section className="merchant-sidebar-group" key={group.label} aria-label={group.label}><h2>{group.label}</h2>{group.items.map(renderLink)}</section>)}</div>
-        <div className="sidebar-mobile-main">{mobileMainItems.map(renderLink)}</div>
+        <div className="sidebar-desktop-links">{menuGroups.map((group) => renderSection(group, "sidebar"))}</div>
+        <div className="sidebar-mobile-main">{mobileMainItems.map((item) => renderLink(item))}</div>
       </nav>
       {/* Phones: the full menu as a vertical drawer from the left. Fixed to the viewport (the dock has no transform). */}
       {menuOpen && <>
@@ -283,7 +325,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
             <button ref={menuClose} type="button" aria-label="Đóng menu" onClick={() => setMenuOpen(false)}>×</button>
           </div>
           <nav aria-label="Tất cả chức năng">
-            {menuGroups.map((group) => <section className="merchant-sidebar-group" key={group.label} aria-label={group.label}><h2>{group.label}</h2>{group.items.map(renderLink)}</section>)}
+            {menuGroups.map((group) => renderSection(group, "drawer"))}
           </nav>
         </div>
       </>}
