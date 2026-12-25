@@ -33,7 +33,13 @@ begin
   if has_function_privilege('anon', 'public.store_set_report_shifts(uuid, jsonb)', 'execute') then raise exception 'anon can set shifts'; end if;
   if not has_function_privilege('authenticated', 'public.store_report_shifts_valid(jsonb)', 'execute') then raise exception 'check function not executable by members'; end if;
   if strpos(pg_get_functiondef('public.store_set_report_shifts(uuid, jsonb)'::regprocedure), 'array[''owner'']') = 0 then raise exception 'shifts not owner only'; end if;
-  if strpos(pg_get_functiondef('public.store_settle_table_bill_paid_with(uuid, uuid, uuid[], text, text)'::regprocedure), 'public.store_settle_table_bill(') = 0 then raise exception 'new payment does not reuse the bill checks'; end if;
+  -- Since 202612060001 the entry point checks payments.collect and calls the _base function, which
+  -- still reuses the bill checks of store_settle_table_bill.
+  if strpos(pg_get_functiondef('public.store_settle_table_bill_paid_with(uuid, uuid, uuid[], text, text)'::regprocedure), 'payments.collect') = 0
+    or strpos(pg_get_functiondef('public.store_settle_table_bill_paid_with(uuid, uuid, uuid[], text, text)'::regprocedure), 'public.store_settle_table_bill_paid_with_base(') = 0 then
+    raise exception 'payment entry point does not check payments.collect';
+  end if;
+  if strpos(pg_get_functiondef('public.store_settle_table_bill_paid_with_base(uuid, uuid, uuid[], text, text)'::regprocedure), 'public.store_settle_table_bill(') = 0 then raise exception 'new payment does not reuse the bill checks'; end if;
 end;
 $$;
 

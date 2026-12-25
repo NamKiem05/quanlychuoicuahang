@@ -23,7 +23,9 @@ begin
   insert into public.stores(created_by,name,slug,status,accepts_orders,business_category_id)
     values(outsider,'Other void',slug||'-o','active',true,category) returning id into other_store;
   insert into public.store_members(store_id,user_id,role) values
-    (store,owner,'owner'),(store,staff,'staff'),(other_store,outsider,'owner') on conflict do nothing;
+    (store,owner,'owner'),(other_store,outsider,'owner') on conflict do nothing;
+  -- Staff carry a role since 202612060001; staff from before became managers.
+  insert into public.store_members(store_id,user_id,role,staff_role) values (store,staff,'staff','manager');
   insert into public.products(store_id,name,slug,price_vnd,stock_quantity,status)
     values(store,'Cơm gà','com-ga',40000,10,'active') returning id into dish;
 

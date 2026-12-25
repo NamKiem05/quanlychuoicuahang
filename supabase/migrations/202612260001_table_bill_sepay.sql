@@ -243,8 +243,10 @@ begin
   if p_order_ids is null or cardinality(v_ids) not between 1 and 100 then
     raise exception 'invalid bill' using errcode = '22023';
   end if;
-  -- Same rule as orders_require_open_cash_shift, checked now because the money comes in later.
+  -- Same rule as orders_require_open_cash_shift (202612130003: only plans with cash shifts), checked
+  -- now because the money comes in later.
   if public.has_store_role(p_store_id, array['staff']::public.store_member_role[])
+    and public.merchant_plan_has_feature(p_store_id, 'cash_shifts')
     and not exists (select 1 from public.store_cash_shifts s where s.store_id = p_store_id and s.user_id = auth.uid() and s.closed_at is null) then
     raise exception 'cash shift required' using errcode = 'P0001';
   end if;

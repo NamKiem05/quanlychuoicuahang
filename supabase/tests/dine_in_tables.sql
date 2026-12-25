@@ -35,8 +35,10 @@ begin
   insert into public.stores(created_by,name,slug,status,accepts_orders,business_category_id)
     values(outsider,'Other food',slug||'-o','active',true,food_category) returning id into other_store;
   insert into public.store_members(store_id,user_id,role) values
-    (food_store,owner,'owner'),(food_store,staff,'staff'),(retail_store,owner,'owner'),(other_store,outsider,'owner')
+    (food_store,owner,'owner'),(retail_store,owner,'owner'),(other_store,outsider,'owner')
     on conflict do nothing;
+  -- Staff carry a role since 202612060001; staff from before became managers.
+  insert into public.store_members(store_id,user_id,role,staff_role) values (food_store,staff,'staff','manager');
   insert into public.products(store_id,name,slug,price_vnd,stock_quantity,status)
     values(food_store,'Phở bò','pho-bo',50000,10,'active') returning id into dish;
 
@@ -98,7 +100,11 @@ begin
 
   -- 4. The device sees its own rounds of this table only.
   tracked := public.track_dine_in_orders(token_a, array[round1 ->> 'public_code', round2 ->> 'public_code']);
-  if jsonb_array_length(tracked) <> 2 or tracked -> 0 -> 'items' -> 0 ->> 'quantity' <> '2' then raise exception '4: tracking %', tracked; end if;
+  -- Both rounds share created_at here (one transaction), so the round is found by its code.
+  if jsonb_array_length(tracked) <> 2 or (select e -> 'items' -> 0 ->> 'quantity' from jsonb_array_elements(tracked) e
+      where e ->> 'public_code' = round1 ->> 'public_code') <> '2' then
+    raise exception '4: tracking %', tracked;
+  end if;
   if jsonb_array_length(public.track_dine_in_orders(token_b, array[round1 ->> 'public_code'])) <> 0 then
     raise exception '4: another table read the round';
   end if;
@@ -134,6 +140,8 @@ begin
   round3 := public.create_dine_in_order(token_a, '', '', jsonb_build_array(jsonb_build_object('product_id', dish, 'quantity', 1)));
   select id into strict order3 from public.orders where public_code = round3 ->> 'public_code';
   perform set_config('request.jwt.claim.sub', staff::text, true);
+  -- Staff take money only during their own open shift (202612060008).
+  perform public.store_open_cash_shift(food_store, 0);
   settled := public.store_settle_table_bill(food_store, table_a, array[order1, order2]);
   if (settled ->> 'orders')::int <> 2 or (settled ->> 'newly_paid')::int <> 2 or (settled ->> 'total_vnd')::bigint <> 150000 then
     raise exception '7: settle %', settled;
