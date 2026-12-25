@@ -26,7 +26,7 @@ const messages: Record<string, string> = {
 export default async function StoreStaffPage({ searchParams }: { searchParams: Promise<{ message?: string; q?: string }> }) {
   const [{ supabase, store, membership, userId }, query] = await Promise.all([getMerchantContext(), searchParams]);
   if (!store) redirect("/dashboard");
-  if (membership?.role !== "owner") return <main className="admin-content store-staff-page"><h1>Quản lý nhân viên</h1><p className="store-staff-error">Chỉ chủ cửa hàng được quản lý nhân viên.</p></main>;
+  if (membership?.role !== "owner") return <main className="admin-content store-staff-page"><h1 className="admin-page-title">Nhân viên &amp; phân quyền</h1><p className="store-staff-error">Chỉ chủ cửa hàng được quản lý nhân viên.</p></main>;
   const [themeGrants, roleResult] = await Promise.all([
     supabase.from("store_theme_staff_permissions").select("user_id,permissions").eq("store_id",store.id),
     supabase.from("store_members").select("user_id, staff_role").eq("store_id", store.id).eq("role", "staff"),
@@ -55,17 +55,18 @@ export default async function StoreStaffPage({ searchParams }: { searchParams: P
 
   return <main className="admin-content store-staff-page">
     <header className="store-staff-header">
-      <div className="dashboard-kicker">QUẢN LÝ CỬA HÀNG / NHÂN SỰ</div>
-      <h1>Quản lý nhân viên</h1>
+      <div className="dashboard-kicker">NHÂN VIÊN</div>
+      <h1 className="admin-page-title">Nhân viên &amp; phân quyền</h1>
+      <p>Mời người làm cùng bằng email và chọn vai trò. Mỗi vai trò có sẵn một bộ quyền; đổi vai trò là đổi quyền.</p>
     </header>
     <Toast message={query.message ? messages[query.message] : undefined} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
     {loadError ? <p className="store-staff-error" role="alert">Chưa tải được dữ liệu. Hãy kiểm tra migration 202611180027_store_staff_invitations.sql và quyền truy cập.</p> : <>
-      <section className="store-staff-stats" aria-label="Tổng quan nhân sự">
-        <article><span className="store-staff-stat-icon" data-tone="blue" aria-hidden="true"><Icon name="team" /></span><div><span>Tổng thành viên</span><b>{members.length}</b><small>Bao gồm chủ cửa hàng</small></div></article>
-        <article><span className="store-staff-stat-icon" data-tone="green" aria-hidden="true"><Icon name="user" /></span><div><span>Nhân viên</span><b>{staffCount}</b><small>Đã tham gia cửa hàng</small></div></article>
-        <article><span className="store-staff-stat-icon" data-tone="amber" aria-hidden="true"><Icon name="mail" /></span><div><span>Lời mời chờ</span><b>{invitations.length}</b><small>Còn hiệu lực</small></div></article>
-      </section>
+      <dl className="store-staff-stats" aria-label="Tổng quan nhân sự">
+        <div><dt>Tổng thành viên</dt><dd>{members.length}</dd><dd className="store-staff-stat-note">Bao gồm chủ cửa hàng</dd></div>
+        <div><dt>Nhân viên</dt><dd>{staffCount}</dd><dd className="store-staff-stat-note">Đã tham gia cửa hàng</dd></div>
+        <div><dt>Lời mời chờ</dt><dd>{invitations.length}</dd><dd className="store-staff-stat-note">Còn hiệu lực</dd></div>
+      </dl>
 
       <section className="store-staff-card">
         <div className="store-staff-card-heading"><div><h2>Mời nhân viên</h2><p>Tạo lời mời qua email cho người đã có hoặc sẽ đăng ký tài khoản GrowDesk.</p></div></div>
@@ -75,7 +76,7 @@ export default async function StoreStaffPage({ searchParams }: { searchParams: P
       </section>
 
       <section className="store-staff-card">
-        <div className="store-staff-card-heading"><div><h2>Thành viên cửa hàng</h2><p>Tài khoản có quyền truy cập cửa hàng này.</p></div><span className="store-staff-count">{filtered.length} / {members.length}</span></div>
+        <div className="store-staff-card-heading"><div><h2>Thành viên cửa hàng</h2><p>Tài khoản có quyền truy cập cửa hàng này.</p></div><span className="store-staff-count">{search ? `${filtered.length} / ${members.length} người` : `${members.length} người`}</span></div>
         <form className="store-staff-search" method="get">
           <label><span className="sr-only">Tìm nhân viên</span><Icon name="search" /><input name="q" type="search" defaultValue={search} maxLength={100} placeholder="Tìm theo tên hoặc email" /></label>
           <button type="submit">Tìm kiếm</button>
@@ -128,10 +129,8 @@ export default async function StoreStaffPage({ searchParams }: { searchParams: P
 }
 
 /** Line icons of this page (stroke follows the text colour). */
-function Icon({ name }: { name: "team" | "user" | "mail" | "search" }) {
+function Icon({ name }: { name: "mail" | "search" }) {
   const paths: Record<typeof name, string> = {
-    team: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21a7 7 0 0 1 14 0 M16 3.5a4 4 0 0 1 0 7 M18 14a6 6 0 0 1 4 7",
-    user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0",
     mail: "M3 7l9 6 9-6 M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z",
     search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4",
   };
