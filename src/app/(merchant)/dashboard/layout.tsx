@@ -17,7 +17,7 @@ import "@/components/admin/platform-notifications.css";
 import ActiveStoreFormGuard from "./active-store-form-guard";
 import { accountDisplayName } from "@/lib/auth/social-name";
 import { canOpenDashboardPath, deliversOnly } from "@/lib/store-permissions";
-import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
+import { countOpenOnlineOrders, countDueRefunds, countOpenTables } from "@/lib/order-badges";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import "./merchant-topbar.css";
 import "../../dashboard-theme.generated.css";
@@ -47,7 +47,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const [{ supabase, store, email, membership, userId, avatarUrl, socialName, savedDisplayName, staffRole, permissions }, { settings }] = await Promise.all([getMerchantContext(), getPlatformSettings()]);
   // One round of queries: everything below depends only on the context above. The mode, module and
   // plan checks are shared with the page through React cache (./data.ts).
-  const [themeGrants, mode, brandsModule, orderCount, planFeatures, openTables] = await Promise.all([
+  const [themeGrants, mode, brandsModule, orderCount, planFeatures, openTables, dueRefunds] = await Promise.all([
     store && membership?.role === "staff"
       ? supabase.from("store_theme_staff_permissions").select("permissions").eq("store_id", store.id).eq("user_id", userId).maybeSingle()
       : null,
@@ -57,6 +57,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     store ? countOpenOnlineOrders(supabase, store.id, deliversOnly(permissions)) : null,
     store ? getPlanFeatures(store.id) : [] as PlanFeature[],
     store && canOpenDashboardPath(permissions, "/dashboard/table-orders") ? countOpenTables(supabase, store.id) : null,
+    store && canOpenDashboardPath(permissions, "/dashboard/refunds") ? countDueRefunds(supabase, store.id) : null,
   ]);
   const displayName = accountDisplayName(savedDisplayName, email, socialName);
   const themePermissions:string[]|null=membership?.role==="owner"?null:themeGrants?.data?.permissions??[];
@@ -85,7 +86,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <div className="admin-app-shell admin-platform-shell merchant-dashboard-shell">
       {/* Keys are prefixed: these siblings remount on store switch but must not share one key. */}
       {store && <ActiveStoreFormGuard key={`guard:${store.id}`} storeId={store.id} />}
-      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={brandsModule.enabled} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} initialOpenTables={openTables} planFeatures={planFeatures} permissions={permissions} />
+      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={brandsModule.enabled} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} initialOpenTables={openTables} initialDueRefunds={dueRefunds} planFeatures={planFeatures} permissions={permissions} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
           {/* The menu button (hides the sidebar on computers, opens the menu on phones), then the name of

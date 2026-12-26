@@ -30,3 +30,14 @@ export async function countOpenTables(supabase: SupabaseClient, storeId: string)
   if (error) return null;
   return new Set((data as { table_id: string | null }[]).map((row) => row.table_id ?? "")).size;
 }
+
+/**
+ * Number next to "Hoàn tiền" (owner and managers): cancelled or rejected transfers that were paid and not
+ * refunded yet, the same rows as the "Cần hoàn tiền" tab (store_refunds, 202612260006).
+ */
+export async function countDueRefunds(supabase: SupabaseClient, storeId: string) {
+  const { count, error } = await supabase.from("orders").select("id", { count: "exact", head: true })
+    .eq("store_id", storeId).in("status", ["cancelled", "rejected"])
+    .eq("payment_method", "bank_transfer").eq("payment_status", "paid").gt("total_vnd", 0).is("refunded_at", null);
+  return error ? null : count;
+}

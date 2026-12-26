@@ -11,7 +11,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { dashboardMenuOpenEvent, dashboardMenuStateEvent } from "./dashboard-menu-events";
 import { createClient } from "@/lib/supabase/client";
-import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
+import { countDueRefunds, countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
 import "./dashboard-sidebar.css";
 
 type MenuItem = { href?: string; label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; planFeature?: PlanFeature; hideForFood?: boolean; foodOnly?: boolean; feature?: MvpFeature; ownerOnly?: boolean };
@@ -132,7 +132,7 @@ export function dashboardPageTitle(pathname: string, mode: MerchandiseMode): str
   return mode === "food" && best.href === "/dashboard/menu" ? "Quản lý thực đơn" : best.label;
 }
 
-export default function DashboardSidebar({ themePermissions,storeName, storeId, initialPendingOrders, initialOpenTables, planFeatures, platformName, brandsEnabled, mode, permissions }: {
+export default function DashboardSidebar({ themePermissions,storeName, storeId, initialPendingOrders, initialOpenTables, initialDueRefunds, planFeatures, platformName, brandsEnabled, mode, permissions }: {
   themePermissions:string[]|null;
   /** Store permissions of the member (staff roles); pages they cannot open are not listed. */
   permissions: StorePermission[];
@@ -144,6 +144,8 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   /** Open work on the online board / tables with an open bill (src/lib/order-badges.ts). */
   initialPendingOrders: number | null;
   initialOpenTables: number | null;
+  /** Paid transfers cancelled and not refunded yet; null for members who cannot open /dashboard/refunds. */
+  initialDueRefunds: number | null;
   /** Paid features of the store's current plan; items needing another feature show a lock. */
   planFeatures: PlanFeature[];
 }) {
@@ -157,6 +159,9 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
   // Tables with an open bill (food stores); null when it cannot be read.
   const [liveOpenTables, setLiveOpenTables] = useState<number | null>(null);
   const pendingTableOrders = liveOpenTables ?? initialOpenTables;
+  const seesRefunds = canOpenDashboardPath(permissions, "/dashboard/refunds");
+  const [liveDueRefunds, setLiveDueRefunds] = useState<number | null>(null);
+  const dueRefunds = seesRefunds ? liveDueRefunds ?? initialDueRefunds : null;
   // One parent open at a time; null = all closed. Follows the page: opening a page opens its parent.
   const [openSection, setOpenSection] = useState<string | null>(null);
   const [followedPath, setFollowedPath] = useState<string | null>(null);
@@ -193,6 +198,10 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
       const current = ++request;
       const count = await countOpenOnlineOrders(supabase, storeId, delivery);
       if (!disposed && current === request && count !== null) setLivePendingOrders(count);
+      if (seesRefunds) {
+        const refunds = await countDueRefunds(supabase, storeId);
+        if (!disposed && current === request && refunds !== null) setLiveDueRefunds(refunds);
+      }
       if (mode !== "food" || delivery) return;
       const tables = await countOpenTables(supabase, storeId);
       if (!disposed && current === request && tables !== null) setLiveOpenTables(tables);
@@ -216,7 +225,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
       document.removeEventListener("visibilitychange", queueRefresh);
       void supabase.removeChannel(channel);
     };
-  }, [storeId, mode, delivery]);
+  }, [storeId, mode, delivery, seesRefunds]);
   const visibleGroups = (storeName ? groups : groups.slice(0, 1)).map((group) => ({ ...group, items: group.items.filter(item=>{
     if (!inMvpScope(item) || (mode === "food" && item.hideForFood) || (mode !== "food" && item.foodOnly) || (item.ownerOnly && themePermissions !== null)) return false;
     if (item.href && !canOpenDashboardPath(permissions, item.href)) return false;
@@ -254,8 +263,8 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     const open = openSection === group.label;
     const holdsActive = group.label === activeSection;
     const childId = `${place}-${group.label.replace(/[^\p{L}\p{N}]+/gu, "-")}`;
-    // A closed "Bán hàng" still shows that orders or tables are waiting.
-    const waiting = group.items.some((item) => item.href === "/dashboard/online-orders") ? (pendingOrders ?? 0) + (pendingTableOrders ?? 0) : 0;
+    // A closed "Bán hàng" still shows that orders, tables or refunds are waiting.
+    const waiting = group.items.some((item) => item.href === "/dashboard/online-orders") ? (pendingOrders ?? 0) + (pendingTableOrders ?? 0) + (dueRefunds ?? 0) : 0;
     return (
       <section className="merchant-nav-section" key={group.label} data-open={open} data-active={holdsActive}>
         <button type="button" className="admin-sidebar-link merchant-nav-parent" aria-expanded={open} aria-controls={childId}
@@ -287,8 +296,9 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
     const active = !item.href.includes("#") && (item === mobileAccountItem ? isActive("/dashboard/account") : isActive(item.href));
     const isOrders = item.href === "/dashboard/online-orders";
     const isTableOrders = item.href === "/dashboard/table-orders";
+    const isRefunds = item.href === "/dashboard/refunds";
     return (
-      <Link className={`admin-sidebar-link${active ? " active" : ""}${isOrders || isTableOrders ? " merchant-sidebar-orders-link" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => setMenuOpen(false)}>
+      <Link className={`admin-sidebar-link${active ? " active" : ""}${isOrders || isTableOrders || isRefunds ? " merchant-sidebar-orders-link" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => setMenuOpen(false)}>
         {icon}
         {item.label}
         {isOrders && (
@@ -300,6 +310,11 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
         {isTableOrders && (pendingTableOrders ?? 0) > 0 && (
           <span className="merchant-sidebar-order-badge" data-has-orders="true" aria-label={`${pendingTableOrders} bàn chưa thanh toán`}>
             {pendingTableOrders! > 9 ? "9+" : pendingTableOrders}
+          </span>
+        )}
+        {isRefunds && (dueRefunds ?? 0) > 0 && (
+          <span className="merchant-sidebar-order-badge" data-has-orders="true" aria-label={`${dueRefunds} đơn cần hoàn tiền`}>
+            {dueRefunds! > 9 ? "9+" : dueRefunds}
           </span>
         )}
       </Link>
