@@ -73,7 +73,7 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
               <tr key={row.id}>
                 <td><Link className="fi-link" href={`/dashboard/stock/issues/${row.id}`}>{row.code}</Link></td>
                 <td className="is-nowrap">{formatDay(row.issued_on)}</td>
-                <td><span className="fi-tag">{isIssueKind(row.kind) ? issueKinds[row.kind] : row.kind}</span></td>
+                <td><span className={`fi-tag${row.kind === "spoiled" || row.kind === "disposal" ? " st-loss-tag" : ""}`} title={row.kind === "spoiled" || row.kind === "disposal" ? "Tính là hao hụt" : undefined}>{isIssueKind(row.kind) ? issueKinds[row.kind] : row.kind}</span></td>
                 {showWarehouse && <td>{row.warehouse ?? "—"}</td>}
                 <td className="is-text">{row.reason}</td>
                 <td className="is-num">{row.lines}</td>

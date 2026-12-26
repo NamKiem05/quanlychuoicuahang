@@ -274,3 +274,69 @@
 /* Danh sách kho: cột tên kho đủ rộng để phần mô tả không vỡ từng chữ trên điện thoại. */
 .st-warehouse-table th:first-child,
 .st-warehouse-table td:first-child { min-width: 220px; }
+/* On a phone the list scrolls sideways; dish names keep a readable width instead of one word a line. */
+@media (max-width: 720px) {
+  .st-recipe-list th:first-child, .st-recipe-list td:first-child { min-width: 150px; }
+  .st-recipe-list th:nth-child(2), .st-recipe-list td:nth-child(2) { min-width: 140px; }
+}
+.st-recipe-finance { max-width: 760px; }
+/* Receipt page: quantity with its stock conversion, the price per stock unit, totals to the right. */
+.st-receipt-lines td b { font-weight: 650; }
+.st-receipt-lines .st-per { color: var(--fi-muted); font-size: 12px; }
+.st-receipt-foot { display: flex; justify-content: flex-end; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--fi-line); }
+@media (max-width: 720px) {
+  /* Document facts two by two on a phone instead of one long column. */
+  .st-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-receipt-lines th:first-child, .st-receipt-lines td:first-child { min-width: 130px; }
+}
+/* Issue page: the loss tag next to the kind, the reason across the facts. */
+.st-facts .st-kind-dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.st-kind-tag.st-kind-inline { margin: 0; }
+.fi-tag.st-loss-tag { background: #fef2f2; color: #b91c1c; }
+.st-facts .st-fact-wide { grid-column: 1 / -1; }
+.st-facts .st-fact-text { font-size: 14px; font-weight: 500; line-height: 1.5; white-space: pre-line; }
+.st-receipt-foot .st-totals .is-total { padding-top: 0; border-top: 0; }
+.st-receipt-foot .st-totals > div + .is-total { padding-top: 12px; border-top: 1px solid var(--fi-line); }
+/* Confirmed stock-take: three figures, the counted lines (moved ones first), the skipped ones folded. */
+.st-count-kpis.is-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.st-count-kpis.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.st-count-ok { color: #147c3b; font-weight: 600; }
+.st-count-skipped { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--fi-line); }
+.st-count-skipped > summary { width: fit-content; color: var(--fi-muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+.st-count-skipped ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 20px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.st-count-skipped li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--fi-line); }
+.st-count-skipped li small { color: var(--fi-muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .st-count-kpis.is-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .st-count-kpis .fi-kpi small { display: none; }
+}
+/* Transfer page: where the stock went, from one warehouse to the other. */
+.st-route { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; }
+.st-route > div { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--fi-line); border-radius: var(--ui-radius-card); }
+.st-route small { color: var(--fi-muted); font-size: 12px; font-weight: 600; }
+.st-route b { color: var(--fi-ink); font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.st-route-arrow { color: var(--ui-primary); font-size: 22px; font-weight: 700; }
+.st-route > div:last-child { border-color: var(--ui-primary-line); background: var(--ui-primary-soft); }
+
+/* Suppliers: search + active/all chips on one row, readable names and phone numbers. */
+.st-supplier-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; }
+.st-supplier-search { display: flex; flex: 1 1 320px; gap: 8px; max-width: 520px; }
+.st-supplier-search .fi-search { flex: 1 1 auto; }
+.st-supplier-name a { font-weight: 650; }
+.st-supplier-name small { display: block; margin-top: 2px; color: var(--fi-muted); font-size: 12px; }
+.st-nowrap { white-space: nowrap; }
+.st-muted { color: var(--fi-muted); font-weight: 500; }
+.st-supplier-table .st-per { color: var(--fi-muted); font-size: 12px; }
+@media (max-width: 720px) {
+  .st-supplier-search { max-width: none; }
+  .st-supplier-list { min-width: 640px; }
+  .st-supplier-name { min-width: 180px; }
+}
+.fi-kpis.st-supplier-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fi-kpis.st-supplier-kpis.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.st-supplier-kpis strong { white-space: nowrap; }
+@media (max-width: 720px) {
+  .fi-kpis.st-supplier-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-supplier-kpis:not(.is-two) > :last-child { grid-column: 1 / -1; }
+  .st-supplier-table { min-width: 440px; }
+}

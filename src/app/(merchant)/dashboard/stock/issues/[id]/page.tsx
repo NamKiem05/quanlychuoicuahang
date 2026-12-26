@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Toast from "@/components/ui/toast";
-import { formatQuantity, isIssueKind, issueKinds } from "@/lib/inventory";
+import { formatQuantity, formatUnitCost, isIssueKind, issueKinds } from "@/lib/inventory";
 import { requireStockPage, stockErrorText, stockFailure, stockNotices, uuidPattern } from "../../stock-data";
 import { Money, StockError, StockHeader, StockNotice, formatDay, formatTime, stockMessages } from "../../stock-ui";
 
@@ -27,6 +27,9 @@ export default async function IssuePage({ params, searchParams }: { params: Prom
   if (error || !data) return <StockError header={<StockHeader title="Phiếu xuất" active="/dashboard/stock/issues" back={back} description="" />} text={stockErrorText[stockFailure(error)]} />;
   const issue = data as Issue;
   const notice = messages[(query.message ?? "") as keyof typeof messages];
+  // Spoiled and disposed stock leaves without becoming the cost of a dish sold: shown as a loss, like in the form.
+  const loss = issue.kind === "spoiled" || issue.kind === "disposal";
+  const total = Number(issue.value ?? issue.lines.reduce((sum, line) => sum + Number(line.value ?? 0), 0));
   return (
     <main className="admin-content fi-page">
       <StockHeader title={`Phiếu xuất ${issue.code}`} active="/dashboard/stock/issues" back={back}
@@ -35,30 +38,42 @@ export default async function IssuePage({ params, searchParams }: { params: Prom
       {notice && <Toast message={notice.text} variant={notice.tone} />}
       <section className="fi-card" aria-label="Thông tin phiếu">
         <dl className="st-facts">
-          <div><dt>Loại xuất</dt><dd>{isIssueKind(issue.kind) ? issueKinds[issue.kind] : issue.kind}</dd></div>
+          <div><dt>Loại xuất</dt><dd className="st-kind-dd">{isIssueKind(issue.kind) ? issueKinds[issue.kind] : issue.kind}{loss && <span className="st-kind-tag st-kind-inline">Tính là hao hụt</span>}</dd></div>
           <div><dt>Ngày xuất</dt><dd>{formatDay(issue.issued_on)}</dd></div>
           <div><dt>Xuất từ kho</dt><dd>{issue.warehouse ?? "—"}</dd></div>
           <div><dt>Người xuất</dt><dd>{issue.created_by_name ?? "—"}<br /><small>{formatTime(issue.created_at)}</small></dd></div>
-          {issue.can_see_cost && <div><dt>Giá trị xuất</dt><dd><Money value={Number(issue.value ?? 0)} /></dd></div>}
+          <div className="st-fact-wide"><dt>Lý do</dt><dd className="st-fact-text">{issue.reason}</dd></div>
         </dl>
-        <p className="fi-note st-gap-top">Lý do: {issue.reason}</p>
       </section>
-      <section className="fi-card" aria-label="Nguyên liệu xuất">
-        <div className="fi-table-wrap"><table className="fi-table">
-          <thead><tr><th>Nguyên liệu</th><th className="is-num">Số lượng</th><th className="is-num">Quy ra tồn kho</th>
-            {issue.can_see_cost && <><th className="is-num">Giá vốn / đơn vị tồn</th><th className="is-num">Thành tiền</th></>}</tr></thead>
-          <tbody>{issue.lines.map((line, index) => (
-            <tr key={index}>
-              <td>{line.ingredient}<small>{line.code}</small></td>
-              <td className="is-num">{formatQuantity(line.quantity)} {line.unit_label}</td>
-              <td className="is-num">{formatQuantity(line.base_quantity)} {line.base_unit}</td>
-              {issue.can_see_cost && <>
-                <td className="is-num">{Number(line.unit_cost ?? 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} đ/{line.base_unit}</td>
-                <td className="is-num"><Money value={Number(line.value ?? 0)} /></td>
-              </>}
-            </tr>
-          ))}</tbody>
+      <section className="fi-card" aria-labelledby="st-issue-lines">
+        <h2 className="fi-card-title" id="st-issue-lines">Nguyên liệu xuất <small>{issue.lines.length} dòng</small></h2>
+        <div className="fi-table-wrap"><table className="fi-table st-receipt-lines">
+          <thead><tr><th>Nguyên liệu</th><th className="is-num">Số lượng</th>
+            {issue.can_see_cost && <><th className="is-num">Giá bình quân</th><th className="is-num">Thành tiền</th></>}</tr></thead>
+          <tbody>{issue.lines.map((line, index) => {
+            const converted = line.unit_label !== line.base_unit;
+            return (
+              <tr key={index}>
+                <td><b>{line.ingredient}</b><small>{line.code}</small></td>
+                <td className="is-num"><b>{formatQuantity(line.quantity)} {line.unit_label}</b>{converted && <small>= {formatQuantity(line.base_quantity)} {line.base_unit}</small>}</td>
+                {issue.can_see_cost && <>
+                  <td className="is-num">{line.unit_cost === null ? "—" : formatUnitCost(Number(line.unit_cost), line.base_unit)}</td>
+                  <td className="is-num"><b><Money value={Number(line.value ?? 0)} /></b></td>
+                </>}
+              </tr>
+            );
+          })}</tbody>
         </table></div>
+        {issue.can_see_cost && <>
+          <div className="st-receipt-foot">
+            <dl className="st-totals">
+              <div className="is-total"><dt>{loss ? "Giá trị hao hụt" : "Tổng giá trị xuất"}</dt><dd><Money value={total} /></dd></div>
+            </dl>
+          </div>
+          <p className="fi-note st-gap-top">Tính theo giá bình quân trong kho lúc xuất. {loss
+            ? "Nguyên liệu hỏng hoặc xuất hủy ra khỏi kho mà không thành giá vốn của món bán, nên là hao hụt của quán."
+            : "Giá bình quân của nguyên liệu không đổi sau khi xuất."}</p>
+        </>}
       </section>
     </main>
   );

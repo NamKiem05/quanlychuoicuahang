@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Toast from "@/components/ui/toast";
 import { vietnamDay } from "@/lib/finance";
-import { documentStatuses, formatQuantity, isDocumentStatus } from "@/lib/inventory";
+import { documentStatuses, formatQuantity, formatUnitCost, isDocumentStatus } from "@/lib/inventory";
 import ConfirmButton from "../../../finance/confirm-button";
 import { loadIngredientOptions, loadSupplierOptions, loadWarehouses, requireStockPage, warehouseChoices, stockErrorText, stockFailure, stockNotices, uuidPattern } from "../../stock-data";
 import { Money, StockError, StockHeader, StockNotice, formatDay, formatTime, stockMessages } from "../../stock-ui";
@@ -74,6 +74,11 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
   }
 
   const goods = receipt.lines.reduce((sum, line) => sum + Number(line.amount), 0);
+  const shippingFee = Number(receipt.shipping_fee) || 0;
+  // Columns only when the receipt uses them: the shipping share and the expiry date.
+  const showShipping = shippingFee > 0;
+  const showExpiry = receipt.lines.some((line) => line.expiry_date);
+  const total = Number(receipt.total ?? goods + shippingFee);
   return (
     <main className="admin-content fi-page">
       <StockHeader title={`Phiếu nhập ${receipt.code}`} active="/dashboard/stock/receipts" back={back} actions={actions}
@@ -91,26 +96,43 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
         </dl>
         {receipt.note && <p className="fi-note st-gap-top">{receipt.note}</p>}
       </section>
-      <section className="fi-card" aria-label="Nguyên liệu nhập">
-        <div className="fi-table-wrap"><table className="fi-table">
-          <thead><tr><th>Nguyên liệu</th><th className="is-num">Số lượng</th><th className="is-num">Quy ra tồn kho</th><th className="is-num">Đơn giá</th><th className="is-num">Thành tiền</th><th className="is-num">Phí vận chuyển</th><th>Hạn sử dụng</th></tr></thead>
-          <tbody>{receipt.lines.map((line) => (
-            <tr key={line.id}>
-              <td><Link className="fi-link" href={`/dashboard/stock/ingredients/${line.ingredient_id}`}>{line.ingredient}</Link><small>{line.code}</small></td>
-              <td className="is-num">{formatQuantity(line.quantity)} {line.unit_label}</td>
-              <td className="is-num">{formatQuantity(line.base_quantity)} {line.base_unit}</td>
-              <td className="is-num"><Money value={Number(line.unit_price)} /></td>
-              <td className="is-num"><Money value={Number(line.amount)} /></td>
-              <td className="is-num">{line.shipping === null ? "—" : <Money value={Number(line.shipping)} />}</td>
-              <td>{line.expiry_date ? formatDay(line.expiry_date) : <small>—</small>}</td>
-            </tr>
-          ))}</tbody>
-          <tfoot>
-            <tr><th colSpan={4}>Tiền hàng</th><td className="is-num"><Money value={goods} /></td><td colSpan={2} /></tr>
-            <tr><th colSpan={4}>Phí vận chuyển</th><td className="is-num"><Money value={Number(receipt.shipping_fee)} /></td><td colSpan={2} /></tr>
-            <tr><th colSpan={4}>Tổng cộng</th><td className="is-num"><b><Money value={Number(receipt.total ?? goods + Number(receipt.shipping_fee))} /></b></td><td colSpan={2} /></tr>
-          </tfoot>
+      <section className="fi-card" aria-labelledby="st-receipt-lines">
+        <h2 className="fi-card-title" id="st-receipt-lines">Nguyên liệu nhập <small>{receipt.lines.length} dòng</small></h2>
+        <div className="fi-table-wrap"><table className="fi-table st-receipt-lines">
+          <thead><tr>
+            <th>Nguyên liệu</th><th className="is-num">Số lượng</th><th className="is-num">Đơn giá</th>
+            {showShipping && <th className="is-num">Phí vận chuyển</th>}
+            {showExpiry && <th>Hạn sử dụng</th>}
+            <th className="is-num">Thành tiền</th>
+          </tr></thead>
+          <tbody>{receipt.lines.map((line) => {
+            const base = Number(line.base_quantity);
+            // What one stock unit costs after this receipt's share of the shipping: the price that reaches the dish cost.
+            const landed = base > 0 ? (Number(line.amount) + Number(line.shipping ?? 0)) / base : null;
+            const converted = line.unit === "purchase" && line.unit_label !== line.base_unit;
+            return (
+              <tr key={line.id}>
+                <td><Link className="fi-link" href={`/dashboard/stock/ingredients/${line.ingredient_id}`}>{line.ingredient}</Link><small>{line.code}</small></td>
+                <td className="is-num"><b>{formatQuantity(line.quantity)} {line.unit_label}</b>{converted && <small>= {formatQuantity(base)} {line.base_unit}</small>}</td>
+                <td className="is-num"><Money value={Number(line.unit_price)} /><span className="st-per"> /{line.unit_label}</span>
+                  {landed !== null && converted && <small>{formatUnitCost(landed, line.base_unit)}</small>}</td>
+                {showShipping && <td className="is-num">{line.shipping === null ? "—" : <Money value={Number(line.shipping)} />}</td>}
+                {showExpiry && <td>{line.expiry_date ? formatDay(line.expiry_date) : <small>—</small>}</td>}
+                <td className="is-num"><b><Money value={Number(line.amount)} /></b></td>
+              </tr>
+            );
+          })}</tbody>
         </table></div>
+        <div className="st-receipt-foot">
+          <dl className="st-totals">
+            <div><dt>Tiền hàng</dt><dd><Money value={goods} /></dd></div>
+            {showShipping && <div><dt>Phí vận chuyển</dt><dd><Money value={shippingFee} /></dd></div>}
+            <div className="is-total"><dt>Tổng cộng</dt><dd><Money value={total} /></dd></div>
+          </dl>
+        </div>
+        {showShipping && <p className="fi-note st-gap-top">{draft
+          ? "Khi xác nhận, phí vận chuyển được chia vào từng nguyên liệu theo thành tiền và tính vào giá vốn."
+          : "Phí vận chuyển được chia vào từng nguyên liệu theo thành tiền, nên giá trên mỗi đơn vị tồn kho đã gồm phí này."}</p>}
       </section>
     </main>
   );
