@@ -41,7 +41,9 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
   const query = await searchParams;
   const view = query.view === "preps" ? "preps" : "dishes";
   const notice = messages[(query.message ?? "") as keyof typeof messages];
-  const description = "Định lượng nguyên liệu cho một phần mỗi món và cho từng mẻ bán thành phẩm. Giá vốn món tính từ giá bình quân của nguyên liệu trong kho.";
+  const description = view === "preps"
+    ? "Nước dùng, nước sốt… nấu theo mẻ. Ghi công thức một lần rồi dùng lại trong công thức món."
+    : "Ghi mỗi món dùng bao nhiêu nguyên liệu cho một phần. Giá vốn của món chỉ tính từ công thức này và giá nhập kho.";
 
   const [{ data, error }, recipeOptions] = await Promise.all([
     supabase.rpc("inventory_recipes_overview", { p_store: store.id }),
@@ -76,41 +78,47 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
       {view === "dishes" ? (
         <section className="fi-card" aria-label="Công thức từng món">
           <div className="fi-tools">
-            <p className="fi-note">{withRecipe}/{dishes.length} món đã có công thức.</p>
+            <p className="fi-note"><b>{withRecipe}/{dishes.length}</b> món đã có công thức. Bấm tên món để xem hoặc sửa.</p>
             <div className="fi-chips" role="group" aria-label="Lọc món">
               <Link className="fi-chip" href="/dashboard/stock/recipes" aria-current={query.filter !== "missing" ? "true" : undefined}>Tất cả <span>{dishes.length}</span></Link>
               <Link className="fi-chip" href="/dashboard/stock/recipes?filter=missing" aria-current={query.filter === "missing" ? "true" : undefined}>Chưa có công thức <span>{dishes.length - withRecipe}</span></Link>
             </div>
           </div>
           {shown.length ? (
-            <div className="fi-table-wrap"><table className="fi-table">
+            <div className="fi-table-wrap"><table className="fi-table st-recipe-list">
               <thead><tr><th>Món</th><th>Công thức</th>
-                {canSeeCost && <><th className="is-num">Giá bán</th><th className="is-num">Giá vốn công thức</th><th className="is-num">Tỷ lệ giá vốn</th><th>Giá vốn ở Tài chính</th></>}
+                {canSeeCost && <><th className="is-num">Giá bán</th><th className="is-num">Giá vốn 1 phần</th><th className="is-num">Tỷ lệ giá vốn</th></>}
               </tr></thead>
               <tbody>{shown.flatMap((dish, index) => {
                 const selling = dishUnitMargin(Number(dish.price_vnd), dish.sale_price_vnd === null ? null : Number(dish.sale_price_vnd), null).selling;
-                const cost = dish.recipe_cost === null || dish.missing ? null : Math.round(Number(dish.recipe_cost));
+                // The dish cost is its recipe's (202612260008): none until every line has a price.
+                const cost = !dish.recipe_id || dish.recipe_cost === null || Number(dish.missing) > 0 ? null : Math.round(Number(dish.recipe_cost));
                 const percent = foodCostPercent(cost, selling);
                 const level = foodCostLevel(percent);
                 const heading = index === 0 || shown[index - 1].category !== dish.category;
                 return [
-                  heading ? <tr key={`c-${dish.product_id}`} className="fi-group-row"><th colSpan={canSeeCost ? 6 : 2}>{dish.category ?? "Chưa phân loại"}</th></tr> : null,
+                  heading ? <tr key={`c-${dish.product_id}`} className="fi-group-row"><th colSpan={canSeeCost ? 5 : 2}>{dish.category ?? "Chưa phân loại"}</th></tr> : null,
                   <tr key={dish.product_id}>
                     <td><Link className="fi-link" href={`/dashboard/stock/recipes/dishes/${dish.product_id}`}>{dish.name}</Link>{dish.status !== "active" && <small>Nháp</small>}</td>
                     <td>{dish.recipe_id ? <>{dish.lines} nguyên liệu{Number(dish.missing) > 0 && canSeeCost && <small className="st-diff-minus">Thiếu giá {dish.missing} dòng</small>}
-                      <small>Phiên bản {dish.version} · {formatTime(dish.updated_at)}</small></> : <small>Chưa có</small>}</td>
+                      <small>Phiên bản {dish.version} · {formatTime(dish.updated_at)}</small></>
+                      : <Link className="fi-link st-add-recipe" href={`/dashboard/stock/recipes/dishes/${dish.product_id}?add=1`} aria-label={`Tạo công thức cho ${dish.name}`}>+ Tạo công thức</Link>}</td>
                     {canSeeCost && <>
                       <td className="is-num"><Money value={selling} /></td>
-                      <td className="is-num">{cost === null ? "—" : <Money value={cost} />}</td>
+                      <td className="is-num">{cost === null ? "—" : <Money value={cost} />}
+                        {Number(dish.missing) > 0 && dish.recipe_id ? <small className="st-cost-warn">Thiếu giá nguyên liệu</small> : !dish.recipe_id && <small>Chưa có công thức</small>}</td>
                       <td className="is-num">{percent === null ? "—" : <span className={`st-food-cost is-${level}`}>{percent.toLocaleString("vi-VN")}%<small>{level ? levelText[level] : ""}</small></span>}</td>
-                      <td>{dish.method === "recipe" ? <span className="fi-tag">Theo công thức</span>
-                        : dish.unit_cost_vnd !== null ? <>Nhập tay <Money value={Number(dish.unit_cost_vnd)} /></> : <small>Chưa có</small>}</td>
                     </>}
                   </tr>,
                 ];
               })}</tbody>
             </table></div>
-          ) : (
+          ) : null}
+          {shown.length > 0 && canSeeCost && <p className="fi-note st-recipe-legend">
+            <b>Giá vốn 1 phần</b> chỉ tính từ công thức và giá nhập nguyên liệu. Món chưa có công thức, hoặc còn nguyên liệu chưa có giá, thì chưa có giá vốn và báo cáo lợi nhuận sẽ cảnh báo.
+            {" "}<b>Tỷ lệ giá vốn</b> = giá vốn ÷ giá bán. Quán ăn thường giữ dưới 35%; từ 40% là Cao.
+          </p>}
+          {shown.length ? null : (
             <div className="fi-empty">{dishes.length ? <><b>Món nào cũng đã có công thức</b><p>Mở từng món để xem hoặc sửa định lượng.</p></>
               : <><b>Quán chưa có món nào</b><p>Thêm món vào thực đơn trước, rồi quay lại ghi công thức.</p><Link className="fi-button" href="/dashboard/menu">Đến thực đơn</Link></>}</div>
           )}

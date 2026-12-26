@@ -220,6 +220,10 @@
 .st-food-cost.is-ok { color: #147c3b; }
 .st-food-cost.is-watch { color: #af5109; }
 .st-food-cost.is-high { color: #b91c1c; }
+/* Recipe list: one cost per dish, a note when the profit report still uses another one. */
+.fi-table td small.st-cost-warn { color: #af5109; font-weight: 600; }
+.fi-link.st-add-recipe { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.st-recipe-legend { margin-top: 12px; max-width: 760px; }
 .st-recipe-lines .st-col-waste { width: 104px; min-width: 88px; }
 .st-recipe-table tfoot :is(th, td) { border-bottom: 0; background: transparent; }
 .st-recipe-table tfoot th { color: var(--fi-ink); font-weight: 700; text-align: right; }
