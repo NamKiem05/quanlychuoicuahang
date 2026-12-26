@@ -68,8 +68,6 @@
 .oo-request p { display: flex; align-items: flex-start; gap: 6px; margin: 0; }
 .oo-request svg { width: 15px; height: 15px; margin-top: 1px; }
 .oo-request > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.oo-money-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: #8a5310; font-size: 13px; font-weight: 600; }
-.oo-money-note svg { width: 15px; height: 15px; margin-top: 1px; }
 /* Who delivers a delivery (202612260003): one panel; the owner or a manager opens the carrier dialog from it. */
 .oo-carrier { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--to-line); }
 /* The carrier's picture (uploaded, else Google/Facebook, else the initial), round like the dialog. */

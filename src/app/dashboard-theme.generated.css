@@ -302,7 +302,6 @@ html[data-theme="dark"] .admin-platform-shell .oo-tag.is-payment[data-method=cas
 html[data-theme="dark"] .admin-platform-shell .oo-paid[data-state=awaiting] { background: #463414; color: #f6bf95; }
 html[data-theme="dark"] .admin-platform-shell .oo-paid[data-state=unpaid] { background: #401616; color: #e88e8e; }
 html[data-theme="dark"] .admin-platform-shell .oo-request { background: #443014; color: #f7daab; }
-html[data-theme="dark"] .admin-platform-shell .oo-money-note { color: #f5d1a5; }
 html[data-theme="dark"] .admin-platform-shell .oo-carrier-state[data-state=offered] { color: #f6bf95; }
 html[data-theme="dark"] .admin-platform-shell .oo-carrier-state[data-state=on-the-way] { color: #abf1c5; }
 html[data-theme="dark"] .admin-platform-shell .oo-card .order-details-trigger { background: #111b2c; }

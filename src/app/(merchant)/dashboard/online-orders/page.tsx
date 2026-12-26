@@ -8,7 +8,7 @@ import { toastVariantForMessage } from "@/lib/toast";
 import { canConfirmOrderBankTransfer } from "@/lib/order-processing";
 import { splitItemOptions } from "@/lib/kitchen-ticket";
 import { canMoveOrder, deliveryHeldByOther, deliversOnly, isStaffRole, managesDeliveries, staffRoleLabels, type OrderActor } from "@/lib/store-permissions";
-import { confirmBankTransfer, decideOrderCancellation, recordOrderRefund, updateOrderStatus } from "../actions";
+import { confirmBankTransfer, decideOrderCancellation, updateOrderStatus } from "../actions";
 import { dashboardMessages, formatPrice, getStoreMode, requireDashboardPage } from "../data";
 import OrderDetailActions, { UnfulfilledCancelForm } from "../orders/order-actions-menu";
 import OrderDetailBody from "../orders/order-detail-body";
@@ -51,8 +51,8 @@ const time = (value: string) => new Date(value).toLocaleTimeString("vi-VN", { ti
 
 /*
  * Online orders still to process (delivery and pickup; dine-in rounds live on /dashboard/table-orders),
- * in three columns by stage, plus orders whose money still needs a step (a transfer to confirm, a
- * refund to record). Every action goes through the same server actions and database checks as before.
+ * in three columns by stage, plus finished orders whose transfer is still to confirm. Refunds of
+ * cancelled transfers are handled on /dashboard/refunds only (decided 2026-12-27). Every action goes through the same server actions and database checks as before.
  */
 export default async function OnlineOrdersPage({ searchParams }: { searchParams: Promise<{ message?: string; detail?: string }> }) {
   const [{ supabase, userId, store, membership, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/online-orders"), searchParams]);
@@ -72,10 +72,10 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
     supabase.from("orders").select(orderColumns).eq("store_id", store.id)
       .in("fulfillment", delivery ? ["delivery"] : onlineFulfillments).in("status", delivery ? ["ready", "out_for_delivery"] : activeStatuses)
       .order("created_at").limit(300),
-    // Finished orders whose transfer is still unconfirmed, or cancelled after a paid transfer (refund).
+    // Finished orders whose transfer is still unconfirmed.
     supabase.from("orders").select(orderColumns).eq("store_id", store.id)
       .in("fulfillment", onlineFulfillments).eq("payment_method", "bank_transfer")
-      .or("and(status.eq.completed,payment_status.eq.awaiting_payment),and(status.in.(cancelled,rejected),payment_status.eq.paid)")
+      .eq("status", "completed").eq("payment_status", "awaiting_payment")
       .order("created_at").limit(100),
     // Names of the members who deliver: shown on orders on their way and in the reassign menu.
     supabase.rpc("store_delivery_staff", { p_store_id: store.id }),
@@ -97,10 +97,8 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
     role: member.staff_role === "owner" ? "Chủ cửa hàng" : isStaffRole(member.staff_role) ? staffRoleLabels[member.staff_role] : "Nhân viên",
     load: active.filter((order) => order.fulfillment === "delivery" && order.delivery_assignee_id === member.user_id).length,
   }));
-  const moneyCandidates = delivery ? [] : (moneyResult.data ?? []) as OrderRow[];
-  const details = await loadOrderDetails(supabase, store.id, [...active, ...moneyCandidates]);
-  // A refund already recorded leaves the board; if refunds cannot be read, the order stays visible.
-  const money = moneyCandidates.filter((order) => !details.refundsByOrder.get(order.id)?.refunded_at);
+  const money = delivery ? [] : (moneyResult.data ?? []) as OrderRow[];
+  const details = await loadOrderDetails(supabase, store.id, [...active, ...money]);
 
   // Deliveries chosen for this member and not answered yet: the oldest opens as a dialog (Hủy / Nhận đơn).
   const offers = active.filter((order) => order.fulfillment === "delivery" && order.delivery_assignee_id === userId && !order.delivery_accepted_at);
@@ -124,7 +122,6 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
   function card(order: OrderRow) {
     const items = details.itemsByOrder.get(order.id) ?? [];
     const cancellationPending = order.cancellation_request_status === "pending";
-    const refund = details.refundsByOrder.get(order.id);
     const canConfirmTransfer = canConfirmOrderBankTransfer(order);
     // A delivery waiting or on its way has a carrier, chosen by the owner or a manager (202612260003).
     const forDelivery = order.fulfillment === "delivery" && ["ready", "out_for_delivery"].includes(order.status);
@@ -186,7 +183,6 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
             <button type="submit" className="to-button">Từ chối yêu cầu</button></form>
         </div>}
       </div>}
-      {refund && !refund.refunded_at && <p className="oo-money-note"><Icon name="cash" /> Khách đã chuyển {formatPrice(Number(order.total_vnd))}, cần hoàn tiền{owner ? "." : " (chủ cửa hàng ghi nhận)."} <Link href="/dashboard/refunds">Mở trang Hoàn tiền</Link></p>}
       {/* The total on its own row (label left, amount right), then every action on one row below. */}
       <p className="oo-total"><span>Tổng</span>
         <span className="oo-paid" data-state={order.payment_status === "paid" ? "paid" : order.payment_status === "awaiting_payment" ? "awaiting" : "unpaid"}>{order.payment_status === "paid" ? "Đã thanh toán" : order.payment_status === "awaiting_payment" ? "Chờ xác nhận" : "Chưa thanh toán"}</span>
@@ -195,15 +191,13 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
         {kitchen && <a className="to-icon-button" href={`/dashboard/orders/${order.id}/document?type=kitchen&autoprint=1`} target="_blank" rel="noopener" title="In phiếu bếp" aria-label={`In phiếu bếp ${order.public_code}`}><Icon name="print" /></a>}
         <OrderDetailsModal orderCode={order.public_code} subtitle={`${order.customer_name} · ${createdAt}`} variant="admin" triggerLabel={<><Icon name="list" /><span className="oo-details-text">Chi tiết</span></>} openOnLoad={query.detail === order.id}>
           <OrderDetailBody order={order} details={details} food={food} history={!carrierView} actions={!carrierView && <OrderDetailActions food={food} orderId={order.id} orderCode={order.public_code} status={order.status} fulfillment={order.fulfillment} paymentMethod={order.payment_method} paymentStatus={order.payment_status}
-            cancellationPending={cancellationPending} canConfirmTransfer={canConfirmTransfer} canRefund={Boolean(refund && !refund.refunded_at && !details.refundsError)} owner={owner} permissions={permissions}
+            cancellationPending={cancellationPending} canConfirmTransfer={canConfirmTransfer} canRefund={false} owner={owner} permissions={permissions}
             deliveryAssigneeId={order.delivery_assignee_id} deliveryAssigneeDelivers={held.delivery_assignee_delivers} deliveryAcceptedAt={order.delivery_accepted_at} actor={actor} />} />
         </OrderDetailsModal>
         {canProcess && order.status === "pending" && !cancellationPending && <form action={updateOrderStatus}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="status" value="rejected" />
           <ConfirmSubmit className="to-button is-quiet" message={`Từ chối đơn ${order.public_code}?`}>Từ chối</ConfirmSubmit></form>}
         {canCollect && canConfirmTransfer && <form action={confirmBankTransfer}><input type="hidden" name="order_id" value={order.id} />
           <ConfirmSubmit className="to-button" message={`Đã nhận ${formatPrice(Number(order.total_vnd))} chuyển khoản cho đơn ${order.public_code}?`}>Đã nhận tiền</ConfirmSubmit></form>}
-        {refund && !refund.refunded_at && owner && !details.refundsError && <form action={recordOrderRefund}><input type="hidden" name="order_id" value={order.id} />
-          <ConfirmSubmit className="to-button is-primary" message="Chỉ ghi nhận sau khi đã hoàn tiền cho khách. Xác nhận đã hoàn tiền?">Đã hoàn tiền</ConfirmSubmit></form>}
         {step && !carrierHere && <form action={updateOrderStatus}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="status" value={step.status} />
           <PendingSubmit className="to-button is-primary">{step.label}</PendingSubmit></form>}
         {cashForCashier && <small className="oo-hint">Thu ngân thu tiền rồi hoàn tất đơn.</small>}
@@ -254,7 +248,6 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
           <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="bag" /></span>Chờ giao / chờ lấy</dt><dd>{columnCount("handover")}</dd></div>
           <div className="to-stat" data-tone={money.length + cancellationRequests > 0 ? "warn" : undefined}><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="alert" /></span>Yêu cầu hủy · việc về tiền</dt><dd>{cancellationRequests} · {money.length}</dd></div>
         </dl>}
-        {details.refundsError && <p className="to-alert" role="alert">Chưa tải được thông tin hoàn tiền; đơn chờ hoàn tiền có thể hiện chưa đúng. Hãy tải lại trang.</p>}
 
         {active.length === 0 && money.length === 0
           ? <div className="to-empty">
@@ -284,7 +277,7 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
               </div>
             </div>
             {money.length > 0 && <section className="oo-column oo-money" aria-label="Cần xử lý tiền">
-              <header className="oo-column-head"><h2>Cần xử lý tiền</h2><span className="oo-count">{money.length}</span><small>Xác nhận chuyển khoản hoặc ghi nhận đã hoàn tiền</small></header>
+              <header className="oo-column-head"><h2>Cần xử lý tiền</h2><span className="oo-count">{money.length}</span><small>Đơn đã xong nhưng chưa xác nhận nhận tiền chuyển khoản</small></header>
               <ol className="oo-list oo-money-list">{money.map(card)}</ol>
             </section>}
           </>}
