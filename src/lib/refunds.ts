@@ -1,4 +1,5 @@
 import { csvCell } from "./customers.ts";
+import { bankShortName, maskedAccount } from "./refund-account.ts";
 
 /** One row of store_refunds (202612260006). */
 export type RefundRow = {
@@ -15,6 +16,11 @@ export type RefundRow = {
   recorded_by_name: string | null;
   reference: string | null;
   note: string | null;
+  /** Refund account the guest gave (202612270001); the full number only to the owner while due. */
+  account_holder?: string | null;
+  account_bank_code?: string | null;
+  account_number?: string | null;
+  account_last4?: string | null;
   total_count: number;
   total_amount_vnd: number;
 };
@@ -66,14 +72,20 @@ export function readRefundFilters(query: Record<string, string | string[] | unde
   return { tab, from, to, page, error };
 }
 
+/** "NGUYEN VAN A · Vietcombank · •••• 1234", or empty when the guest gave no account. */
+export function refundAccountText(row: Pick<RefundRow, "account_holder" | "account_bank_code" | "account_last4">) {
+  if (!row.account_holder || !row.account_bank_code || !row.account_last4) return "";
+  return `${row.account_holder} · ${bankShortName(row.account_bank_code)} · ${maskedAccount(row.account_last4)}`;
+}
+
 const csvTime = (iso: string) => new Date(iso).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
 
 /** Recorded refunds as CSV for Excel (UTF-8 with BOM, CRLF lines). */
 export function refundsCsv(rows: readonly RefundRow[]) {
-  const header = ["Thời gian ghi nhận", "Mã đơn", "Loại", "Khách", "Số điện thoại", "Tổng đơn (VND)", "Đã hoàn (VND)", "Mã giao dịch", "Ghi chú / lý do", "Người ghi"];
+  const header = ["Thời gian ghi nhận", "Mã đơn", "Loại", "Khách", "Số điện thoại", "Tổng đơn (VND)", "Đã hoàn (VND)", "Tài khoản nhận", "Mã giao dịch", "Ghi chú / lý do", "Người ghi"];
   const lines = rows.map((row) => [
     csvTime(row.happened_at), row.public_code, row.kind === "cancelled" ? "Đơn hủy, hoàn toàn bộ" : "Sau khi hoàn tất",
-    row.customer_name ?? "", row.customer_phone ?? "", row.total_vnd, row.amount_vnd, row.reference ?? "", row.note ?? "", row.recorded_by_name ?? "",
+    row.customer_name ?? "", row.customer_phone ?? "", row.total_vnd, row.amount_vnd, refundAccountText(row), row.reference ?? "", row.note ?? "", row.recorded_by_name ?? "",
   ].map(csvCell).join(","));
   return `\uFEFF${[header.map(csvCell).join(","), ...lines].join("\r\n")}\r\n`;
 }

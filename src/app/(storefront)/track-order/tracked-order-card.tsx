@@ -5,6 +5,7 @@ import "../../../components/retail/order-ready-estimate.css";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { isRefundableOrder } from "@/lib/order-refunds";
+import RefundAccountBox, { RefundAccountFields, readRefundAccount, refundAccountFailure } from "@/components/storefront/refund-account";
 import BankTransferQr, { type BankTransferDetails } from "@/components/retail/bank-transfer-qr";
 import { featureEnabled } from "@/lib/mvp-features";
 import StoreOrderReviews from "@/components/storefront/store-order-reviews";
@@ -131,14 +132,19 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
   const [isSubmittingCancellation, setIsSubmittingCancellation] = useState(false);
   const [cancellationError, setCancellationError] = useState("");
   const refundStatus = orderRefundStatus(order);
+  // A paid transfer is cancelled only with the account to send the money back to (202612270001).
+  const paidTransfer = order.payment_method === "bank_transfer" && order.payment_status === "paid" && Number(order.total_vnd) > 0;
 
   async function cancelOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setCancellationError("");
     if (!phone) return;
 
-    setIsSubmittingCancellation(true);
     const formData = new FormData(event.currentTarget);
+    const read = paidTransfer ? readRefundAccount(formData) : null;
+    if (read && "error" in read) { setCancellationError(read.error); return; }
+    const account = read && "value" in read ? read.value : null;
+    setIsSubmittingCancellation(true);
     try {
       // Only while the store has not confirmed the order; afterwards the guest calls the store (202612090001).
       const reason = String(formData.get("reason") ?? "").trim();
@@ -146,13 +152,16 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
         requested_public_code: order.public_code,
         requested_customer_phone: phone,
         requested_reason: reason,
+        requested_holder_name: account?.holder ?? null,
+        requested_account_number: account?.account ?? null,
+        requested_bank_code: account?.bank ?? null,
       });
       const response = data as { status?: string; cancelled_at?: string | null } | null;
 
       if (error || response?.status !== "cancelled") {
         setCancellationError(error?.message.includes("cancellation unavailable")
           ? "Cửa hàng đã nhận đơn nên bạn không thể tự hủy. Hãy liên hệ cửa hàng nếu cần hủy."
-          : "Chưa hủy được đơn. Hãy tải lại đơn rồi thử lại.");
+          : error?.message.includes("refund account") ? refundAccountFailure(error.message) : "Chưa hủy được đơn. Hãy tải lại đơn rồi thử lại.");
         return;
       }
 
@@ -203,6 +212,10 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
       </div>}
       {order.status === "pending" && <form className="tracked-cancel-form" onSubmit={cancelOrder}>
         <label>Lý do hủy đơn<textarea name="reason" rows={2} minLength={5} maxLength={500} required placeholder="Cho cửa hàng biết lý do bạn muốn hủy đơn" /></label>
+        {paidTransfer && <div className="refund-acc-dialog-part">
+          <b>Bạn đã chuyển khoản, hãy nhập tài khoản để nhận lại {formatOrderPrice(order.total_vnd)}</b>
+          <RefundAccountFields />
+        </div>}
         <small>Cửa hàng chưa nhận đơn nên đơn sẽ được hủy ngay.</small>
         <button className="secondary-submit" type="submit" disabled={isSubmittingCancellation}>{isSubmittingCancellation ? "Đang hủy..." : "Hủy đơn"}</button>
       </form>}
@@ -245,6 +258,7 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
                 reference: order.payment_reference,
               } satisfies BankTransferDetails} />
             )}
+          {refundStatus && <RefundAccountBox code={order.public_code} phone={phone} refunded={refundStatus === "refunded"} />}
           {refundStatus === "pending" && <p className="payment-confirmed-note">Cửa hàng đang chờ xử lý hoàn <strong>{formatOrderPrice(order.total_vnd)}</strong> cho bạn.</p>}
           {refundStatus === "refunded" && order.refunded_at && order.refund_amount_vnd != null && (
             <p className="payment-confirmed-note">Cửa hàng xác nhận đã hoàn <strong>{formatOrderPrice(order.refund_amount_vnd)}</strong> lúc <time dateTime={order.refunded_at}>{new Date(order.refunded_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time>.</p>

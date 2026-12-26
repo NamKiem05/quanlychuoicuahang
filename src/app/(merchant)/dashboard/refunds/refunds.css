@@ -71,3 +71,21 @@
   .rf-dialog footer { flex-direction: column-reverse; }
   .rf-dialog footer .ui-btn { width: 100%; }
 }
+
+/* Refund account the guest gave (202612270001). */
+.rf-table .rf-account { display: block; margin-top: 4px; color: var(--ui-text-2); font-size: 12.5px; letter-spacing: .01em; }
+.rf-table .rf-account.is-missing { color: var(--ui-warning); }
+.rf-dialog-qr { display: grid; gap: 10px; }
+.rf-dialog-qr > b { color: var(--ui-ink); font-size: 13.5px; }
+.rf-dialog-missing { margin: 0; padding: 12px 14px; border-radius: var(--ui-radius-control); background: var(--ui-warning-soft); color: var(--ui-ink); font-size: 13.5px; line-height: 1.5; }
+.rf-dialog-missing a { color: var(--ui-link); font-weight: 600; }
+/* The QR stays dark on white in both themes so every banking app can read it. */
+.rf-dialog .bank-transfer-box { width: auto; margin: 0; padding: 16px; gap: 12px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
+.rf-dialog .bank-transfer-qr svg { width: 200px; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 4px; background: #fff; }
+.rf-dialog .bank-transfer-details { width: 100%; gap: 4px; color: var(--ui-ink); font-size: 14px; }
+.rf-dialog .bank-transfer-details > b { color: var(--ui-heading); font-size: 15px; }
+.rf-dialog .bank-transfer-details > span { color: var(--ui-text-2); }
+.rf-dialog .bank-transfer-details code { color: var(--ui-ink); font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.rf-dialog .bank-transfer-details > div { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--ui-line); color: var(--ui-text-2); font-size: 13.5px; }
+.rf-dialog .bank-transfer-details > div strong { color: var(--ui-heading); font-size: 18px; }
+.rf-dialog .bank-transfer-hint { margin: 0; color: var(--ui-text-2); font-size: 12.5px; line-height: 1.5; text-align: center; }

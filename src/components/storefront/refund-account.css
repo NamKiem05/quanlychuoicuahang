@@ -1,0 +1,32 @@
+/* Refund account of a guest (202612270001): inside the cancel dialog and on a cancelled, paid order. */
+.refund-acc-fields { display: grid; gap: 12px; }
+.refund-acc-fields label, .sf-cancel-dialog .refund-acc-fields label { display: grid; gap: 6px; padding: 0; border: 0; font-size: 14px; font-weight: 700; cursor: default; }
+
+.refund-acc-fields input,
+.refund-acc-fields select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--storefront-line, #dfe4ea); border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 500; }
+.refund-acc-fields input[name="refund_holder"] { letter-spacing: .02em; text-transform: uppercase; }
+.refund-acc-fields input:focus-visible,
+.refund-acc-fields select:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 1px; }
+.refund-acc-fields small { color: var(--storefront-muted, #64748b); font-size: 12.5px; font-weight: 500; }
+
+.refund-acc-form,
+.refund-acc-saved { display: grid; gap: 10px; margin-top: 12px; padding: 14px; border: 1px solid var(--storefront-line, #dfe4ea); border-radius: 12px; background: #fff; }
+.refund-acc-form > b { font-size: 15px; }
+.refund-acc-form > p { margin: -4px 0 0; color: var(--storefront-muted, #64748b); font-size: 13.5px; line-height: 1.5; }
+.refund-acc-form .order-error { margin: 0; }
+.refund-acc-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.refund-acc-actions button,
+.refund-acc-saved button { min-height: 42px; padding: 0 16px; border: 1px solid var(--storefront-line, #dfe4ea); border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+.refund-acc-actions .is-primary { border-color: var(--accent, #2563eb); background: var(--accent, #2563eb); color: #fff; }
+.refund-acc-actions .is-primary:disabled { opacity: .55; cursor: default; }
+.refund-acc-saved { gap: 2px; background: var(--theme-soft, #f1f5f9); }
+.refund-acc-saved > span { color: var(--storefront-muted, #64748b); font-size: 12.5px; font-weight: 600; }
+.refund-acc-saved > b { font-size: 15px; letter-spacing: .02em; }
+.refund-acc-saved > small { color: var(--storefront-muted, #64748b); font-size: 13.5px; }
+.refund-acc-saved button { justify-self: start; min-height: 36px; margin-top: 8px; padding: 0 12px; font-size: 13.5px; }
+
+/* The cancel dialog scrolls when the account fields make it taller than a phone screen. */
+.sf-cancel-dialog { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.refund-acc-dialog-part { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--storefront-line, #dfe4ea); }
+.refund-acc-dialog-part > b { font-size: 14px; }
+.tracked-cancel-form .refund-acc-dialog-part { align-self: stretch; }

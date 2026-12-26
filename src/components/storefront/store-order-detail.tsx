@@ -3,6 +3,8 @@
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
+import RefundAccountBox, { RefundAccountFields, readRefundAccount, refundAccountFailure } from "@/components/storefront/refund-account";
+import type { RefundAccountInput } from "@/lib/refund-account";
 import BankTransferQr, { type BankTransferDetails } from "@/components/retail/bank-transfer-qr";
 import StoreOrderReviews from "@/components/storefront/store-order-reviews";
 import { featureEnabled } from "@/lib/mvp-features";
@@ -124,6 +126,8 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
   const subtotal = order.items.reduce((sum, item) => sum + item.unit_price_vnd * item.quantity, 0);
   const refundStatus = orderRefundStatus(order);
   const canCancel = canGuestCancel(order);
+  // A paid transfer is cancelled only with the account to send the money back to (202612270001).
+  const paidTransfer = order.payment_method === "bank_transfer" && order.payment_status === "paid" && Number(order.total_vnd) > 0;
   const callStore = store.phone ? `tel:${store.phone.replace(/[^0-9+]/g, "")}` : null;
   const tone = closed ? "is-closed" : order.status === "completed" ? "is-done" : "is-live";
 
@@ -141,22 +145,29 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
       setCancelError(reason === otherReason ? "Hãy viết lý do (ít nhất 5 ký tự)." : "Hãy chọn một lý do.");
       return;
     }
+    let account: RefundAccountInput | null = null;
+    if (paidTransfer) {
+      const read = readRefundAccount(formData);
+      if ("error" in read) { setCancelError(read.error); return; }
+      account = read.value;
+    }
     setCancelError("");
     setCancelling(true);
-    await cancelNow(text);
+    await cancelNow(text, account);
   }
 
-  async function cancelNow(text: string) {
+  async function cancelNow(text: string, account: RefundAccountInput | null) {
     try {
       const { data, error } = await supabase.rpc("guest_cancel_order", {
         requested_public_code: order.public_code, requested_customer_phone: phone, requested_reason: text,
+        requested_holder_name: account?.holder ?? null, requested_account_number: account?.account ?? null, requested_bank_code: account?.bank ?? null,
       });
       const response = data as { status?: string; cancelled_at?: string | null } | null;
       if (error || response?.status !== "cancelled") {
         const detail = error?.message ?? "";
         setCancelError(detail.includes("cancellation unavailable")
           ? `Cửa hàng vừa nhận đơn nên bạn không thể tự hủy nữa.${store.phone ? ` Hãy gọi quán ${store.phone} nếu cần hủy.` : ""}`
-          : "Chưa hủy được đơn. Hãy thử lại.");
+          : detail.includes("refund account") ? refundAccountFailure(detail) : "Chưa hủy được đơn. Hãy thử lại.");
         return;
       }
       const cancelledAt = response.cancelled_at ?? new Date().toISOString();
@@ -289,6 +300,7 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
             } satisfies BankTransferDetails} />
           )}
         {closed && order.payment_method === "bank_transfer" && order.payment_status !== "paid" && <p className="sf-od-note">Đơn đã đóng. Vui lòng liên hệ cửa hàng nếu bạn đã chuyển khoản.</p>}
+        {refundStatus && <RefundAccountBox code={order.public_code} phone={phone} refunded={refundStatus === "refunded"} />}
         {!refundStatus && closed && order.payment_status === "paid" && <p className="sf-od-note">Cửa hàng đã nhận tiền nhưng đơn đã đóng. Hãy liên hệ cửa hàng để trao đổi việc hoàn tiền.</p>}
       </section>
 
@@ -302,7 +314,7 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
         <form onSubmit={submitCancel}>
           <h2 id="sf-cancel-title">Bạn muốn hủy đơn {order.public_code}?</h2>
           <p>Cửa hàng chưa nhận đơn nên đơn sẽ được hủy ngay. Chọn lý do để cửa hàng biết.
-            {order.payment_method === "bank_transfer" && order.payment_status === "paid" && " Cửa hàng sẽ hoàn lại tiền chuyển khoản cho bạn."}</p>
+            {paidTransfer && " Bạn đã chuyển khoản, hãy nhập tài khoản để cửa hàng hoàn lại tiền."}</p>
           <fieldset>
             <legend>Lý do hủy đơn</legend>
             {[...cancelReasons, otherReason].map((option) => (
@@ -313,6 +325,10 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
             ))}
           </fieldset>
           {reason === otherReason && <textarea name="other" rows={3} minLength={5} maxLength={500} placeholder="Viết lý do của bạn" autoFocus />}
+          {paidTransfer && <div className="refund-acc-dialog-part">
+            <b>Tài khoản nhận hoàn {formatOrderPrice(order.total_vnd)}</b>
+            <RefundAccountFields />
+          </div>}
           {cancelError && <p className="order-error" role="alert">{cancelError}</p>}
           <div className="sf-cancel-actions">
             <button type="button" onClick={() => dialogRef.current?.close()}>Không hủy</button>

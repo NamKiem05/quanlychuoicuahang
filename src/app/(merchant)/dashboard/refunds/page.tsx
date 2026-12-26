@@ -5,7 +5,7 @@ import { dashboardMessages, formatPrice, getPlanFeatures, orderStatusLabels, req
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import OrderPagination from "@/components/retail/order-pagination";
-import { readRefundFilters, refundPageSize, type RefundFilters } from "@/lib/refunds";
+import { readRefundFilters, refundAccountText, refundPageSize, type RefundFilters } from "@/lib/refunds";
 import { loadRefunds } from "./refunds-data";
 import RefundRecordDialog from "./refund-record-dialog";
 import "./refunds.css";
@@ -92,7 +92,10 @@ export default async function RefundsPage({ searchParams }: { searchParams: Prom
         </tr></thead>
         <tbody>{ok.rows.map((row) => <tr key={`${row.kind}-${row.row_id}`}>
           <td data-label="Đơn"><b className="rf-code">{row.public_code}</b><small>{orderStatusLabels[row.order_status] ?? row.order_status}</small></td>
-          <td data-label="Khách"><span className="rf-customer">{row.customer_name || "Khách"}</span>{row.customer_phone && <a href={`tel:${row.customer_phone}`}>{row.customer_phone}</a>}</td>
+          <td data-label="Khách"><span className="rf-customer">{row.customer_name || "Khách"}</span>{row.customer_phone && <a href={`tel:${row.customer_phone}`}>{row.customer_phone}</a>}
+            {row.kind === "cancelled" && (refundAccountText(row)
+              ? <small className="rf-account">{refundAccountText(row)}</small>
+              : !done && <small className="rf-account is-missing">Chưa gửi tài khoản nhận tiền</small>)}</td>
           <td data-label={done ? "Ghi nhận lúc" : "Hủy lúc"} className="rf-nowrap">{time(row.happened_at)}</td>
           {done
             ? <td data-label="Loại"><span className={`ui-badge ${row.kind === "cancelled" ? "ui-badge-info" : "ui-badge-warning"}`}>{row.kind === "cancelled" ? "Đơn hủy" : "Sau khi hoàn tất"}</span></td>
@@ -103,7 +106,10 @@ export default async function RefundsPage({ searchParams }: { searchParams: Prom
             <td data-label="Ghi chú / lý do" className="rf-note">{row.note || <span className="rf-muted">—</span>}</td>
             <td data-label="Người ghi">{row.recorded_by_name || <span className="rf-muted">—</span>}</td>
           </> : <td className="rf-actions">{ok.owner
-            ? <RefundRecordDialog orderId={row.order_id} orderCode={row.public_code} amount={formatPrice(Number(row.amount_vnd))} customer={row.customer_name || "Khách"} />
+            ? <RefundRecordDialog orderId={row.order_id} orderCode={row.public_code} amount={formatPrice(Number(row.amount_vnd))} amountVnd={Number(row.amount_vnd)}
+              customer={row.customer_name || "Khách"} phone={row.customer_phone}
+              account={row.account_holder && row.account_bank_code && row.account_last4
+                ? { holder: row.account_holder, bankCode: row.account_bank_code, number: row.account_number ?? null, last4: row.account_last4 } : null} />
             : <span className="ui-badge ui-badge-warning">Chờ chủ cửa hàng</span>}</td>}
         </tr>)}</tbody>
       </table></div> : <div className="rf-empty">
