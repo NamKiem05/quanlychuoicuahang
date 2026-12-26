@@ -117,7 +117,10 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
 }) {
   const supabase = useMemo(() => createClient(), []);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const accountRef = useRef<HTMLDialogElement>(null);
   const [reason, setReason] = useState("");
+  // Paid transfer: the reason first, then a second dialog for the refund account (decided 2026-12-27).
+  const [chosenReason, setChosenReason] = useState("");
   const [cancelError, setCancelError] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const closed = isClosedOrder(order.status);
@@ -145,15 +148,30 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
       setCancelError(reason === otherReason ? "Hãy viết lý do (ít nhất 5 ký tự)." : "Hãy chọn một lý do.");
       return;
     }
-    let account: RefundAccountInput | null = null;
+    setCancelError("");
     if (paidTransfer) {
-      const read = readRefundAccount(formData);
-      if ("error" in read) { setCancelError(read.error); return; }
-      account = read.value;
+      setChosenReason(text);
+      dialogRef.current?.close();
+      accountRef.current?.showModal();
+      return;
     }
+    setCancelling(true);
+    await cancelNow(text, null);
+  }
+
+  async function submitAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const read = readRefundAccount(new FormData(event.currentTarget));
+    if ("error" in read) { setCancelError(read.error); return; }
     setCancelError("");
     setCancelling(true);
-    await cancelNow(text, account);
+    await cancelNow(chosenReason, read.value);
+  }
+
+  function backToReason() {
+    setCancelError("");
+    accountRef.current?.close();
+    dialogRef.current?.showModal();
   }
 
   async function cancelNow(text: string, account: RefundAccountInput | null) {
@@ -180,6 +198,7 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
         cancellation_request_status: currentOrder.cancellation_request_status === "pending" ? "approved" : currentOrder.cancellation_request_status,
       }));
       dialogRef.current?.close();
+      accountRef.current?.close();
     } catch {
       setCancelError("Chưa hủy được đơn. Hãy kiểm tra kết nối rồi thử lại.");
     } finally {
@@ -314,7 +333,7 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
         <form onSubmit={submitCancel}>
           <h2 id="sf-cancel-title">Bạn muốn hủy đơn {order.public_code}?</h2>
           <p>Cửa hàng chưa nhận đơn nên đơn sẽ được hủy ngay. Chọn lý do để cửa hàng biết.
-            {paidTransfer && " Bạn đã chuyển khoản, hãy nhập tài khoản để cửa hàng hoàn lại tiền."}</p>
+            {paidTransfer && " Bạn đã chuyển khoản, bước tiếp theo bạn nhập tài khoản để cửa hàng hoàn lại tiền."}</p>
           <fieldset>
             <legend>Lý do hủy đơn</legend>
             {[...cancelReasons, otherReason].map((option) => (
@@ -325,17 +344,26 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
             ))}
           </fieldset>
           {reason === otherReason && <textarea name="other" rows={3} minLength={5} maxLength={500} placeholder="Viết lý do của bạn" autoFocus />}
-          {paidTransfer && <div className="refund-acc-dialog-part">
-            <b>Tài khoản nhận hoàn {formatOrderPrice(order.total_vnd)}</b>
-            <RefundAccountFields />
-          </div>}
           {cancelError && <p className="order-error" role="alert">{cancelError}</p>}
           <div className="sf-cancel-actions">
             <button type="button" onClick={() => dialogRef.current?.close()}>Không hủy</button>
-            <button type="submit" className="is-danger" disabled={cancelling || !reason}>{cancelling ? "Đang hủy…" : "Hủy đơn"}</button>
+            <button type="submit" className="is-danger" disabled={cancelling || !reason}>{cancelling ? "Đang hủy…" : paidTransfer ? "Tiếp tục" : "Hủy đơn"}</button>
           </div>
         </form>
       </dialog>
+
+      {paidTransfer && <dialog ref={accountRef} className="sf-cancel-dialog" aria-labelledby="sf-account-title" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+        <form onSubmit={submitAccount}>
+          <h2 id="sf-account-title">Tài khoản nhận hoàn tiền</h2>
+          <p>Cửa hàng sẽ chuyển trả <b>{formatOrderPrice(order.total_vnd)}</b> vào tài khoản này. Chỉ chủ cửa hàng xem được số tài khoản đầy đủ.</p>
+          <RefundAccountFields />
+          {cancelError && <p className="order-error" role="alert">{cancelError}</p>}
+          <div className="sf-cancel-actions">
+            <button type="button" onClick={backToReason} disabled={cancelling}>Quay lại</button>
+            <button type="submit" className="is-danger" disabled={cancelling}>{cancelling ? "Đang hủy…" : "Hủy đơn"}</button>
+          </div>
+        </form>
+      </dialog>}
     </div>
   );
 }
