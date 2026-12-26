@@ -30,7 +30,39 @@
 .oo-tag { padding: 3px 9px; border-radius: var(--ui-radius-badge); background: #eef2f7; color: #475569; font-size: 12px; font-weight: 700; }
 .oo-tag.is-delivery { background: #e8f0fd; color: #1a56b0; }
 .oo-tag.is-pickup { background: #f1ecfd; color: #5a3cb8; }
-.oo-tag.is-payment[data-paid] { background: var(--to-green-soft); color: var(--to-green); }
+/* How the customer pays: cash in red (money still to collect by hand), QR transfer in green. */
+.oo-tag.is-payment[data-method=cash] { background: #fdecec; color: #c62828; }
+.oo-tag.is-payment[data-method=qr] { background: var(--to-green-soft); color: var(--to-green); }
+/* The dishes of an online order sit in their own small frame, so they stand out from the customer details. */
+.oo-card .to-items { gap: 0; padding: 2px 12px; border-radius: var(--ui-radius-control); background: var(--ui-subtle); }
+.oo-card .to-items li { padding: 8px 0; }
+.oo-card .to-items li + li { border-top: 1px solid var(--to-line); }
+/* Total: "Tổng" on the left, the amount on the right. */
+.oo-total { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 2px; }
+.oo-total > span:first-child { margin-right: auto; color: var(--to-muted); font-size: 13.5px; font-weight: 600; }
+/* Paid or not, right before the amount: green paid, amber waiting for the store to confirm, red not paid. */
+.oo-paid { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.oo-paid[data-state=paid] { background: var(--to-green-soft); color: var(--to-green); }
+.oo-paid[data-state=awaiting] { background: #fff4e0; color: #b45309; }
+.oo-paid[data-state=unpaid] { background: #fdecec; color: #c62828; }
+.oo-total b { color: var(--to-ink); font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* Every action on one row of equal columns; the print icon keeps its own size. */
+.oo-card { container-type: inline-size; }
+.oo-card .oo-actions { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; padding-top: 0; border-top: 0; }
+.oo-card .oo-actions:has(> .to-icon-button:first-child) { grid-template-columns: auto; }
+.oo-card .oo-actions > form { display: grid; }
+.oo-card .oo-actions .to-button, .oo-card .oo-actions .order-details-trigger { display: inline-flex; width: 100%; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oo-card .oo-actions .order-details-trigger svg { display: none; width: 17px; height: 17px; flex-shrink: 0; }
+/* A note under the buttons (cash left to the cashier) breaks the single row onto its own line. */
+.oo-card .oo-actions:has(> .oo-hint) { display: flex; flex-wrap: wrap; }
+.oo-card .oo-actions > .oo-hint { flex: 0 0 100%; }
+/* Narrow card (computer columns): "Chi tiết" becomes an icon so the other buttons keep their words. */
+@container (max-width: 300px) {
+  .oo-card .oo-actions:has(> :nth-child(4)) .order-details-trigger svg { display: block; }
+  .oo-card .oo-actions:has(> :nth-child(4)) .oo-details-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .oo-card .oo-actions:has(> :nth-child(4)):has(> .to-icon-button:first-child) { grid-template-columns: auto auto; }
+  .oo-card .oo-actions:has(> :nth-child(4)) .order-details-trigger { width: 36px; padding: 0; }
+}
 .oo-options { display: block; color: var(--to-muted); font-size: 12px; font-weight: 500; }
 .oo-request { display: grid; gap: 8px; padding: 10px; border-radius: 6px; background: #fff4e5; color: #7a4f0b; font-size: 13px; }
 .oo-request p { display: flex; align-items: flex-start; gap: 6px; margin: 0; }
@@ -38,6 +70,49 @@
 .oo-request > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .oo-money-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: #8a5310; font-size: 13px; font-weight: 600; }
 .oo-money-note svg { width: 15px; height: 15px; margin-top: 1px; }
+/* Who delivers a delivery (202612260003): one panel; the owner or a manager opens the carrier dialog from it. */
+.oo-carrier { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--to-line); }
+/* The carrier's picture (uploaded, else Google/Facebook, else the initial), round like the dialog. */
+.oo-carrier-avatar { display: grid; flex-shrink: 0; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 14px; font-weight: 700; }
+.oo-carrier-field { display: grid; gap: 2px; min-width: 0; margin: 0; }
+.oo-carrier-field small { color: var(--to-muted); font-size: 12px; font-weight: 600; line-height: 1.2; }
+.oo-carrier-field b { overflow: hidden; color: var(--to-ink); font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+.oo-carrier[data-mine] .oo-carrier-field b { color: var(--ui-primary); }
+/* Where the delivery stands, coloured: waiting for an answer, accepted, on its way. */
+.oo-carrier-state { font-weight: 700; white-space: nowrap; }
+.oo-carrier-state[data-state=offered] { color: #b45309; }
+.oo-carrier-state[data-state=accepted] { color: var(--ui-primary); }
+.oo-carrier-state[data-state=on-the-way] { color: #15803d; }
+/* No carrier yet: one full-width button for the owner or a manager. */
+.oo-carrier-pick { display: inline-flex; width: 100%; min-height: 38px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px dashed var(--ui-primary); border-radius: var(--ui-radius-control); background: var(--ui-primary-soft); color: var(--ui-primary); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.oo-carrier-pick:hover { border-style: solid; }
+.oo-carrier-pick svg { width: 17px; height: 17px; }
+.oo-carrier .to-button { min-height: 32px; padding: 0 12px; white-space: nowrap; }
+
+/* Carrier dialog: the members who deliver, as a list of choices. */
+.oo-assign-dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow-y: auto; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-modal); background: var(--ui-surface); color: var(--ui-ink); box-shadow: var(--ui-shadow-overlay); }
+.oo-assign-dialog::backdrop { background: rgb(15 23 42 / 45%); }
+.oo-assign-dialog form { margin: 0; }
+.oo-assign-dialog header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--ui-line); }
+.oo-assign-dialog h2 { margin: 0; color: var(--ui-heading); font-size: 17px; font-weight: 700; }
+.oo-assign-dialog header p { margin: 4px 0 0; color: var(--ui-muted); font-size: 13px; line-height: 1.45; }
+.oo-assign-close { display: grid; flex: none; width: 34px; height: 34px; place-items: center; padding: 0 0 2px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-2); font-size: 20px; line-height: 1; cursor: pointer; }
+.oo-assign-close:hover { background: var(--ui-subtle); }
+.oo-assign-list { display: grid; gap: 8px; margin: 0; padding: 16px 20px 4px; border: 0; }
+.oo-assign-option { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-surface); cursor: pointer; }
+.oo-assign-option:hover { border-color: var(--ui-line-strong); background: var(--ui-subtle); }
+.oo-assign-option:has(input:checked) { border-color: var(--ui-primary); background: var(--ui-primary-soft); }
+.oo-assign-option input { width: 16px; height: 16px; margin: 0; accent-color: var(--ui-primary); }
+.oo-assign-avatar { display: grid; flex-shrink: 0; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: var(--ui-subtle); color: var(--ui-heading); font-size: 14px; font-weight: 700; }
+.oo-assign-option:has(input:checked) .oo-assign-avatar { background: var(--ui-primary); box-shadow: 0 0 0 2px var(--ui-surface), 0 0 0 4px var(--ui-primary); color: var(--ui-primary-ink); }
+.oo-assign-who { display: grid; gap: 2px; min-width: 0; }
+.oo-assign-who b { overflow: hidden; color: var(--ui-heading); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.oo-assign-who small { color: var(--ui-muted); font-size: 12.5px; }
+.oo-assign-tag { padding: 2px 8px; border-radius: 999px; background: var(--ui-success-soft); color: var(--ui-success); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.oo-assign-empty { margin: 16px 20px 4px; padding: 12px 14px; border-radius: var(--ui-radius-control); background: var(--ui-warning-soft); color: var(--ui-ink); font-size: 13.5px; line-height: 1.5; }
+.oo-assign-dialog footer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 16px 20px 20px; }
+.oo-assign-dialog footer .to-button { min-height: 44px; }
+.oo-assign-dialog footer .to-button:disabled { opacity: .5; cursor: not-allowed; }
 .oo-card form { margin: 0; }
 .oo-card .order-details-trigger { min-height: 36px; padding: 0 14px; border: 1px solid var(--to-line); border-radius: 6px; background: #fff; color: var(--to-ink); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .oo-card .order-details-trigger:hover { border-color: #b9c8dc; background: var(--to-soft); }
@@ -79,3 +154,44 @@
   /* The tab already names the group and its count. */
   .oo-board[data-tabs] .oo-column-head :is(h2, .oo-count) { display: none; }
 }
+
+/* Delivery offer (202612260004): the chosen carrier answers Hủy or Nhận đơn; nothing else closes it. */
+.oo-offer-dialog { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow-y: auto; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-modal); background: var(--ui-surface); color: var(--ui-ink); box-shadow: var(--ui-shadow-overlay); }
+.oo-offer-dialog::backdrop { background: rgb(15 23 42 / 55%); }
+.oo-offer-dialog > header { padding: 18px 20px 14px; border-bottom: 1px solid var(--ui-line); }
+.oo-offer-kicker { color: var(--ui-primary); font-size: 12.5px; font-weight: 700; }
+.oo-offer-dialog h2 { margin: 4px 0 0; color: var(--ui-heading); font-size: 19px; font-weight: 750; }
+.oo-offer-dialog header p { margin: 4px 0 0; color: var(--ui-muted); font-size: 13px; line-height: 1.45; }
+.oo-offer-body { display: grid; gap: 14px; padding: 16px 20px 4px; }
+.oo-offer-facts { display: grid; gap: 8px; margin: 0; }
+.oo-offer-facts > div { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.45; }
+.oo-offer-facts dt { color: var(--ui-muted); font-weight: 600; }
+.oo-offer-facts dd { margin: 0; color: var(--ui-ink); overflow-wrap: anywhere; }
+.oo-offer-facts dd b { color: var(--ui-heading); }
+.oo-offer-facts a { color: var(--ui-link); font-weight: 650; }
+.oo-offer-items { display: grid; gap: 6px; margin: 0; padding: 10px 12px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-subtle); list-style: none; }
+.oo-offer-items li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; font-size: 14px; }
+.oo-offer-items li span { display: grid; gap: 1px; min-width: 0; color: var(--ui-ink); font-weight: 600; }
+.oo-offer-items small { color: var(--ui-muted); font-size: 12px; font-weight: 500; }
+.oo-offer-items b { flex: none; color: var(--ui-heading); }
+.oo-offer-total { display: flex; align-items: baseline; justify-content: space-between; margin: 0; color: var(--ui-text-2); font-size: 14px; }
+.oo-offer-total b { color: var(--ui-heading); font-size: 20px; }
+.oo-offer-dialog > footer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 20px 20px; }
+.oo-offer-dialog footer form { margin: 0; }
+.oo-offer-decline, .oo-offer-accept { width: 100%; min-height: 48px; border: 1px solid transparent; border-radius: var(--ui-radius-control); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.oo-offer-decline { border-color: #c62828; background: #d32f2f; color: #fff; }
+.oo-offer-decline:hover { background: #b71c1c; }
+.oo-offer-accept { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); }
+.oo-offer-accept:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
+.oo-offer-decline:disabled, .oo-offer-accept:disabled { opacity: .6; cursor: wait; }
+
+/* The carrier's own order: "Gọi khách" and the next step share one row, equal widths, tall enough to tap. */
+.oo-carrier-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* One action fills the row; with call + directions, the next step gets a row of its own. */
+.oo-carrier-actions > :only-child, .oo-carrier-actions > :nth-child(3) { grid-column: 1 / -1; }
+.oo-carrier-actions form { display: grid; margin: 0; }
+.oo-carrier-actions .to-button { width: 100%; min-height: 42px; justify-content: center; }
+.oo-call { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-color: #86c9a0; background: #effaf3; color: #15803d; text-decoration: none; }
+.oo-call:hover { border-color: #15803d; }
+.oo-call svg, .oo-map svg { width: 16px; height: 16px; }
+.oo-map { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }

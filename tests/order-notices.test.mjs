@@ -31,8 +31,13 @@ test("orders to cook go to the kitchen only (the counter confirmed them itself)"
   assert.deepEqual(who("to_cook", "dine_in"), ["kitchen"]);
 });
 
-test("ready dishes go to whoever hands over, and deliveries also to the shipper", () => {
+test("ready dishes go to whoever hands over; a shipper hears of a delivery once chosen for it", () => {
   assert.deepEqual(who("ready", "dine_in"), ["owner", "cashier", "waiter"]);
   assert.deepEqual(who("ready", "pickup"), ["owner", "cashier", "waiter"]);
-  assert.deepEqual(who("ready", "delivery"), ["owner", "cashier", "waiter", "shipper"]);
+  assert.deepEqual(who("ready", "delivery"), ["owner", "cashier", "waiter"]);
+  // The bell also checks that the order's carrier is this member.
+  assert.deepEqual(who("assigned", "delivery"), ["owner", "cashier", "shipper"]);
+  assert.deepEqual(who("assigned", "pickup"), []);
+  // A carrier turning one down: the owner (and managers) choose someone else.
+  assert.deepEqual(who("declined", "delivery"), ["owner"]);
 });

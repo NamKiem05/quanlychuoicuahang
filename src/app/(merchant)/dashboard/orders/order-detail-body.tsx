@@ -9,8 +9,9 @@ const vnTime = (value: string) => new Date(value).toLocaleString("vi-VN", { time
 /**
  * Content of the order detail dialog: customer, items and prices, hand-over, processing history.
  * The history page shows it read only; the online order board passes its actions as `actions`.
+ * `history={false}` leaves out the processing history (a carrier only needs the order and the address).
  */
-export default function OrderDetailBody({ order, details, food, actions }: { order: OrderRow; details: OrderDetails; food: boolean; actions?: ReactNode }) {
+export default function OrderDetailBody({ order, details, food, actions, history = true }: { order: OrderRow; details: OrderDetails; food: boolean; actions?: ReactNode; history?: boolean }) {
   const items = details.itemsByOrder.get(order.id) ?? [];
   const refund = details.refundsByOrder.get(order.id);
   const cancellationPending = order.cancellation_request_status === "pending";
@@ -58,10 +59,10 @@ export default function OrderDetailBody({ order, details, food, actions }: { ord
         <div><small>Ghi chú khách hàng</small><b>{order.customer_note || "Không có ghi chú"}</b></div>
       </div>
     </section>
-    <section className="order-modal-section"><h3>Lịch sử xử lý đơn</h3>
+    {history && <section className="order-modal-section"><h3>Lịch sử xử lý đơn</h3>
       <ol className="order-history"><li><b>Đơn hàng được tạo</b><time dateTime={order.created_at}>{createdAt}</time></li>{!details.historyError && (details.eventsByOrder.get(order.id) ?? []).map((event) => <li key={event.id}><b>{describeEvent(event)}</b><time dateTime={event.created_at}>{vnTime(event.created_at)}</time></li>)}</ol>
       {details.historyError ? <p className="order-modal-note" role="alert">Chưa tải được lịch sử. Hãy chạy migration 202611180019_order_processing_history.sql.</p> : <p className="order-modal-note">Các thay đổi được ghi nhận từ khi bật tính năng; lịch sử trước đó không được lưu.</p>}
-    </section>
+    </section>}
     {(cancellationPending || order.cancellation_request_status === "declined" || order.customer_cancelled_at || refund || cancelReason) && <section className="order-modal-section"><h3>Thông tin xử lý</h3>
       {cancellationPending && <p className="order-modal-note">Khách yêu cầu hủy{order.cancellation_requested_at ? ` · ${vnTime(order.cancellation_requested_at)}` : ""}: {order.cancellation_request_reason || "Không có lý do."}</p>}
       {order.cancellation_request_status === "declined" && <p className="order-modal-note">Yêu cầu hủy gần nhất đã bị từ chối.</p>}

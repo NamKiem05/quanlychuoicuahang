@@ -103,6 +103,8 @@
 .merchant-topbar .order-notification-icon.dine_in { background: #ffedd5; color: #c2410c; }
 .merchant-topbar .order-notification-icon.to_cook { background: #fef3c7; color: #af5109; }
 .merchant-topbar .order-notification-icon.ready { background: #dbeafe; color: #1d4ed8; }
+.merchant-topbar .order-notification-icon.assigned { background: #dbeafe; color: #1d4ed8; }
+.merchant-topbar .order-notification-icon.declined { background: #fee2e2; color: #d42222; }
 
 /* ==========================================================================
    Mobile header: menu button and store name, sticky while scrolling, compact icon buttons.

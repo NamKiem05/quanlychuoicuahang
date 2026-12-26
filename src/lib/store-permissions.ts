@@ -100,18 +100,61 @@ export function canOpenDashboardPath(permissions: readonly StorePermission[], pa
 }
 
 /** What the database needs to know about an order to decide who may move it. */
-export type OrderForStep = { fulfillment: string; payment_method: string; payment_status: string };
+export type OrderForStep = {
+  fulfillment: string; payment_method: string; payment_status: string;
+  /** Who took a delivery on its way (migration 202612260002); null on orders taken before it. */
+  delivery_assignee_id?: string | null;
+  /** When that carrier accepted it (202612260004); null while they have not answered yet. */
+  delivery_accepted_at?: string | null;
+  /**
+   * Whether that carrier is still a member whose role delivers (202612260007). Only then is the order
+   * theirs alone; unknown counts as yes, so the board never offers what the database refuses.
+   */
+  delivery_assignee_delivers?: boolean;
+};
+
+/** A delivery chosen for another member who delivers: theirs alone, owner and managers included (202612260007). */
+export function deliveryHeldByOther(order: OrderForStep, actor?: OrderActor) {
+  return Boolean(actor && order.fulfillment === "delivery" && order.delivery_assignee_id && order.delivery_assignee_id !== actor.userId
+    && order.delivery_assignee_delivers !== false);
+}
+
+/** The member acting, and whether they run the store's deliveries (owner or manager). */
+export type OrderActor = { userId: string; managesDeliveries: boolean };
+
+/** Owners and managers hand a delivery to another member and may finish one for them. */
+export function managesDeliveries(permissions: readonly StorePermission[]) {
+  return permissions.includes("store.settings");
+}
 
 /**
  * Whether a member may move `order` to `status` (same rule as store_update_order_status in SQL).
  * Completing an unpaid cash order records the money, so it needs payments.collect, except a
- * delivery: whoever delivers (orders.deliver) collects the cash on delivery.
+ * delivery: whoever delivers (orders.deliver) collects the cash on delivery. With `actor`, a delivery
+ * taken by, or chosen for, another member is refused unless the actor is the owner or a manager.
  */
-export function canMoveOrder(permissions: readonly StorePermission[], status: string, order: OrderForStep) {
+export function canMoveOrder(permissions: readonly StorePermission[], status: string, order: OrderForStep, actor?: OrderActor) {
   const has = (permission: StorePermission) => permissions.includes(permission);
   if (status === "preparing" || status === "ready") return has("orders.kitchen");
-  if (status === "out_for_delivery") return has("orders.handover") || has("orders.deliver");
-  if (status === "completed" && order.fulfillment === "delivery") return has("orders.deliver");
+  if (status === "out_for_delivery") {
+    if (!has("orders.handover") && !has("orders.deliver")) return false;
+    // A delivery leaves with its chosen carrier (202612260003, 0007): an order chosen for someone else is
+    // theirs, owner and managers included; an order nobody was chosen for is not for a shipper, only for
+    // counter staff handing it to an outside driver, the owner or a manager.
+    if (!actor || order.fulfillment !== "delivery") return true;
+    if (deliveryHeldByOther(order, actor)) return false;
+    if (actor.managesDeliveries) return true;
+    // The chosen carrier answers the offer ("Nhận đơn") before leaving.
+    if (order.delivery_assignee_id) return order.delivery_assignee_id === actor.userId && order.delivery_accepted_at !== null;
+    return has("orders.handover");
+  }
+  if (status === "completed" && order.fulfillment === "delivery") {
+    // Only its carrier finishes it; the owner or a manager only when that carrier no longer delivers.
+    const takenByOther = deliveryHeldByOther(order, actor)
+      || Boolean(actor && order.delivery_assignee_id && order.delivery_assignee_id !== actor.userId && !actor.managesDeliveries);
+    const notAccepted = Boolean(actor && !actor.managesDeliveries && order.delivery_assignee_id === actor.userId && order.delivery_accepted_at === null);
+    return has("orders.deliver") && !takenByOther && !notAccepted;
+  }
   if (status === "completed") {
     const unpaidCash = ["cash_on_pickup", "cash_on_delivery"].includes(order.payment_method) && order.payment_status !== "paid";
     return has("orders.handover") && (!unpaidCash || has("payments.collect"));

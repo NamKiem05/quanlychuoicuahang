@@ -54,7 +54,7 @@ type OrderEvent = { order_id?: string; event_type?: string; new_value?: string |
 const noticeHref = (notice: OrderNotice) => notice.href ?? (notice.kind === "to_cook" ? "/dashboard/kitchen" : notice.table ? "/dashboard/table-orders" : "/dashboard/online-orders");
 /** Icon of the toast per kind (its colour comes from data-kind in globals.css). */
 const toastIcons: Record<NoticeKind, Parameters<typeof SidebarIcon>[0]["name"]> = {
-  new_order: "bag", cancellation_request: "info", to_cook: "kitchen", ready: "box", customer_cancelled: "close",
+  new_order: "bag", cancellation_request: "info", to_cook: "kitchen", ready: "box", customer_cancelled: "close", assigned: "delivery", declined: "delivery",
 };
 /** Second line: the guest's name, or "Gọi tại bàn" when the round carries only the table name. */
 const noticeMeta = (notice: OrderNotice) =>
@@ -63,6 +63,8 @@ const noticeTitle = (notice: OrderNotice) => {
   if (notice.kind === "cancellation_request") return "Khách yêu cầu hủy";
   if (notice.kind === "customer_cancelled") return "Khách đã hủy đơn";
   if (notice.kind === "to_cook") return notice.table ? `${notice.table} · cần làm` : "Đơn cần làm";
+  if (notice.kind === "assigned") return "Bạn được giao đơn này";
+  if (notice.kind === "declined") return "Người giao đã từ chối, chọn người khác";
   if (notice.kind === "ready") return notice.table ? `${notice.table} · món đã xong` : notice.fulfillment === "delivery" ? "Đơn giao đã sẵn sàng" : "Món đã xong, chờ khách lấy";
   return notice.table ? `${notice.table} gọi món` : "Đơn mới";
 };
@@ -335,15 +337,17 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
         filter: `store_id=eq.${storeId}`,
       }, (payload) => {
         const event = payload.new as OrderEvent;
-        const kind = event.event_type === "status" ? noticeKindForStatus(event.new_value) : null;
+        // A change of carrier (202612260003) is a notice only for the member now chosen.
+        const kind: NoticeKind | null = event.event_type === "status" ? noticeKindForStatus(event.new_value) : event.event_type === "delivery" ? "assigned" : event.event_type === "delivery_declined" ? "declined" : null;
         const orderId = event.order_id;
         if (!kind || !orderId || event.actor_id === userId) return;
         const id = `${orderId}:${kind}`;
         if (noticesRef.current.some((item) => item.id === id)) return;
-        void supabase.from("orders").select("id, public_code, customer_name, total_vnd, created_at, fulfillment, table_name_snapshot")
+        void supabase.from("orders").select("id, public_code, customer_name, total_vnd, created_at, fulfillment, table_name_snapshot, delivery_assignee_id")
           .eq("id", orderId).maybeSingle().then(({ data }) => {
-            const order = data as (RealtimeOrder & { id: string }) | null;
+            const order = data as (RealtimeOrder & { id: string; delivery_assignee_id: string | null }) | null;
             if (!order || !wants(kind, order.fulfillment) || noticesRef.current.some((item) => item.id === id)) return;
+            if (kind === "assigned" && order.delivery_assignee_id !== userId) return;
             publishNotice({ ...toNotice(order), id, kind, createdAt: event.created_at || new Date().toISOString() });
           });
       })
@@ -480,7 +484,7 @@ export default function OrderNotificationBell({ storeId, storeName, permissions,
                   }}
                 >
                   <span className={`order-notification-icon ${notice.kind === "new_order" && notice.table ? "dine_in" : notice.kind}`} aria-hidden="true">
-                    <svg viewBox="0 0 24 24">{notice.kind === "to_cook" ? <path d="M12 21c-4 0-7-3-7-7 0-3 2-5 3-7 1 2 2 3 3 3 0-3 1-5 3-7 1 3 5 6 5 11 0 4-3 7-7 7z" /> : notice.kind === "ready" ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : notice.kind === "cancellation_request" ? <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6m0-6-6 6" /> : notice.table ? <path d="M3 9h18M5 9v11M19 9v11M7 9V5h10v4" /> : <path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2M9 12h.01M15 12h.01" />}</svg>
+                    <svg viewBox="0 0 24 24">{notice.kind === "to_cook" ? <path d="M12 21c-4 0-7-3-7-7 0-3 2-5 3-7 1 2 2 3 3 3 0-3 1-5 3-7 1 3 5 6 5 11 0 4-3 7-7 7z" /> : notice.kind === "ready" ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : (notice.kind === "assigned" || notice.kind === "declined") ? <path d="M5 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 15l4-7h5l5 7M9 8l3 7h2M14 5h3" /> : notice.kind === "cancellation_request" ? <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6m0-6-6 6" /> : notice.table ? <path d="M3 9h18M5 9v11M19 9v11M7 9V5h10v4" /> : <path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2M9 12h.01M15 12h.01" />}</svg>
                   </span>
                   <span className="order-notification-body">
                     <span className="order-notification-title"><b>{noticeTitle(notice)}</b><code>{notice.code}</code></span>

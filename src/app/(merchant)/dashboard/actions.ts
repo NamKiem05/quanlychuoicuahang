@@ -1219,9 +1219,53 @@ export async function updateOrderStatus(formData: FormData) {
     ? await supabase.rpc("store_set_pickup_ready_estimate", { ...orderParams, requested_minutes: Number(estimate), confirm_order: true })
     : await supabase.rpc("store_update_order_status", { ...orderParams, requested_status: status });
 
-  if (error) redirect(orderListRedirect(formData, cashShiftRequired(error) ? "cash-shift-required" : "order-status-failed"));
+  if (error) {
+    const reason = cashShiftRequired(error) ? "cash-shift-required"
+      : error.message?.includes("delivery already taken") ? "delivery-already-taken"
+      : error.message?.includes("delivery taken by another member") ? "delivery-taken-by-other"
+      : error.message?.includes("delivery on its way") ? "delivery-locked-failed"
+      : error.message?.includes("delivery not accepted") ? "delivery-accept-required"
+      : "order-status-failed";
+    redirect(orderListRedirect(formData, reason));
+  }
 
   redirect(orderListRedirect(formData, "order-status-updated"));
+}
+
+/**
+ * The owner or a manager hands a delivery on its way to another member who delivers (migration
+ * 202612260002). The database checks the role, the order and the member, and records the change in
+ * the order history.
+ */
+export async function reassignDelivery(formData: FormData) {
+  const { supabase, userId } = await getSessionUser(formData);
+  const storeId = await getManagedStoreId(supabase, userId);
+  const orderId = formText(formData, "order_id");
+  const assigneeId = formText(formData, "assignee_id");
+  const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if (!uuid.test(orderId) || !uuid.test(assigneeId)) redirect(orderListRedirect(formData, "delivery-reassign-failed"));
+
+  const { error } = await supabase.rpc("store_reassign_delivery", { p_store_id: storeId, p_order_id: orderId, p_user_id: assigneeId });
+  // On its way with its carrier (202612260007): the carrier cannot be changed any more.
+  redirect(orderListRedirect(formData, error ? error.message?.includes("delivery on its way") ? "delivery-locked-failed" : "delivery-reassign-failed" : "delivery-reassigned"));
+}
+
+/**
+ * The chosen carrier answers a delivery offer (migration 202612260004): "accept" keeps it, "decline"
+ * gives it back for the owner or a manager to choose someone else. The database checks that the order
+ * was offered to this member and is still waiting for an answer.
+ */
+export async function respondDelivery(formData: FormData) {
+  const { supabase, userId } = await getSessionUser(formData);
+  const storeId = await getManagedStoreId(supabase, userId);
+  const orderId = formText(formData, "order_id");
+  const decision = formText(formData, "decision");
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(orderId) || !["accept", "decline"].includes(decision)) {
+    redirect(orderListRedirect(formData, "delivery-response-failed"));
+  }
+  const accept = decision === "accept";
+  const { error } = await supabase.rpc("store_respond_delivery", { p_store_id: storeId, p_order_id: orderId, p_accept: accept });
+  redirect(orderListRedirect(formData, error ? "delivery-response-failed" : accept ? "delivery-accepted" : "delivery-declined"));
 }
 
 /**
@@ -1242,7 +1286,7 @@ export async function cancelUnfulfilledOrder(formData: FormData) {
     requested_order_id: orderId,
     requested_reason: reason,
   });
-  if (error) redirect(orderListRedirect(formData, "order-status-failed"));
+  if (error) redirect(orderListRedirect(formData, error.message?.includes("delivery on its way") ? "delivery-locked-failed" : "order-status-failed"));
   redirect(orderListRedirect(formData, "unfulfilled-order-cancelled"));
 }
 

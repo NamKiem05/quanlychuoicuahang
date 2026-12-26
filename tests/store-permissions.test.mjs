@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
-  allStorePermissions, canMoveOrder, canOpenDashboardPath, dashboardHomeFor, deliversOnly, isStaffRole, parseStorePermissions,
+  allStorePermissions, canMoveOrder, canOpenDashboardPath, dashboardHomeFor, deliveryHeldByOther, deliversOnly, isStaffRole, managesDeliveries, parseStorePermissions,
 } from "../src/lib/store-permissions.ts";
 
 // Same lists as store_role_permissions() in its latest definition, 202612230003_inventory_foundation.sql.
@@ -89,6 +89,52 @@ test("order steps follow the rule of store_update_order_status", () => {
   assert.equal(can("shipper", "completed", cod), true);
   assert.equal(can("shipper", "completed", cashPickup), false);
   assert.equal(can("cashier", "completed", cod), true);
+});
+
+test("a delivery chosen for a carrier is moved by that carrier alone (202612260007)", () => {
+  const taken = { fulfillment: "delivery", payment_method: "cash_on_delivery", payment_status: "unpaid", delivery_assignee_id: "shipper-a" };
+  const legacy = { ...taken, delivery_assignee_id: null };
+  const actor = (role, userId) => ({ userId, managesDeliveries: managesDeliveries(roles[role]) });
+  assert.equal(canMoveOrder(roles.shipper, "completed", taken, actor("shipper", "shipper-a")), true);
+  assert.equal(canMoveOrder(roles.shipper, "completed", taken, actor("shipper", "shipper-b")), false);
+  assert.equal(canMoveOrder(roles.cashier, "completed", taken, actor("cashier", "cashier-1")), false);
+  // Not even the owner or a manager finishes it for the carrier...
+  assert.equal(canMoveOrder(roles.manager, "completed", taken, actor("manager", "manager-1")), false);
+  assert.equal(canMoveOrder(allStorePermissions, "completed", taken, { userId: "owner-1", managesDeliveries: managesDeliveries(allStorePermissions) }), false);
+  // ...unless that carrier no longer delivers (left the store, counter staff with an outside driver).
+  const gone = { ...taken, delivery_assignee_delivers: false };
+  assert.equal(canMoveOrder(roles.manager, "completed", gone, actor("manager", "manager-1")), true);
+  assert.equal(canMoveOrder(roles.shipper, "completed", gone, actor("shipper", "shipper-b")), false);
+  // Taken before the assignee existed: any member who delivers, as before.
+  assert.equal(canMoveOrder(roles.shipper, "completed", legacy, actor("shipper", "shipper-b")), true);
+  // Without an actor the check is the role only (callers that do not know the member).
+  assert.equal(canMoveOrder(roles.shipper, "completed", taken), true);
+  // Leaving: only with the chosen carrier; an order nobody was chosen for is not a shipper's to take.
+  const chosen = { ...taken, delivery_assignee_id: "shipper-a" };
+  const open = { ...taken, delivery_assignee_id: null };
+  assert.equal(canMoveOrder(roles.shipper, "out_for_delivery", chosen, actor("shipper", "shipper-a")), true);
+  assert.equal(canMoveOrder(roles.shipper, "out_for_delivery", chosen, actor("shipper", "shipper-b")), false);
+  assert.equal(canMoveOrder(roles.shipper, "out_for_delivery", open, actor("shipper", "shipper-a")), false);
+  assert.equal(canMoveOrder(roles.waiter, "out_for_delivery", open, actor("waiter", "waiter-1")), true);
+  assert.equal(canMoveOrder(roles.waiter, "out_for_delivery", chosen, actor("waiter", "waiter-1")), false);
+  assert.equal(canMoveOrder(roles.manager, "out_for_delivery", chosen, actor("manager", "manager-1")), false);
+  assert.equal(canMoveOrder(roles.manager, "out_for_delivery", open, actor("manager", "manager-1")), true);
+  // A manager who chose themselves is the carrier.
+  assert.equal(canMoveOrder(roles.manager, "out_for_delivery", { ...chosen, delivery_assignee_id: "manager-1" }, actor("manager", "manager-1")), true);
+  assert.equal(canMoveOrder(roles.kitchen, "out_for_delivery", open, actor("kitchen", "kitchen-1")), false);
+  // Chosen but not answered yet (202612260004): the carrier accepts before leaving or finishing.
+  const offered = { ...taken, delivery_assignee_id: "shipper-a", delivery_accepted_at: null };
+  assert.equal(canMoveOrder(roles.shipper, "out_for_delivery", offered, actor("shipper", "shipper-a")), false);
+  assert.equal(canMoveOrder(roles.shipper, "completed", offered, actor("shipper", "shipper-a")), false);
+  assert.equal(canMoveOrder(roles.shipper, "out_for_delivery", { ...offered, delivery_accepted_at: "2026-12-26T10:00:00Z" }, actor("shipper", "shipper-a")), true);
+  assert.equal(canMoveOrder(roles.manager, "out_for_delivery", offered, actor("manager", "manager-1")), false);
+  assert.equal(deliveryHeldByOther(taken, actor("manager", "manager-1")), true);
+  assert.equal(deliveryHeldByOther(taken, actor("shipper", "shipper-a")), false);
+  assert.equal(deliveryHeldByOther(gone, actor("manager", "manager-1")), false);
+  assert.equal(deliveryHeldByOther({ ...taken, fulfillment: "pickup" }, actor("manager", "manager-1")), false);
+  assert.equal(managesDeliveries(roles.manager), true);
+  assert.equal(managesDeliveries(roles.cashier), false);
+  assert.equal(managesDeliveries(roles.shipper), false);
 });
 
 test("only delivery staff get the delivery board", () => {

@@ -15,7 +15,7 @@ export default function OrderDetailsModal({
   subtitle: string;
   variant?: "admin" | "merchant";
   openOnLoad?: boolean;
-  triggerLabel?: string;
+  triggerLabel?: ReactNode;
   children: ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);

@@ -578,6 +578,8 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 .order-notification-toast[data-kind="cancellation_request"] { --ont-tone: #d97706; --ont-soft: #fef3c7; }
 .order-notification-toast[data-kind="to_cook"] { --ont-tone: #ea580c; --ont-soft: #ffedd5; }
 .order-notification-toast[data-kind="ready"] { --ont-tone: #16a34a; --ont-soft: #dcfce7; }
+.order-notification-toast[data-kind="assigned"] { --ont-tone: #1d4ed8; --ont-soft: #dbeafe; }
+.order-notification-toast[data-kind="declined"] { --ont-tone: #d42222; --ont-soft: #fee2e2; }
 .order-notification-toast-icon { display: grid; flex: none; width: 42px; height: 42px; place-items: center; border-radius: 12px; background: var(--ont-soft); color: var(--ont-tone); }
 /* The icons are the sidebar's (admin-sidebar-icon), which the dashboard tints pale: follow the toast's tone instead. */
 .merchant-dashboard-shell.admin-platform-shell .order-notification-toast .admin-sidebar-icon { color: inherit; stroke-width: 2.2; }

@@ -11,7 +11,7 @@ import { formatPrice, orderStatusLabels } from "../data";
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 /** Columns of an order shown in a list row and in its detail dialog. */
-export const orderColumns = "id, public_code, customer_name, customer_phone, customer_note, status, fulfillment, delivery_address, delivery_latitude, delivery_longitude, delivery_distance_m, delivery_fee_vnd, payment_method, payment_status, payment_reference, promotion_code, discount_vnd, cancellation_request_status, cancellation_request_reason, cancellation_requested_at, cancellation_decided_at, customer_cancelled_at, customer_cancel_reason, subtotal_vnd, total_vnd, created_at";
+export const orderColumns = "id, public_code, customer_name, customer_phone, customer_note, status, fulfillment, delivery_address, delivery_latitude, delivery_longitude, delivery_distance_m, delivery_fee_vnd, payment_method, payment_status, payment_reference, promotion_code, discount_vnd, cancellation_request_status, cancellation_request_reason, cancellation_requested_at, cancellation_decided_at, customer_cancelled_at, customer_cancel_reason, subtotal_vnd, total_vnd, created_at, delivery_assignee_id, delivery_accepted_at";
 
 export type OrderRow = {
   id: string; public_code: string; customer_name: string; customer_phone: string | null; customer_note: string | null;
@@ -23,6 +23,10 @@ export type OrderRow = {
   /** Set when the guest cancelled the order alone (migration 202612090001). */
   customer_cancelled_at: string | null; customer_cancel_reason: string | null; subtotal_vnd: number; total_vnd: number;
   created_at: string;
+  /** The member who took a delivery on its way (migration 202612260002). */
+  delivery_assignee_id: string | null;
+  /** When that member accepted the delivery (migration 202612260004); null while not answered. */
+  delivery_accepted_at: string | null;
 };
 
 export type OrderItem = {
@@ -55,6 +59,9 @@ export function describeEvent(event: OrderEvent) {
   if (event.event_type === "status") return `Trạng thái đơn: ${orderStatusLabels[value] ?? value}`;
   if (event.event_type === "payment") return `Thanh toán: ${paymentStatusLabels[value] ?? value}`;
   if (event.event_type === "cancellation") return `Yêu cầu hủy: ${{ pending: "Chờ xử lý", accepted: "Đã chấp nhận", approved: "Đã chấp nhận", declined: "Đã từ chối" }[value] ?? value}`;
+  if (event.event_type === "delivery_accepted") return `Người giao nhận đơn: ${value || "Nhân viên"}`;
+  if (event.event_type === "delivery_declined") return `Người giao từ chối: ${value || "Nhân viên"}`;
+  if (event.event_type === "delivery") return `Đổi người giao: ${event.old_value ? `${event.old_value} → ` : ""}${value || "Nhân viên"}`;
   if (event.event_type === "refund") return `Đã ghi nhận hoàn tiền${value && Number.isFinite(Number(value)) ? ` · ${formatPrice(Number(value))}` : ""}`;
   return "Đơn hàng được cập nhật";
 }
