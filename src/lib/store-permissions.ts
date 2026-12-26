@@ -66,6 +66,8 @@ const pageRules: { path: string; exact?: boolean; any: StorePermission[] | null 
   // Printing a kitchen ticket (kitchen screen) or the bill handed over with a delivery.
   { path: "/dashboard/orders/", any: ["orders.process", "payments.collect", "orders.kitchen", "orders.deliver"] },
   { path: "/dashboard/kitchen", any: ["orders.kitchen"] },
+  // Refunds of cancelled transfers: owner and manager see them, only the owner records (202612260006).
+  { path: "/dashboard/refunds", any: ["store.settings"] },
   // Cash shifts: whoever takes money, at the counter or on delivery (202612060006).
   { path: "/dashboard/cash-shift", any: ["payments.collect", "orders.deliver"] },
   { path: "/dashboard/promotions", any: ["marketing.manage"] },

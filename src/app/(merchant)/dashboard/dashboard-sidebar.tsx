@@ -31,7 +31,7 @@ const groups: MenuSection[] = [
     { href: "/dashboard/table-orders", label: "Đơn tại bàn", icon: "orders", foodOnly: true },
     { href: "/dashboard/kitchen", label: "Màn hình bếp", icon: "kitchen", foodOnly: true },
     { href: "/dashboard/orders", label: "Lịch sử đơn hàng", icon: "history" },
-    { label: "Đổi trả & khiếu nại", icon: "returns" },
+    { href: "/dashboard/refunds", label: "Hoàn tiền", icon: "returns" },
   ] },
   { label: "Thực đơn", icon: "menu", items: [
     { href: "/dashboard/menu", label: "Quản lý sản phẩm", icon: "box" },

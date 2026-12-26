@@ -1316,17 +1316,26 @@ export async function recordOrderRefund(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
   const orderId = formText(formData, "order_id");
-  if (!orderId) redirect(orderListRedirect(formData, "order-refund-failed"));
+  // From the refund page the answer goes back there; from the online board, back to the board.
+  const back = (message: string) => formData.get("return_to") === "refunds" ? `/dashboard/refunds?message=${message}` : orderListRedirect(formData, message);
+  if (!uuidPattern.test(orderId)) redirect(back("order-refund-failed"));
+  // Optional: the bank transaction code and a note, to match the bank statement later (202612260006).
+  const reference = formText(formData, "refund_reference").slice(0, 61);
+  const note = formText(formData, "refund_note").slice(0, 251);
+  if (reference.length > 60 || note.length > 250) redirect(back("order-refund-invalid"));
 
   const { error } = await supabase.rpc("store_record_order_refund", {
     requested_store_id: storeId,
     requested_order_id: orderId,
+    requested_reference: reference || null,
+    requested_note: note || null,
   });
-  if (error) redirect(orderListRedirect(formData, "order-refund-failed"));
+  if (error) redirect(back("order-refund-failed"));
 
   revalidatePath("/dashboard/online-orders");
   revalidatePath("/dashboard/orders");
-  redirect(orderListRedirect(formData, "order-refund-recorded"));
+  revalidatePath("/dashboard/refunds");
+  redirect(back("order-refund-recorded"));
 }
 
 export async function confirmBankTransfer(formData: FormData) {
