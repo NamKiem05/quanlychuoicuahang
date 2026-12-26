@@ -242,3 +242,5 @@
   .fi-guide-foot { flex-direction: column-reverse; align-items: stretch; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
   .fi-guide-foot .fi-button { min-height: 46px; }
 }
+/* Cost page: a recipe that still has lines without a price. */
+.fi-link.fi-cost-missing { color: #af5109; }

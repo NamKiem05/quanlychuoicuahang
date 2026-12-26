@@ -47,12 +47,15 @@ begin
 
   if not public.finance_can_access(shop) then raise exception 'owner has no finance access'; end if;
 
-  -- Cost: method A, entered directly.
-  if public.finance_set_product_costs(shop, jsonb_build_array(jsonb_build_object('product_id', dish_a, 'unit_cost_vnd', 22000))) <> 1 then
-    raise exception 'cost not saved';
-  end if;
+  -- Cost: typed costs are gone since 202612260008 (the cost comes from the recipe). The ledger is tested
+  -- here with a cost set straight in product_costs, as a recipe would write it.
+  begin
+    perform public.finance_set_product_costs(shop, jsonb_build_array(jsonb_build_object('product_id', dish_a, 'unit_cost_vnd', 22000)));
+    raise exception 'typed cost accepted';
+  exception when invalid_parameter_value then null; end;
+  insert into public.product_costs (product_id, store_id, unit_cost_vnd, method) values (dish_a, shop, 22000, 'recipe');
   if (select count(*) from public.product_cost_history where product_id = dish_a) <> 1 then raise exception 'cost history'; end if;
-  -- A dish of another store is refused.
+  -- Another store is refused before anything else.
   begin
     perform public.finance_set_product_costs(other_shop, jsonb_build_array(jsonb_build_object('product_id', dish_a, 'unit_cost_vnd', 1)));
     raise exception 'cross-store cost';
@@ -140,9 +143,8 @@ begin
   end if;
 
   -- 9. A new cost applies to new sales only; filling a missing cost keeps the original day.
-  perform public.finance_set_product_costs(shop, jsonb_build_array(
-    jsonb_build_object('product_id', dish_a, 'unit_cost_vnd', 25000),
-    jsonb_build_object('product_id', dish_b, 'unit_cost_vnd', 12000)));
+  insert into public.product_costs (product_id, store_id, unit_cost_vnd, method) values (dish_a, shop, 25000, 'recipe'), (dish_b, shop, 12000, 'recipe')
+  on conflict (product_id) do update set unit_cost_vnd = excluded.unit_cost_vnd;
   if (select sum(cost_vnd) from public.financial_entries where order_id = o1) <> 44000 then raise exception 'past cost changed'; end if;
   result := public.create_guest_order_with_promotion(slug_value, 'Khách', '0901234567', '', lines, 'cash_on_pickup', 'pickup', '', null, null, '', '');
   select id into strict o5 from public.orders where public_code = result ->> 'public_code';

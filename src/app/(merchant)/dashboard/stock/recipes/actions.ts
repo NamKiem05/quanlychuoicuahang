@@ -56,27 +56,12 @@ export async function saveRecipe(_previous: RecipeFormState, form: FormData): Pr
   const saved = data as { id?: string } | null;
   if (error || !saved?.id) return { error: stockErrorMessage(error, "Chưa lưu được công thức. Hãy thử lại.") };
   revalidatePath(listPath, "layout");
+  // The dish cost in Tài chính follows the recipe (202612260008).
+  revalidatePath("/dashboard/finance", "layout");
   // A new prep opens its page; an edited recipe (and a dish, whose page is the product's) stays put.
   if (!productId && !id) return { error: null, saved: { id: saved.id, created: true } };
   refresh();
   return { error: null, saved: { id: productId || saved.id, created: false } };
-}
-
-/** Owner: the finance cost of a dish follows its recipe ("recipe") or is typed ("direct"). */
-export async function setDishCosting(form: FormData) {
-  const productId = String(form.get("product_id") ?? "");
-  const page = uuidPattern.test(productId) ? `${listPath}/dishes/${productId}` : listPath;
-  const access = await getStockAccess();
-  if (access.status !== "ok" || !access.isOwner) redirect(`${page}?message=forbidden`);
-  const { context: { supabase }, store } = access;
-  requireExpectedStore(form, store.id);
-  if (!uuidPattern.test(productId)) redirect(`${listPath}?message=failed`);
-  const method = form.get("method") === "recipe" ? "recipe" : "direct";
-  const { error } = await supabase.rpc("inventory_set_dish_costing", { p_store: store.id, p_product: productId, p_method: method });
-  if (error) redirect(`${page}?message=${error.message?.includes("without price") ? "missing-price" : "failed"}`);
-  revalidatePath(listPath, "layout");
-  revalidatePath("/dashboard/finance", "layout");
-  redirect(`${page}?message=${method === "recipe" ? "costing-recipe" : "costing-direct"}`);
 }
 
 /** Deletes a recipe (a prep in use is refused by the database). */

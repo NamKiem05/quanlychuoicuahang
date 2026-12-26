@@ -7,7 +7,7 @@ import ConfirmButton from "../../../../finance/confirm-button";
 import { requireStockPage, stockErrorText, stockFailure, stockNotices, uuidPattern } from "../../../stock-data";
 import StockDialog from "../../../stock-dialog";
 import { Money, StockError, StockHeader, StockNotice, formatTime, stockMessages } from "../../../stock-ui";
-import { deleteRecipe, setDishCosting } from "../../actions";
+import { deleteRecipe } from "../../actions";
 import { RecipeLinesTable, RecipeVersions, editorLines, loadRecipeOptions, recipeMigrationText, type RecipePage } from "../../recipe-data";
 import RecipeForm from "../../recipe-form";
 
@@ -15,14 +15,11 @@ export const metadata: Metadata = { title: "Công thức món | GrowDesk" };
 
 const messages = {
   ...stockMessages,
-  "costing-recipe": { text: "Giá vốn ở Tài chính giờ tự tính theo công thức này.", tone: "success" as const },
-  "costing-direct": { text: "Giá vốn ở Tài chính giờ là số bạn nhập tay.", tone: "success" as const },
-  "missing-price": { text: "Còn nguyên liệu chưa có giá. Nhập kho hoặc ghi giá tham khảo cho nguyên liệu đó trước.", tone: "error" as const },
   "prep-in-use": { text: "Bán thành phẩm đang được dùng trong công thức khác nên chưa xóa được.", tone: "error" as const },
 };
 const back = { href: "/dashboard/stock/recipes", label: "Công thức món" };
 
-/* One dish: its recipe per portion, the cost it gives, the versions, and (owner) whether Finance uses it. */
+/* One dish: its recipe per portion, the cost it gives (the dish cost in Tài chính, 202612260008), the versions. */
 export default async function DishRecipePage({ params, searchParams }: {
   params: Promise<{ productId: string }>; searchParams: Promise<{ message?: string; add?: string }>;
 }) {
@@ -30,7 +27,7 @@ export default async function DishRecipePage({ params, searchParams }: {
   const path = `/dashboard/stock/recipes/dishes/${productId}`;
   const access = await requireStockPage("/dashboard/stock/recipes");
   if (access.status !== "ok") return <StockNotice {...stockNotices[access.status]} />;
-  const { context: { supabase }, store, isOwner } = access;
+  const { context: { supabase }, store } = access;
   const query = await searchParams;
   const notice = messages[(query.message ?? "") as keyof typeof messages];
   const failed = (text: string) => <StockError header={<StockHeader title="Công thức món" active="/dashboard/stock/recipes" back={back} description="" />} text={text} />;
@@ -51,7 +48,6 @@ export default async function DishRecipePage({ params, searchParams }: {
   const cost = recipe && !recipe.missing && recipe.cost !== null ? Math.round(Number(recipe.cost)) : null;
   const percent = foodCostPercent(cost, selling);
   const level = foodCostLevel(percent);
-  const method = page.costing?.method ?? "direct";
 
   const editor = (
     <StockDialog wide trigger={recipe ? "Sửa công thức" : "+ Tạo công thức"} triggerClassName={recipe ? "fi-button is-ghost" : "fi-button"}
@@ -95,31 +91,10 @@ export default async function DishRecipePage({ params, searchParams }: {
         )}
       </section>
 
-      {isOwner && recipe && (
-        <section className="fi-card" aria-label="Giá vốn ở Tài chính">
-          <h2 className="fi-card-title">Giá vốn dùng cho báo cáo lợi nhuận</h2>
-          {method === "recipe" ? (
-            <>
-              <p className="fi-note">Đang <b>tự tính theo công thức</b>: mỗi lần sửa công thức hoặc nhập kho làm đổi giá nguyên liệu, giá vốn của món được cập nhật. Đơn đã ghi nhận giữ nguyên giá vốn lúc bán.</p>
-              <form action={setDishCosting} className="st-inline-form">
-                <input type="hidden" name="product_id" value={productId} />
-                <input type="hidden" name="method" value="direct" />
-                <ConfirmButton className="fi-button is-ghost" message="Chuyển về nhập tay? Giá vốn giữ số hiện tại và không tự cập nhật theo công thức nữa.">Chuyển về nhập tay</ConfirmButton>
-              </form>
-            </>
-          ) : (
-            <>
-              <p className="fi-note">Đang dùng <b>giá nhập tay</b>{page.costing?.unit_cost_vnd !== null && page.costing?.unit_cost_vnd !== undefined ? <>: <Money value={Number(page.costing.unit_cost_vnd)} /></> : " (chưa nhập)"}.
-                Chọn tự tính để giá vốn của món luôn theo công thức và giá nhập kho.</p>
-              <form action={setDishCosting} className="st-inline-form">
-                <input type="hidden" name="product_id" value={productId} />
-                <input type="hidden" name="method" value="recipe" />
-                {cost === null ? <button type="button" className="fi-button" disabled title="Còn nguyên liệu chưa có giá">Tự tính theo công thức</button>
-                  : <ConfirmButton className="fi-button" message={`Dùng giá vốn theo công thức (${cost.toLocaleString("vi-VN")}đ) cho báo cáo lợi nhuận? Đơn đã ghi nhận không đổi.`}>Tự tính theo công thức</ConfirmButton>}
-              </form>
-            </>
-          )}
-        </section>
+      {canSeeCost && recipe && (
+        <p className="fi-note st-recipe-finance">{cost === null
+          ? <>Còn nguyên liệu chưa có giá, nên món chưa có giá vốn và báo cáo lợi nhuận sẽ cảnh báo. Nhập kho hoặc ghi giá tham khảo cho nguyên liệu đó.</>
+          : <>Báo cáo lợi nhuận dùng giá vốn này cho các đơn bán từ bây giờ và tự cập nhật khi công thức hoặc giá nhập thay đổi. Đơn đã bán giữ giá vốn lúc bán.</>}</p>
       )}
 
       {recipe && (
@@ -130,7 +105,7 @@ export default async function DishRecipePage({ params, searchParams }: {
             <input type="hidden" name="id" value={recipe.id} />
             <input type="hidden" name="back" value={path} />
             <input type="hidden" name="kind" value="dish" />
-            <ConfirmButton message={`Xóa công thức của ${product.name}? Lịch sử phiên bản cũng bị xóa.${method === "recipe" ? " Giá vốn ở Tài chính chuyển về nhập tay, giữ số hiện tại." : ""}`}>Xóa công thức</ConfirmButton>
+            <ConfirmButton message={`Xóa công thức của ${product.name}? Lịch sử phiên bản cũng bị xóa, và món sẽ chưa có giá vốn cho tới khi có công thức mới.`}>Xóa công thức</ConfirmButton>
           </form>
         </section>
       )}

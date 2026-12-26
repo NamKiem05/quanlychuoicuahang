@@ -48,7 +48,7 @@ export default async function FinanceOverviewPage({ searchParams }: { searchPara
       {totals.uncosted > 0 && (
         <p className="fi-warning" role="status">
           Có {totals.uncosted.toLocaleString("vi-VN")} phần món đã bán trong kỳ chưa có giá vốn, nên giá vốn đang thấp hơn và lợi nhuận đang cao hơn thực tế.{" "}
-          <Link href="/dashboard/finance/costs">Khai báo giá vốn →</Link>
+          <Link href="/dashboard/stock/recipes?filter=missing">Ghi công thức cho món →</Link>
         </p>
       )}
 

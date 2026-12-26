@@ -5,31 +5,30 @@ import { financeErrorText, financeFailure, requireFinancePage } from "../finance
 import { FinanceHeader, FinanceNotice, ownerOnlyNotice } from "../finance-ui";
 import ConfirmButton from "../confirm-button";
 import CostTable, { type CostDish } from "./cost-table";
-import { fillMissingCosts, saveDishCosts } from "./actions";
+import { fillMissingCosts } from "./actions";
 
 export const metadata: Metadata = { title: "Giá vốn món | GrowDesk" };
 
 type Search = { message?: string; count?: string };
-type CostHistory = { product_name: string; old_cost_vnd: number | null; new_cost_vnd: number | null; changed_at: string; changed_by_name: string | null; source?: "manual" | "recipe" };
+type CostHistory = { product_name: string; old_cost_vnd: number | null; new_cost_vnd: number | null; changed_at: string; changed_by_name: string | null; source?: "manual" | "recipe" | "system" };
+const sourceLabels = { recipe: "Tự cập nhật theo công thức", system: "Bỏ giá nhập tay (giá vốn chỉ tính từ nguyên liệu)" } as const;
 type CostData = { dishes: CostDish[]; history: CostHistory[]; uncosted_orders: number };
 
 function messageFor(query: Search): { text: string; tone: "success" | "error" } | null {
   const count = Number.parseInt(query.count ?? "0", 10) || 0;
   switch (query.message) {
-    case "saved": return { text: `Đã lưu giá vốn của ${count} món. Đơn bán từ bây giờ dùng giá vốn mới.`, tone: "success" };
     case "filled": return { text: count ? `Đã áp giá vốn cho ${count} đơn đã bán trước đây.` : "Không có đơn nào cần áp giá vốn (món vẫn chưa có giá vốn).", tone: "success" };
-    case "unchanged": return { text: "Chưa có giá vốn nào thay đổi.", tone: "success" };
-    case "invalid": return { text: "Có giá vốn chưa hợp lệ. Hãy nhập số đồng, tối đa 100 triệu.", tone: "error" };
     case "migration": return { text: financeErrorText.migration, tone: "error" };
-    case "forbidden": return { text: "Chỉ chủ quán được sửa giá vốn.", tone: "error" };
+    case "forbidden": return { text: "Chỉ chủ quán được áp giá vốn cho đơn cũ.", tone: "error" };
     case "failed": return { text: "Chưa lưu được. Hãy thử lại.", tone: "error" };
     default: return null;
   }
 }
 
 /*
- * Dish costs: typed directly (method A) or following the dish's recipe in Stock (method B). A cost is copied into each sale when the order is
- * recognised, so changing it never changes past reports; every change is kept in the history.
+ * Dish costs, read only: each comes from the dish's recipe (Kho › Công thức món, 202612260008), so a dish
+ * without a complete recipe has none. A cost is copied into each sale when the order is recognised, so a
+ * later change never changes past reports; every change is kept in the history.
  */
 export default async function DishCostsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const access = await requireFinancePage();
@@ -37,7 +36,7 @@ export default async function DishCostsPage({ searchParams }: { searchParams: Pr
   const { context: { supabase }, store } = access;
   const notice = messageFor(await searchParams);
   const header = <FinanceHeader title="Giá vốn món" active="/dashboard/finance/costs"
-    description="Chi phí nguyên liệu cho một phần của mỗi món. Lợi nhuận gộp = giá bán thực tế − giá vốn." />;
+    description="Giá vốn một phần của mỗi món, tính từ công thức và giá nhập nguyên liệu. Lợi nhuận gộp = giá bán thực tế − giá vốn." />;
 
   const { data, error } = await supabase.rpc("finance_costs", { p_store: store.id });
   if (error || !data) return <main className="admin-content fi-page">{header}<p className="admin-error" role="alert">{financeErrorText[financeFailure(error)]}</p></main>;
@@ -51,7 +50,7 @@ export default async function DishCostsPage({ searchParams }: { searchParams: Pr
 
       {uncostedOrders > 0 && (
         <section className="fi-warning" role="status">
-          <span>{uncostedOrders.toLocaleString("vi-VN")} đơn đã bán có món chưa có giá vốn. Sau khi khai báo, bấm để áp giá vốn hiện tại cho các đơn đó (giữ đúng ngày bán).</span>
+          <span>{uncostedOrders.toLocaleString("vi-VN")} đơn đã bán có món chưa có giá vốn. Ghi công thức đủ giá cho các món đó, rồi bấm để áp giá vốn hiện tại cho các đơn đó (giữ đúng ngày bán).</span>
           <form action={fillMissingCosts}>
             <ConfirmButton className="fi-button is-ghost" message="Áp giá vốn hiện tại cho các món đã bán khi chưa có giá vốn? Báo cáo các ngày đó sẽ được cập nhật.">Áp giá vốn cho đơn cũ</ConfirmButton>
           </form>
@@ -60,17 +59,18 @@ export default async function DishCostsPage({ searchParams }: { searchParams: Pr
 
       <section className="fi-card" aria-label="Giá vốn từng món">
         {costs.dishes.length ? (
-          <form action={saveDishCosts}><CostTable dishes={costs.dishes.map((dish) => ({
+          <CostTable dishes={costs.dishes.map((dish) => ({
             ...dish, price_vnd: Number(dish.price_vnd),
             sale_price_vnd: dish.sale_price_vnd === null ? null : Number(dish.sale_price_vnd),
             unit_cost_vnd: dish.unit_cost_vnd === null ? null : Number(dish.unit_cost_vnd),
-          }))} /></form>
+            recipe_missing: dish.recipe_missing === null || dish.recipe_missing === undefined ? null : Number(dish.recipe_missing),
+          }))} />
         ) : (
-          <div className="fi-empty"><b>Quán chưa có món nào</b><p>Thêm món vào thực đơn trước, rồi quay lại khai báo giá vốn.</p>
+          <div className="fi-empty"><b>Quán chưa có món nào</b><p>Thêm món vào thực đơn trước, rồi ghi công thức cho món ở Kho › Công thức món.</p>
             <Link className="fi-button" href="/dashboard/menu">Đến thực đơn</Link></div>
         )}
       </section>
-      <p className="fi-footnote">Khi quán bật &quot;Tự trừ kho theo đơn&quot;, món có công thức lấy giá vốn bằng giá trị nguyên liệu mà đơn đó đã trừ kho. Giá vốn ở bảng này dùng cho món chưa có công thức và các đơn trước lúc bật.</p>
+      <p className="fi-footnote">Khi quán bật &quot;Tự trừ kho theo đơn&quot;, món có công thức lấy giá vốn bằng giá trị nguyên liệu mà đơn đó đã trừ kho. Giá vốn ở bảng này dùng cho các đơn trước lúc bật.</p>
 
       <section className="fi-card" aria-labelledby="fi-cost-history">
         <h2 className="fi-card-title" id="fi-cost-history">Lịch sử thay đổi giá vốn <small>30 lần gần nhất</small></h2>
@@ -80,13 +80,13 @@ export default async function DishCostsPage({ searchParams }: { searchParams: Pr
               <li key={`${row.changed_at}-${index}`}>
                 <b>{row.product_name}</b>
                 <span>{row.old_cost_vnd === null ? "Chưa có" : `${Number(row.old_cost_vnd).toLocaleString("vi-VN")} đ`} → {row.new_cost_vnd === null ? "Bỏ giá vốn" : `${Number(row.new_cost_vnd).toLocaleString("vi-VN")} đ`}</span>
-                <small>{row.source === "recipe" ? "Tự cập nhật theo công thức" : row.changed_by_name ?? "—"} · {new Date(row.changed_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</small>
+                <small>{row.source === "recipe" || row.source === "system" ? sourceLabels[row.source] : row.changed_by_name ?? "—"} · {new Date(row.changed_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</small>
               </li>
             ))}
           </ul>
         ) : <p className="fi-note">Chưa có thay đổi nào.</p>}
       </section>
-      <p className="fi-footnote">Giá vốn tính theo món, chưa tính riêng cho tùy chọn (topping, size). Muốn giá vốn tự tính từ nguyên liệu, ghi công thức cho món ở Kho › Công thức món rồi chọn “Tự tính theo công thức” (gói Nâng cao).</p>
+      <p className="fi-footnote">Giá vốn tính theo món, chưa tính riêng cho tùy chọn (topping, size). Món chưa có công thức, hoặc có nguyên liệu chưa có giá, thì chưa có giá vốn: báo cáo lợi nhuận sẽ cảnh báo cho tới khi bạn ghi đủ công thức ở Kho › Công thức món.</p>
     </main>
   );
 }

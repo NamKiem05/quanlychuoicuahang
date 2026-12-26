@@ -42,7 +42,7 @@ export default async function DishProfitPage({ searchParams }: { searchParams: P
     <main className="admin-content fi-page">
       {header}
       <PeriodFilter period={period} action="/dashboard/finance/dishes" hidden={sort !== "profit_desc" ? { sort } : undefined} />
-      {uncosted && <p className="fi-warning" role="status">Một số món chưa có giá vốn (đánh dấu *): lợi nhuận của các món đó đang cao hơn thực tế. <Link href="/dashboard/finance/costs">Khai báo giá vốn →</Link></p>}
+      {uncosted && <p className="fi-warning" role="status">Một số món chưa có giá vốn (đánh dấu *): lợi nhuận của các món đó đang cao hơn thực tế. <Link href="/dashboard/stock/recipes?filter=missing">Ghi công thức cho món →</Link></p>}
 
       <section className="fi-card" aria-label="Lợi nhuận từng món">
         <nav className="fi-chips" aria-label="Sắp xếp">

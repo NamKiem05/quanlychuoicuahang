@@ -103,7 +103,7 @@ export default function OperationsOverviewCards({ data }: { data: OperationsOver
             {profit.uncosted > 0 && (
               <p className="mo-notice">
                 {profit.uncosted.toLocaleString("vi-VN")} phần món đã bán chưa có giá vốn, nên lợi nhuận đang cao hơn thực tế.{" "}
-                <Link href="/dashboard/finance/costs">Khai báo giá vốn</Link>
+                <Link href="/dashboard/stock/recipes?filter=missing">Ghi công thức cho món</Link>
               </p>
             )}
             <p className="mo-caption">Doanh thu ghi nhận đã trừ giảm giá, hoàn tiền và phí giao hàng nên có thể khác doanh thu tháng ở trên.</p>

@@ -35,11 +35,10 @@ begin
   insert into public.products (store_id, name, slug, price_vnd, status) values (shop, 'Gà luộc', 'ga-luoc', 60000, 'active') returning id into ga;
   insert into public.products (store_id, name, slug, price_vnd, status) values (shop, 'Bún bò', 'bun-bo', 45000, 'active') returning id into bun;
 
-  -- Typed costs: phở 30.000 (it also has a recipe), gà 25.000 (no recipe), bún 20.000.
-  perform public.finance_set_product_costs(shop, jsonb_build_array(
-    jsonb_build_object('product_id', pho, 'unit_cost_vnd', 30000),
-    jsonb_build_object('product_id', ga, 'unit_cost_vnd', 25000),
-    jsonb_build_object('product_id', bun, 'unit_cost_vnd', 20000)));
+  -- Dish costs: phở 30.000 (its recipe below replaces it), gà 25.000 (no recipe), bún 20.000 (replaced by its recipe).
+  -- (Set straight in product_costs: typed costs are gone since 202612260008; the recipes below then write phở's.)
+  insert into public.product_costs (product_id, store_id, unit_cost_vnd, method)
+  values (pho, shop, 30000, 'recipe'), (ga, shop, 25000, 'recipe'), (bun, shop, 20000, 'recipe');
 
   -- Stock: beef 1 kg at 200 đ/g, bone 2 kg at 50 đ/g, noodles 2 kg at 20 đ/g.
   beef := (public.inventory_save_ingredient(shop, null, jsonb_build_object('name', 'Thịt bò', 'base_unit', 'g',
@@ -66,19 +65,22 @@ begin
     jsonb_build_object('ingredient_id', beef, 'quantity', '30'),
     jsonb_build_object('ingredient_id', noodle, 'quantity', '100')), null);
 
-  -- 1. Switched off: the typed costs are used (2 × 30.000 + 25.000).
+  -- 1. Switched off: the dish costs are used; phở's follows its recipe since 202612260008 (2 × 31.000 + gà 25.000).
   r := public.create_guest_order_with_promotion(slug_value, 'Khách', '0901234567', '', jsonb_build_array(
     jsonb_build_object('product_id', pho, 'quantity', 2), jsonb_build_object('product_id', ga, 'quantity', 1)),
     'cash_on_pickup', 'pickup', '', null, null, '', '');
   select id into strict o1 from public.orders where public_code = r ->> 'public_code';
   update public.orders set status = 'completed' where id = o1;
-  if (select sum(cost_vnd) from public.financial_entries where order_id = o1) <> 85000 then
+  if (select sum(cost_vnd) from public.financial_entries where order_id = o1) <> 87000 then
     raise exception 'off cost %', (select sum(cost_vnd) from public.financial_entries where order_id = o1);
   end if;
   if exists (select 1 from public.inventory_sales where order_id = o1) then raise exception 'posted while off'; end if;
 
-  -- 2. Switched on: phở takes its stock value (2 × 31.000), gà keeps its typed cost.
+  -- 2. Switched on: phở takes its stock value (2 × 31.000), gà keeps its dish cost.
+  --    Phở's dish cost is set to 30.000 here (as if its recipe had been costed before the last receipt),
+  --    so the stock value differs from it and the difference row can be checked.
   perform public.inventory_set_sales_deduct(shop, true);
+  update public.product_costs set unit_cost_vnd = 30000 where product_id = pho;
   r := public.create_guest_order_with_promotion(slug_value, 'Khách', '0901234567', '', jsonb_build_array(
     jsonb_build_object('product_id', pho, 'quantity', 2), jsonb_build_object('product_id', ga, 'quantity', 1)),
     'cash_on_pickup', 'pickup', '', null, null, '', '');
@@ -122,7 +124,7 @@ begin
   -- 4. A recipe or a dish cost changed later moves nothing: the share was kept at the sale.
   perform public.inventory_save_recipe(shop, null, pho, null, '{}'::jsonb, jsonb_build_array(
     jsonb_build_object('ingredient_id', beef, 'quantity', '300')), null);
-  perform public.finance_set_product_costs(shop, jsonb_build_array(jsonb_build_object('product_id', pho, 'unit_cost_vnd', 99000)));
+  update public.product_costs set unit_cost_vnd = 99000 where product_id = pho;
   perform public.finance_post_order(o2);
   if (select sum(cost_vnd) from public.financial_entries where order_id = o2 and order_item_id = pho_line) <> 62000 then raise exception 'cost moved'; end if;
   begin

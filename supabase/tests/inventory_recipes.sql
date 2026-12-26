@@ -1,4 +1,5 @@
--- Ingredient inventory, phase 2: recipes and dish cost (202612240001). Test database only: rolled back.
+-- Ingredient inventory, phase 2: recipes and dish cost (202612240001, cost from recipes only since 202612260008).
+-- Test database only: rolled back.
 -- Run: supabase db query --remote -f supabase/tests/inventory_recipes.sql
 begin;
 do $test$
@@ -97,19 +98,16 @@ begin
     perform public.inventory_set_dish_costing(shop, pho, 'recipe');
     raise exception 'kitchen switched costing';
   exception when insufficient_privilege then null; end;
+  -- A line without a price: the dish has no cost yet (its sales count as "chưa có giá vốn").
+  if exists (select 1 from public.product_costs where product_id = pho) then raise exception 'cost from an incomplete recipe'; end if;
 
-  -- 3. The owner cannot use an incomplete recipe; once noodles have a price (20.000/kg) the cost is
-  --    110 × 200 + 200 × 20 + 0,5 × 10.000 = 31.000 đ, written to the finance costs.
+  -- 3. Once noodles have a price (20.000/kg) the cost is 110 × 200 + 200 × 20 + 0,5 × 10.000 = 31.000 đ,
+  --    written to the finance costs by itself (no switch to press).
   perform set_config('request.jwt.claim.sub', owner_id::text, true);
-  begin
-    perform public.inventory_set_dish_costing(shop, pho, 'recipe');
-    raise exception 'incomplete recipe accepted';
-  exception when invalid_parameter_value then null; end;
   perform public.inventory_save_ingredient(shop, noodle, jsonb_build_object('name', 'Bánh phở', 'base_unit', 'g',
     'purchase_unit', 'kg', 'purchase_factor', '1000', 'reference_price', '20000'));
   r := public.inventory_recipe(shop, null, pho);
   if (r -> 'recipe' ->> 'cost')::numeric <> 31000 or (r -> 'recipe' ->> 'missing')::integer <> 0 then raise exception 'owner view %', r -> 'recipe'; end if;
-  r := public.inventory_set_dish_costing(shop, pho, 'recipe');
   if (select unit_cost_vnd from public.product_costs where product_id = pho) <> 31000
     or (select method from public.product_costs where product_id = pho) <> 'recipe' then
     raise exception 'recipe costing %', r;
@@ -177,16 +175,24 @@ begin
     raise exception 'prep change not passed on %', (select unit_cost_vnd from public.product_costs where product_id = pho);
   end if;
 
-  -- 8. Typing a cost in Tài chính makes the dish "direct": the next price change leaves it alone.
-  perform public.finance_set_product_costs(shop, jsonb_build_array(jsonb_build_object('product_id', pho, 'unit_cost_vnd', 40000)));
-  if (select method from public.product_costs where product_id = pho) <> 'direct' then raise exception 'typed cost kept recipe'; end if;
-  perform public.inventory_save_ingredient(shop, noodle, jsonb_build_object('name', 'Bánh phở', 'base_unit', 'g',
-    'purchase_unit', 'kg', 'purchase_factor', '1000', 'reference_price', '30000'));
-  if (select unit_cost_vnd from public.product_costs where product_id = pho) <> 40000 then raise exception 'direct cost overwritten'; end if;
+  -- 8. A cost cannot be typed any more (202612260008), neither in Tài chính nor by switching the dish to "direct".
+  begin
+    perform public.finance_set_product_costs(shop, jsonb_build_array(jsonb_build_object('product_id', pho, 'unit_cost_vnd', 40000)));
+    raise exception 'typed cost accepted';
+  exception when invalid_parameter_value then null; end;
+  begin
+    perform public.inventory_set_dish_costing(shop, pho, 'direct');
+    raise exception 'direct costing accepted';
+  exception when invalid_parameter_value then null; end;
+  if (select unit_cost_vnd from public.product_costs where product_id = pho) <> 46100 then raise exception 'cost moved by a refused typing'; end if;
   r := public.finance_costs(shop);
   if not exists (select 1 from jsonb_array_elements(r -> 'dishes') d where d ->> 'product_id' = pho::text and (d ->> 'has_recipe')::boolean
-      and d ->> 'method' = 'direct') then
-    raise exception 'finance costs method';
+      and d ->> 'method' = 'recipe' and (d ->> 'recipe_missing')::integer = 0 and (d ->> 'unit_cost_vnd')::bigint = 46100) then
+    raise exception 'finance costs view';
+  end if;
+  if not exists (select 1 from jsonb_array_elements(r -> 'dishes') d where d ->> 'product_id' = ga::text and not (d ->> 'has_recipe')::boolean
+      and d ->> 'unit_cost_vnd' is null) then
+    raise exception 'dish without recipe has a cost';
   end if;
 
   -- 9. Other stores and roles.
@@ -207,17 +213,14 @@ begin
     raise exception 'cashier read recipes';
   exception when insufficient_privilege then null; end;
 
-  -- 10. Deleting: a prep in use is refused; a dish on recipe costing goes back to its typed cost.
+  -- 10. Deleting: a prep in use is refused; a dish whose recipe is deleted has no cost any more.
   perform set_config('request.jwt.claim.sub', owner_id::text, true);
   begin
     perform public.inventory_delete_recipe(shop, broth);
     raise exception 'prep in use deleted';
   exception when foreign_key_violation then null; end;
-  perform public.inventory_set_dish_costing(shop, pho, 'recipe');
   perform public.inventory_delete_recipe(shop, pho_recipe);
-  if (select method from public.product_costs where product_id = pho) <> 'direct' or not exists (select 1 from public.product_costs where product_id = pho) then
-    raise exception 'dish cost after recipe delete';
-  end if;
+  if exists (select 1 from public.product_costs where product_id = pho) then raise exception 'dish cost after recipe delete'; end if;
   if exists (select 1 from public.inventory_recipe_versions where recipe_id = pho_recipe) then raise exception 'versions kept'; end if;
 
   -- 11. Overview and the owner's change log.
