@@ -789,9 +789,7 @@ html[data-theme="dark"] .admin-platform-shell .mo-customers li { border-top: 1px
 html[data-theme="dark"] .admin-platform-shell .mo-avatar { background: #132743; color: #99b9e4; }
 html[data-theme="dark"] .admin-platform-shell .mo-customers b { color: #c1d1e9; }
 html[data-theme="dark"] .admin-platform-shell .mo-customers strong { color: #b0bdd4; }
-html[data-theme="dark"] .admin-platform-shell .mo-period { border: 1px solid #293a50; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .mo-period input[type="date"] { background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .mo-period-note { color: #abb9d2; }
+html[data-theme="dark"] .admin-platform-shell .mo-range input[type="date"] { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .mo-kpi-change { background: #232c38; color: #b7c3d8; }
 html[data-theme="dark"] .admin-platform-shell .mo-kpi-change[data-tone="positive"] { background: #224230; color: #b9f0d6; }
 html[data-theme="dark"] .admin-platform-shell .mo-kpi-change[data-tone="negative"] { background: #421c19; color: #dfaca8; }

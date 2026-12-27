@@ -10,7 +10,7 @@
 .mo-state.is-amber { background: #fff2dc; color: #9e5c00; }
 .mo-state.is-red { background: #fdecec; color: #bf4040; }
 .mo-slug { color: #5e6e82; font-size: 13px; }
-.mo-head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.mo-head-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
 .mo-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--ui-control-height); padding: 0 18px; border: 1px solid var(--ui-primary); border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .mo-button:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
 .mo-button.is-ghost { border-color: var(--ui-line-strong); background: #fff; color: var(--ui-ink); }
@@ -213,18 +213,15 @@
 .mo-pay:has([data-group="unknown"]:is(:hover, :focus-visible)) .merchant-order-legend li[data-group="unknown"] { opacity: 1; background: var(--ui-subtle); }
 .mo-pay:has([data-group="unknown"]:is(:hover, :focus-visible)) .merchant-order-donut-center[data-center="unknown"] { opacity: 1; }
 
-/* Page period (the Tài chính filter, finance-ui.tsx): its fi-* classes read these tokens from .fi-page. */
-.mo-period {
-  --fi-ink: var(--ui-ink); --fi-text: var(--ui-text); --fi-muted: var(--ui-muted); --fi-line: var(--ui-line);
-  --fi-sky: var(--ui-primary-soft); --fi-blue: var(--ui-primary); --fi-blue-deep: var(--ui-primary-hover); --fi-link: var(--ui-link);
-  /* One column that may shrink: the chip row scrolls instead of widening the card on a phone. */
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: var(--mo-gap); padding: 14px 16px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm);
-}
-.mo-period input[type="date"] { min-height: 36px; padding: 0 10px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: #fff; color: var(--ui-ink); font: inherit; font-size: 14px; }
-.mo-period input[type="date"]:focus { border-color: var(--ui-focus-color); outline: 0; box-shadow: var(--ui-focus-ring); }
-.mo-period :is(.fi-chip, .fi-button):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
-.mo-period-note { margin: 0; color: #5e6e82; font-size: 13px; }
-.mo-period-note b { color: var(--ui-heading); font-weight: 650; }
+/* Page period: from–to dates in the header, next to "Xem website" (period-range-form.tsx). */
+.mo-range { display: flex; align-items: flex-end; gap: 8px; }
+.mo-range label { display: grid; gap: 4px; min-width: 0; color: var(--ui-muted); font-size: 12px; font-weight: 600; }
+.mo-range input[type="date"] { min-height: var(--ui-control-height); padding: 0 10px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: #fff; color: var(--ui-ink); font: inherit; font-size: 14px; }
+.mo-range input[type="date"]:focus { border-color: var(--ui-focus-color); outline: 0; box-shadow: var(--ui-focus-ring); }
+.mo-range-submit { position: relative; }
+/* The loading bar in white on the blue button. */
+.mo-range-submit .ui-link-pending::after { background: currentColor; }
+.mo-range-submit:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
 
 /* Change from the previous period on the cards (same tones as the revenue card). */
 .mo-kpi > small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
@@ -238,17 +235,13 @@
 .mo-bars[data-dense] small { font-size: 11px; white-space: nowrap; }
 
 @media (max-width: 760px) {
-  .mo-period { padding: 12px; }
-  .mo-period .fi-chips { margin: 0 -12px; padding: 0 12px; }
-  .mo-period input[type="date"] { min-height: 46px; font-size: 16px; }
-  .mo-period .fi-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mo-period .fi-range label { min-width: 0; }
-  .mo-period .fi-range input[type="date"] { width: 100%; min-width: 0; }
-  .mo-period .fi-range .fi-button { grid-column: 1 / -1; min-height: 46px; }
+  .mo-head-actions > .mo-range { display: grid; flex: 1 1 100%; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+  .mo-range input[type="date"] { width: 100%; min-width: 0; min-height: 46px; font-size: 16px; }
+  .mo-range-submit { min-height: 46px; }
   .mo-bars[data-dense] b { font-size: 10px; }
   .mo-bars[data-dense] small { font-size: 9.5px; }
 }
 
-/* While a period chip or a chart grouping loads: the dated figures dim (LinkPending). */
+/* While new dates or a chart grouping load: the dated figures dim (LinkPending, period-range-form.tsx). */
 .mo-page :is(.mo-kpis, .mo-grid, .mo-revenue, .merchant-insights) { transition: opacity .2s; }
-.mo-page:has(:is(.mo-period, .overview-revenue-periods) .ui-link-pending[data-pending]) :is(.mo-kpis, .mo-grid, .mo-revenue, .merchant-insights) { opacity: .5; }
+.mo-page:has(:is(.mo-range, .overview-revenue-periods) .ui-link-pending[data-pending]) :is(.mo-kpis, .mo-grid, .mo-revenue, .merchant-insights) { opacity: .5; }

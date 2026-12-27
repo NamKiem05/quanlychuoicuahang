@@ -17,16 +17,15 @@ import StoreOnboarding from "./store-onboarding";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { dashboardMessages, formatPrice, orderStatusLabels, requireDashboardPage } from "./data";
 import Toast from "@/components/ui/toast";
-import { periodLabel, periodQuery, previousPeriod, readPeriod } from "@/lib/finance";
-import { PeriodFilter } from "./finance/finance-ui";
+import { periodLabel, periodQuery, readPeriod } from "@/lib/finance";
+import PeriodRangeForm from "./period-range-form";
 import { groupDailyOrders } from "./overview-period";
-import "./finance/finance.css";
 import { toastVariantForMessage } from "@/lib/toast";
 import "./merchant-overview.css";
 import "./overview-page.css";
 
-/** "Now" figures of get_merchant_overview: the task tiles and the first-order check. */
-type MerchantOverview = { total_orders: number; new_orders: number; processing_orders: number; low_stock: number };
+/** "Now" figures (get_merchant_tasks, 202612270004): the task tiles and the first-order check. */
+type MerchantTasks = { new_orders: number; processing_orders: number; low_stock: number; has_orders: boolean };
 
 /** One period (get_merchant_overview_range, 202612270003); current and previous are the cards. */
 type PeriodCards = { orders: number; completed_orders: number; customers: number; new_customers: number; items_sold: number };
@@ -74,7 +73,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // One period for every dated section (default the last 7 days); tasks, stock and the latest orders stay "now".
   await connection(); // the period and the greeting read the clock: render per request.
   const period = readPeriod(query, new Date(), "7d");
-  const before = previousPeriod(period);
   const label = periodLabel(period);
   const rangeArgs = { p_store_id: store.id, p_from: period.from, p_to: period.to };
   const pageQuery = periodQuery(period);
@@ -123,7 +121,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
     supabase.from("reviews").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "published").is("owner_reply", null),
     supabase.from("orders").select("id, public_code, customer_name, status, total_vnd, created_at, order_items(product_name_snapshot)").eq("store_id", store.id).order("created_at", { ascending: false }).limit(6),
-    supabase.rpc("get_merchant_overview", { p_store_id: store.id }),
+    supabase.rpc("get_merchant_tasks", { p_store_id: store.id }),
     // "Sẵn sàng bán hàng" checklist inputs.
     supabase.from("products").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "active"),
     supabase.from("stores").select("order_hours").eq("id", store.id).maybeSingle(),
@@ -145,7 +143,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const planMsLeft = planEndsWithin(accessUntil);
   // The paid time ends with the trial when no paid period was bought after it.
   const planIsTrial = Boolean(accessUntil && ownerTrial?.trial_until && Math.abs(new Date(ownerTrial.trial_until).getTime() - new Date(accessUntil).getTime()) < 1000);
-  const overview = overviewResult.data as MerchantOverview | null;
+  const overview = overviewResult.data as MerchantTasks | null;
   const overviewReady = !overviewResult.error && overview !== null;
   const periodData = periodResult.error ? null : periodResult.data as PeriodOverview | null;
   const count = (value: number | undefined) => value != null ? Number(value).toLocaleString("vi-VN") : "—";
@@ -171,7 +169,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // Owners see the checklist until the store can sell and has received its first order.
   // Without a location the store is missing from the app's nearby lists, so that step counts too.
   const readyToSell = checklist.approved && checklist.hasDishes && checklist.acceptingOrders && checklist.hasLocation;
-  const showChecklist = membership?.role === "owner" && (!readyToSell || (overviewReady && Number(overview.total_orders) === 0));
+  const showChecklist = membership?.role === "owner" && (!readyToSell || (overviewReady && !overview.has_orders));
 
   const acceptingState = store.status !== "active"
     ? { tone: store.status === "suspended" ? "red" : "amber", label: store.status === "suspended" ? "Gian hàng đã tạm dừng" : "Đang chờ duyệt" }
@@ -201,6 +199,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </p>
         </div>
         <div className="mo-head-actions">
+          <PeriodRangeForm from={period.from} to={period.to} today={period.today} />
           {store.status === "active" && <a className="mo-button is-ghost" href={"/" + store.slug} target="_blank" rel="noreferrer">Xem website ↗</a>}
           <Link className="mo-button" href="/dashboard/online-orders">
             Xử lý đơn hàng{newOrders > 0 && <span className="mo-button-badge">{newOrders.toLocaleString("vi-VN")}</span>}
@@ -209,10 +208,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
-      <div className="mo-period">
-        <PeriodFilter period={period} action="/dashboard" />
-        <p className="mo-period-note">Số liệu từ <b>{label}</b>, so với {period.days.toLocaleString("vi-VN")} ngày liền trước ({periodLabel(before)}). Việc cần làm, kho và đơn gần đây luôn là hiện tại.</p>
-      </div>
 
       {store.status !== "active" && <p className="dashboard-help approval-note">{store.status === "suspended" ? "Gian hàng đang tạm dừng. Vui lòng liên hệ quản trị nền tảng để được hỗ trợ." : "Gian hàng đang chờ admin nền tảng duyệt trước khi hiển thị công khai."}</p>}
       {(planStatusError || planAllowsOrders == null) && <p className="dashboard-help approval-note" role="alert">Chưa kiểm tra được trạng thái gói dịch vụ. Vui lòng tải lại trang.</p>}
@@ -222,7 +217,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           Cửa hàng chưa có gói dịch vụ còn hiệu lực nên chưa nhận được đơn mới. Bạn vẫn có thể thiết lập thực đơn và thông tin cửa hàng. {membership?.role === "owner" && <Link className="store-preview-link" href="/merchant-plan">Chọn gói hoặc dùng thử →</Link>}
         </p>
       )}
-      {(!overviewReady || !periodData) && <p className="dashboard-help approval-note" role="alert">Chưa tải được thống kê tổng quan. Hãy kiểm tra migration 202612270003_overview_range.sql và tải lại trang.</p>}
+      {(!overviewReady || !periodData) && <p className="dashboard-help approval-note" role="alert">Chưa tải được thống kê tổng quan. Hãy kiểm tra migration 202612270003_overview_range.sql, 202612270004_merchant_tasks.sql và tải lại trang.</p>}
       {showChecklist && <ReadyChecklist state={checklist} />}
 
       <section className="mo-tasks" aria-label="Việc cần làm">
