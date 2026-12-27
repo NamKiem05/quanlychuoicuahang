@@ -25,7 +25,8 @@
 .merchant-order-row-actions { display: flex; align-items: center; }
 .merchant-order-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .merchant-order-detail-actions form { margin: 0; }
-.merchant-order-detail-actions :is(button, a) {
+/* Not inside a dialog opened from here (paid-cancel-button): that one has its own buttons. */
+.merchant-order-detail-actions :is(button, a):not(dialog *) {
   display: inline-flex;
   align-items: center;
   min-height: 38px;
@@ -40,13 +41,13 @@
   text-decoration: none;
   cursor: pointer;
 }
-.merchant-order-detail-actions :is(button, a):hover { background: #eaf3ff; }
+.merchant-order-detail-actions :is(button, a):not(dialog *):hover { background: #eaf3ff; }
 .merchant-order-detail-actions .is-danger { color: #a93535; background: #fff5f4; border-color: #f1d5d2; }
 .merchant-order-detail-actions .is-danger:hover { background: #ffebe8; }
 .merchant-order-detail-actions .is-status-next { color: #fff; background: #22764e; border-color: #22764e; }
 .merchant-order-detail-actions .is-status-next:hover { background: #185f3e; border-color: #185f3e; }
 .merchant-order-cancellation-actions { display: flex; flex: 0 0 100%; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid #e7edf4; }
-.merchant-order-detail-actions :is(button, a):focus-visible { outline: 2px solid #78aaf0; outline-offset: 2px; }
+.merchant-order-detail-actions :is(button, a):not(dialog *):focus-visible { outline: 2px solid #78aaf0; outline-offset: 2px; }
 .merchant-order-detail-actions p { flex-basis: 100%; margin: 0; }
 .merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-data-table th:nth-child(8) { width: 110px; }
 
@@ -215,7 +216,7 @@
 .merchant-order-unfulfilled-cancel form { display: grid; gap: 8px; max-width: 420px; margin-top: 10px; }
 .merchant-order-unfulfilled-cancel label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
 .merchant-order-unfulfilled-cancel :is(select, input) { min-height: var(--ui-control-height); padding: 0 10px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); font: inherit; font-weight: 400; }
-.merchant-order-unfulfilled-cancel button { justify-self: start; }
+.merchant-order-unfulfilled-cancel button:not(dialog *) { justify-self: start; }
 
 /* Quick kitchen-ticket print in a food order row. */
 

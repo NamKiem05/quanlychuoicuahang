@@ -7,7 +7,7 @@ import OrderDetailsModal from "@/components/retail/order-details-modal";
 import { toastVariantForMessage } from "@/lib/toast";
 import { canConfirmOrderBankTransfer } from "@/lib/order-processing";
 import { splitItemOptions } from "@/lib/kitchen-ticket";
-import { canMoveOrder, canOpenDashboardPath, deliveryHeldByOther, deliversOnly, isStaffRole, managesDeliveries, staffRoleLabels, type OrderActor } from "@/lib/store-permissions";
+import { canMoveOrder, deliveryHeldByOther, deliversOnly, isStaffRole, managesDeliveries, staffRoleLabels, type OrderActor } from "@/lib/store-permissions";
 import { confirmBankTransfer, decideOrderCancellation, updateOrderStatus } from "../actions";
 import { dashboardMessages, formatPrice, getStoreMode, requireDashboardPage } from "../data";
 import OrderDetailActions, { UnfulfilledCancelForm } from "../orders/order-actions-menu";
@@ -18,7 +18,7 @@ import { accountAvatarUrl } from "@/lib/avatar/url";
 import AccountAvatar from "@/components/ui/account-avatar";
 import DeliveryAssignDialog, { type DeliveryMember } from "./delivery-assign-dialog";
 import DeliveryOfferDialog, { type DeliveryOffer } from "./delivery-offer-dialog";
-import RefundCallDialog, { type RefundCall } from "./refund-call-dialog";
+import PaidCancelButton, { type PaidCustomer } from "./paid-cancel-button";
 import "../orders/order-list.css";
 import "../table-orders/table-orders.css";
 import "./online-orders.css";
@@ -55,7 +55,7 @@ const time = (value: string) => new Date(value).toLocaleTimeString("vi-VN", { ti
  * in three columns by stage, plus finished orders whose transfer is still to confirm. Refunds of
  * cancelled transfers are handled on /dashboard/refunds only (decided 2026-12-27). Every action goes through the same server actions and database checks as before.
  */
-export default async function OnlineOrdersPage({ searchParams }: { searchParams: Promise<{ message?: string; detail?: string; refund_call?: string }> }) {
+export default async function OnlineOrdersPage({ searchParams }: { searchParams: Promise<{ message?: string; detail?: string }> }) {
   const [{ supabase, userId, store, membership, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/online-orders"), searchParams]);
   if (!store || !membership) redirect("/dashboard");
   const owner = membership.role === "owner";
@@ -66,11 +66,7 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
   const actor: OrderActor = { userId, managesDeliveries: managesDeliveries(permissions) };
 
   // The cash-shift check runs with the board queries; the board is shown only if it passes.
-  // Just cancelled or rejected by the store (cancelledOrderRedirect): only an order of this store that the
-  // customer paid by transfer and that is not refunded yet opens the call reminder. The id in the URL is
-  // only a hint; the query decides.
-  const refundCallId = typeof query.refund_call === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(query.refund_call) ? query.refund_call : null;
-  const [mustOpenShift, modeResult, activeResult, moneyResult, staffResult, refundCallResult] = await Promise.all([
+  const [mustOpenShift, modeResult, activeResult, moneyResult, staffResult] = await Promise.all([
     // Staff who take money see the board only during their own open cash shift.
     mustOpenCashShift({ supabase, storeId: store.id, userId, owner, permissions }),
     getStoreMode(store.id),
@@ -84,11 +80,6 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
       .order("created_at").limit(100),
     // Names of the members who deliver: shown on orders on their way and in the reassign menu.
     supabase.rpc("store_delivery_staff", { p_store_id: store.id }),
-    refundCallId
-      ? supabase.from("orders").select("public_code, customer_name, customer_phone, total_vnd").eq("store_id", store.id).eq("id", refundCallId)
-        .in("status", ["cancelled", "rejected"]).eq("payment_method", "bank_transfer").eq("payment_status", "paid")
-        .is("refunded_at", null).gt("total_vnd", 0).maybeSingle()
-      : null,
   ]);
   if (mustOpenShift) return <ShiftRequiredModal page="/dashboard/online-orders" />;
   const food = modeResult === "food";
@@ -122,12 +113,6 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
     }),
   } : null;
 
-  const refundOrder = refundCallResult?.data as { public_code: string; customer_name: string; customer_phone: string | null; total_vnd: number } | null | undefined;
-  const refundCall: RefundCall | null = refundOrder ? {
-    code: refundOrder.public_code, customer: refundOrder.customer_name, phone: refundOrder.customer_phone,
-    total: formatPrice(Number(refundOrder.total_vnd)), canOpenRefunds: canOpenDashboardPath(permissions, "/dashboard/refunds"),
-  } : null;
-
   const loadError = activeResult.error ?? (delivery ? null : moneyResult.error);
   // Phone tabs open on the first group that has orders.
   const firstTab = boardColumns.find((column) => active.some((order) => (column.statuses as readonly string[]).includes(order.status)))?.key ?? boardColumns[0].key;
@@ -139,6 +124,9 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
     const items = details.itemsByOrder.get(order.id) ?? [];
     const cancellationPending = order.cancellation_request_status === "pending";
     const canConfirmTransfer = canConfirmOrderBankTransfer(order);
+    // Already paid by transfer: rejecting or cancelling asks to call the customer first.
+    const paidCustomer: PaidCustomer | null = order.payment_method === "bank_transfer" && order.payment_status === "paid" && Number(order.total_vnd) > 0
+      ? { customer: order.customer_name, phone: order.customer_phone, total: formatPrice(Number(order.total_vnd)) } : null;
     // A delivery waiting or on its way has a carrier, chosen by the owner or a manager (202612260003).
     const forDelivery = order.fulfillment === "delivery" && ["ready", "out_for_delivery"].includes(order.status);
     const assignee = forDelivery ? order.delivery_assignee_id : null;
@@ -208,10 +196,12 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
         <OrderDetailsModal orderCode={order.public_code} subtitle={`${order.customer_name} · ${createdAt}`} variant="admin" triggerLabel={<><Icon name="list" /><span className="oo-details-text">Chi tiết</span></>} openOnLoad={query.detail === order.id}>
           <OrderDetailBody order={order} details={details} food={food} history={!carrierView} actions={!carrierView && <OrderDetailActions food={food} orderId={order.id} orderCode={order.public_code} status={order.status} fulfillment={order.fulfillment} paymentMethod={order.payment_method} paymentStatus={order.payment_status}
             cancellationPending={cancellationPending} canConfirmTransfer={canConfirmTransfer} canRefund={false} owner={owner} permissions={permissions}
-            deliveryAssigneeId={order.delivery_assignee_id} deliveryAssigneeDelivers={held.delivery_assignee_delivers} deliveryAcceptedAt={order.delivery_accepted_at} actor={actor} />} />
+            deliveryAssigneeId={order.delivery_assignee_id} deliveryAssigneeDelivers={held.delivery_assignee_delivers} deliveryAcceptedAt={order.delivery_accepted_at} actor={actor} paidCustomer={paidCustomer} />} />
         </OrderDetailsModal>
         {canProcess && order.status === "pending" && !cancellationPending && <form action={updateOrderStatus}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="status" value="rejected" />
-          <ConfirmSubmit className="to-button is-quiet" message={`Từ chối đơn ${order.public_code}?`}>Từ chối</ConfirmSubmit></form>}
+          {paidCustomer
+            ? <PaidCancelButton code={order.public_code} paid={paidCustomer} label="Từ chối" verb="từ chối" className="to-button is-quiet" />
+            : <ConfirmSubmit className="to-button is-quiet" message={`Từ chối đơn ${order.public_code}?`}>Từ chối</ConfirmSubmit>}</form>}
         {canCollect && canConfirmTransfer && <form action={confirmBankTransfer}><input type="hidden" name="order_id" value={order.id} />
           <ConfirmSubmit className="to-button" message={`Đã nhận ${formatPrice(Number(order.total_vnd))} chuyển khoản cho đơn ${order.public_code}?`}>Đã nhận tiền</ConfirmSubmit></form>}
         {step && !carrierHere && <form action={updateOrderStatus}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="status" value={step.status} />
@@ -248,7 +238,6 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
     <main className="admin-content table-orders-page online-orders-page">
       <TableOrdersLive storeId={store.id} />
       {offer && <DeliveryOfferDialog key={offer.id} offer={offer} />}
-      {!offer && refundCall && <RefundCallDialog key={refundCallId} call={refundCall} />}
       <header className="to-header">
         <div>
           <span className="to-kicker">Đặt qua website</span>
