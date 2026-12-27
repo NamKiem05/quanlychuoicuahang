@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatPercent, profitFigures, readPeriod } from "@/lib/finance";
+import { formatPercent, periodLabel, periodQuery, profitFigures, type Period } from "@/lib/finance";
 import { formatPrice } from "./data";
 import { formatQuantity, stockLevel, stockLevelLabels } from "@/lib/inventory";
 import { getFinanceAccess, loadSummary } from "./finance/finance-data";
@@ -17,7 +17,7 @@ type StockSnapshot =
   | { status: "ok"; canSeeCost: boolean; ingredients: number; low: number; out: number; negative: number; expired: number; expiring: number; drafts: number; value: number | null; alerts: StockAlert[] }
   | { status: "error" };
 type ProfitSnapshot =
-  | { status: "ok"; figures: ReturnType<typeof profitFigures>; uncosted: number; today: { revenue: number; grossProfit: number } }
+  | { status: "ok"; period: Period; figures: ReturnType<typeof profitFigures>; uncosted: number; today: { revenue: number; grossProfit: number } | null }
   | { status: "error" };
 
 export type OperationsOverview = { stock: StockSnapshot | null; profit: ProfitSnapshot | null };
@@ -27,11 +27,12 @@ const alertCount = 5;
 /** Money as on the rest of the dashboard ("380.000₫"); finance figures may carry fractions of a dong. */
 const vnd = (value: number) => formatPrice(Math.round(value));
 
-export async function loadOperationsOverview(): Promise<OperationsOverview> {
+/** Stock as it is now; profit over the dashboard's period. */
+export async function loadOperationsOverview(period: Period): Promise<OperationsOverview> {
   const [stockAccess, financeAccess] = await Promise.all([getStockAccess(), getFinanceAccess()]);
   const [stock, profit] = await Promise.all([
     stockAccess.status === "ok" ? loadStock(stockAccess.context.supabase, stockAccess.store.id) : null,
-    financeAccess.status === "ok" ? loadProfit(financeAccess.context.supabase, financeAccess.store.id) : null,
+    financeAccess.status === "ok" ? loadProfit(financeAccess.context.supabase, financeAccess.store.id, period) : null,
   ]);
   return { stock, profit };
 }
@@ -52,16 +53,18 @@ async function loadStock(supabase: Supabase, storeId: string): Promise<StockSnap
   };
 }
 
-async function loadProfit(supabase: Supabase, storeId: string): Promise<ProfitSnapshot> {
-  const period = readPeriod({ period: "this_month" }, new Date());
+async function loadProfit(supabase: Supabase, storeId: string, period: Period): Promise<ProfitSnapshot> {
   const result = await loadSummary(supabase, storeId, period);
   if (result.status !== "ok") return { status: "error" };
   const point = result.summary.series.find((row) => row.date === period.today);
+  // Today's line only when the period runs longer than today and includes it.
+  const showToday = period.days > 1 && period.to === period.today;
   return {
     status: "ok",
+    period,
     figures: profitFigures(result.summary),
     uncosted: result.summary.totals.uncosted,
-    today: { revenue: point?.revenue ?? 0, grossProfit: point ? point.revenue - point.cost : 0 },
+    today: showToday ? { revenue: point?.revenue ?? 0, grossProfit: point ? point.revenue - point.cost : 0 } : null,
   };
 }
 
@@ -89,8 +92,8 @@ export default function OperationsOverviewCards({ data }: { data: OperationsOver
       {profit && (
         <section className="mo-card mo-profit" aria-labelledby="mo-profit-title">
           <header className="mo-card-head">
-            <div><h2 id="mo-profit-title">Lợi nhuận tháng này</h2><p>Từ đơn đã ghi nhận doanh thu và chi phí đã nhập</p></div>
-            <Link href="/dashboard/finance?period=this_month">Tài chính →</Link>
+            <div><h2 id="mo-profit-title">Lợi nhuận</h2><p>{profit.status === "ok" ? periodLabel(profit.period) + " · " : ""}Từ đơn đã ghi nhận doanh thu và chi phí đã nhập</p></div>
+            <Link href={profit.status === "ok" ? `/dashboard/finance?${periodQuery(profit.period)}` : "/dashboard/finance"}>Tài chính →</Link>
           </header>
           {profit.status !== "ok" ? <p className="mo-muted" role="alert">Chưa tải được số liệu lợi nhuận. Vui lòng tải lại trang.</p> : <>
             <dl className="mo-figures">
@@ -99,14 +102,14 @@ export default function OperationsOverviewCards({ data }: { data: OperationsOver
               <div><dt>Chi phí vận hành</dt><dd>{vnd(profit.figures.expenses)}</dd><dd className="mo-figure-note"><Link href="/dashboard/finance/expenses">Ghi chi phí</Link></dd></div>
               <div className="is-strong"><dt>Lợi nhuận ròng ước tính</dt><dd><Signed value={profit.figures.netProfit} /></dd><dd className="mo-figure-note">Biên {formatPercent(profit.figures.netMargin)}</dd></div>
             </dl>
-            <p className="mo-profit-today">Hôm nay: doanh thu <b>{vnd(profit.today.revenue)}</b> · lợi nhuận gộp <b><Signed value={profit.today.grossProfit} /></b></p>
+            {profit.today && <p className="mo-profit-today">Hôm nay: doanh thu <b>{vnd(profit.today.revenue)}</b> · lợi nhuận gộp <b><Signed value={profit.today.grossProfit} /></b></p>}
             {profit.uncosted > 0 && (
               <p className="mo-notice">
                 {profit.uncosted.toLocaleString("vi-VN")} phần món đã bán chưa có giá vốn, nên lợi nhuận đang cao hơn thực tế.{" "}
                 <Link href="/dashboard/stock/recipes?filter=missing">Ghi công thức cho món</Link>
               </p>
             )}
-            <p className="mo-caption">Doanh thu ghi nhận đã trừ giảm giá, hoàn tiền và phí giao hàng nên có thể khác doanh thu tháng ở trên.</p>
+            <p className="mo-caption">Doanh thu ghi nhận đã trừ giảm giá, hoàn tiền và phí giao hàng nên có thể khác doanh thu ở phần Doanh thu.</p>
           </>}
         </section>
       )}

@@ -75,7 +75,8 @@ function MixBar({ title, values, labels }: { title: string; values: Record<strin
   );
 }
 
-export default function MerchantInsights({ data, error }: { data: MerchantInsights | null; error: boolean }) {
+/** label: the dashboard's period ("21/12/2026 – 27/12/2026"); without it, the last data.days days. */
+export default function MerchantInsights({ data, error, label }: { data: MerchantInsights | null; error: boolean; label?: string }) {
   if (error || !data) {
     return (
       <section className="merchant-insights" aria-labelledby="merchant-insights-title">
@@ -99,12 +100,13 @@ export default function MerchantInsights({ data, error }: { data: MerchantInsigh
   })() : null;
   const step = (count: number) => count <= 0 ? -1 : Math.min(ramp.length - 1, Math.floor((count / Math.max(1, busiest)) * ramp.length - 1e-9));
   const cancelRate = percent(data.cancelled_orders, data.orders);
+  const span = label ? "kỳ này" : `${data.days} ngày qua`;
   const reasonTop = Math.max(1, ...data.cancellation_reasons.map((reason) => reason.orders));
 
   return (
     <section className="merchant-insights" aria-labelledby="merchant-insights-title">
       <div className="merchant-section-heading">
-        <div><span>PHÂN TÍCH · {data.days} NGÀY GẦN NHẤT</span><h2 id="merchant-insights-title">Phân tích vận hành</h2></div>
+        <div><span>PHÂN TÍCH · {label ?? `${data.days} NGÀY GẦN NHẤT`}</span><h2 id="merchant-insights-title">Phân tích vận hành</h2></div>
         <small>Theo ngày đặt đơn, giờ Việt Nam</small>
       </div>
 
@@ -120,7 +122,7 @@ export default function MerchantInsights({ data, error }: { data: MerchantInsigh
       <div className="merchant-insight-grid">
         <section className="merchant-insight-card merchant-insight-heatmap-card" aria-labelledby="busy-hours-title">
           <header><h3 id="busy-hours-title">Giờ cao điểm</h3>{peakLabel && <p>Đông nhất: <b>{peakLabel}</b></p>}</header>
-          {!data.orders ? <p className="merchant-insight-empty">Chưa có đơn trong {data.days} ngày qua.</p> : <>
+          {!data.orders ? <p className="merchant-insight-empty">Chưa có đơn trong {span}.</p> : <>
             <div className="merchant-insight-heatmap-scroll">
               <table className="merchant-insight-heatmap">
                 <caption className="sr-only">Số đơn theo thứ trong tuần và giờ trong ngày</caption>
@@ -175,12 +177,12 @@ export default function MerchantInsights({ data, error }: { data: MerchantInsigh
           <header><h3 id="customers-title">Khách hàng</h3><p>{number.format(data.customers)} khách đã đặt</p></header>
           <MixBar title="Khách mới và khách quay lại" values={{ returning: data.returning_customers, new: data.new_customers }}
             labels={{ returning: "Khách quay lại", new: "Khách mới" }} />
-          <p className="merchant-insight-note">Khách quay lại: đã từng đặt trước {data.days} ngày qua. Mỗi số điện thoại là một khách.</p>
+          <p className="merchant-insight-note">Khách quay lại: đã từng đặt trước {span}. Mỗi số điện thoại là một khách.</p>
         </section>
 
         <section className="merchant-insight-card" aria-labelledby="menu-insight-title">
           <header><h3 id="menu-insight-title">Thực đơn và khuyến mãi</h3></header>
-          <h4>Món chưa bán được trong {data.days} ngày</h4>
+          <h4>Món chưa bán được trong {label ? "kỳ này" : `${data.days} ngày`}</h4>
           {!data.slow_products.length ? <p className="merchant-insight-empty">Món nào cũng đã có người đặt.</p> : (
             <ul className="merchant-insight-slow">{data.slow_products.map((name) => <li key={name}>{name}</li>)}</ul>
           )}

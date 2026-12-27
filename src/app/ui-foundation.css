@@ -307,3 +307,13 @@ html[data-theme="dark"]:is(:has(.admin-platform-shell), :has(.merchant-dashboard
 .ui-photo-tile:hover .ui-photo-change, .ui-photo-tile:focus-within .ui-photo-change { opacity: 1; }
 @media (hover: none) { .ui-photo-change { opacity: 1; } }
 @media (max-width: 560px) { .ui-photo-row:has(.ui-photo-tile[data-shape="wide"]) { flex-direction: column; } .ui-photo-tile[data-shape="wide"] { width: 100%; } }
+
+/* Loading bar inside a link (components/ui/link-pending.tsx); its link needs position: relative. */
+.ui-link-pending { position: absolute; right: 8px; bottom: 3px; left: 8px; height: 2px; overflow: hidden; border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.ui-link-pending::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; border-radius: inherit; background: var(--ui-primary); }
+.ui-link-pending[data-pending] { opacity: 1; }
+.ui-link-pending[data-pending]::after { animation: ui-link-pending 0.9s ease-in-out infinite; }
+@keyframes ui-link-pending { to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-link-pending[data-pending]::after { left: 0; width: 100%; animation: none; opacity: .6; }
+}

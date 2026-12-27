@@ -145,3 +145,5 @@
 .overview-revenue-periods { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
 .overview-revenue-periods a { padding: 7px 12px; border: 1px solid #dce5f1; border-radius: 7px; color: #526782; font-size: 12px; }
 .overview-revenue-periods a[aria-current] { border-color: #216cdb; background: #eaf2ff; color: #1859bd; font-weight: 700; }
+
+.overview-revenue-periods a { position: relative; }

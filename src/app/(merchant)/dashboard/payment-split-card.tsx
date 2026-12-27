@@ -10,16 +10,17 @@ import { formatPrice } from "./data";
  * Hovering a segment or a list row lights up that part (CSS, overview-page.css).
  * Data: get_merchant_payment_split (202612250002).
  */
-export default function PaymentSplitCard({ split, error, owner }: { split: PaymentSplit | null; error: boolean; owner: boolean }) {
+/** label: the dashboard's period; without it, the last split.days days. */
+export default function PaymentSplitCard({ split, error, owner, label }: { split: PaymentSplit | null; error: boolean; owner: boolean; label?: string }) {
   const view = split ? paymentSplitSegments(split) : null;
   const days = split?.days ?? 7;
   const { segments, labels } = donutLayout((view?.segments ?? []).map((segment) => ({ ...segment, value: segment.amount })));
 
   return (
     <section className="merchant-order-distribution mo-pay" aria-labelledby="mo-pay-title">
-      <header><h2 id="mo-pay-title">Tiền mặt và chuyển khoản</h2><small>{days} ngày gần nhất</small></header>
+      <header><h2 id="mo-pay-title">Tiền mặt và chuyển khoản</h2><small>{label ?? `${days} ngày gần nhất`}</small></header>
       {error || !view ? <p className="merchant-order-empty" role="alert">Chưa tải được dữ liệu thanh toán.</p>
-        : view.total <= 0 ? <p className="merchant-order-empty">Chưa có đơn đã thanh toán trong {days} ngày gần nhất.</p>
+        : view.total <= 0 ? <p className="merchant-order-empty">Chưa có đơn đã thanh toán trong {label ? "kỳ này" : `${days} ngày gần nhất`}.</p>
         : <>
           <div className="merchant-order-donut">
             <svg viewBox="0 0 380 250" role="img" aria-label={`Tiền đã thu ${formatPrice(view.total)}: ` + view.segments.map((segment) => `${segment.label} ${segment.percent}%`).join(", ")}>

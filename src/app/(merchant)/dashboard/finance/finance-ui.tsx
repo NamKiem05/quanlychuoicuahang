@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkPending from "@/components/ui/link-pending";
 import type { ReactNode } from "react";
 import { formatVnd, periodLabel, periodPresets, periodQuery, type Period, type PeriodPreset } from "@/lib/finance";
 import PageGuideButton from "../page-guide";
@@ -50,7 +51,7 @@ export function PeriodFilter({ period, action, presets, hidden }: {
     <section className="fi-period" aria-label="Khoảng thời gian">
       <div className="fi-chips">
         {shown.map((preset) => (
-          <Link key={preset} href={link(preset)} className="fi-chip" aria-current={period.preset === preset ? "true" : undefined}>{periodPresets[preset]}</Link>
+          <Link key={preset} href={link(preset)} className="fi-chip" aria-current={period.preset === preset ? "true" : undefined}>{periodPresets[preset]}<LinkPending /></Link>
         ))}
       </div>
       <form method="get" action={action} className="fi-range">

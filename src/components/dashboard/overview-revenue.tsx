@@ -2,6 +2,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
 import Link from "next/link";
 import Form from "next/form";
+import LinkPending from "@/components/ui/link-pending";
 import { getPlatformPlanRevenue } from "@/lib/platform-plan-revenue";
 import "./overview-revenue.css";
 import { donutCenter, donutCircumference, donutLayout, donutRadius } from "@/lib/donut-chart";
@@ -11,6 +12,14 @@ type RevenueDay = {
   revenue_vnd: number;
   paid_orders: number;
 };
+
+/**
+ * The page's own period (store dashboard): the chart covers it instead of its own date form, and the
+ * order-state donut counts the orders placed in it (statuses from get_merchant_overview_range, a
+ * promise so the page can start this block before its own queries finish; null when they could not be
+ * loaded). query keeps the period in the chart's grouping links.
+ */
+export type RevenueRange = { from: string; to: string; label: string; query: string; statuses: Promise<Record<string, number> | null> };
 
 export type RevenueSearchParams = {
   revenue_from?: string | string[];
@@ -67,6 +76,7 @@ export default async function OverviewRevenue({
   storeId,
   query,
   path,
+  range,
   children,
 }: {
   supabase: Awaited<ReturnType<typeof createClient>>;
@@ -74,13 +84,14 @@ export default async function OverviewRevenue({
   children?: React.ReactNode;
   query: RevenueSearchParams;
   path: "/admin" | "/dashboard";
+  range?: RevenueRange;
 }) {
   await connection();
   const today = vietnamDate.format(new Date());
   const defaultFrom = new Date(Date.parse(today) - 6 * dayMs).toISOString().slice(0, 10);
-  const customRange = query.revenue_from !== undefined || query.revenue_to !== undefined;
-  const from = readDate(query.revenue_from);
-  const to = readDate(query.revenue_to);
+  const customRange = !range && (query.revenue_from !== undefined || query.revenue_to !== undefined);
+  const from = range ? readDate(range.from) : readDate(query.revenue_from);
+  const to = range ? readDate(range.to) : readDate(query.revenue_to);
   const rangeDays = from && to ? (to.valueOf() - from.valueOf()) / dayMs + 1 : 0;
   const rangeError = customRange && (rangeDays < 1 || rangeDays > 366);
   const fromDate = from?.toISOString().slice(0, 10) ?? defaultFrom;
@@ -88,12 +99,16 @@ export default async function OverviewRevenue({
   const nextDate = new Date(Date.parse(toDate) + dayMs).toISOString().split("T")[0];
   const params = { p_store_id: storeId ?? null };
   const showMetrics = path === "/dashboard";
-  const period = !customRange && typeof query.revenue_period === "string" && ["day", "week", "month", "year"].includes(query.revenue_period) ? query.revenue_period : "day";
+  // With the page's period: by day, week or month inside it (a short period by day, a long one by month).
+  const pageDays = range ? (Date.parse(toDate) - Date.parse(fromDate)) / dayMs + 1 : 0;
+  const groupings = range ? ["day", "week", "month"] : ["day", "week", "month", "year"];
+  const period = !customRange && typeof query.revenue_period === "string" && groupings.includes(query.revenue_period) ? query.revenue_period
+    : range ? (pageDays <= 31 ? "day" : pageDays <= 120 ? "week" : "month") : "day";
   const presetStart = new Date(`${today}T00:00:00Z`);
   if (period === "week") presetStart.setUTCDate(presetStart.getUTCDate() - ((presetStart.getUTCDay() + 6) % 7) - 77);
   if (period === "month") presetStart.setUTCMonth(presetStart.getUTCMonth() - 11, 1);
   if (period === "year") presetStart.setUTCFullYear(presetStart.getUTCFullYear() - 4, 0, 1);
-  const chartFrom = !customRange && period !== "day" ? presetStart.toISOString().slice(0, 10) : fromDate;
+  const chartFrom = !range && !customRange && period !== "day" ? presetStart.toISOString().slice(0, 10) : fromDate;
   // The store's figures cover the chart's span; "previous" is the same number of days just before it.
   const spanDays = (Date.parse(toDate) - Date.parse(chartFrom)) / dayMs + 1;
   const previousFrom = new Date(Date.parse(chartFrom) - spanDays * dayMs).toISOString().slice(0, 10);
@@ -193,16 +208,20 @@ export default async function OverviewRevenue({
       <header className="overview-revenue-heading">
         <div>
           <h2 id="overview-revenue-title">{showMetrics ? "Doanh thu" : "Doanh thu gói dịch vụ"}</h2>
-          {!customRange && <span>{period === "day" ? "7 ngày gần nhất" : period === "week" ? "12 tuần gần đây" : period === "month" ? "12 tháng gần đây" : "5 năm gần đây"}</span>}
+          {range ? <span>{range.label}</span> : !customRange && <span>{period === "day" ? "7 ngày gần nhất" : period === "week" ? "12 tuần gần đây" : period === "month" ? "12 tháng gần đây" : "5 năm gần đây"}</span>}
         </div>
-        <Form key={`${chartFrom}:${toDate}`} className="overview-revenue-filter" action={path} scroll={false}>
+        {!range && <Form key={`${chartFrom}:${toDate}`} className="overview-revenue-filter" action={path} scroll={false}>
           <label>Từ ngày<input type="date" name="revenue_from" defaultValue={chartFrom} required /></label>
           <label>Đến ngày<input type="date" name="revenue_to" defaultValue={toDate} required /></label>
           <button type="submit">Áp dụng</button>
           {customRange && <Link href={path} scroll={false}>Về 7 ngày gần nhất</Link>}
-        </Form>
+        </Form>}
       </header>
-      {<nav className="overview-revenue-periods" aria-label="Chu kỳ biểu đồ doanh thu">{([ ["day", "Ngày"], ["week", "Tuần"], ["month", "Tháng"], ["year", "Năm"] ] as const).map(([value, label]) => <Link key={value} href={`${path}?revenue_period=${value}#overview-revenue`} aria-current={!customRange && period === value ? "true" : undefined}>{label}</Link>)}</nav>}
+      <nav className="overview-revenue-periods" aria-label={range ? "Xem doanh thu theo" : "Chu kỳ biểu đồ doanh thu"}>
+        {([ ["day", "Ngày"], ["week", "Tuần"], ["month", "Tháng"], ["year", "Năm"] ] as const).filter(([value]) => groupings.includes(value)).map(([value, label]) => (
+          <Link key={value} href={`${path}?${range ? range.query + "&" : ""}revenue_period=${value}#overview-revenue`} scroll={false} aria-current={!customRange && period === value ? "true" : undefined}>{label}<LinkPending /></Link>
+        ))}
+      </nav>
       {rangeError && <p className="overview-revenue-error" role="alert">Chọn khoảng ngày hợp lệ, tối đa 366 ngày. Ngày kết thúc phải từ ngày bắt đầu trở đi.</p>}
       {error && <p className="overview-revenue-error" role="alert">Chưa tải được số liệu doanh thu.</p>}
       {!rangeError && !error && (
@@ -332,10 +351,13 @@ export default async function OverviewRevenue({
     { key: "pending", label: "Chờ xử lý", statuses: ["pending","confirmed","preparing","ready"], color: "#f0a428" },
     { key: "cancelled", label: "Đã hủy", statuses: ["cancelled","rejected"], color: "#f46b77" },
   ];
-  const counts = await Promise.all(groups.map(group =>
-    supabase.from("orders").select("id", { count: "exact", head: true })
-      .eq("store_id", storeId).in("status", group.statuses)
-  ));
+  const statuses = range ? await range.statuses : null;
+  const counts = range
+    ? groups.map((group) => ({ count: statuses ? Number(statuses[group.key] ?? 0) : null, error: statuses ? null : true }))
+    : await Promise.all(groups.map(group =>
+      supabase.from("orders").select("id", { count: "exact", head: true })
+        .eq("store_id", storeId).in("status", group.statuses)
+    ));
   const totalInGroups = counts.reduce((sum, result) => sum + (result.count ?? 0), 0);
   const unavailable = counts.some(result => result.error || result.count === null);
   // Donut: part-to-whole of four states, arc length proportional to the count (src/lib/donut-chart.ts).
@@ -348,8 +370,8 @@ export default async function OverviewRevenue({
     {revenueCard}
     <div className="merchant-order-side">
     <section className="merchant-order-distribution" aria-labelledby="order-distribution-title">
-      <header><h2 id="order-distribution-title">Trạng thái đơn hàng</h2><small>Toàn bộ thời gian</small></header>
-      {unavailable ? <p role="alert">Chưa tải được trạng thái đơn hàng.</p> : !totalInGroups ? <p className="merchant-order-empty">Cửa hàng chưa có đơn hàng.</p> : <>
+      <header><h2 id="order-distribution-title">Trạng thái đơn hàng</h2><small>{range ? range.label : "Toàn bộ thời gian"}</small></header>
+      {unavailable ? <p role="alert">Chưa tải được trạng thái đơn hàng.</p> : !totalInGroups ? <p className="merchant-order-empty">{range ? "Chưa có đơn hàng trong kỳ này." : "Cửa hàng chưa có đơn hàng."}</p> : <>
         <div className="merchant-order-donut">
           <svg viewBox="0 0 380 250" role="img" aria-label={groups.map((group, index) => `${group.label} ${counts[index].count ?? 0} đơn`).join(", ")}>
             <g transform={`rotate(-90 ${center.x} ${center.y})`}>

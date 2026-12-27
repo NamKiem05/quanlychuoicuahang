@@ -36,7 +36,7 @@
 /* Period filter */
 .fi-period { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .fi-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.fi-chip { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid var(--fi-line); border-radius: var(--ui-radius-control); background: #fff; color: var(--fi-text); font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.fi-chip { position: relative; flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid var(--fi-line); border-radius: var(--ui-radius-control); background: #fff; color: var(--fi-text); font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .fi-chip span { color: var(--fi-muted); font-weight: 700; }
 .fi-chip:hover { border-color: #bfd3f3; }
 .fi-chip:is([aria-current="true"], [aria-pressed="true"]) { border-color: var(--fi-blue); background: var(--fi-sky); color: var(--fi-blue-deep); }
@@ -267,3 +267,6 @@
   .fi-form.is-dialog .fi-form-actions .fi-button { width: 100%; min-height: 48px; }
 }
 
+.fi-chip:has(.ui-link-pending[data-pending]) { border-color: var(--fi-blue); color: var(--fi-blue-deep); }
+/* While a period chip loads the next page: the figures below dim (LinkPending, ui-foundation.css). */
+.fi-page:has(.fi-period .ui-link-pending[data-pending]) > :not(.fi-head, .fi-tabs, .fi-period) { opacity: .5; transition: opacity .2s; }

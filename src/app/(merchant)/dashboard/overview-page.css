@@ -212,3 +212,43 @@
 .mo-pay:has([data-group="unknown"]:is(:hover, :focus-visible)) .merchant-order-donut-segment[data-group="unknown"] { stroke-width: 24; }
 .mo-pay:has([data-group="unknown"]:is(:hover, :focus-visible)) .merchant-order-legend li[data-group="unknown"] { opacity: 1; background: var(--ui-subtle); }
 .mo-pay:has([data-group="unknown"]:is(:hover, :focus-visible)) .merchant-order-donut-center[data-center="unknown"] { opacity: 1; }
+
+/* Page period (the Tài chính filter, finance-ui.tsx): its fi-* classes read these tokens from .fi-page. */
+.mo-period {
+  --fi-ink: var(--ui-ink); --fi-text: var(--ui-text); --fi-muted: var(--ui-muted); --fi-line: var(--ui-line);
+  --fi-sky: var(--ui-primary-soft); --fi-blue: var(--ui-primary); --fi-blue-deep: var(--ui-primary-hover); --fi-link: var(--ui-link);
+  /* One column that may shrink: the chip row scrolls instead of widening the card on a phone. */
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: var(--mo-gap); padding: 14px 16px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm);
+}
+.mo-period input[type="date"] { min-height: 36px; padding: 0 10px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: #fff; color: var(--ui-ink); font: inherit; font-size: 14px; }
+.mo-period input[type="date"]:focus { border-color: var(--ui-focus-color); outline: 0; box-shadow: var(--ui-focus-ring); }
+.mo-period :is(.fi-chip, .fi-button):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
+.mo-period-note { margin: 0; color: #5e6e82; font-size: 13px; }
+.mo-period-note b { color: var(--ui-heading); font-weight: 650; }
+
+/* Change from the previous period on the cards (same tones as the revenue card). */
+.mo-kpi > small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.mo-kpi-change { padding: 2px 6px; border-radius: 4px; background: #e9eef5; color: #44566e; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.mo-kpi-change[data-tone="positive"] { background: #d8f3e4; color: #14603b; }
+.mo-kpi-change[data-tone="negative"] { background: #fbe5e3; color: #913c36; }
+
+/* More than 7 bars (a long period): smaller numbers and dates. */
+.mo-bars[data-dense] { gap: 6px; }
+.mo-bars[data-dense] b { font-size: 11.5px; }
+.mo-bars[data-dense] small { font-size: 11px; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .mo-period { padding: 12px; }
+  .mo-period .fi-chips { margin: 0 -12px; padding: 0 12px; }
+  .mo-period input[type="date"] { min-height: 46px; font-size: 16px; }
+  .mo-period .fi-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mo-period .fi-range label { min-width: 0; }
+  .mo-period .fi-range input[type="date"] { width: 100%; min-width: 0; }
+  .mo-period .fi-range .fi-button { grid-column: 1 / -1; min-height: 46px; }
+  .mo-bars[data-dense] b { font-size: 10px; }
+  .mo-bars[data-dense] small { font-size: 9.5px; }
+}
+
+/* While a period chip or a chart grouping loads: the dated figures dim (LinkPending). */
+.mo-page :is(.mo-kpis, .mo-grid, .mo-revenue, .merchant-insights) { transition: opacity .2s; }
+.mo-page:has(:is(.mo-period, .overview-revenue-periods) .ui-link-pending[data-pending]) :is(.mo-kpis, .mo-grid, .mo-revenue, .merchant-insights) { opacity: .5; }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import OverviewRevenue, { type RevenueSearchParams } from "@/components/dashboard/overview-revenue";
 import { loadStoreCategoryOptions, storeCategoryChoices } from "@/lib/mvp-store-categories";
@@ -16,22 +17,46 @@ import StoreOnboarding from "./store-onboarding";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { dashboardMessages, formatPrice, orderStatusLabels, requireDashboardPage } from "./data";
 import Toast from "@/components/ui/toast";
+import { periodLabel, periodQuery, previousPeriod, readPeriod } from "@/lib/finance";
+import { PeriodFilter } from "./finance/finance-ui";
+import { groupDailyOrders } from "./overview-period";
+import "./finance/finance.css";
 import { toastVariantForMessage } from "@/lib/toast";
 import "./merchant-overview.css";
 import "./overview-page.css";
 
-type MerchantOverview = {
-  revenue_today: number; revenue_month: number; revenue_year: number;
-  total_orders: number; new_orders: number; processing_orders: number; completed_orders: number; cancelled_orders: number;
-  total_customers: number; new_customers_month: number; low_stock: number;
+/** "Now" figures of get_merchant_overview: the task tiles and the first-order check. */
+type MerchantOverview = { total_orders: number; new_orders: number; processing_orders: number; low_stock: number };
+
+/** One period (get_merchant_overview_range, 202612270003); current and previous are the cards. */
+type PeriodCards = { orders: number; completed_orders: number; customers: number; new_customers: number; items_sold: number };
+type PeriodOverview = {
+  days: number; current: PeriodCards; previous: PeriodCards; statuses: Record<string, number>;
   daily_orders: { day: string; total: number }[];
   top_revenue_products: { product_name: string; quantity: number; revenue: number }[];
   top_customers: { customer_name: string; order_count: number }[];
 };
 
+const changeFormat = new Intl.NumberFormat("vi-VN", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
+
+/** A card of the period with its change from the previous one (no change shown from zero). */
+function PeriodKpi({ tone, label, value, previous, note }: { tone: string; label: string; value: number | null; previous: number | null; note: string }) {
+  const change = value !== null && previous !== null && previous > 0 ? (value - previous) / previous : null;
+  return (
+    <article className={`mo-kpi is-${tone}`}>
+      <span>{label}</span>
+      <strong>{value === null ? "—" : value.toLocaleString("vi-VN")}</strong>
+      <small>
+        {change !== null && <b className="mo-kpi-change" data-tone={change === 0 ? "neutral" : change > 0 ? "positive" : "negative"}>{changeFormat.format(change)}</b>}
+        {value === null ? "Chưa tải được số liệu" : previous === null ? note : `${note} · kỳ trước ${previous.toLocaleString("vi-VN")}`}
+      </small>
+    </article>
+  );
+}
+
 export const metadata: Metadata = { title: "Tổng quan cửa hàng | GrowDesk" };
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<RevenueSearchParams & { message?: string }> }) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<RevenueSearchParams & { message?: string; period?: string; from?: string; to?: string }> }) {
   const [{ supabase, store, membership }, query] = await Promise.all([requireDashboardPage("/dashboard"), searchParams]);
   const message = query.message ? dashboardMessages[query.message] : undefined;
 
@@ -46,6 +71,36 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     );
   }
 
+  // One period for every dated section (default the last 7 days); tasks, stock and the latest orders stay "now".
+  await connection(); // the period and the greeting read the clock: render per request.
+  const period = readPeriod(query, new Date(), "7d");
+  const before = previousPeriod(period);
+  const label = periodLabel(period);
+  const rangeArgs = { p_store_id: store.id, p_from: period.from, p_to: period.to };
+  const pageQuery = periodQuery(period);
+  const owner = membership?.role === "owner";
+
+  // Started first, so the revenue block (which runs its own queries) loads alongside the page's queries
+  // instead of after them. Promise.resolve runs each query once, however many places wait for it.
+  const periodRequest = Promise.resolve(supabase.rpc("get_merchant_overview_range", rangeArgs));
+  const paymentSplitRequest = Promise.resolve(supabase.rpc("get_merchant_payment_split_range", rangeArgs));
+  const planUsageRequest = getStorePlanUsage(supabase, store.id).then(async (usage) => usage
+    ? { usage, name: (await supabase.from("service_plans").select("name").eq("code", usage.plan_code).maybeSingle()).data?.name ?? null }
+    : null);
+  const revenueBlock = OverviewRevenue({
+    supabase, storeId: store.id, query, path: "/dashboard",
+    range: {
+      from: period.from, to: period.to, label, query: pageQuery,
+      statuses: periodRequest.then((result) => result.error ? null : (result.data as PeriodOverview | null)?.statuses ?? null),
+    },
+    children: Promise.all([paymentSplitRequest, planUsageRequest]).then(([split, plan]) => (
+      <>
+        <PaymentSplitCard split={split.data as PaymentSplit | null} error={Boolean(split.error)} owner={owner} label={label} />
+        {plan && <PlanUsage usage={plan.usage} planName={plan.name ?? plan.usage.plan_code} owner={owner} />}
+      </>
+    )),
+  });
+
   const [
     { data: planAllowsOrders, error: planStatusError },
     { count: unansweredReviewCount, error: reviewCountError },
@@ -58,12 +113,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     { data: locationRow },
     { data: imageRow },
     { count: photoDishCount },
-    planUsage,
     ownerPlan,
     ownerTrial,
     insightsResult,
     operations,
-    paymentSplitResult,
+    periodResult,
   ] = await Promise.all([
     // Whether the plan lets the store take orders; run with the rest instead of before it.
     supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
@@ -79,15 +133,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     supabase.rpc("get_store_location_coordinates", { requested_store_id: store.id }).maybeSingle(),
     supabase.from("stores").select("logo_url, banner_url, banner_urls").eq("id", store.id).maybeSingle(),
     supabase.from("products").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "active").not("image_url", "is", null),
-    getStorePlanUsage(supabase, store.id),
     // Plan end for the expiry banner; only the owner pays, and legacy stores have no plan rows.
     membership?.role === "owner" ? getMerchantPlanStatus(supabase) : null,
     membership?.role === "owner" ? getMerchantTrial(supabase) : null,
-    supabase.rpc("get_merchant_insights", { p_store_id: store.id }),
-    // Ingredient stock and profit, for the members their pages are open to.
-    loadOperationsOverview(),
-    // Cash vs transfer of the money received in the last 7 days (card under the orders chart).
-    supabase.rpc("get_merchant_payment_split", { p_store_id: store.id, p_days: 7 }),
+    supabase.rpc("get_merchant_insights_range", rangeArgs),
+    // Ingredient stock (now) and profit (the period), for the members their pages are open to.
+    loadOperationsOverview(period),
+    periodRequest,
   ]);
   const accessUntil = ownerPlan?.status?.access_until ?? null;
   const planMsLeft = planEndsWithin(accessUntil);
@@ -95,10 +147,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const planIsTrial = Boolean(accessUntil && ownerTrial?.trial_until && Math.abs(new Date(ownerTrial.trial_until).getTime() - new Date(accessUntil).getTime()) < 1000);
   const overview = overviewResult.data as MerchantOverview | null;
   const overviewReady = !overviewResult.error && overview !== null;
-  const count = (value: number | undefined) => overviewReady && value != null ? Number(value).toLocaleString("vi-VN") : "—";
-  const money = (value: number | undefined) => overviewReady && value != null ? formatPrice(Number(value)) : "—";
-  const maxDailyOrders = Math.max(1, ...(overview?.daily_orders ?? []).map((item) => Number(item.total)));
-  const planUsageName = planUsage ? (await supabase.from("service_plans").select("name").eq("code", planUsage.plan_code).maybeSingle()).data?.name : null;
+  const periodData = periodResult.error ? null : periodResult.data as PeriodOverview | null;
+  const count = (value: number | undefined) => value != null ? Number(value).toLocaleString("vi-VN") : "—";
+  const money = (value: number | undefined) => value != null ? formatPrice(Number(value)) : "—";
+  const orderBars = groupDailyOrders(periodData?.daily_orders ?? []);
+  const maxDailyOrders = Math.max(1, ...orderBars.bars.map((item) => item.total));
+  const card = (key: keyof PeriodCards) => ({ value: periodData ? Number(periodData.current[key]) : null, previous: periodData ? Number(periodData.previous[key]) : null });
   const checklist: ReadyChecklistState = {
     storeSlug: store.slug,
     approved: store.status === "active",
@@ -155,6 +209,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
+      <div className="mo-period">
+        <PeriodFilter period={period} action="/dashboard" />
+        <p className="mo-period-note">Số liệu từ <b>{label}</b>, so với {period.days.toLocaleString("vi-VN")} ngày liền trước ({periodLabel(before)}). Việc cần làm, kho và đơn gần đây luôn là hiện tại.</p>
+      </div>
+
       {store.status !== "active" && <p className="dashboard-help approval-note">{store.status === "suspended" ? "Gian hàng đang tạm dừng. Vui lòng liên hệ quản trị nền tảng để được hỗ trợ." : "Gian hàng đang chờ admin nền tảng duyệt trước khi hiển thị công khai."}</p>}
       {(planStatusError || planAllowsOrders == null) && <p className="dashboard-help approval-note" role="alert">Chưa kiểm tra được trạng thái gói dịch vụ. Vui lòng tải lại trang.</p>}
       {planAllowsOrders !== false && accessUntil && planMsLeft !== null && <PlanExpiryBanner accessUntil={accessUntil} msLeft={planMsLeft} isTrial={planIsTrial} />}
@@ -163,7 +222,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           Cửa hàng chưa có gói dịch vụ còn hiệu lực nên chưa nhận được đơn mới. Bạn vẫn có thể thiết lập thực đơn và thông tin cửa hàng. {membership?.role === "owner" && <Link className="store-preview-link" href="/merchant-plan">Chọn gói hoặc dùng thử →</Link>}
         </p>
       )}
-      {!overviewReady && <p className="dashboard-help approval-note" role="alert">Chưa tải được thống kê tổng quan. Hãy kiểm tra migration 202611180017_merchant_overview.sql và tải lại trang.</p>}
+      {(!overviewReady || !periodData) && <p className="dashboard-help approval-note" role="alert">Chưa tải được thống kê tổng quan. Hãy kiểm tra migration 202612270003_overview_range.sql và tải lại trang.</p>}
       {showChecklist && <ReadyChecklist state={checklist} />}
 
       <section className="mo-tasks" aria-label="Việc cần làm">
@@ -179,44 +238,40 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         })}
       </section>
 
-      <section className="mo-kpis" aria-label="Doanh thu và đơn hàng">
-        <article className="mo-kpi is-blue"><span>Doanh thu hôm nay</span><strong>{money(overview?.revenue_today)}</strong><small>Đơn đã thanh toán trong ngày</small></article>
-        <article className="mo-kpi is-green"><span>Doanh thu tháng này</span><strong>{money(overview?.revenue_month)}</strong><small>Từ đầu tháng đến hôm nay</small></article>
-        <article className="mo-kpi is-violet"><span>Doanh thu năm nay</span><strong>{money(overview?.revenue_year)}</strong><small>Từ đầu năm đến hôm nay</small></article>
-        <article className="mo-kpi is-orange"><span>Tổng đơn hàng</span><strong>{count(overview?.total_orders)}</strong>
-          <small>{count(overview?.completed_orders)} hoàn tất · {count(overview?.cancelled_orders)} đã hủy</small></article>
+      <section className="mo-kpis" aria-label="Khách hàng và đơn trong kỳ">
+        <PeriodKpi tone="blue" label="Khách đặt đơn" {...card("customers")} note="Không tính đơn hủy" />
+        <PeriodKpi tone="green" label="Khách mới" {...card("new_customers")} note="Lần đầu đặt ở quán" />
+        <PeriodKpi tone="violet" label="Món đã bán" {...card("items_sold")} note="Số phần, không tính đơn hủy" />
+        <PeriodKpi tone="orange" label="Đơn hoàn tất" {...card("completed_orders")} note={periodData ? `Trên ${count(periodData.current.orders)} đơn đã đặt` : "Theo ngày đặt đơn"} />
       </section>
 
       <OperationsOverviewCards data={operations} />
 
       <div className="mo-revenue">
-        <OverviewRevenue supabase={supabase} storeId={store.id} query={query} path="/dashboard">
-          <PaymentSplitCard split={paymentSplitResult.data as PaymentSplit | null} error={Boolean(paymentSplitResult.error)} owner={membership?.role === "owner"} />
-          {planUsage && <PlanUsage usage={planUsage} planName={planUsageName ?? planUsage.plan_code} owner={membership?.role === "owner"} />}
-        </OverviewRevenue>
+        {revenueBlock}
       </div>
 
       <div className="mo-grid">
         <section className="mo-card" aria-labelledby="mo-daily-title">
-          <header className="mo-card-head"><div><h2 id="mo-daily-title">Đơn hàng 7 ngày gần nhất</h2><p>Theo ngày đặt đơn, mọi trạng thái</p></div></header>
-          {!overviewReady ? <p className="mo-muted">Chưa tải được dữ liệu.</p> : (
-            <div className="mo-bars">
-              {overview.daily_orders.map((day) => (
-                <div key={day.day} title={`${day.day.slice(8, 10)}/${day.day.slice(5, 7)}: ${count(day.total)} đơn`}>
-                  <b>{count(day.total)}</b>
-                  <span className="mo-bar-track"><span style={{ height: `${Math.max(Number(day.total) ? 4 : 0, Number(day.total) / maxDailyOrders * 100)}%` }} /></span>
-                  <small>{day.day.slice(8, 10)}/{day.day.slice(5, 7)}</small>
+          <header className="mo-card-head"><div><h2 id="mo-daily-title">Đơn hàng theo {orderBars.unit}</h2><p>{label} · theo ngày đặt đơn, mọi trạng thái</p></div></header>
+          {!periodData ? <p className="mo-muted">Chưa tải được dữ liệu.</p> : (
+            <div className="mo-bars" data-dense={orderBars.bars.length > 7 || undefined} style={{ gridTemplateColumns: `repeat(${Math.max(1, orderBars.bars.length)}, minmax(0, 1fr))` }}>
+              {orderBars.bars.map((bar) => (
+                <div key={bar.key} title={`${bar.title}: ${count(bar.total)} đơn`}>
+                  <b>{count(bar.total)}</b>
+                  <span className="mo-bar-track"><span style={{ height: `${Math.max(bar.total ? 4 : 0, bar.total / maxDailyOrders * 100)}%` }} /></span>
+                  <small>{bar.label}</small>
                 </div>
               ))}
             </div>
           )}
         </section>
         <section className="mo-card" aria-labelledby="mo-top-title">
-          <header className="mo-card-head"><div><h2 id="mo-top-title">Món bán chạy theo doanh thu</h2><p>Từ đơn đã thanh toán</p></div><Link href="/dashboard/menu">Thực đơn →</Link></header>
-          {!overviewReady ? <p className="mo-muted">Chưa tải được dữ liệu.</p> : !overview.top_revenue_products.length ? <p className="mo-muted">Chưa có món trong đơn đã thanh toán.</p> : (
+          <header className="mo-card-head"><div><h2 id="mo-top-title">Món bán chạy theo doanh thu</h2><p>{label} · đơn đã thanh toán</p></div><Link href="/dashboard/menu">Thực đơn →</Link></header>
+          {!periodData ? <p className="mo-muted">Chưa tải được dữ liệu.</p> : !periodData.top_revenue_products.length ? <p className="mo-muted">Chưa có món trong đơn đã thanh toán trong kỳ này.</p> : (
             <ol className="mo-rank">
-              {overview.top_revenue_products.map((product, index) => {
-                const top = Math.max(1, ...overview.top_revenue_products.map((item) => Number(item.revenue)));
+              {periodData.top_revenue_products.map((product, index) => {
+                const top = Math.max(1, ...periodData.top_revenue_products.map((item) => Number(item.revenue)));
                 return (
                   <li key={`${product.product_name}-${index}`}>
                     <span className="mo-rank-no">{index + 1}</span>
@@ -231,7 +286,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </section>
       </div>
 
-      <MerchantInsights data={insightsResult.data as MerchantInsightsData | null} error={Boolean(insightsResult.error)} />
+      <MerchantInsights data={insightsResult.data as MerchantInsightsData | null} error={Boolean(insightsResult.error)} label={label} />
 
       <div className="mo-grid is-wide">
         <section className="mo-card mo-orders" aria-labelledby="recent-orders-title">
@@ -251,10 +306,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             ))}</ul>}
         </section>
         <section className="mo-card" aria-labelledby="mo-customers-title">
-          <header className="mo-card-head"><div><h2 id="mo-customers-title">Khách đặt nhiều nhất</h2><p>Mỗi số điện thoại là một khách</p></div></header>
-          {!overviewReady ? <p className="mo-muted">Chưa tải được dữ liệu.</p> : !overview.top_customers.length ? <p className="mo-muted">Chưa có khách hàng đặt đơn.</p> : (
+          <header className="mo-card-head"><div><h2 id="mo-customers-title">Khách đặt nhiều nhất</h2><p>{label} · mỗi số điện thoại là một khách</p></div></header>
+          {!periodData ? <p className="mo-muted">Chưa tải được dữ liệu.</p> : !periodData.top_customers.length ? <p className="mo-muted">Chưa có khách đặt đơn trong kỳ này.</p> : (
             <ol className="mo-customers">
-              {overview.top_customers.map((customer, index) => (
+              {periodData.top_customers.map((customer, index) => (
                 <li key={index}>
                   <span className="mo-avatar" aria-hidden="true">{String(customer.customer_name).trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>
                   <b>{customer.customer_name}</b>

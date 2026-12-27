@@ -18,8 +18,10 @@ export async function getStockAccess(): Promise<StockAccess> {
   const { store, permissions, membership } = context;
   if (!store) redirect("/dashboard");
   if (!permissions.includes("inventory.manage")) return { status: "forbidden" };
-  if ((await getStoreMode(store.id)) !== "food") return { status: "retail" };
-  if (!(await getPlanFeatures(store.id)).includes("inventory")) return { status: "plan" };
+  // Both checks at once (one database round trip instead of two); the order of the outcomes is kept.
+  const [mode, features] = await Promise.all([getStoreMode(store.id), getPlanFeatures(store.id)]);
+  if (mode !== "food") return { status: "retail" };
+  if (!features.includes("inventory")) return { status: "plan" };
   return { status: "ok", context, store, isOwner: membership?.role === "owner" };
 }
 

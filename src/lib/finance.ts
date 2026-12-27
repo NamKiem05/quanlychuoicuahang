@@ -74,13 +74,13 @@ export function daysBetween(from: string, to: string) {
 
 /**
  * The period of a report from the query string: a preset, or from/to for "custom". Anything invalid
- * falls back to the last 30 days; a custom end after today becomes today and a range longer than
+ * falls back to the fallback preset (the last 30 days unless given); a custom end after today becomes today and a range longer than
  * maxPeriodDays is shortened from its start.
  */
-export function readPeriod(query: { period?: unknown; from?: unknown; to?: unknown }, now: Date): Period {
+export function readPeriod(query: { period?: unknown; from?: unknown; to?: unknown }, now: Date, fallback: Exclude<PeriodPreset, "custom"> = "30d"): Period {
   const today = vietnamDay(now);
   const preset = typeof query.period === "string" && Object.hasOwn(periodPresets, query.period)
-    ? query.period as PeriodPreset : "30d";
+    ? query.period as PeriodPreset : fallback;
   const month = today.slice(0, 7);
   let from: string;
   let to = today;
@@ -96,7 +96,7 @@ export function readPeriod(query: { period?: unknown; from?: unknown; to?: unkno
     }
     case "this_year": from = `${today.slice(0, 4)}-01-01`; break;
     case "custom": {
-      if (!isRealDay(query.from) || !isRealDay(query.to) || query.from > query.to) return readPeriod({ period: "30d" }, now);
+      if (!isRealDay(query.from) || !isRealDay(query.to) || query.from > query.to) return readPeriod({ period: fallback }, now);
       to = query.to > today ? today : query.to;
       from = query.from > to ? to : query.from;
       if (daysBetween(from, to) > maxPeriodDays) from = addDays(to, -(maxPeriodDays - 1));
@@ -105,6 +105,11 @@ export function readPeriod(query: { period?: unknown; from?: unknown; to?: unkno
     default: from = addDays(today, -29);
   }
   return { preset, from, to, days: daysBetween(from, to), today };
+}
+
+/** The same number of days just before a period, for "so với kỳ trước". */
+export function previousPeriod(period: Pick<Period, "from" | "days">) {
+  return { from: addDays(period.from, -period.days), to: addDays(period.from, -1) };
 }
 
 /** Query string of a period, to keep it when moving between the finance pages. */
