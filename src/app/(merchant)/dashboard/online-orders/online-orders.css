@@ -193,3 +193,13 @@
 .oo-call:hover { border-color: #15803d; }
 .oo-call svg, .oo-map svg { width: 16px; height: 16px; }
 .oo-map { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+
+/* Reminder after the store cancels an order paid by transfer: call the customer about the refund. */
+.oo-refund-call > header { position: relative; padding-right: 52px; }
+.oo-refund-call-close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: var(--ui-radius-control); background: transparent; color: var(--ui-muted); font-size: 22px; line-height: 1; cursor: pointer; }
+.oo-refund-call-close:hover { background: var(--ui-subtle); color: var(--ui-heading); }
+.oo-refund-call .oo-offer-kicker { color: var(--ui-danger); }
+.oo-refund-call-note { margin: 0; color: var(--ui-text-2); font-size: 13.5px; }
+.oo-refund-call-btn { display: grid; place-items: center; text-decoration: none; }
+.oo-refund-call-link { width: 100%; min-height: 48px; border: 1px solid var(--ui-line-strong, var(--ui-line)); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-heading); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.oo-refund-call-link:hover { background: var(--ui-subtle); }

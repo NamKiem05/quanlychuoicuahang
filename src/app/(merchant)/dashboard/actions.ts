@@ -92,6 +92,16 @@ function orderListRedirect(formData: FormData, message: string) {
   return "/dashboard/online-orders?" + params.toString();
 }
 
+/**
+ * After the store cancels or rejects an order: the board checks this order on the server and, if the
+ * customer had paid by transfer, opens a reminder to call them about the refund (refund-call-dialog).
+ */
+function cancelledOrderRedirect(formData: FormData, message: string) {
+  const url = orderListRedirect(formData, message);
+  const orderId = formText(formData, "order_id");
+  return /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(orderId) ? url + "&refund_call=" + orderId : url;
+}
+
 function slugify(value: string) {
   return value
     .toLocaleLowerCase("vi-VN")
@@ -1229,7 +1239,9 @@ export async function updateOrderStatus(formData: FormData) {
     redirect(orderListRedirect(formData, reason));
   }
 
-  redirect(orderListRedirect(formData, "order-status-updated"));
+  redirect(status === "cancelled" || status === "rejected"
+    ? cancelledOrderRedirect(formData, "order-status-updated")
+    : orderListRedirect(formData, "order-status-updated"));
 }
 
 /**
@@ -1287,7 +1299,7 @@ export async function cancelUnfulfilledOrder(formData: FormData) {
     requested_reason: reason,
   });
   if (error) redirect(orderListRedirect(formData, error.message?.includes("delivery on its way") ? "delivery-locked-failed" : "order-status-failed"));
-  redirect(orderListRedirect(formData, "unfulfilled-order-cancelled"));
+  redirect(cancelledOrderRedirect(formData, "unfulfilled-order-cancelled"));
 }
 
 export async function decideOrderCancellation(formData: FormData) {
@@ -1309,7 +1321,9 @@ export async function decideOrderCancellation(formData: FormData) {
     redirect(orderListRedirect(formData, "cancellation-decision-failed"));
   }
 
-  redirect(orderListRedirect(formData, decision === "accept" ? "cancellation-request-approved" : "cancellation-request-declined"));
+  redirect(decision === "accept"
+    ? cancelledOrderRedirect(formData, "cancellation-request-approved")
+    : orderListRedirect(formData, "cancellation-request-declined"));
 }
 
 export async function recordOrderRefund(formData: FormData) {
