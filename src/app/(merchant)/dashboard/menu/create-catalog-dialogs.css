@@ -43,7 +43,7 @@
 }
 .catalog-dialog .dashboard-form textarea { resize: vertical; }
 .catalog-dialog .field-hint { color: #576b82; font-size: .75rem; font-weight: 400; }
-.catalog-dialog .product-image-field { padding: 12px; margin-top: 8px; border: 1px dashed #b8cce3; border-radius: 6px; background: #f5f9ff; }
+.catalog-dialog .product-image-field { margin-top: 4px; }
 .catalog-dialog .dashboard-form > button[type=submit] {
   justify-self: end;
   min-height: var(--ui-control-height);

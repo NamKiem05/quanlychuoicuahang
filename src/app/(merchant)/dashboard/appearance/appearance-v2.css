@@ -16,21 +16,16 @@
 .appearance-page .appearance-images { grid-template-columns: 176px minmax(0, 1fr); gap: 24px; align-items: start; }
 .appearance-page .appearance-image-copy b { color: #0f172a; font-size: 13.5px; }
 .appearance-page .appearance-image-copy span { color: #5f6e84; font-size: 12px; }
-.appearance-page .appearance-image-preview { border: 1px dashed #cbd5e1; border-radius: 8px; background: #f8fafc; color: #626f83; font-size: 12px; }
-.appearance-page .appearance-image-logo .appearance-image-preview { width: 176px; max-width: 176px; aspect-ratio: 1 / 1; }
-.appearance-page .appearance-image-preview img { object-fit: cover; }
-.appearance-page .appearance-image-logo .appearance-image-preview img { object-fit: contain; }
-.appearance-page .appearance-image-actions { gap: 6px; }
-.appearance-page .appearance-file-button,
-.appearance-page .appearance-image-actions .product-image-remove { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ui-control-height-sm); padding: 0 12px; border-radius: var(--ui-radius-control); font-size: 13px; font-weight: 600; }
 .appearance-page .appearance-image-field .product-image-status { font-size: 12px; }
+.appearance-page .appearance-image-logo .ui-photo-tile { width: 140px; }
+.appearance-page .appearance-banner-images .ui-photo-row { flex-direction: column; align-items: stretch; align-self: stretch; gap: 8px; }
+.appearance-page .appearance-banner-images .ui-photo-tile[data-shape="wide"] { width: 100%; }
 
 .appearance-page .appearance-banner-images { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .appearance-page .appearance-banner-images > :is(.appearance-image-copy, .dashboard-help) { grid-column: 1 / -1; }
 .appearance-page .appearance-banner-images .appearance-image-field { gap: 8px; padding: 10px; border-color: #e2e8f0; border-radius: 8px; background: #fff; }
 .appearance-page .appearance-banner-images .appearance-image-copy b { font-size: 13px; }
 .appearance-page .appearance-banner-images .appearance-image-copy span { font-size: 11.5px; }
-.appearance-page .appearance-banner-images .appearance-image-preview { aspect-ratio: 10 / 3; }
 
 /* ---- Option grids: style, brand colour, layout ---- */
 .appearance-page .appearance-style-options,
@@ -83,7 +78,6 @@
 @media (max-width: 640px) {
   .appearance-page .appearance-card { padding: 16px; }
   .appearance-page .appearance-images { grid-template-columns: 1fr; }
-  .appearance-page .appearance-image-logo .appearance-image-preview { width: 140px; max-width: 140px; }
   .appearance-page .appearance-save-button { align-self: stretch; }
 }
 

@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { useState, type DragEvent } from "react";
 import { parseCsv } from "@/lib/menu-import";
 import { formatQuantity, maxImportRows, readIngredientSheet, type ImportRow } from "@/lib/inventory";
+import { useStockDialog } from "../../stock-dialog";
 import { importIngredients, type ImportResult } from "../actions";
 
 const maxSheetBytes = 2_000_000;
@@ -12,6 +12,20 @@ const templateRows = [
   ["", "Thịt gà phi lê", "Thịt", "g", "kg", "1000", "120000", "2000"],
   ["", "Trứng gà", "Trứng", "quả", "vỉ 30", "30", "90000", "30"],
   ["", "Dầu ăn", "Gia vị", "ml", "can 5 lít", "5000", "250000", "1000"],
+];
+
+/** The columns of the sheet, explained before a file is chosen. */
+const requiredColumns = [
+  ["Tên nguyên liệu", "Ví dụ: Thịt gà phi lê"],
+  ["Đơn vị tính", "Đơn vị tồn kho, ví dụ g, ml, cái, quả"],
+];
+const optionalColumns = [
+  ["Mã", "Để trống thì hệ thống tự đặt"],
+  ["Nhóm", "Ví dụ: Thịt, Rau, Gia vị"],
+  ["Đơn vị mua", "Đơn vị khi mua hàng, ví dụ kg, thùng"],
+  ["Quy đổi", "1 đơn vị mua bằng bao nhiêu đơn vị tính"],
+  ["Giá mua", "Giá của 1 đơn vị mua"],
+  ["Tồn tối thiểu", "Dưới mức này kho báo sắp hết"],
 ];
 
 /** The cells of the first sheet of an .xlsx file or of a CSV file, read in the browser; or an error message. */
@@ -42,12 +56,18 @@ function downloadTemplate() {
   URL.revokeObjectURL(link.href);
 }
 
-/** Reads the sheet, shows every row with its problem, and creates the good rows in one request. */
+/**
+ * "Nhập từ Excel" dialog of the ingredient list: pick (or drop) a sheet, check every row with its
+ * problem, then create the good rows in one request. The action refreshes the list behind the dialog.
+ */
 export default function IngredientImporter({ storeId }: { storeId: string }) {
+  const dialog = useStockDialog();
   const [rows, setRows] = useState<ImportRow[] | null>(null);
+  const [fileName, setFileName] = useState("");
   const [truncated, setTruncated] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [result, setResult] = useState<Exclude<ImportResult, { error: string }> & { sent: ImportRow[] } | null>(null);
 
   async function read(files: FileList | null) {
@@ -62,10 +82,17 @@ export default function IngredientImporter({ storeId }: { storeId: string }) {
       if (!sheet.ok) { setMessage("Không tìm thấy dòng tiêu đề có cột “Tên nguyên liệu” và “Đơn vị tính”. Hãy dùng file mẫu."); return; }
       if (!sheet.rows.length) { setMessage("File không có dòng nguyên liệu nào."); return; }
       setRows(sheet.rows);
+      setFileName(file.name);
       setTruncated(sheet.truncated);
     } finally {
       setBusy(false);
     }
+  }
+
+  function drop(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault();
+    setDragging(false);
+    if (!busy) void read(event.dataTransfer.files);
   }
 
   const good = rows?.filter((row): row is Extract<ImportRow, { data: unknown }> => "data" in row) ?? [];
@@ -85,59 +112,98 @@ export default function IngredientImporter({ storeId }: { storeId: string }) {
     }
   }
 
+  function restart() {
+    setResult(null); setRows(null); setMessage(null); setFileName("");
+  }
+
   if (result) {
     return (
-      <section className="fi-card" aria-live="polite">
-        <p className="fi-ok">Đã thêm {result.created} nguyên liệu mới.</p>
+      <section className="fi-card st-import" aria-live="polite">
+        <p className="fi-ok">Đã thêm {result.created} nguyên liệu mới vào danh sách.</p>
         {result.skipped.length > 0 && <>
-          <p className="fi-note st-gap-top">Bỏ qua {result.skipped.length} dòng:</p>
+          <p className="st-import-sub">Bỏ qua {result.skipped.length} dòng</p>
           <ul className="st-list">{result.skipped.map((item) => (
             <li key={item.row}><span>Dòng {result.sent[item.row - 1]?.row ?? item.row}: {item.name}</span>
               <small>{item.reason === "exists" ? "Tên hoặc mã đã có trong kho" : "Dữ liệu không hợp lệ"}</small></li>
           ))}</ul>
         </>}
+        <p className="fi-note st-gap-top">Tồn kho của nguyên liệu mới đang là 0. Hãy tạo phiếu kiểm kê để ghi tồn đầu kỳ.</p>
         <div className="fi-form-actions">
-          <Link className="fi-button" href="/dashboard/stock/ingredients">Xem danh sách nguyên liệu</Link>
-          <button type="button" className="fi-button is-ghost" onClick={() => setResult(null)}>Nhập file khác</button>
+          <button type="button" className="fi-button" onClick={() => dialog?.close()}>Xong</button>
+          <button type="button" className="fi-button is-ghost" onClick={restart}>Nhập file khác</button>
+        </div>
+      </section>
+    );
+  }
+
+  if (rows) {
+    return (
+      <section className="fi-card st-import">
+        <div className="st-import-file">
+          <span className="st-import-file-icon" aria-hidden="true">{fileName.toLowerCase().endsWith(".csv") ? "CSV" : "XLSX"}</span>
+          <div><b>{fileName}</b><small>{rows.length} dòng đã đọc{truncated ? `, chỉ lấy ${maxImportRows} dòng đầu` : ""}</small></div>
+        </div>
+        <div className="st-import-counts">
+          <span className="is-good"><b>{good.length}</b> dòng hợp lệ</span>
+          {bad > 0 && <span className="is-bad"><b>{bad}</b> dòng có lỗi, sẽ không được nhập</span>}
+        </div>
+        {message && <p className="admin-error" role="alert">{message}</p>}
+        <div className="fi-table-wrap"><table className="fi-table st-import-table">
+          <thead><tr><th>Dòng</th><th>Tên</th><th>Mã</th><th>Nhóm</th><th>Đơn vị</th><th>Đơn vị mua</th><th className="is-num">Giá mua</th><th className="is-num">Tối thiểu</th></tr></thead>
+          <tbody>{rows.map((row) => "data" in row ? (
+            <tr key={row.row}>
+              <td>{row.row}</td><td><b>{row.data.name}</b></td><td>{row.data.code || <small>Tự đặt</small>}</td><td>{row.data.category || "—"}</td>
+              <td>{row.data.base_unit}</td>
+              <td>{row.data.purchase_unit ? `1 ${row.data.purchase_unit} = ${formatQuantity(row.data.purchase_factor)} ${row.data.base_unit}` : "—"}</td>
+              <td className="is-num">{row.data.reference_price ? `${Number(row.data.reference_price).toLocaleString("vi-VN")} đ` : "—"}</td>
+              <td className="is-num">{Number(row.data.min_stock) ? formatQuantity(row.data.min_stock) : "—"}</td>
+            </tr>
+          ) : (
+            <tr key={row.row} className="is-error-row"><td>{row.row}</td><td>{row.name || "—"}</td><td colSpan={6} className="is-error">{row.error}</td></tr>
+          ))}</tbody>
+        </table></div>
+        <div className="fi-form-actions">
+          <button type="button" className="fi-button" disabled={busy || !good.length} onClick={() => void submit()}>
+            {busy ? "Đang nhập…" : `Nhập ${good.length} nguyên liệu`}</button>
+          <button type="button" className="fi-button is-ghost" disabled={busy} onClick={restart}>Chọn file khác</button>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="fi-card">
-      <div className="fi-tools">
-        <label className="fi-field"><span>Chọn file .xlsx hoặc .csv</span>
-          <input type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" disabled={busy}
-            onChange={(event) => { void read(event.target.files); event.target.value = ""; }} /></label>
+    <section className="fi-card st-import">
+      <label className={`st-import-drop${dragging ? " is-dragging" : ""}${busy ? " is-busy" : ""}`}
+        onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={drop}>
+        <input className="fi-sr" type="file" disabled={busy}
+          accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+          onChange={(event) => { void read(event.target.files); event.target.value = ""; }} />
+        <svg className="st-import-drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v3.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V14" /></svg>
+        <b>{busy ? "Đang đọc file…" : "Chọn file Excel hoặc kéo thả vào đây"}</b>
+        <small>File .xlsx hoặc .csv, tối đa 2 MB và {maxImportRows} dòng</small>
+      </label>
+      {message && <p className="admin-error" role="alert">{message}</p>}
+
+      <div className="st-import-template">
+        <div><b>Chưa có file?</b><span>Tải file mẫu, điền theo từng cột rồi chọn file ở trên.</span></div>
         <button type="button" className="fi-button is-ghost" onClick={downloadTemplate}>Tải file mẫu</button>
       </div>
-      <p className="fi-note">Cột bắt buộc: <b>Tên nguyên liệu</b> và <b>Đơn vị tính</b> (đơn vị tồn kho, ví dụ g, ml, cái). Không bắt buộc: Mã, Nhóm, Đơn vị mua và Quy đổi (1 đơn vị mua bằng bao nhiêu đơn vị tính), Giá mua (theo đơn vị mua), Tồn tối thiểu. Số lẻ dùng dấu phẩy, ví dụ 0,5. Tối đa {maxImportRows} dòng. Nguyên liệu trùng tên hoặc mã đã có sẽ được bỏ qua. Tồn kho không nhập ở đây: hãy kiểm kê sau khi nhập danh sách.</p>
-      {message && <p className="admin-error" role="alert">{message}</p>}
-      {rows && (
-        <>
-          <p className="fi-note">{good.length} dòng hợp lệ{bad ? `, ${bad} dòng có lỗi sẽ không được nhập` : ""}{truncated ? `. Chỉ đọc ${maxImportRows} dòng đầu.` : "."}</p>
-          <div className="fi-table-wrap"><table className="fi-table st-import-table">
-            <thead><tr><th>Dòng</th><th>Tên</th><th>Mã</th><th>Nhóm</th><th>Đơn vị</th><th>Đơn vị mua</th><th className="is-num">Giá mua</th><th className="is-num">Tối thiểu</th></tr></thead>
-            <tbody>{rows.map((row) => "data" in row ? (
-              <tr key={row.row}>
-                <td>{row.row}</td><td>{row.data.name}</td><td>{row.data.code || <small>Tự đặt</small>}</td><td>{row.data.category || "—"}</td>
-                <td>{row.data.base_unit}</td>
-                <td>{row.data.purchase_unit ? `1 ${row.data.purchase_unit} = ${formatQuantity(row.data.purchase_factor)} ${row.data.base_unit}` : "—"}</td>
-                <td className="is-num">{row.data.reference_price ? `${Number(row.data.reference_price).toLocaleString("vi-VN")} đ` : "—"}</td>
-                <td className="is-num">{Number(row.data.min_stock) ? formatQuantity(row.data.min_stock) : "—"}</td>
-              </tr>
-            ) : (
-              <tr key={row.row}><td>{row.row}</td><td>{row.name || "—"}</td><td colSpan={6} className="is-error">{row.error}</td></tr>
-            ))}</tbody>
-          </table></div>
-          <div className="fi-form-actions">
-            <button type="button" className="fi-button" disabled={busy || !good.length} onClick={() => void submit()}>
-              {busy ? "Đang nhập…" : `Nhập ${good.length} nguyên liệu`}</button>
-            <button type="button" className="fi-button is-ghost" disabled={busy} onClick={() => setRows(null)}>Chọn lại file</button>
-          </div>
-        </>
-      )}
+
+      <div className="st-import-columns">
+        <div>
+          <p className="st-import-sub">Cột bắt buộc</p>
+          <dl>{requiredColumns.map(([name, hint]) => <div key={name}><dt>{name}</dt><dd>{hint}</dd></div>)}</dl>
+        </div>
+        <div>
+          <p className="st-import-sub">Cột không bắt buộc</p>
+          <dl>{optionalColumns.map(([name, hint]) => <div key={name}><dt>{name}</dt><dd>{hint}</dd></div>)}</dl>
+        </div>
+      </div>
+      <ul className="st-import-rules">
+        <li>Số lẻ dùng dấu phẩy, ví dụ 0,5.</li>
+        <li>Nguyên liệu trùng tên hoặc mã đã có trong kho sẽ được bỏ qua.</li>
+        <li>Tồn kho không nhập ở đây: sau khi nhập danh sách, hãy tạo phiếu kiểm kê.</li>
+      </ul>
     </section>
   );
 }

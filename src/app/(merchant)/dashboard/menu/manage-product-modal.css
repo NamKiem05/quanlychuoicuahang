@@ -29,9 +29,8 @@
 
 /* Photo */
 .manage-product-modal .product-editor-form > .product-image-form-field { display: grid; gap: 8px; color: #334a66; font-size: 13.5px; font-weight: 650; }
-.manage-product-modal .product-image-field { padding: 14px; border: 1px dashed #b8cce3; border-radius: 8px; background: #f5f9ff; }
-.manage-product-modal .product-image-field img { border-radius: 8px; }
-.manage-product-modal .product-image-field button { min-height: 36px; padding: 0 14px; border-radius: 6px; font-size: 13px; font-weight: 700; }
+.manage-product-modal .product-image-field { margin-top: 2px; }
+.manage-product-modal .product-image-field .product-image-remove { padding: 0; font-size: 13px; font-weight: 600; }
 
 /* Save, then hide / delete */
 .manage-product-modal .product-editor-form > .secondary-submit { justify-self: end; min-height: var(--ui-control-height); padding: 0 20px; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-primary); box-shadow: none; color: var(--ui-primary-ink); font-size: 14px; font-weight: 700; cursor: pointer; }

@@ -279,3 +279,31 @@ html[data-theme="dark"]:is(:has(.admin-platform-shell), :has(.merchant-dashboard
   /* Hover lifts, slides and fades end at once; loading spinners (animation) keep turning. */
   .merchant-dashboard-shell :where(*), .merchant-dashboard-shell :where(*)::before, .merchant-dashboard-shell :where(*)::after { scroll-behavior: auto; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }
+
+/* ---- Photo tile (components/ui/photo-tile.tsx) -------------------------
+   The photo picker of every dashboard form: the tile is the button. Tokens carry the dark values. */
+.ui-photo-row { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+.ui-photo-side { display: grid; align-content: start; gap: 8px; min-width: 0; padding-top: 2px; color: var(--ui-muted); font-size: 12.5px; font-weight: 500; line-height: 1.5; }
+.ui-photo-side :is(button, a) { justify-self: start; }
+.ui-photo-actions { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.ui-photo-tile { position: relative; flex: none; display: grid; place-items: center; box-sizing: border-box; width: 112px; aspect-ratio: 1; overflow: hidden; border: 1px dashed var(--ui-line-strong); border-radius: var(--ui-radius-control); background: var(--ui-subtle); color: var(--ui-muted); cursor: pointer; transition: border-color .15s, background-color .15s, color .15s; }
+.ui-photo-tile[data-shape="wide"] { width: min(100%, 420px); aspect-ratio: 10 / 3; }
+.ui-photo-tile:hover { border-color: var(--ui-primary); background: var(--ui-primary-soft); color: var(--ui-link); }
+.ui-photo-tile:focus-within { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+.ui-photo-tile[data-filled] { border-style: solid; border-color: var(--ui-line); background: var(--ui-surface); }
+.ui-photo-tile[data-busy] { cursor: progress; }
+.ui-photo-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ui-photo-tile img { width: 100%; height: 100%; object-fit: cover; }
+.ui-photo-tile[data-fit="contain"] img { object-fit: contain; padding: 6px; box-sizing: border-box; }
+.ui-photo-empty { display: grid; justify-items: center; gap: 6px; padding: 6px; text-align: center; }
+.ui-photo-empty svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.ui-photo-empty b { font-size: 13px; font-weight: 650; }
+.ui-photo-doc { display: grid; justify-items: center; gap: 4px; padding: 8px; text-align: center; }
+.ui-photo-doc b { color: var(--ui-ink); font-size: 15px; font-weight: 750; }
+.ui-photo-doc small { display: -webkit-box; overflow: hidden; color: var(--ui-muted); font-size: 11.5px; word-break: break-all; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ui-photo-change, .ui-photo-busy { position: absolute; inset: auto 0 0; padding: 5px 0; background: rgb(15 23 42 / 62%); color: #fff; font-size: 12px; font-weight: 600; text-align: center; }
+.ui-photo-change { opacity: 0; transition: opacity .15s; }
+.ui-photo-busy { inset: 0; display: grid; place-items: center; padding: 6px; }
+.ui-photo-tile:hover .ui-photo-change, .ui-photo-tile:focus-within .ui-photo-change { opacity: 1; }
+@media (hover: none) { .ui-photo-change { opacity: 1; } }
+@media (max-width: 560px) { .ui-photo-row:has(.ui-photo-tile[data-shape="wide"]) { flex-direction: column; } .ui-photo-tile[data-shape="wide"] { width: 100%; } }

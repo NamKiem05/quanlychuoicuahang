@@ -340,3 +340,53 @@
   .st-supplier-kpis:not(.is-two) > :last-child { grid-column: 1 / -1; }
   .st-supplier-table { min-width: 440px; }
 }
+
+/* "Nhập từ Excel" dialog (ingredient-importer.tsx): drop zone, template, column guide, preview. */
+.st-import { display: grid; gap: 16px; }
+.st-import > .fi-form-actions { margin-top: 8px; }
+.st-import-drop { display: grid; justify-items: center; gap: 6px; padding: 30px 20px; border: 1.5px dashed var(--ui-line-strong); border-radius: var(--ui-radius-card); background: var(--fi-frost); color: var(--fi-muted); text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.st-import-drop:hover, .st-import-drop.is-dragging { border-color: var(--fi-blue); background: var(--fi-sky); }
+.st-import-drop:focus-within { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.st-import-drop.is-busy { cursor: progress; opacity: .75; }
+.st-import-drop-icon { width: 34px; height: 34px; margin-bottom: 4px; fill: none; stroke: var(--fi-link); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.st-import-drop b { color: var(--fi-ink); font-size: 15px; font-weight: 700; }
+.st-import-drop small { font-size: 13px; }
+.st-import-template { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 16px; border: 1px solid var(--fi-line); border-radius: var(--ui-radius-card); }
+.st-import-template div { display: grid; gap: 2px; }
+.st-import-template b { color: var(--fi-ink); font-size: 14px; }
+.st-import-template span { color: var(--fi-muted); font-size: 13px; }
+.st-import-sub { margin: 0 0 8px; color: var(--fi-ink); font-size: 13px; font-weight: 700; }
+.st-import-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px 24px; }
+.st-import-columns dl { display: grid; gap: 0; margin: 0; border: 1px solid var(--fi-line); border-radius: var(--ui-radius-card); }
+.st-import-columns dl > div { display: grid; grid-template-columns: minmax(110px, 40%) minmax(0, 1fr); gap: 12px; padding: 9px 12px; border-bottom: 1px solid var(--fi-hair); font-size: 13px; }
+.st-import-columns dl > div:last-child { border-bottom: 0; }
+.st-import-columns dt { color: var(--fi-ink); font-weight: 650; }
+.st-import-columns dd { margin: 0; color: var(--fi-muted); }
+.st-import-columns > div:first-child dt::after { content: " *"; color: #d42222; }
+.st-import-rules { display: grid; gap: 4px; margin: 0; padding-left: 18px; color: var(--fi-muted); font-size: 13px; line-height: 1.5; }
+.st-import-file { display: flex; align-items: center; gap: 12px; }
+.st-import-file-icon { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border-radius: var(--ui-radius-control); background: #e8f5ec; color: #147c3b; font-size: 11px; font-weight: 800; letter-spacing: .02em; }
+.st-import-file div { display: grid; gap: 2px; min-width: 0; }
+.st-import-file b { overflow: hidden; color: var(--fi-ink); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.st-import-file small { color: var(--fi-muted); font-size: 13px; }
+.st-import-counts { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-import-counts span { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.st-import-counts .is-good { background: #e8f5ec; color: #147c3b; }
+.st-import-counts .is-bad { background: #fdecec; color: #b91c1c; }
+.st-import .fi-table-wrap { max-height: min(46vh, 420px); overflow: auto; border: 1px solid var(--fi-line); border-radius: var(--ui-radius-card); }
+.st-import .fi-table thead th { position: sticky; top: 0; z-index: 1; }
+.st-import-table .is-error-row td { background: #fff7f7; }
+@media (max-width: 640px) {
+  .st-import-columns { grid-template-columns: minmax(0, 1fr); }
+  .st-import-template .fi-button { width: 100%; }
+  .st-import .fi-table-wrap { max-height: none; }
+}
+.st-dialog > .st-import:not(:has(> .fi-form-actions)) { padding-bottom: 24px; }
+.st-import-table td:nth-child(2) { min-width: 150px; }
+.st-import-table td:nth-child(3), .st-import-table td:nth-child(5) { white-space: nowrap; }
+@media (max-width: 640px) {
+  .st-dialog .st-import .fi-form-actions { flex-direction: column; }
+  .st-dialog .st-import .fi-form-actions .fi-button { flex: none; width: 100%; min-height: 46px; }
+  .st-dialog > .st-import:not(:has(> .fi-form-actions)) { padding-bottom: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .st-import-drop { transition: none; } }

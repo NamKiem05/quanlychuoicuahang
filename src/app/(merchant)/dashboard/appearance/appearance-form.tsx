@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import PhotoTile from "@/components/ui/photo-tile";
 import { useFormStatus } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 import { getSupabaseEnv } from "@/lib/supabase/env";
@@ -167,27 +168,18 @@ function AppearanceImageField({
   return (
     <div className={`appearance-image-field appearance-image-${kind}`}>
       <div className="appearance-image-copy"><b>{label}</b><span>{hint}</span></div>
-      <div className="appearance-image-preview">
-        {value
-          ? <Image src={value} alt={`Xem trước ${label.toLocaleLowerCase("vi-VN")}`} width={kind === "logo" ? 180 : 640} height={kind === "logo" ? 180 : 240} unoptimized />
-          : <span>{kind === "logo" ? "Logo cửa hàng" : "Ảnh bìa cửa hàng"}</span>}
-      </div>
-      <div className="appearance-image-actions">
-        <label className="secondary-submit appearance-file-button">
-          {uploading ? "Đang tải ảnh..." : value ? "Chọn ảnh khác" : "Tải ảnh lên"}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            aria-label={`Tải ảnh cho ${label.toLocaleLowerCase("vi-VN")}`}
-            disabled={uploading || pending}
-            onChange={(event) => {
+      <div className="ui-photo-row">
+        <PhotoTile image={value || null} alt={`Xem trước ${label.toLocaleLowerCase("vi-VN")}`} shape={kind === "logo" ? "square" : "wide"} fit={kind === "logo" ? "contain" : "cover"}
+          emptyLabel={kind === "logo" ? "Thêm logo" : "Thêm ảnh bìa"} busy={uploading} busyLabel="Đang tải ảnh…"
+          input={{ accept: "image/jpeg,image/png,image/webp", "aria-label": `Tải ảnh cho ${label.toLocaleLowerCase("vi-VN")}`, disabled: uploading || pending,
+            onChange: (event) => {
               const file = event.target.files?.[0];
               if (file) void upload(file);
               event.currentTarget.value = "";
-            }}
-          />
-        </label>
-        {value && <button className="product-image-remove" type="button" aria-label={`Gỡ ${label.toLocaleLowerCase("vi-VN")}`} disabled={uploading || pending} onClick={clearImage}>Gỡ ảnh</button>}
+            } }} />
+        {value && <div className="ui-photo-side">
+          <button className="product-image-remove" type="button" aria-label={`Gỡ ${label.toLocaleLowerCase("vi-VN")}`} disabled={uploading || pending} onClick={clearImage}>Gỡ ảnh</button>
+        </div>}
       </div>
       {message && <span className={`product-image-status${error ? " is-error" : ""}`} role="status">{message}</span>}
     </div>

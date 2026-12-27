@@ -6,11 +6,12 @@ import { loadWarehouses, requireStockPage, signedImages, stockErrorText, stockFa
 import { LevelBadge, Money, Pager, Qty, StockError, StockHeader, StockNotice, Thumb, stockMessages } from "../stock-ui";
 import StockDialog from "../stock-dialog";
 import IngredientForm from "./ingredient-form";
+import IngredientImporter from "./import/ingredient-importer";
 
 export const metadata: Metadata = { title: "Nguyên liệu | GrowDesk" };
 
 const pageSize = 30;
-type Search = { q?: string; category?: string; filter?: string; warehouse?: string; page?: string; message?: string; add?: string };
+type Search = { q?: string; category?: string; filter?: string; warehouse?: string; page?: string; message?: string; add?: string; import?: string };
 type Row = {
   id: string; code: string; name: string; category: string; image_path: string | null; base_unit: string; purchase_unit: string | null;
   purchase_factor: number | null; min_stock: number; active: boolean; qty: number; reserved?: number; reference_price: number | null; average_cost: number | null; value: number | null;
@@ -49,7 +50,10 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
         minStock: 0, note: "", imagePath: null, imageUrl: null, lockedUnit: false,
       }} />
     </StockDialog>
-    <Link className="fi-button is-ghost" href="/dashboard/stock/ingredients/import">Nhập từ Excel</Link>
+    <StockDialog wide trigger="Nhập từ Excel" triggerClassName="fi-button is-ghost" title="Nhập nguyên liệu từ Excel" detailBase="/dashboard/stock/ingredients"
+      openOnLoad={query.import === "1"} description="Thêm nhiều nguyên liệu cùng lúc từ file .xlsx hoặc .csv. Bạn xem trước từng dòng rồi mới xác nhận.">
+      <IngredientImporter storeId={store.id} />
+    </StockDialog>
   </>} description="Danh sách nguyên liệu, đơn vị quy đổi và tồn kho hiện tại. Tồn kho chỉ thay đổi qua phiếu nhập, phiếu xuất và kiểm kê." />;
   const { data, error } = await supabase.rpc("inventory_ingredients_list", {
     p_store: store.id, p_search: search, p_category: category, p_filter: filter, p_limit: pageSize, p_offset: (page - 1) * pageSize,
@@ -124,7 +128,7 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
           <div className="fi-empty">
             <b>{filtered ? "Không có nguyên liệu nào khớp bộ lọc" : "Chưa có nguyên liệu nào"}</b>
             <p>{filtered ? "Hãy đổi từ khóa, nhóm hoặc tình trạng." : "Bấm \u201c+ Thêm nguyên liệu\u201d để thêm nguyên liệu quán thường mua: thịt, rau, gia vị, bao bì… hoặc nhập cả danh sách từ Excel."}</p>
-            {!filtered && <div><Link className="fi-button is-ghost" href="/dashboard/stock/ingredients/import">Nhập từ Excel</Link></div>}
+            {!filtered && <div><Link className="fi-button is-ghost" href="/dashboard/stock/ingredients?import=1">Nhập từ Excel</Link></div>}
           </div>
         )}
         <Pager page={page} pages={pages} total={Number(list.total)} unit="nguyên liệu" href={(target) => href({ page: target })} />

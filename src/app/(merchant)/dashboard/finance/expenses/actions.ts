@@ -9,9 +9,12 @@ import { getFinanceAccess } from "../finance-data";
 const listPath = "/dashboard/finance/expenses";
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type ExpenseFormState = { error: string | null };
+export type ExpenseFormState = { error: string | null; saved?: boolean };
 
-/** Adds or edits an expense of the active store (owner, finance plan). Returns an error to show, or redirects. */
+/**
+ * Adds or edits an expense of the active store (owner, finance plan). Returns an error to show; on
+ * success it redirects to the list, or (the add dialog, stay=1) refreshes the list and returns saved.
+ */
 export async function saveExpense(_previous: ExpenseFormState, form: FormData): Promise<ExpenseFormState> {
   const access = await getFinanceAccess();
   if (access.status !== "ok") return { error: access.status === "plan" ? "Gói hiện tại chưa có Quản lý lợi nhuận." : "Chỉ chủ quán được ghi chi phí." };
@@ -43,6 +46,7 @@ export async function saveExpense(_previous: ExpenseFormState, form: FormData): 
   const oldReceipt = (data as { old_receipt?: string | null } | null)?.old_receipt;
   if (oldReceipt) await supabase.storage.from(receiptBucket).remove([oldReceipt]);
   revalidatePath(listPath);
+  if (form.get("stay") === "1") return { error: null, saved: true };
   redirect(`${listPath}?message=${id ? "updated" : "saved"}`);
 }
 

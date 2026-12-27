@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import PhotoTile from "@/components/ui/photo-tile";
 import { formatBytes, maxInputBytes, prepareImageUpload, uploadTypes } from "@/lib/image-compress";
 
 /**
@@ -94,31 +94,22 @@ export default function ProductImageField({
     setMessageIsError(false);
   }
 
+  const hint = kind === "brand" ? "Logo vuông hiển thị rõ nhất." : kind === "category" ? "Ảnh vuông, món tiêu biểu ở giữa khung hiển thị đẹp nhất." : "Ảnh vuông, món ở giữa khung hiển thị đẹp nhất.";
   return (
     <div className="product-image-field">
       <input type="hidden" name="image_url" value={keptUrl} readOnly />
       <input ref={payload} type="file" name="image_file" hidden tabIndex={-1} aria-hidden="true" />
-      <div className="product-image-preview">
-        {previewUrl ? <Image src={previewUrl} alt={imageLabel} width={180} height={120} unoptimized /> : <span>{imageLabel}</span>}
+      <div className="ui-photo-row">
+        <PhotoTile image={previewUrl || null} alt={imageLabel} fit={kind === "brand" ? "contain" : "cover"} busy={busy} busyLabel="Đang nén…"
+          input={{ ref: picker, accept: "image/jpeg,image/png,image/webp", "aria-label": previewUrl ? `Đổi ${imageLabel.toLocaleLowerCase("vi-VN")}` : `Thêm ${imageLabel.toLocaleLowerCase("vi-VN")}`, disabled: busy,
+            onChange: (event) => { const file = event.target.files?.[0]; if (file) void choose(file); } }} />
+        <div className="ui-photo-side">
+          {message
+            ? <span className={"product-image-status" + (messageIsError ? " is-error" : "")} role="status">{message}</span>
+            : <span>{hint}</span>}
+          {previewUrl && <button className="product-image-remove" type="button" disabled={busy} onClick={clear}>Bỏ ảnh</button>}
+        </div>
       </div>
-      <div className="product-image-controls">
-        <label className="secondary-submit product-image-select">
-          {busy ? "Đang nén ảnh..." : previewUrl ? "Chọn ảnh khác" : "Chọn ảnh từ thiết bị"}
-          <input
-            ref={picker}
-            type="file"
-            aria-label={imageLabel}
-            accept="image/jpeg,image/png,image/webp"
-            disabled={busy}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) void choose(file);
-            }}
-          />
-        </label>
-        {previewUrl && <button className="product-image-remove" type="button" disabled={busy} onClick={clear}>Bỏ ảnh</button>}
-      </div>
-      {message && <span className={"product-image-status" + (messageIsError ? " is-error" : "")} role="status">{message}</span>}
     </div>
   );
 }

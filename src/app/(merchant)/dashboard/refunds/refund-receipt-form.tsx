@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import PhotoTile from "@/components/ui/photo-tile";
 import { createClient } from "@/lib/supabase/client";
 import { formatBytes, maxInputBytes, prepareImageUpload } from "@/lib/image-compress";
 import { refundReceiptBucket } from "@/lib/refund-receipt";
@@ -72,16 +73,15 @@ export function RefundReceiptField() {
   if (!receipt) return null;
   return <div className="rf-receipt-field">
     <span className="rf-receipt-label">Ảnh biên lai chuyển khoản <small>(bắt buộc)</small></span>
-    <label className="rf-receipt-pick">
-      {receipt.preview
-        // eslint-disable-next-line @next/next/no-img-element -- local preview of the chosen file
-        ? <img src={receipt.preview} alt="Ảnh biên lai đã chọn" />
-        : <span className="rf-receipt-empty">Chụp màn hình giao dịch chuyển tiền trong ứng dụng ngân hàng, rồi chọn ảnh ở đây.</span>}
-      <span className="ui-btn ui-btn-sm">{receipt.file ? "Chọn ảnh khác" : "Chọn ảnh"}</span>
-      <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => receipt.choose(event.target.files?.[0] ?? null)} />
-    </label>
-    <small className="rf-receipt-hint">Khách sẽ thấy ảnh này ở trang theo dõi đơn. Che số dư và thông tin khác không liên quan trước khi chụp.</small>
-    {receipt.busy && <small className="rf-receipt-status" role="status">Đang tải ảnh lên…</small>}
+    <div className="ui-photo-row">
+      <PhotoTile image={receipt.preview} alt="Ảnh biên lai đã chọn" emptyLabel="Chọn ảnh" busy={receipt.busy} busyLabel="Đang tải…"
+        input={{ accept: "image/jpeg,image/png,image/webp", "aria-label": receipt.file ? "Đổi ảnh biên lai" : "Chọn ảnh biên lai",
+          onChange: (event) => receipt.choose(event.target.files?.[0] ?? null) }} />
+      <div className="ui-photo-side">
+        <span>Chụp màn hình giao dịch chuyển tiền trong ứng dụng ngân hàng, rồi chọn ảnh ở đây.</span>
+        <span>Khách sẽ thấy ảnh này ở trang theo dõi đơn. Che số dư và thông tin khác không liên quan trước khi chụp.</span>
+      </div>
+    </div>
     {receipt.error && <small className="rf-receipt-error" role="alert">{receipt.error}</small>}
   </div>;
 }

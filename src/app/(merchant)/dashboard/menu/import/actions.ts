@@ -90,7 +90,10 @@ export async function readMenuPhotosAction(form: FormData): Promise<ReadPhotosRe
   return { ok: true, isMenu: reading.isMenu, dishes: reading.dishes, used, limit };
 }
 
-/** Adds the reviewed dishes to the menu as drafts (one transaction); returns an error message, or redirects. */
+/**
+ * Adds the reviewed dishes to the menu as drafts (one transaction). Returns an error message; on success
+ * "" (the dialog, stay=1, closes itself on the refreshed menu) or a redirect to the menu.
+ */
 export async function saveImportedDishes(form: FormData): Promise<string> {
   const manager = await menuManager(form);
   if (!manager) return "Chỉ chủ quán và quản lý của quán ăn mới thêm được món.";
@@ -108,5 +111,6 @@ export async function saveImportedDishes(form: FormData): Promise<string> {
     return "Chưa thêm được các món. Hãy kiểm tra lại danh sách rồi thử lại.";
   }
   revalidatePath("/dashboard/menu");
+  if (form.get("stay") === "1") return "";
   redirect("/dashboard/menu?message=menu-imported");
 }

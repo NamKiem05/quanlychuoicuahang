@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { dashboardMessages, getStoreMode, getStoreModuleEnabled, requireDashboardPage } from "../data";
 import CategoryForm from "./category-form";
 import CreateCatalogDialogs from "./create-catalog-dialogs";
+import MenuImportDialog from "./import/menu-import-dialog";
+import { loadMenuImportSetup } from "./import/setup";
 import MenuSections from "./menu-sections";
 import ProductAdminList from "./product-admin-list";
 import Toast from "@/components/ui/toast";
@@ -17,18 +19,19 @@ export const metadata: Metadata = { title: "Sản phẩm | Quản lý cửa hàn
 const productFields = "id, name, slug, description, price_vnd, status, category_id, image_url, stock_quantity, created_at";
 const categoryFields = "id, name, slug, sort_order";
 
-export default async function MerchantMenuPage({ searchParams }: { searchParams: Promise<{ message?: string; edit?: string }> }) {
+export default async function MerchantMenuPage({ searchParams }: { searchParams: Promise<{ message?: string; edit?: string; import?: string }> }) {
   const [{ supabase, store }, query] = await Promise.all([requireDashboardPage("/dashboard/menu"), searchParams]);
   if (!store) redirect("/dashboard");
 
   const [mode, brandsModule] = await Promise.all([getStoreMode(store.id), getStoreModuleEnabled(store.id, "brands")]);
   // One round: brands, categories, dishes and today's sold-out marks do not depend on each other.
-  const [brands, categoryResult, productResult, soldOutTodayIds] = await Promise.all([
+  const [brands, categoryResult, productResult, soldOutTodayIds, importSetup] = await Promise.all([
     brandsModule.enabled ? supabase.from("store_brands").select("id,name").eq("store_id", store.id).order("name") : { data: [] },
     supabase.from("categories").select(`${categoryFields}, image_url`).eq("store_id", store.id).order("sort_order"),
     supabase.from("products").select(`${productFields}, sale_price_vnd, low_stock_threshold, shipping_dimensions, variants_enabled, product_variant_drafts(id)`).limit(1, { referencedTable: "product_variant_drafts" }).eq("store_id", store.id).order("created_at", { ascending: false }),
     // Dishes the kitchen marked sold out for today (empty before migration 202612060004).
     mode === "food" ? loadSoldOutDishIds(supabase, [store.id]) : new Set<string>(),
+    mode === "food" ? loadMenuImportSetup(supabase, store.id) : null,
   ]);
   const categoryImagesUnavailable = categoryResult.error?.code === "42703" || categoryResult.error?.code === "PGRST204";
   const { data: categories } = categoryImagesUnavailable
@@ -85,7 +88,7 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
           <div className="products-kicker">{mode === "food" ? "CỬA HÀNG / THỰC ĐƠN" : "CỬA HÀNG / QUẢN LÝ SẢN PHẨM"}</div>
           <h1>{mode === "food" ? "Quản lý thực đơn" : "Quản lý sản phẩm"}</h1>
         </div>
-        <div className="products-hero-actions"><Link className="products-order-link" href="/dashboard/menu/order">Sắp xếp</Link>{mode === "food" && <Link className="products-import-link" href="/dashboard/menu/import">Nhập thực đơn</Link>}<CreateCatalogDialogs storeId={store.id} mode={mode} categories={categories ?? []} brands={brands.data ?? []} imagesAvailable={!categoryImagesUnavailable} showLowStockThreshold={!thresholdUnavailable} showSalePrice={!thresholdUnavailable} /></div>
+        <div className="products-hero-actions"><Link className="products-order-link" href="/dashboard/menu/order">Sắp xếp</Link>{importSetup && <MenuImportDialog storeId={store.id} setup={importSetup} openAtStart={query.import === "1"} existingCategories={(categories ?? []).map((category) => category.name)} />}<CreateCatalogDialogs storeId={store.id} mode={mode} categories={categories ?? []} brands={brands.data ?? []} imagesAvailable={!categoryImagesUnavailable} showLowStockThreshold={!thresholdUnavailable} showSalePrice={!thresholdUnavailable} /></div>
       </header>
       <section className="products-stats" aria-label={mode === "food" ? "Thống kê thực đơn" : "Thống kê sản phẩm"}>
         {[

@@ -64,8 +64,10 @@ async function readSpreadsheet(file: File): Promise<unknown[][] | string> {
   }
 }
 
-export default function MenuImporter({ storeId, photos: photoQuota, existingCategories }: {
+export default function MenuImporter({ storeId, photos: photoQuota, existingCategories, onDone }: {
   storeId: string; photos: { used: number; limit: number } | null; existingCategories: string[];
+  /** Saved: the dialog closes (the action refreshes the menu instead of redirecting). */
+  onDone: () => void;
 }) {
   const [source, setSource] = useState<Source>("excel");
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -198,8 +200,10 @@ export default function MenuImporter({ storeId, photos: photoQuota, existingCate
       const form = new FormData();
       form.set("__active_store_id", storeId);
       form.set("dishes", JSON.stringify(dishes));
+      form.set("stay", "1");
       const message = await saveImportedDishes(form);
       if (message) setError(message);
+      else onDone();
     });
   }
 

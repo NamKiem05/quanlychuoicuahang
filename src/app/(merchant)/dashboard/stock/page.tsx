@@ -46,7 +46,7 @@ export default async function StockOverviewPage({ searchParams }: { searchParams
             <p>Bắt đầu bằng danh sách nguyên liệu (thêm từng cái hoặc nhập từ Excel), rồi kiểm kê để ghi tồn đầu kỳ hoặc tạo phiếu nhập kho khi mua hàng.</p>
             <div>
               <Link className="fi-button" href="/dashboard/stock/ingredients?add=1">+ Thêm nguyên liệu</Link>
-              <Link className="fi-button is-ghost" href="/dashboard/stock/ingredients/import">Nhập từ Excel</Link>
+              <Link className="fi-button is-ghost" href="/dashboard/stock/ingredients?import=1">Nhập từ Excel</Link>
             </div>
           </div>
         </section>

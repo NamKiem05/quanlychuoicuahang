@@ -65,7 +65,7 @@ export default async function FinanceOverviewPage({ searchParams }: { searchPara
         <section className="fi-card fi-empty">
           <b>Chưa có số liệu trong kỳ này</b>
           <p>Doanh thu được ghi nhận khi đơn đã hoàn tất và đã thanh toán. Hãy chọn khoảng thời gian khác, hoặc bắt đầu bằng việc khai báo giá vốn món và ghi các khoản chi của quán.</p>
-          <div><Link className="fi-button" href="/dashboard/finance/costs">Khai báo giá vốn</Link> <Link className="fi-button is-ghost" href="/dashboard/finance/expenses/new">Thêm khoản chi</Link></div>
+          <div><Link className="fi-button" href="/dashboard/finance/costs">Khai báo giá vốn</Link> <Link className="fi-button is-ghost" href="/dashboard/finance/expenses?add=1">Thêm khoản chi</Link></div>
         </section>
       ) : (
         <div className="fi-grid">
