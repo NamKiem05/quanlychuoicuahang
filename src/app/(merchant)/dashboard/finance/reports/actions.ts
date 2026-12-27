@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireExpectedStore } from "@/lib/active-store";
 import { parseMoney, periodQuery, readPeriod } from "@/lib/finance";
 import { getFinanceAccess } from "../finance-data";
+import { isRefundReceiptPath, refundReceiptBucket } from "@/lib/refund-receipt";
 
 const reportsPath = "/dashboard/finance/reports";
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -15,7 +16,8 @@ function back(form: FormData, params: Record<string, string>): never {
 
 /**
  * Records a refund on a completed, paid order (full or partial). Bookkeeping only: the money is
- * returned to the customer outside GrowDesk. The request key of the form makes a double submit count once.
+ * returned to the customer outside GrowDesk, and the photo of that transfer is required (202612270002).
+ * The request key of the form makes a double submit count once.
  */
 export async function recordRefund(form: FormData) {
   const access = await getFinanceAccess();
@@ -30,10 +32,15 @@ export async function recordRefund(form: FormData) {
   if (amount === null || amount < 1) back(form, { message: "refund-amount" });
   if (reason.length < 3 || reason.length > 250) back(form, { message: "refund-reason" });
   if (!uuidPattern.test(key)) back(form, { message: "refund-failed" });
+  const receipt = String(form.get("refund_receipt") ?? "").trim();
+  if (!isRefundReceiptPath(store.id, receipt)) back(form, { message: "refund-receipt" });
 
-  const { data, error } = await supabase.rpc("finance_record_refund", { p_store: store.id, p_order_code: code, p_amount: amount, p_reason: reason, p_key: key });
+  const { data, error } = await supabase.rpc("finance_record_refund", { p_store: store.id, p_order_code: code, p_amount: amount, p_reason: reason, p_key: key, p_receipt: receipt });
+  // Refused, or the same request again: the photo uploaded for this attempt is not kept.
+  if (error || (data as { duplicate?: boolean } | null)?.duplicate) await supabase.storage.from(refundReceiptBucket).remove([receipt]);
   if (error) {
     const message = error.code === "P0002" ? "refund-not-found"
+      : error.message.includes("receipt") ? "refund-receipt"
       : error.message.includes("exceeds") ? "refund-too-much"
       : error.message.includes("not completed") ? "refund-not-completed"
       : error.code === "42501" ? "forbidden" : "refund-failed";

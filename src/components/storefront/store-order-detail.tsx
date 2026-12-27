@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import RefundAccountBox, { RefundAccountFields, readRefundAccount, refundAccountFailure } from "@/components/storefront/refund-account";
+import RefundReceipts from "@/components/storefront/refund-receipts";
 import type { RefundAccountInput } from "@/lib/refund-account";
 import BankTransferQr, { type BankTransferDetails } from "@/components/retail/bank-transfer-qr";
 import StoreOrderReviews from "@/components/storefront/store-order-reviews";
@@ -320,6 +321,7 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
           )}
         {closed && order.payment_method === "bank_transfer" && order.payment_status !== "paid" && <p className="sf-od-note">Đơn đã đóng. Vui lòng liên hệ cửa hàng nếu bạn đã chuyển khoản.</p>}
         {refundStatus && <RefundAccountBox code={order.public_code} phone={phone} refunded={refundStatus === "refunded"} />}
+        {order.payment_status === "paid" && <RefundReceipts code={order.public_code} phone={phone} />}
         {!refundStatus && closed && order.payment_status === "paid" && <p className="sf-od-note">Cửa hàng đã nhận tiền nhưng đơn đã đóng. Hãy liên hệ cửa hàng để trao đổi việc hoàn tiền.</p>}
       </section>
 

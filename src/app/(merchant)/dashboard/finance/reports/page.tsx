@@ -9,11 +9,14 @@ import ConfirmButton from "../confirm-button";
 import { MoneyInput } from "../expenses/expense-form";
 import { recordRefund, repairLedger } from "./actions";
 import { loadFinanceReport, reportKinds, type ReportKind } from "./report-data";
+import { refundReceiptUrls } from "@/lib/refund-receipt";
+import RefundReceiptForm, { RefundReceiptField } from "../../refunds/refund-receipt-form";
+import "../../refunds/refunds.css";
 
 export const metadata: Metadata = { title: "Báo cáo tài chính | GrowDesk" };
 
 type Search = { period?: string; from?: string; to?: string; message?: string; code?: string; count?: string; check?: string };
-type Refund = { id: string; order_code: string; order_total_vnd: number; amount_vnd: number; reason: string; created_at: string; created_by_name: string | null };
+type Refund = { id: string; order_code: string; order_total_vnd: number; amount_vnd: number; reason: string; created_at: string; created_by_name: string | null; receipt_path: string | null };
 type Reconcile = { checked: number; fixed: number; queued: number; mismatches: { order_code: string; expected: number; recorded: number }[] };
 
 function messageFor(query: Search): { text: string; tone: "success" | "error" } | null {
@@ -26,7 +29,8 @@ function messageFor(query: Search): { text: string; tone: "success" | "error" } 
     "refund-reason": ["Lý do hoàn tiền cần từ 3 đến 250 ký tự.", "error"],
     "refund-not-found": ["Không tìm thấy đơn này trong quán.", "error"],
     "refund-too-much": ["Tổng tiền hoàn vượt quá số tiền khách đã trả cho đơn.", "error"],
-    "refund-not-completed": ["Chỉ ghi nhận hoàn tiền cho đơn đã hoàn tất và đã thanh toán. Đơn hủy dùng chức năng hoàn tiền trong đơn hàng.", "error"],
+    "refund-not-completed": ["Chỉ ghi nhận hoàn tiền cho đơn đã hoàn tất và đã thanh toán. Đơn đã hủy hoàn tiền ở trang Hoàn tiền.", "error"],
+    "refund-receipt": ["Cần ảnh biên lai chuyển khoản để ghi nhận hoàn tiền. Hãy chọn lại ảnh và thử lại.", "error"],
     "refund-failed": ["Chưa ghi nhận được hoàn tiền. Hãy thử lại.", "error"],
     repaired: [`Đã ghi lại ${Number.parseInt(query.count ?? "0", 10) || 0} đơn lệch.`, "success"],
     "reconcile-range": ["Đối soát tối đa 93 ngày mỗi lần. Hãy chọn khoảng ngắn hơn.", "error"],
@@ -70,6 +74,7 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
   }
   const summaryRows = report.tables.summary!.rows.slice(2, -1);
   const refundList = (refunds.data ?? []) as Refund[];
+  const receiptUrls = await refundReceiptUrls(supabase, refundList.map((row) => row.receipt_path));
   const check = reconcile && !reconcile.error ? reconcile.data as Reconcile : null;
 
   return (
@@ -111,17 +116,18 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
       <section className="fi-card" aria-labelledby="fi-refunds">
         <h2 className="fi-card-title" id="fi-refunds">Hoàn tiền sau khi đơn hoàn tất</h2>
         <p className="fi-note">Dùng khi quán đã trả lại tiền cho khách (toàn bộ hoặc một phần) cho một đơn đã hoàn tất. Đây là ghi sổ: GrowDesk không chuyển tiền. Doanh thu bị trừ vào ngày ghi nhận; giá vốn giữ nguyên vì món đã làm.</p>
-        <form action={recordRefund} className="fi-refund-form">
+        <RefundReceiptForm action={recordRefund} storeId={store.id} className="fi-refund-form">
           <PeriodFields period={period} />
           <input type="hidden" name="key" value={randomUUID()} />
           <label className="fi-field"><span>Mã đơn</span><input name="order_code" required maxLength={40} placeholder="Ví dụ: GD8K2P" autoComplete="off" /></label>
           <label className="fi-field"><span>Số tiền hoàn</span><MoneyInput name="amount" defaultValue={null} required /></label>
           <label className="fi-field is-wide"><span>Lý do</span><input name="reason" required minLength={3} maxLength={250} placeholder="Ví dụ: giao thiếu 1 phần trà đào" /></label>
+          <div className="fi-field is-receipt"><RefundReceiptField /></div>
           <div className="fi-form-actions"><ConfirmButton className="fi-button" message="Ghi nhận khoản hoàn tiền này? Thao tác không sửa được; nếu nhầm, hãy liên hệ hỗ trợ.">Ghi nhận hoàn tiền</ConfirmButton></div>
-        </form>
+        </RefundReceiptForm>
         {refundList.length ? (
           <div className="fi-table-wrap"><table className="fi-table">
-            <thead><tr><th>Thời gian</th><th>Đơn</th><th className="is-num">Tổng đơn</th><th className="is-num">Đã hoàn</th><th>Lý do</th><th>Người ghi</th></tr></thead>
+            <thead><tr><th>Thời gian</th><th>Đơn</th><th className="is-num">Tổng đơn</th><th className="is-num">Đã hoàn</th><th>Lý do</th><th>Người ghi</th><th>Biên lai</th></tr></thead>
             <tbody>{refundList.map((row) => (
               <tr key={row.id}>
                 <td className="is-nowrap">{new Date(row.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</td>
@@ -130,6 +136,9 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
                 <td className="is-num"><Money value={Number(row.amount_vnd)} /></td>
                 <td className="is-text">{row.reason}</td>
                 <td><small>{row.created_by_name ?? "—"}</small></td>
+                <td>{row.receipt_path && receiptUrls.get(row.receipt_path)
+                  ? <a className="fi-link" href={receiptUrls.get(row.receipt_path)} target="_blank" rel="noopener noreferrer">Xem ảnh</a>
+                  : <small>{row.receipt_path ? "Chưa tải được" : "Không có (ghi trước 27/12)"}</small>}</td>
               </tr>
             ))}</tbody>
           </table></div>

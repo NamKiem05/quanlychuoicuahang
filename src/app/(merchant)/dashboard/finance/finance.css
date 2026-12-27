@@ -164,6 +164,8 @@
 .fi-refund-form .fi-field { flex: 1 1 170px; }
 .fi-refund-form .fi-field.is-wide { flex: 3 1 240px; }
 .fi-refund-form .fi-form-actions { flex: none; }
+/* The receipt photo (202612270002) takes its own row, under the order fields. */
+.fi-refund-form .fi-field.is-receipt { flex: 1 1 100%; max-width: 560px; }
 .fi-field { display: grid; align-content: start; gap: 6px; color: var(--fi-ink); font-size: 14px; font-weight: 650; }
 .fi-field small { color: var(--fi-muted); font-weight: 500; }
 .fi-field.is-wide { grid-column: 1 / -1; }

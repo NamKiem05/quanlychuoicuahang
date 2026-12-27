@@ -7,6 +7,7 @@ import { toastVariantForMessage } from "@/lib/toast";
 import OrderPagination from "@/components/retail/order-pagination";
 import { readRefundFilters, refundAccountText, refundPageSize, type RefundFilters } from "@/lib/refunds";
 import { loadRefunds } from "./refunds-data";
+import { refundReceiptUrls } from "@/lib/refund-receipt";
 import RefundRecordDialog from "./refund-record-dialog";
 import "./refunds.css";
 
@@ -30,7 +31,7 @@ function waited(iso: string, now: number) {
  * recorded, of cancelled orders and (Plus, Tài chính) after completion, with dates, totals and CSV.
  */
 export default async function RefundsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [{ store }, query] = await Promise.all([requireDashboardPage("/dashboard/refunds"), searchParams]);
+  const [{ supabase, store }, query] = await Promise.all([requireDashboardPage("/dashboard/refunds"), searchParams]);
   if (!store) redirect("/dashboard");
   const filters = readRefundFilters(query);
   const done = filters.tab === "done";
@@ -42,6 +43,8 @@ export default async function RefundsPage({ searchParams }: { searchParams: Prom
   ]);
   const message = typeof query.message === "string" ? dashboardMessages[query.message] : undefined;
   const ok = result?.status === "ok" ? result : null;
+  // Receipt photos of the refunds shown (owner and managers read the bucket, 202612270002).
+  const receiptUrls = done && ok ? await refundReceiptUrls(supabase, ok.rows.map((row) => row.receipt_path)) : new Map<string, string>();
   const dueCount = done ? (dueSummary?.status === "ok" ? dueSummary.total : null) : ok?.total ?? null;
   const now = new Date().getTime();
   const dateQuery = { tab: "done", from: filters.from, to: filters.to };
@@ -88,7 +91,7 @@ export default async function RefundsPage({ searchParams }: { searchParams: Prom
           <th>Đơn</th><th>Khách</th>
           {done ? <><th>Ghi nhận lúc</th><th>Loại</th></> : <><th>Hủy lúc</th><th>Đã chờ</th></>}
           <th className="ui-num">{done ? "Đã hoàn" : "Cần hoàn"}</th>
-          {done ? <><th>Mã giao dịch</th><th>Ghi chú / lý do</th><th>Người ghi</th></> : <th><span className="sr-only">Thao tác</span></th>}
+          {done ? <><th>Mã giao dịch</th><th>Ghi chú / lý do</th><th>Người ghi</th><th>Biên lai</th></> : <th><span className="sr-only">Thao tác</span></th>}
         </tr></thead>
         <tbody>{ok.rows.map((row) => <tr key={`${row.kind}-${row.row_id}`}>
           <td data-label="Đơn"><b className="rf-code">{row.public_code}</b><small>{orderStatusLabels[row.order_status] ?? row.order_status}</small></td>
@@ -105,8 +108,11 @@ export default async function RefundsPage({ searchParams }: { searchParams: Prom
             <td data-label="Mã giao dịch">{row.reference || <span className="rf-muted">—</span>}</td>
             <td data-label="Ghi chú / lý do" className="rf-note">{row.note || <span className="rf-muted">—</span>}</td>
             <td data-label="Người ghi">{row.recorded_by_name || <span className="rf-muted">—</span>}</td>
+            <td data-label="Biên lai">{row.receipt_path && receiptUrls.get(row.receipt_path)
+              ? <a className="rf-receipt-link" href={receiptUrls.get(row.receipt_path)} target="_blank" rel="noopener noreferrer">Xem ảnh</a>
+              : <span className="rf-muted">{row.receipt_path ? "Chưa tải được" : "Không có (ghi trước 27/12)"}</span>}</td>
           </> : <td className="rf-actions">{ok.owner
-            ? <RefundRecordDialog orderId={row.order_id} orderCode={row.public_code} amount={formatPrice(Number(row.amount_vnd))} amountVnd={Number(row.amount_vnd)}
+            ? <RefundRecordDialog storeId={store.id} orderId={row.order_id} orderCode={row.public_code} amount={formatPrice(Number(row.amount_vnd))} amountVnd={Number(row.amount_vnd)}
               customer={row.customer_name || "Khách"} phone={row.customer_phone}
               account={row.account_holder && row.account_bank_code && row.account_last4
                 ? { holder: row.account_holder, bankCode: row.account_bank_code, number: row.account_number ?? null, last4: row.account_last4 } : null} />

@@ -30,3 +30,15 @@
 .refund-acc-dialog-part { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--storefront-line, #dfe4ea); }
 .refund-acc-dialog-part > b { font-size: 14px; }
 .tracked-cancel-form .refund-acc-dialog-part { align-self: stretch; }
+
+/* Refund receipts the store attached (202612270002), on the order tracking pages. */
+.refund-receipts { display: grid; gap: 10px; margin-top: 12px; padding: 14px; border: 1px solid var(--storefront-line, #dfe4ea); border-radius: 12px; background: #fff; }
+.refund-receipts > b { font-size: 15px; }
+.refund-receipts ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.refund-receipts li { display: grid; gap: 8px; }
+.refund-receipts li > span { font-size: 14px; line-height: 1.45; }
+.refund-receipts a { display: grid; gap: 4px; width: fit-content; color: var(--accent, #1d4ed8); text-decoration: none; }
+.refund-receipts img { display: block; width: min(220px, 100%); max-height: 320px; object-fit: contain; border: 1px solid var(--storefront-line, #dfe4ea); border-radius: 8px; background: var(--theme-soft, #f1f5f9); }
+.refund-receipts small { font-size: 12.5px; }
+.refund-receipts-none { color: var(--storefront-muted, #64748b); }
+.refund-receipts p { margin: 0; color: var(--storefront-muted, #64748b); font-size: 13px; }

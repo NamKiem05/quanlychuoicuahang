@@ -6,6 +6,7 @@ import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { isRefundableOrder } from "@/lib/order-refunds";
 import RefundAccountBox, { RefundAccountFields, readRefundAccount, refundAccountFailure } from "@/components/storefront/refund-account";
+import RefundReceipts from "@/components/storefront/refund-receipts";
 import BankTransferQr, { type BankTransferDetails } from "@/components/retail/bank-transfer-qr";
 import { featureEnabled } from "@/lib/mvp-features";
 import StoreOrderReviews from "@/components/storefront/store-order-reviews";
@@ -259,6 +260,7 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
               } satisfies BankTransferDetails} />
             )}
           {refundStatus && <RefundAccountBox code={order.public_code} phone={phone} refunded={refundStatus === "refunded"} />}
+          {order.payment_status === "paid" && <RefundReceipts code={order.public_code} phone={phone} />}
           {refundStatus === "pending" && <p className="payment-confirmed-note">Cửa hàng đang chờ xử lý hoàn <strong>{formatOrderPrice(order.total_vnd)}</strong> cho bạn.</p>}
           {refundStatus === "refunded" && order.refunded_at && order.refund_amount_vnd != null && (
             <p className="payment-confirmed-note">Cửa hàng xác nhận đã hoàn <strong>{formatOrderPrice(order.refund_amount_vnd)}</strong> lúc <time dateTime={order.refunded_at}>{new Date(order.refunded_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time>.</p>

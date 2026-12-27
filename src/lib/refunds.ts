@@ -21,6 +21,8 @@ export type RefundRow = {
   account_bank_code?: string | null;
   account_number?: string | null;
   account_last4?: string | null;
+  /** Photo of the refund transfer (202612270002); null for refunds recorded before it was required. */
+  receipt_path?: string | null;
   total_count: number;
   total_amount_vnd: number;
 };
@@ -82,10 +84,11 @@ const csvTime = (iso: string) => new Date(iso).toLocaleString("vi-VN", { timeZon
 
 /** Recorded refunds as CSV for Excel (UTF-8 with BOM, CRLF lines). */
 export function refundsCsv(rows: readonly RefundRow[]) {
-  const header = ["Thời gian ghi nhận", "Mã đơn", "Loại", "Khách", "Số điện thoại", "Tổng đơn (VND)", "Đã hoàn (VND)", "Tài khoản nhận", "Mã giao dịch", "Ghi chú / lý do", "Người ghi"];
+  const header = ["Thời gian ghi nhận", "Mã đơn", "Loại", "Khách", "Số điện thoại", "Tổng đơn (VND)", "Đã hoàn (VND)", "Tài khoản nhận", "Mã giao dịch", "Ghi chú / lý do", "Người ghi", "Ảnh biên lai"];
   const lines = rows.map((row) => [
     csvTime(row.happened_at), row.public_code, row.kind === "cancelled" ? "Đơn hủy, hoàn toàn bộ" : "Sau khi hoàn tất",
     row.customer_name ?? "", row.customer_phone ?? "", row.total_vnd, row.amount_vnd, refundAccountText(row), row.reference ?? "", row.note ?? "", row.recorded_by_name ?? "",
+    row.receipt_path ? "Có" : "Không",
   ].map(csvCell).join(","));
   return `\uFEFF${[header.map(csvCell).join(","), ...lines].join("\r\n")}\r\n`;
 }

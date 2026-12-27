@@ -280,6 +280,7 @@ export const dashboardMessages: Record<string, string> = {
   "delivery-locked-failed": "Đơn đang được giao. Chỉ người giao báo giao thành công hoặc giao không thành công.",
   "order-refund-recorded": "Đã ghi nhận hoàn tiền cho đơn hàng.",
   "order-refund-invalid": "Mã giao dịch tối đa 60 ký tự, ghi chú tối đa 250 ký tự.",
+  "order-refund-receipt-required": "Cần ảnh biên lai chuyển khoản để ghi nhận hoàn tiền. Hãy chọn lại ảnh và thử lại.",
   "review-reply-saved": "Đã đăng câu trả lời của quán.",
   "review-reply-removed": "Đã xóa câu trả lời của quán.",
   "review-reply-failed": "Chưa lưu được câu trả lời. Hãy thử lại.",

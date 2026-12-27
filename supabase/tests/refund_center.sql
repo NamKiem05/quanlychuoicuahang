@@ -3,7 +3,7 @@
 -- Checks: the owner and a manager read the refund list of their store, a cashier and another store do
 -- not; "to refund" lists only cancelled/rejected transfers that were paid and not refunded yet, oldest
 -- first, with the count and total; only the owner records a refund, once, with an optional bank code and
--- note (too long is refused); the old two-argument call still works; "done" lists cancelled refunds and
+-- note (too long is refused) and a receipt photo (202612270002); "done" lists cancelled refunds and
 -- refunds after completion between Vietnam dates, newest first, with the recorder's name, never an e-mail.
 begin;
 
@@ -20,8 +20,8 @@ do $$
 begin
   if has_function_privilege('anon', 'public.store_refunds(uuid, boolean, date, date, integer, integer)', 'execute') then raise exception 'anon reads refunds'; end if;
   if not has_function_privilege('authenticated', 'public.store_refunds(uuid, boolean, date, date, integer, integer)', 'execute') then raise exception 'refunds not granted'; end if;
-  if has_function_privilege('anon', 'public.store_record_order_refund(uuid, uuid, text, text)', 'execute') then raise exception 'anon records refunds'; end if;
-  if exists (select 1 from pg_proc where proname = 'store_record_order_refund' and pronargs = 2) then raise exception 'old two-argument function left'; end if;
+  if has_function_privilege('anon', 'public.store_record_order_refund(uuid, uuid, text, text, text)', 'execute') then raise exception 'anon records refunds'; end if;
+  if exists (select 1 from pg_proc where proname = 'store_record_order_refund' and pronargs in (2, 4)) then raise exception 'old function without receipt left'; end if;
 end $$;
 
 do $$
@@ -36,6 +36,7 @@ declare
   -- c4: cancelled transfer never paid; done1: completed transfer refunded in part afterwards.
   c1 uuid := gen_random_uuid(); c2 uuid := gen_random_uuid(); c3 uuid := gen_random_uuid(); c4 uuid := gen_random_uuid(); done1 uuid := gen_random_uuid();
   o_other uuid := gen_random_uuid();
+  rc1 text; rc1b text; rc2 text;
   n integer; total bigint; codes text; refused boolean; rec public.orders%rowtype; today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
 begin
   insert into public.business_categories(name, slug, merchandise_mode) values ('RF ' || slug, slug, 'food') returning id into category;
@@ -53,6 +54,9 @@ begin
     (c4, store, 'RF-4', 'Khách 4', '0900000004', 'pickup', 'bank_transfer', 'cancelled', 'unpaid', 40000, 40000, now()),
     (done1, store, 'RF-5', 'Khách 5', '0900000005', 'pickup', 'bank_transfer', 'completed', 'paid', 90000, 90000, now() - interval '2 hours'),
     (o_other, other_store, 'RF-O', 'Khách O', '0900000009', 'pickup', 'bank_transfer', 'cancelled', 'paid', 99000, 99000, now());
+  -- Receipt photos the owner uploaded (202612270002).
+  rc1 := store || '/' || gen_random_uuid() || '.webp'; rc1b := store || '/' || gen_random_uuid() || '.webp'; rc2 := store || '/' || gen_random_uuid() || '.jpg';
+  insert into storage.objects (bucket_id, name) values ('store-refund-receipts', rc1), ('store-refund-receipts', rc1b), ('store-refund-receipts', rc2);
   insert into public.order_adjustments (store_id, order_id, kind, amount_vnd, reason, request_key, created_by)
     values (store, done1, 'refund', 15000, 'giao thiếu 1 ly', gen_random_uuid(), owner);
 
@@ -63,7 +67,7 @@ begin
   if (select max(total_count) from public.store_refunds(store, false, null, null, 1, 0)) <> 2 then raise exception '1: count with a page of 1'; end if;
   -- A manager cannot record it.
   refused := false;
-  begin perform public.store_record_order_refund(store, c1); exception when insufficient_privilege then refused := true; end;
+  begin perform public.store_record_order_refund(store, c1, null, null, rc1); exception when insufficient_privilege then refused := true; end;
   if not refused then raise exception '1: manager recorded a refund'; end if;
 
   -- 2. A cashier and another store's owner read nothing.
@@ -76,29 +80,35 @@ begin
   begin perform 1 from public.store_refunds(store, true); exception when insufficient_privilege then refused := true; end;
   if not refused then raise exception '2: other store read refunds'; end if;
   refused := false;
-  begin perform public.store_record_order_refund(store, c1); exception when insufficient_privilege then refused := true; end;
+  begin perform public.store_record_order_refund(store, c1, null, null, rc1); exception when insufficient_privilege then refused := true; end;
   if not refused then raise exception '2: other store recorded a refund'; end if;
 
   -- 3. The owner records c1 with a bank code and a note; pressing again changes nothing.
   perform set_config('request.jwt.claims', jsonb_build_object('sub', owner, 'session_id', '66000000-0000-4000-8000-000000000001', 'role', 'authenticated')::text, true);
   refused := false;
-  begin perform public.store_record_order_refund(store, c1, repeat('x', 61), null); exception when sqlstate '22023' then refused := true; end;
+  begin perform public.store_record_order_refund(store, c1, repeat('x', 61), null, rc1); exception when sqlstate '22023' then refused := true; end;
   if not refused then raise exception '3: too long reference accepted'; end if;
-  perform public.store_record_order_refund(store, c1, '  FT123  ', ' đã chuyển lại ');
+  if not public.store_record_order_refund(store, c1, '  FT123  ', ' đã chuyển lại ', rc1) then raise exception '3: not recorded'; end if;
   select * into rec from public.orders where id = c1;
-  if rec.refunded_at is null or rec.refund_amount_vnd <> 50000 or rec.refunded_by <> owner or rec.refund_reference <> 'FT123' or rec.refund_note <> 'đã chuyển lại' then
+  if rec.refunded_at is null or rec.refund_amount_vnd <> 50000 or rec.refunded_by <> owner or rec.refund_reference <> 'FT123' or rec.refund_note <> 'đã chuyển lại' or rec.refund_receipt_path <> rc1 then
     raise exception '3: recorded %', row_to_json(rec); end if;
-  perform public.store_record_order_refund(store, c1, 'OTHER', 'khác');
+  if public.store_record_order_refund(store, c1, 'OTHER', 'khác', rc1b) then raise exception '3: second press recorded'; end if;
   if (select refund_reference from public.orders where id = c1) <> 'FT123' then raise exception '3: recorded twice'; end if;
-  -- The old two-argument call still works (online board), without code or note.
-  perform public.store_record_order_refund(store, c2);
-  if (select refund_reference is not null or refunded_at is null from public.orders where id = c2) then raise exception '3: two-argument call'; end if;
+  -- Without a receipt, or with the one already used for c1: refused. Without code or note: fine.
+  refused := false;
+  begin perform public.store_record_order_refund(store, c2, null, null, null); exception when sqlstate '22023' then refused := true; end;
+  if not refused then raise exception '3: no receipt accepted'; end if;
+  refused := false;
+  begin perform public.store_record_order_refund(store, c2, null, null, rc1); exception when sqlstate '22023' then refused := true; end;
+  if not refused then raise exception '3: receipt reused'; end if;
+  perform public.store_record_order_refund(store, c2, null, null, rc2);
+  if (select refund_reference is not null or refunded_at is null or refund_receipt_path <> rc2 from public.orders where id = c2) then raise exception '3: c2 refund'; end if;
   -- Not refundable: cash and unpaid transfers.
   refused := false;
-  begin perform public.store_record_order_refund(store, c3); exception when sqlstate '22023' then refused := true; end;
+  begin perform public.store_record_order_refund(store, c3, null, null, rc1b); exception when sqlstate '22023' then refused := true; end;
   if not refused then raise exception '3: cash refunded'; end if;
   refused := false;
-  begin perform public.store_record_order_refund(store, c4); exception when sqlstate '22023' then refused := true; end;
+  begin perform public.store_record_order_refund(store, c4, null, null, rc1b); exception when sqlstate '22023' then refused := true; end;
   if not refused then raise exception '3: unpaid refunded'; end if;
   if exists (select 1 from public.store_refunds(store, false)) then raise exception '3: still to refund'; end if;
 

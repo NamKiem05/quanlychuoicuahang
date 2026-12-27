@@ -10,6 +10,7 @@ import { resolveCname, resolveTxt } from "node:dns/promises";
 import { isIP } from "node:net";
 import { domainToASCII } from "node:url";
 import { getBankByCode } from "@viet-qr/core";
+import { isRefundReceiptPath, refundReceiptBucket } from "@/lib/refund-receipt";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createStatelessClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -1323,14 +1324,20 @@ export async function recordOrderRefund(formData: FormData) {
   const reference = formText(formData, "refund_reference").slice(0, 61);
   const note = formText(formData, "refund_note").slice(0, 251);
   if (reference.length > 60 || note.length > 250) redirect(back("order-refund-invalid"));
+  // Required: the photo of the transfer, uploaded by the browser just before (202612270002).
+  const receipt = formText(formData, "refund_receipt");
+  if (!isRefundReceiptPath(storeId, receipt)) redirect(back("order-refund-receipt-required"));
 
-  const { error } = await supabase.rpc("store_record_order_refund", {
+  const { data: recorded, error } = await supabase.rpc("store_record_order_refund", {
     requested_store_id: storeId,
     requested_order_id: orderId,
     requested_reference: reference || null,
     requested_note: note || null,
+    requested_receipt: receipt,
   });
-  if (error) redirect(back("order-refund-failed"));
+  // Refused, or recorded before (another tab): the photo uploaded for this attempt is not kept.
+  if (error || recorded === false) await supabase.storage.from(refundReceiptBucket).remove([receipt]);
+  if (error) redirect(back(error.message?.includes("receipt") ? "order-refund-receipt-required" : "order-refund-failed"));
 
   revalidatePath("/dashboard/online-orders");
   revalidatePath("/dashboard/orders");

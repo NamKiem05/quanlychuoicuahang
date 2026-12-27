@@ -125,7 +125,8 @@ begin
 
   -- 5. Recording the refund drops the full number; the guest can no longer change it; "done" keeps holder and last 4.
   perform set_config('request.jwt.claims', jsonb_build_object('sub', owner, 'session_id', '68000000-0000-4000-8000-000000000001', 'role', 'authenticated')::text, true);
-  perform public.store_record_order_refund(store, r1, 'FT999', null);
+  insert into storage.objects (bucket_id, name) values ('store-refund-receipts', store || '/00000000-0000-4000-8000-0000000000aa.webp');
+  perform public.store_record_order_refund(store, r1, 'FT999', null, store || '/00000000-0000-4000-8000-0000000000aa.webp');
   select * into acc from public.order_refund_accounts where order_id = r1;
   if acc.account_number is not null or acc.account_last4 <> '2109' or acc.holder_name <> 'TRAN THI DUNG' then raise exception '5: after refund %', row_to_json(acc); end if;
   if (select account_number from public.order_refund_accounts where order_id = p1) is null then raise exception '5: other order masked'; end if;

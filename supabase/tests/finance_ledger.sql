@@ -113,22 +113,33 @@ begin
   if exists (select 1 from public.financial_entries where order_id = o4 and line = 'item' and discount_vnd < 0) then raise exception 'negative share'; end if;
 
   -- 7. Partial refund, the same request twice, and a refund above the total.
-  result := public.finance_record_refund(shop, code4, 10000, 'Món giao thiếu', key1);
-  result := public.finance_record_refund(shop, code4, 10000, 'Món giao thiếu', key1);
+  -- Receipt photos (202612270002): every refund needs one, never reused.
+  insert into storage.objects (bucket_id, name) values ('store-refund-receipts', shop || '/00000000-0000-4000-8000-0000000000f1.webp'),
+    ('store-refund-receipts', shop || '/00000000-0000-4000-8000-0000000000f2.webp');
+  begin
+    perform public.finance_record_refund(shop, code4, 10000, 'Không có ảnh', gen_random_uuid(), null);
+    raise exception 'refund without receipt accepted';
+  exception when invalid_parameter_value then null; end;
+  result := public.finance_record_refund(shop, code4, 10000, 'Món giao thiếu', key1, shop || '/00000000-0000-4000-8000-0000000000f1.webp');
+  result := public.finance_record_refund(shop, code4, 10000, 'Món giao thiếu', key1, shop || '/00000000-0000-4000-8000-0000000000f1.webp');
   if (result ->> 'duplicate')::boolean is not true then raise exception 'duplicate refund not detected'; end if;
   if (select sum(gross_vnd - discount_vnd - refund_vnd + delivery_fee_vnd) from public.financial_entries where order_id = o4) <> 90000 then
     raise exception 'partial refund';
   end if;
   begin
-    perform public.finance_record_refund(shop, code4, 90001, 'Quá số tiền', gen_random_uuid());
+    perform public.finance_record_refund(shop, code4, 90001, 'Quá số tiền', gen_random_uuid(), null);
     raise exception 'refund above total accepted';
   exception when invalid_parameter_value then null; end;
   begin
-    perform public.finance_record_refund(shop, (select public_code from public.orders where id = o2), 1000, 'Đơn đã hủy', gen_random_uuid());
+    perform public.finance_record_refund(shop, (select public_code from public.orders where id = o2), 1000, 'Đơn đã hủy', gen_random_uuid(), null);
     raise exception 'refund on cancelled order accepted';
   exception when invalid_parameter_value then null; end;
   -- 6. Full refund: no revenue left, the cost stays (the food was made).
-  perform public.finance_record_refund(shop, code4, 90000, 'Khách trả lại', gen_random_uuid());
+  begin
+    perform public.finance_record_refund(shop, code4, 90000, 'Ảnh đã dùng', gen_random_uuid(), shop || '/00000000-0000-4000-8000-0000000000f1.webp');
+    raise exception 'receipt reused';
+  exception when invalid_parameter_value then null; end;
+  perform public.finance_record_refund(shop, code4, 90000, 'Khách trả lại', gen_random_uuid(), shop || '/00000000-0000-4000-8000-0000000000f2.webp');
   if (select sum(gross_vnd - discount_vnd - refund_vnd + delivery_fee_vnd) from public.financial_entries where order_id = o4) <> 0 then
     raise exception 'full refund';
   end if;
@@ -206,7 +217,7 @@ begin
     raise exception 'other owner read';
   exception when insufficient_privilege then null; end;
   begin
-    perform public.finance_record_refund(shop, code1, 1000, 'Không có quyền', gen_random_uuid());
+    perform public.finance_record_refund(shop, code1, 1000, 'Không có quyền', gen_random_uuid(), null);
     raise exception 'other owner refund';
   exception when insufficient_privilege then null; end;
   perform set_config('request.jwt.claim.sub', manager_id::text, true);
