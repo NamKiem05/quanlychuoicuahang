@@ -195,7 +195,7 @@ export default async function OverviewRevenue({
         </Form>}
       </header>
       {range ? (
-        <nav className="overview-revenue-periods" aria-label="Khoảng thời gian của cả trang">
+        <nav className="ui-segmented overview-revenue-periods" aria-label="Khoảng thời gian của cả trang">
           {range.presets.map((preset) => (
             <Link key={preset.href} href={preset.href} scroll={false} aria-current={preset.current ? "true" : undefined}>{preset.label}<LinkPending /></Link>
           ))}
@@ -205,7 +205,7 @@ export default async function OverviewRevenue({
           </details>
         </nav>
       ) : (
-        <nav className="overview-revenue-periods" aria-label="Chu kỳ biểu đồ doanh thu">
+        <nav className="ui-segmented overview-revenue-periods" aria-label="Chu kỳ biểu đồ doanh thu">
           {([ ["day", "Ngày"], ["week", "Tuần"], ["month", "Tháng"], ["year", "Năm"] ] as const).map(([value, label]) => (
             <Link key={value} href={`${path}?revenue_period=${value}#overview-revenue`} scroll={false} aria-current={!customRange && period === value ? "true" : undefined}>{label}<LinkPending /></Link>
           ))}

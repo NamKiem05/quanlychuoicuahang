@@ -20,7 +20,7 @@ export default function PlanUsage({ usage, planName, owner }: { usage: StorePlan
     <section className={`plan-usage${anyFull ? " is-full" : ""}`} aria-labelledby="plan-usage-title">
       <header>
         <div><h2 id="plan-usage-title">Mức sử dụng gói</h2><p>{planName}</p></div>
-        {owner && <Link href="/merchant-plan">{anyFull ? "Nâng cấp gói" : "Xem các gói"} →</Link>}
+        {owner && <Link href="/merchant-plan">{anyFull ? "Nâng cấp gói" : "Xem các gói"}</Link>}
       </header>
       <ul>
         {rows.map((row) => {

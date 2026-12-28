@@ -23,7 +23,7 @@ export default function PeriodRangeForm({ from, to, today }: { from: string; to:
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className="mo-button mo-range-submit" data-pending={pending || undefined} aria-busy={pending || undefined}>
+    <button type="submit" className="ui-btn ui-btn-primary mo-range-submit" data-pending={pending || undefined} aria-busy={pending || undefined}>
       Xem<span className="ui-link-pending" data-pending={pending || undefined} aria-hidden="true" />
     </button>
   );

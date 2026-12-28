@@ -106,7 +106,7 @@ rounded:
   badge: "4px"
   control: "6px"
   card: "8px"
-  modal: "8px"
+  modal: "10px"
   popover: "12px"
   pill: "999px"
   sf-card: "16px"
@@ -309,9 +309,11 @@ Màu của website khách do quán quyết định. CSS không bao giờ viết 
 
 ## Typography
 
-**Body Font:** system-ui (dự phòng "Segoe UI", "Noto Sans", Arial, sans-serif)
+**Body Font:** Inter cho khu quản lý cửa hàng (tự host bằng `next/font`, có bộ dấu tiếng Việt, `display: swap` nên chữ hiện ngay bằng font hệ thống trong lúc tải). Trang quản trị GrowDesk, website cửa hàng và khung xem trước website vẫn dùng system-ui.
 
-**Character:** Font hệ thống hiển thị dấu tiếng Việt sắc nét và hiện ngay trên các điện thoại Android rẻ ở quầy. Phân cấp dựa vào độ đậm (650–800) và khoảng cách chữ hơi âm ở tiêu đề, không dùng font trang trí.
+**Character:** Một font cho mọi máy, để bảng số và nút trông giống nhau trên Windows, Android và iPhone. Phân cấp dựa vào cỡ và độ đậm, không dùng font trang trí.
+
+**Thang chữ của khu quản lý:** bảy cỡ 12, 13, 14, 16, 17, 20, 28px và bốn độ đậm 400, 500, 600, 700. Không thêm cỡ lẻ (12,5; 13,5…). Trang chưa chuyển đổi còn cỡ cũ; chuyển khi làm tới trang đó.
 
 ### Hierarchy
 - **Headline** (750, 32px, 1.5): tiêu đề trang (h1) trên máy tính, màu Harbour Navy. Các trang kiểu tài khoản dùng 26px.
@@ -520,9 +522,22 @@ Nguồn duy nhất: `src/app/ui-foundation.css`, nạp ở root layout. Giá tr�
 - **Focus:** `--ui-focus` là vòng sáng (box-shadow), `--ui-focus-color` là màu viền hoặc outline. `--ui-focus-ring` là tên khác của `--ui-focus`.
 - **Chữ và nền:** `--ui-heading`, `--ui-text` (= `--ui-ink`), `--ui-text-2`, `--ui-muted` (= `--ui-text-3`), `--ui-faint`, `--ui-line` (= `--ui-border`), `--ui-line-strong` (= `--ui-border-strong`), `--ui-hair`, `--ui-bg`, `--ui-surface`, `--ui-subtle` (= `--ui-surface-2`).
 - **Tín hiệu:** `--ui-success`, `--ui-warning`, `--ui-danger`, `--ui-info`, mỗi màu có bản `-soft` làm nền. Chỉ dùng khi màu mang nghĩa: xong, cần chú ý, lỗi, thông tin.
-- **Hình khối:** `--ui-radius-badge` 4px, `--ui-radius-control` 6px, `--ui-radius-card` 8px, `--ui-radius-modal` 8px (bí danh của `--ui-radius-xs/sm/md`), `--ui-control-height` 40px, `--ui-control-height-sm` 32px (nút trong bảng).
+- **Hình khối:** `--ui-radius-badge` 4px, `--ui-radius-control` 6px, `--ui-radius-card` 8px, `--ui-radius-modal` 10px (bí danh của `--ui-radius-xs/sm/md/lg`), `--ui-control-height` 40px, `--ui-control-height-sm` 32px (nút trong bảng).
 - **Bóng:** `--ui-shadow-sm` (= `--ui-shadow-card`), `--ui-shadow-overlay` (= `--ui-shadow-popover`).
 - **Cỡ chữ:** `--ui-h1` (22–28px), `--ui-h2` 17px, `--ui-h3` 15px, `--ui-body`/`--ui-font-md` 14px, `--ui-label`/`--ui-font-sm` 13px, `--ui-caption`/`--ui-font-xs` 12px.
+
+### Thành phần dùng chung
+
+Trang mới và trang được chuyển đổi dùng các class và component này, không tự vẽ lại:
+
+- **Đầu trang** `.ui-page-head`: một tên trang, một dòng `.ui-page-meta` khi cần, nút ở `.ui-page-actions`. Không đặt dòng chữ nhỏ in hoa phía trên tên trang.
+- **Thẻ số liệu** `components/ui/stat-card.tsx` trong `.ui-stats`: nhãn, số, một dòng giải thích, phần trăm thay đổi ở góc phải. Không biểu tượng, không màu trang trí. `isKey` cho đúng một số quan trọng nhất trong hàng; `tone` chỉ khi số đó cần chú ý.
+- **Thẻ nội dung** `.ui-card` với `.ui-card-head`: chỉ viền mảnh, không bóng.
+- **Bộ lọc** `.ui-segmented`: lọc danh sách hoặc biểu đồ trong trang. **Tab** `.ui-tabs` (gạch chân): chuyển trang con. Không thêm kiểu thứ ba.
+- **Hộp xác nhận** `components/ui/confirm-submit.tsx`: câu hỏi là tiêu đề, nút đồng ý ghi đúng tên hành động, nút kia là "Quay lại". Không dùng `window.confirm`.
+- **Hộp thoại** `.ui-dialog`, **nhãn trạng thái** `.ui-badge`, **trạng thái trống hoặc lỗi** `.ui-empty`.
+- **Màu nhãn:** cam là đang chờ quán, xanh dương là đang xử lý, xanh lá là xong, đỏ là hủy hoặc lỗi. Cách nhận món và cách trả tiền không phải trạng thái nên dùng nhãn xám.
+- **Công tắc** bật dùng màu chính.
 
 Bộ sinh màu tối (`npm run theme:dark`) bỏ qua giá trị `var()`, nên khi thêm token mới phải khai báo luôn giá trị tối trong `ui-foundation.css`.
 

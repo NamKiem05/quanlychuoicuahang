@@ -63,7 +63,7 @@
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link {
     gap: 10px; min-height: 36px; padding: 8px 10px;
     border-radius: var(--ui-radius-control); color: var(--sb-text);
-    font-size: 13.5px; font-weight: 500; line-height: 1.25;
+    font-size: 13px; font-weight: 500; line-height: 1.25;
     box-shadow: none;
     transition: background .12s, color .12s;
   }

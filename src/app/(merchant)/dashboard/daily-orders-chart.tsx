@@ -7,7 +7,7 @@ const weekdays = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 export default function DailyOrdersChart({ days }: { days: readonly DailyOrders[] }) {
   const { unit, bars } = groupDailyOrders(days);
   const total = bars.reduce((sum, bar) => sum + bar.total, 0);
-  if (!total) return <p className="mo-muted">Chưa có đơn hàng trong kỳ này.</p>;
+  if (!total) return <p className="ui-empty">Chưa có đơn hàng trong kỳ này.</p>;
   const busiest = bars.reduce((best, bar) => (bar.total > best.total ? bar : best));
   const axis = orderAxis(busiest.total);
   return (

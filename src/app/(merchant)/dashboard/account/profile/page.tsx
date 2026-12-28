@@ -147,7 +147,7 @@ export default async function AccountPage() {
         <button className="account-hub-signout" type="submit"><SidebarIcon name="logout" />Đăng xuất</button>
       </form>
       <form className="account-hub-signout-form" action={signOutEverywhere}>
-        <ConfirmSubmit name="scope" value="all" className="account-hub-signout-all" message={signOutAllMessage}>Đăng xuất khỏi mọi thiết bị</ConfirmSubmit>
+        <ConfirmSubmit name="scope" value="all" className="account-hub-signout-all" danger confirmLabel="Đăng xuất tất cả" message={signOutAllMessage}>Đăng xuất khỏi mọi thiết bị</ConfirmSubmit>
       </form>
       </div>
 
@@ -199,7 +199,7 @@ export default async function AccountPage() {
                 <Link href="/dashboard/account/two-factor"><SidebarIcon name="shield" /><span>Xác thực hai lớp</span><small>{twoFactorOn ? "Đang bật" : "Chưa bật"}</small><Chevron /></Link>
                 <Link href="/dashboard/account/sessions"><SidebarIcon name="desktop" /><span>Thiết bị đã đăng nhập</span><Chevron /></Link>
                 <form action={signOutEverywhere}>
-                  <ConfirmSubmit name="scope" value="all" className="" message={signOutAllMessage}><SidebarIcon name="logout" /><span>Đăng xuất khỏi mọi thiết bị</span><Chevron /></ConfirmSubmit>
+                  <ConfirmSubmit name="scope" value="all" className="" danger confirmLabel="Đăng xuất tất cả" message={signOutAllMessage}><SidebarIcon name="logout" /><span>Đăng xuất khỏi mọi thiết bị</span><Chevron /></ConfirmSubmit>
                 </form>
               </div>
             </section>

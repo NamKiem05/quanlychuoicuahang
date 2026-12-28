@@ -1,11 +1,13 @@
 import Link from "next/link";
+import StatCard from "@/components/ui/stat-card";
+import { formatPrice } from "./data";
 import "./merchant-insights.css";
 
 /*
  * "Phân tích 30 ngày gần nhất" on the store dashboard, from get_merchant_insights (migration
  * 202612010011). Colours were checked with the dataviz palette validator: the busy-hours ramp is one
- * hue, light to dark (light end 2.08:1 on white); the mix bars use blue/orange/aqua (worst CVD ΔE 12.6)
- * and always carry text labels.
+ * hue, light to dark (light end 2.08:1 on white); the mix bars use blue/orange/green/ochre (all pairs,
+ * worst CVD ΔE 9.0) and always carry text labels.
  */
 
 export type MerchantInsights = {
@@ -31,14 +33,14 @@ export type MerchantInsights = {
   promotion_revenue_vnd: number;
 };
 
-const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
 const number = new Intl.NumberFormat("vi-VN");
 const percent = (part: number, whole: number) => whole > 0 ? `${(part * 100 / whole).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%` : "—";
 const weekdays = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
 const shortWeekdays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 const hours = Array.from({ length: 18 }, (_, index) => index + 6); // 6h–23h; earlier orders are folded into 6h.
 const ramp = ["#8fb5f6", "#6798ee", "#437ce0", "#2a5fc6", "#1b4596"];
-const mixColors = ["#216cdb", "#f47230", "#00b894"];
+// One colour per payment way: four, so no two of them share one.
+const mixColors = ["#216cdb", "#f47230", "#00a383", "#8d6a12"];
 const fulfillmentLabels: Record<string, string> = { delivery: "Giao hàng", pickup: "Nhận tại quán", dine_in: "Tại bàn" };
 const paymentLabels: Record<string, string> = { cash_on_pickup: "Tiền mặt tại quán", cash_on_delivery: "Tiền mặt khi giao", bank_transfer: "Chuyển khoản", pay_at_counter: "Trả tại quầy" };
 
@@ -80,8 +82,8 @@ export default function MerchantInsights({ data, error, label }: { data: Merchan
   if (error || !data) {
     return (
       <section className="merchant-insights" aria-labelledby="merchant-insights-title">
-        <div className="merchant-section-heading"><div><span>PHÂN TÍCH</span><h2 id="merchant-insights-title">Phân tích vận hành</h2></div></div>
-        <p className="merchant-insight-empty" role="alert">Chưa tải được phân tích. Hãy kiểm tra migration 202612010011_merchant_insights.sql và tải lại trang.</p>
+        <header className="ui-card-head"><h2 id="merchant-insights-title">Phân tích vận hành</h2></header>
+        <p className="ui-empty" role="alert">Chưa tải được phân tích. Vui lòng tải lại trang.</p>
       </section>
     );
   }
@@ -105,22 +107,20 @@ export default function MerchantInsights({ data, error, label }: { data: Merchan
 
   return (
     <section className="merchant-insights" aria-labelledby="merchant-insights-title">
-      <div className="merchant-section-heading">
-        <div><span>PHÂN TÍCH · {label ?? `${data.days} NGÀY GẦN NHẤT`}</span><h2 id="merchant-insights-title">Phân tích vận hành</h2></div>
-        <small>Theo ngày đặt đơn, giờ Việt Nam</small>
-      </div>
+      <header className="ui-card-head">
+        <div><h2 id="merchant-insights-title">Phân tích vận hành</h2><p>{label ?? `${data.days} ngày gần nhất`} · theo ngày đặt đơn, giờ Việt Nam</p></div>
+      </header>
 
-      <div className="merchant-insight-tiles">
-        <article><span>Giá trị trung bình mỗi đơn</span><strong>{data.paid_orders ? money.format(data.average_order_vnd) : "—"}</strong><small>{number.format(data.paid_orders)} đơn đã thanh toán</small></article>
-        <article data-tone={data.orders && data.cancelled_orders / data.orders >= 0.1 ? "warning" : undefined}>
-          <span>Tỷ lệ hủy đơn</span><strong>{cancelRate}</strong><small>{number.format(data.cancelled_orders)} / {number.format(data.orders)} đơn bị hủy hoặc từ chối</small>
-        </article>
-        <article><span>Thời gian xác nhận đơn</span><strong>{duration(data.confirm_minutes_median)}</strong><small>Trung vị, từ lúc khách đặt</small></article>
-        <article><span>Thời gian hoàn tất đơn</span><strong>{duration(data.complete_minutes_median)}</strong><small>Trung vị, từ lúc đặt đến khi xong</small></article>
+      <div className="ui-stats">
+        <StatCard label="Giá trị trung bình mỗi đơn" value={data.paid_orders ? formatPrice(data.average_order_vnd) : "—"} note={`${number.format(data.paid_orders)} đơn đã thanh toán`} />
+        <StatCard label="Tỷ lệ hủy đơn" value={cancelRate} tone={data.orders && data.cancelled_orders / data.orders >= 0.1 ? "warning" : undefined}
+          note={`${number.format(data.cancelled_orders)} / ${number.format(data.orders)} đơn bị hủy hoặc từ chối`} />
+        <StatCard label="Thời gian xác nhận đơn" value={duration(data.confirm_minutes_median)} note="Mức thường gặp, từ lúc khách đặt" />
+        <StatCard label="Thời gian hoàn tất đơn" value={duration(data.complete_minutes_median)} note="Mức thường gặp, từ lúc đặt đến khi xong" />
       </div>
 
       <div className="merchant-insight-grid">
-        <section className="merchant-insight-card merchant-insight-heatmap-card" aria-labelledby="busy-hours-title">
+        <section className="ui-card merchant-insight-card merchant-insight-heatmap-card" aria-labelledby="busy-hours-title">
           <header><h3 id="busy-hours-title">Giờ cao điểm</h3>{peakLabel && <p>Đông nhất: <b>{peakLabel}</b></p>}</header>
           {!data.orders ? <p className="merchant-insight-empty">Chưa có đơn trong {span}.</p> : <>
             <div className="merchant-insight-heatmap-scroll">
@@ -150,7 +150,7 @@ export default function MerchantInsights({ data, error, label }: { data: Merchan
           </>}
         </section>
 
-        <section className="merchant-insight-card" aria-labelledby="cancel-reasons-title">
+        <section className="ui-card merchant-insight-card" aria-labelledby="cancel-reasons-title">
           <header><h3 id="cancel-reasons-title">Lý do hủy đơn</h3><p>{number.format(data.cancelled_orders)} đơn</p></header>
           {!data.cancellation_reasons.length ? <p className="merchant-insight-empty">Không có đơn bị hủy. Tốt lắm!</p> : (
             <ol className="merchant-insight-reasons">
@@ -162,25 +162,25 @@ export default function MerchantInsights({ data, error, label }: { data: Merchan
               ))}
             </ol>
           )}
-          <Link className="merchant-insight-link" href="/dashboard/orders?filter_status=cancelled">Xem đơn đã hủy →</Link>
+          <Link className="merchant-insight-link" href="/dashboard/orders?filter_status=cancelled">Xem đơn đã hủy</Link>
         </section>
       </div>
 
       <div className="merchant-insight-grid is-three">
-        <section className="merchant-insight-card" aria-labelledby="order-mix-title">
+        <section className="ui-card merchant-insight-card" aria-labelledby="order-mix-title">
           <header><h3 id="order-mix-title">Cách nhận và thanh toán</h3><p>{number.format(data.sold_orders)} đơn không bị hủy</p></header>
           <MixBar title="Cách nhận món" values={data.fulfillment} labels={fulfillmentLabels} />
           <MixBar title="Cách thanh toán" values={data.payment} labels={paymentLabels} />
         </section>
 
-        <section className="merchant-insight-card" aria-labelledby="customers-title">
+        <section className="ui-card merchant-insight-card" aria-labelledby="customers-title">
           <header><h3 id="customers-title">Khách hàng</h3><p>{number.format(data.customers)} khách đã đặt</p></header>
           <MixBar title="Khách mới và khách quay lại" values={{ returning: data.returning_customers, new: data.new_customers }}
             labels={{ returning: "Khách quay lại", new: "Khách mới" }} />
           <p className="merchant-insight-note">Khách quay lại: đã từng đặt trước {span}. Mỗi số điện thoại là một khách.</p>
         </section>
 
-        <section className="merchant-insight-card" aria-labelledby="menu-insight-title">
+        <section className="ui-card merchant-insight-card" aria-labelledby="menu-insight-title">
           <header><h3 id="menu-insight-title">Thực đơn và khuyến mãi</h3></header>
           <h4>Món chưa bán được trong {label ? "kỳ này" : `${data.days} ngày`}</h4>
           {!data.slow_products.length ? <p className="merchant-insight-empty">Món nào cũng đã có người đặt.</p> : (
@@ -190,11 +190,11 @@ export default function MerchantInsights({ data, error, label }: { data: Merchan
           {!data.promotion_orders ? <p className="merchant-insight-empty">Chưa có đơn dùng mã khuyến mãi.</p> : (
             <dl className="merchant-insight-promo">
               <div><dt>Đơn dùng mã</dt><dd>{number.format(data.promotion_orders)}</dd></div>
-              <div><dt>Tiền đã giảm</dt><dd>{money.format(data.promotion_discount_vnd)}</dd></div>
-              <div><dt>Doanh thu từ các đơn này</dt><dd>{money.format(data.promotion_revenue_vnd)}</dd></div>
+              <div><dt>Tiền đã giảm</dt><dd>{formatPrice(data.promotion_discount_vnd)}</dd></div>
+              <div><dt>Doanh thu từ các đơn này</dt><dd>{formatPrice(data.promotion_revenue_vnd)}</dd></div>
             </dl>
           )}
-          <Link className="merchant-insight-link" href="/dashboard/menu">Quản lý thực đơn →</Link>
+          <Link className="merchant-insight-link" href="/dashboard/menu">Quản lý thực đơn</Link>
         </section>
       </div>
     </section>

@@ -742,69 +742,6 @@ html[data-theme="dark"] .admin-platform-shell .ov-timeline time { color: #a6b5cf
 html[data-theme="dark"] .admin-platform-shell .ov-store-avatar.has-logo { border: 1px solid #2b3a4f; background: #111b2c; }
 
 /* src/app/(merchant)/dashboard/overview-page.css */
-html[data-theme="dark"] .admin-platform-shell .mo-kicker { color: #aab8d1; }
-html[data-theme="dark"] .admin-platform-shell .mo-state { background: #222b35; color: #aab9d1; }
-html[data-theme="dark"] .admin-platform-shell .mo-state.is-green { background: #203d2e; color: #adf8df; }
-html[data-theme="dark"] .admin-platform-shell .mo-state.is-amber { background: #473515; color: #f7d3a1; }
-html[data-theme="dark"] .admin-platform-shell .mo-state.is-red { background: #401616; color: #db9494; }
-html[data-theme="dark"] .admin-platform-shell .mo-slug { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-button.is-ghost { background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .mo-button.is-ghost:hover { background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .mo-task { --tone-soft: #142643; border: 1px solid #293a50; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .mo-task.tone-amber { --tone-soft: #473515; }
-html[data-theme="dark"] .admin-platform-shell .mo-task.tone-red { --tone-soft: #401616; }
-html[data-theme="dark"] .admin-platform-shell .mo-task strong { color: #c1d1e9; }
-html[data-theme="dark"] .admin-platform-shell .mo-task small { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-task > i { color: #aab8d1; }
-html[data-theme="dark"] .admin-platform-shell .mo-task.is-open { border-color: color-mix(in srgb, var(--tone) 35%, #293a50); }
-html[data-theme="dark"] .admin-platform-shell .mo-task.is-done > b { background: #232a33; color: #aab8d1; }
-html[data-theme="dark"] .admin-platform-shell .mo-task.is-done strong { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-task.is-unknown { border-color: #542c2c; background: #3e1212; }
-html[data-theme="dark"] .admin-platform-shell .mo-channel { border: 1px solid #293a50; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .mo-channel h2 { color: #c3d4ed; }
-html[data-theme="dark"] .admin-platform-shell .mo-channel p { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-channel-state { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-channel[data-on="true"] .mo-channel-state { color: #b9f0d6; }
-html[data-theme="dark"] .admin-platform-shell .mo-kpi { border: 1px solid #293a50; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .mo-kpi > span,
-html[data-theme="dark"] .admin-platform-shell .mo-kpi-top > span { color: #aab8d1; }
-html[data-theme="dark"] .admin-platform-shell .mo-kpi > strong { color: #c3d4ed; }
-html[data-theme="dark"] .admin-platform-shell .mo-kpi > small { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-kpi.is-strong { border-color: color-mix(in srgb, var(--tone) 32%, #293a50); background: color-mix(in srgb, var(--tone) 6%, #111b2c); }
-html[data-theme="dark"] .admin-platform-shell .mo-page .overview-revenue-card { border-color: #293a50; }
-html[data-theme="dark"] .admin-platform-shell .mo-page .merchant-order-distribution { border-color: #293a50; }
-html[data-theme="dark"] .admin-platform-shell .mo-page .plan-usage { border-color: #293a50; }
-html[data-theme="dark"] .admin-platform-shell .mo-card { border: 1px solid #293a50; background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .mo-card-head p { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-muted { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-caption { color: #aab9d1; }
-html[data-theme="dark"] .admin-platform-shell .mo-orders-summary dt { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-orders-summary dd { color: #c3d4ed; }
-html[data-theme="dark"] .admin-platform-shell .mo-orders-axis span { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-orders-grid i { border-top: 1px solid #2a3849; }
-html[data-theme="dark"] .admin-platform-shell .mo-orders-grid i:last-child { border-color: #364659; }
-html[data-theme="dark"] .admin-platform-shell .mo-orders-bar b { color: #c3d4ed; }
-html[data-theme="dark"] .admin-platform-shell .mo-orders-columns small { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-orders-columns small span { color: #bccce3; }
-html[data-theme="dark"] .admin-platform-shell .mo-rank li { border-top: 1px solid #283449; }
-html[data-theme="dark"] .admin-platform-shell .mo-rank-no { background: #1d2939; color: #b0bdd4; }
-html[data-theme="dark"] .admin-platform-shell .mo-rank li:first-child .mo-rank-no { background: #4a3815; color: #f7d3a0; }
-html[data-theme="dark"] .admin-platform-shell .mo-rank b { color: #c1d1e9; }
-html[data-theme="dark"] .admin-platform-shell .mo-rank-track { background: #212937; }
-html[data-theme="dark"] .admin-platform-shell .mo-rank small { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-rank strong { color: #c2d3e9; }
-html[data-theme="dark"] .admin-platform-shell .mo-order-list li { border-top: 1px solid #283449; }
-html[data-theme="dark"] .admin-platform-shell .mo-order-main small { color: #abb9d2; }
-html[data-theme="dark"] .admin-platform-shell .mo-order-main .mo-order-items { color: #b0bdd5; }
-html[data-theme="dark"] .admin-platform-shell .mo-order-list strong { color: #c2d3e9; }
-html[data-theme="dark"] .admin-platform-shell .mo-customers li { border-top: 1px solid #283449; }
-html[data-theme="dark"] .admin-platform-shell .mo-avatar { background: #132743; color: #99b9e4; }
-html[data-theme="dark"] .admin-platform-shell .mo-customers b { color: #c1d1e9; }
-html[data-theme="dark"] .admin-platform-shell .mo-customers strong { color: #b0bdd4; }
-html[data-theme="dark"] .admin-platform-shell .mo-range input[type="date"] { background: #111b2c; }
-html[data-theme="dark"] .admin-platform-shell .mo-kpi-change { background: #232c38; color: #b7c3d8; }
-html[data-theme="dark"] .admin-platform-shell .mo-kpi-change[data-tone="positive"] { background: #224230; color: #b9f0d6; }
-html[data-theme="dark"] .admin-platform-shell .mo-kpi-change[data-tone="negative"] { background: #421c19; color: #dfaca8; }
 
 /* src/app/(merchant)/dashboard/notifications/notifications.css */
 html[data-theme="dark"] .admin-platform-shell .mn-kicker { color: #aab8d1; }

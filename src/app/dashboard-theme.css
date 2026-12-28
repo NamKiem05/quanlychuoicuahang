@@ -164,7 +164,7 @@ html[data-theme="dark"] .admin-platform-shell .mon-ov .mon-pill[data-tone="warni
 
 /* Monitoring detail pages (errors/[id], jobs/[id]). */
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content > :is(dl, details, pre, a) { color: var(--dk-ink); }
-html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content a { color: var(--dk-accent); }
+html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content a:not(:where(.ui-btn, .ui-segmented > a, .ui-tabs > a)) { color: var(--dk-accent); }
 /* Alert configuration: the rule form and buttons sit on --mon-* surfaces already; only the accent. */
 html[data-theme="dark"] .admin-platform-shell .mon-ov :is(.mon-al-actions button.is-primary, .mon-rule-save) { border-color: #3b7be0; background: #2a62c4; }
 
@@ -233,14 +233,10 @@ html[data-theme="dark"] .admin-platform-shell .admin-orders-watch-group li small
 /* Revenue chart (shared by both overviews): its own tokens. */
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-card { --rev-series-1: #4d9bff; --rev-series-2: #ff8a4c; --rev-cost: #35b87f; --rev-expenses: #d93a44; --rev-surface: #111a2b; --rev-grid: #1f2b40; --rev-baseline: #3a4a66; --rev-text-2: #9fb0c7; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-filter input { border-color: var(--dk-line-strong) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; color-scheme: dark; }
-html[data-theme="dark"] .admin-platform-shell :is(.overview-revenue-periods a, .overview-revenue-custom > summary) { border-color: var(--dk-line) !important; color: var(--dk-ink-2) !important; }
-html[data-theme="dark"] .admin-platform-shell :is(.overview-revenue-periods a[aria-current], .overview-revenue-custom > summary[data-current]) { border-color: var(--dk-accent) !important; background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-tooltip { background: #e6edf7; color: #0b1220; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-tooltip > span:first-child { color: #52637b; }
 
 /* Store overview specifics */
-html[data-theme="dark"] .admin-platform-shell .merchant-insight-tiles article[data-tone="warning"] { border-color: #5a4216 !important; background: #241b0d !important; }
-html[data-theme="dark"] .admin-platform-shell .merchant-insight-tiles article[data-tone="warning"] strong { color: #ffb44d !important; }
 html[data-theme="dark"] .admin-platform-shell .merchant-insight-heatmap td { background-color: #1a2740; }
 html[data-theme="dark"] .admin-platform-shell .merchant-insight-heatmap td:hover { box-shadow: 0 0 0 2px var(--dk-surface), var(--ui-shadow-sm); }
 html[data-theme="dark"] .admin-platform-shell .merchant-order-donut-track { stroke: #1f2b40; }
@@ -256,10 +252,6 @@ html[data-theme="dark"] .admin-platform-shell .copy-store-link:hover { border-co
 html[data-theme="dark"] .admin-platform-shell .plan-expiry-banner { --soft: #241b0d; --line: #5a4216; --text: #ffcf7a; }
 html[data-theme="dark"] .admin-platform-shell .plan-expiry-banner.is-urgent { --soft: #2a1414; --line: #5a2222; --text: #ff9b9b; }
 html[data-theme="dark"] .admin-platform-shell .plan-expiry-banner p { color: var(--dk-ink-2) !important; }
-html[data-theme="dark"] .admin-platform-shell .recent-order-status { background: #3a2a10 !important; color: #f8cf6a !important; }
-html[data-theme="dark"] .admin-platform-shell .recent-order-status.status-completed { background: #11301f !important; color: #7be0a2 !important; }
-html[data-theme="dark"] .admin-platform-shell .recent-order-status.status-out_for_delivery { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
-html[data-theme="dark"] .admin-platform-shell .recent-order-status:is(.status-cancelled, .status-rejected) { background: #3d1820 !important; color: #ff8a9a !important; }
 html[data-theme="dark"] .admin-platform-shell .dashboard-help { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
 /* Appearance page: help lines are plain text there (no box in light mode), so no box in dark either. */
 html[data-theme="dark"] .admin-platform-shell .appearance-page .appearance-card .dashboard-help { background: transparent !important; }
@@ -377,10 +369,6 @@ html[data-theme="dark"] .admin-platform-shell :is(.tables-page, .tables-print-pa
 /* Heading action links ("Xem website"…): the generic dark link colour above would paint the text blue on the blue fill. */
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content a.merchant-heading-action { color: var(--ui-primary-ink); }
 
-/* Overview head buttons are links: keep them out of the generic dark link colour. */
-html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content:is(.mo-page, :has(.mo-page)) a.mo-button:not(.is-ghost) { color: var(--ui-primary-ink); }
-html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content:is(.mo-page, :has(.mo-page)) a.mo-button.is-ghost { border-color: var(--dk-line-strong); background: var(--dk-surface); color: var(--dk-ink); }
-html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content:is(.mo-page, :has(.mo-page)) a.mo-button.is-ghost:hover { border-color: var(--ui-primary); color: var(--ui-primary); }
 /* Cash vs transfer card: the dark steps of the same chart palette slots. */
 html[data-theme="dark"] .admin-platform-shell .mo-pay { --mo-pay-transfer: #338ced; --mo-pay-cash: #e76624; --mo-pay-unknown: #4b5563; }
 

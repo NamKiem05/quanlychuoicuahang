@@ -7,7 +7,7 @@ import "./globals.css";
 import "./ui-foundation.css";
 import LoadingScreen from "../components/ui/loading-screen";
 import { themeScript } from "@/lib/dashboard-theme";
-import { playfair } from "@/lib/fonts";
+import { inter, playfair } from "@/lib/fonts";
 
 async function platformMetadata(): Promise<Metadata> {
   "use cache";
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // data-theme drives the light/dark theme of the admin and merchant dashboards (dashboard-theme.css);
     // the inline script applies the saved choice before the first paint (no flash), so the html
     // element may differ from the server render: suppressHydrationWarning.
-    <html lang="vi" className={`h-full antialiased ${playfair.variable}`} data-theme="light" suppressHydrationWarning>
+    <html lang="vi" className={`h-full antialiased ${playfair.variable} ${inter.variable}`} data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

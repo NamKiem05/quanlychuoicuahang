@@ -67,7 +67,7 @@ export default function PaymentSplitCard({ split, error, owner, label }: { split
             ))}
           </ul>
         </>}
-      <p className="mo-pay-note">Tiền đã thu, không tính đơn hủy.{owner && <> <Link href="/dashboard/end-of-day">Báo cáo cuối ngày →</Link></>}</p>
+      <p className="mo-pay-note">Tiền đã thu, không tính đơn hủy.{owner && <> <Link href="/dashboard/end-of-day">Báo cáo cuối ngày</Link></>}</p>
     </section>
   );
 }
