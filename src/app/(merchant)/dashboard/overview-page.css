@@ -4,6 +4,9 @@
 .mo-count { min-width: 20px; padding: 1px 6px; border-radius: var(--ui-radius-badge); background: var(--ui-primary-ink); color: var(--ui-primary); font-size: var(--ui-font-xs); font-variant-numeric: tabular-nums; text-align: center; }
 .mo-loss { color: var(--ui-danger); }
 .mo-stats { margin-bottom: var(--mo-gap); }
+/* Net profit: green when it rose from the previous period, red when it fell; blue without a comparison. */
+.mo-stats .ui-stat[data-key]:has(.ui-delta[data-tone="positive"]) { border-color: #b9dcc7; background: var(--ui-success-soft); }
+.mo-stats .ui-stat[data-key]:has(.ui-delta[data-tone="negative"]) { border-color: #f0bdb8; background: var(--ui-danger-soft); }
 .mo-stats-note { display: block; margin: calc(-1 * var(--ui-space-1)) 0 var(--mo-gap); }
 .mo-stats-note a { color: inherit; font-weight: var(--ui-weight-semibold); }
 
