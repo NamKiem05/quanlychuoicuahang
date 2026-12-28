@@ -58,6 +58,7 @@ const paths = {
   mobile: "M7 2h10v20H7z M11 18h2",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 11v6 M12 7h.01",
   close: "M6 6l12 12 M18 6L6 18",
+  more: "M5 12h.01 M12 12h.01 M19 12h.01",
   chevronDown: "M6 9l6 6 6-6",
   bellOff: "M8.5 5A5 5 0 0 1 17 9v4l2 3 M15 17H5v-1l2-3V9 M10 20a2 2 0 0 0 4 0 M3 3l18 18",
   // Account menus

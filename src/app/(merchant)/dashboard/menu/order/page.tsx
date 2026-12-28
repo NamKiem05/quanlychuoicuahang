@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { dashboardMessages, getStoreMode, requireDashboardPage } from "../../data";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import MenuOrderEditor from "./menu-order-editor";
-import "./menu-order.css";
+import "../menu.css";
 
 export const metadata: Metadata = { title: "Sắp xếp thực đơn | GrowDesk" };
 
@@ -28,14 +29,17 @@ export default async function MenuOrderPage({ searchParams }: { searchParams: Pr
   const message = query.message ? dashboardMessages[query.message] : undefined;
 
   return (
-    <main className="admin-content mo-page">
-      <header className="mo-head">
-        <Link className="mo-back" href="/dashboard/menu">← Thực đơn</Link>
-        <h1>Sắp xếp thực đơn</h1>
+    <main className="admin-content dm-page">
+      <header className="ui-page-head">
+        <div>
+          <h1>Sắp xếp thực đơn</h1>
+          <p className="ui-page-meta">Khách thấy danh mục và {noun} theo đúng thứ tự này.</p>
+        </div>
+        <div className="ui-page-actions"><Link className="ui-btn" href="/dashboard/menu"><SidebarIcon name="arrowLeft" />Về thực đơn</Link></div>
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
-      {migrationMissing ? <p className="admin-error" role="alert">Cần chạy migration 202612060012_menu_sort_order.sql trước khi sắp xếp thực đơn.</p>
-        : categories.error || products.error ? <p className="admin-error" role="alert">Chưa tải được thực đơn. Vui lòng tải lại trang.</p>
+      {migrationMissing ? <p className="ui-alert ui-alert-danger" role="alert">Cần chạy migration 202612060012_menu_sort_order.sql trước khi sắp xếp thực đơn.</p>
+        : categories.error || products.error ? <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được thực đơn. Vui lòng tải lại trang.</p>
         : <MenuOrderEditor
             noun={noun}
             categories={(categories.data ?? []).map((category) => ({ id: category.id, name: category.name, hidden: category.is_active === false }))}

@@ -1,7 +1,5 @@
 /* Order history (/dashboard/orders) and the order detail dialog, also opened from the online board. */
 .merchant-dashboard-shell .merchant-orders-page { max-width: 1440px; }
-/* globals.css fades sidebar icons used outside the sidebar. */
-.merchant-dashboard-shell .merchant-orders-page .ui-btn .admin-sidebar-icon { color: inherit; opacity: 1; }
 .merchant-orders-page > .ui-alert { margin: 0 0 var(--ui-space-4); }
 .oh-stats { margin: 0 0 var(--ui-space-5); }
 .oh-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-3); margin-bottom: var(--ui-space-3); }

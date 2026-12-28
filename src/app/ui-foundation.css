@@ -140,6 +140,8 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 .ui-btn:disabled, .ui-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .ui-btn[aria-busy="true"] { cursor: progress; }
 .ui-btn svg { width: 16px; height: 16px; flex: none; color: inherit; opacity: 1; }
+/* SidebarIcon outside the sidebar: globals.css paints it for the dark sidebar. */
+.merchant-dashboard-shell.admin-platform-shell .ui-btn .admin-sidebar-icon { color: inherit; }
 .ui-btn-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); }
 .ui-btn-primary:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
 .ui-btn-outline { border-color: var(--ui-primary); background: transparent; color: var(--ui-primary); }

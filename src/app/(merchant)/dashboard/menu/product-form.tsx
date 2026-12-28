@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
 import { createProduct, deleteProduct, setProductVisibility, updateProduct } from "../actions";
 import ProductImageField from "./product-image-field";
 import { dimensionFields, type ProductDimensions } from "@/lib/shipping/packaging";
@@ -48,93 +49,74 @@ export default function ProductForm({
   const hasVariants = buildingVariants || Boolean(product?.hasVariants);
   const foodMenu = mode === "food";
 
+  const categorySelect = <select className="ui-select" name="category_id" defaultValue={product?.category_id ?? ""}>
+    <option value="">Chưa phân loại</option>
+    {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+  </select>;
+  const noun = foodMenu ? "món" : "sản phẩm";
+
   return (
-    <>
-      <form className={"dashboard-form compact-form" + (product ? " product-editor-form" : "")} action={product ? updateProduct : createProduct}>
+    <form className="dm-form" action={product ? updateProduct : createProduct}>
+      <div className="ui-dialog-body">
         {product && <input type="hidden" name="product_id" value={product.id} />}
-        {foodMenu ? (
-          <fieldset className="catalog-basics">
-            <legend>Thông tin món</legend>
-            <div className="catalog-fields">
-              <label>Tên món<input name="name" defaultValue={product?.name} required maxLength={160} placeholder="Ví dụ: Trà đào cam sả" /></label>
-              <label>Giá cơ bản (đồng)<input name="price_vnd" defaultValue={product?.price_vnd} type="number" min="0" step="1" required placeholder="35000" /></label>
-              {showSalePrice && <label>Giá khuyến mãi (đồng) <span className="field-hint">Thấp hơn giá cơ bản · để trống nếu không giảm</span><input name="sale_price_vnd" defaultValue={product?.sale_price_vnd ?? ""} type="number" min="1" step="1" placeholder="Không giảm giá" /></label>}
-              <label>Nhóm món<select name="category_id" defaultValue={product?.category_id ?? ""}><option value="">Chưa phân loại</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-              <label>Số phần có thể bán<input name="stock_quantity" defaultValue={product?.stock_quantity ?? ""} type="number" min="0" max="2147483647" step="1" placeholder="Không giới hạn" /></label>
-              <label>Trạng thái món<select name="status" defaultValue={product?.status ?? "active"}><option value="active">Đang bán</option><option value="draft">Bản nháp</option><option value="archived">Tạm ngừng bán</option></select></label>
-              {!product && <input type="hidden" name="open_dish_options" value="yes" />}
-            </div>
-          </fieldset>
-        ) : product ? (
-          <>
-            <div className="form-row">
-              <label>Tên sản phẩm<input name="name" defaultValue={product.name} required maxLength={160} /></label>
-              <label>Giá bán (đồng)<input name="price_vnd" type="number" min="0" step="1000" defaultValue={product.price_vnd} required /></label>
-            </div>
-            <div className="form-row">
-              <label>Danh mục<select name="category_id" defaultValue={product.category_id ?? ""}><option value="">Chưa phân loại</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-              <label>Trạng thái<select name="status" defaultValue={product.status}><option value="active">Đang bán công khai</option><option value="draft">Bản nháp</option><option value="archived">Đã ẩn</option></select></label>
-            </div>
-          </>
-        ) : (
-          <fieldset className="catalog-basics">
-            <legend>Thông tin cơ bản</legend>
-            <div className="catalog-fields"><label>Tên sản phẩm<input name="name" required maxLength={160} placeholder="Tên sản phẩm" /></label>
-            <label>Giá bán (đồng)<input name="price_vnd" type="number" min="0" step="1000" required placeholder="59000" /></label>
-            <label>Danh mục<select name="category_id" defaultValue=""><option value="">Chưa phân loại</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-            {brands.length > 0 && <label>Thương hiệu<select name="brand_id" defaultValue=""><option value="">Chưa chọn thương hiệu</option>{brands.map((brand) => <option key={brand.id} value={brand.id}>{brand.name}</option>)}</select></label>}
-            </div>
-          </fieldset>
-        )}
-        {!foodMenu && <div className="form-row">
-          {!buildingVariants && <label>Số lượng tồn kho <span className="field-hint">Để trống nếu không giới hạn số lượng</span><input name="stock_quantity" type="number" min="0" max="2147483647" step="1" defaultValue={product?.stock_quantity ?? ""} placeholder="Không giới hạn" /></label>}
-          {showLowStockThreshold && <label>Ngưỡng cảnh báo tồn kho <span className="field-hint">Cảnh báo khi tồn kho bằng hoặc thấp hơn ngưỡng</span><input name="low_stock_threshold" type="number" min="0" max="2147483647" step="1" defaultValue={product?.low_stock_threshold ?? 5} required /></label>}
-        </div>}
-        {!foodMenu && (hasVariants ? (product && <p className="dashboard-help">Nhập cân nặng và kích thước của từng biến thể trong mục Quản lý biến thể sản phẩm.</p>) : <fieldset>
-          <legend>Thông tin vận chuyển cho một sản phẩm</legend>
-          <p className="dashboard-help">Nhập đủ bốn thông số để tính phí GHN.</p>
-          <div className="form-row">
+        {foodMenu && !product && <input type="hidden" name="open_dish_options" value="yes" />}
+        <div className="ui-form-grid">
+          <label className="ui-field">Tên {noun}<input className="ui-input" name="name" defaultValue={product?.name} required maxLength={160} placeholder={foodMenu ? "Ví dụ: Trà đào cam sả" : "Tên sản phẩm"} /></label>
+          <label className="ui-field">{foodMenu ? "Nhóm món" : "Danh mục"}{categorySelect}</label>
+          <label className="ui-field">{foodMenu ? "Giá cơ bản (đồng)" : "Giá bán (đồng)"}<input className="ui-input" name="price_vnd" defaultValue={product?.price_vnd} type="number" min="0" step={foodMenu ? 1 : 1000} required placeholder={foodMenu ? "35000" : "59000"} /></label>
+          {foodMenu && showSalePrice && <label className="ui-field">Giá khuyến mãi (đồng)<input className="ui-input" name="sale_price_vnd" defaultValue={product?.sale_price_vnd ?? ""} type="number" min="1" step="1" placeholder="Không giảm giá" /><span className="ui-hint">Thấp hơn giá cơ bản. Để trống nếu không giảm.</span></label>}
+          {foodMenu && <label className="ui-field">Số phần có thể bán<input className="ui-input" name="stock_quantity" defaultValue={product?.stock_quantity ?? ""} type="number" min="0" max="2147483647" step="1" placeholder="Không giới hạn" /><span className="ui-hint">Để trống nếu không giới hạn.</span></label>}
+          {(foodMenu || product) && <label className="ui-field">Trạng thái<select className="ui-select" name="status" defaultValue={product?.status ?? "active"}><option value="active">Đang bán</option><option value="draft">Bản nháp</option><option value="archived">{foodMenu ? "Tạm ngừng bán" : "Đã ẩn"}</option></select></label>}
+          {!foodMenu && !product && brands.length > 0 && <label className="ui-field">Thương hiệu<select className="ui-select" name="brand_id" defaultValue=""><option value="">Chưa chọn thương hiệu</option>{brands.map((brand) => <option key={brand.id} value={brand.id}>{brand.name}</option>)}</select></label>}
+          {!foodMenu && !buildingVariants && <label className="ui-field">Số lượng tồn kho<input className="ui-input" name="stock_quantity" type="number" min="0" max="2147483647" step="1" defaultValue={product?.stock_quantity ?? ""} placeholder="Không giới hạn" /><span className="ui-hint">Để trống nếu không giới hạn số lượng.</span></label>}
+          {!foodMenu && showLowStockThreshold && <label className="ui-field">Ngưỡng cảnh báo tồn kho<input className="ui-input" name="low_stock_threshold" type="number" min="0" max="2147483647" step="1" defaultValue={product?.low_stock_threshold ?? 5} required /><span className="ui-hint">Cảnh báo khi tồn kho bằng hoặc thấp hơn ngưỡng.</span></label>}
+        </div>
+        {!foodMenu && (hasVariants ? (product && <p className="ui-hint">Nhập cân nặng và kích thước của từng biến thể trong mục Quản lý biến thể.</p>) : <fieldset className="dm-photo">
+          <legend>Thông tin vận chuyển cho một sản phẩm <span className="ui-hint">Nhập đủ bốn thông số để tính phí GHN</span></legend>
+          <div className="ui-form-grid">
             {dimensionFields.map(([key, label, max]) => (
-              <label key={key}>{label}<input name={key} type="number" min={1} max={max} step={1} defaultValue={product?.shipping_dimensions?.[key]} /></label>
+              <label className="ui-field" key={key}>{label}<input className="ui-input" name={key} type="number" min={1} max={max} step={1} defaultValue={product?.shipping_dimensions?.[key]} /></label>
             ))}
           </div>
-          <label><input type="checkbox" name="stackable" defaultChecked={product?.shipping_dimensions?.stackable === true} /> Có thể xếp chồng an toàn khi đóng gói</label>
+          <label className="dm-check"><input type="checkbox" name="stackable" defaultChecked={product?.shipping_dimensions?.stackable === true} /> Có thể xếp chồng an toàn khi đóng gói</label>
         </fieldset>)}
-        <div className="product-image-form-field"><span>{mode === "food" ? "Ảnh món" : "Ảnh sản phẩm"} <span className="field-hint">JPG, PNG hoặc WebP · tự động nén</span></span><ProductImageField storeId={storeId} initialUrl={product?.image_url ?? ""} onUploadingChange={setIsUploading} /></div>
-        <label>Mô tả<textarea name="description" rows={2} maxLength={2000} defaultValue={product?.description ?? ""} placeholder={mode === "food" ? "Mô tả ngắn về món" : "Mô tả ngắn về sản phẩm"} /></label>
-        {!product && mode !== "food" && <VariantBuilder onEnabledChange={setHasVariants} />}
+        <fieldset className="dm-photo">
+          <legend>Ảnh {noun} <span className="ui-hint">JPG, PNG hoặc WebP</span></legend>
+          <ProductImageField storeId={storeId} initialUrl={product?.image_url ?? ""} onUploadingChange={setIsUploading} />
+        </fieldset>
+        <label className="ui-field">Mô tả<textarea className="ui-textarea" name="description" rows={2} maxLength={2000} defaultValue={product?.description ?? ""} placeholder={`Mô tả ngắn về ${noun}`} /></label>
+        {!product && !foodMenu && <div className="dashboard-form"><VariantBuilder onEnabledChange={setHasVariants} /></div>}
         {!product && foodMenu && <DishOptionDrafts />}
-        {product ? (
-          <SaveButton className="secondary-submit" busy={isUploading} label="Lưu thay đổi" />
-        ) : (
-          <SaveButton className="primary-button dashboard-submit" busy={isUploading} label={mode === "food" ? "Thêm món" : "Thêm sản phẩm"} arrow />
-        )}
+      </div>
+      <div className="ui-dialog-actions">
+        <SaveButton busy={isUploading} label={product ? "Lưu thay đổi" : foodMenu ? "Thêm món" : "Thêm sản phẩm"} />
+      </div>
+    </form>
+  );
+}
+
+/** Bottom of the edit dialog: delete (asks first) and stop or resume selling. */
+export function ProductDialogActions({ product, mode, children }: { product: { id: string; name: string; status: string }; mode: MerchandiseMode; children?: ReactNode }) {
+  const noun = mode === "food" ? "món" : "sản phẩm";
+  const active = product.status === "active";
+  return (
+    <div className="ui-dialog-actions dm-dialog-end">
+      <form className="dm-delete" action={deleteProduct}>
+        <input type="hidden" name="product_id" value={product.id} />
+        <ConfirmSubmit className="ui-btn ui-btn-danger-quiet" danger message={`Xóa ${noun} “${product.name}”? Thao tác này không hoàn tác được.`} pendingLabel="Đang xóa…">{`Xóa ${noun}`}</ConfirmSubmit>
       </form>
-      {product && (
-        <div className="product-editor-actions">
-          <form action={setProductVisibility}>
-            <input type="hidden" name="product_id" value={product.id} />
-            <input type="hidden" name="status" value={product.status === "active" ? "archived" : "active"} />
-            <button className="secondary-submit" type="submit">{foodMenu ? (product.status === "active" ? "Tạm ngừng bán món" : "Bật bán món") : (product.status === "active" ? "Ẩn sản phẩm khỏi cửa hàng" : "Hiện sản phẩm trên cửa hàng")}</button>
-          </form>
-          <form action={deleteProduct} onSubmit={(event) => {
-            if (!window.confirm(`Bạn có chắc muốn xóa ${foodMenu ? "món" : "sản phẩm"} “${product.name}” không? Thao tác này không thể hoàn tác.`)) event.preventDefault();
-          }}>
-            <input type="hidden" name="product_id" value={product.id} />
-            <button className="danger-submit" type="submit">{foodMenu ? "Xóa món" : "Xóa sản phẩm"}</button>
-          </form>
-        </div>
-      )}
-    </>
+      {children}
+      <form action={setProductVisibility}>
+        <input type="hidden" name="product_id" value={product.id} />
+        <input type="hidden" name="status" value={active ? "archived" : "active"} />
+        <button className="ui-btn" type="submit">{active ? "Tạm ngừng bán" : "Bật bán"}</button>
+      </form>
+    </div>
   );
 }
 
 /** Waits while the photo is being shrunk, and shows the save in progress (the photo is uploaded then). */
-function SaveButton({ className, busy, label, arrow = false }: { className: string; busy: boolean; label: string; arrow?: boolean }) {
+function SaveButton({ busy, label }: { busy: boolean; label: string }) {
   const { pending } = useFormStatus();
-  return (
-    <button className={className} type="submit" disabled={busy || pending}>
-      {busy ? "Đang nén ảnh..." : pending ? "Đang lưu..." : label}{arrow && !busy && !pending && <span>→</span>}
-    </button>
-  );
+  return <button className="ui-btn ui-btn-primary" type="submit" disabled={busy || pending}>{busy ? "Đang nén ảnh…" : pending ? "Đang lưu…" : label}</button>;
 }

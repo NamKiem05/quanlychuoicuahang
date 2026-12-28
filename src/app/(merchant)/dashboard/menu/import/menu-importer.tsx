@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import { maxImportedDishes, maxMenuPhotoBytes, maxMenuPhotos, maxMenuPhotosBytes, menuPhotoLongestSide, parseCsv, readMenuSheet, type ImportedDish } from "@/lib/menu-import";
 import { readMenuPhotosAction, saveImportedDishes } from "./actions";
 
@@ -216,46 +217,46 @@ export default function MenuImporter({ storeId, photos: photoQuota, existingCate
   if (rows) {
     const groups = new Set(chosen.map((row) => row.category.trim().toLowerCase()).filter(Boolean)).size;
     return (
-      <section className="mi-card" aria-label="Món sẽ thêm">
+      <section className="mi-step" aria-label="Món sẽ thêm">
         <div className="mi-review-head">
           <div>
-            <h2>Kiểm tra danh sách món</h2>
+            <h3>Kiểm tra danh sách món</h3>
             <p>Đã chọn <b>{chosen.length}</b>/{rows.length} món{groups ? ` trong ${groups} danh mục` : ""}. Sửa lại tên, giá hoặc danh mục nếu cần.</p>
           </div>
           <label className="mi-all"><input type="checkbox" checked={chosen.length === rows.length}
             onChange={(event) => setRows(rows.map((row) => ({ ...row, include: event.target.checked })))} /> Chọn tất cả</label>
         </div>
-        {notice && <p className="mi-notice" role="status">{notice}</p>}
+        {notice && <p className="ui-alert ui-alert-info" role="status">{notice}</p>}
         <datalist id="mi-categories">{categoryNames.map((name) => <option key={name} value={name} />)}</datalist>
-        <div className="mi-table-wrap">
-          <table className="mi-table">
-            <thead><tr><th scope="col"><span className="mi-sr">Chọn</span></th><th scope="col">Tên món</th><th scope="col">Danh mục</th>
+        <div className="ui-table-wrap">
+          <table className="ui-table mi-table">
+            <thead><tr><th scope="col"><span className="sr-only">Chọn</span></th><th scope="col">Tên món</th><th scope="col">Danh mục</th>
               <th scope="col">Giá (₫)</th><th scope="col">Mô tả</th></tr></thead>
             <tbody>{rows.map((row) => {
               const noPrice = row.include && (row.sizes.length ? row.sizes.some((size) => !size.price) : !row.price);
               return <tr key={row.key} className={row.include ? undefined : "is-off"}>
                 <td><input type="checkbox" checked={row.include} aria-label={`Chọn ${row.name}`} onChange={(event) => update(row.key, { include: event.target.checked })} /></td>
-                <td><input className="mi-input" value={row.name} maxLength={160} aria-label="Tên món" onChange={(event) => update(row.key, { name: event.target.value })} /></td>
-                <td><input className="mi-input" list="mi-categories" value={row.category} maxLength={100} placeholder="Chưa phân loại" aria-label="Danh mục"
+                <td><input className="ui-input" value={row.name} maxLength={160} aria-label="Tên món" onChange={(event) => update(row.key, { name: event.target.value })} /></td>
+                <td><input className="ui-input" list="mi-categories" value={row.category} maxLength={100} placeholder="Chưa phân loại" aria-label="Danh mục"
                   onChange={(event) => update(row.key, { category: event.target.value })} /></td>
                 <td>{row.sizes.length ? <div className="mi-sizes">{row.sizes.map((size) => <div key={size.key} className="mi-size">
-                  <input className="mi-input" value={size.name} maxLength={80} aria-label="Kích cỡ" onChange={(event) => updateSize(row.key, size.key, { name: event.target.value })} />
-                  <input className={`mi-input mi-price${size.price ? "" : " is-missing"}`} inputMode="numeric" value={money(size.price)} aria-label={`Giá ${size.name}`}
+                  <input className="ui-input" value={size.name} maxLength={80} aria-label="Kích cỡ" onChange={(event) => updateSize(row.key, size.key, { name: event.target.value })} />
+                  <input className={`ui-input mi-price${size.price ? "" : " is-missing"}`} inputMode="numeric" value={money(size.price)} aria-label={`Giá ${size.name}`}
                     onChange={(event) => updateSize(row.key, size.key, { price: digits(event.target.value) })} />
-                  <button type="button" className="mi-x" aria-label={`Bỏ kích cỡ ${size.name}`} onClick={() => removeSize(row.key, size.key)}>×</button>
+                  <button type="button" className="ui-btn ui-btn-ghost ui-btn-icon" aria-label={`Bỏ kích cỡ ${size.name}`} onClick={() => removeSize(row.key, size.key)}><SidebarIcon name="close" /></button>
                 </div>)}</div>
-                  : <input className={`mi-input mi-price${noPrice ? " is-missing" : ""}`} inputMode="numeric" value={money(row.price)} placeholder="Nhập giá"
+                  : <input className={`ui-input mi-price${noPrice ? " is-missing" : ""}`} inputMode="numeric" value={money(row.price)} placeholder="Nhập giá"
                     aria-label="Giá" onChange={(event) => update(row.key, { price: digits(event.target.value) })} />}</td>
-                <td><input className="mi-input" value={row.description} maxLength={2000} placeholder="—" aria-label="Mô tả" onChange={(event) => update(row.key, { description: event.target.value })} /></td>
+                <td><input className="ui-input" value={row.description} maxLength={2000} placeholder="—" aria-label="Mô tả" onChange={(event) => update(row.key, { description: event.target.value })} /></td>
               </tr>;
             })}</tbody>
           </table>
         </div>
-        <p className="mi-hint">Món được thêm ở trạng thái <b>Nháp</b>: khách chưa thấy cho tới khi bạn thêm ảnh món và bật bán. Danh mục chưa có sẽ được tạo mới. Món có nhiều kích cỡ sẽ có tùy chọn bắt buộc “Kích cỡ”.</p>
-        {error && <p className="mi-error" role="alert">{error}</p>}
+        <p className="ui-hint">Món được thêm ở trạng thái <b>Nháp</b>: khách chưa thấy cho tới khi bạn thêm ảnh món và bật bán. Danh mục chưa có sẽ được tạo mới. Món có nhiều kích cỡ sẽ có tùy chọn bắt buộc “Kích cỡ”.</p>
+        {error && <p className="ui-alert ui-alert-danger" role="alert">{error}</p>}
         <div className="mi-actions">
-          <button type="button" className="mi-button is-ghost" onClick={startOver} disabled={saving}>Chọn file khác</button>
-          <button type="button" className="mi-button" onClick={save} disabled={saving || !chosen.length}>
+          <button type="button" className="ui-btn" onClick={startOver} disabled={saving}>Chọn file khác</button>
+          <button type="button" className="ui-btn ui-btn-primary" onClick={save} disabled={saving || !chosen.length}>
             {saving ? "Đang thêm…" : `Thêm ${chosen.length} món vào thực đơn`}</button>
         </div>
       </section>
@@ -263,20 +264,20 @@ export default function MenuImporter({ storeId, photos: photoQuota, existingCate
   }
 
   return (
-    <section className="mi-card" aria-busy={reading}>
-      {photoQuota && <div className="mi-tabs" role="tablist" aria-label="Cách nhập">
-        <button type="button" role="tab" aria-selected={source === "excel"} disabled={reading} onClick={() => choose("excel")}>Từ file Excel</button>
-        <button type="button" role="tab" aria-selected={source === "photo"} disabled={reading} onClick={() => choose("photo")}>Từ ảnh chụp (AI)</button>
+    <section className="mi-step" aria-busy={reading}>
+      {photoQuota && <div className="ui-segmented" role="group" aria-label="Cách nhập">
+        <button type="button" aria-pressed={source === "excel"} disabled={reading} onClick={() => choose("excel")}>Từ file Excel</button>
+        <button type="button" aria-pressed={source === "photo"} disabled={reading} onClick={() => choose("photo")}>Từ ảnh chụp (AI)</button>
       </div>}
 
       {source === "excel" ? <>
         <ol className="mi-steps">
-          <li><b>Tải file mẫu</b> và mở bằng Excel hoặc Google Sheets. <a className="mi-link" href={templateHref} download>Tải file mẫu (.xlsx)</a></li>
+          <li><b>Tải file mẫu</b> và mở bằng Excel hoặc Google Sheets. <a href={templateHref} download>Tải file mẫu (.xlsx)</a></li>
           <li><b>Điền món</b> theo các cột bên dưới. Có thể xóa các dòng ví dụ.</li>
           <li><b>Chọn file</b> đã điền để xem trước và sửa trước khi thêm.</li>
         </ol>
-        <div className="mi-table-wrap">
-          <table className="mi-table mi-guide">
+        <div className="ui-table-wrap">
+          <table className="ui-table mi-guide">
             <thead><tr><th scope="col">Cột</th><th scope="col">Cách điền</th></tr></thead>
             <tbody>
               <tr><td><b>Danh mục</b></td><td>Nhóm món, ví dụ “Món chính”. Để trống thì lấy danh mục của dòng phía trên.</td></tr>
@@ -298,9 +299,9 @@ export default function MenuImporter({ storeId, photos: photoQuota, existingCate
           <b>{reading ? "Đang đọc file…" : "Chọn file Excel thực đơn"}</b>
           <small>File .xlsx hoặc .csv · tối đa {maxImportedDishes} món mỗi lần</small>
         </label>
-        {error && <p className="mi-error" role="alert">{error}</p>}
+        {error && <p className="ui-alert ui-alert-danger" role="alert">{error}</p>}
       </> : <>
-        <p className="mi-quota">Còn <b>{remaining}</b>/{limit} lượt đọc ảnh trong tháng này</p>
+        <p className="ui-hint">Còn <b>{remaining}</b>/{limit} lượt đọc ảnh trong tháng này</p>
         <label className={`mi-drop${photos.length >= maxMenuPhotos || reading ? " is-disabled" : ""}`}>
           <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={photos.length >= maxMenuPhotos || reading}
             onChange={(event) => addPhotos(event.target.files)} />
@@ -314,19 +315,19 @@ export default function MenuImporter({ storeId, photos: photoQuota, existingCate
         {photos.length > 0 && <ul className="mi-photos">{photos.map((photo, index) => <li key={photo.id}>
           {/* eslint-disable-next-line @next/next/no-img-element -- local preview (blob URL) */}
           <img src={photo.url} alt={`Ảnh thực đơn ${index + 1}`} />
-          <button type="button" className="mi-x" aria-label={`Bỏ ảnh ${index + 1}`} onClick={() => removePhoto(photo.id)} disabled={reading}>×</button>
+          <button type="button" className="ui-btn ui-btn-icon ui-btn-sm" aria-label={`Bỏ ảnh ${index + 1}`} onClick={() => removePhoto(photo.id)} disabled={reading}><SidebarIcon name="close" /></button>
         </li>)}</ul>}
         <ul className="mi-tips">
           <li>Chụp thẳng, đủ sáng, chữ và giá rõ nét.</li>
           <li>Mỗi ảnh một trang; thực đơn nhiều trang thì chọn tất cả trong một lần.</li>
           <li>Bạn sẽ được xem và sửa lại trước khi thêm vào thực đơn.</li>
         </ul>
-        {error && <p className="mi-error" role="alert">{error}</p>}
+        {error && <p className="ui-alert ui-alert-danger" role="alert">{error}</p>}
         <div className="mi-actions">
-          <button type="button" className="mi-button" onClick={readPhotos} disabled={reading || !photos.length || remaining <= 0}>
+          <button type="button" className="ui-btn ui-btn-primary" onClick={readPhotos} disabled={reading || !photos.length || remaining <= 0}>
             {reading ? <><span className="mi-spinner" aria-hidden="true" /> Đang đọc thực đơn…</> : "Đọc thực đơn"}</button>
         </div>
-        {reading && <p className="mi-hint" role="status">Việc đọc ảnh có thể mất 1–3 phút. Bạn đừng đóng trang nhé.</p>}
+        {reading && <p className="ui-hint" role="status">Việc đọc ảnh có thể mất 1–3 phút. Bạn đừng đóng trang nhé.</p>}
       </>}
     </section>
   );

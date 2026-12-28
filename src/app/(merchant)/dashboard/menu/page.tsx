@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { dashboardMessages, getStoreMode, getStoreModuleEnabled, requireDashboardPage } from "../data";
-import CategoryForm from "./category-form";
-import CreateCatalogDialogs from "./create-catalog-dialogs";
+import CategoryDialog from "./category-dialog";
+import CreateProductDialog from "./create-product-dialog";
 import MenuImportDialog from "./import/menu-import-dialog";
 import { loadMenuImportSetup } from "./import/setup";
 import MenuSections from "./menu-sections";
 import ProductAdminList from "./product-admin-list";
+import StatCard from "@/components/ui/stat-card";
 import Toast from "@/components/ui/toast";
-import "./products-page.css";
+import "./menu.css";
 import { toastVariantForMessage } from "@/lib/toast";
 import { loadSoldOutDishIds } from "@/lib/dish-sold-out";
 import Link from "next/link";
@@ -18,6 +19,8 @@ export const metadata: Metadata = { title: "Sản phẩm | Quản lý cửa hàn
 
 const productFields = "id, name, slug, description, price_vnd, status, category_id, image_url, stock_quantity, created_at";
 const categoryFields = "id, name, slug, sort_order";
+/** A count, or a dash when its query failed. */
+const figure = (value: number, failed: unknown) => failed ? "—" : value.toLocaleString("vi-VN");
 
 export default async function MerchantMenuPage({ searchParams }: { searchParams: Promise<{ message?: string; edit?: string; import?: string }> }) {
   const [{ supabase, store }, query] = await Promise.all([requireDashboardPage("/dashboard/menu"), searchParams]);
@@ -82,35 +85,28 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
   for (const product of products ?? []) if (product.category_id) productCountByCategory.set(product.category_id, (productCountByCategory.get(product.category_id) ?? 0) + 1);
 
   return (
-    <main className="admin-content products-page">
-      <header className="products-hero">
-        <div>
-          <div className="products-kicker">{mode === "food" ? "CỬA HÀNG / THỰC ĐƠN" : "CỬA HÀNG / QUẢN LÝ SẢN PHẨM"}</div>
-          <h1>{mode === "food" ? "Quản lý thực đơn" : "Quản lý sản phẩm"}</h1>
+    <main className="admin-content dm-page">
+      <header className="ui-page-head">
+        <h1>{mode === "food" ? "Quản lý thực đơn" : "Quản lý sản phẩm"}</h1>
+        <div className="ui-page-actions dm-head-actions">
+          <Link className="ui-btn" href="/dashboard/menu/order">Sắp xếp</Link>
+          {importSetup && <MenuImportDialog storeId={store.id} setup={importSetup} openAtStart={query.import === "1"} existingCategories={(categories ?? []).map((category) => category.name)} />}
+          <CategoryDialog storeId={store.id} imagesAvailable={!categoryImagesUnavailable} className="ui-btn">Thêm danh mục</CategoryDialog>
+          <CreateProductDialog storeId={store.id} mode={mode} categories={categories ?? []} brands={brands.data ?? []} showLowStockThreshold={!thresholdUnavailable} showSalePrice={!thresholdUnavailable} />
         </div>
-        <div className="products-hero-actions"><Link className="products-order-link" href="/dashboard/menu/order">Sắp xếp</Link>{importSetup && <MenuImportDialog storeId={store.id} setup={importSetup} openAtStart={query.import === "1"} existingCategories={(categories ?? []).map((category) => category.name)} />}<CreateCatalogDialogs storeId={store.id} mode={mode} categories={categories ?? []} brands={brands.data ?? []} imagesAvailable={!categoryImagesUnavailable} showLowStockThreshold={!thresholdUnavailable} showSalePrice={!thresholdUnavailable} /></div>
       </header>
-      <section className="products-stats" aria-label={mode === "food" ? "Thống kê thực đơn" : "Thống kê sản phẩm"}>
-        {[
-          { label: mode === "food" ? "Tổng số món" : "Tổng sản phẩm", value: products?.length ?? 0, note: "Trong thực đơn", tone: "", icon: "▦", failed: Boolean(productsError) },
-          { label: "Đang bán", value: activeCount, note: "Khách đang thấy", tone: "is-green", icon: "✓", failed: Boolean(productsError) },
-          { label: mode === "food" ? "Hết món" : "Hết hàng", value: soldOutCount, note: "Số phần còn 0", tone: "is-red", icon: "!", failed: Boolean(productsError) },
-          { label: "Danh mục", value: categories?.length ?? 0, note: mode === "food" ? "Nhóm món" : "Nhóm sản phẩm", tone: "is-violet", icon: "◇", failed: Boolean(categoryResult.error && !categoryImagesUnavailable) },
-        ].map((stat) => <div key={stat.label}>
-          <span className={`products-stat-icon ${stat.tone}`} aria-hidden="true">{stat.icon}</span>
-          <div><small>{stat.label}</small><strong>{stat.failed ? "—" : stat.value.toLocaleString("vi-VN")}</strong><p>{stat.note}</p></div>
-        </div>)}
+      <section className="ui-stats" aria-label={mode === "food" ? "Thống kê thực đơn" : "Thống kê sản phẩm"}>
+        <StatCard label={mode === "food" ? "Tổng số món" : "Tổng sản phẩm"} value={figure(products?.length ?? 0, productsError)} note="Kể cả đang ẩn, bản nháp" />
+        <StatCard label="Đang bán" value={figure(activeCount, productsError)} note="Khách đang thấy" />
+        <StatCard label={mode === "food" ? "Hết món" : "Hết hàng"} value={figure(soldOutCount, productsError)} note={mode === "food" ? "Hết phần hoặc bếp báo hết" : "Tồn kho bằng 0"} tone={soldOutCount ? "warning" : undefined} />
+        <StatCard label="Danh mục" value={figure(categories?.length ?? 0, !categoryImagesUnavailable && categoryResult.error)} note={mode === "food" ? "Nhóm món trên thực đơn" : "Nhóm sản phẩm"} />
       </section>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
-      {mode !== "food" && thresholdUnavailable && <p className="dashboard-help" role="status">Cài đặt ngưỡng cảnh báo tồn kho sẽ xuất hiện sau khi cập nhật cơ sở dữ liệu.</p>}
+      {mode !== "food" && thresholdUnavailable && <p className="ui-alert ui-alert-info" role="status">Cài đặt ngưỡng cảnh báo tồn kho sẽ xuất hiện sau khi cập nhật cơ sở dữ liệu.</p>}
 
       <MenuSections itemsLabel={mode === "food" ? "Món ăn" : "Sản phẩm"} itemCount={products?.length ?? 0} categoryCount={categories?.length ?? 0} items={
-      <section className="dashboard-card merchant-page-card" id="products-list" role="tabpanel" aria-labelledby="products-tab-items">
-        <div className="products-card-heading">
-          <h2>{mode === "food" ? "Danh sách món" : "Danh sách sản phẩm"}</h2>
-          {!productsError && <p>{mode === "food" ? "Bấm vào món để sửa giá, ảnh, số phần và tùy chọn." : "Bấm vào sản phẩm để chỉnh sửa hoặc quản lý."}</p>}
-        </div>
-        {productsError ? <p className="admin-error" role="alert">Chưa tải được danh sách sản phẩm. Vui lòng tải lại trang.</p> : <ProductAdminList
+      <section className="ui-card dm-items" id="products-list" role="tabpanel" aria-labelledby="products-tab-items">
+        {productsError ? <p className="ui-empty" role="alert">Chưa tải được danh sách sản phẩm. Vui lòng tải lại trang.</p> : <ProductAdminList
           key={query.edit ?? ""}
           mode={mode}
           initialProductId={query.edit}
@@ -136,34 +132,22 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
           }))}
         />}
       </section>} categories={
-      <section className="dashboard-card products-category-card" id="categories" role="tabpanel" aria-labelledby="products-tab-categories">
-          <div className="products-card-heading">
-            <h2>Danh mục</h2>
-            <p>{mode === "food" ? "Nhóm món giúp khách tìm nhanh trên thực đơn." : "Nhóm sản phẩm để khách dễ tìm."}</p>
-          </div>
-          <ul className="category-admin-list">
-            {categories?.map((category) => {
+      <section className="ui-card dm-categories" id="categories" role="tabpanel" aria-labelledby="products-tab-categories">
+          <div className="ui-card-head"><h2>Danh mục</h2></div>
+          {categories?.length ? <ul>
+            {categories.map((category) => {
               const image = "image_url" in category && typeof category.image_url === "string" ? category.image_url : null;
               const count = productCountByCategory.get(category.id) ?? 0;
               return (
-                <li className="category-admin-entry" key={category.id}>
-                  <details>
-                    <summary>
-                      <span className="category-admin-identity">
-                        {image ? <Image src={image} width={40} height={40} alt="" unoptimized /> : <span className="category-admin-initial" aria-hidden="true">{category.name.trim().charAt(0).toLocaleUpperCase("vi-VN")}</span>}
-                        <span><b>{category.name}</b><small>{count} {mode === "food" ? "món" : "sản phẩm"}</small></span>
-                      </span>
-                      <span className="category-admin-edit">Sửa</span>
-                    </summary>
-                    <CategoryForm key={JSON.stringify([category.name, image])} storeId={store.id} imagesAvailable={!categoryImagesUnavailable} category={{ id: category.id, name: category.name, image }} />
-                  </details>
+                <li key={category.id}>
+                  {image ? <Image src={image} width={40} height={40} alt="" unoptimized /> : <span className="dm-initial" aria-hidden="true">{category.name.trim().charAt(0).toLocaleUpperCase("vi-VN")}</span>}
+                  <span className="dm-category-name"><b>{category.name}</b><small>{count} {mode === "food" ? "món" : "sản phẩm"}</small></span>
+                  <CategoryDialog storeId={store.id} imagesAvailable={!categoryImagesUnavailable} category={{ id: category.id, name: category.name, image }} className="ui-btn ui-btn-sm" label={`Sửa danh mục ${category.name}`}>Sửa</CategoryDialog>
                 </li>
               );
             })}
-            {!categories?.length && <li className="empty-row">Chưa có danh mục. Chọn “Thêm danh mục” ở đầu trang.</li>}
-          </ul>
+          </ul> : <p className="ui-empty"><b>Chưa có danh mục</b>Chọn “Thêm danh mục” ở đầu trang để nhóm các món.</p>}
         </section>} />
-
     </main>
   );
 }

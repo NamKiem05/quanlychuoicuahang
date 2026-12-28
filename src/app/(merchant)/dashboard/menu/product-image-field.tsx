@@ -105,9 +105,9 @@ export default function ProductImageField({
             onChange: (event) => { const file = event.target.files?.[0]; if (file) void choose(file); } }} />
         <div className="ui-photo-side">
           {message
-            ? <span className={"product-image-status" + (messageIsError ? " is-error" : "")} role="status">{message}</span>
-            : <span>{hint}</span>}
-          {previewUrl && <button className="product-image-remove" type="button" disabled={busy} onClick={clear}>Bỏ ảnh</button>}
+            ? <span className={messageIsError ? "ui-error" : "ui-hint"} role="status">{message}</span>
+            : <span className="ui-hint">{hint}</span>}
+          {previewUrl && <button className="ui-btn ui-btn-sm ui-btn-danger-quiet" type="button" disabled={busy} onClick={clear}>Bỏ ảnh</button>}
         </div>
       </div>
     </div>

@@ -1,0 +1,132 @@
+/* Store dashboard › menu: dish list, categories, their dialogs, and the sort page.
+   Buttons, fields, cards, dialogs and badges come from ui-foundation.css; here is layout only. */
+.dm-page { max-width: 1440px; }
+.dm-page > .ui-stats { margin-bottom: var(--ui-space-4); }
+
+/* Dishes and categories: side by side, or one at a time under tabs where they would stack. */
+.dm-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: var(--ui-space-4); align-items: start; }
+.dm-tabs { display: none; margin-bottom: var(--ui-space-4); }
+.dm-categories { position: sticky; top: 84px; }
+@media (max-width: 1100px) {
+  .dm-tabs { display: flex; }
+  .dm-columns { grid-template-columns: minmax(0, 1fr); }
+  .dm-columns[data-tab="items"] > .dm-categories, .dm-columns[data-tab="categories"] > .dm-items { display: none; }
+  .dm-categories { position: static; }
+}
+
+.dm-link { padding: 0; border: 0; background: none; color: var(--ui-link); font: inherit; font-size: var(--ui-font-sm); font-weight: var(--ui-weight-semibold); cursor: pointer; }
+.dm-link:hover { text-decoration: underline; }
+
+/* Filters */
+.dm-filters { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); margin-bottom: var(--ui-space-4); }
+.dm-filters > .ui-input { flex: 2 1 220px; width: auto; }
+.dm-filters > .ui-select { flex: 1 1 180px; width: auto; }
+.dm-filters > p { flex: 1 0 100%; margin: 0; color: var(--ui-muted); font-size: var(--ui-font-sm); }
+.dm-filters > p > .dm-link { margin-left: var(--ui-space-2); }
+
+/* Several dishes at once */
+.dm-bulk { position: sticky; z-index: 20; top: 72px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-3) var(--ui-space-4); margin-bottom: var(--ui-space-4); padding: var(--ui-space-3); border: 1px solid var(--ui-primary-line); border-radius: var(--ui-radius-card); background: var(--ui-primary-soft); }
+.dm-bulk-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ui-space-1) var(--ui-space-3); font-size: var(--ui-font-md); }
+.dm-bulk-count b { font-weight: var(--ui-weight-semibold); }
+.dm-bulk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
+.dm-bulk-move { display: inline-flex; gap: var(--ui-space-2); }
+.dm-bulk-move .ui-select { width: 180px; min-height: var(--ui-control-height-sm); font-size: var(--ui-font-sm); }
+
+/* Dish cards */
+.dm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--ui-space-4); }
+.dm-grid > .ui-empty { grid-column: 1 / -1; padding: var(--ui-space-6) 0; }
+.dm-card { position: relative; display: flex; min-width: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card); background: var(--ui-surface); transition: border-color .12s; }
+.dm-card:hover { border-color: var(--ui-text-3); }
+.dm-card.is-chosen { border-color: var(--ui-primary); box-shadow: 0 0 0 1px var(--ui-primary); }
+.dm-card-open { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 0; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dm-card-media { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 7px 7px 0 0; background: var(--ui-segment); }
+.dm-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dm-card:not([data-status="active"]) .dm-card-media img { filter: grayscale(.8); opacity: .6; }
+.dm-card-noimage { display: grid; height: 100%; place-items: center; color: var(--ui-muted); font-size: var(--ui-font-sm); }
+.dm-card-body { display: grid; align-content: start; gap: var(--ui-space-1); padding: var(--ui-space-3); }
+.dm-card-body > small { color: var(--ui-muted); font-size: var(--ui-font-xs); line-height: 1.5; }
+.dm-card-body > b { display: -webkit-box; overflow: hidden; color: var(--ui-text); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.dm-card-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--ui-space-2); font-size: var(--ui-font-xs); font-variant-numeric: tabular-nums; }
+.dm-card-price strong { color: var(--ui-heading); font-size: var(--ui-font-lg); font-weight: var(--ui-weight-bold); }
+.dm-card-price s { color: var(--ui-muted); }
+.dm-card-price span { color: var(--ui-danger); font-weight: var(--ui-weight-semibold); }
+.dm-card-badges { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); margin-top: var(--ui-space-1); }
+.dm-mark { position: absolute; top: 8px; right: 8px; display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-badge); background: var(--ui-surface); color: var(--ui-primary-ink); }
+.dm-mark svg { width: 16px; height: 16px; }
+.dm-card.is-chosen .dm-mark { border-color: var(--ui-primary); background: var(--ui-primary); }
+
+.dm-actions { position: absolute; top: 8px; right: 8px; }
+.dm-actions .admin-sidebar-icon { stroke-width: 3; }
+.dm-actions-menu { position: absolute; z-index: 30; top: calc(100% + 4px); right: 0; width: 184px; padding: var(--ui-space-1); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card); background: var(--ui-surface); box-shadow: var(--ui-shadow-overlay); }
+.dm-actions-menu form { margin: 0; }
+.dm-actions-menu :is(button, a) { display: flex; align-items: center; width: 100%; min-height: 36px; padding: 0 var(--ui-space-3); border: 0; border-radius: var(--ui-radius-badge); background: none; color: var(--ui-text); font: inherit; font-size: var(--ui-font-sm); font-weight: var(--ui-weight-medium); text-align: left; text-decoration: none; cursor: pointer; }
+.dm-actions-menu :is(button, a):hover { background: var(--ui-segment); }
+
+/* Categories */
+.dm-categories ul { margin: 0; padding: 0; list-style: none; }
+.dm-categories li { display: flex; align-items: center; gap: var(--ui-space-3); padding: 10px 0; border-top: 1px solid var(--ui-border); }
+.dm-categories li:first-child { padding-top: 0; border-top: 0; }
+.dm-categories li:last-child { padding-bottom: 0; }
+.dm-categories li > img, .dm-initial { flex: none; width: 40px; height: 40px; border-radius: var(--ui-radius-control); object-fit: cover; }
+.dm-initial { display: grid; place-items: center; background: var(--ui-segment); color: var(--ui-text-2); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.dm-category-name { display: grid; flex: 1; min-width: 0; }
+.dm-category-name b { overflow: hidden; font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
+.dm-category-name small { color: var(--ui-muted); font-size: var(--ui-font-xs); }
+
+/* Dish and category dialogs */
+.dm-dialog { width: min(720px, calc(100vw - 32px)); overscroll-behavior: contain; }
+.dm-dialog > .ui-dialog-head { position: sticky; z-index: 2; top: 0; background: var(--ui-surface); }
+.dm-form { margin: 0; }
+.dm-form .ui-dialog-body, .ui-dialog-body.dm-form { gap: var(--ui-space-4); }
+.dm-form .ui-form-grid { align-items: start; }
+.dm-form fieldset { display: grid; gap: var(--ui-space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.dm-photo > legend { margin-bottom: 6px; padding: 0; color: var(--ui-text); font-size: var(--ui-font-sm); font-weight: var(--ui-weight-semibold); }
+.dm-photo > legend .ui-hint { margin-left: 6px; }
+.dm-check { display: flex; align-items: center; gap: var(--ui-space-2); font-size: var(--ui-font-sm); }
+.dm-delete { flex: 1; margin: 0; }
+.dm-delete .ui-alert { margin: 0 0 var(--ui-space-3); }
+/* Only "Thêm món" is one long form: its button stays in view. */
+.dm-dialog > .dm-form:last-child > .ui-dialog-actions { position: sticky; z-index: 2; bottom: 0; padding-top: var(--ui-space-3); padding-bottom: var(--ui-space-3); border-top: 1px solid var(--ui-border); background: var(--ui-surface); }
+.dm-dialog > .product-options-manager { padding: var(--ui-space-5); border-top: 1px solid var(--ui-border); }
+.dm-dialog-end { padding-top: var(--ui-space-4); border-top: 1px solid var(--ui-border); }
+.dm-dialog-end form { margin: 0; }
+
+/* Sort page */
+.dm-sort-editor { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--ui-space-4); align-items: start; max-width: 1080px; }
+.dm-sort-list { margin: 0; padding: 0; list-style: none; }
+.dm-sort-list li { display: flex; align-items: center; gap: var(--ui-space-2); min-width: 0; padding: 6px var(--ui-space-2); border-top: 1px solid var(--ui-border); }
+.dm-sort-list li:first-child { border-top: 0; }
+.dm-sort-list li.is-selected, .dm-sort-uncategorized.is-selected { border-radius: var(--ui-radius-control); background: var(--ui-primary-soft); }
+.dm-sort-pick, .dm-sort-dish { display: flex; flex: 1; align-items: center; gap: var(--ui-space-3); min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; color: var(--ui-text); font: inherit; text-align: left; }
+.dm-sort-pick { cursor: pointer; }
+.dm-sort-uncategorized { width: 100%; margin-top: var(--ui-space-2); padding: 6px var(--ui-space-2); }
+.dm-sort-index { flex: none; width: 20px; color: var(--ui-muted); font-size: var(--ui-font-sm); font-variant-numeric: tabular-nums; text-align: right; }
+.dm-sort-name { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 2px var(--ui-space-2); min-width: 0; font-size: var(--ui-font-md); font-weight: var(--ui-weight-medium); overflow-wrap: anywhere; }
+.is-selected .dm-sort-name { color: var(--ui-link); font-weight: var(--ui-weight-semibold); }
+.dm-sort-count { flex: none; color: var(--ui-muted); font-size: var(--ui-font-sm); }
+.dm-sort-dish img { flex: none; width: 40px; height: 40px; border-radius: var(--ui-radius-control); object-fit: cover; }
+.dm-sort-move { display: inline-flex; flex: none; gap: var(--ui-space-1); }
+.dm-sort-bar { position: sticky; z-index: 5; bottom: 12px; display: flex; flex-wrap: wrap; grid-column: 1 / -1; align-items: center; gap: var(--ui-space-2); padding: var(--ui-space-3) var(--ui-space-4); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card); background: var(--ui-surface); box-shadow: var(--ui-shadow-overlay); }
+.dm-sort-bar > span { flex: 1; color: var(--ui-text-2); font-size: var(--ui-font-md); }
+
+@media (max-width: 760px) {
+  .dm-head-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .dm-page .ui-card { padding: var(--ui-space-4); }
+  .dm-bulk { top: calc(66px + env(safe-area-inset-top)); }
+  .dm-bulk-actions, .dm-bulk-move { width: 100%; }
+  .dm-bulk-move .ui-select { flex: 1; }
+  .dm-bulk :is(.ui-btn, .ui-select) { min-height: 40px; }
+  .dm-bulk-actions > .ui-btn { flex: 1; }
+  .dm-actions-menu { width: 160px; }
+  .dm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-3); }
+  .dm-sort-editor { grid-template-columns: minmax(0, 1fr); }
+  .dm-sort-move .ui-btn { width: 40px; min-height: 40px; }
+  /* Above the bottom navigation bar. */
+  .dm-sort-bar { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .dm-sort-bar > span { flex-basis: 100%; }
+  .dm-sort-bar > .ui-btn { flex: 1; }
+}
+@media (pointer: coarse) {
+  .dm-actions > .ui-btn { width: 40px; min-height: 40px; }
+  .dm-actions-menu :is(button, a) { min-height: 44px; }
+}

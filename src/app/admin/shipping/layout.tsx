@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import "../../(merchant)/dashboard/menu/create-catalog-dialogs.css";
+import "./shipping-dialog.css";
 import "./shipping-admin.css";
 
 export default function ShippingAdminLayout({ children }: { children: ReactNode }) {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import DialogHead, { closeOnBackdrop } from "@/components/ui/dialog-head";
 import Toast from "@/components/ui/toast";
 import MenuImporter from "./menu-importer";
 import type { MenuImportSetup } from "./setup";
@@ -42,20 +43,15 @@ export default function MenuImportDialog({ storeId, setup, existingCategories, o
   const close = () => dialog.current?.close();
   return (
     <>
-      <button type="button" className="products-import-link" onClick={show}>Nhập thực đơn</button>
-      <dialog ref={dialog} className="mi-dialog" aria-labelledby="mi-dialog-title" onClose={() => setOpen(false)}>
-        <header className="mi-dialog-head">
-          <div>
-            <h2 id="mi-dialog-title">Nhập thực đơn</h2>
-            <p>Thêm nhiều món cùng lúc từ file Excel{setup.photos ? " hoặc ảnh chụp thực đơn" : ""}. Bạn kiểm tra từng món rồi mới thêm.</p>
-          </div>
-          <button type="button" className="mi-dialog-close" onClick={close} aria-label="Đóng">×</button>
-        </header>
-        <div className="mi-dialog-body">
-          {setup.usageError && <p className="admin-error" role="alert">{setup.usageError === "migration"
+      <button type="button" className="ui-btn" aria-haspopup="dialog" onClick={show}>Nhập thực đơn</button>
+      <dialog ref={dialog} className="ui-dialog mi-dialog" aria-labelledby="mi-dialog-title" onClose={() => setOpen(false)} onMouseDown={closeOnBackdrop}>
+        <DialogHead id="mi-dialog-title" title="Nhập thực đơn" onClose={close}
+          note={`Thêm nhiều món cùng lúc từ file Excel${setup.photos ? " hoặc ảnh chụp thực đơn" : ""}. Bạn kiểm tra từng món rồi mới thêm.`} />
+        <div className="ui-dialog-body mi-body">
+          {setup.usageError && <p className="ui-alert ui-alert-danger" role="alert">{setup.usageError === "migration"
             ? "Cần chạy migration 202612060011_ai_menu_import.sql trước khi nhập thực đơn."
             : "Chưa tải được số lượt đọc ảnh, tạm thời chỉ nhập được từ file Excel."}</p>}
-          {setup.photosNeedPlan && <p className="mi-plan-note">Đọc thực đơn từ ảnh có ở Gói Nâng cao. <Link href="/merchant-plan">Xem gói dịch vụ</Link></p>}
+          {setup.photosNeedPlan && <p className="ui-hint">Đọc thực đơn từ ảnh có ở Gói Nâng cao. <Link href="/merchant-plan">Xem gói dịch vụ</Link></p>}
           {open && <MenuImporter storeId={storeId} photos={setup.photos} existingCategories={existingCategories}
             onDone={() => { close(); setSaved((value) => value + 1); }} />}
         </div>

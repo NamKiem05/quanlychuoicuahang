@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import "./option-group-fields.css";
 
 type OptionRow = { key: number; name: string; price: string };
@@ -54,11 +55,11 @@ export default function OptionGroupFields({ names, initial, requiredValue = "on"
       {showPresets && (
         <div className="option-group-presets" role="group" aria-label="Mẫu nhóm có sẵn">
           <span>Mẫu nhanh:</span>
-          {presets.map((preset) => <button key={preset.label} type="button" onClick={() => applyPreset(preset.group)}>{preset.label}</button>)}
+          {presets.map((preset) => <button key={preset.label} type="button" className="ui-btn ui-btn-sm" onClick={() => applyPreset(preset.group)}>{preset.label}</button>)}
         </div>
       )}
-      <label className="option-group-name">Tên nhóm
-        <input name={names.name} required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} placeholder="Ví dụ: Kích cỡ, Topping" />
+      <label className="ui-field">Tên nhóm
+        <input className="ui-input" name={names.name} required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} placeholder="Ví dụ: Kích cỡ, Topping" />
       </label>
       <div className="option-group-rules">
         <div className="option-group-mode" role="radiogroup" aria-label="Khách được chọn">
@@ -74,18 +75,18 @@ export default function OptionGroupFields({ names, initial, requiredValue = "on"
         <div className="option-group-row option-group-row-head" aria-hidden="true"><span>Lựa chọn</span><span>Phụ thu (₫)</span><span /></div>
         {rows.map((row, index) => (
           <div className="option-group-row" key={row.key}>
-            <input aria-label={`Tên lựa chọn ${index + 1}`} required maxLength={80} value={row.name} placeholder={index === 0 ? "Ví dụ: Lớn" : "Tên lựa chọn"}
+            <input className="ui-input" aria-label={`Tên lựa chọn ${index + 1}`} required maxLength={80} value={row.name} placeholder={index === 0 ? "Ví dụ: Lớn" : "Tên lựa chọn"}
               onChange={(event) => updateRow(row.key, { name: event.target.value.replace(/\r?\n/g, " ") })} />
-            <input aria-label={`Phụ thu cho lựa chọn ${index + 1}`} type="number" inputMode="numeric" min={0} max={1000000000} step={1} value={row.price} placeholder="0"
+            <input className="ui-input" aria-label={`Phụ thu cho lựa chọn ${index + 1}`} type="number" inputMode="numeric" min={0} max={1000000000} step={1} value={row.price} placeholder="0"
               onChange={(event) => updateRow(row.key, { price: event.target.value })} />
-            <button type="button" className="option-group-row-remove" aria-label={`Xóa lựa chọn ${index + 1}`} disabled={rows.length <= 2}
-              onClick={() => setRows(rows.filter((item) => item.key !== row.key))}>×</button>
+            <button type="button" className="ui-btn ui-btn-ghost ui-btn-icon" aria-label={`Xóa lựa chọn ${index + 1}`} disabled={rows.length <= 2}
+              onClick={() => setRows(rows.filter((item) => item.key !== row.key))}><SidebarIcon name="close" /></button>
           </div>
         ))}
         <div className="option-group-rows-foot">
-          <button type="button" className="option-group-add-row" disabled={rows.length >= MAX_OPTIONS}
-            onClick={() => setRows([...rows, { key: rowKey++, name: "", price: "" }])}>+ Thêm lựa chọn</button>
-          <p className="option-group-hint">{filledCount < 2 ? "Cần ít nhất 2 lựa chọn." : `${filledCount}/${MAX_OPTIONS} lựa chọn · để trống phụ thu nếu không tính thêm tiền.`}</p>
+          <button type="button" className="ui-btn ui-btn-sm ui-btn-ghost" disabled={rows.length >= MAX_OPTIONS}
+            onClick={() => setRows([...rows, { key: rowKey++, name: "", price: "" }])}><SidebarIcon name="plus" />Thêm lựa chọn</button>
+          <p className="ui-hint">{filledCount < 2 ? "Cần ít nhất 2 lựa chọn." : `${filledCount}/${MAX_OPTIONS} lựa chọn · để trống phụ thu nếu không tính thêm tiền.`}</p>
         </div>
       </div>
       <input type="hidden" name={names.options} value={serialized} />

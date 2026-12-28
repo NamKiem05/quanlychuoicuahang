@@ -516,6 +516,8 @@ Trang mới và trang được chuyển đổi dùng các class và component n�
 - **Thẻ nội dung** `.ui-card` với `.ui-card-head`: chỉ viền mảnh, không bóng.
 - **Bộ lọc** `.ui-segmented`: lọc danh sách hoặc biểu đồ trong trang. **Tab** `.ui-tabs` (gạch chân): chuyển trang con. Không thêm kiểu thứ ba.
 - **Hộp xác nhận** `components/ui/confirm-submit.tsx`: câu hỏi là tiêu đề, nút đồng ý ghi đúng tên hành động, nút kia là "Quay lại". Không dùng `window.confirm`.
+- **Cửa sổ nhập liệu** `.ui-dialog` + `DialogHead`; bấm ra ngoài để đóng bằng `closeOnBackdrop` gắn vào `onMouseDown` (kéo chuột từ trong ô nhập ra ngoài không làm mất form). Form dài giữ nút lưu luôn thấy ở đáy.
+- **Danh sách món**: nhãn trạng thái chỉ hiện khi khách không đặt được (đã ẩn, bản nháp, hết món); món đang bán không cần nhãn.
 - **Trạng thái đơn, tình trạng trả tiền** `components/ui/order-badge.tsx` (`OrderBadge`, `PaymentBadge`): cam chờ quán xử lý, xanh dương đang làm, xanh lá xong, đỏ đã hủy. Cách nhận món và cách trả tiền không phải trạng thái nên dùng `.ui-badge` xám.
 - **Đầu hộp thoại** `components/ui/dialog-head.tsx`. **Nút từ chối, hủy** trên thẻ là `.ui-btn-danger-quiet` (chữ đỏ, nền trắng); nền đỏ `.ui-btn-danger` để cho bước xác nhận cuối và nút Báo hết món của bếp.
 - **Hộp thoại** `.ui-dialog`, **nhãn trạng thái** `.ui-badge`, **trạng thái trống hoặc lỗi** `.ui-empty`.
