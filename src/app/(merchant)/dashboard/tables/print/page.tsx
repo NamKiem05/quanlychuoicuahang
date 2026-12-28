@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAppOrigin, tableOrderUrl } from "@/lib/app-origin";
 import { requireDashboardPage } from "../../data";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import TableQr, { PrintButton } from "../table-qr";
 import "../tables.css";
 
@@ -19,12 +20,14 @@ export default async function PrintTablesPage({ searchParams }: { searchParams: 
   if (!tables?.length) redirect("/dashboard/tables");
 
   return (
-    <main className="admin-content tables-print-page">
-      <div className="tables-print-toolbar">
-        <Link className="tables-link" href="/dashboard/tables">← Về danh sách bàn</Link>
-        <p>{tables.length} mã · khổ A4, 2 cột. Nên in giấy cứng hoặc ép plastic.</p>
-        <PrintButton />
-      </div>
+    <main className="admin-content ui-page">
+      <header className="ui-page-head">
+        <div>
+          <h1>In mã QR bàn</h1>
+          <p className="ui-page-meta">{tables.length} mã, khổ A4, 2 cột. Nên in giấy cứng hoặc ép plastic.</p>
+        </div>
+        <div className="ui-page-actions"><Link className="ui-btn" href="/dashboard/tables"><SidebarIcon name="arrowLeft" />Về danh sách bàn</Link><PrintButton /></div>
+      </header>
       <div className="tables-print-sheet">
         {tables.map((table) => (
           <article key={table.id} className="tables-print-card">

@@ -525,6 +525,7 @@ Trang mới và trang được chuyển đổi dùng các class và component n�
 - **Lọc theo kỳ** `.ui-period` và **phân trang** `.ui-pager`: dùng qua `PeriodFilter`, `Pager` trong `dashboard/finance/finance-ui.tsx`.
 - **Chọn ngày** `.ui-days`: dùng qua `DayNav` (`src/components/ui/day-nav.tsx`), gồm mũi tên trước/sau, ô ngày và "Hôm nay". Dùng ở Báo cáo cuối ngày và Hoạt động nhân viên.
 - **Ảnh đại diện** `.ui-avatar`: `data-size="small|large"`; `data-tone="muted"` cho dòng không phải một người (ví dụ lời mời đang chờ).
+- **Form dài trong một thẻ**: chia nhóm bằng `.ui-form-section` (tiêu đề `h3`), nút lưu ở `.ui-form-actions`. Lưu mà làm mất kết nối hoặc mã đang dùng thì hỏi lại bằng `ConfirmSubmit`.
 - **Ô nhập kèm đơn vị** `.ui-group` (đ, kg, %), **số tiền trong bảng** `.ui-money`, **liên kết trong nội dung** `.ui-link`.
 - **Hướng dẫn của trang** `dashboard/page-guide.tsx`: nút chữ "Hướng dẫn" ở đầu trang, mở `.ui-dialog`.
 - **Hộp thoại** `.ui-dialog`, **nhãn trạng thái** `.ui-badge`, **trạng thái trống hoặc lỗi** `.ui-empty`.

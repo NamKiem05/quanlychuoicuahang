@@ -8,10 +8,9 @@ const MAX = 500;
 export default function DescriptionField({ initial }: { initial: string }) {
   const [value, setValue] = useState(initial);
   return (
-    <label className="shop-field shop-wide">
-      <span className="shop-label">Giới thiệu quán <small>Hiện ở đầu website và mục &quot;Về quán&quot;</small></span>
-      <textarea name="description" rows={4} maxLength={MAX} value={value} onChange={(event) => setValue(event.target.value)} placeholder="Ví dụ: Cơm nhà nấu mỗi ngày, nguyên liệu chợ sáng. Giao nhanh trong 3 km." />
-      <span className="shop-counter" aria-live="polite">{value.length}/{MAX}</span>
+    <label className="ui-field">Giới thiệu quán
+      <textarea className="ui-textarea" name="description" rows={4} maxLength={MAX} value={value} onChange={(event) => setValue(event.target.value)} placeholder="Ví dụ: Cơm nhà nấu mỗi ngày, nguyên liệu chợ sáng. Giao nhanh trong 3 km." />
+      <span className="ui-hint shop-counter"><span>Hiện ở đầu website và mục &quot;Về quán&quot;.</span><span>{value.length}/{MAX}</span></span>
     </label>
   );
 }

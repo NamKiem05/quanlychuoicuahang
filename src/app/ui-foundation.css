@@ -184,7 +184,7 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 .ui-money { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---- Fields ------------------------------------------------------------ */
-.ui-field { display: grid; gap: 6px; min-width: 0; color: var(--ui-text); font-size: var(--ui-font-sm); font-weight: var(--ui-weight-semibold); }
+.ui-field { display: grid; align-content: start; gap: 6px; min-width: 0; color: var(--ui-text); font-size: var(--ui-font-sm); font-weight: var(--ui-weight-semibold); }
 .ui-field-required::after, .ui-required::after { content: " *"; color: var(--ui-danger); }
 .ui-hint { color: var(--ui-text-3); font-size: var(--ui-font-xs); font-weight: var(--ui-weight-regular); line-height: 1.5; }
 .ui-error { color: var(--ui-danger); font-size: var(--ui-font-xs); font-weight: var(--ui-weight-medium); line-height: 1.5; }
@@ -224,7 +224,7 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 .ui-form-grid > .ui-span-full { grid-column: 1 / -1; }
 @media (max-width: 720px) { .ui-form-grid { grid-template-columns: 1fr; } }
 .ui-form-section { display: grid; gap: var(--ui-space-4); padding: var(--ui-space-5) 0; border-top: 1px solid var(--ui-border); }
-.ui-form-section:first-child { border-top: 0; padding-top: 0; }
+.ui-form-section:first-of-type { border-top: 0; padding-top: 0; }
 .ui-form-section > h3 { margin: 0; color: var(--ui-text); font-size: var(--ui-font-md); font-weight: var(--ui-weight-bold); }
 .ui-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-space-2); padding-top: var(--ui-space-4); border-top: 1px solid var(--ui-border); }
 
@@ -355,6 +355,8 @@ main:has(> .ui-period .ui-link-pending[data-pending]) > .ui-period ~ * { opacity
 .ui-badge-danger { background: var(--ui-danger-soft); color: var(--ui-danger); }
 .ui-badge-info { background: var(--ui-info-soft); color: var(--ui-info); }
 .ui-alert { display: flex; gap: var(--ui-space-2); padding: 10px var(--ui-space-3); border: 1px solid currentColor; border-radius: var(--ui-radius-sm); font-size: var(--ui-font-sm); line-height: 1.5; }
+.ui-alert > p { margin: 0; }
+.merchant-dashboard-shell.admin-platform-shell .ui-alert > .admin-sidebar-icon { flex: none; color: inherit; }
 .ui-alert-success { border-color: #b9dcc7; background: var(--ui-success-soft); color: var(--ui-success); }
 .ui-alert-warning { border-color: #f0d3a2; background: var(--ui-warning-soft); color: var(--ui-warning); }
 .ui-alert-danger { border-color: #f0bdb8; background: var(--ui-danger-soft); color: var(--ui-danger); }

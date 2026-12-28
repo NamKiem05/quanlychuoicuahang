@@ -256,7 +256,7 @@ export default function StoreLocationPicker({
   return (
     <form className="store-location-picker" action={updateStoreLocation}>
       {fields}
-      <button className="secondary-submit" type="submit" disabled={!position}>Lưu vị trí cửa hàng</button>
+      <button className="ui-btn ui-btn-primary" type="submit" disabled={!position}>Lưu vị trí cửa hàng</button>
     </form>
   );
 }

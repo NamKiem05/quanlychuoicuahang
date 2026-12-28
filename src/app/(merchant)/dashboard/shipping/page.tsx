@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import PackagingProfiles from "./packaging-form";
 import type { PackagingProfile } from "@/lib/shipping/packaging";
 import GhnConnectionForm from "./connection-form";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import "./shipping.css";
@@ -42,5 +43,59 @@ export default async function ShippingPage({ searchParams }: { searchParams: Pro
       }
     } catch { /* Packaging migration is not available yet. */ }
   }
-  return <main className="admin-content shipping-page"><header><span>CỬA HÀNG / VẬN CHUYỂN</span><h1>Cấu hình vận chuyển</h1>{ghn ? <><p>Kết nối dịch vụ vận chuyển cho {store.name}.</p><p><Link href="/dashboard/shipping/simulation">Mở mô phỏng quy trình GHN →</Link></p></> : <p>Thiết lập giao hàng tận nơi do {store.name} tự giao.</p>}</header><Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />{ghn && membership.role === "owner" && <Suspense fallback={<section className="shipping-card" role="status">Đang tải tài khoản vận chuyển…</section>}><AccountConfiguration /></Suspense>}<section className="shipping-card shipping-store-delivery"><div className="shipping-card-heading"><div><span className="shipping-kicker">GIAO HÀNG NỘI BỘ</span><h2>Giao hàng của cửa hàng</h2><p>Tự giao đơn trong khu vực phục vụ của cửa hàng.</p></div><span className={store.delivery_enabled ? "shipping-status connected" : "shipping-status"}>{store.delivery_enabled ? "Đang bật" : "Đang tắt"}</span></div>{membership.role === "owner" ? <form className="shipping-delivery-form" action={updateStoreDeliverySettings}><input type="hidden" name="__active_store_id" value={store.id} /><fieldset className="shipping-modes"><legend className="shipping-field-label">Hình thức nhận hàng</legend><div className="shipping-modes-options"><label className="shipping-toggle"><input type="checkbox" name="pickup_enabled" defaultChecked={pickupEnabled} /><span className="shipping-toggle-switch" aria-hidden="true" /><span className="shipping-toggle-text"><b>Nhận tại cửa hàng</b><small>Khách đặt trước rồi đến lấy.</small></span></label><label className="shipping-toggle"><input type="checkbox" name="delivery_enabled" defaultChecked={store.delivery_enabled} /><span className="shipping-toggle-switch" aria-hidden="true" /><span className="shipping-toggle-text"><b>Giao tận nơi</b><small>Cửa hàng tự giao trong bán kính bên dưới.</small></span></label></div><small className="shipping-field-hint">Bật ít nhất một hình thức. Quán chỉ giao hàng thì tắt &ldquo;Nhận tại cửa hàng&rdquo;.</small></fieldset><div className="shipping-delivery-fields"><label className="shipping-field"><span className="shipping-field-label">Bán kính giao hàng</span><span className="shipping-input"><input name="delivery_radius_km" type="number" step="0.5" min="0.5" max="20" required defaultValue={Number(store.delivery_radius_m) / 1000} /><em aria-hidden="true">km</em></span><small className="shipping-field-hint">Từ 0,5 đến 20 km quanh cửa hàng.</small></label><label className="shipping-field"><span className="shipping-field-label">Phí giao hàng</span><span className="shipping-input"><input name="delivery_fee_vnd" type="number" min="0" step="1000" required defaultValue={Number(store.delivery_fee_vnd)} /><em aria-hidden="true">₫</em></span><small className="shipping-field-hint">Nhập 0 để miễn phí giao hàng.</small></label><label className="shipping-field"><span className="shipping-field-label">Giao khi đơn từ</span><span className="shipping-input"><input name="delivery_min_order_vnd" type="number" min="0" step="1000" defaultValue={deliveryMinimum} placeholder="0" /><em aria-hidden="true">₫</em></span><small className="shipping-field-hint">Tính trên tiền món, chưa trừ khuyến mãi. Nhập 0 nếu đơn nào cũng giao.</small></label></div><div className="shipping-delivery-info" role="note"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg><p>Bán kính được tính theo đường chim bay từ tọa độ cửa hàng. Hãy <Link href="/dashboard/store">lưu tọa độ cửa hàng</Link> trước khi bật giao hàng.</p></div><div className="shipping-delivery-actions"><button className="shipping-primary" type="submit">Lưu cài đặt giao hàng</button></div></form> : <div className="shipping-delivery-summary"><p>{!pickupEnabled ? "Cửa hàng chỉ giao tận nơi, không nhận tại quán." : store.delivery_enabled ? "Khách có thể nhận tại cửa hàng hoặc chọn giao tận nơi." : "Khách hiện chỉ có thể đến lấy hàng tại cửa hàng."}</p><dl><div><dt>Bán kính phục vụ</dt><dd>{Number(store.delivery_radius_m) / 1000} km</dd></div><div><dt>Phí giao hàng</dt><dd>{Number(store.delivery_fee_vnd).toLocaleString("vi-VN")}₫</dd></div><div><dt>Giao khi đơn từ</dt><dd>{deliveryMinimum > 0 ? `${deliveryMinimum.toLocaleString("vi-VN")}₫` : "Không giới hạn"}</dd></div></dl><p className="shipping-note">Chỉ chủ cửa hàng mới có thể thay đổi cài đặt này.</p></div>}</section>{ghn && <><section className="shipping-card"><div className="shipping-card-heading"><div><span className="shipping-kicker">DỊCH VỤ VẬN CHUYỂN</span><h2>Giao Hàng Nhanh <small>GHN</small></h2><p>Kết nối cửa hàng GHN của bạn trên môi trường thử nghiệm.</p></div><span className={connection ? "shipping-status connected" : "shipping-status"}>{connection ? "Đã kết nối thử nghiệm" : "Chưa kết nối"}</span></div><div className="shipping-notice"><b>GHN Staging</b><p>Dùng thông tin người nhận thử nghiệm khi tạo vận đơn.</p></div>{membership.role !== "owner" ? <p className="shipping-note">Chỉ chủ cửa hàng có thể quản lý thông tin kết nối GHN.</p> : unavailable ? <p className="shipping-error" role="alert">Chưa tải được cấu hình GHN. Hãy kiểm tra cấu hình máy chủ và cập nhật cơ sở dữ liệu.</p> : <GhnConnectionForm storeId={store.id} connection={connection} />}</section>{packagingAvailable && <PackagingProfiles storeId={store.id} profiles={packaging} />}</>}</main>;
+  const owner = membership.role === "owner";
+  const radiusKm = Number(store.delivery_radius_m) / 1000;
+  return <main className="admin-content ui-page">
+    <header className="ui-page-head">
+      <div>
+        <h1>Vận chuyển</h1>
+        <p className="ui-page-meta">Cách khách nhận món: đến lấy tại quán hoặc quán tự giao tận nơi.</p>
+      </div>
+      {ghn && <div className="ui-page-actions"><Link className="ui-btn" href="/dashboard/shipping/simulation">Mô phỏng quy trình GHN</Link></div>}
+    </header>
+    <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
+    {ghn && membership.role === "owner" && <Suspense fallback={<section className="shipping-card" role="status">Đang tải tài khoản vận chuyển…</section>}><AccountConfiguration /></Suspense>}
+    <section className="ui-card">
+      <div className="ui-card-head">
+        <div><h2>Giao hàng của cửa hàng</h2><p>Quán tự giao đơn trong khu vực phục vụ.</p></div>
+        <span className={`ui-badge${store.delivery_enabled ? " ui-badge-success" : ""}`}>{store.delivery_enabled ? "Đang giao tận nơi" : "Chưa giao tận nơi"}</span>
+      </div>
+      {owner ? <form action={updateStoreDeliverySettings}>
+        <input type="hidden" name="__active_store_id" value={store.id} />
+        <fieldset className="shipping-modes">
+          <legend>Hình thức nhận hàng</legend>
+          <div className="ui-form-grid">
+            <label className="ui-switch"><input type="checkbox" name="pickup_enabled" defaultChecked={pickupEnabled} /><i aria-hidden="true" /><span>Nhận tại cửa hàng<small>Khách đặt trước rồi đến lấy.</small></span></label>
+            <label className="ui-switch"><input type="checkbox" name="delivery_enabled" defaultChecked={store.delivery_enabled} /><i aria-hidden="true" /><span>Giao tận nơi<small>Quán tự giao trong bán kính bên dưới.</small></span></label>
+          </div>
+          <p className="ui-hint">Bật ít nhất một hình thức. Quán chỉ giao hàng thì tắt &ldquo;Nhận tại cửa hàng&rdquo;.</p>
+        </fieldset>
+        <div className="shipping-delivery-fields">
+          <label className="ui-field"><span className="ui-required">Bán kính giao hàng</span>
+            <span className="ui-group"><input name="delivery_radius_km" type="number" step="0.5" min="0.5" max="20" required defaultValue={radiusKm} /><span>km</span></span>
+            <small className="ui-hint">Từ 0,5 đến 20 km quanh cửa hàng.</small>
+          </label>
+          <label className="ui-field"><span className="ui-required">Phí giao hàng</span>
+            <span className="ui-group"><input name="delivery_fee_vnd" type="number" min="0" step="1000" required defaultValue={Number(store.delivery_fee_vnd)} /><span>đ</span></span>
+            <small className="ui-hint">Nhập 0 để miễn phí giao hàng.</small>
+          </label>
+          <label className="ui-field">Giao khi đơn từ
+            <span className="ui-group"><input name="delivery_min_order_vnd" type="number" min="0" step="1000" defaultValue={deliveryMinimum} placeholder="0" /><span>đ</span></span>
+            <small className="ui-hint">Tính trên tiền món, chưa trừ khuyến mãi. Nhập 0 nếu đơn nào cũng giao.</small>
+          </label>
+        </div>
+        <div className="ui-alert ui-alert-info" role="note"><SidebarIcon name="pin" /><p>Bán kính tính theo đường chim bay từ vị trí cửa hàng. Hãy <Link href="/dashboard/store#store-location">ghim vị trí cửa hàng</Link> trước khi bật giao tận nơi.</p></div>
+        <div className="ui-form-actions shipping-save"><button className="ui-btn ui-btn-primary" type="submit">Lưu cài đặt giao hàng</button></div>
+      </form> : <>
+        <p className="shipping-summary-text">{!pickupEnabled ? "Cửa hàng chỉ giao tận nơi, không nhận tại quán." : store.delivery_enabled ? "Khách nhận tại cửa hàng hoặc chọn giao tận nơi." : "Khách hiện chỉ đến lấy món tại cửa hàng."}</p>
+        <dl className="shipping-summary">
+          <div><dt>Bán kính phục vụ</dt><dd>{radiusKm.toLocaleString("vi-VN")} km</dd></div>
+          <div><dt>Phí giao hàng</dt><dd>{Number(store.delivery_fee_vnd).toLocaleString("vi-VN")}đ</dd></div>
+          <div><dt>Giao khi đơn từ</dt><dd>{deliveryMinimum > 0 ? `${deliveryMinimum.toLocaleString("vi-VN")}đ` : "Không giới hạn"}</dd></div>
+        </dl>
+        <p className="ui-note">Chỉ chủ cửa hàng mới thay đổi được cài đặt này.</p>
+      </>}
+    </section>
+    {ghn && <><section className="shipping-card"><div className="shipping-card-heading"><div><span className="shipping-kicker">DỊCH VỤ VẬN CHUYỂN</span><h2>Giao Hàng Nhanh <small>GHN</small></h2><p>Kết nối cửa hàng GHN của bạn trên môi trường thử nghiệm.</p></div><span className={connection ? "shipping-status connected" : "shipping-status"}>{connection ? "Đã kết nối thử nghiệm" : "Chưa kết nối"}</span></div><div className="shipping-notice"><b>GHN Staging</b><p>Dùng thông tin người nhận thử nghiệm khi tạo vận đơn.</p></div>{membership.role !== "owner" ? <p className="shipping-note">Chỉ chủ cửa hàng có thể quản lý thông tin kết nối GHN.</p> : unavailable ? <p className="shipping-error" role="alert">Chưa tải được cấu hình GHN. Hãy kiểm tra cấu hình máy chủ và cập nhật cơ sở dữ liệu.</p> : <GhnConnectionForm storeId={store.id} connection={connection} />}</section>{packagingAvailable && <PackagingProfiles storeId={store.id} profiles={packaging} />}</>}
+  </main>;
 }

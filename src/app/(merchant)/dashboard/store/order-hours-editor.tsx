@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import { MAX_ORDER_WINDOWS, dayWindows, formatOrderHour, validateDayWindows, type OrderHours, type OrderWindow } from "@/lib/store-order-hours";
 
 type TimeWindow = { opens: string; closes: string };
@@ -43,15 +44,13 @@ export default function OrderHoursEditor({ hours }: { hours: OrderHours | null }
 
   return (
     <div className="order-hours-editor">
-      <label className="merchant-hours-checkbox">
+      <label className="ui-switch">
         <input type="checkbox" name="schedule_enabled" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />
-        Áp dụng lịch nhận đơn
-      </label>
-      <p className="dashboard-help">
-        {enabled
+        <i aria-hidden="true" />
+        <span>Áp dụng lịch nhận đơn<small>{enabled
           ? "Ngoài các khung giờ này, khách xem được thực đơn nhưng không đặt được món. Quán nghỉ trưa thì thêm khung giờ thứ hai."
-          : "Đang tắt: quán nhận đơn cả ngày (vẫn có thể tạm ngưng bằng công tắc Nhận đơn online ở trang Tổng quan)."}
-      </p>
+          : "Đang tắt: quán nhận đơn cả ngày (vẫn có thể tạm ngưng bằng công tắc Nhận đơn online ở trang Tổng quan)."}</small></span>
+      </label>
       {/* Shown only while the schedule is on; the entered days stay in state if it is switched off and on again. */}
       {enabled && <fieldset className="order-hours-week">
         <legend className="sr-only">Lịch nhận đơn trong tuần</legend>
@@ -68,23 +67,23 @@ export default function OrderHoursEditor({ hours }: { hours: OrderHours | null }
                 <div className="order-hours-windows">
                   {entry.windows.map((window, index) => (
                     <div className="order-hours-window" key={index}>
-                      <input type="time" required aria-label={`${label}, khung ${index + 1}, mở lúc`} name={`opens_${day}_${index}`} value={window.opens} onChange={(event) => setWindow(day, index, { opens: event.target.value })} />
+                      <input type="time" required className="ui-input" aria-label={`${label}, khung ${index + 1}, mở lúc`} name={`opens_${day}_${index}`} value={window.opens} onChange={(event) => setWindow(day, index, { opens: event.target.value })} />
                       <span aria-hidden="true">–</span>
-                      <input type="time" required aria-label={`${label}, khung ${index + 1}, đóng lúc`} name={`closes_${day}_${index}`} value={window.closes} onChange={(event) => setWindow(day, index, { closes: event.target.value })} />
-                      {toMinutes(window.closes) < toMinutes(window.opens) && <small>qua đêm</small>}
+                      <input type="time" required className="ui-input" aria-label={`${label}, khung ${index + 1}, đóng lúc`} name={`closes_${day}_${index}`} value={window.closes} onChange={(event) => setWindow(day, index, { closes: event.target.value })} />
+                      {toMinutes(window.closes) < toMinutes(window.opens) && <span className="ui-badge">Qua đêm</span>}
                       {entry.windows.length > 1 && (
-                        <button type="button" className="order-hours-remove" aria-label={`Xóa khung ${index + 1} của ${label}`}
-                          onClick={() => update(day, (current) => ({ ...current, windows: current.windows.filter((_, i) => i !== index) }))}>×</button>
+                        <button type="button" className="ui-btn ui-btn-ghost ui-btn-icon" aria-label={`Xóa khung ${index + 1} của ${label}`}
+                          onClick={() => update(day, (current) => ({ ...current, windows: current.windows.filter((_, i) => i !== index) }))}><SidebarIcon name="close" /></button>
                       )}
                     </div>
                   ))}
                   <div className="order-hours-actions">
                     {entry.windows.length < MAX_ORDER_WINDOWS && (
-                      <button type="button" onClick={() => update(day, (current) => ({ ...current, windows: [...current.windows, { opens: "17:00", closes: "21:00" }] }))}>+ Thêm khung giờ</button>
+                      <button type="button" className="ui-link" onClick={() => update(day, (current) => ({ ...current, windows: [...current.windows, { opens: "17:00", closes: "21:00" }] }))}>Thêm khung giờ</button>
                     )}
-                    <button type="button" onClick={() => copyToAll(day)}>Áp dụng cho tất cả các ngày</button>
+                    <button type="button" className="ui-link" onClick={() => copyToAll(day)}>Áp dụng cho tất cả các ngày</button>
                   </div>
-                  {problem && <p className="order-hours-problem" role="alert">{problem}</p>}
+                  {problem && <p className="ui-error" role="alert">{problem}</p>}
                 </div>
               ) : <span className="order-hours-closed">Nghỉ, không nhận đơn</span>}
             </div>

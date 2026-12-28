@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import { getAppOrigin, tableOrderUrl } from "@/lib/app-origin";
 import { deleteStoreTable, rotateStoreTableQr, saveStoreTable } from "../actions";
 import { dashboardMessages, getStoreMode, requireDashboardPage } from "../data";
 import AddTableDialog, { EditTableDialog } from "./add-table-dialog";
-import TableQr, { ConfirmButton } from "./table-qr";
+import TableQr from "./table-qr";
 import "./tables.css";
 
 export const metadata: Metadata = { title: "Bàn & mã QR | Quản lý cửa hàng" };
@@ -32,60 +34,57 @@ export default async function StoreTablesPage({ searchParams }: { searchParams: 
   const owner = membership.role === "owner";
   const message = query.message ? dashboardMessages[query.message] : undefined;
   const loadError = tablesResult.error;
-  // Missing column / table (migration not run) versus any other failure (permissions, network).
-  const migrationMissing = Boolean(loadError && ["42703", "42P01", "PGRST204", "PGRST205"].includes(loadError.code));
   const tables = (tablesResult.data ?? []) as StoreTable[];
   const nextSortOrder = tables.reduce((highest, table) => Math.max(highest, table.sort_order), 0) + 1;
 
   return (
-    <main className="admin-content tables-page">
-      <div className="dashboard-kicker">GỌI MÓN TẠI BÀN</div>
-      <h1 className="admin-page-title">Bàn &amp; mã QR</h1>
+    <main className="admin-content ui-page">
+      <header className="ui-page-head">
+        <div>
+          <h1>Bàn &amp; mã QR</h1>
+          <p className="ui-page-meta">Khách quét mã trên bàn để xem thực đơn và gọi món. Bật hoặc tắt gọi món tại bàn ở trang Tổng quan.</p>
+        </div>
+        {!loadError && <div className="ui-page-actions">
+          {tables.some((table) => table.is_active) && <Link className="ui-btn" href="/dashboard/tables/print"><SidebarIcon name="print" />In tất cả mã QR</Link>}
+          {owner && <AddTableDialog action={saveStoreTable} nextSortOrder={nextSortOrder} />}
+        </div>}
+      </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
       {loadError ? (
-        <p className="tables-alert" role="alert">{migrationMissing
-          ? "Chưa tải được dữ liệu bàn. Hãy chạy các migration 202612020001, 202612020002 và 202612020003 (gọi món tại bàn) rồi tải lại trang."
-          : "Chưa tải được dữ liệu bàn. Hãy tải lại trang; nếu vẫn lỗi, hãy liên hệ hỗ trợ."}</p>
+        <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được danh sách bàn. Hãy tải lại trang; nếu vẫn lỗi, hãy liên hệ GrowDesk.</p>
       ) : <>
-        <section className="tables-card">
-          <div className="tables-list-heading">
-            <h2>Danh sách bàn <small>{tables.length} bàn</small></h2>
-            <div className="tables-list-actions">
-              {tables.some((table) => table.is_active) && <Link className="tables-button" href="/dashboard/tables/print">In tất cả mã QR</Link>}
-              {owner && <AddTableDialog action={saveStoreTable} nextSortOrder={nextSortOrder} />}
-            </div>
-          </div>
+        {!origin && <p className="ui-alert ui-alert-danger" role="alert">Chưa tạo được địa chỉ cho mã QR. Đừng in mã lúc này, hãy liên hệ GrowDesk.</p>}
+        <section className="ui-card">
+          <div className="ui-card-head"><h2>Danh sách bàn</h2><span>{tables.length} bàn</span></div>
           {tables.length === 0
-            ? <p className="tables-empty">{owner ? "Chưa có bàn nào. Bấm “+ Thêm bàn” để tạo bàn và mã QR." : "Chưa có bàn nào. Chủ cửa hàng cần thêm bàn trước."}</p>
+            ? <div className="ui-empty"><b>Chưa có bàn nào</b><p>{owner ? "Bấm “Thêm bàn” để tạo bàn và mã QR đầu tiên." : "Chủ cửa hàng cần thêm bàn trước."}</p></div>
             : <ul className="tables-grid">
               {tables.map((table) => {
                 const url = tableOrderUrl(origin, table.qr_token);
                 return <li key={table.id} className="table-tile" data-active={table.is_active}>
                   <div className="table-tile-qr"><TableQr url={url} size={132} label={`Mã QR gọi món ${table.name}`} /></div>
                   <div className="table-tile-body">
-                    <strong>{table.name}</strong>
-                    <span>{table.area || "Chưa ghi khu vực"}</span>
-                    <span className={table.is_active ? "table-tile-status" : "table-tile-status is-off"}>{table.is_active ? "Đang mở" : "Đã tắt"}</span>
+                    <div><strong>{table.name}</strong><small>{table.area || "Chưa ghi khu vực"}</small></div>
+                    <span className={`ui-badge${table.is_active ? " ui-badge-success" : ""}`}>{table.is_active ? "Đang mở" : "Đã tắt"}</span>
                   </div>
                   <div className="table-tile-actions">
-                    {table.is_active && <Link className="tables-link" href={`/dashboard/tables/print?table=${table.id}`}>In mã</Link>}
-                    {table.is_active && <a className="tables-link" href={url} target="_blank" rel="noopener">Xem trang khách ↗</a>}
+                    {table.is_active && <Link className="ui-btn ui-btn-sm" href={`/dashboard/tables/print?table=${table.id}`} aria-label={`In mã QR ${table.name}`}>In mã</Link>}
                     {owner && <EditTableDialog action={saveStoreTable} table={table} dangerActions={<>
                       <form action={rotateStoreTableQr}>
                         <input type="hidden" name="table_id" value={table.id} />
-                        <ConfirmButton className="tables-link" message={`Tạo mã QR mới cho ${table.name}? Mã đang in trên bàn sẽ không dùng được nữa.`}>Tạo mã QR mới</ConfirmButton>
+                        <ConfirmSubmit className="ui-btn ui-btn-sm" message={`Tạo mã QR mới cho ${table.name}? Mã đang in trên bàn sẽ không dùng được nữa.`}>Tạo mã QR mới</ConfirmSubmit>
                       </form>
                       <form action={deleteStoreTable}>
                         <input type="hidden" name="table_id" value={table.id} />
-                        <ConfirmButton className="tables-link is-danger" message={`Xóa ${table.name}? Bàn đã có đơn sẽ không xóa được, khi đó hãy tắt bàn.`}>Xóa bàn</ConfirmButton>
+                        <ConfirmSubmit className="ui-btn ui-btn-sm ui-btn-danger-quiet" danger message={`Xóa ${table.name}? Bàn đã có đơn sẽ không xóa được, khi đó hãy tắt bàn.`}>Xóa bàn</ConfirmSubmit>
                       </form>
                     </>} />}
+                    {table.is_active && <a className="ui-link" href={url} target="_blank" rel="noopener">Xem trang khách</a>}
                   </div>
                 </li>;
               })}
             </ul>}
-          {!origin && <p className="tables-alert" role="alert">Chưa xác định được địa chỉ của ứng dụng. Hãy đặt NEXT_PUBLIC_APP_URL để mã QR mở đúng trang.</p>}
         </section>
       </>}
     </main>
