@@ -90,16 +90,19 @@ begin
   begin perform public.guest_cancel_order('RA-C1', '0901000005', 'Đặt nhầm món rồi', 'NGUYEN VAN C', '0123456789', 'VCB'); exception when sqlstate '22023' then refused := true; get stacked diagnostics msg = message_text; end;
   if not refused or msg <> 'cancellation unavailable' then raise exception '2: confirmed %', msg; end if;
 
-  -- 3. The store rejected r1: the guest gives the account with the right phone only, and may correct it.
+  -- 3. The store rejected r1: the guest gives the account with the right phone only, once (202612280001).
   refused := false;
   begin perform public.guest_submit_refund_account('RA-R1', '0909999999', 'TRAN THI D', '9876543210', 'MB'); exception when sqlstate 'P0002' then refused := true; end;
   if not refused then raise exception '3: wrong phone accepted'; end if;
   result := public.guest_submit_refund_account('ra-r1', '0901000004', 'TRAN THI D', '9876543210', 'MB');
   if result ->> 'account_last4' <> '3210' or result ? 'account_number' then raise exception '3: result %', result; end if;
-  perform public.guest_submit_refund_account('RA-R1', '0901000004', 'TRAN THI DUNG', '98765432109', 'TCB');
+  refused := false;
+  begin perform public.guest_submit_refund_account('RA-R1', '0901000004', 'TRAN THI DUNG', '98765432109', 'TCB');
+  exception when sqlstate '55000' then refused := true; get stacked diagnostics msg = message_text; end;
+  if not refused or msg <> 'refund account locked' then raise exception '3: second account accepted %', msg; end if;
   select * into acc from public.order_refund_accounts where order_id = r1;
-  if acc.holder_name <> 'TRAN THI DUNG' or acc.account_number <> '98765432109' or acc.account_last4 <> '2109' or acc.bank_code <> 'TCB' then
-    raise exception '3: corrected %', row_to_json(acc); end if;
+  if acc.holder_name <> 'TRAN THI D' or acc.account_number <> '9876543210' or acc.account_last4 <> '3210' or acc.bank_code <> 'MB' then
+    raise exception '3: first account changed %', row_to_json(acc); end if;
   -- Orders not waiting for a refund refuse it: still pending, confirmed, cash.
   for msg in select unnest(array['RA-C1:0901000005', 'RA-P2:0901000002']) loop
     refused := false;
@@ -109,13 +112,13 @@ begin
   end loop;
   -- The guest sees only the last 4 digits.
   result := public.guest_refund_account('RA-R1', '0901000004');
-  if result ->> 'account_last4' <> '2109' or result ? 'account_number' or result ->> 'bank_code' <> 'TCB' then raise exception '3: guest view %', result; end if;
+  if result ->> 'account_last4' <> '3210' or result ? 'account_number' or result ->> 'bank_code' <> 'MB' then raise exception '3: guest view %', result; end if;
   if public.guest_refund_account('RA-R1', '0900000000') is not null then raise exception '3: wrong phone sees the account'; end if;
 
   -- 4. The owner sees the full number while due; the manager only the last 4.
   perform set_config('request.jwt.claims', jsonb_build_object('sub', owner, 'session_id', '68000000-0000-4000-8000-000000000001', 'role', 'authenticated')::text, true);
   if (select r.account_number from public.store_refunds(store, false) r where r.public_code = 'RA-P1') <> '0123456789'
-    or (select r.account_holder || '/' || r.account_bank_code from public.store_refunds(store, false) r where r.public_code = 'RA-R1') <> 'TRAN THI DUNG/TCB' then
+    or (select r.account_holder || '/' || r.account_bank_code from public.store_refunds(store, false) r where r.public_code = 'RA-R1') <> 'TRAN THI D/MB' then
     raise exception '4: owner view'; end if;
   perform set_config('request.jwt.claims', jsonb_build_object('sub', manager, 'session_id', '68000000-0000-4000-8000-000000000002', 'role', 'authenticated')::text, true);
   select count(*) into n from public.store_refunds(store, false) r where r.account_number is null and r.account_last4 is not null;
@@ -128,12 +131,12 @@ begin
   insert into storage.objects (bucket_id, name) values ('store-refund-receipts', store || '/00000000-0000-4000-8000-0000000000aa.webp');
   perform public.store_record_order_refund(store, r1, 'FT999', null, store || '/00000000-0000-4000-8000-0000000000aa.webp');
   select * into acc from public.order_refund_accounts where order_id = r1;
-  if acc.account_number is not null or acc.account_last4 <> '2109' or acc.holder_name <> 'TRAN THI DUNG' then raise exception '5: after refund %', row_to_json(acc); end if;
+  if acc.account_number is not null or acc.account_last4 <> '3210' or acc.holder_name <> 'TRAN THI D' then raise exception '5: after refund %', row_to_json(acc); end if;
   if (select account_number from public.order_refund_accounts where order_id = p1) is null then raise exception '5: other order masked'; end if;
   refused := false;
   begin perform public.guest_submit_refund_account('RA-R1', '0901000004', 'TRAN THI DUNG', '1111111111', 'TCB'); exception when sqlstate '22023' then refused := true; end;
   if not refused then raise exception '5: changed after refund'; end if;
-  if (select r.account_last4 || '/' || coalesce(r.account_number, '-') from public.store_refunds(store, true, today, today) r where r.public_code = 'RA-R1') <> '2109/-' then
+  if (select r.account_last4 || '/' || coalesce(r.account_number, '-') from public.store_refunds(store, true, today, today) r where r.public_code = 'RA-R1') <> '3210/-' then
     raise exception '5: done row'; end if;
 
   raise notice 'refund_account: all checks passed';

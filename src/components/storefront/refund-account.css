@@ -23,7 +23,7 @@
 .refund-acc-saved > span { color: var(--storefront-muted, #64748b); font-size: 12.5px; font-weight: 600; }
 .refund-acc-saved > b { font-size: 15px; letter-spacing: .02em; }
 .refund-acc-saved > small { color: var(--storefront-muted, #64748b); font-size: 13.5px; }
-.refund-acc-saved button { justify-self: start; min-height: 36px; margin-top: 8px; padding: 0 12px; font-size: 13.5px; }
+.refund-acc-saved > p { margin: 6px 0 0; color: var(--storefront-muted, #64748b); font-size: 13.5px; }
 
 /* The cancel dialog scrolls when the account fields make it taller than a phone screen. */
 .sf-cancel-dialog { max-height: calc(100dvh - 32px); overflow-y: auto; }

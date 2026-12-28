@@ -51,18 +51,18 @@ export function readRefundAccount(formData: FormData): { value: RefundAccountInp
 export function refundAccountFailure(message: string) {
   if (message.includes("invalid refund account")) return "Thông tin tài khoản chưa hợp lệ. Hãy kiểm tra tên, số tài khoản và ngân hàng.";
   if (message.includes("refund account required")) return "Đơn đã chuyển khoản: hãy nhập tài khoản để cửa hàng hoàn tiền.";
+  if (message.includes("refund account locked")) return "Cửa hàng đã nhận tài khoản của bạn. Muốn đổi tài khoản, hãy gọi cửa hàng.";
   if (message.includes("refund account unavailable")) return "Đơn này không còn chờ hoàn tiền. Hãy tải lại trang.";
   return "Chưa gửi được thông tin. Hãy thử lại.";
 }
 
 /**
  * Refund of a cancelled, paid transfer order (orderRefundStatus): the account the guest gave, masked, or the
- * form to give it (an order the store cancelled) or correct it, until the owner records the refund.
+ * form to give it (an order the store cancelled). Given once: to change it the guest calls the store (202612280001).
  */
 export default function RefundAccountBox({ code, phone, refunded }: { code: string; phone: string; refunded: boolean }) {
   const supabase = useMemo(() => createClient(), []);
   const [saved, setSaved] = useState<SavedRefundAccount | null | undefined>(undefined);
-  const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -86,7 +86,6 @@ export default function RefundAccountBox({ code, phone, refunded }: { code: stri
       });
       if (saveError) { setError(refundAccountFailure(saveError.message)); return; }
       setSaved(data as SavedRefundAccount);
-      setEditing(false);
     } catch {
       setError("Chưa gửi được thông tin. Hãy kiểm tra kết nối rồi thử lại.");
     } finally {
@@ -95,25 +94,24 @@ export default function RefundAccountBox({ code, phone, refunded }: { code: stri
   }
 
   if (saved === undefined) return null;
-  if (saved && !editing) {
+  if (saved) {
     return (
       <div className="refund-acc-saved">
         <span>{refunded ? "Tài khoản đã nhận hoàn tiền" : "Tài khoản nhận hoàn tiền đã gửi cửa hàng"}</span>
         <b>{saved.holder_name}</b>
         <small>{bankShortName(saved.bank_code)} · {maskedAccount(saved.account_last4)}</small>
-        {!refunded && <button type="button" onClick={() => setEditing(true)}>Sửa thông tin</button>}
+        {!refunded && <p>Muốn đổi tài khoản, hãy gọi cửa hàng.</p>}
       </div>
     );
   }
   if (refunded) return null;
   return (
     <form className="refund-acc-form" onSubmit={submit}>
-      <b>{saved ? "Sửa tài khoản nhận hoàn tiền" : "Nhập tài khoản để nhận lại tiền"}</b>
-      <p>Cửa hàng sẽ chuyển trả tiền vào tài khoản này. Chỉ chủ cửa hàng xem được số tài khoản đầy đủ.</p>
-      <RefundAccountFields initial={saved ? { holder: saved.holder_name, bank: saved.bank_code } : undefined} />
+      <b>Nhập tài khoản để nhận lại tiền</b>
+      <p>Cửa hàng sẽ chuyển trả tiền vào tài khoản này. Chỉ chủ cửa hàng xem được số tài khoản đầy đủ. Đã gửi thì không sửa được nữa, hãy kiểm tra kỹ.</p>
+      <RefundAccountFields />
       {error && <p className="order-error" role="alert">{error}</p>}
       <div className="refund-acc-actions">
-        {saved && <button type="button" onClick={() => { setEditing(false); setError(""); }}>Hủy</button>}
         <button type="submit" className="is-primary" disabled={sending}>{sending ? "Đang gửi…" : "Gửi cho cửa hàng"}</button>
       </div>
     </form>
