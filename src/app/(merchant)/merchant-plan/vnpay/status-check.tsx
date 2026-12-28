@@ -39,7 +39,7 @@ export default function VnpayStatusCheck({ txnRef }: { txnRef: string }) {
     <div className="merchant-plan-vnpay-check" aria-live="polite">
       <p>{busy ? "Đang kiểm tra với VNPay…" : result?.message ?? "Đang kiểm tra với VNPay…"}</p>
       {!busy && result && result.state !== "approved" && (
-        <button type="button" className="secondary-submit" onClick={() => void check()}>Kiểm tra với VNPay</button>
+        <button type="button" className="ui-btn ui-btn-sm" onClick={() => void check()}>Kiểm tra với VNPay</button>
       )}
     </div>
   );

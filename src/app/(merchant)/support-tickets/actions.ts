@@ -9,13 +9,14 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function base(form: FormData) { return form.get("context") === "admin" ? "/admin/tickets" : "/dashboard/tickets"; }
 function text(form: FormData, key: string) { return String(form.get(key) ?? "").trim(); }
 
-export async function createTicket(form: FormData) {
+/** Opens a ticket and goes to it. A failure comes back to the dialog, so nothing typed is lost. */
+export async function createTicket(_previous: { error?: string }, form: FormData): Promise<{ error?: string }> {
   const supabase = await createClient();
   const target = base(form);
   const store = text(form, "store_id");
-  if (!uuid.test(store)) redirect(`${target}?message=invalid`);
+  if (!uuid.test(store)) return { error: "Hãy chọn cửa hàng." };
   const { data, error } = await supabase.rpc("create_support_ticket", { target_store: store, title: text(form, "subject"), kind: text(form, "category"), message: text(form, "body") });
-  if (error || !data) redirect(`${target}?message=failed`);
+  if (error || !data) return { error: "Chưa gửi được yêu cầu. Hãy kiểm tra tiêu đề (từ 3 ký tự) và nội dung rồi thử lại." };
   revalidatePath(target);
   redirect(`${target}/${data}`);
 }

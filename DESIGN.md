@@ -532,6 +532,8 @@ Trang mới và trang được chuyển đổi dùng các class và component n�
 - **Màu nhãn:** cam là đang chờ quán, xanh dương là đang xử lý, xanh lá là xong, đỏ là hủy hoặc lỗi. Cách nhận món và cách trả tiền không phải trạng thái nên dùng nhãn xám.
 - **Công tắc** bật dùng màu chính. Trong form dùng `.ui-switch`: cả dòng là nhãn của ô chọn, câu giải thích nằm trong `<small>`.
 - **Chọn một trong hai, ba cách trong form** `.ui-segmented.is-radio` (nút radio thật). **Số dòng của bộ lọc** `.ui-count`.
+- **Biểu tượng của một dòng** (thông báo, thiết bị, mục cài đặt) `.ui-icon`: 20px, màu xám, không có ô nền màu. **Nút quay lại** đứng trên tiêu đề: `.ui-btn.ui-btn-ghost.ui-btn-sm.ui-back` với mũi tên trái và tên trang cha, không dùng đường dẫn nhiều cấp.
+- **Trang tài khoản** dùng chung `dashboard/account/account.css` (tiền tố `ac-`). **Trang Gói dịch vụ** nằm ngoài khung quản lý nhưng dùng cùng các lớp `ui-*`; các bước mua gói là `plan-steps.tsx`.
 - **Ảnh chữ cái của người** `components/ui/initial-avatar.tsx` (chữ đầu của tên gọi). **Thanh tỉ lệ** `.ui-bar`, luôn có con số bên cạnh.
 - **Bảng trên màn hình hẹp**: bảng danh sách chính đổi thành từng khối chữ, đo theo bề rộng thẻ (`@container`) vì thanh bên chiếm 250px.
 

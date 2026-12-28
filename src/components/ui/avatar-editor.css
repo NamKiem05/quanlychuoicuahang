@@ -1,15 +1,6 @@
 .avatar-editor { display: grid; justify-items: center; align-content: start; gap: 8px; flex: none; }
 .avatar-editor-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.avatar-editor-button {
-  min-height: 30px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 999px;
-  background: #fff; color: #0f172a; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
-}
-.avatar-editor-button:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
-.avatar-editor-button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-.avatar-editor-button:disabled { cursor: progress; opacity: .7; }
-.avatar-editor-button.is-quiet { border-color: transparent; background: transparent; color: #b91c1c; }
-.avatar-editor-button.is-quiet:hover:not(:disabled) { background: #fef2f2; border-color: transparent; }
-.avatar-editor-error { max-width: 220px; margin: 0; color: #b91c1c; font-size: 13px; text-align: center; }
+.avatar-editor-error { max-width: 220px; margin: 0; color: var(--ui-danger); font-size: 13px; font-weight: 400; text-align: center; }
 .avatar-editor.is-inline { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; column-gap: 14px; row-gap: 6px; }
 .avatar-editor.is-inline .avatar-editor-actions { justify-content: flex-start; }
 .avatar-editor.is-inline .avatar-editor-error { grid-column: 1 / -1; max-width: none; text-align: left; }

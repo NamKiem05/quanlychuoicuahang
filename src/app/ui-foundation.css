@@ -106,6 +106,8 @@
 body:has(.merchant-dashboard-shell) { font-family: var(--font-inter), system-ui, "Segoe UI", "Noto Sans", Arial, sans-serif; }
 body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "Noto Sans", Arial, sans-serif; }
 
+/* The plan pages stand outside the dashboard shell but belong to it. */
+body:has(.merchant-plan-page, .vnpay-result-page) { font-family: var(--font-inter), system-ui, "Segoe UI", "Noto Sans", Arial, sans-serif; }
 /* ---- Page head ---------------------------------------------------------
    One title, an optional line under it, actions on the right with at most one primary. */
 .ui-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ui-space-4) var(--ui-space-6); margin: 0 0 var(--ui-space-5); }
@@ -161,7 +163,7 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 .ui-btn[aria-busy="true"] { cursor: progress; }
 .ui-btn svg { width: 16px; height: 16px; flex: none; color: inherit; opacity: 1; }
 /* SidebarIcon outside the sidebar: globals.css paints it for the dark sidebar. */
-.merchant-dashboard-shell.admin-platform-shell .ui-btn .admin-sidebar-icon { color: inherit; }
+.admin-platform-shell.admin-platform-shell .ui-btn .admin-sidebar-icon { color: inherit; }
 .ui-btn-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); }
 .ui-btn-primary:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
 .ui-btn-outline { border-color: var(--ui-primary); background: transparent; color: var(--ui-primary); }
@@ -183,6 +185,12 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 .ui-link:disabled { color: var(--ui-muted); text-decoration: none; }
 .ui-money { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* An icon that stands for a row (a notice, a device, a setting). */
+.ui-icon { display: inline-grid; flex: none; place-items: center; width: 20px; height: 20px; color: var(--ui-text-3); }
+.ui-icon svg { width: 20px; height: 20px; }
+.admin-platform-shell.admin-platform-shell .ui-icon .admin-sidebar-icon { color: inherit; }
+/* Way back above a page title. */
+.ui-back { justify-self: start; margin-left: calc(-1 * var(--ui-space-3)); }
 /* ---- Fields ------------------------------------------------------------ */
 .ui-field { display: grid; align-content: start; gap: 6px; min-width: 0; color: var(--ui-text); font-size: var(--ui-font-sm); font-weight: var(--ui-weight-semibold); }
 .ui-field-required::after, .ui-required::after { content: " *"; color: var(--ui-danger); }
@@ -356,7 +364,7 @@ main:has(> .ui-period .ui-link-pending[data-pending]) > .ui-period ~ * { opacity
 .ui-badge-info { background: var(--ui-info-soft); color: var(--ui-info); }
 .ui-alert { display: flex; gap: var(--ui-space-2); padding: 10px var(--ui-space-3); border: 1px solid currentColor; border-radius: var(--ui-radius-sm); font-size: var(--ui-font-sm); line-height: 1.5; }
 .ui-alert > p { margin: 0; }
-.merchant-dashboard-shell.admin-platform-shell .ui-alert > .admin-sidebar-icon { flex: none; color: inherit; }
+.admin-platform-shell.admin-platform-shell .ui-alert > .admin-sidebar-icon { flex: none; color: inherit; }
 .ui-alert-success { border-color: #b9dcc7; background: var(--ui-success-soft); color: var(--ui-success); }
 .ui-alert-warning { border-color: #f0d3a2; background: var(--ui-warning-soft); color: var(--ui-warning); }
 .ui-alert-danger { border-color: #f0bdb8; background: var(--ui-danger-soft); color: var(--ui-danger); }

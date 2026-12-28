@@ -3,7 +3,7 @@ import { maxTicketAttachmentBytes } from "./limits";
 
 /** File field that refuses a file over 4 MB in the browser, so the form is not sent and rejected by the host. */
 export default function AttachmentInput() {
-  return <input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain" required
+  return <input className="ui-input" type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain" required
     onChange={(event) => {
       const input = event.currentTarget;
       const file = input.files?.[0];

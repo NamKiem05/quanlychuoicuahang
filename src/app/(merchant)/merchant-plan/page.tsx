@@ -6,12 +6,12 @@ import { signOut } from "@/app/(merchant)/dashboard/actions";
 import { getMerchantContext } from "@/app/(merchant)/dashboard/data";
 import { getMerchantPlanStatus, getMerchantTrial, getMerchantPlanWebhookSecret, getPlatformBankAccount, merchantPlanPaymentMethods } from "@/lib/merchant-billing";
 import { formatPlanAmount, isPlanFeature, loadServicePlans, monthlyPrice, planByCode, planFeatureLabel, planLines, planPeriodLabel, type ServicePlan } from "@/lib/merchant-plans";
-import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { invoiceCode, invoiceDay, invoiceMoney, invoiceStatusLabel } from "@/lib/admin/invoices";
 import { payMerchantPlanWithVnpay, requestMerchantPlan } from "./actions";
 import PaymentRefresh from "./payment-refresh";
 import CancelPayment from "./cancel-payment";
-import PaymentMethodPicker, { LockIcon, ReceiptIcon, ShieldIcon, WalletIcon } from "./payment-method-picker";
+import PaymentMethodPicker, { SecureNote } from "./payment-method-picker";
+import PlanSteps from "./plan-steps";
 import PlanPeriodTabs from "./plan-period-tabs";
 import PaymentResult from "./payment-result";
 import "./merchant-plan.css";
@@ -43,7 +43,7 @@ const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
 
 export default async function MerchantPlanPage({ searchParams }: { searchParams: Promise<{ message?: string; feature?: string; pay?: string }> }) {
   const [{ supabase, userId, store, requestedPlan }, query] = await Promise.all([getMerchantContext(), searchParams]);
-  const [pending, planStatus, catalog, owner, cancellationSchema, methods, invoices, trial, { settings }] = await Promise.all([
+  const [pending, planStatus, catalog, owner, cancellationSchema, methods, invoices, trial] = await Promise.all([
     supabase.from("merchant_plan_payments").select("plan, amount_vnd, period_months, transfer_code, upgrade_amount_vnd, upgrade_expires_at").eq("user_id", userId).eq("status", "pending").maybeSingle(),
     getMerchantPlanStatus(supabase),
     // Plans on sale and retired ones (names of current or pending payments); drafts stay hidden.
@@ -53,7 +53,6 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
     merchantPlanPaymentMethods(supabase),
     supabase.rpc("my_service_invoices"),
     getMerchantTrial(supabase),
-    getPlatformSettings(),
   ]);
   const plans = catalog.plans;
 
@@ -78,10 +77,10 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
           { label: "Phương thức", value: "Chuyển khoản QR" },
         ]}
         actions={<>
-          <Link className="vnpay-result-primary" href="/dashboard">{store ? "Mở quản lý cửa hàng" : "Tạo gian hàng"}</Link>
-          <Link className="vnpay-result-secondary" href="/merchant-plan">Về trang gói dịch vụ</Link>
+          <Link className="ui-btn ui-btn-primary" href="/dashboard">{store ? "Mở quản lý cửa hàng" : "Tạo gian hàng"}</Link>
+          <Link className="ui-btn" href="/merchant-plan">Về trang gói dịch vụ</Link>
           {/* Invoices are issued by an admin; the link only when this payment has one. */}
-          {Array.isArray(invoices.data) && invoices.data.some((invoice) => invoice.transfer_code === paid.transfer_code) && <Link className="vnpay-result-link" href="/merchant-plan#hoa-don">Xem hóa đơn dịch vụ</Link>}
+          {Array.isArray(invoices.data) && invoices.data.some((invoice) => invoice.transfer_code === paid.transfer_code) && <Link className="ui-link" href="/merchant-plan#hoa-don">Xem hóa đơn dịch vụ</Link>}
         </>}
       />
     );
@@ -125,29 +124,24 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
   return (
     <main className="merchant-plan-page">
       <header className="merchant-plan-header">
-        <Link className="merchant-plan-back" href={store ? "/dashboard" : "/"}><span aria-hidden="true">←</span> {store ? "Về quản lý cửa hàng" : "Về trang chủ"}</Link>
-        <Link className="merchant-plan-back" href="/staff-invitations">Lời mời cửa hàng</Link>
-        <form action={signOut}><button className="merchant-plan-signout">Đăng xuất</button></form>
+        <Link className="ui-btn ui-btn-ghost ui-btn-sm" href={store ? "/dashboard" : "/"}><SidebarIcon name="arrowLeft" />{store ? "Về quản lý cửa hàng" : "Về trang chủ"}</Link>
+        <Link className="ui-btn ui-btn-ghost ui-btn-sm" href="/staff-invitations">Lời mời cửa hàng</Link>
+        <form action={signOut}><button className="ui-btn ui-btn-sm">Đăng xuất</button></form>
       </header>
       {checkout ? (
         <div className="plan-checkout-heading">
-          <ol className="plan-checkout-steps" aria-label="Các bước đăng ký gói">
-            <li data-state="done"><span aria-hidden="true">✓</span>Chọn gói dịch vụ</li>
-            <li data-state="current" aria-current="step"><span>2</span>Thanh toán</li>
-            <li><span>3</span>Hoàn tất</li>
-          </ol>
-          <h1><WalletIcon /> {upgrade ? "Nâng cấp gói dịch vụ" : "Thanh toán gói dịch vụ"}</h1>
+          <PlanSteps states={["done", "current", undefined]} />
+          <h1>{upgrade ? "Nâng cấp gói dịch vụ" : "Thanh toán gói dịch vụ"}</h1>
           <p>{qrScreen ? "Quét mã bằng ứng dụng ngân hàng để" : "Chọn phương thức thanh toán phù hợp để"} hoàn tất {upgrade ? "nâng cấp" : "đăng ký"} gói.</p>
         </div>
       ) : (
         <div className="merchant-plan-heading">
-          <span className="merchant-plan-kicker"><SidebarIcon name="layers" /> Dịch vụ {(settings ?? defaultPlatformSettings).platform_name}</span>
-          <h1>{pending.data ? <>Hoàn tất thanh toán <em>gói dịch vụ</em></> : plan ? <>Gia hạn hoặc <em>nâng cấp gói</em></> : <>Bảng giá <em>dịch vụ</em></>}</h1>
+          <h1>{pending.data ? "Hoàn tất thanh toán gói dịch vụ" : plan ? "Gia hạn hoặc nâng cấp gói" : "Bảng giá dịch vụ"}</h1>
           {!pending.data && <p>{plan ? "Gia hạn, nâng cấp ngay hoặc chọn gói khác cho kỳ tiếp theo." : "Chọn gói phù hợp với nhu cầu của bạn và bắt đầu nhận đơn ngay hôm nay."}</p>}
         </div>
       )}
-      {message && <p className="merchant-plan-notice" role="status">{message}</p>}
-      {Array.isArray(invoices.data) && invoices.data.length > 0 && <section id="hoa-don" className="merchant-plan-payment">
+      {message && <p className="ui-alert ui-alert-info" role="status">{message}</p>}
+      {Array.isArray(invoices.data) && invoices.data.length > 0 && <section id="hoa-don" className="ui-card merchant-plan-invoices">
         <details><summary>Hóa đơn dịch vụ của tài khoản</summary><ul>
           {invoices.data.map((invoice) => <li key={invoice.invoice_number}>
             <strong>{invoiceCode(invoice.invoice_number)} · {invoice.plan_name}</strong>
@@ -156,37 +150,36 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
           </li>)}
         </ul></details>
       </section>}
-      {invoices.error && invoices.error.code !== "PGRST202" && <p className="merchant-plan-notice" role="status">Chưa tải được hóa đơn của tài khoản.</p>}
+      {invoices.error && invoices.error.code !== "PGRST202" && <p className="ui-alert ui-alert-info" role="status">Chưa tải được hóa đơn của tài khoản.</p>}
 
       {!billingAvailable ? (
         <>
-          <p className="merchant-plan-notice" role="alert">{migrationMissing
-            ? "Thanh toán chưa mở vì hệ thống đang chờ cập nhật cơ sở dữ liệu."
+          <p className="ui-alert ui-alert-danger" role="alert">{migrationMissing
+            ? "Thanh toán chưa mở vì hệ thống đang cập nhật. Vui lòng quay lại sau."
             : "Chưa tải được trạng thái thanh toán. Vui lòng tải lại trang."}</p>
           {!store && <PlanOptions plans={onSale} preferredCode={preferredPlan?.code} />}
         </>
       ) : linkedToDifferentAccount ? (
-        <p className="merchant-plan-notice">{owner.data?.billing_owner_id ? "Chủ tài khoản đã đăng ký gói sẽ quản lý thanh toán cho cửa hàng." : "Cửa hàng của bạn đang sử dụng quyền truy cập hiện có."}</p>
+        <p className="ui-alert ui-alert-info">{owner.data?.billing_owner_id ? "Chủ tài khoản đã đăng ký gói sẽ quản lý thanh toán cho cửa hàng." : "Cửa hàng của bạn đang sử dụng quyền truy cập hiện có."}</p>
       ) : (
         <>
           {plan && status?.current_until && !checkout && (
-            <section className="merchant-plan-active" aria-label="Gói đang hoạt động">
-              <span className="merchant-plan-active-icon" aria-hidden="true">✓</span>
+            <section className="ui-card merchant-plan-active" aria-label="Gói đang hoạt động">
               <div>
-                <h2>{plan.name} {trialActive ? "· đang dùng thử" : "đang hoạt động"}</h2>
+                <h2>{plan.name}<span className="ui-badge ui-badge-success">{trialActive ? "Đang dùng thử" : "Đang hoạt động"}</span></h2>
                 <p>Có hiệu lực đến <strong>{dateFormatter.format(new Date(status.current_until))}</strong></p>
                 {nextPlan && status.next_from && <p>Kỳ tiếp theo: <strong>{nextPlan.name}</strong> từ {dateFormatter.format(new Date(status.next_from))}{status.access_until ? ` đến ${dateFormatter.format(new Date(status.access_until))}` : ""}</p>}
                 {plan.status === "retired" && <p>Gói này đã ngừng bán: bạn dùng tới hết hạn, sau đó hãy chọn gói khác.</p>}
               </div>
-              <Link className="merchant-plan-button" href="/dashboard">{store ? "Mở quản lý cửa hàng" : "Tạo gian hàng"} <span aria-hidden="true">→</span></Link>
+              <Link className="ui-btn" href="/dashboard">{store ? "Mở quản lý cửa hàng" : "Tạo gian hàng"}</Link>
             </section>
           )}
-          {expiredQuote && <p className="merchant-plan-notice" role="status">Mã nâng cấp đã hết hạn. Nếu đã chuyển khoản, hãy liên hệ hỗ trợ để đối soát.</p>}
+          {expiredQuote && <p className="ui-alert ui-alert-info" role="status">Mã nâng cấp đã hết hạn. Nếu đã chuyển khoản, hãy liên hệ hỗ trợ để đối soát.</p>}
           {pending.data && pendingPlan && !expiredQuote ? (() => {
             const amount = upgrade?.upgrade_amount_vnd ?? pending.data.amount_vnd;
             const summary = (
               <dl className="plan-checkout-lines">
-                <div><dt>Gói dịch vụ</dt><dd><span className="plan-checkout-plan">{pendingPlan.name}</span></dd></div>
+                <div><dt>Gói dịch vụ</dt><dd><b>{pendingPlan.name}</b></dd></div>
                 {upgrade ? <>
                   <div><dt>Giá gói mới</dt><dd>{formatPlanAmount(pending.data.amount_vnd)} {planPeriodLabel(pending.data.period_months)}</dd></div>
                   <div><dt>Áp dụng đến</dt><dd>{dateFormatter.format(new Date(upgrade.upgrade_expires_at))}</dd></div>
@@ -219,20 +212,20 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
             );
             if (qrScreen && bank) return (
               <div className="plan-checkout-grid">
-                <section className="plan-checkout-card plan-checkout-qr" aria-labelledby="plan-checkout-qr-title">
-                  <h2 id="plan-checkout-qr-title" className="plan-checkout-card-title"><WalletIcon /> Quét mã QR để thanh toán</h2>
+                <section className="ui-card plan-checkout-qr" aria-labelledby="plan-checkout-qr-title">
+                  <header className="ui-card-head"><h2 id="plan-checkout-qr-title">Quét mã QR để thanh toán</h2></header>
                   <BankTransferQr details={{ ...bank, amount, reference: pending.data.transfer_code }} />
                   <ol className="plan-checkout-qr-steps">
                     <li>Mở ứng dụng ngân hàng và chọn quét mã QR.</li>
                     <li>Kiểm tra số tiền và nội dung chuyển khoản đã điền sẵn, rồi xác nhận.</li>
                     <li>Gói tự kích hoạt khi hệ thống nhận được tiền, trang này tự cập nhật.</li>
                   </ol>
-                  <Link className="plan-checkout-back" href="/merchant-plan"><span aria-hidden="true">←</span> Chọn phương thức khác</Link>
+                  <Link className="ui-btn ui-btn-sm" href="/merchant-plan"><SidebarIcon name="arrowLeft" />Chọn phương thức khác</Link>
                 </section>
-                <aside className="plan-checkout-card plan-checkout-summary" aria-label="Thông tin đơn hàng">
-                  <h2 className="plan-checkout-card-title"><ReceiptIcon /> Thông tin đơn hàng</h2>
+                <aside className="ui-card plan-checkout-summary" aria-label="Thông tin đơn hàng">
+                  <header className="ui-card-head"><h2>Thông tin đơn hàng</h2></header>
                   {summary}
-                  <p className="plan-checkout-secure"><ShieldIcon /> Giao dịch an toàn &amp; bảo mật</p>
+                  <SecureNote />
                   {checkoutFooter}
                 </aside>
               </div>
@@ -244,19 +237,19 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
                 vnpay={methods.vnpay ? (
                   <form action={payMerchantPlanWithVnpay}>
                     <input type="hidden" name="payment_code" value={pending.data.transfer_code} />
-                    <button type="submit" className="plan-checkout-pay"><LockIcon /> Thanh toán ngay</button>
-                    <p className="plan-checkout-hint">Bạn sẽ được chuyển sang cổng VNPay. Gói kích hoạt ngay khi VNPay xác nhận.</p>
+                    <button type="submit" className="ui-btn ui-btn-primary plan-checkout-pay">Thanh toán ngay</button>
+                    <p className="ui-hint">Bạn sẽ được chuyển sang cổng VNPay. Gói kích hoạt ngay khi VNPay xác nhận.</p>
                   </form>
                 ) : undefined}
                 transfer={bank && existingPaymentReady ? (
                   <>
-                    <Link className="plan-checkout-pay" href="/merchant-plan?pay=qr"><LockIcon /> Thanh toán ngay</Link>
-                    <p className="plan-checkout-hint">Mã QR chuyển khoản sẽ hiện ở bước tiếp theo, đã điền sẵn số tiền và nội dung.</p>
+                    <Link className="ui-btn ui-btn-primary plan-checkout-pay" href="/merchant-plan?pay=qr">Thanh toán ngay</Link>
+                    <p className="ui-hint">Mã QR chuyển khoản sẽ hiện ở bước tiếp theo, đã điền sẵn số tiền và nội dung.</p>
                   </>
                 ) : undefined}
               />
             ) : (
-              <section className="merchant-plan-payment">
+              <section className="ui-card merchant-plan-payment">
                 <p>Thông tin thanh toán hiện chưa sẵn sàng. Nếu đã chuyển khoản, hãy kiểm tra trạng thái bên dưới.</p>
                 {footer}
               </section>
@@ -264,16 +257,16 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
           })() : paymentReady ? (
             <section aria-label={plan ? "Gia hạn hoặc đổi gói" : "Chọn gói dịch vụ"}>
               {!plan && !store && <p className="merchant-plan-intro">Chọn gói và thanh toán kỳ đầu tiên để mở quyền tạo gian hàng.</p>}
-              {!plan && !onSale.length && <p className="merchant-plan-notice" role="status">Hiện chưa có gói nào đang mở bán. Vui lòng quay lại sau.</p>}
+              {!plan && !onSale.length && <p className="ui-alert ui-alert-info" role="status">Hiện chưa có gói nào đang mở bán. Vui lòng quay lại sau.</p>}
               <PlanCatalog entries={plan ? [
                 ...(renewal ? [{
                   option: renewal, badge: "Gói hiện tại",
                   note: trialActive ? `Thanh toán ${renewal.billing_months} tháng để dùng tiếp, bắt đầu khi hết thời gian dùng thử.` : `Gia hạn thêm ${renewal.billing_months} tháng, tính từ ngày hết hạn hiện tại.`,
-                  action: <PlanButton code={renewal.code} label={trialActive ? "Thanh toán để dùng tiếp" : methods.sepay ? "Tạo mã QR gia hạn" : "Gia hạn"} />,
+                  action: <PlanButton code={renewal.code} label={trialActive ? "Thanh toán để dùng tiếp" : methods.sepay ? "Tạo mã QR gia hạn" : "Gia hạn"} primary={!upgrades.length} />,
                 }] : []),
                 ...upgrades.map((option) => ({
                   option, note: "Nâng cấp ngay: trả phần chênh lệch theo thời gian còn lại, giữ nguyên ngày hết hạn.",
-                  action: <PlanButton code={option.code} label={`Nâng cấp lên ${option.name}`} />,
+                  action: <PlanButton code={option.code} label={`Nâng cấp lên ${option.name}`} primary />,
                 })),
                 ...switches.map((option) => ({
                   option, note: trialActive ? "Bắt đầu khi hết thời gian dùng thử." : "Áp dụng từ kỳ tiếp theo, khi gói hiện tại hết hạn.",
@@ -282,13 +275,13 @@ export default async function MerchantPlanPage({ searchParams }: { searchParams:
               ] : onSale.map((option) => ({
                 option, badge: option.code === preferredPlan?.code ? "Đã chọn khi đăng ký" : undefined,
                 note: trialDays(option) ? `Dùng thử miễn phí ${trialDays(option)} ngày, không cần chuyển khoản. Sau đó thanh toán để dùng tiếp.` : undefined,
-                action: <PlanButton code={option.code} label={trialDays(option) ? `Dùng thử miễn phí ${trialDays(option)} ngày` : `Chọn ${option.name}`} />,
+                action: <PlanButton code={option.code} label={trialDays(option) ? `Dùng thử miễn phí ${trialDays(option)} ngày` : `Chọn ${option.name}`} primary />,
               }))} />
               <PlanAssurances />
             </section>
           ) : (
             <>
-              <p className="merchant-plan-notice" role="status">{paymentAvailability.error ? "Chưa kiểm tra được trạng thái thanh toán. Vui lòng thử lại sau." : !paymentAvailability.enabled ? "Thanh toán mới hiện đang tạm dừng." : "Thanh toán đang chờ cấu hình (chuyển khoản SePay hoặc VNPay)."}</p>
+              <p className="ui-alert ui-alert-info" role="status">{paymentAvailability.error ? "Chưa kiểm tra được trạng thái thanh toán. Vui lòng thử lại sau." : !paymentAvailability.enabled ? "Thanh toán mới hiện đang tạm dừng." : "Thanh toán chưa sẵn sàng. Vui lòng quay lại sau."}</p>
               {!plan && <PlanOptions plans={onSale} preferredCode={preferredPlan?.code} />}
             </>
           )}
@@ -317,11 +310,8 @@ function PlanCatalog({ entries }: { entries: PlanEntry[] }) {
   const featured = entries.find((entry) => entry.badge)
     ?? (entries.length > 1 && richest.length === 1 ? richest[0] : undefined);
   const featuredBadge = featured?.badge ?? (featured ? "Nhiều tính năng nhất" : undefined);
-  // Icon tint by price rank, cheapest first, so the same plan keeps its colour on every visit.
-  const byPrice = [...new Set(entries.map((entry) => monthlyPrice(entry.option)))].sort((a, b) => a - b);
   const card = (entry: PlanEntry) => (
     <PlanCard key={entry.option.code} option={entry.option} note={entry.note}
-      tier={byPrice.indexOf(monthlyPrice(entry.option)) % planTiers.length}
       featured={entry === featured} badge={entry === featured ? featuredBadge : entry.badge}>
       {entry.action}
     </PlanCard>
@@ -338,8 +328,6 @@ function PlanCatalog({ entries }: { entries: PlanEntry[] }) {
   );
 }
 
-const planTiers = ["store", "layers", "chart", "warehouse"] as const;
-
 /** What every plan comes with; each line is something the platform actually does. */
 function PlanAssurances() {
   const items = [
@@ -350,23 +338,22 @@ function PlanAssurances() {
   ] as const;
   return (
     <ul className="merchant-plan-assurances" aria-label="Quyền lợi chung của các gói">
-      {items.map((item) => <li key={item.title}><SidebarIcon name={item.icon} /><div><b>{item.title}</b><span>{item.text}</span></div></li>)}
+      {items.map((item) => <li key={item.title}><span className="ui-icon" aria-hidden="true"><SidebarIcon name={item.icon} /></span><div><b>{item.title}</b><span>{item.text}</span></div></li>)}
     </ul>
   );
 }
 
-function PlanButton({ code, label }: { code: string; label: string }) {
+function PlanButton({ code, label, primary = false }: { code: string; label: string; primary?: boolean }) {
   return (
     <form action={requestMerchantPlan}>
       <input type="hidden" name="plan" value={code} />
-      <button className="merchant-plan-button" type="submit">{label} <span aria-hidden="true">→</span></button>
+      <button className={`ui-btn${primary ? " ui-btn-primary" : ""}`} type="submit">{label}</button>
     </form>
   );
 }
 
-function PlanCard({ option, tier, featured, badge, note, children }: {
+function PlanCard({ option, featured, badge, note, children }: {
   option: ServicePlan;
-  tier: number;
   featured: boolean;
   badge?: string;
   note?: string;
@@ -375,14 +362,10 @@ function PlanCard({ option, tier, featured, badge, note, children }: {
   // Highlights written by the admin; without them, list the paid features the plan unlocks.
   const lines = planLines(option);
   return (
-    <article className="merchant-plan-card" data-plan={option.code} data-tier={tier} data-featured={featured || undefined}>
-      {badge && <span className="merchant-plan-badge">{featured && <StarIcon />}{badge}</span>}
-      <header className="merchant-plan-card-head">
-        <span className="merchant-plan-card-icon"><SidebarIcon name={planTiers[tier]} /></span>
-        <div>
-          <h2>{option.name}</h2>
-          {option.description && <p className="merchant-plan-card-desc">{option.description}</p>}
-        </div>
+    <article className="ui-card merchant-plan-card" data-plan={option.code} data-featured={featured || undefined}>
+      <header>
+        <h2>{option.name}{badge && <span className={`ui-badge${featured ? " ui-badge-info" : ""}`}>{badge}</span>}</h2>
+        {option.description && <p>{option.description}</p>}
       </header>
       <p className="merchant-plan-price" aria-label={`${formatPlanAmount(option.price_vnd)} ${planPeriodLabel(option.billing_months)}`}>
         <strong>{option.price_vnd.toLocaleString("vi-VN")}đ</strong><span>{option.billing_months === 1 ? "/ tháng" : `/ ${option.billing_months} tháng`}</span>
@@ -392,10 +375,6 @@ function PlanCard({ option, tier, featured, badge, note, children }: {
       {children}
     </article>
   );
-}
-
-function StarIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>;
 }
 
 /** Transfers matched in the last two hours count as "just paid" on the QR screen. */

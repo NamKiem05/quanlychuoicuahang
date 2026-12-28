@@ -14,9 +14,9 @@ export default function PlanPeriodTabs({ tabs, initialMonths }: { tabs: PlanPeri
   const active = tabs.find((tab) => tab.months === months) ?? tabs[0];
   return (
     <>
-      <div className="merchant-plan-periods" role="tablist" aria-label="Kỳ thanh toán">
+      <div className="ui-segmented merchant-plan-periods" role="tablist" aria-label="Kỳ thanh toán">
         {tabs.map((tab) => (
-          <button key={tab.months} type="button" role="tab" id={`${id}-${tab.months}`} aria-selected={tab === active}
+          <button key={tab.months} type="button" role="tab" id={`${id}-${tab.months}`} aria-selected={tab === active} aria-current={tab === active ? "true" : undefined}
             aria-controls={`${id}-panel`} onClick={() => setMonths(tab.months)}>{tab.label}</button>
         ))}
       </div>

@@ -106,12 +106,12 @@ export default async function VnpayReturnPage({ searchParams }: { searchParams: 
       extra={userId && tone === "waiting" && result.success && payment?.status !== "needs_review" ? <VnpayStatusCheck txnRef={result.txnRef} /> : undefined}
       actions={<>
         {!userId
-          ? <Link className="vnpay-result-primary" href="/login">Đăng nhập để xem gói</Link>
+          ? <Link className="ui-btn ui-btn-primary" href="/login">Đăng nhập để xem gói</Link>
           : tone === "success"
-            ? <Link className="vnpay-result-primary" href="/dashboard">Mở quản lý cửa hàng</Link>
-            : <Link className="vnpay-result-primary" href="/merchant-plan">{tone === "error" ? "Thử lại" : "Về trang gói dịch vụ"}</Link>}
-        <Link className="vnpay-result-secondary" href="/">Về trang chủ</Link>
-        {userId && tone === "success" && invoiced && <Link className="vnpay-result-link" href="/merchant-plan#hoa-don">Xem hóa đơn dịch vụ</Link>}
+            ? <Link className="ui-btn ui-btn-primary" href="/dashboard">Mở quản lý cửa hàng</Link>
+            : <Link className="ui-btn ui-btn-primary" href="/merchant-plan">{tone === "error" ? "Thử lại" : "Về trang gói dịch vụ"}</Link>}
+        <Link className="ui-btn" href="/">Về trang chủ</Link>
+        {userId && tone === "success" && invoiced && <Link className="ui-link" href="/merchant-plan#hoa-don">Xem hóa đơn dịch vụ</Link>}
       </>}
     />
   );

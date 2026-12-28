@@ -17,7 +17,7 @@ export default function PaymentRefresh({ silent = false }: { silent?: boolean })
 
   if (silent) return null;
   return (
-    <button type="button" className="secondary-submit" onClick={() => startTransition(() => router.refresh())} disabled={refreshing}>
+    <button type="button" className="ui-btn" onClick={() => startTransition(() => router.refresh())} disabled={refreshing}>
       {refreshing ? "Đang kiểm tra…" : "Kiểm tra thanh toán"}
     </button>
   );

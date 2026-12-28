@@ -80,10 +80,10 @@ export default function AvatarEditor({ className, initial, url, hasUploaded, inl
     <div className={`avatar-editor${inline ? " is-inline" : ""}`} aria-busy={busy}>
       <AccountAvatar className={className} initial={initial} url={preview ?? url} />
       <div className="avatar-editor-actions">
-        <button type="button" className="avatar-editor-button" disabled={busy} onClick={() => input.current?.click()}>
+        <button type="button" className="ui-btn ui-btn-sm" disabled={busy} onClick={() => input.current?.click()}>
           {busy ? "Đang lưu…" : hasUploaded ? "Đổi ảnh" : "Tải ảnh lên"}
         </button>
-        {hasUploaded && !busy && <button type="button" className="avatar-editor-button is-quiet" onClick={remove}>Xóa ảnh</button>}
+        {hasUploaded && !busy && <button type="button" className="ui-btn ui-btn-sm ui-btn-ghost" onClick={remove}>Xóa ảnh</button>}
       </div>
       {picker}
       {message && <p className="avatar-editor-error" role="alert">{message}</p>}

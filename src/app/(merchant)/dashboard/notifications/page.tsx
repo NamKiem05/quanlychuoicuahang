@@ -6,6 +6,7 @@ import { getMerchantContext } from "../data";
 import { markAllNoticesRead, markNoticeRead } from "./actions";
 import "./notifications.css";
 import Toast from "@/components/ui/toast";
+import { Pager } from "../finance/finance-ui";
 
 export const metadata: Metadata = { title: "Thông báo | GrowDesk" };
 
@@ -33,7 +34,12 @@ type Search = { message?: string; page?: string; view?: string; category?: strin
 
 export default async function MerchantNotifications({ searchParams }: { searchParams: Promise<Search> }) {
   const [{ supabase, store, userId }, query] = await Promise.all([getMerchantContext(), searchParams]);
-  if (!store) return <main className="admin-content"><h1 className="admin-page-title">Thông báo</h1><p className="dashboard-intro">Bạn cần có cửa hàng để nhận thông báo.</p></main>;
+  if (!store) return (
+    <main className="admin-content ui-page">
+      <header className="ui-page-head"><div><h1>Thông báo</h1></div></header>
+      <section className="ui-card"><div className="ui-empty"><b>Bạn chưa có cửa hàng</b><p>Tạo cửa hàng để nhận thông báo từ GrowDesk.</p></div></section>
+    </main>
+  );
   const page = typeof query.page === "string" && /^[1-9]\d{0,5}$/.test(query.page) ? Number(query.page) : 1;
   const unreadOnly = query.view === "unread";
   const category = typeof query.category === "string" && Object.hasOwn(categories, query.category) ? query.category : "";
@@ -73,46 +79,45 @@ export default async function MerchantNotifications({ searchParams }: { searchPa
   }
 
   return (
-    <main className="admin-content mn-page">
-      <header className="mn-head">
+    <main className="admin-content ui-page mn-page">
+      <header className="ui-page-head">
         <div>
-          <span className="mn-kicker">Tin từ nền tảng</span>
           <h1>Thông báo</h1>
+          <p className="ui-page-meta">Tin từ GrowDesk: bảo trì, tính năng mới, thanh toán và chính sách.</p>
         </div>
         {unreadCount ? (
-          <form action={markAllNoticesRead}>
+          <form className="ui-page-actions" action={markAllNoticesRead}>
             <input type="hidden" name="back" value={back} />
-            <button className="mn-button" type="submit">✓ Đánh dấu tất cả đã đọc</button>
+            <button className="ui-btn" type="submit">Đánh dấu tất cả đã đọc</button>
           </form>
         ) : null}
       </header>
       {query.message === "failed" && <Toast message="Không cập nhật được trạng thái đã đọc. Hãy thử lại." variant="error" />}
       {query.message === "all-read" && <Toast message="Đã đánh dấu tất cả thông báo là đã đọc." />}
 
-      <section className="mn-card">
-        <div className="mn-toolbar">
-          <nav className="mn-tabs" aria-label="Lọc theo trạng thái">
-            <Link href={href({ view: "" })} className={!unreadOnly ? "is-active" : undefined} aria-current={!unreadOnly ? "page" : undefined}>
-              Tất cả{total.count != null && <span>{total.count.toLocaleString("vi-VN")}</span>}
-            </Link>
-            <Link href={href({ view: "unread" })} className={unreadOnly ? "is-active" : undefined} aria-current={unreadOnly ? "page" : undefined}>
-              Chưa đọc{unreadCount ? <span className="is-unread">{unreadCount.toLocaleString("vi-VN")}</span> : null}
-            </Link>
-          </nav>
-          <nav className="mn-chips" aria-label="Lọc theo loại">
-            <Link href={href({ category: "" })} className={!category ? "is-active" : undefined}>Mọi loại</Link>
-            {Object.entries(categories).map(([key, item]) => (
-              <Link key={key} href={href({ category: key })} className={category === key ? "is-active" : undefined}>{item.label}</Link>
-            ))}
-          </nav>
-        </div>
+      <div className="mn-filters">
+        <nav className="ui-segmented" aria-label="Lọc theo trạng thái">
+          <Link href={href({ view: "" })} aria-current={!unreadOnly ? "true" : undefined}>
+            Tất cả{total.count != null && <span className="ui-count">{total.count.toLocaleString("vi-VN")}</span>}
+          </Link>
+          <Link href={href({ view: "unread" })} aria-current={unreadOnly ? "true" : undefined}>
+            Chưa đọc{unreadCount ? <span className="ui-count">{unreadCount.toLocaleString("vi-VN")}</span> : null}
+          </Link>
+        </nav>
+        <nav className="ui-segmented mn-kinds" aria-label="Lọc theo loại">
+          <Link href={href({ category: "" })} aria-current={!category ? "true" : undefined}>Mọi loại</Link>
+          {Object.entries(categories).map(([key, item]) => (
+            <Link key={key} href={href({ category: key })} aria-current={category === key ? "true" : undefined}>{item.label}</Link>
+          ))}
+        </nav>
+      </div>
 
-        {failed ? <p className="admin-error mn-inset" role="alert">Chưa tải được thông báo. Kiểm tra migration 202611180011_platform_notifications.sql.</p>
+      <section className="ui-card" aria-label="Danh sách thông báo">
+        {failed ? <p className="ui-empty" role="alert">Chưa tải được thông báo. Hãy tải lại trang sau ít phút.</p>
           : !groups.length ? (
-            <div className="mn-empty">
-              <span aria-hidden="true"><SidebarIcon name="bell" /></span>
+            <div className="ui-empty">
               <b>{unreadOnly ? "Bạn đã đọc hết thông báo" : category ? "Chưa có thông báo loại này" : "Chưa có thông báo nào"}</b>
-              <p>{unreadOnly || category ? "Thử chọn bộ lọc khác để xem các thông báo còn lại." : "Thông báo từ GrowDesk sẽ xuất hiện tại đây."}</p>
+              <p>{unreadOnly || category ? "Chọn bộ lọc khác để xem các thông báo còn lại." : "Thông báo từ GrowDesk sẽ xuất hiện tại đây."}</p>
             </div>
           ) : groups.map((group) => (
             <section className="mn-group" key={group.key} aria-label={dayLabel(group.key, today, yesterday)}>
@@ -122,22 +127,18 @@ export default async function MerchantNotifications({ searchParams }: { searchPa
                   const unread = !readSet.has(notice.id);
                   const kind = categories[notice.category] ?? { label: notice.category, icon: "bell" as const };
                   return (
-                    <li key={notice.id} className={`mn-item is-${notice.category}${unread ? " is-unread" : ""}`}>
-                      <span className="mn-icon" aria-hidden="true"><SidebarIcon name={kind.icon} /></span>
+                    <li key={notice.id} className="mn-item" data-unread={unread || undefined}>
+                      <span className="ui-icon" aria-hidden="true"><SidebarIcon name={kind.icon} /></span>
                       <div className="mn-body">
-                        <div className="mn-meta">
-                          <span className="mn-kind">{kind.label}</span>
-                          {unread && <span className="mn-new">Mới</span>}
-                          <time dateTime={notice.created_at}>{timeFormat.format(new Date(notice.created_at))}</time>
-                        </div>
-                        <h3>{notice.title}</h3>
+                        <h3>{notice.title}{unread && <span className="ui-badge ui-badge-info">Mới</span>}</h3>
                         <NoticeBody text={notice.body} />
+                        <small>{kind.label} · <time dateTime={notice.created_at}>{timeFormat.format(new Date(notice.created_at))}</time></small>
                       </div>
                       {unread && (
-                        <form action={markNoticeRead} className="mn-read">
+                        <form action={markNoticeRead}>
                           <input type="hidden" name="notice_id" value={notice.id} />
                           <input type="hidden" name="back" value={back} />
-                          <button type="submit" title="Đánh dấu đã đọc" aria-label={`Đánh dấu đã đọc: ${notice.title}`}>✓<span>Đã đọc</span></button>
+                          <button className="ui-btn ui-btn-sm" type="submit" aria-label={`Đánh dấu đã đọc: ${notice.title}`}>Đã đọc</button>
                         </form>
                       )}
                     </li>
@@ -146,14 +147,7 @@ export default async function MerchantNotifications({ searchParams }: { searchPa
               </ul>
             </section>
           ))}
-
-        {!failed && (page > 1 || start + pageSize < filteredCount) && (
-          <nav className="mn-pagination" aria-label="Phân trang">
-            {page > 1 ? <Link href={href({ page: String(page - 1) })}>← Trang trước</Link> : <span />}
-            <span>Trang {page} / {Math.max(1, Math.ceil(filteredCount / pageSize))}</span>
-            {start + pageSize < filteredCount ? <Link href={href({ page: String(page + 1) })}>Trang sau →</Link> : <span />}
-          </nav>
-        )}
+        {!failed && <Pager page={page} pages={Math.max(1, Math.ceil(filteredCount / pageSize))} total={filteredCount} unit="thông báo" href={(next) => href({ page: next > 1 ? String(next) : "" })} />}
       </section>
     </main>
   );
