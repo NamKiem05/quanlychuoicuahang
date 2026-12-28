@@ -281,7 +281,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
       <Link className={`admin-sidebar-link${active ? " active" : ""}${isOrders || isTableOrders || isRefunds ? " merchant-sidebar-orders-link" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => setMenuOpen(false)}>
         {icon}
         {item.label}
-        {isOrders && (
+        {isOrders && pendingOrders !== 0 && (
           <span className="merchant-sidebar-order-badge" data-has-orders={(pendingOrders ?? 0) > 0}
             aria-label={pendingOrders === null ? "Chưa tải được số đơn" : delivery ? `${pendingOrders} đơn cần giao` : `${pendingOrders} đơn online chưa xong`}>
             {pendingOrders === null ? "–" : pendingOrders > 9 ? "9+" : pendingOrders}
@@ -303,10 +303,10 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
 
   return (
     <aside id="dashboard-sidebar" className={`admin-sidebar${menuOpen ? " is-menu-open" : ""}`}>
-      {/* The product; the store being managed is named in the header (layout.tsx). */}
-      <Link className="brand admin-sidebar-brand" href={storeName ? "/dashboard" : "/"} aria-label={`${platformName} - ${storeName ? "tổng quan cửa hàng" : "trang giới thiệu"}`}>
-        <Image src={platformIcon} width={28} height={28} alt="" unoptimized />
-        <span className="admin-sidebar-wordmark">{platformName}</span>
+      {/* The store being managed; the product until there is one. */}
+      <Link className="brand admin-sidebar-brand" href={storeName ? "/dashboard" : "/"} title={storeName ?? undefined} aria-label={storeName ? `${storeName}, tổng quan cửa hàng` : `${platformName}, trang giới thiệu`}>
+        {!storeName && <Image src={platformIcon} width={28} height={28} alt="" unoptimized />}
+        <span className="admin-sidebar-wordmark">{storeName ?? platformName}</span>
       </Link>
       <nav className="admin-sidebar-nav dashboard-sidebar-nav" aria-label="Menu cửa hàng">
         <div className="sidebar-desktop-links">{menuGroups.map((group) => renderSection(group, "sidebar"))}</div>
@@ -317,8 +317,8 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
         <button className="merchant-mobile-drawer-backdrop" type="button" aria-label="Đóng menu" tabIndex={-1} onClick={() => setMenuOpen(false)} />
         <div className="merchant-mobile-drawer" id="dashboard-mobile-menu" role="dialog" aria-modal="true" aria-label="Menu cửa hàng">
           <div className="merchant-mobile-drawer-head">
-            <Image src={platformIcon} width={28} height={28} alt="" unoptimized />
-            <b>{platformName}</b>
+            {!storeName && <Image src={platformIcon} width={28} height={28} alt="" unoptimized />}
+            <b>{storeName ?? platformName}</b>
             <button ref={menuClose} type="button" aria-label="Đóng menu" onClick={() => setMenuOpen(false)}><SidebarIcon name="close" /></button>
           </div>
           <nav aria-label="Tất cả chức năng">

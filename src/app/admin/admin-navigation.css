@@ -50,7 +50,7 @@
     --sb-muted: #8190a6; /* 5.5:1 on --sb-bg (#0f172a) */
     --sb-icon: #94a3b8;
     --sb-hover: rgb(255 255 255 / 6%);
-    --sb-active: rgb(255 255 255 / 11%);
+    --sb-active: var(--ui-primary); --sb-active-text: #fff;
     width: 252px;
     padding: 14px 12px 12px;
     overflow: hidden;
@@ -97,10 +97,11 @@
   }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link:hover { background: var(--sb-hover); color: #f8fafc; }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link.active {
-    background: var(--sb-active); color: #fff; font-weight: 600;
+    background: var(--sb-active); color: var(--sb-active-text); font-weight: 600;
     box-shadow: none;
   }
-  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link.active .admin-sidebar-icon { color: #60a5fa; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar a.admin-sidebar-link.active .admin-sidebar-icon { color: var(--sb-active-text); }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar summary.admin-sidebar-link.active .admin-sidebar-icon { color: #60a5fa; }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link:focus-visible,
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu-link:focus-visible {
     outline: 2px solid #60a5fa; outline-offset: -2px;
@@ -122,7 +123,7 @@
     color: var(--sb-icon); font-size: 13px; font-weight: 500;
   }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar a.admin-sidebar-submenu-link:hover { background: var(--sb-hover); color: #f8fafc; }
-  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar a.admin-sidebar-submenu-link.active { background: var(--sb-active); color: #fff; font-weight: 600; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar a.admin-sidebar-submenu-link.active { background: var(--sb-active); color: var(--sb-active-text); font-weight: 600; }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-theme-sublink svg { width: 15px; height: 15px; }
 
   /* "Sắp có" badges */

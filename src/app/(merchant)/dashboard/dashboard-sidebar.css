@@ -24,7 +24,7 @@
     --sb-muted: #8190a6; /* 5.5:1 on --sb-bg (#0f172a) */
     --sb-icon: #94a3b8;
     --sb-hover: rgb(255 255 255 / 6%);
-    --sb-active: rgb(255 255 255 / 11%);
+    --sb-active: var(--ui-primary); --sb-active-text: #fff;
     --sb-accent: #3b82f6;
     width: 252px;
     padding: 14px 12px 12px;
@@ -34,16 +34,15 @@
     color: var(--sb-text);
   }
 
-  /* The product: mark and name. */
+  /* The store's name (the product's mark and name before there is a store): two lines at most. */
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-brand {
     display: flex; align-items: center; gap: 10px;
     height: 42px; margin: 0 0 14px; padding: 0 10px;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-brand > img { box-sizing: border-box; width: 28px; height: 28px; flex: none; padding: 0; border: 0; border-radius: 6px; background: none; box-shadow: none; object-fit: contain; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-wordmark {
-    overflow: hidden; color: #fff;
-    font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2;
-    text-overflow: ellipsis; white-space: nowrap;
+    display: -webkit-box; overflow: hidden; color: #fff; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; white-space: normal;
   }
 
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .dashboard-sidebar-nav {
@@ -65,10 +64,10 @@
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar a.admin-sidebar-link:hover { background: var(--sb-hover); color: #f8fafc; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link.active,
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link.active:hover {
-    background: var(--sb-active); color: #fff; font-weight: 600;
+    background: var(--sb-active); color: var(--sb-active-text); font-weight: 600;
     box-shadow: none;
   }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link.active .admin-sidebar-icon { color: #60a5fa; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link.active .admin-sidebar-icon { color: var(--sb-active-text); }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link:focus-visible { outline: 2px solid #60a5fa; outline-offset: -2px; }
 
   /* "Sắp có" badges and premium lock */
@@ -254,7 +253,8 @@
     min-height: 32px; padding: 6px 10px; color: #aebbcd; font-size: 13px; font-weight: 500;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-children a.admin-sidebar-link:hover { color: #f8fafc; }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-children .admin-sidebar-link.active { color: #fff; font-weight: 600; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-children a.admin-sidebar-link.active,
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-nav-children a.admin-sidebar-link.active:hover { color: var(--sb-active-text); font-weight: 600; }
 }
 
 @media (max-width: 760px) {
