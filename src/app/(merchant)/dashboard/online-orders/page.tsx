@@ -13,7 +13,10 @@ import { dashboardMessages, formatPrice, getStoreMode, requireDashboardPage } fr
 import OrderDetailActions, { UnfulfilledCancelForm } from "../orders/order-actions-menu";
 import OrderDetailBody from "../orders/order-detail-body";
 import { loadOrderDetails, orderColumns, orderStatusLabel, paymentMethodLabels, type OrderRow } from "../orders/order-details-data";
-import TableOrdersLive, { ConfirmSubmit, PendingSubmit } from "../table-orders/table-orders-live";
+import TableOrdersLive, { PendingSubmit } from "../table-orders/table-orders-live";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
+import OrderBadge, { PaymentBadge } from "@/components/ui/order-badge";
+import StatCard from "@/components/ui/stat-card";
 import { accountAvatarUrl } from "@/lib/avatar/url";
 import AccountAvatar from "@/components/ui/account-avatar";
 import DeliveryAssignDialog, { type DeliveryMember } from "./delivery-assign-dialog";
@@ -159,12 +162,12 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
     return <li key={order.id} className="to-round oo-card" data-status={order.status} data-attention={cancellationPending || undefined}>
       <div className="to-round-head">
         <span className="to-round-index">{order.public_code}</span>
-        <span className="to-pill">{orderStatusLabel(order, food)}</span>
+        <OrderBadge status={order.status}>{orderStatusLabel(order, food)}</OrderBadge>
         <small title={createdAt}>{time(order.created_at)} · {waited}</small>
       </div>
       <div className="oo-meta">
-        <span className={`oo-tag is-${order.fulfillment}`}>{order.fulfillment === "delivery" ? "Giao tận nơi" : food ? "Khách tự đến lấy" : "Nhận tại cửa hàng"}</span>
-        <span className="oo-tag is-payment" data-method={order.payment_method === "bank_transfer" ? "qr" : order.payment_method.startsWith("cash_") ? "cash" : undefined}>
+        <span className="ui-badge">{order.fulfillment === "delivery" ? "Giao tận nơi" : food ? "Khách tự đến lấy" : "Nhận tại cửa hàng"}</span>
+        <span className="ui-badge">
           {paymentMethodLabels[order.payment_method] ?? order.payment_method}
         </span>
       </div>
@@ -182,35 +185,35 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
         <p><Icon name="alert" /> <span><b>Khách yêu cầu hủy:</b> {order.cancellation_request_reason || "không ghi lý do"}</span></p>
         {canProcess && <div>
           <form action={decideOrderCancellation}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="decision" value="accept" />
-            <ConfirmSubmit className="to-button is-quiet" message={`Chấp nhận hủy đơn ${order.public_code}?`}>Chấp nhận hủy</ConfirmSubmit></form>
+            <ConfirmSubmit className="ui-btn ui-btn-danger-quiet ui-btn-sm" danger message={`Chấp nhận hủy đơn ${order.public_code}?`}>Chấp nhận hủy</ConfirmSubmit></form>
           <form action={decideOrderCancellation}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="decision" value="decline" />
-            <button type="submit" className="to-button">Từ chối yêu cầu</button></form>
+            <button type="submit" className="ui-btn ui-btn-sm">Từ chối yêu cầu</button></form>
         </div>}
       </div>}
       {/* The total on its own row (label left, amount right), then every action on one row below. */}
       <p className="oo-total"><span>Tổng</span>
-        <span className="oo-paid" data-state={order.payment_status === "paid" ? "paid" : order.payment_status === "awaiting_payment" ? "awaiting" : "unpaid"}>{order.payment_status === "paid" ? "Đã thanh toán" : order.payment_status === "awaiting_payment" ? "Chờ xác nhận" : "Chưa thanh toán"}</span>
+        <PaymentBadge status={order.payment_status} />
         <b>{formatPrice(Number(order.total_vnd))}</b></p>
       <div className="to-round-foot oo-actions">
-        {kitchen && <a className="to-icon-button" href={`/dashboard/orders/${order.id}/document?type=kitchen&autoprint=1`} target="_blank" rel="noopener" title="In phiếu bếp" aria-label={`In phiếu bếp ${order.public_code}`}><Icon name="print" /></a>}
-        <OrderDetailsModal orderCode={order.public_code} subtitle={`${order.customer_name} · ${createdAt}`} variant="admin" triggerLabel={<><Icon name="list" /><span className="oo-details-text">Chi tiết</span></>} openOnLoad={query.detail === order.id}>
+        {kitchen && <a className="ui-btn ui-btn-sm ui-btn-icon" href={`/dashboard/orders/${order.id}/document?type=kitchen&autoprint=1`} target="_blank" rel="noopener" title="In phiếu bếp" aria-label={`In phiếu bếp ${order.public_code}`}><Icon name="print" /></a>}
+        <OrderDetailsModal orderCode={order.public_code} subtitle={`${order.customer_name} · ${createdAt}`} variant="admin" triggerClassName="ui-btn ui-btn-sm oo-details" triggerLabel={<><Icon name="list" /><span className="oo-details-text">Chi tiết</span></>} openOnLoad={query.detail === order.id}>
           <OrderDetailBody order={order} details={details} food={food} history={!carrierView} actions={!carrierView && <OrderDetailActions food={food} orderId={order.id} orderCode={order.public_code} status={order.status} fulfillment={order.fulfillment} paymentMethod={order.payment_method} paymentStatus={order.payment_status}
             cancellationPending={cancellationPending} canConfirmTransfer={canConfirmTransfer} owner={owner} permissions={permissions}
             deliveryAssigneeId={order.delivery_assignee_id} deliveryAssigneeDelivers={held.delivery_assignee_delivers} deliveryAcceptedAt={order.delivery_accepted_at} actor={actor} paidCustomer={paidCustomer} />} />
         </OrderDetailsModal>
         {canProcess && order.status === "pending" && !cancellationPending && <form action={updateOrderStatus}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="status" value="rejected" />
           {paidCustomer
-            ? <PaidCancelButton code={order.public_code} paid={paidCustomer} label="Từ chối" verb="từ chối" className="to-button is-quiet" />
-            : <ConfirmSubmit className="to-button is-quiet" message={`Từ chối đơn ${order.public_code}?`}>Từ chối</ConfirmSubmit>}</form>}
+            ? <PaidCancelButton code={order.public_code} paid={paidCustomer} label="Từ chối" verb="từ chối" className="ui-btn ui-btn-danger-quiet ui-btn-sm" />
+            : <ConfirmSubmit className="ui-btn ui-btn-danger-quiet ui-btn-sm" danger message={`Từ chối đơn ${order.public_code}?`}>Từ chối</ConfirmSubmit>}</form>}
         {canCollect && canConfirmTransfer && <form action={confirmBankTransfer}><input type="hidden" name="order_id" value={order.id} />
-          <ConfirmSubmit className="to-button" message={`Đã nhận ${formatPrice(Number(order.total_vnd))} chuyển khoản cho đơn ${order.public_code}?`}>Đã nhận tiền</ConfirmSubmit></form>}
+          <ConfirmSubmit className="ui-btn ui-btn-sm" message={`Đã nhận ${formatPrice(Number(order.total_vnd))} chuyển khoản cho đơn ${order.public_code}?`}>Đã nhận tiền</ConfirmSubmit></form>}
         {step && !carrierHere && <form action={updateOrderStatus}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="status" value={step.status} />
-          <PendingSubmit className="to-button is-primary">{step.label}</PendingSubmit></form>}
+          <PendingSubmit className="ui-btn ui-btn-primary ui-btn-sm">{step.label}</PendingSubmit></form>}
         {cashForCashier && <small className="oo-hint">Thu ngân thu tiền rồi hoàn tất đơn.</small>}
       </div>
       {/* Last row, who delivers it: the owner or a manager chooses or changes the carrier in a dialog. */}
       {canAssign && !assignee && <DeliveryAssignDialog orderId={order.id} orderCode={order.public_code} assigneeId={null} members={deliveryMembers}
-        triggerLabel={<><Icon name="bike" /> Chọn người giao</>} triggerClassName="oo-carrier-pick" />}
+        triggerLabel={<><Icon name="bike" /> Chọn người giao</>} triggerClassName="ui-btn ui-btn-outline oo-carrier-pick" />}
       {assignee && <div className="oo-carrier" data-mine={assignee === userId || undefined}>
         <AccountAvatar className="oo-carrier-avatar" initial={staffName(assignee).trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}
           url={deliveryMembers.find((member) => member.id === assignee)?.avatarUrl ?? null} />
@@ -219,14 +222,14 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
           <b>{assignee === userId ? "Bạn" : staffName(assignee)}</b>
         </span>
         {canAssign && <DeliveryAssignDialog orderId={order.id} orderCode={order.public_code} assigneeId={assignee} members={deliveryMembers}
-          triggerLabel="Đổi" triggerClassName="to-button" />}
+          triggerLabel="Đổi" triggerClassName="ui-btn ui-btn-sm" />}
       </div>}
       {/* The carrier's own order: calling the customer, directions and the next step, easy to tap. */}
       {carrierHere && (callCustomer || directions || step) && <div className="oo-carrier-actions">
-        {callCustomer && <a className="to-button oo-call" href={`tel:${order.customer_phone}`} aria-label={`Gọi khách ${order.customer_name} ${order.customer_phone}`}><Icon name="phone" /> Gọi khách</a>}
-        {directions && <a className="to-button oo-map" href={directions} target="_blank" rel="noreferrer" aria-label={`Chỉ đường tới ${order.delivery_address || "vị trí giao"} (mở Google Maps)`}><Icon name="map" /> Chỉ đường</a>}
+        {callCustomer && <a className="ui-btn" href={`tel:${order.customer_phone}`} aria-label={`Gọi khách ${order.customer_name} ${order.customer_phone}`}><Icon name="phone" /> Gọi khách</a>}
+        {directions && <a className="ui-btn" href={directions} target="_blank" rel="noreferrer" aria-label={`Chỉ đường tới ${order.delivery_address || "vị trí giao"} (mở Google Maps)`}><Icon name="map" /> Chỉ đường</a>}
         {step && <form action={updateOrderStatus}><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="status" value={step.status} />
-          <PendingSubmit className="to-button is-primary">{step.label}</PendingSubmit></form>}
+          <PendingSubmit className="ui-btn ui-btn-primary">{step.label}</PendingSubmit></form>}
       </div>}
       {/* On the way, only the carrier can report that the delivery failed (202612260007). */}
       {carrierHere && order.status === "out_for_delivery" && <UnfulfilledCancelForm orderCode={order.public_code} delivery carrier
@@ -238,28 +241,24 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
     <main className="admin-content table-orders-page online-orders-page">
       <TableOrdersLive storeId={store.id} />
       {offer && <DeliveryOfferDialog key={offer.id} offer={offer} />}
-      <header className="to-header">
-        <div>
-          <span className="to-kicker">Đặt qua website</span>
-          <h1>{delivery ? "Đơn cần giao" : "Đơn hàng Online"}</h1>
-        </div>
-        {!delivery && <Link className="to-ghost" href="/dashboard/orders"><Icon name="history" /> Lịch sử đơn hàng</Link>}
+      <header className="ui-page-head">
+        <h1>{delivery ? "Đơn cần giao" : "Đơn hàng Online"}</h1>
+        {!delivery && <Link className="ui-btn" href="/dashboard/orders"><Icon name="history" /> Lịch sử đơn hàng</Link>}
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
-      {loadError ? <p className="to-alert" role="alert">Chưa tải được đơn hàng online. Hãy tải lại trang.</p> : <>
-        {!delivery && <dl className="to-stats oo-stats">
-          <div className="to-stat" data-tone={columnCount("new") > 0 ? "warn" : undefined}><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="bell" /></span>Đơn mới</dt><dd>{columnCount("new")}</dd></div>
-          <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="flame" /></span>Đang làm</dt><dd>{columnCount("working")}</dd></div>
-          <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="bag" /></span>Chờ giao / chờ lấy</dt><dd>{columnCount("handover")}</dd></div>
-          <div className="to-stat" data-tone={money.length + cancellationRequests > 0 ? "warn" : undefined}><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="alert" /></span>Yêu cầu hủy · việc về tiền</dt><dd>{cancellationRequests} · {money.length}</dd></div>
-        </dl>}
+      {loadError ? <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được đơn hàng online. Hãy tải lại trang.</p> : <>
+        {!delivery && <section className="ui-stats to-stats oo-stats" aria-label="Tình hình đơn online">
+          <StatCard label="Đơn mới" value={columnCount("new")} tone={columnCount("new") > 0 ? "warning" : undefined} />
+          <StatCard label="Đang làm" value={columnCount("working")} />
+          <StatCard label="Chờ giao / chờ lấy" value={columnCount("handover")} />
+          <StatCard label="Yêu cầu hủy / chờ nhận tiền" value={`${cancellationRequests} / ${money.length}`} tone={money.length + cancellationRequests > 0 ? "warning" : undefined} />
+        </section>}
 
         {active.length === 0 && money.length === 0
-          ? <div className="to-empty">
-              <span className="to-empty-icon"><Icon name="bag" /></span>
-              <h2>{delivery ? "Chưa có đơn cần giao" : "Chưa có đơn online cần xử lý"}</h2>
-              <p>Khi khách đặt món trên website, đơn sẽ hiện ở đây ngay lập tức. Đơn đã hoàn tất hoặc đã hủy nằm trong Lịch sử đơn hàng.</p>
+          ? <div className="ui-card ui-empty">
+              <b>{delivery ? "Chưa có đơn cần giao" : "Chưa có đơn online cần xử lý"}</b>
+              <span>{delivery ? "Đơn được giao cho bạn hiện ở đây ngay." : "Khi khách đặt món trên website, đơn hiện ở đây ngay. Đơn đã hoàn tất hoặc đã hủy nằm trong Lịch sử đơn hàng."}</span>
             </div>
           : <>
             {/* On a phone the columns become tabs (CSS only: radio buttons, so the choice survives live refreshes). */}
@@ -298,18 +297,14 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
 }
 
 /** Small line icons for this page (stroke follows the text colour). */
-function Icon({ name }: { name: "history" | "bell" | "flame" | "bag" | "alert" | "user" | "pin" | "note" | "print" | "cash" | "bike" | "phone" | "list" | "map" }) {
+function Icon({ name }: { name: "history" | "alert" | "user" | "pin" | "note" | "print" | "bike" | "phone" | "list" | "map" }) {
   const paths: Record<typeof name, string> = {
     history: "M3 10a9 9 0 1 1 1 7 M3 4v6h6 M12 7v5l4 2",
-    bell: "M5 16l2-3V9a5 5 0 0 1 10 0v4l2 3v1H5z M10 20a2 2 0 0 0 4 0",
-    flame: "M12 21c-4 0-7-3-7-7 0-3 2-5 3-7 1 2 2 3 3 3 0-3 1-5 3-7 1 3 5 6 5 11 0 4-3 7-7 7z",
-    bag: "M5 8h14l-1 13H6z M9 8V6a3 3 0 0 1 6 0v2",
     alert: "M12 3 2 20h20z M12 10v4 M12 17v.01",
     user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0",
     pin: "M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12z M12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
     note: "M5 3h10l4 4v14H5z M9 12h6 M9 16h4",
     print: "M6 9V3h12v6 M6 18H4v-7h16v7h-2 M7 14h10v7H7z",
-    cash: "M2 6h20v12H2z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 9v.01 M18 15v.01",
     list: "M8 6h12 M8 12h12 M8 18h12 M4 6h.01 M4 12h.01 M4 18h.01",
     phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
     map: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14",

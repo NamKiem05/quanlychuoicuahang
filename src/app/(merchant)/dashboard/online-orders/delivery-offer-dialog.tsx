@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import DialogHead from "@/components/ui/dialog-head";
 import { respondDelivery } from "../actions";
 import { PendingSubmit } from "../table-orders/table-orders-live";
 
@@ -25,12 +26,9 @@ export default function DeliveryOfferDialog({ offer }: { offer: DeliveryOffer })
     if (element && !element.open) element.showModal();
   }, []);
 
-  return <dialog ref={dialog} className="oo-offer-dialog" aria-labelledby={titleId} onCancel={(event) => event.preventDefault()}>
-    <header>
-      <span className="oo-offer-kicker">Bạn được giao đơn mới{offer.waiting > 1 ? ` · còn ${offer.waiting - 1} đơn chờ trả lời` : ""}</span>
-      <h2 id={titleId}>Đơn {offer.code}</h2>
-      <p>Nhận đơn này để đi giao, hoặc hủy để chủ cửa hàng chọn người khác.</p>
-    </header>
+  return <dialog ref={dialog} className="ui-dialog oo-offer-dialog" aria-labelledby={titleId} onCancel={(event) => event.preventDefault()}>
+    <DialogHead id={titleId} title={<>Bạn được giao đơn {offer.code}</>}
+      note={<>Nhận đơn này để đi giao, hoặc hủy để chủ cửa hàng chọn người khác.{offer.waiting > 1 && <> Còn {offer.waiting - 1} đơn khác chờ bạn trả lời.</>}</>} />
     <div className="oo-offer-body">
       <dl className="oo-offer-facts">
         <div><dt>Khách</dt><dd><b>{offer.customer}</b>{offer.phone && <> · <a href={`tel:${offer.phone}`}>{offer.phone}</a></>}</dd></div>
@@ -48,12 +46,12 @@ export default function DeliveryOfferDialog({ offer }: { offer: DeliveryOffer })
       <form action={respondDelivery}>
         <input type="hidden" name="order_id" value={offer.id} />
         <input type="hidden" name="decision" value="decline" />
-        <PendingSubmit className="oo-offer-decline" pendingLabel="Đang gửi…">Hủy</PendingSubmit>
+        <PendingSubmit className="ui-btn ui-btn-danger-quiet" pendingLabel="Đang gửi…">Hủy</PendingSubmit>
       </form>
       <form action={respondDelivery}>
         <input type="hidden" name="order_id" value={offer.id} />
         <input type="hidden" name="decision" value="accept" />
-        <PendingSubmit className="oo-offer-accept" pendingLabel="Đang gửi…">Nhận đơn</PendingSubmit>
+        <PendingSubmit className="ui-btn ui-btn-primary" pendingLabel="Đang gửi…">Nhận đơn</PendingSubmit>
       </form>
     </footer>
   </dialog>;

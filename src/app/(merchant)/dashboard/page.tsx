@@ -17,6 +17,7 @@ import StoreOnboarding from "./store-onboarding";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { dashboardMessages, formatPrice, orderStatusLabels, requireDashboardPage } from "./data";
 import StatCard, { StatDelta } from "@/components/ui/stat-card";
+import OrderBadge from "@/components/ui/order-badge";
 import Toast from "@/components/ui/toast";
 import { changeRatio, formatPercent, periodLabel, readPeriod } from "@/lib/finance";
 import PeriodRangeForm from "./period-range-form";
@@ -40,7 +41,6 @@ type PeriodOverview = {
 };
 
 /** Badge colours by meaning: waiting for the store, finished, stopped; the steps in between are blue. */
-const orderBadges: Record<string, string> = { pending: "ui-badge-warning", completed: "ui-badge-success", cancelled: "ui-badge-danger", rejected: "ui-badge-danger" };
 
 const changeFormat = new Intl.NumberFormat("vi-VN", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
 
@@ -311,7 +311,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   <small className="mo-order-items">{order.order_items.map((item) => item.product_name_snapshot).join(", ") || "—"}</small>
                 </div>
                 <strong>{formatPrice(order.total_vnd)}</strong>
-                <span className={"ui-badge " + (orderBadges[order.status] ?? "ui-badge-info")}>{orderStatusLabels[order.status] ?? order.status}</span>
+                <OrderBadge status={order.status}>{orderStatusLabels[order.status] ?? order.status}</OrderBadge>
               </li>
             ))}</ul>}
         </section>

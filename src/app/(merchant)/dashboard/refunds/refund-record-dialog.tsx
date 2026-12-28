@@ -2,6 +2,7 @@
 
 import { useId, useRef } from "react";
 import BankTransferQr from "@/components/retail/bank-transfer-qr";
+import DialogHead from "@/components/ui/dialog-head";
 import { bankShortName, refundTransferNote } from "@/lib/refund-account";
 import { recordOrderRefund } from "../actions";
 import { PendingSubmit } from "../table-orders/table-orders-live";
@@ -24,17 +25,11 @@ export default function RefundRecordDialog({ storeId, orderId, orderCode, amount
   const titleId = useId();
   return <>
     <button type="button" className="ui-btn ui-btn-primary ui-btn-sm" onClick={() => dialog.current?.showModal()}>Hoàn tiền</button>
-    <dialog ref={dialog} className="rf-dialog" aria-labelledby={titleId} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+    <dialog ref={dialog} className="ui-dialog rf-dialog" aria-labelledby={titleId} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
       <RefundReceiptForm action={recordOrderRefund} storeId={storeId}>
         <input type="hidden" name="order_id" value={orderId} />
         <input type="hidden" name="return_to" value="refunds" />
-        <header>
-          <div>
-            <h2 id={titleId}>Hoàn tiền cho khách</h2>
-            <p>Đơn {orderCode} · {customer}</p>
-          </div>
-          <button type="button" className="rf-dialog-close" onClick={() => dialog.current?.close()} aria-label="Đóng">×</button>
-        </header>
+        <DialogHead id={titleId} title="Hoàn tiền cho khách" note={<>Đơn {orderCode} · {customer}</>} onClose={() => dialog.current?.close()} />
         <div className="rf-dialog-body">
           <p className="rf-dialog-amount"><span>Số tiền hoàn cho khách</span><b>{amount}</b></p>
           {account?.number

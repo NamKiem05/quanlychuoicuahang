@@ -1,331 +1,122 @@
+/* Order history (/dashboard/orders) and the order detail dialog, also opened from the online board. */
+.merchant-dashboard-shell .merchant-orders-page { max-width: 1440px; }
+/* globals.css fades sidebar icons used outside the sidebar. */
+.merchant-dashboard-shell .merchant-orders-page .ui-btn .admin-sidebar-icon { color: inherit; opacity: 1; }
+.merchant-orders-page > .ui-alert { margin: 0 0 var(--ui-space-4); }
+.oh-stats { margin: 0 0 var(--ui-space-5); }
+.oh-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-3); margin-bottom: var(--ui-space-3); }
+.oh-filters .ui-segmented span { color: var(--ui-muted); font-size: var(--ui-font-xs); font-variant-numeric: tabular-nums; }
+.oh-filters form { display: flex; flex: 1 1 560px; gap: var(--ui-space-2); margin: 0; }
+.oh-filters .ui-input { flex: 1 1 200px; }
+.oh-filters .ui-select { flex: 0 1 150px; }
+
+.oh-table small { display: block; margin-top: 2px; color: var(--ui-muted); font-size: var(--ui-font-xs); }
+.oh-table b { font-weight: var(--ui-weight-semibold); }
+.oh-table a:not(.ui-btn) { color: inherit; }
+.oh-code { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.oh-items { max-width: 260px; }
+.oh-items > span { display: block; }
+.oh-table .oh-note { overflow-wrap: anywhere; color: var(--ui-warning); }
+.oh-fulfillment, .oh-status { white-space: nowrap; }
+.oh-total small { max-width: 170px; margin-left: auto; }
+.oh-action { width: 1%; }
+.ui-table .oh-empty { padding: 40px var(--ui-space-5); color: var(--ui-muted); font-size: var(--ui-font-md); text-align: center; }
+
+/* The sidebar leaves a tablet too little room for seven columns: each order is a card. */
+@media (max-width: 1100px) {
+  .oh-wrap { border: 0; background: none; }
+  .oh-table thead { display: none; }
+  .oh-table, .oh-table tbody { display: grid; gap: var(--ui-space-2); }
+  .oh-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "code status" "customer fulfillment" "items items" "total action"; align-items: center; gap: var(--ui-space-2) var(--ui-space-3); padding: var(--ui-space-3) 14px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
+  .oh-table tr[data-new] { border-color: var(--ui-warning); }
+  .oh-table tr > td, .oh-table tbody tr:hover > td { display: block; max-width: none; width: auto; padding: 0; border: 0; background: none; font-size: var(--ui-font-md); }
+  .oh-table .oh-code { grid-area: code; } .oh-table .oh-status { grid-area: status; justify-self: end; text-align: right; }
+  .oh-table .oh-customer { grid-area: customer; } .oh-table .oh-fulfillment { grid-area: fulfillment; justify-self: end; color: var(--ui-text-2); font-size: var(--ui-font-sm); }
+  .oh-table .oh-items { grid-area: items; padding-block: var(--ui-space-2); border-block: 1px solid var(--ui-hair); }
+  .oh-table .oh-total { grid-area: total; text-align: left; } .oh-total small { max-width: none; margin-left: 0; }
+  .oh-table .oh-action { grid-area: action; justify-self: end; }
+  .oh-table tr:has(> .oh-empty) { display: block; }
+  .oh-table .oh-action .ui-btn { min-height: 40px; }
+}
+@media (max-width: 760px) {
+  .merchant-orders-page .ui-page-actions { width: 100%; }
+  .merchant-orders-page .ui-page-actions .ui-btn { flex: 1; }
+  /* One line that slides sideways, cut at the screen edge. */
+  .oh-filters .ui-segmented { flex-wrap: nowrap; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .oh-filters .ui-segmented > a { flex: none; }
+  .oh-filters form { display: grid; flex-basis: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .oh-filters .ui-input { grid-column: 1 / -1; }
+  /* 16px keeps iOS from zooming in on focus. */
+  .oh-filters :is(.ui-input, .ui-select) { min-height: 44px; font-size: var(--ui-font-lg); }
+  .oh-filters .ui-btn { min-height: 44px; }
+}
+.merchant-dashboard-shell .order-pagination > p { color: var(--ui-muted); font-size: var(--ui-font-sm); }
+
+/* ---- Order detail dialog (order-details-modal.tsx, moved to <body>) ---- */
+.order-details-modal-backdrop.is-admin { background: rgb(15 23 42 / 45%); backdrop-filter: none; }
+.is-admin .order-details-modal { border-color: var(--ui-border); border-radius: var(--ui-radius-modal); background: var(--ui-surface); box-shadow: var(--ui-shadow-overlay); color: var(--ui-text); }
+.is-admin .order-details-modal-header { padding: var(--ui-space-4) var(--ui-space-5); border-color: var(--ui-border); }
+.order-details-modal-backdrop.is-admin .order-details-modal-header h2 { margin: 0; color: var(--ui-heading); font-size: var(--ui-h2); font-weight: var(--ui-weight-semibold); }
+.is-admin .order-details-modal-header p { margin: 4px 0 0; color: var(--ui-muted); font-size: var(--ui-font-sm); }
+.order-details-modal-backdrop.is-admin .order-details-modal-header .dialog-close { display: grid; flex: none; width: 40px; height: 40px; place-items: center; margin: -6px -8px -6px 0; padding: 0; border: 0; border-radius: var(--ui-radius-control); background: none; color: var(--ui-text-2); }
+.order-details-modal-backdrop.is-admin .order-details-modal-header .dialog-close:hover { background: var(--ui-surface-2); }
+.is-admin .order-details-modal-content { gap: 0; padding: 0 var(--ui-space-5) var(--ui-space-5); }
+.is-admin .order-modal-overview { gap: var(--ui-space-4); padding: var(--ui-space-4) 0; }
+.is-admin .order-modal-overview > div { justify-content: flex-start; min-height: 0; gap: 4px; padding: 0; border: 0; border-radius: 0; }
+.is-admin :is(.order-modal-overview, .order-modal-facts) small { color: var(--ui-muted); font-size: var(--ui-font-xs); }
+.order-details-modal-backdrop.is-admin :is(.order-modal-overview, .order-modal-facts) b { color: var(--ui-text); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.order-details-modal-backdrop.is-admin :is(.order-modal-overview a, .order-modal-facts .delivery-map-link) { color: var(--ui-link); font-size: var(--ui-font-sm); }
+.is-admin .order-modal-overview > div > span:not(.ui-badge) { color: var(--ui-muted); font-size: var(--ui-font-sm); }
+.is-admin .order-modal-section { padding: var(--ui-space-4) 0; border: 0; border-top: 1px solid var(--ui-border); border-radius: 0; }
+.order-details-modal-backdrop.is-admin .order-modal-section h3 { margin: 0 0 var(--ui-space-3); color: var(--ui-heading); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.is-admin .order-modal-item-list li { align-items: center; border-color: var(--ui-hair); color: var(--ui-text); font-size: var(--ui-font-md); }
+.order-details-modal-backdrop.is-admin .order-modal-item-list li b { color: var(--ui-text); font-weight: var(--ui-weight-semibold); font-variant-numeric: tabular-nums; }
+.is-admin .order-modal-total { align-items: baseline; color: var(--ui-text); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.order-details-modal-backdrop.is-admin .order-modal-total b { color: var(--ui-heading); font-size: var(--ui-h2); font-weight: var(--ui-weight-bold); font-variant-numeric: tabular-nums; }
+.is-admin .order-modal-note { color: var(--ui-text-2); font-size: var(--ui-font-sm); line-height: 1.5; }
+.order-details-modal .order-item-unit { display: block; margin-top: 2px; color: var(--ui-muted); font-size: var(--ui-font-xs); }
+.order-details-modal .order-price-breakdown { display: grid; gap: 6px; margin-top: var(--ui-space-3); color: var(--ui-text-2); font-size: var(--ui-font-sm); }
+.order-details-modal .order-price-breakdown > div { display: flex; justify-content: space-between; gap: var(--ui-space-3); }
+.order-details-modal .order-price-breakdown b { font-weight: var(--ui-weight-medium); font-variant-numeric: tabular-nums; }
+.order-details-modal .order-history { display: grid; margin: 0; padding: 0; list-style: none; }
+.order-details-modal .order-history li { position: relative; display: grid; gap: 2px; margin-left: 4px; padding: 0 0 14px 16px; border-left: 1px solid var(--ui-border); }
+.order-details-modal .order-history li::before { position: absolute; top: 5px; left: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--ui-text-3); content: ""; }
+.order-details-modal .order-history li:last-child { border-left-color: transparent; }
+.order-details-modal .order-history b { font-size: var(--ui-font-sm); font-weight: var(--ui-weight-medium); }
+.order-details-modal .order-history time { color: var(--ui-muted); font-size: var(--ui-font-xs); }
+.merchant-order-item-product { display: flex; align-items: center; min-width: 0; gap: 10px; overflow-wrap: anywhere; }
+.merchant-order-item-image { display: grid; place-items: center; flex: 0 0 48px; height: 48px; overflow: hidden; border-radius: var(--ui-radius-control); background: var(--ui-segment); color: var(--ui-muted); }
+.merchant-order-item-image img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Actions in the dialog */
+.merchant-order-detail-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.merchant-order-detail-actions form { margin: 0; }
+.merchant-order-detail-actions > p { flex-basis: 100%; margin: 0; }
+.merchant-order-cancellation-actions { display: flex; flex: 0 0 100%; flex-wrap: wrap; gap: var(--ui-space-2); padding-top: var(--ui-space-3); border-top: 1px solid var(--ui-border); }
+/* Cancelling an order whose food was ready but not handed over (no-show, failed delivery). */
+.merchant-order-unfulfilled-cancel { flex-basis: 100%; padding-top: var(--ui-space-3); border-top: 1px solid var(--ui-border); }
+.merchant-order-unfulfilled-cancel > summary { width: fit-content; color: var(--ui-danger); font-size: var(--ui-font-sm); font-weight: var(--ui-weight-semibold); cursor: pointer; }
+.merchant-order-unfulfilled-cancel form { display: grid; gap: 10px; max-width: 420px; margin-top: 10px; }
+.merchant-order-unfulfilled-cancel label { display: grid; gap: 6px; font-size: var(--ui-font-sm); font-weight: var(--ui-weight-semibold); }
+.merchant-order-unfulfilled-cancel form > .ui-btn { justify-self: start; }
+@media (max-width: 760px) {
+  .is-admin .order-details-modal-content .ui-btn { min-height: 44px; }
+  .is-admin .order-modal-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---- Retail order list (stores of type retail, hidden since the food-only MVP) ---- */
 .merchant-dashboard-shell .merchant-order-results .admin-data-table :is(th, td) { font-size: 13px; }
 .merchant-dashboard-shell .merchant-order-results .admin-data-table :is(.admin-order-code, .admin-order-total, .admin-table-customer b) { font-size: 14px; }
 .merchant-dashboard-shell .merchant-order-results .admin-data-table :is(td > small, .status-badge, .admin-table-customer a, .admin-table-payment > span, .admin-table-payment small, .admin-table-products span, .admin-table-products small, .admin-order-time, .order-details-trigger) { font-size: 12px; }
 .merchant-dashboard-shell .merchant-order-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .merchant-dashboard-shell .merchant-order-filters label { min-width: 0; }.merchant-dashboard-shell .merchant-order-filters :is(input, select) { width: 100%; min-width: 0; }
-.merchant-order-export { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }.merchant-order-export a { padding: 8px 11px; border: 1px solid #dce7f5; border-radius: 8px; background: #f7faff; color: #366da8; font-size: 12px; font-weight: 700; text-decoration: none; }.merchant-order-export a:hover { background: #eaf3ff; }
 @media (max-width: 1000px) { .merchant-dashboard-shell .merchant-order-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .merchant-dashboard-shell .merchant-order-filters { grid-template-columns: 1fr; } }
 
 .merchant-dashboard-shell .merchant-orders-page { max-width: 1440px; }
-.merchant-dashboard-shell .merchant-orders-header { margin: 4px 0 24px; }
-.merchant-dashboard-shell .merchant-orders-header .dashboard-kicker { margin-bottom: 9px; color: #526d90; font-size: 11px; letter-spacing: .1em; }
-.merchant-dashboard-shell .merchant-orders-header .admin-page-title { margin: 0; color: var(--ui-heading); font-size: var(--ui-h1); letter-spacing: -.035em; }
-.merchant-dashboard-shell .merchant-orders-header .dashboard-intro { margin: 8px 0 0; color: #5d6e84; font-size: 13px; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-orders-page .merchant-order-filters { gap: 16px 14px; margin: 0 0 20px; padding: 22px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .merchant-orders-page .merchant-order-filter-heading { grid-column: 1 / -1; padding-bottom: 15px; border-bottom: 1px solid #edf1f7; }.merchant-orders-page .merchant-order-filter-heading h2 { margin: 0 0 5px; color: #243d5d; font-size: 15px; }.merchant-orders-page .merchant-order-filter-heading p { margin: 0; color: #5f6d7f; font-size: 12px; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-orders-page .merchant-order-filters > label { display: grid; gap: 8px; color: #5a6d85; font-size: 11px; font-weight: 700; }.merchant-dashboard-shell.admin-platform-shell .merchant-orders-page .merchant-order-filters :is(input,select) { min-height: var(--ui-control-height); padding: 8px 11px; border-color: var(--ui-line); border-radius: var(--ui-radius-control); color: #354e6e; font-size: 12px; }.merchant-orders-page .merchant-order-filter-actions { align-self: end; display: flex; align-items: center; gap: 14px; }.merchant-orders-page .merchant-order-filter-actions button { min-height: var(--ui-control-height); padding-inline: 18px; border-radius: var(--ui-radius-control); }.merchant-orders-page .merchant-order-filter-actions a { color: #5d7088; font-size: 12px; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-orders-page .merchant-order-results { overflow: hidden; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }.merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading { gap: 14px; padding: 20px 22px; }.merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading h2 { color: #243d5d; font-size: 17px; }.merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading p { color: #5f6d7f; font-size: 12px; }
-.merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading > .merchant-order-export { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 9px; }.merchant-orders-page .merchant-order-export > span { margin-right: 4px; color: #5c6d84; font-size: 12px; font-weight: 700; }.merchant-orders-page .merchant-order-export a { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 13px; border: 1px solid transparent; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none; transition: background .15s; }.merchant-orders-page .merchant-order-export :is(.merchant-order-excel, .merchant-order-print) { border-color: var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text); }.merchant-orders-page .merchant-order-export :is(.merchant-order-excel, .merchant-order-print):hover { border-color: var(--ui-primary-line); background: var(--ui-primary-soft); color: var(--ui-primary); }
 .merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-data-table th { padding: 14px; background: #f8fafd; color: #5f6e81; font-size: 11px; }.merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-data-table td { padding: 16px 14px; border-bottom-color: #eef2f7; color: #526985; }.merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-data-table tbody tr:hover { background: #f9fbff; }.merchant-orders-page :is(a,button,input,select):focus-visible { outline: 2px solid #79aaf0; outline-offset: 2px; }
-@media (max-width: 600px) { .merchant-dashboard-shell.admin-platform-shell .merchant-orders-page .merchant-order-filters { gap: 12px; padding: 16px; }.merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading { align-items: flex-start; flex-direction: column; padding: 17px; }.merchant-orders-page .merchant-order-export { width: 100%; } }
-.order-details-modal .order-item-unit { display: block; margin-top: 3px; color: #62707f; font-size: 11px; }
-.order-details-modal .order-price-breakdown { display: grid; gap: 9px; margin-top: 15px; padding: 13px; border-radius: 6px; background: #f7faff; color: #5e6e86; font-size: 12px; }.order-details-modal .order-price-breakdown > div { display: flex; justify-content: space-between; gap: 12px; }.order-details-modal .order-price-breakdown b { color: #405b7a; }
-.order-details-modal .order-history { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }.order-details-modal .order-history li { position: relative; display: grid; gap: 4px; margin-left: 5px; padding: 0 0 15px 18px; border-left: 1px solid #dce8f6; }.order-details-modal .order-history li::before { position: absolute; top: 2px; left: -5px; width: 9px; height: 9px; border-radius: 50%; background: #4788db; content: ""; }.order-details-modal .order-history li:last-child { border-left-color: transparent; }.order-details-modal .order-history b { color: #3b5574; font-size: 12px; }.order-details-modal .order-history time { color: #616d7d; font-size: 11px; }
-.merchant-order-row-actions { display: flex; align-items: center; }
-.merchant-order-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.merchant-order-detail-actions form { margin: 0; }
-/* Not inside a dialog opened from here (paid-cancel-button): that one has its own buttons. */
-.merchant-order-detail-actions :is(button, a):not(dialog *) {
-  display: inline-flex;
-  align-items: center;
-  min-height: 38px;
-  padding: 8px 12px;
-  border: 1px solid #dae5f2;
-  border-radius: 8px;
-  background: #f7faff;
-  color: #235d9e;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-.merchant-order-detail-actions :is(button, a):not(dialog *):hover { background: #eaf3ff; }
-.merchant-order-detail-actions .is-danger { color: #a93535; background: #fff5f4; border-color: #f1d5d2; }
-.merchant-order-detail-actions .is-danger:hover { background: #ffebe8; }
-.merchant-order-detail-actions .is-status-next { color: #fff; background: #22764e; border-color: #22764e; }
-.merchant-order-detail-actions .is-status-next:hover { background: #185f3e; border-color: #185f3e; }
-.merchant-order-cancellation-actions { display: flex; flex: 0 0 100%; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid #e7edf4; }
-.merchant-order-detail-actions :is(button, a):not(dialog *):focus-visible { outline: 2px solid #78aaf0; outline-offset: 2px; }
-.merchant-order-detail-actions p { flex-basis: 100%; margin: 0; }
-.merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-data-table th:nth-child(8) { width: 110px; }
-
-.merchant-order-item-product { display: flex; align-items: center; min-width: 0; gap: 10px; overflow-wrap: anywhere; }
-.merchant-order-item-image { display: grid; place-items: center; flex: 0 0 48px; height: 48px; overflow: hidden; border: 1px solid #e2eaf5; border-radius: 8px; background: #f3f7fc; color: #566f8c; }
-.merchant-order-item-image img { width: 100%; height: 100%; object-fit: cover; }
-.merchant-order-row-actions .is-status-next { border:1px solid #c3d6ef; border-radius:var(--ui-radius-control); background:#f3f7ff; color:#214f87; padding:7px 11px; font:inherit; cursor:pointer; }
-
-.food-table-tabs,.food-table-search { display:flex; align-items:center; gap:8px; padding:0 14px; border-bottom:1px solid #dfe7f6; }
-.food-table-tabs { overflow-x:auto; }
-.food-table-tabs a { padding:13px 9px; white-space:nowrap; color:#556985; border-bottom:2px solid transparent; }
-.food-table-tabs a[aria-current] { color:#175add; border-color:#377dff; }
-.food-table-tabs span { background:#ecf2ff; padding:2px 6px; border-radius:6px; font-size:.8em; }
-.food-table-search { padding-block:12px; flex-wrap:wrap; }
-.food-table-search :is(input:not([type=hidden]),select,button) { min-height:var(--ui-control-height); padding:6px 10px; background:#f4f7fc; border:1px solid #d4e0f4; border-radius:var(--ui-radius-control); }
-.food-table-search input[type=search] { flex:1 1 220px; min-width:0; }
-.food-order-table td > small { display:block; color:#536982; margin-top:3px; }
-.food-order-table .merchant-order-row-actions .is-status-next { background:#2563eb; color:white; border:none; }
-
-@media (max-width: 1100px) {
-  .merchant-order-results .admin-data-table.food-order-table { display: block; width: 100%; min-width: 0; }
-  .food-order-table > tbody {
-    display: grid;
-    gap: 12px;
-    padding: 10px;
-    background: #edf2f8;
-  }
-  .food-order-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .food-order-table tbody > .food-order-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
-    grid-template-areas: "code status" "customer fulfillment" "total total" "items items" "actions actions";
-    gap: 5px 10px;
-    padding: 13px 14px;
-    border: 1px solid #c7d5e6;
-    border-radius: 8px;
-    background: white;
-  }
-  .food-order-table .food-order-row > td {
-    display: block; min-width: 0; width: auto; padding: 0; border: 0;
-    white-space: normal; overflow-wrap: anywhere; line-height: 1.4;
-  }
-  .food-cell-code { grid-area: code; color: #185ac8; }
-  .food-order-table .food-order-row > :is(.food-cell-code, .food-cell-status) {
-    padding-bottom: 7px;
-    border-bottom: 1px solid #e4ebf3;
-  }
-  .food-cell-status { grid-area: status; text-align: right; }
-  .food-cell-customer { grid-area: customer; }
-  .food-cell-fulfillment { grid-area: fulfillment; text-align: right; color: #516881; }
-  .food-order-table .food-order-row > .food-cell-items {
-    grid-area: items;
-    max-width: none;
-    justify-self: stretch;
-    color: #435c79;
-  }
-  .food-cell-total {
-    display: grid !important;
-    grid-area: total;
-    grid-column: 1 / -1;
-    width: 100%;
-    box-sizing: border-box;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    align-items: baseline;
-    padding-top: 8px !important;
-  }
-  .merchant-dashboard-shell .merchant-order-results .food-order-table .food-order-row > .food-cell-total {
-    max-width: none;
-    justify-self: stretch;
-  }
-  .food-cell-total .food-total-label { display: block; }
-  .food-cell-total > strong { justify-self: end; color: #c62828; text-align: right; }
-  .food-cell-total > small { grid-column: 1 / -1; }
-  .food-cell-actions { grid-area: actions; }
-  .merchant-dashboard-shell .merchant-order-results .food-order-table .food-order-row > .food-cell-actions {
-    width: 100%;
-    max-width: none;
-    box-sizing: border-box;
-    justify-self: stretch;
-  }
-  .food-cell-actions .merchant-order-row-actions { display: grid; width: min(100%, 220px); margin-left: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .food-cell-actions .merchant-order-row-actions > :is(form, .order-details-trigger) { min-width: 0; width: 100%; }
-  .food-cell-actions .merchant-order-row-actions > form > button,
-  .food-cell-actions .merchant-order-row-actions > .order-details-trigger {
-    display: inline-flex;
-    width: 100%;
-    min-height: 40px;
-    align-items: center;
-    justify-content: center;
-    padding: 6px;
-    text-align: center;
-    white-space: normal;
-  }
-  .merchant-dashboard-shell .merchant-order-results .food-order-table .food-order-row > td {
-    font-size: .9375rem;
-    line-height: 1.5;
-  }
-  .merchant-order-results .food-order-table .food-order-row .admin-order-code {
-    font-size: 1rem;
-  }
-  .merchant-dashboard-shell .merchant-order-results .food-order-table .food-order-row :is(td > small, .status-badge, .order-details-trigger) {
-    font-size: .8125rem;
-  }
-}
-
-.food-order-lines { display:grid; gap:5px; list-style:none; margin:0; padding:0; }
-.food-order-lines li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:2px 12px; }
-.food-order-lines li > span { white-space:nowrap; font-variant-numeric:tabular-nums; }
-.food-total-label { display:none; }
-@media (max-width: 1100px) {
-  .food-order-row .food-cell-customer > strong { font-size:1.0625rem; }
-  .food-order-lines li { display:grid; grid-template-columns:minmax(0,1fr) max-content; }
-  .food-order-lines li > strong { font-size:.875rem; font-weight:500; overflow-wrap:anywhere; }
-  .food-order-lines li > span { justify-self:end; font-size:1rem; font-weight:600; }
-  .food-order-row .food-cell-total > strong { font-size:1.1875rem; }
-}
-.merchant-order-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 13px;
-  margin: 0 0 20px;
-}
-.merchant-order-stat {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  min-height: 105px;
-  padding: 16px;
-  border: 1px solid #e3ebf5;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: var(--ui-shadow-sm);
-}
-.merchant-order-stat > span {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border-radius: 8px;
-  background: #e9f1ff;
-  color: #1467d6;
-  font-size: 20px;
-  font-weight: 750;
-}
-.merchant-order-stat > div { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
-.merchant-order-stat small { color: #606c82; font-size: 8px; font-weight: 750; letter-spacing: .07em; }
-.merchant-order-stat b { overflow-wrap: anywhere; color: #17243a; font-size: clamp(18px, 2vw, 24px); font-weight: 740; line-height: 1.15; }
-.merchant-order-stat em { color: #636c7c; font-size: 10px; font-style: normal; line-height: 1.35; }
-.merchant-order-stat-green > span { background: #e1f7ef; color: #007d4d; }
-.merchant-order-stat-purple > span { background: #eee8ff; color: #794ed1; }
-.merchant-order-stat-orange > span { background: #fff0e2; color: #b54e00; }
-.merchant-order-stats-error { margin: -7px 0 18px; color: #876736; font-size: 12px; }
-@media (max-width: 900px) { .merchant-order-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } }
-@media (max-width: 420px) {
-  .merchant-order-stat { grid-template-columns: 34px minmax(0, 1fr); gap: 9px; min-height: 94px; padding: 11px 9px; }
-  .merchant-order-stat > span { width: 34px; height: 34px; border-radius: 6px; font-size: 16px; }
-  .merchant-order-stat b { font-size: 18px; }
-  .merchant-order-stat em { font-size: 9px; }
-}
-
-/* Cancelling an order whose food was ready but not handed over (no-show, failed delivery). */
-.merchant-order-unfulfilled-cancel { flex-basis: 100%; margin-top: 4px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
-.merchant-order-unfulfilled-cancel > summary { width: fit-content; color: #b42318; font-size: 13px; font-weight: 600; cursor: pointer; }
-.merchant-order-unfulfilled-cancel form { display: grid; gap: 8px; max-width: 420px; margin-top: 10px; }
-.merchant-order-unfulfilled-cancel label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
-.merchant-order-unfulfilled-cancel :is(select, input) { min-height: var(--ui-control-height); padding: 0 10px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); font: inherit; font-weight: 400; }
-.merchant-order-unfulfilled-cancel button:not(dialog *) { justify-self: start; }
-
-/* Quick kitchen-ticket print in a food order row. */
-
-/* ==========================================================================
-   Food order table v2: new orders stand out, readable dishes, roomy actions.
-   ========================================================================== */
-.food-order-table td > small.food-order-note-chip { display: inline-block; margin-top: 6px; padding: 3px 8px; border: 1px solid #fcd34d; border-radius: 6px; background: #fffbeb; color: #92400e; font-weight: 600; overflow-wrap: anywhere; }
-.food-fulfillment-tag { display: inline-block; padding: 3px 8px; border-radius: 4px; background: #f1f5f9; color: #334155; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.food-fulfillment-tag.is-delivery { background: #eff6ff; color: #1d4ed8; }
-
-@media (min-width: 1101px) {
-  .merchant-order-results .food-order-table .food-order-row > td { padding-block: 14px; }
-  /* New orders: amber background so they are seen first. */
-  .merchant-order-results .food-order-table .food-order-row.is-new > td { background: #fffbeb; }
-  /* Finished or cancelled orders step back. */
-  .merchant-order-results .food-order-table .food-cell-items { min-width: 240px; }
-  .food-order-lines li > strong { color: #0f172a; font-size: 14px; }
-  .food-order-lines li > span { color: #5f6e84; font-size: 12.5px; }
-  /* Actions: next step on its own line, then print and details side by side; labels never wrap. */
-  .merchant-order-results .food-order-table .food-cell-actions { width: 220px; min-width: 220px; }
-  .food-cell-actions .merchant-order-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-  .food-cell-actions .merchant-order-row-actions > form { flex: 1 1 100%; }
-  .food-cell-actions .merchant-order-row-actions > :is(a, .order-details-trigger) { flex: 1 1 0; }
-  .food-cell-actions .merchant-order-row-actions :is(form > button, a, .order-details-trigger) {
-    display: inline-flex; width: 100%; min-height: 36px; align-items: center; justify-content: center;
-    padding: 7px 10px; border-radius: var(--ui-radius-control); font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap;
-  }
-}
-@media (max-width: 1100px) {
-  .food-cell-actions .merchant-order-row-actions > form { grid-column: 1 / -1; }
-}
-
-/* History list: one dish per order, the count of the others below (all dishes are in the detail dialog). */
-.food-order-lines li > strong { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.food-order-table td > small.food-order-more { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 4px; background: #eef4fc; color: #3f6595; font-size: 12px; font-weight: 650; }
-
-/* ==========================================================================
-   Order history polish (2026-12-07): quieter export buttons, readable stat
-   labels, a tidy filter bar and a clean empty state up to tablet width
-   (the sidebar leaves a tablet ~470-800px, too narrow for the 7-column table,
-   so the order cards above also run up to 1100px).
-   ========================================================================== */
-/* Export: white buttons with a coloured icon instead of solid green/red blocks. */
-.merchant-orders-page .merchant-order-export .merchant-order-excel,
-.merchant-orders-page .merchant-order-export .merchant-order-print {
-  justify-content: center; border-color: #dbe3ee; background: #fff; color: #334155;
-}
-.merchant-orders-page .merchant-order-export .merchant-order-excel:hover,
-.merchant-orders-page .merchant-order-export .merchant-order-print:hover { border-color: #c5d2e3; background: #f8fafc; }
-.merchant-orders-page .merchant-order-export .merchant-order-excel > span { color: #147c3b; font-weight: 800; }
-.merchant-orders-page .merchant-order-export .merchant-order-print > span { color: #2563eb; }
-
-.merchant-order-stat small { font-size: 11px; letter-spacing: .04em; }
-.merchant-order-stat em { font-size: 12px; }
-
-.food-table-tabs a { font-weight: 600; }
-.food-table-search button { padding-inline: 16px; background: #eaf2ff; border-color: #c9dbf7; color: #1d5fd1; font-weight: 700; cursor: pointer; }
-.food-table-search button:hover { background: #dbe9ff; }
-
-@media (max-width: 1100px) {
-  .merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading { flex-wrap: wrap; align-items: center; justify-content: space-between; }
-  /* Row 1: search. Row 2: payment, sort (equal halves) and Lọc. 16px text keeps iOS from zooming in. */
-  .merchant-dashboard-shell .food-table-search {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; padding: 12px 14px;
-  }
-  .merchant-dashboard-shell .food-table-search input[type=search] { grid-column: 1 / -1; }
-  .merchant-dashboard-shell .food-table-search select { width: 100%; min-width: 0; }
-  .merchant-dashboard-shell .food-table-search :is(input:not([type=hidden]), select, button) { min-height: 42px; font-size: 16px; }
-
-  .merchant-orders-page .merchant-order-export a { min-height: 42px; font-size: 13px; }
-
-  /* Phones: the count and the two export buttons share the full width. */
-  @media (max-width: 760px) {
-    .merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading { align-items: stretch; }
-    .merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading > .merchant-order-export {
-      display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); width: 100%;
-    }
-  }
-
-  /* No orders: one centred message on white, not a grey card list with a stray row. */
-  .merchant-order-results .food-order-table > tbody:has(> tr > .admin-table-empty) { display: block; padding: 0; background: transparent; }
-  .merchant-order-results .food-order-table > tbody > tr:has(> .admin-table-empty) { display: block; }
-  .merchant-dashboard-shell .merchant-order-results .food-order-table .admin-table-empty {
-    display: block; max-width: none; padding: 40px 20px; border: 0; color: #5f6e84; font-size: 14px; line-height: 1.5; text-align: center;
-  }
-}
-
-/* Order cards on narrow screens, shorter: code + status, customer + how, the dishes (with their price),
-   then the total and the detail button on one last line. */
-@media (max-width: 1100px) {
-  .merchant-order-results .food-order-table tbody > .food-order-row {
-    grid-template-areas: "code status" "customer fulfillment" "items items" "total actions";
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 10px;
-    padding: 12px 14px;
-  }
-  /* The desktop table rule (padding 16px 14px on every cell) is stronger than the card rule: undo it here. */
-  .merchant-dashboard-shell .merchant-orders-page .merchant-order-results .food-order-table .food-order-row > td { padding: 0; border: 0; }
-  .merchant-order-results .food-order-table .food-order-row > :is(.food-cell-code, .food-cell-status) { padding-bottom: 0; border-bottom: 0; }
-  .merchant-order-results .food-order-table .food-order-row > .food-cell-items { margin-top: 2px; padding: 8px 10px; border-radius: 6px; background: #f5f8fc; }
-  .merchant-order-results .food-order-table .food-order-row > .food-cell-items small.food-order-more { margin-top: 4px; background: #e6eef9; }
-  .merchant-dashboard-shell .merchant-order-results .food-order-table .food-order-row > .food-cell-total {
-    grid-column: auto; grid-template-columns: max-content max-content; justify-content: start; align-self: center; column-gap: 8px; padding-top: 2px !important;
-  }
-  .merchant-order-results .food-order-table .food-order-row > .food-cell-total > strong { justify-self: start; }
-  .merchant-dashboard-shell .merchant-order-results .food-order-table .food-order-row > .food-cell-actions { width: auto; align-self: center; }
-  .merchant-order-results .food-cell-actions .merchant-order-row-actions { display: flex; width: auto; }
-  .merchant-order-results .food-cell-actions .merchant-order-row-actions > .order-details-trigger { width: auto; min-width: 92px; min-height: 38px; padding: 6px 16px; }
-}
-
-/* Pagination caption: the shared 9px text (globals.css) is too small to read. */
-.merchant-dashboard-shell .order-pagination > p { color: var(--ui-muted); font-size: 12.5px; }
+@media (max-width: 600px) { .merchant-dashboard-shell.admin-platform-shell .merchant-orders-page .merchant-order-filters { gap: 12px; padding: 16px; }.merchant-dashboard-shell .merchant-orders-page .merchant-order-results .admin-list-heading { align-items: flex-start; flex-direction: column; padding: 17px; }}

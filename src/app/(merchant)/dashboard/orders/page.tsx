@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { dashboardMessages, formatPrice, getStoreMode, orderStatusLabels, requireDashboardPage } from "../data";
+import OrderBadge from "@/components/ui/order-badge";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import StatCard from "@/components/ui/stat-card";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import OrderPagination from "@/components/retail/order-pagination";
@@ -60,6 +63,8 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
   const message = query.message ? dashboardMessages[query.message] : undefined;
 
   const emptyMessage = filters.error ? "Hãy sửa bộ lọc để xem danh sách đơn." : Object.values(filterParams(filters)).some((value) => value && value !== "newest") ? "Không tìm thấy đơn phù hợp. Thử đổi hoặc xóa bộ lọc." : "Chưa có đơn hàng. Đơn khách gửi sẽ xuất hiện tại đây.";
+  const share = (value: number | undefined) => !orderStats ? "—"
+    : `${Number(orderStats.total_orders) > 0 ? (Number(value) / Number(orderStats.total_orders) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 }) : 0}%`;
   const orderRows = orders?.map((order) => {
             const cancellationPending = order.cancellation_request_status === "pending";
             const items = details.itemsByOrder.get(order.id) ?? [];
@@ -73,34 +78,31 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
             const createdAt = new Date(order.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
             const statusLabel = orderStatusLabel(order, food);
             const detail = (<div className="merchant-order-row-actions">
-                  <OrderDetailsModal orderCode={order.public_code} subtitle={`${order.customer_name} · ${createdAt}`} variant="admin" triggerLabel={food ? "Chi tiết" : "Xem chi tiết"} openOnLoad={query.detail === order.id}>
+                  <OrderDetailsModal orderCode={order.public_code} subtitle={`${order.customer_name} · ${createdAt}`} variant="admin" triggerClassName="ui-btn ui-btn-sm" triggerLabel={food ? "Chi tiết" : "Xem chi tiết"} openOnLoad={query.detail === order.id}>
                     <OrderDetailBody order={order} details={details} food={food} actions={
                       // Printing does not change the order, so it stays available in the read-only history.
                       <section className="order-modal-section"><h3>In chứng từ</h3><div className="merchant-order-detail-actions">
-                        <a href={`/dashboard/orders/${order.id}/document?type=invoice`} target="_blank" rel="noreferrer">In hóa đơn bán hàng</a>
+                        <a className="ui-btn" href={`/dashboard/orders/${order.id}/document?type=invoice`} target="_blank" rel="noreferrer">In hóa đơn bán hàng</a>
                       </div></section>
                     } />
                   </OrderDetailsModal>
                 </div>);
-            if (food) return <tr className={`food-order-row${order.status === "pending" ? " is-new" : ""}`} key={order.id}>
-              <td className="food-cell-code"><strong className="admin-order-code">{order.public_code}</strong><small><time dateTime={order.created_at}>{createdAt}</time></small></td>
-              <td className="food-cell-customer"><strong>{order.customer_name}</strong><small>{order.customer_phone ? <a href={"tel:"+order.customer_phone}>{order.customer_phone}</a> : order.fulfillment === "dine_in" ? "Khách tại bàn" : null}</small></td>
-              <td className="food-cell-items">
+            if (food) return <tr key={order.id} data-new={order.status === "pending" || undefined}>
+              <td className="oh-code"><b>{order.public_code}</b><small><time dateTime={order.created_at}>{createdAt}</time></small></td>
+              <td className="oh-customer"><b>{order.customer_name}</b><small>{order.customer_phone ? <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a> : order.fulfillment === "dine_in" ? "Khách tại bàn" : null}</small></td>
+              <td className="oh-items">
                 {/* Only the first dish here; every dish, with its options, is in the detail dialog. */}
-                {details.itemsError ? "Chưa tải được món" : <ul className="food-order-lines">{items.slice(0, 1).map(item => {
+                {details.itemsError ? "Chưa tải được món" : items.slice(0, 1).map((item) => {
                   const { name, options } = splitItemOptions(item.product_name_snapshot);
-                  return <li key={item.id}>
-                    <strong title={[name, ...options].join(" · ")}>{item.quantity} × {name}{(options.length > 0 || items.length > 1) && "…"}</strong>
-                    <span>{formatPrice(Number(item.unit_price_snapshot_vnd))}/phần</span>
-                  </li>;
-                })}</ul>}
-                {items.length > 1 && <small className="food-order-more">+{items.length - 1} món khác · xem chi tiết</small>}
-                {order.customer_note && <small className="food-order-note-chip">Ghi chú: {order.customer_note}</small>}
+                  return <span key={item.id} title={[name, ...options].join(" · ")}>{item.quantity} × {name}{options.length > 0 && "…"}
+                    <small>{formatPrice(Number(item.unit_price_snapshot_vnd))}/phần{items.length > 1 && ` · +${items.length - 1} món khác`}</small></span>;
+                })}
+                {order.customer_note && <small className="oh-note">Ghi chú: {order.customer_note}</small>}
               </td>
-              <td className="food-cell-fulfillment"><span className={`food-fulfillment-tag is-${order.fulfillment}`}>{order.fulfillment==="delivery" ? "Giao tận nơi" : order.fulfillment==="dine_in" ? "Tại bàn" : "Tại quán"}</span></td>
-              <td className="food-cell-total"><span className="food-total-label">Tổng</span><strong>{formatPrice(Number(order.total_vnd))}</strong><small>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</small></td>
-              <td className="food-cell-status"><span className={`status-badge status-${order.status}`}>{order.status==="pending" ? "Mới" : statusLabel}</span>{cancellationPending && <small>Khách yêu cầu hủy</small>}</td>
-              <td className="food-cell-actions">{detail}</td>
+              <td className="oh-fulfillment">{order.fulfillment === "delivery" ? "Giao tận nơi" : order.fulfillment === "dine_in" ? "Tại bàn" : "Tại quán"}</td>
+              <td className="oh-total ui-num"><b>{formatPrice(Number(order.total_vnd))}</b><small>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</small></td>
+              <td className="oh-status"><OrderBadge status={order.status}>{order.status === "pending" ? "Mới" : statusLabel}</OrderBadge>{cancellationPending && <small>Khách yêu cầu hủy</small>}</td>
+              <td className="oh-action">{detail}</td>
             </tr>;
             return (
               <tr key={order.id}>
@@ -108,7 +110,7 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
                 <td><div className="admin-table-customer"><b>{order.customer_name}</b>{order.customer_phone && <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a>}</div></td>
                 <td><div className="admin-table-products"><span>{itemPreview || "Không có thông tin sản phẩm"}</span>{extraItemCount > 0 && <small>và {extraItemCount} sản phẩm khác</small>}</div></td>
                 <td><b className="admin-order-total">{formatPrice(Number(order.total_vnd))}</b></td>
-                <td><span className={`status-badge status-${order.status}`}>{statusLabel}</span>{cancellationPending && <small className="merchant-cancellation-flag">Khách yêu cầu hủy</small>}</td>
+                <td><OrderBadge status={order.status}>{statusLabel}</OrderBadge>{cancellationPending && <small className="merchant-cancellation-flag">Khách yêu cầu hủy</small>}</td>
                 <td><div className="admin-table-payment"><span>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</span><small className={paymentIsSettled ? "is-paid" : "is-unpaid"}>{paymentLabel}</small></div></td>
                 <td><time className="admin-order-time">{createdAt}</time></td>
                 <td>{detail}</td>
@@ -118,13 +120,17 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
 
   return (
     <main className="admin-content merchant-orders-page">
-      <header className="merchant-orders-header"><div className="dashboard-kicker">QUẢN LÝ BÁN HÀNG / LỊCH SỬ ĐƠN HÀNG</div>
-      <h1 className="admin-page-title">Lịch sử đơn hàng</h1>
+      <header className="ui-page-head">
+        <h1>Lịch sử đơn hàng</h1>
+        {!filters.error && <div className="ui-page-actions">
+          <a className="ui-btn" href={`/dashboard/orders/export?${exportQuery}`}><SidebarIcon name="download" /> Xuất Excel</a>
+          <PrintOrdersButton href={`/dashboard/orders/print?${exportQuery}`} />
+        </div>}
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
-      {orderLoadError && <p className="order-error" role="alert">Chưa tải được danh sách đơn. Hãy kiểm tra quyền Supabase và chạy các migration cần thiết, gồm migration 020 cho yêu cầu hủy đơn.</p>}
-      {details.refundsError && <p className="order-error" role="alert">Chưa tải được thông tin hoàn tiền. Hãy kiểm tra migration <code>202611160011_order_refunds.sql</code> trong Supabase rồi tải lại trang.</p>}
-      {filters.error && <p className="order-error" role="alert">{filters.error}</p>}
+      {orderLoadError && <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được danh sách đơn. Hãy tải lại trang; nếu vẫn lỗi, nhắn cho chúng tôi qua nút Hỗ trợ.</p>}
+      {details.refundsError && <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được thông tin hoàn tiền. Hãy tải lại trang.</p>}
+      {filters.error && <p className="ui-alert ui-alert-warning" role="alert">{filters.error}</p>}
       {!food && <form className="dashboard-form merchant-order-filters" method="get">
         <div className="merchant-order-filter-heading"><div><h2>Tìm kiếm & bộ lọc</h2><p>Chọn điều kiện để tìm nhanh đơn hàng cần xem.</p></div></div>
         <label>Tìm đơn<input type="search" name="q" maxLength={60} defaultValue={search} placeholder="Mã đơn, tên hoặc số điện thoại" /></label>
@@ -143,34 +149,31 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
           <Link href="/dashboard/orders">Xóa bộ lọc</Link>
         </div>
       </form>}
-      <section className="merchant-order-stats" aria-label="Thống kê đơn hàng">
-        <article className="merchant-order-stat merchant-order-stat-blue"><span aria-hidden="true">▤</span><div><small>TỔNG ĐƠN HÀNG</small><b>{orderStats ? Number(orderStats.total_orders).toLocaleString("vi-VN") : "—"}</b><em>Toàn bộ trạng thái</em></div></article>
-        <article className="merchant-order-stat merchant-order-stat-green"><span aria-hidden="true">₫</span><div><small>DOANH THU</small><b>{orderStats ? formatPrice(Number(orderStats.revenue_vnd)) : "—"}</b><em>Đơn đã thanh toán</em></div></article>
-        <article className="merchant-order-stat merchant-order-stat-purple"><span aria-hidden="true">✓</span><div><small>TỈ LỆ HOÀN THÀNH</small><b>{orderStats && Number(orderStats.total_orders) > 0 ? `${(Number(orderStats.completed_orders) / Number(orderStats.total_orders) * 100).toFixed(1)}%` : orderStats ? "0%" : "—"}</b><em>{orderStats ? `${Number(orderStats.completed_orders).toLocaleString("vi-VN")} đơn hoàn tất` : "Trên tổng số đơn"}</em></div></article>
-        <article className="merchant-order-stat merchant-order-stat-orange"><span aria-hidden="true">↗</span><div><small>TỈ LỆ HỦY ĐƠN</small><b>{orderStats && Number(orderStats.total_orders) > 0 ? `${(Number(orderStats.cancelled_orders) / Number(orderStats.total_orders) * 100).toFixed(1)}%` : orderStats ? "0%" : "—"}</b><em>{orderStats ? `${Number(orderStats.cancelled_orders).toLocaleString("vi-VN")} đơn hủy hoặc từ chối` : "Trên tổng số đơn"}</em></div></article>
+      <section className="ui-stats oh-stats" aria-label="Thống kê đơn hàng">
+        <StatCard label="Tổng đơn hàng" value={orderStats ? Number(orderStats.total_orders).toLocaleString("vi-VN") : "—"} note="Mọi trạng thái" />
+        <StatCard label="Doanh thu" value={orderStats ? formatPrice(Number(orderStats.revenue_vnd)) : "—"} note="Đơn đã thanh toán" />
+        <StatCard label="Tỉ lệ hoàn thành" value={share(orderStats?.completed_orders)} note={orderStats ? `${Number(orderStats.completed_orders).toLocaleString("vi-VN")} đơn hoàn tất` : undefined} />
+        <StatCard label="Tỉ lệ hủy đơn" value={share(orderStats?.cancelled_orders)} note={orderStats ? `${Number(orderStats.cancelled_orders).toLocaleString("vi-VN")} đơn hủy hoặc từ chối` : undefined} />
       </section>
-      {statsResult.error && <p className="merchant-order-stats-error" role="status">Chưa tải được thống kê đơn hàng. Hãy kiểm tra migration <code>202611280001_merchant_order_stats.sql</code>.</p>}
-      <section className="admin-store-list admin-order-results merchant-order-results">
-        {food && <>
-          <nav className="food-table-tabs" aria-label="Trạng thái đơn">{foodTabs.map((tab,index)=><Link key={tab.key} aria-current={filterStatus===tab.key ? "page":undefined} href={"/dashboard/orders?"+new URLSearchParams({...filterParams(filters),filter_status:tab.key})}>{tab.label} <span>{tabCounts[index] ?? "—"}</span></Link>)}</nav>
-          <form className="food-table-search" method="get">
-            <input type="hidden" name="filter_status" value={filterStatus}/>
-            <input type="search" name="q" aria-label="Tìm đơn" placeholder="Tìm mã đơn, tên khách, số điện thoại…" defaultValue={search}/>
-            <select name="payment" aria-label="Thanh toán" defaultValue={filters.payment}><option value="">Mọi thanh toán</option>{Object.entries(paymentMethodLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select>
-            <select name="sort" aria-label="Sắp xếp" defaultValue={filters.sort}><option value="newest">Mới nhất</option><option value="oldest">Cũ nhất</option><option value="amount_high">Giá trị cao nhất</option><option value="amount_low">Giá trị thấp nhất</option></select>
-            <button type="submit">Lọc</button>
+      {statsResult.error && <p className="ui-alert ui-alert-warning" role="status">Chưa tải được thống kê đơn hàng. Hãy tải lại trang.</p>}
+      <section className={food ? "oh-list" : "admin-store-list admin-order-results merchant-order-results"}>
+        {food && <div className="oh-filters">
+          <nav className="ui-segmented" aria-label="Trạng thái đơn">{foodTabs.map((tab, index) => <Link key={tab.key} aria-current={filterStatus === tab.key ? "page" : undefined} href={"/dashboard/orders?" + new URLSearchParams({ ...filterParams(filters), filter_status: tab.key })}>{tab.label} <span>{tabCounts[index] ?? "—"}</span></Link>)}</nav>
+          <form method="get">
+            <input type="hidden" name="filter_status" value={filterStatus} />
+            <input className="ui-input" type="search" name="q" aria-label="Tìm đơn" placeholder="Mã đơn, tên khách, số điện thoại" maxLength={60} defaultValue={search} />
+            <select className="ui-select" name="payment" aria-label="Thanh toán" defaultValue={filters.payment}><option value="">Mọi thanh toán</option>{Object.entries(paymentMethodLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
+            <select className="ui-select" name="sort" aria-label="Sắp xếp" defaultValue={filters.sort}><option value="newest">Mới nhất</option><option value="oldest">Cũ nhất</option><option value="amount_high">Giá trị cao nhất</option><option value="amount_low">Giá trị thấp nhất</option></select>
+            <button className="ui-btn" type="submit">Lọc</button>
           </form>
-        </>}
-        <div className="admin-list-heading">
-          <div><h2>Danh sách đơn hàng</h2><p>Bấm vào đơn để xem chi tiết và lịch sử xử lý</p></div>
-          <div className="merchant-order-export"><span>{totalOrders} đơn</span>{!filters.error && <><a className="merchant-order-excel" href={`/dashboard/orders/export?${exportQuery}`}><span aria-hidden="true">↓</span> Xuất Excel</a><PrintOrdersButton href={`/dashboard/orders/print?${exportQuery}`} /></>}</div>
-        </div>
-        <div className="admin-table-scroll">
-          <table className={food ? "admin-data-table food-order-table" : "admin-data-table"}>
-            <thead>{food ? <tr>{["Mã đơn","Khách hàng","Món","Giao nhận","Tổng tiền","Trạng thái","Chi tiết"].map(label=><th key={label}>{label}</th>)}</tr> : <tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thanh toán</th><th>Thời gian đặt</th><th>Chi tiết</th></tr>}</thead>
+        </div>}
+        {!food && <div className="admin-list-heading"><h2>Danh sách đơn hàng</h2><span>{totalOrders} đơn</span></div>}
+        <div className={food ? "ui-table-wrap oh-wrap" : "admin-table-scroll"}>
+          <table className={food ? "ui-table oh-table" : "admin-data-table"}>
+            <thead>{food ? <tr><th>Mã đơn</th><th>Khách hàng</th><th>Món</th><th>Giao nhận</th><th className="ui-num">Tổng tiền</th><th>Trạng thái</th><th><span className="sr-only">Chi tiết</span></th></tr> : <tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thanh toán</th><th>Thời gian đặt</th><th>Chi tiết</th></tr>}</thead>
             <tbody>
           {orderRows}
-              {!orders?.length && <tr><td className="admin-table-empty" colSpan={food ? 7 : 8}>{emptyMessage}</td></tr>}
+              {!orders?.length && <tr><td className={food ? "oh-empty" : "admin-table-empty"} colSpan={food ? 7 : 8}>{emptyMessage}</td></tr>}
             </tbody>
           </table>
         </div>

@@ -51,7 +51,7 @@ export default function KitchenScreenToggle({ targetId }: { targetId: string }) 
   }
 
   return (
-    <button type="button" className="to-ghost" onClick={toggle} aria-pressed={active}>
+    <button type="button" className="ui-btn" onClick={toggle} aria-pressed={active}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={active ? "M9 3v6H3 M15 3v6h6 M9 21v-6H3 M15 21v-6h6" : "M3 9V3h6 M21 9V3h-6 M3 15v6h6 M21 15v6h-6"} />
       </svg>

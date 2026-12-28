@@ -82,23 +82,22 @@ export default function TakeOrderClient({ storeId, acceptsOrders, tables, initia
 
   return (
     <main className="dine-in-page take-order-page">
-      <header className="take-order-head">
+      <header className="ui-page-head">
         <div>
-          <span className="take-order-kicker">Nhân viên gọi món</span>
           <h1>Gọi món</h1>
-          <p>Chọn bàn hoặc Mang về, thêm món rồi gửi. Món vào bếp ngay, không cần xác nhận lại.</p>
+          <p className="ui-page-meta">Chọn bàn hoặc Mang về, thêm món rồi gửi. Món vào bếp ngay, không cần xác nhận lại.</p>
         </div>
-        <Link className="take-order-link" href="/dashboard/table-orders">Đơn tại bàn →</Link>
+        <Link className="ui-btn" href="/dashboard/table-orders">Đơn tại bàn</Link>
       </header>
 
       {!acceptsOrders && <p className="dine-in-notice" role="status">Gói dịch vụ của quán đã hết hạn, nên chưa gọi món được.</p>}
 
       {sent && <div className="take-order-sent" role="status">
-        <span aria-hidden="true">✓</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
         <p><b>Đã gửi bếp · {sent.label}</b><small>{sent.count} món · Mã {sent.code}</small></p>
         <div>
-          {sent.tableId && <button type="button" onClick={() => { setTarget(sent.tableId); setSent(null); }}>Gọi thêm cho {sent.label}</button>}
-          <button type="button" onClick={() => { setTarget(tables.length ? null : "takeaway"); setSent(null); }}>Đơn khác</button>
+          {sent.tableId && <button type="button" className="ui-btn" onClick={() => { setTarget(sent.tableId); setSent(null); }}>Gọi thêm cho {sent.label}</button>}
+          <button type="button" className="ui-btn" onClick={() => { setTarget(tables.length ? null : "takeaway"); setSent(null); }}>Đơn khác</button>
         </div>
       </div>}
 

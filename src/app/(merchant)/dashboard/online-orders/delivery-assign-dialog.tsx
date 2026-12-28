@@ -1,6 +1,7 @@
 "use client";
 
 import AccountAvatar from "@/components/ui/account-avatar";
+import DialogHead from "@/components/ui/dialog-head";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { reassignDelivery } from "../actions";
 import { PendingSubmit } from "../table-orders/table-orders-live";
@@ -33,16 +34,11 @@ export default function DeliveryAssignDialog({ orderId, orderCode, assigneeId, m
 
   return <>
     <button type="button" className={triggerClassName} onClick={open}>{triggerLabel}</button>
-    <dialog ref={dialog} className="oo-assign-dialog" aria-labelledby={titleId} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+    <dialog ref={dialog} className="ui-dialog oo-assign-dialog" aria-labelledby={titleId} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
       <form action={reassignDelivery}>
         <input type="hidden" name="order_id" value={orderId} />
-        <header>
-          <div>
-            <h2 id={titleId}>Chọn người giao</h2>
-            <p>Đơn {orderCode}. Người được chọn nhận thông báo và bấm “Bắt đầu giao” khi lấy món.</p>
-          </div>
-          <button type="button" className="oo-assign-close" onClick={() => dialog.current?.close()} aria-label="Đóng">×</button>
-        </header>
+        <DialogHead id={titleId} title="Chọn người giao" onClose={() => dialog.current?.close()}
+          note={<>Đơn {orderCode}. Người được chọn nhận thông báo và bấm “Bắt đầu giao” khi lấy món.</>} />
         {members.length
           ? <fieldset className="oo-assign-list">
               <legend className="sr-only">Người giao hàng</legend>
@@ -53,13 +49,13 @@ export default function DeliveryAssignDialog({ orderId, orderCode, assigneeId, m
                   <b>{member.name}{member.me && " (bạn)"}</b>
                   <small>{member.role} · {member.load ? `đang giữ ${member.load} đơn` : "chưa giữ đơn nào"}</small>
                 </span>
-                {member.id === assigneeId && <span className="oo-assign-tag">Đang được giao</span>}
+                {member.id === assigneeId && <span className="ui-badge ui-badge-info">Đang được giao</span>}
               </label>)}
             </fieldset>
           : <p className="oo-assign-empty">Cửa hàng chưa có ai nhận giao hàng. Thêm nhân viên vai trò Giao hàng ở trang Nhân viên.</p>}
         <footer>
-          <button type="button" className="to-button" onClick={() => dialog.current?.close()}>Hủy</button>
-          <PendingSubmit className="to-button is-primary" pendingLabel="Đang lưu…" disabled={!choice || choice === assigneeId}>
+          <button type="button" className="ui-btn" onClick={() => dialog.current?.close()}>Hủy</button>
+          <PendingSubmit className="ui-btn ui-btn-primary" pendingLabel="Đang lưu…" disabled={!choice || choice === assigneeId}>
             {assigneeId ? "Đổi người giao" : "Giao cho người này"}
           </PendingSubmit>
         </footer>

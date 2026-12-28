@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
+import OrderBadge, { PaymentBadge } from "@/components/ui/order-badge";
+import StatCard from "@/components/ui/stat-card";
 import Toast from "@/components/ui/toast";
 import { mustOpenCashShift, ShiftRequiredModal } from "../cash-shift/shift-gate";
 import { toastVariantForMessage } from "@/lib/toast";
@@ -8,7 +11,7 @@ import { updateTableOrderStatus } from "../actions";
 import { dashboardMessages, formatPrice, getPlanFeatures, getStoreMode, redirectToDashboardHome, requireDashboardPage } from "../data";
 import type { StorePermission } from "@/lib/store-permissions";
 import { tableRoundsOpenFilter } from "@/lib/order-badges";
-import TableOrdersLive, { BillSettle, BillVoid, ConfirmSubmit, PendingSubmit } from "./table-orders-live";
+import TableOrdersLive, { BillSettle, BillVoid, PendingSubmit } from "./table-orders-live";
 import "./table-orders.css";
 
 export const metadata: Metadata = { title: "Đơn tại bàn | Quản lý cửa hàng" };
@@ -101,30 +104,26 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
   return (
     <main className="admin-content table-orders-page">
       <TableOrdersLive storeId={store.id} />
-      <header className="to-header">
-        <div>
-          <span className="to-kicker">Gọi món tại bàn</span>
-          <h1>Đơn tại bàn</h1>
-        </div>
-        <div className="to-header-actions">
-          <Link className="to-ghost" href="/dashboard/tables"><Icon name="qr" /> Bàn &amp; mã QR</Link>
-          {canTakeOrder && <Link className="to-ghost is-primary" href="/dashboard/take-order">+ Gọi món</Link>}
+      <header className="ui-page-head">
+        <h1>Đơn tại bàn</h1>
+        <div className="ui-page-actions">
+          <Link className="ui-btn" href="/dashboard/tables"><Icon name="qr" /> Bàn &amp; mã QR</Link>
+          {canTakeOrder && <Link className="ui-btn ui-btn-primary" href="/dashboard/take-order"><Icon name="plus" /> Gọi món</Link>}
         </div>
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
-      {roundsResult.error ? <p className="to-alert" role="alert">Chưa tải được đơn tại bàn. Hãy tải lại trang.</p> : <>
-        <dl className="to-stats">
-          <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="table" /></span>Bàn đang có khách</dt><dd>{bills.length}</dd></div>
-          <div className="to-stat" data-tone={pendingRounds > 0 ? "warn" : undefined}><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="bell" /></span>Lần gọi chờ xác nhận</dt><dd>{pendingRounds}</dd></div>
-          <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="cash" /></span>Chưa thu tiền</dt><dd>{formatPrice(openTotal)}</dd></div>
-        </dl>
+      {roundsResult.error ? <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được đơn tại bàn. Hãy tải lại trang.</p> : <>
+        <section className="ui-stats to-stats" data-count="3" aria-label="Tình hình bàn">
+          <StatCard label="Bàn đang có khách" value={bills.length} />
+          <StatCard label="Lần gọi chờ xác nhận" value={pendingRounds} tone={pendingRounds > 0 ? "warning" : undefined} />
+          <StatCard label="Chưa thu tiền" value={formatPrice(openTotal)} />
+        </section>
 
         {bills.length === 0
-          ? <div className="to-empty">
-              <span className="to-empty-icon"><Icon name="table" /></span>
-              <h2>Chưa có bàn nào đang gọi món</h2>
-              <p>Khi khách quét mã QR trên bàn và gửi món, hóa đơn của bàn sẽ hiện ở đây ngay lập tức.</p>
+          ? <div className="ui-card ui-empty">
+              <b>Chưa có bàn nào đang gọi món</b>
+              <span>Khi khách quét mã QR trên bàn và gửi món, hóa đơn của bàn hiện ở đây ngay.</span>
             </div>
           : <div className="to-board">
             {bills.map((bill) => {
@@ -132,21 +131,20 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
               const seated = minutes < 1 ? "vừa vào" : minutes < 60 ? `${minutes} phút` : `${Math.floor(minutes / 60)} giờ ${minutes % 60} phút`;
               return <section key={bill.tableId} className="to-bill" data-pending={bill.pending > 0 || undefined} aria-label={`Hóa đơn ${bill.name}`}>
                 <header className="to-bill-head">
-                  <span className="to-bill-badge" aria-hidden="true"><Icon name="table" /></span>
                   <div className="to-bill-title">
                     <h2>{bill.name}</h2>
                     <span>{[bill.area, `${bill.rounds.length} lần gọi`].filter(Boolean).join(" · ")}</span>
                   </div>
                   <div className="to-bill-time"><Icon name="clock" /><span>{time(bill.since)}</span><small>{seated}</small></div>
-                  {canTakeOrder && <Link className="to-bill-add" href={`/dashboard/take-order?table=${bill.tableId}`} aria-label={`Gọi thêm món cho ${bill.name}`}>+ Gọi thêm</Link>}
+                  {canTakeOrder && <Link className="ui-btn ui-btn-sm to-bill-add" href={`/dashboard/take-order?table=${bill.tableId}`} aria-label={`Gọi thêm món cho ${bill.name}`}><Icon name="plus" /> Gọi thêm</Link>}
                 </header>
 
                 <ol className="to-rounds">
                   {bill.rounds.map((round, index) => <li key={round.id} className="to-round" data-status={round.status}>
                     <div className="to-round-head">
                       <span className="to-round-index">Lần {index + 1}</span>
-                      <span className="to-pill">{statusLabels[round.status] ?? round.status}</span>
-                      {round.payment_status === "paid" && <span className="to-paid-tag"><Icon name="check" /> Đã thanh toán</span>}
+                      <OrderBadge status={round.status}>{statusLabels[round.status] ?? round.status}</OrderBadge>
+                      {round.payment_status === "paid" && <PaymentBadge status="paid" />}
                       <small>{time(round.created_at)} · {round.public_code}</small>
                     </div>
                     {round.customer_name !== round.table_name_snapshot && <p className="to-round-guest"><Icon name="user" /> {round.customer_name}</p>}
@@ -154,13 +152,13 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
                     {round.customer_note && <p className="to-note"><Icon name="note" /> {round.customer_note}</p>}
                     <div className="to-round-foot">
                       <b>{formatPrice(Number(round.total_vnd))}</b>
-                      <a className="to-icon-button" href={`/dashboard/orders/${round.id}/document?type=kitchen&autoprint=1`} target="_blank" rel="noopener" title="In phiếu bếp" aria-label={`In phiếu bếp lần ${index + 1}`}><Icon name="print" /></a>
+                      <a className="ui-btn ui-btn-sm ui-btn-icon" href={`/dashboard/orders/${round.id}/document?type=kitchen&autoprint=1`} target="_blank" rel="noopener" title="In phiếu bếp" aria-label={`In phiếu bếp lần ${index + 1}`}><Icon name="print" /></a>
                       {(nextSteps[round.status] ?? []).filter((step) => permissions.includes(step.permission)).map((step) => <form key={step.status} action={updateTableOrderStatus}>
                         <input type="hidden" name="order_id" value={round.id} />
                         <input type="hidden" name="status" value={step.status} />
                         {step.primary
-                          ? <PendingSubmit className="to-button is-primary">{step.label}</PendingSubmit>
-                          : <ConfirmSubmit className="to-button is-quiet" message={`${step.label} lần gọi ${index + 1} của ${bill.name}?`}>{step.label}</ConfirmSubmit>}
+                          ? <PendingSubmit className="ui-btn ui-btn-primary ui-btn-sm">{step.label}</PendingSubmit>
+                          : <ConfirmSubmit className="ui-btn ui-btn-danger-quiet ui-btn-sm" danger message={`${step.label} lần gọi ${index + 1} của ${bill.name}?`}>{step.label}</ConfirmSubmit>}
                       </form>)}
                       {round.status === "completed" && <span className="to-served"><Icon name="check" /> Đã phục vụ</span>}
                     </div>
@@ -189,10 +187,10 @@ export default async function TableOrdersPage({ searchParams }: { searchParams: 
 }
 
 /** Small line icons for this page (stroke follows the text colour). */
-function Icon({ name }: { name: "qr" | "table" | "bell" | "cash" | "clock" | "user" | "note" | "print" | "check" }) {
+function Icon({ name }: { name: "qr" | "plus" | "bell" | "cash" | "clock" | "user" | "note" | "print" | "check" }) {
   const paths: Record<typeof name, string> = {
     qr: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h-3z M18 18h3v3h-3z",
-    table: "M3 9h18 M5 9v11 M19 9v11 M7 9V5h10v4",
+    plus: "M12 5v14 M5 12h14",
     bell: "M5 16l2-3V9a5 5 0 0 1 10 0v4l2 3v1H5z M10 20a2 2 0 0 0 4 0",
     cash: "M2 6h20v12H2z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 9v.01 M18 15v.01",
     clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2",

@@ -63,6 +63,8 @@ const paths = {
   // Account menus
   logout: "M9 21H4V3h5 M16 17l5-5-5-5 M21 12H9",
   mail: "M3 5h18v14H3z M3 6l9 7 9-7",
+  print: "M6 9V3h12v6 M6 18H4v-7h16v7h-2 M7 14h10v7H7z",
+  download: "M12 4v11 M7 11l5 5 5-5 M5 20h14",
   swap: "M4 8h14l-4-4 M20 16H6l4 4",
   // Storefront info row
   shield: "M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z M8.5 12l2.5 2.5 4.5-5",

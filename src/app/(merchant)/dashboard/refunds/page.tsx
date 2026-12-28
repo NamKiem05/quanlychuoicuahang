@@ -9,6 +9,7 @@ import { readRefundFilters, refundAccountText, refundPageSize, type RefundFilter
 import { loadRefunds } from "./refunds-data";
 import { refundReceiptUrls } from "@/lib/refund-receipt";
 import RefundRecordDialog from "./refund-record-dialog";
+import StatCard from "@/components/ui/stat-card";
 import "./refunds.css";
 
 export const metadata: Metadata = { title: "Hoàn tiền | Quản lý cửa hàng" };
@@ -52,17 +53,16 @@ export default async function RefundsPage({ searchParams }: { searchParams: Prom
 
   return (
     <main className="admin-content rf-page">
-      <header className="rf-header">
+      <header className="ui-page-head">
         <div>
-          <span className="dashboard-kicker">QUẢN LÝ BÁN HÀNG / HOÀN TIỀN</span>
-          <h1 className="admin-page-title">Hoàn tiền</h1>
-          <p className="rf-lead">Đơn khách đã chuyển khoản nhưng bị hủy hoặc từ chối cần trả lại tiền. GrowDesk không tự chuyển tiền: bạn chuyển trả trong ứng dụng ngân hàng rồi ghi nhận ở đây.</p>
+          <h1>Hoàn tiền</h1>
+          <p className="ui-page-meta">Đơn khách đã chuyển khoản nhưng bị hủy hoặc từ chối cần trả lại tiền. GrowDesk không tự chuyển tiền: bạn chuyển trả trong ứng dụng ngân hàng rồi ghi nhận ở đây.</p>
         </div>
       </header>
       <Toast message={message} variant={typeof query.message === "string" ? toastVariantForMessage(query.message) : "success"} />
 
-      <nav className="rf-tabs" aria-label="Nhóm hoàn tiền">
-        <Link href="/dashboard/refunds" aria-current={!done ? "page" : undefined}>Cần hoàn tiền{dueCount !== null && <span className="rf-tab-count" data-has={dueCount > 0 || undefined}>{dueCount}</span>}</Link>
+      <nav className="ui-tabs" aria-label="Nhóm hoàn tiền">
+        <Link href="/dashboard/refunds" aria-current={!done ? "page" : undefined}>Cần hoàn tiền{dueCount !== null && <span className={`ui-badge${dueCount > 0 ? " ui-badge-warning" : ""}`}>{dueCount}</span>}</Link>
         <Link href={`/dashboard/refunds?${new URLSearchParams(dateQuery)}`} aria-current={done ? "page" : undefined}>Đã hoàn tiền</Link>
       </nav>
 
@@ -71,18 +71,18 @@ export default async function RefundsPage({ searchParams }: { searchParams: Prom
         <label className="ui-field"><span>Từ ngày</span><input className="ui-input" type="date" name="from" defaultValue={filters.from} required /></label>
         <label className="ui-field"><span>Đến ngày</span><input className="ui-input" type="date" name="to" defaultValue={filters.to} required /></label>
         <button type="submit" className="ui-btn">Xem</button>
-        {ok && ok.total > 0 && <a className="ui-btn ui-btn-ghost rf-export" href={exportHref}>Xuất CSV</a>}
+        {ok && ok.total > 0 && <a className="ui-btn rf-export" href={exportHref}>Xuất CSV</a>}
       </form>}
       {done && filters.error && <p className="ui-alert ui-alert-warning" role="alert">{filters.error}</p>}
 
       {result && result.status !== "ok" && <p className="ui-alert ui-alert-danger" role="alert">{
-        result.status === "migration" ? "Chưa có dữ liệu hoàn tiền. Hãy chạy migration 202612260006_refund_center." :
+        result.status === "migration" ? "Chưa có dữ liệu hoàn tiền. Hãy nhắn cho chúng tôi qua nút Hỗ trợ." :
         result.status === "forbidden" ? "Chỉ chủ cửa hàng và quản lý xem được trang này." : "Chưa tải được danh sách hoàn tiền. Hãy tải lại trang."
       }</p>}
 
-      {ok && <section className="rf-summary" aria-label="Tổng kết">
-        <div><span>{done ? "Khoản đã hoàn" : "Đơn cần hoàn"}</span><b>{ok.total.toLocaleString("vi-VN")}</b></div>
-        <div><span>{done ? "Tổng đã hoàn" : "Tổng cần hoàn"}</span><b data-tone={!done && ok.total > 0 ? "due" : undefined}>{formatPrice(ok.totalAmount)}</b></div>
+      {ok && <section className="ui-stats rf-summary" aria-label="Tổng kết">
+        <StatCard label={done ? "Khoản đã hoàn" : "Đơn cần hoàn"} value={ok.total.toLocaleString("vi-VN")} />
+        <StatCard label={done ? "Tổng đã hoàn" : "Tổng cần hoàn"} value={formatPrice(ok.totalAmount)} tone={!done && ok.total > 0 ? "warning" : undefined} />
         {!done && !ok.owner && ok.total > 0 && <p className="rf-summary-note">Chỉ chủ cửa hàng ghi nhận được đã hoàn tiền. Bạn có thể nhắc chủ cửa hàng xử lý các đơn dưới đây.</p>}
       </section>}
 
@@ -101,7 +101,7 @@ export default async function RefundsPage({ searchParams }: { searchParams: Prom
               : !done && <small className="rf-account is-missing">Chưa gửi tài khoản nhận tiền</small>)}</td>
           <td data-label={done ? "Ghi nhận lúc" : "Hủy lúc"} className="rf-nowrap">{time(row.happened_at)}</td>
           {done
-            ? <td data-label="Loại"><span className={`ui-badge ${row.kind === "cancelled" ? "ui-badge-info" : "ui-badge-warning"}`}>{row.kind === "cancelled" ? "Đơn hủy" : "Sau khi hoàn tất"}</span></td>
+            ? <td data-label="Loại"><span className="ui-badge">{row.kind === "cancelled" ? "Đơn hủy" : "Sau khi hoàn tất"}</span></td>
             : <td data-label="Đã chờ" className="rf-nowrap">{waited(row.happened_at, now)}</td>}
           <td data-label={done ? "Đã hoàn" : "Cần hoàn"} className="ui-num"><b>{formatPrice(Number(row.amount_vnd))}</b>{row.kind === "partial" && <small>/ {formatPrice(Number(row.total_vnd))}</small>}</td>
           {done ? <>
@@ -118,9 +118,9 @@ export default async function RefundsPage({ searchParams }: { searchParams: Prom
                 ? { holder: row.account_holder, bankCode: row.account_bank_code, number: row.account_number ?? null, last4: row.account_last4 } : null} />
             : <span className="ui-badge ui-badge-warning">Chờ chủ cửa hàng</span>}</td>}
         </tr>)}</tbody>
-      </table></div> : <div className="rf-empty">
+      </table></div> : <div className="ui-card ui-empty">
         <b>{done ? "Không có khoản hoàn tiền nào trong khoảng ngày này." : "Không có đơn nào cần hoàn tiền."}</b>
-        <p>{done ? "Thử chọn khoảng ngày khác." : "Khi một đơn đã chuyển khoản bị hủy hoặc từ chối, đơn đó hiện ở đây để bạn trả lại tiền cho khách."}</p>
+        <span>{done ? "Thử chọn khoảng ngày khác." : "Khi một đơn đã chuyển khoản bị hủy hoặc từ chối, đơn đó hiện ở đây để bạn trả lại tiền cho khách."}</span>
       </div>)}
 
       {ok && <OrderPagination basePath="/dashboard/refunds" currentPage={filters.page} pageSize={refundPageSize} totalItems={ok.total} query={done ? dateQuery : {}} />}

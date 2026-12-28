@@ -9,6 +9,7 @@ export default function OrderDetailsModal({
   variant = "merchant",
   openOnLoad = false,
   triggerLabel = "Xem",
+  triggerClassName = "order-details-trigger",
   children,
 }: {
   orderCode: string;
@@ -16,6 +17,7 @@ export default function OrderDetailsModal({
   variant?: "admin" | "merchant";
   openOnLoad?: boolean;
   triggerLabel?: ReactNode;
+  triggerClassName?: string;
   children: ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -39,6 +41,8 @@ export default function OrderDetailsModal({
     closeButtonRef.current?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
+      // A confirmation opened from here handles its own keys: Esc closes only that one.
+      if (document.querySelector("dialog[open]")) return;
       if (event.key === "Escape") {
         setIsOpen(false);
         return;
@@ -73,7 +77,7 @@ export default function OrderDetailsModal({
     <>
       <button
         ref={triggerRef}
-        className="order-details-trigger"
+        className={triggerClassName}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -98,8 +102,7 @@ export default function OrderDetailsModal({
           >
             <header className="order-details-modal-header">
               <div>
-                <span className="dashboard-kicker">CHI TIẾT ĐƠN HÀNG</span>
-                <h2 id={titleId}>{orderCode}</h2>
+                <h2 id={titleId}>Đơn {orderCode}</h2>
                 <p>{subtitle}</p>
               </div>
               <button
@@ -109,7 +112,7 @@ export default function OrderDetailsModal({
                 onClick={() => setIsOpen(false)}
                 aria-label="Đóng chi tiết đơn hàng"
               >
-                ×
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             </header>
             <div className="order-details-modal-content">{children}</div>

@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { useFormStatus } from "react-dom";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
+import DialogHead from "@/components/ui/dialog-head";
 import { createClient } from "@/lib/supabase/client";
 import BankTransferQr from "@/components/retail/bank-transfer-qr";
 import { requestTableTransfer, settleTableBill, voidTableBill, type TableTransferRequest } from "../actions";
@@ -153,13 +155,13 @@ export function BillSettle({ storeId, storeSlug, tableId, tableName, orderIds, t
       {promotions && !disabled && (applied
         ? <div className="to-promo-applied">
             <span><b>{applied.code}</b> · giảm {money(applied.discount)}</span>
-            <button type="button" onClick={() => { setApplied(null); setCode(""); }}>Bỏ mã</button>
+            <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => { setApplied(null); setCode(""); }}>Bỏ mã</button>
           </div>
         : <div className="to-promo">
-            <input value={code} onChange={(event) => { setCode(event.target.value.toUpperCase()); setMessage(""); }}
+            <input className="ui-input" value={code} onChange={(event) => { setCode(event.target.value.toUpperCase()); setMessage(""); }}
               onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void apply(); } }}
               maxLength={24} placeholder="Mã giảm giá (nếu có)" aria-label={`Mã giảm giá cho ${tableName}`} autoCapitalize="characters" />
-            <button type="button" disabled={checking || !code.trim()} onClick={() => void apply()}>{checking ? "Đang kiểm tra…" : "Áp dụng"}</button>
+            <button type="button" className="ui-btn" disabled={checking || !code.trim()} onClick={() => void apply()}>{checking ? "Đang kiểm tra…" : "Áp dụng"}</button>
           </div>)}
       {message && <p className="to-promo-message" role="alert">{message}</p>}
       <fieldset className="to-pay-method" disabled={disabled}>
@@ -172,20 +174,17 @@ export function BillSettle({ storeId, storeSlug, tableId, tableName, orderIds, t
         <div className="is-total"><dt>{applied ? "Khách trả" : "Tổng bàn"}</dt><dd>{money(payable)}</dd></div>
       </dl>
       {method === "bank_transfer"
-        ? <button type="button" className="to-settle" disabled={disabled} onClick={() => void openQr()}>Thu tiền · {money(payable)}</button>
-        : <ConfirmSubmit className="to-settle" disabled={disabled}
-            message={applied ? `Thu ${money(payable)} bằng ${methodLabel} của ${tableName} (mã ${applied.code} giảm ${money(applied.discount)}) và đóng hóa đơn?` : `Thu ${money(total)} bằng ${methodLabel} của ${tableName} và đóng hóa đơn?`}>
+        ? <button type="button" className="ui-btn ui-btn-primary to-settle" disabled={disabled} onClick={() => void openQr()}>Thu tiền · {money(payable)}</button>
+        : <ConfirmSubmit className="ui-btn ui-btn-primary to-settle" confirmLabel="Đã thu tiền" disabled={disabled}
+            message={applied ? `Thu ${money(payable)} bằng ${methodLabel} của ${tableName} và đóng hóa đơn? Đã giảm ${money(applied.discount)} theo mã ${applied.code}.` : `Thu ${money(total)} bằng ${methodLabel} của ${tableName} và đóng hóa đơn?`}>
             Thu tiền · {money(payable)}
           </ConfirmSubmit>}
-      <dialog ref={qrDialog} className="to-qr-dialog" aria-labelledby={`to-qr-title-${tableId}`}
+      <dialog ref={qrDialog} className="ui-dialog to-qr-dialog" aria-labelledby={`to-qr-title-${tableId}`}
         onClose={() => { if (paid) router.refresh(); setTransfer({ mode: "loading" }); }}>
-        <header>
-          <div><h2 id={`to-qr-title-${tableId}`}>Chuyển khoản · {tableName}</h2><p>Cho khách quét mã bằng ứng dụng ngân hàng.</p></div>
-          <button type="button" className="to-qr-close" aria-label="Đóng" onClick={closeQr}>×</button>
-        </header>
+        <DialogHead id={`to-qr-title-${tableId}`} title={<>Chuyển khoản · {tableName}</>} note="Cho khách quét mã bằng ứng dụng ngân hàng." onClose={closeQr} />
         {paid
           ? <div className="to-qr-done" role="status">
-              <span aria-hidden="true">✓</span>
+              <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg></span>
               <b>Đã nhận {money(transfer.received ?? due)}</b>
               <p>SePay đã báo tiền vào tài khoản. Hóa đơn {tableName} đã đóng và ghi nhận là chuyển khoản.</p>
             </div>
@@ -194,10 +193,10 @@ export function BillSettle({ storeId, storeSlug, tableId, tableName, orderIds, t
             : transfer.mode === "error"
               ? <p className="to-qr-missing" role="alert">{transferErrors[transfer.reason]}</p>
               : !bank
-                ? <p className="to-qr-missing" role="alert">Cửa hàng chưa có tài khoản nhận tiền nên chưa tạo được mã QR.{owner ? <> <Link href="/dashboard/payment">Thiết lập tài khoản →</Link></> : " Hãy báo chủ quán thiết lập ở trang Thanh toán."}</p>
+                ? <p className="to-qr-missing" role="alert">Cửa hàng chưa có tài khoản nhận tiền nên chưa tạo được mã QR.{owner ? <> <Link href="/dashboard/payment">Thiết lập tài khoản</Link></> : " Hãy báo chủ quán thiết lập ở trang Thanh toán."}</p>
                 : <>
                   <BankTransferQr details={{ ...bank, amount: due, reference: transfer.mode === "auto" ? transfer.reference : transfer.note }} />
-                  <button type="button" className="to-button to-qr-print" onClick={() => window.print()}>
+                  <button type="button" className="ui-btn to-qr-print" onClick={() => window.print()}>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6 M6 18H4v-7h16v7h-2 M7 14h10v7H7z" /></svg>In mã QR
                   </button>
                 </>}
@@ -207,9 +206,9 @@ export function BillSettle({ storeId, storeSlug, tableId, tableName, orderIds, t
         {transfer.mode === "manual" && bank && <p className="to-qr-check">Chỉ bấm xác nhận khi đã thấy <b>{money(due)}</b> vào tài khoản. Hóa đơn bàn sẽ đóng và ghi nhận là chuyển khoản.</p>}
         <footer className={paid ? "is-done" : undefined}>
           {paid
-            ? <button type="button" className="to-settle" onClick={closeQr}>Xong</button>
+            ? <button type="button" className="ui-btn ui-btn-primary to-settle" onClick={closeQr}>Xong</button>
             : <>
-              <button type="button" className="to-button" onClick={closeQr}>Để sau</button>
+              <button type="button" className="ui-btn" onClick={closeQr}>Để sau</button>
               {transfer.mode === "auto" && transfer.status !== "review"
                 ? <QrConfirm quiet label="Khách đã chuyển · Xác nhận tay" />
                 : <QrConfirm label={transfer.mode === "auto" ? "Đã kiểm tra · Đóng hóa đơn" : `Đã nhận ${money(due)} · Đóng hóa đơn`} />}
@@ -223,7 +222,7 @@ export function BillSettle({ storeId, storeSlug, tableId, tableName, orderIds, t
 /** Inside the QR dialog: submits the bill (the dialog sits in the settle form). */
 function QrConfirm({ label, quiet }: { label: string; quiet?: boolean }) {
   const { pending } = useFormStatus();
-  return <button type="submit" className={quiet ? "to-button" : "to-settle"} disabled={pending} aria-busy={pending}>{pending ? "Đang xử lý…" : label}</button>;
+  return <button type="submit" className={quiet ? "ui-btn" : "ui-btn ui-btn-primary"} disabled={pending} aria-busy={pending}>{pending ? "Đang xử lý…" : label}</button>;
 }
 
 const voidReasons = ["Khách bỏ về không thanh toán", "Nhân viên nhập nhầm món", "Khách đổi ý, chưa dùng món"];
@@ -238,24 +237,18 @@ export function BillVoid({ tableId, tableName, orderIds, total }: { tableId: str
         <input type="hidden" name="table_id" value={tableId} />
         {orderIds.map((id) => <input key={id} type="hidden" name="order_ids" value={id} />)}
         <label>Lý do hủy
-          <select name="reason" required value={reason} onChange={(event) => setReason(event.target.value)}>
+          <select className="ui-select" name="reason" required value={reason} onChange={(event) => setReason(event.target.value)}>
             <option value="" disabled>Chọn lý do</option>
             {voidReasons.map((label) => <option key={label} value={label}>{label}</option>)}
             <option value="other">Lý do khác</option>
           </select>
         </label>
-        {reason === "other" && <label>Nhập lý do<input name="reason_other" required minLength={2} maxLength={200} placeholder="Ví dụ: Bàn thử nghiệm" /></label>}
+        {reason === "other" && <label>Nhập lý do<input className="ui-input" name="reason_other" required minLength={2} maxLength={200} placeholder="Ví dụ: Bàn thử nghiệm" /></label>}
         <p>Mọi lần gọi trên hóa đơn này ({money(total)}) sẽ bị hủy và không tính doanh thu. Món chưa làm xong được hoàn lại số phần.</p>
-        <ConfirmSubmit className="to-button is-quiet" message={`Hủy toàn bộ hóa đơn ${tableName} (${money(total)})? Không thể hoàn tác.`}>Xác nhận hủy hóa đơn</ConfirmSubmit>
+        <ConfirmSubmit className="ui-btn ui-btn-danger-quiet" confirmLabel="Hủy hóa đơn" danger message={`Hủy toàn bộ hóa đơn ${tableName} (${money(total)})? Không thể hoàn tác.`}>Xác nhận hủy hóa đơn</ConfirmSubmit>
       </form>
     </details>
   );
-}
-
-/** Submit button that asks first (settling a bill, rejecting a round); locked while its form is sent. */
-export function ConfirmSubmit({ message, className, disabled, children }: { message: string; className?: string; disabled?: boolean; children: ReactNode }) {
-  const { pending } = useFormStatus();
-  return <button type="submit" className={className} disabled={disabled || pending} aria-busy={pending} onClick={(event) => { if (!window.confirm(message)) event.preventDefault(); }}>{pending ? "Đang xử lý…" : children}</button>;
 }
 
 /** Submit button that shows at once that the change is on its way (order status steps). */

@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { cancelUnfulfilledOrder, confirmBankTransfer, decideOrderCancellation, updateOrderStatus } from "../actions";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
 import { featureEnabled } from "@/lib/mvp-features";
 import { PendingSubmit } from "../table-orders/table-orders-live";
 import { canMoveOrder, deliveryHeldByOther, type OrderActor, type StorePermission } from "@/lib/store-permissions";
@@ -31,10 +32,12 @@ export default function OrderDetailActions(props: Props) {
     if (props.permissions && !canMoveOrder(props.permissions, status, order, props.actor)) return null;
     // A paid order is rejected or cancelled after the call reminder and its own confirmation step.
     const paid = danger && props.paidCustomer;
-    return <form action={updateOrderStatus} key={status} onSubmit={(e) => { if (danger && !paid && !window.confirm(`${label} ${props.orderCode}?`)) e.preventDefault(); }}>{hidden()}
+    return <form action={updateOrderStatus} key={status}>{hidden()}
       {paid
-        ? <PaidCancelButton code={props.orderCode} paid={paid} label={label} verb={status === "rejected" ? "từ chối" : "hủy"} className="is-danger" name="status" value={status} />
-        : <PendingSubmit name="status" value={status} className={danger ? "is-danger" : "is-status-next"}>{label}</PendingSubmit>}
+        ? <PaidCancelButton code={props.orderCode} paid={paid} label={label} verb={status === "rejected" ? "từ chối" : "hủy"} className="ui-btn ui-btn-danger-quiet" name="status" value={status} />
+        : danger
+          ? <ConfirmSubmit name="status" value={status} className="ui-btn ui-btn-danger-quiet" confirmLabel={label} danger message={`${label} ${props.orderCode}?`}>{label}</ConfirmSubmit>
+          : <PendingSubmit name="status" value={status} className="ui-btn ui-btn-primary">{label}</PendingSubmit>}
     </form>;
   }
   const nextAction = !props.cancellationPending && <>
@@ -49,19 +52,19 @@ export default function OrderDetailActions(props: Props) {
   const printableStatus = !["rejected", "cancelled"].includes(props.status);
   return <section className="order-modal-section"><h3>Thao tác đơn hàng</h3><div className="merchant-order-detail-actions">
     {nextAction}
-    {props.canConfirmTransfer && can("payments.collect") && <form action={confirmBankTransfer}>{hidden()}<button type="submit">Xác nhận đã nhận tiền</button></form>}
-    {featureEnabled("ghn") && props.owner && props.fulfillment === "delivery" && !["pending","rejected"].includes(props.status) && <a href={`/dashboard/orders/${props.orderId}/shipping`}>Vận đơn GHN thử nghiệm</a>}
+    {props.canConfirmTransfer && can("payments.collect") && <form action={confirmBankTransfer}>{hidden()}<PendingSubmit className="ui-btn">Xác nhận đã nhận tiền</PendingSubmit></form>}
+    {featureEnabled("ghn") && props.owner && props.fulfillment === "delivery" && !["pending","rejected"].includes(props.status) && <a className="ui-btn" href={`/dashboard/orders/${props.orderId}/shipping`}>Vận đơn GHN thử nghiệm</a>}
     {featureEnabled("ghn") && !props.food && props.owner && props.fulfillment === "pickup" && ["confirmed","preparing","ready"].includes(props.status) && <p>Đơn nhận tại cửa hàng không có địa chỉ giao hàng, nên chưa thể tạo vận đơn GHN.</p>}
-    {props.food && printableStatus && <a href={kitchenTicketHref} target="_blank" rel="noreferrer">In phiếu bếp</a>}
-    <a href={`/dashboard/orders/${props.orderId}/document?type=invoice`} target="_blank" rel="noreferrer">In hóa đơn bán hàng</a>
-    {!props.food && <a href={`/dashboard/orders/${props.orderId}/document?type=packing`} target="_blank" rel="noreferrer">In phiếu đóng gói</a>}
+    {props.food && printableStatus && <a className="ui-btn" href={kitchenTicketHref} target="_blank" rel="noreferrer">In phiếu bếp</a>}
+    <a className="ui-btn" href={`/dashboard/orders/${props.orderId}/document?type=invoice`} target="_blank" rel="noreferrer">In hóa đơn bán hàng</a>
+    {!props.food && <a className="ui-btn" href={`/dashboard/orders/${props.orderId}/document?type=packing`} target="_blank" rel="noreferrer">In phiếu đóng gói</a>}
     {((props.cancellationPending && can("orders.process")) || canCancel) && (
       <div className="merchant-order-cancellation-actions">
         {props.cancellationPending ? <>
-          <form action={decideOrderCancellation} onSubmit={(e) => { if (!window.confirm(`Chấp nhận yêu cầu hủy ${props.orderCode}?`)) e.preventDefault(); }}>
-            {hidden()}<button name="decision" value="accept" type="submit" className="is-danger">Chấp nhận yêu cầu hủy</button>
+          <form action={decideOrderCancellation}>
+            {hidden()}<ConfirmSubmit name="decision" value="accept" className="ui-btn ui-btn-danger-quiet" confirmLabel="Chấp nhận hủy" danger message={`Chấp nhận yêu cầu hủy ${props.orderCode}?`}>Chấp nhận yêu cầu hủy</ConfirmSubmit>
           </form>
-          <form action={decideOrderCancellation}>{hidden()}<button name="decision" value="decline" type="submit">Từ chối yêu cầu hủy</button></form>
+          <form action={decideOrderCancellation}>{hidden()}<PendingSubmit name="decision" value="decline" className="ui-btn">Từ chối yêu cầu hủy</PendingSubmit></form>
         </> : <>
           {props.status === "pending" && statusAction("rejected", "Từ chối đơn", true)}
           {statusAction("cancelled", "Hủy đơn", true)}
@@ -83,22 +86,22 @@ export function UnfulfilledCancelForm({ orderCode, delivery, hidden, carrier = f
     : ["Khách không đến lấy món", "Không liên lạc được khách"];
   return <details className="merchant-order-unfulfilled-cancel">
     <summary>{carrier ? "Không giao được? Báo giao không thành công" : delivery ? "Không giao được món? Hủy đơn" : "Khách không đến lấy? Hủy đơn"}</summary>
-    <form action={cancelUnfulfilledOrder} onSubmit={(e) => { if (!paidCustomer && !window.confirm(`Hủy đơn ${orderCode}? Món đã làm sẽ không được hoàn lại số phần.`)) e.preventDefault(); }}>
+    <form action={cancelUnfulfilledOrder}>
       {hidden}
       <label>Lý do hủy
-        <select name="reason" required value={reason} onChange={(e) => setReason(e.target.value)}>
+        <select className="ui-select" name="reason" required value={reason} onChange={(e) => setReason(e.target.value)}>
           <option value="" disabled>Chọn lý do</option>
           {presets.map((label) => <option key={label} value={label}>{label}</option>)}
           <option value="other">Lý do khác</option>
         </select>
       </label>
-      {reason === "other" && <label>Nhập lý do<input name="reason_other" required minLength={2} maxLength={200} placeholder="Ví dụ: Quán hết nguyên liệu" /></label>}
+      {reason === "other" && <label>Nhập lý do<input className="ui-input" name="reason_other" required minLength={2} maxLength={200} placeholder="Ví dụ: Quán hết nguyên liệu" /></label>}
       {carrier
         ? <p className="dashboard-help">Đơn sẽ bị hủy với lý do bạn chọn. Hãy mang món về quán và báo chủ cửa hàng.</p>
         : <p className="dashboard-help">Món đã làm xong nên số phần không được hoàn lại. Nếu khách đã chuyển khoản, đơn sẽ nằm ở trang Hoàn tiền để chuyển trả.</p>}
       {paidCustomer
-        ? <PaidCancelButton code={orderCode} paid={paidCustomer} label={carrier ? "Báo giao không thành công" : "Hủy đơn"} verb="hủy" className={carrier ? "ui-btn ui-btn-danger" : "is-danger"} />
-        : <button type="submit" className={carrier ? "ui-btn ui-btn-danger" : "is-danger"}>{carrier ? "Báo giao không thành công" : "Hủy đơn"}</button>}
+        ? <PaidCancelButton code={orderCode} paid={paidCustomer} label={carrier ? "Báo giao không thành công" : "Hủy đơn"} verb="hủy" className="ui-btn ui-btn-danger-quiet" />
+        : <ConfirmSubmit className="ui-btn ui-btn-danger-quiet" danger message={`Hủy đơn ${orderCode}? Món đã làm sẽ không được hoàn lại số phần.`}>{carrier ? "Báo giao không thành công" : "Hủy đơn"}</ConfirmSubmit>}
     </form>
   </details>;
 }

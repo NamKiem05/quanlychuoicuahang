@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import OrderBadge from "@/components/ui/order-badge";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { formatPrice } from "../data";
 import { describeEvent, orderStatusLabel, paymentMethodLabels, paymentStatusLabels, type OrderDetails, type OrderRow } from "./order-details-data";
@@ -24,7 +25,7 @@ export default function OrderDetailBody({ order, details, food, actions, history
   return <>
     <div className="order-modal-overview">
       <div><small>Khách hàng</small><b>{order.customer_name}</b>{order.customer_phone ? <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a> : order.fulfillment === "dine_in" && <span>Khách tại bàn</span>}</div>
-      <div><small>Trạng thái đơn</small><span className={`status-badge status-${order.status}`}>{statusLabel}</span></div>
+      <div><small>Trạng thái đơn</small><OrderBadge status={order.status}>{statusLabel}</OrderBadge></div>
       <div><small>Tổng tiền</small><b>{formatPrice(Number(order.total_vnd))}</b></div>
       <div><small>Phương thức thanh toán</small><b>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</b></div>
       <div><small>Trạng thái thanh toán</small><b>{paymentStatusLabels[order.payment_status] ?? order.payment_status}</b>{refund && <span>{paymentLabel}</span>}</div>

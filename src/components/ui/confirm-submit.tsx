@@ -10,8 +10,10 @@ import { useFormStatus } from "react-dom";
  * The form is submitted with this button as the submitter, so its name/value (the intent) and the
  * form's own submit listeners work as with a plain button.
  */
-export default function ConfirmSubmit({ message, name, value, className, confirmLabel, danger = false, children }: {
-  message: string; name?: string; value?: string; className?: string; confirmLabel?: string; danger?: boolean; children: ReactNode;
+export default function ConfirmSubmit({ message, name, value, className, confirmLabel, danger = false, disabled = false, label, pendingLabel = "Đang xử lý…", children }: {
+  message: string; name?: string; value?: string; className?: string; confirmLabel?: string; danger?: boolean; disabled?: boolean;
+  /** Accessible name when the button holds more than its words (a dish card). */
+  label?: string; pendingLabel?: ReactNode; children: ReactNode;
 }) {
   const { pending } = useFormStatus();
   const [open, setOpen] = useState(false);
@@ -37,13 +39,14 @@ export default function ConfirmSubmit({ message, name, value, className, confirm
 
   return (
     <>
-      <button ref={trigger} type="submit" name={name} value={value} className={className} disabled={pending} onClick={ask}>
-        {pending ? "Đang xử lý…" : children}
+      <button ref={trigger} type="submit" name={name} value={value} className={className} disabled={disabled || pending} aria-busy={pending} aria-label={label} onClick={ask}>
+        {pending ? pendingLabel : children}
       </button>
-      {/* In <body>, so the styles and click handlers around the button do not reach the dialog. */}
+      {/* In <body>, so the styles and click handlers around the button do not reach the dialog. React
+          passes its events on to the components around the button, so close and click stop here. */}
       {open && createPortal(
         <dialog ref={dialog} className="ui-dialog is-confirm" role="alertdialog" aria-labelledby={`${id}-title`} aria-describedby={body ? `${id}-body` : undefined}
-          onClose={() => setOpen(false)}
+          onClose={(event) => { event.stopPropagation(); setOpen(false); }}
           onClick={(event) => { event.stopPropagation(); if (event.target === event.currentTarget) dialog.current?.close(); }}>
           <div className="ui-dialog-body">
             <h2 id={`${id}-title`}>{title}</h2>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import DialogHead from "@/components/ui/dialog-head";
 import { PendingSubmit } from "../table-orders/table-orders-live";
 
 /** The customer of an order already paid by transfer: they are called before the store cancels it. */
@@ -42,18 +43,12 @@ export default function PaidCancelButton({ code, paid, label, verb, className, n
 
   return <>
     <button ref={opener} type="button" className={className} onClick={open}>{label}</button>
-    <dialog ref={dialog} className="oo-offer-dialog oo-paid-cancel" aria-labelledby={titleId}>
-      <header>
-        <button type="button" className="oo-paid-cancel-close" aria-label="Đóng" onClick={close}>×</button>
-        <span className="oo-offer-kicker">Khách đã chuyển khoản {paid.total}</span>
-        {step === "call" ? <>
-          <h2 id={titleId}>Gọi khách trước khi {verb}</h2>
-          <p>Báo khách đơn {code} sẽ bị {verb} và hỏi số tài khoản nhận lại tiền. Khách cũng có thể tự nhập tài khoản ở trang theo dõi đơn.</p>
-        </> : <>
-          <h2 id={titleId}>Bạn có muốn {verb} đơn {code}?</h2>
-          <p>Sau khi {verb}, đơn nằm ở trang Hoàn tiền để chuyển trả {paid.total} cho khách.</p>
-        </>}
-      </header>
+    <dialog ref={dialog} className="ui-dialog oo-offer-dialog oo-paid-cancel" aria-labelledby={titleId}>
+      {step === "call"
+        ? <DialogHead id={titleId} title={<>Gọi khách trước khi {verb}</>} onClose={close}
+            note={<>Khách đã chuyển khoản {paid.total}. Báo khách đơn {code} sẽ bị {verb} và hỏi số tài khoản nhận lại tiền. Khách cũng có thể tự nhập tài khoản ở trang theo dõi đơn.</>} />
+        : <DialogHead id={titleId} title={<>Bạn có muốn {verb} đơn {code}?</>} onClose={close}
+            note={<>Sau khi {verb}, đơn nằm ở trang Hoàn tiền để chuyển trả {paid.total} cho khách.</>} />}
       {step === "call" && <div className="oo-offer-body">
         <dl className="oo-offer-facts">
           <div><dt>Khách</dt><dd><b>{paid.customer}</b></dd></div>
@@ -63,12 +58,12 @@ export default function PaidCancelButton({ code, paid, label, verb, className, n
       <footer>
         {step === "call" ? <>
           {paid.phone
-            ? <a className="oo-offer-accept oo-paid-cancel-btn" href={`tel:${paid.phone}`} onClick={() => setStep("confirm")}>Gọi {paid.phone}</a>
+            ? <a className="ui-btn ui-btn-primary" href={`tel:${paid.phone}`} onClick={() => setStep("confirm")}>Gọi {paid.phone}</a>
             : <span />}
-          <button type="button" className="oo-paid-cancel-next" onClick={() => setStep("confirm")}>{paid.phone ? "Đã gọi, tiếp tục" : "Tiếp tục"}</button>
+          <button type="button" className="ui-btn" onClick={() => setStep("confirm")}>{paid.phone ? "Đã gọi, tiếp tục" : "Tiếp tục"}</button>
         </> : <>
-          <button type="button" className="oo-paid-cancel-next" onClick={close}>Không</button>
-          <PendingSubmit className="oo-offer-decline" name={name} value={value} pendingLabel="Đang xử lý…">{label}</PendingSubmit>
+          <button type="button" className="ui-btn" onClick={close}>Không</button>
+          <PendingSubmit className="ui-btn ui-btn-danger" name={name} value={value} pendingLabel="Đang xử lý…">{label}</PendingSubmit>
         </>}
       </footer>
     </dialog>

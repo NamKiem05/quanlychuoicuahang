@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import StatCard from "@/components/ui/stat-card";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import { splitItemOptions } from "@/lib/kitchen-ticket";
@@ -99,7 +100,7 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
         : <form action={updateKitchenOrderStatus}>
             <input type="hidden" name="order_id" value={ticket.id} />
             <input type="hidden" name="status" value={action.status} />
-            <PendingSubmit className="kb-ticket-action" data-step={action.status}>{action.label}</PendingSubmit>
+            <PendingSubmit className="ui-btn ui-btn-primary kb-ticket-action" data-step={action.status}>{action.label}</PendingSubmit>
           </form>}
     </li>;
   }
@@ -107,40 +108,36 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
   return (
     <main className="admin-content table-orders-page kitchen-page" id="kitchen-board">
       <TableOrdersLive storeId={store.id} />
-      <header className="to-header">
-        <div>
-          <span className="to-kicker">Bếp</span>
-          <h1>Màn hình bếp</h1>
-        </div>
-        <div className="kb-header-actions">
+      <header className="ui-page-head">
+        <h1>Màn hình bếp</h1>
+        <div className="ui-page-actions">
           {!dishesResult.error && dishes.length > 0 && <SoldOutDialog dishes={dialogDishes} />}
           <KitchenScreenToggle targetId="kitchen-board" />
-          <Link className="to-ghost" href="/dashboard/table-orders">Đơn tại bàn</Link>
+          <Link className="ui-btn" href="/dashboard/table-orders">Đơn tại bàn</Link>
         </div>
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
-      {ticketsResult.error ? <p className="to-alert" role="alert">Chưa tải được phiếu bếp. Hãy tải lại trang.</p> : <>
-        <dl className="to-stats">
-          <div className="to-stat" data-tone={count("confirmed") > 0 ? "warn" : undefined}><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="list" /></span>Chờ làm</dt><dd>{count("confirmed")}</dd></div>
-          <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="flame" /></span>Đang làm</dt><dd>{count("preparing")}</dd></div>
-          <div className="to-stat"><dt><span className="to-stat-icon" aria-hidden="true"><Icon name="bell" /></span>Đơn chờ quầy xác nhận</dt><dd>{upcomingResult.error ? "–" : upcomingResult.count ?? 0}</dd></div>
-        </dl>
+      {ticketsResult.error ? <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được phiếu bếp. Hãy tải lại trang.</p> : <>
+        <section className="ui-stats to-stats" data-count="3" aria-label="Tình hình bếp">
+          <StatCard label="Chờ làm" value={count("confirmed")} tone={count("confirmed") > 0 ? "warning" : undefined} />
+          <StatCard label="Đang làm" value={count("preparing")} />
+          <StatCard label="Đơn chờ quầy xác nhận" value={upcomingResult.error ? "–" : upcomingResult.count ?? 0} />
+        </section>
 
         {soldOutDishes.length > 0 && <section className="kb-soldout" aria-label="Món hết hôm nay">
           <h2><Icon name="ban" /> Đang hết <span className="kb-count">{soldOutDishes.length}</span></h2>
           <ul className="kb-soldout-list">{soldOutDishes.map((dish) => <li key={dish.id}>
             <span>{dish.name}</span>
             <form action={setDishSoldOut}><input type="hidden" name="product_id" value={dish.id} /><input type="hidden" name="sold_out" value="no" />
-              <button type="submit" className="kb-soldout-back">Còn món</button></form>
+              <button type="submit" className="ui-btn ui-btn-sm">Còn món</button></form>
           </li>)}</ul>
         </section>}
 
         {tickets.length === 0
-          ? <div className="to-empty">
-              <span className="to-empty-icon"><Icon name="flame" /></span>
-              <h2>Bếp đang trống</h2>
-              <p>Khi quầy xác nhận đơn online hoặc món gọi tại bàn, phiếu sẽ hiện ở đây ngay lập tức.</p>
+          ? <div className="ui-card ui-empty">
+              <b>Bếp đang trống</b>
+              <span>Khi quầy xác nhận đơn online hoặc món gọi tại bàn, phiếu hiện ở đây ngay.</span>
             </div>
           : <>
             {summary.length > 0 && <section className="kb-summary" aria-label="Tổng món cần làm">
@@ -166,11 +163,8 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
 }
 
 /** Small line icons for this page (stroke follows the text colour). */
-function Icon({ name }: { name: "list" | "flame" | "bell" | "clock" | "note" | "alert" | "ban" }) {
+function Icon({ name }: { name: "clock" | "note" | "alert" | "ban" }) {
   const paths: Record<typeof name, string> = {
-    list: "M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01",
-    flame: "M12 21c-4 0-7-3-7-7 0-3 2-5 3-7 1 2 2 3 3 3 0-3 1-5 3-7 1 3 5 6 5 11 0 4-3 7-7 7z",
-    bell: "M5 16l2-3V9a5 5 0 0 1 10 0v4l2 3v1H5z M10 20a2 2 0 0 0 4 0",
     clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2",
     note: "M5 3h10l4 4v14H5z M9 12h6 M9 16h4",
     alert: "M12 3 2 20h20z M12 10v4 M12 17v.01",

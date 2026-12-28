@@ -139,7 +139,7 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 .ui-btn:focus-visible { outline: none; box-shadow: var(--ui-focus); }
 .ui-btn:disabled, .ui-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .ui-btn[aria-busy="true"] { cursor: progress; }
-.ui-btn svg { width: 16px; height: 16px; flex: none; }
+.ui-btn svg { width: 16px; height: 16px; flex: none; color: inherit; opacity: 1; }
 .ui-btn-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-primary-ink); }
 .ui-btn-primary:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
 .ui-btn-outline { border-color: var(--ui-primary); background: transparent; color: var(--ui-primary); }
@@ -148,6 +148,9 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 .ui-btn-ghost:hover { border-color: transparent; background: var(--ui-surface-2); color: var(--ui-text); }
 .ui-btn-danger { border-color: var(--ui-danger); background: var(--ui-danger); color: #fff; }
 .ui-btn-danger:hover { border-color: var(--ui-danger-hover); background: var(--ui-danger-hover); }
+/* Reject, cancel, remove: red words on a plain button; the solid red one is the last step in a dialog. */
+.ui-btn-danger-quiet { color: var(--ui-danger); }
+.ui-btn-danger-quiet:hover { border-color: var(--ui-danger); background: var(--ui-danger-soft); }
 .ui-btn-sm { min-height: var(--ui-control-height-sm); padding: 0 var(--ui-space-3); font-size: var(--ui-font-sm); }
 .ui-btn-icon { width: var(--ui-control-height); padding: 0; }
 .ui-btn-icon.ui-btn-sm { width: var(--ui-control-height-sm); }
@@ -236,6 +239,11 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 .ui-dialog { box-sizing: border-box; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow-y: auto; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-modal); background: var(--ui-surface); color: var(--ui-text); box-shadow: var(--ui-shadow-overlay); }
 .ui-dialog::backdrop { background: rgb(15 23 42 / 45%); }
 .ui-dialog.is-confirm { width: min(420px, calc(100vw - 32px)); }
+/* Form or detail dialog: head with a close button (components/ui/dialog-head.tsx), body, actions. */
+.ui-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ui-space-3); padding: var(--ui-space-4) var(--ui-space-5); border-bottom: 1px solid var(--ui-border); }
+.ui-dialog-head > div { min-width: 0; }
+.ui-dialog-head p { margin: 4px 0 0; color: var(--ui-muted); font-size: var(--ui-font-sm); line-height: 1.5; }
+.ui-dialog-close { flex: none; margin: -6px -8px -6px 0; }
 .ui-dialog-body { display: grid; gap: var(--ui-space-2); padding: var(--ui-space-5) var(--ui-space-5) var(--ui-space-4); }
 .ui-dialog h2 { margin: 0; color: var(--ui-heading); font-size: var(--ui-h2); font-weight: var(--ui-weight-semibold); line-height: 1.4; overflow-wrap: anywhere; }
 .ui-dialog-body p { margin: 0; color: var(--ui-text-2); font-size: var(--ui-font-md); line-height: 1.55; }
@@ -247,7 +255,7 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
   gap: 4px;
   padding: 2px 8px;
   border-radius: var(--ui-radius-xs);
-  background: var(--ui-surface-2);
+  background: var(--ui-segment);
   color: var(--ui-text-2);
   font-size: var(--ui-font-xs);
   font-weight: var(--ui-weight-semibold);
