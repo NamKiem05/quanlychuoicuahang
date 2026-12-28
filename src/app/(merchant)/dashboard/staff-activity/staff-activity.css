@@ -1,53 +1,59 @@
-/* Staff activity (/dashboard/staff-activity): day totals, then members (left) and the timeline by hour
-   (right). Layout only, on top of the ui-* classes. */
-.sa-layout { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); align-items: start; gap: var(--ui-space-4); }
+/* Staff activity (/dashboard/staff-activity): members of the day in a table, then each order with who
+   did which step. Layout only, on top of the ui-* classes. */
+.sa-people-card { container: sa-people / inline-size; }
+.sa-people tr { position: relative; }
+.sa-people tr[data-picked] td { background: var(--ui-primary-soft); }
+.sa-person > div { display: flex; align-items: center; gap: var(--ui-space-3); min-width: 180px; }
+.sa-person a { color: var(--ui-text); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); text-decoration: none; }
+/* The whole row opens the member. */
+.sa-person a::after { content: ""; position: absolute; inset: 0; }
+.sa-person a:focus-visible { outline: none; }
+.sa-person a:focus-visible::after { outline: 2px solid var(--ui-focus-color); outline-offset: -2px; }
+.ui-table td.sa-zero, .sa-zero { color: var(--ui-placeholder); }
+.ui-table td.sa-warn { color: var(--ui-danger); font-weight: var(--ui-weight-semibold); }
+.sa-money b { color: var(--ui-success); }
+.ui-page .ui-table td small.is-refund, .sa-amount .is-refund { color: var(--ui-danger); }
 
-/* Members: each one is a filter link. */
-.sa-people { display: grid; }
-.sa-person { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-2) var(--ui-space-3); margin: 0 calc(-1 * var(--ui-space-3)); padding: var(--ui-space-3); border-radius: var(--ui-radius-control); color: var(--ui-text); text-decoration: none; }
-.sa-person:hover { background: var(--ui-subtle); }
-.sa-person[aria-current] { background: var(--ui-primary-soft); }
-.sa-page .ui-avatar .admin-sidebar-icon { color: inherit !important; }
-.sa-person-name { display: grid; gap: 2px; min-width: 0; }
-.sa-person-name b { overflow: hidden; font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
-.sa-person-name small { color: var(--ui-muted); font-size: var(--ui-font-xs); line-height: 1.5; }
-.sa-person-count { font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); font-variant-numeric: tabular-nums; }
-.sa-person-stats { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-2); margin: 0; }
-.sa-person-stats dt { color: var(--ui-muted); font-size: var(--ui-font-xs); white-space: nowrap; }
-.sa-person-stats dd { margin: 0; font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); font-variant-numeric: tabular-nums; }
-.sa-person-stats div[data-warn] dd { color: var(--ui-danger); }
-.sa-person-money { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: 2px var(--ui-space-3); color: var(--ui-text-2); font-size: var(--ui-font-sm); }
-.sa-person-money b { color: var(--ui-success); font-weight: var(--ui-weight-semibold); font-variant-numeric: tabular-nums; }
-.sa-person-money .is-refund b { color: var(--ui-danger); }
+/* Orders */
+.sa-orders-card { container: sa-orders / inline-size; }
+.sa-orders { margin: 0; padding: 0; list-style: none; font-size: var(--ui-font-md); }
+.sa-orders > li { display: grid; grid-template-columns: 130px minmax(0, 1fr) 100px; gap: var(--ui-space-2) var(--ui-space-5); padding: var(--ui-space-4) 0; border-top: 1px solid var(--ui-line); }
+.sa-orders > li:last-child { padding-bottom: 0; }
+.sa-order, .sa-amount { display: grid; align-content: start; gap: 2px; font-variant-numeric: tabular-nums; }
+.sa-orders small { color: var(--ui-muted); font-size: var(--ui-font-xs); line-height: 1.5; }
+.sa-turns { display: grid; gap: var(--ui-space-3); }
+.sa-turn { display: grid; grid-template-columns: minmax(120px, 180px) minmax(0, 1fr); gap: 2px var(--ui-space-5); }
+.sa-turn > ul:only-child { grid-column: 1 / -1; }
+.sa-who { display: grid; align-content: start; min-width: 0; }
+.sa-who b { overflow: hidden; font-weight: var(--ui-weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.sa-turn ul { display: flex; flex-wrap: wrap; gap: 4px var(--ui-space-5); margin: 0; padding: 0; list-style: none; }
+.sa-turn li { color: var(--ui-text); white-space: nowrap; }
+.sa-turn li[data-tone="done"] { color: var(--ui-success); }
+.sa-turn li[data-tone="refuse"] { color: var(--ui-danger); }
+.sa-turn time { color: var(--ui-muted); font-size: var(--ui-font-sm); font-variant-numeric: tabular-nums; }
+.sa-amount { color: var(--ui-success); font-weight: var(--ui-weight-semibold); text-align: right; white-space: nowrap; }
+.sa-orders + .ui-note { margin-top: var(--ui-space-4); }
 
-/* Timeline, grouped by hour */
-.sa-timeline-panel { container: sa-timeline / inline-size; }
-.sa-hour + .sa-hour { margin-top: var(--ui-space-4); }
-.sa-hour h3 { display: flex; align-items: baseline; gap: var(--ui-space-2); margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--ui-line); color: var(--ui-text); font-size: var(--ui-font-sm); font-weight: var(--ui-weight-semibold); font-variant-numeric: tabular-nums; }
-.sa-hour h3 small { color: var(--ui-muted); font-size: var(--ui-font-xs); font-weight: var(--ui-weight-regular); }
-.sa-timeline { margin: 0; padding: 0; list-style: none; }
-.sa-timeline li + li { border-top: 1px solid var(--ui-hair); }
-.sa-timeline a { display: grid; grid-template-columns: 40px 20px minmax(0, 1fr) minmax(0, 150px) 100px; align-items: center; gap: var(--ui-space-3); min-height: 44px; padding: 6px 0; color: var(--ui-text); font-size: var(--ui-font-md); text-decoration: none; }
-.sa-timeline-panel[data-single] .sa-timeline a { grid-template-columns: 40px 20px minmax(0, 1fr) 100px; }
-.sa-timeline a:hover { background: var(--ui-subtle); }
-.sa-timeline time { color: var(--ui-muted); font-size: var(--ui-font-sm); font-variant-numeric: tabular-nums; }
-.sa-icon { display: grid; place-items: center; color: var(--ui-text-3); }
-.sa-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-[data-tone="done"] .sa-icon { color: var(--ui-success); }
-[data-tone="refuse"] .sa-icon { color: var(--ui-danger); }
-.sa-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--ui-space-2); min-width: 0; }
-.sa-line b { font-weight: var(--ui-weight-semibold); }
-.sa-code { color: var(--ui-link); font-weight: var(--ui-weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sa-who { min-width: 0; overflow: hidden; color: var(--ui-text-2); font-size: var(--ui-font-sm); text-overflow: ellipsis; white-space: nowrap; }
-.sa-amount { color: var(--ui-success); font-weight: var(--ui-weight-semibold); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-[data-tone="refuse"] .sa-amount { color: var(--ui-danger); }
-.sa-hour + .ui-note { margin-top: var(--ui-space-4); }
-
-@media (max-width: 1100px) { .sa-layout { grid-template-columns: minmax(0, 1fr); } }
-/* A narrow card: the person moves under the action. */
-@container sa-timeline (max-width: 620px) {
-  .sa-timeline a, .sa-timeline-panel[data-single] .sa-timeline a { grid-template-columns: 40px 20px minmax(0, 1fr) auto; gap: 2px var(--ui-space-2); padding: 10px 0; }
-  .sa-who { grid-column: 3; grid-row: 2; }
-  .sa-amount { grid-column: 4; grid-row: 1; }
+/* Narrow card: order and money on one line, people under it */
+@container sa-orders (max-width: 760px) {
+  .sa-orders > li { grid-template-columns: minmax(0, 1fr) auto; }
+  .sa-turns { grid-column: 1 / -1; grid-row: 2; }
+  .sa-turn { grid-template-columns: minmax(0, 1fr); }
+  .sa-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--ui-space-2); }
+  .sa-turn ul { gap: 4px var(--ui-space-4); }
 }
 @media (max-width: 640px) { .sa-page .ui-page-actions { width: 100%; } }
+/* Narrow card: each member is a block with labelled figures */
+@container sa-people (max-width: 760px) {
+  .sa-people thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sa-people, .sa-people tbody { display: block; }
+  .sa-people tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-2); padding: var(--ui-space-3) 0; border-bottom: 1px solid var(--ui-border); }
+  .sa-people tr[data-picked] { margin-inline: calc(-1 * var(--ui-space-2)); padding-inline: var(--ui-space-2); border-radius: var(--ui-radius-control); background: var(--ui-primary-soft); }
+  .sa-people tr:last-child { border-bottom: 0; }
+  .sa-people tbody :is(td, td.ui-num) { padding: 0; border: 0; background: none; text-align: left; }
+  .sa-people tbody tr:hover td { background: none; }
+  .sa-people td.sa-person { grid-column: 1 / -1; }
+  .sa-people td[data-label]::before { content: attr(data-label); display: block; color: var(--ui-muted); font-size: var(--ui-font-xs); font-weight: var(--ui-weight-regular); }
+  .sa-people td.sa-money { grid-column: span 2; }
+  .sa-people td.sa-money small { display: block; }
+}

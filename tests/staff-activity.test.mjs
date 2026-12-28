@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { actionOf, buildStaffActivity } from "../src/lib/staff-activity.ts";
+import { actionOf, buildStaffActivity, ordersOfDay } from "../src/lib/staff-activity.ts";
 
 const lan = "user-lan", minh = "user-minh", gone = "user-gone";
 const members = [
@@ -92,4 +92,23 @@ test("store totals count an order once, even when several members handled it", (
     ],
   });
   assert.deepEqual(totals, { actions: 3, orders: 2, collected: { count: 1, amount: 120000 }, people: 2 });
+});
+
+test("actions are grouped by order: last touched first, steps oldest first, split when the person changes", () => {
+  const { entries } = buildStaffActivity({
+    members, orders, events: [
+      event("o1", "status", "confirmed", lan, 1),
+      event("o2", "payment", "paid", lan, 2),
+      event("o1", "status", "preparing", lan, 3),
+      event("o1", "status", "ready", minh, 4),
+      event("o1", "payment", "paid", lan, 5),
+      event("o1", "refund", "5000", lan, 6),
+    ],
+  });
+  const grouped = ordersOfDay(entries);
+  assert.deepEqual(grouped.map((order) => [order.code, order.place, order.collected, order.refunded]), [["MO-1", "Giao hàng", 45000, 5000], ["TB-2", "Bàn 3", 120000, 0]]);
+  assert.deepEqual(grouped[0].turns.map((turn) => [turn.actorId, turn.steps.map((step) => step.kind)]), [
+    [lan, ["confirmed", "preparing"]], [minh, ["ready"]], [lan, ["paid", "refund"]],
+  ]);
+  assert.deepEqual(ordersOfDay([]), []);
 });

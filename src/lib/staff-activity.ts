@@ -25,17 +25,17 @@ export type ActionKind =
   | "paid" | "payment" | "cancellation_approved" | "cancellation_declined" | "refund";
 
 export const actionLabels: Record<ActionKind, string> = {
-  confirmed: "Xác nhận đơn",
+  confirmed: "Xác nhận",
   preparing: "Bắt đầu làm",
-  ready: "Báo món đã xong",
+  ready: "Món xong",
   out_for_delivery: "Mang đi giao",
-  completed: "Hoàn tất đơn",
+  completed: "Hoàn tất",
   rejected: "Từ chối đơn",
   cancelled: "Hủy đơn",
   paid: "Thu tiền",
   payment: "Đổi trạng thái thanh toán",
-  cancellation_approved: "Chấp nhận yêu cầu hủy",
-  cancellation_declined: "Từ chối yêu cầu hủy",
+  cancellation_approved: "Đồng ý hủy",
+  cancellation_declined: "Không đồng ý hủy",
   refund: "Hoàn tiền",
 };
 
@@ -143,3 +143,29 @@ export function buildStaffActivity({ events, orders, members }: { events: Activi
   return { people, entries, totals };
 }
 
+/** What one member did to an order without anybody else in between, oldest step first. */
+export type OrderTurn = { actorId: string; steps: ActivityEntry[] };
+export type OrderActivity = { orderId: string; code: string | null; place: string | null; collected: number; refunded: number; turns: OrderTurn[] };
+
+/** The same actions grouped by order. entries come newest first, so the order touched last is on top. */
+export function ordersOfDay(entries: ActivityEntry[]): OrderActivity[] {
+  const orders = new Map<string, ActivityEntry[]>();
+  for (const entry of entries) {
+    const steps = orders.get(entry.orderId);
+    if (steps) steps.push(entry);
+    else orders.set(entry.orderId, [entry]);
+  }
+  return [...orders.values()].map((newestFirst) => {
+    const turns: OrderTurn[] = [];
+    let collected = 0, refunded = 0;
+    for (const step of newestFirst.toReversed()) {
+      if (step.kind === "paid") collected += step.amount ?? 0;
+      if (step.kind === "refund") refunded += step.amount ?? 0;
+      const last = turns.at(-1);
+      if (last?.actorId === step.actorId) last.steps.push(step);
+      else turns.push({ actorId: step.actorId, steps: [step] });
+    }
+    const { orderId, code, place } = newestFirst[0];
+    return { orderId, code, place, collected, refunded, turns };
+  });
+}
