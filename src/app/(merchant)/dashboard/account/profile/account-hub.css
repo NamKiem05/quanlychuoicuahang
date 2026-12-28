@@ -48,6 +48,8 @@
   font: inherit; font-size: 16px; font-weight: 650; cursor: pointer;
 }
 .account-hub-signout:hover { background: #ffe4e6; }
+.account-hub-signout-all { width: 100%; min-height: 44px; border: 0; background: none; color: #b91c1c; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.account-hub-signout-all:hover { text-decoration: underline; }
 .account-hub-signout .admin-sidebar-icon { width: 22px; height: 22px; color: currentColor !important; }
 .account-hub :is(a, button):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 
@@ -70,6 +72,7 @@ html[data-theme="dark"] :is(.account-hub-stats > a, .account-hub-list > a) { col
 html[data-theme="dark"] :is(.account-hub-stats span, .account-hub-list small) { color: var(--dk-ink-2); }
 html[data-theme="dark"] .account-hub-stats > a + a, html[data-theme="dark"] .account-hub-list > a + a { border-color: var(--dk-line); }
 html[data-theme="dark"] :is(.account-hub-stats, .account-hub-list) .admin-sidebar-icon { color: #60a5fa !important; }
+html[data-theme="dark"] .account-hub-signout-all { color: #fca5a5; }
 html[data-theme="dark"] .account-hub-signout { border-color: #7f1d1d; background: #2a1215; color: #fca5a5; }
 
 /* ==========================================================================

@@ -24,6 +24,7 @@ const eventLabels: Record<string, { label: string; tone: "good" | "warning" | "c
 };
 const methodLabels: Record<string, string> = { password: "Mật khẩu", email_code: "Mã qua email", google: "Google", facebook: "Facebook", email_link: "Link email", totp: "Ứng dụng xác thực" };
 const reasonLabels: Record<string, string> = {
+  all_devices: "Mọi thiết bị",
   invalid_credentials: "Sai email hoặc mật khẩu", email_not_confirmed: "Email chưa xác minh", rate_limited: "Thử quá nhiều lần",
   user_banned: "Tài khoản đang bị khóa", unavailable: "Dịch vụ không phản hồi", wrong_code: "Sai mã", admin: "Do quản trị viên", too_many_failures: "Sai quá nhiều lần, chờ 15 phút", other: "Lý do khác",
 };

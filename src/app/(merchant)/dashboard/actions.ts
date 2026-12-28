@@ -167,13 +167,30 @@ async function getManagedStoreId(supabase: Awaited<ReturnType<typeof createClien
   return membership.store_id;
 }
 
-export async function signOut() {
-  const supabase = await createClient();
+async function recordSignOut(supabase: Awaited<ReturnType<typeof createClient>>, reason: string | null) {
   const { data: signedIn } = await supabase.auth.getClaims();
   if (signedIn?.claims?.sub) {
     const claims = signedIn.claims;
-    await recordSecurityEvent({ event: "logout", userId: claims.sub, email: claims.email ?? null, sessionId: typeof claims.session_id === "string" ? claims.session_id : null });
+    await recordSecurityEvent({ event: "logout", reason, userId: claims.sub, email: claims.email ?? null, sessionId: typeof claims.session_id === "string" ? claims.session_id : null });
   }
+}
+
+/** Signs out this device only: a shared counter or kitchen device stays signed in. */
+export async function signOut() {
+  const supabase = await createClient();
+  await recordSignOut(supabase, null);
+  // The local scope clears this device's cookies before it calls the server, so an error it returns
+  // still leaves this device signed out; only a throw means the cookies may be intact.
+  const result = await supabase.auth.signOut({ scope: "local" }).catch(() => null);
+  if (!result) redirect("/auth/signout-failed");
+  (await cookies()).delete(activeStoreCookie);
+  redirect("/login");
+}
+
+/** Ends every session of the account: a lost phone, or a platform admin signing out. */
+export async function signOutEverywhere() {
+  const supabase = await createClient();
+  await recordSignOut(supabase, "all_devices");
   const result = await supabase.auth.signOut({ scope: "global" }).catch(() => null);
   if (!result || result.error) redirect("/auth/signout-failed");
   (await cookies()).delete(activeStoreCookie);

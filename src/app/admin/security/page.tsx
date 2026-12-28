@@ -28,7 +28,7 @@ const protections: Protection[] = [
   { title: "Xác thực hai lớp cho cửa hàng", detail: "Chủ quán và nhân viên tự chọn bật ở Tài khoản › Xác thực hai lớp.", state: "on" },
   { title: "Phiên đăng nhập tự hết hạn", detail: "Phiên không hoạt động bị chặn ngay trong database (growdesk_session_status), kể cả khi gọi API trực tiếp.", state: "on" },
   { title: "Quản lý phiên đăng nhập", detail: "Xem thiết bị, IP của mọi phiên đang mở và đăng xuất từng phiên; người dùng tự đăng xuất máy khác.", state: "on", href: "/admin/security/sessions" },
-  { title: "Đăng xuất mọi thiết bị", detail: "Khi đăng xuất và khi đặt lại mật khẩu, mọi phiên của tài khoản đều bị thu hồi.", state: "on" },
+  { title: "Đăng xuất mọi thiết bị", detail: "Thu hồi mọi phiên khi quản trị viên đăng xuất trong trang quản trị, khi đặt lại mật khẩu, và khi chủ quán hoặc nhân viên bấm Đăng xuất khỏi mọi thiết bị. Nút Đăng xuất thường của cửa hàng chỉ đăng xuất máy đang dùng.", state: "on" },
   { title: "Phân quyền nhân viên nền tảng", detail: "Nhân viên chỉ thấy các trang theo vai trò được cấp.", state: "on", href: "/admin/roles" },
   { title: "Nhật ký thay đổi dữ liệu", detail: "Ai đã sửa tài khoản ngân hàng, giá món, cấu hình quán, nhân viên, mã khuyến mãi, gói và cấu hình hệ thống, kèm giá trị trước và sau; ghi trong database, lưu 180 ngày.", state: "on", href: "/admin/security/data-log" },
   { title: "Nhật ký thao tác nhân viên", detail: "Mọi thao tác của quản trị viên và nhân viên GrowDesk trong trang quản trị: ai làm, lúc nào, trên cửa hàng hay tài khoản nào, từ thiết bị và IP nào; lưu 365 ngày.", state: "on", href: "/admin/security/staff-activity" },

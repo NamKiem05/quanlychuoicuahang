@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { signOut } from "@/app/(merchant)/dashboard/actions";
+import { signOutEverywhere } from "@/app/(merchant)/dashboard/actions";
 import { adminHeaderRoutes } from "./admin-navigation";
 import { useAdminChatNotifications } from "./admin-chat-notifications";
 import ThemeToggle from "@/components/ui/theme-toggle";
@@ -106,7 +106,7 @@ function HeaderControls({ path, name, userId, permissions, roleName, avatarUrl, 
         {!isStaff && <Link href="/dashboard" onClick={() => setPanel(null)}><Icon name="store"/>Khu vực cửa hàng</Link>}
         <Link href="/" onClick={() => setPanel(null)}><Icon name="external"/>Trang giới thiệu</Link>
       </div>
-      <form action={signOut} className="gd-menu-group"><button type="submit" className="gd-signout"><Icon name="logout"/>Đăng xuất</button></form>
+      <form action={signOutEverywhere} className="gd-menu-group"><button type="submit" className="gd-signout"><Icon name="logout"/>Đăng xuất</button></form>
     </section>}</div>
   </header>;
 }

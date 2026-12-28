@@ -7,10 +7,13 @@ import { countOpenOnlineOrders, countOpenTables } from "@/lib/order-badges";
 import { wantsOrderNotice } from "@/lib/order-notices";
 import { canOpenDashboardPath, deliversOnly, staffRoleLabels } from "@/lib/store-permissions";
 import { getMerchantContext, getPlanFeatures, getStoreMode } from "../../data";
-import { signOut } from "../../actions";
+import { signOut, signOutEverywhere } from "../../actions";
+import ConfirmSubmit from "../../stock/confirm-submit";
 import ProfileInfoCard, { type InfoRow } from "../profile-info-card";
 import OrderPushToggle from "../../order-push-toggle";
 import "./account-hub.css";
+
+const signOutAllMessage = "Đăng xuất khỏi mọi thiết bị? Mọi máy đang dùng tài khoản này, kể cả máy này và máy ở quầy hoặc bếp, sẽ phải đăng nhập lại.";
 
 type IconName = Parameters<typeof SidebarIcon>[0]["name"];
 type Stat = { href: string; icon: IconName; label: string; value: string; tone: "blue" | "amber" | "rose" | "green" };
@@ -143,6 +146,9 @@ export default async function AccountPage() {
       <form className="account-hub-signout-form" action={signOut}>
         <button className="account-hub-signout" type="submit"><SidebarIcon name="logout" />Đăng xuất</button>
       </form>
+      <form className="account-hub-signout-form" action={signOutEverywhere}>
+        <ConfirmSubmit name="scope" value="all" className="account-hub-signout-all" message={signOutAllMessage}>Đăng xuất khỏi mọi thiết bị</ConfirmSubmit>
+      </form>
       </div>
 
       <div className="account-desk">
@@ -192,8 +198,8 @@ export default async function AccountPage() {
                 <Link href="/dashboard/account"><SidebarIcon name="key" /><span>Đổi mật khẩu</span><Chevron /></Link>
                 <Link href="/dashboard/account/two-factor"><SidebarIcon name="shield" /><span>Xác thực hai lớp</span><small>{twoFactorOn ? "Đang bật" : "Chưa bật"}</small><Chevron /></Link>
                 <Link href="/dashboard/account/sessions"><SidebarIcon name="desktop" /><span>Thiết bị đã đăng nhập</span><Chevron /></Link>
-                <form action={signOut}>
-                  <button type="submit"><SidebarIcon name="logout" /><span>Đăng xuất khỏi mọi thiết bị</span><Chevron /></button>
+                <form action={signOutEverywhere}>
+                  <ConfirmSubmit name="scope" value="all" className="" message={signOutAllMessage}><SidebarIcon name="logout" /><span>Đăng xuất khỏi mọi thiết bị</span><Chevron /></ConfirmSubmit>
                 </form>
               </div>
             </section>
