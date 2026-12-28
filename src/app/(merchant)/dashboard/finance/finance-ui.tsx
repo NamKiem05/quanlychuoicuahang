@@ -54,7 +54,8 @@ export function PeriodFilter({ period, action, presets, hidden }: {
           <Link key={preset} href={link(preset)} className="fi-chip" aria-current={period.preset === preset ? "true" : undefined}>{periodPresets[preset]}<LinkPending /></Link>
         ))}
       </div>
-      <form method="get" action={action} className="fi-range">
+      {/* key: the date boxes are uncontrolled, so a chip must give them a new form to show its dates. */}
+      <form key={`${period.from}_${period.to}`} method="get" action={action} className="fi-range">
         <input type="hidden" name="period" value="custom" />
         {extra.map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
         <label><span>Từ ngày</span><input type="date" name="from" defaultValue={period.from} max={period.today} required /></label>

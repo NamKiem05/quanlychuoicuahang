@@ -160,12 +160,7 @@
 .fi-form { max-width: 860px; }
 .fi-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 /* Wraps by the card width, not the screen: on a tablet the sidebar leaves the card about 480px. */
-.fi-refund-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 18px; }
-.fi-refund-form .fi-field { flex: 1 1 170px; }
-.fi-refund-form .fi-field.is-wide { flex: 3 1 240px; }
-.fi-refund-form .fi-form-actions { flex: none; }
 /* The receipt photo (202612270002) takes its own row, under the order fields. */
-.fi-refund-form .fi-field.is-receipt { flex: 1 1 100%; max-width: 560px; }
 .fi-field { display: grid; align-content: start; gap: 6px; color: var(--fi-ink); font-size: 14px; font-weight: 650; }
 .fi-field small { color: var(--fi-muted); font-weight: 500; }
 .fi-field.is-wide { grid-column: 1 / -1; }
@@ -173,13 +168,9 @@
 .fi-hint { color: var(--fi-muted); font-size: 12px; font-weight: 500; }
 .fi-double-note { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border: 1px solid #f1dcb4; border-radius: 6px; background: #fffaf0; color: #6f4a0f; font-size: 13px; line-height: 1.5; }
 .fi-form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.fi-refund-form .fi-form-actions { margin: 0; }
 .fi-form .admin-error { margin: 16px 0 0; }
 
 /* Exports and history */
-.fi-exports { display: grid; margin: 0 0 12px; padding: 0; list-style: none; }
-.fi-exports li { display: flex; align-items: center; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--fi-hair); font-size: 14px; }
-.fi-exports li span { flex: 1; color: var(--fi-text); }
 .fi-history { display: grid; margin: 0; padding: 0; list-style: none; }
 .fi-history li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--fi-hair); font-size: 14px; }
 .fi-history b { color: var(--fi-ink); font-weight: 650; }
@@ -202,7 +193,6 @@
   .fi-range label { flex: 1 1 130px; }
   .fi-page :is(input:not([type="hidden"]):not([type="file"]), select, textarea) { min-height: 46px; font-size: 16px; }
   .fi-fields { grid-template-columns: minmax(0, 1fr); }
-  .fi-refund-form .fi-form-actions { flex: 1 1 100%; }
   .fi-form-actions .fi-button { flex: 1 1 100%; min-height: 50px; }
   .fi-head-actions { width: 100%; }
   .fi-money-input.is-compact { width: 120px; }
@@ -271,3 +261,56 @@
 .fi-chip:has(.ui-link-pending[data-pending]) { border-color: var(--fi-blue); color: var(--fi-blue-deep); }
 /* While a period chip loads the next page: the figures below dim (LinkPending, ui-foundation.css). */
 .fi-page:has(.fi-period .ui-link-pending[data-pending]) > :not(.fi-head, .fi-tabs, .fi-period) { opacity: .5; transition: opacity .2s; }
+
+/* Report page: the income statement, the files and the days. */
+.fi-report-lead { margin: -4px 0 16px; color: var(--fi-text); font-size: 15px; line-height: 1.5; }
+.fi-report-lead b { color: var(--fi-ink); font-weight: 750; white-space: nowrap; }
+.fi-report { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.fi-report :is(th, td) { padding: 9px 0 9px 16px; border-bottom: 1px solid var(--fi-hair); text-align: right; white-space: nowrap; }
+.fi-report :is(th, td):first-child { padding-left: 0; text-align: left; white-space: normal; }
+.fi-report thead th { border-bottom-color: var(--fi-line); color: var(--fi-muted); font-size: 12.5px; font-weight: 600; }
+.fi-report tbody th { color: var(--fi-text); font-weight: 400; }
+.fi-report tbody td { color: var(--fi-ink); }
+.fi-report tbody td.is-extra { color: var(--fi-muted); }
+.fi-report [data-kind="group"] th { color: var(--fi-ink); font-weight: 600; }
+.fi-report [data-kind="group"] ~ [data-kind="item"] th { padding-left: 16px; }
+.fi-report :is([data-kind="total"], [data-kind="final"]) :is(th, td) { border-bottom-color: var(--fi-line); color: var(--fi-ink); font-weight: 700; }
+.fi-report [data-kind="final"] :is(th, td) { padding-top: 14px; padding-bottom: 14px; background: var(--fi-sky); }
+.fi-report [data-kind="final"] :is(th, td):first-child { padding-left: 12px; border-radius: var(--ui-radius-control) 0 0 var(--ui-radius-control); }
+.fi-report [data-kind="final"] td:last-child { padding-right: 12px; border-radius: 0 var(--ui-radius-control) var(--ui-radius-control) 0; }
+.fi-report [data-kind="final"] :is(th, td) { border-bottom: 0; }
+.fi-report [data-kind="final"] td:nth-child(2) { font-size: 16px; }
+.fi-change { color: var(--fi-muted); font-size: 13px; font-weight: 600; }
+.fi-change[data-tone="up"] { color: var(--ui-success); }
+.fi-change[data-tone="down"] { color: var(--ui-danger); }
+/* The minus sign already marks what is taken away; bold is for the results. */
+.fi-report .fi-money.is-loss { font-weight: inherit; }
+.fi-report-foot { margin: 14px 0 0; }
+
+.fi-exports { display: grid; margin: 0; padding: 0; list-style: none; }
+.fi-exports li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--fi-hair); }
+.fi-exports li:first-child { padding-top: 0; }
+.fi-exports li:last-child { padding-bottom: 0; border-bottom: 0; }
+.fi-exports li > span { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.fi-exports b { color: var(--fi-ink); font-size: 14px; font-weight: 600; }
+.fi-exports small { color: var(--fi-muted); font-size: 12.5px; }
+.fi-export-link { display: inline-flex; flex: none; align-items: center; min-height: 32px; padding: 0 10px; border: 1px solid var(--ui-primary-line); border-radius: var(--ui-radius-control); color: var(--fi-link); font-size: 13px; font-weight: 600; text-decoration: none; }
+.fi-export-link:hover { background: var(--fi-sky); }
+
+.fi-days { max-height: 460px; overflow: auto; }
+.fi-days thead th { position: sticky; top: 0; z-index: 1; }
+.fi-days tfoot :is(th, td) { position: sticky; bottom: 0; padding: 12px; border-top: 1px solid var(--fi-line); border-bottom: 0; background: #f6f8fc; color: var(--fi-ink); font-size: 14px; font-weight: 700; }
+
+.fi-report-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; margin-bottom: 8px; }
+.fi-report-head > div { flex: 1 1 320px; }
+.fi-report-head .fi-card-title { margin-bottom: 4px; }
+.fi-form.is-dialog .fi-refund-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fi-refund-fields .ui-photo-side { font-weight: 400; }
+
+@media (max-width: 640px) {
+  .fi-report .is-extra { display: none; }
+  .fi-report :is(th, td) { padding-left: 10px; }
+  .fi-export-link { min-height: 44px; padding: 0 14px; }
+  .fi-form.is-dialog .fi-refund-fields { grid-template-columns: minmax(0, 1fr); }
+  .fi-report-head .fi-button { width: 100%; min-height: 46px; }
+}

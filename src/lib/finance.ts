@@ -234,6 +234,49 @@ export function seriesWithProfit(series: readonly SummaryPoint[]) {
   return series.map((point) => ({ ...point, grossProfit: point.revenue - point.cost, netProfit: point.revenue - point.cost - point.expenses }));
 }
 
+export type StatementLine = {
+  key: string; label: string;
+  /** item: a part; group: a cost that is subtracted; total: a result; final: the bottom line. */
+  kind: "item" | "group" | "total" | "final";
+  /** Signed: amounts taken away are negative. previous is null when that period could not be read. */
+  value: number; previous: number | null;
+  /** Which direction helps the store, for the colour of the change. */
+  good: "up" | "none";
+};
+
+/**
+ * The income statement of a period beside the previous one, from revenue down to net profit. Parts that
+ * are 0 in both periods are left out; the results always show.
+ */
+export function statementLines(summary: FinanceSummary, previous: FinanceSummary | null): StatementLine[] {
+  const now = profitFigures(summary);
+  const before = previous ? profitFigures(previous) : null;
+  const line = (key: string, label: string, kind: StatementLine["kind"], value: number, prior: number | undefined, good: StatementLine["good"] = "none"): StatementLine =>
+    ({ key, label, kind, value: value || 0, previous: previous ? (prior ?? 0) || 0 : null, good });
+  const amountOf = (source: FinanceSummary | null, category: string) => source?.categories.find((row) => row.category === category)?.amount ?? 0;
+  const categories = [...new Set([...summary.categories, ...(previous?.categories ?? [])].map((row) => row.category))]
+    .map((category) => line(`expense-${category}`, isExpenseCategory(category) ? expenseCategories[category] : category, "item",
+      -amountOf(summary, category), -amountOf(previous, category)))
+    .sort((a, b) => a.value - b.value);
+  const shown = (parts: StatementLine[]) => parts.filter((part) => part.value !== 0 || Boolean(part.previous));
+  const { totals } = summary;
+  const prior = previous?.totals;
+  return [
+    ...shown([
+      line("gross", "Tiền món đã bán", "item", totals.gross, prior?.gross),
+      line("discount", "Giảm giá quán chịu", "item", -totals.discount, -(prior?.discount ?? 0)),
+      line("refund", "Hoàn tiền cho khách", "item", -totals.refund, -(prior?.refund ?? 0)),
+      line("delivery", "Phí giao khách trả", "item", totals.delivery, prior?.delivery),
+    ]),
+    line("revenue", "Doanh thu ghi nhận", "total", now.revenue, before?.revenue, "up"),
+    line("cost", "Giá vốn hàng bán", "group", -now.cost, -(before?.cost ?? 0)),
+    line("gross-profit", "Lợi nhuận gộp", "total", now.grossProfit, before?.grossProfit, "up"),
+    line("expenses", "Chi phí vận hành", "group", -now.expenses, -(before?.expenses ?? 0)),
+    ...shown(categories),
+    line("net-profit", "Lợi nhuận ròng ước tính", "final", now.netProfit, before?.netProfit, "up"),
+  ];
+}
+
 export const dishSorts = {
   profit_desc: "Lợi nhuận cao nhất",
   profit_asc: "Lợi nhuận thấp nhất",

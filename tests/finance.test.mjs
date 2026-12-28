@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   dishUnitMargin, formatPercent, marginPercent, parseDishes, parseMoney, parseSummary, periodQuery, profitFigures,
-  readDishSort, readPeriod, seriesWithProfit, toCsv, validateExpense, vietnamDay,
+  readDishSort, readPeriod, seriesWithProfit, statementLines, toCsv, validateExpense, vietnamDay,
 } from "../src/lib/finance.ts";
 
 // 23/12/2026 01:30 in Vietnam is still 22/12 in UTC.
@@ -107,4 +107,20 @@ test("toCsv keeps negative numbers and neutralises formulas", () => {
   assert.ok(csv.startsWith("\uFEFF"));
   assert.ok(csv.includes(`"'=HYPERLINK(1)",-12000`));
   assert.ok(csv.includes(`"",5`));
+});
+
+test("the income statement adds up, keeps costs negative and leaves out parts that are 0 in both periods", () => {
+  const summary = (totals, expenses, categories) => ({ bucket: "day", expense_count: 1, series: [], expenses, categories,
+    totals: { orders: 1, quantity: 1, gross: 0, discount: 0, refund: 0, delivery: 0, sponsored: 0, revenue: 0, cost: 0, uncosted: 0, ...totals } });
+  const now = summary({ gross: 1000, discount: 100, revenue: 900, cost: 300 }, 250, [{ category: "internet", amount: 50 }, { category: "rent", amount: 200 }]);
+  const before = summary({ gross: 500, refund: 20, revenue: 480 }, 10, [{ category: "other", amount: 10 }]);
+  const lines = statementLines(now, before);
+  assert.deepEqual(lines.map((line) => [line.key, line.value, line.previous]), [
+    ["gross", 1000, 500], ["discount", -100, 0], ["refund", 0, -20], ["revenue", 900, 480], ["cost", -300, 0],
+    ["gross-profit", 600, 480], ["expenses", -250, -10], ["expense-rent", -200, 0], ["expense-internet", -50, 0], ["expense-other", 0, -10],
+    ["net-profit", 350, 470],
+  ]);
+  const alone = statementLines(now, null);
+  assert.ok(alone.every((line) => line.previous === null));
+  assert.ok(!alone.some((line) => line.key === "refund"));
 });

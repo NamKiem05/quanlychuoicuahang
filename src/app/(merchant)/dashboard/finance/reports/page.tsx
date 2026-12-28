@@ -2,18 +2,27 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import Toast from "@/components/ui/toast";
-import { periodQuery, readPeriod, type Period } from "@/lib/finance";
-import { financeErrorText, financeFailure, requireFinancePage } from "../finance-data";
+import { changeRatio, formatPercent, formatVnd, marginPercent, periodLabel, periodQuery, previousPeriod, profitFigures, readPeriod, seriesWithProfit, statementLines, type Period, type StatementLine } from "@/lib/finance";
+import { financeErrorText, financeFailure, loadSummary, requireFinancePage } from "../finance-data";
 import { FinanceHeader, FinanceNotice, Money, PeriodFilter, ownerOnlyNotice } from "../finance-ui";
 import ConfirmButton from "../confirm-button";
 import { MoneyInput } from "../expenses/expense-form";
 import { recordRefund, repairLedger } from "./actions";
-import { loadFinanceReport, reportKinds, type ReportKind } from "./report-data";
+import RefundDialog from "./refund-dialog";
+import type { ReportKind } from "./report-data";
 import { refundReceiptUrls } from "@/lib/refund-receipt";
-import RefundReceiptForm, { RefundReceiptField } from "../../refunds/refund-receipt-form";
+import { RefundReceiptField } from "../../refunds/refund-receipt-form";
 import "../../refunds/refunds.css";
 
 export const metadata: Metadata = { title: "Báo cáo tài chính | GrowDesk" };
+
+const reportsPath = "/dashboard/finance/reports";
+const exportsList: { kind: ReportKind; title: string; text: string }[] = [
+  { kind: "summary", title: "Lợi nhuận tổng hợp", text: "Từ doanh thu đến lợi nhuận ròng" },
+  { kind: "daily", title: "Theo thời gian", text: "Doanh thu, giá vốn, lợi nhuận từng ngày" },
+  { kind: "expenses", title: "Chi phí", text: "Từng khoản chi trong kỳ" },
+  { kind: "dishes", title: "Theo món", text: "Số lượng, giá vốn, lợi nhuận từng món" },
+];
 
 type Search = { period?: string; from?: string; to?: string; message?: string; code?: string; count?: string; check?: string };
 type Refund = { id: string; order_code: string; order_total_vnd: number; amount_vnd: number; reason: string; created_at: string; created_by_name: string | null; receipt_path: string | null };
@@ -49,8 +58,7 @@ function PeriodFields({ period }: { period: Period }) {
 }
 
 /*
- * Finance reports of a period (revenue, expenses, cost of goods, profit, by dish) with Excel/CSV
- * export, refunds after completion and the reconciliation of the ledger with the orders.
+ * The income statement of a period beside the previous one, its days, the Excel/CSV files, refunds after completion and the reconciliation of the ledger with the orders.
  */
 export default async function FinanceReportsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const access = await requireFinancePage();
@@ -59,20 +67,29 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
   const query = await searchParams;
   const period = readPeriod(query, new Date());
   const notice = messageFor(query);
-  const exportAll = <a className="fi-button" href={`/dashboard/finance/reports/export?report=all&format=xls&${periodQuery(period)}`} download>Xuất Excel đầy đủ</a>;
-  const header = <FinanceHeader title="Báo cáo tài chính" active="/dashboard/finance/reports" period={period} actions={exportAll}
-    description="Doanh thu, chi phí, giá vốn và lợi nhuận của kỳ, xuất ra Excel hoặc CSV để lưu trữ hay gửi kế toán." />;
+  const exportAll = <a className="fi-button" href={`${reportsPath}/export?report=all&format=xls&${periodQuery(period)}`} download>Xuất Excel đầy đủ</a>;
+  const header = <FinanceHeader title="Báo cáo tài chính" active={reportsPath} period={period} actions={exportAll}
+    description="Kết quả kinh doanh của kỳ, từ doanh thu đến lợi nhuận ròng, để lưu trữ hay gửi kế toán." />;
 
   const checking = query.check === "1" && period.days <= 93;
-  const [report, refunds, reconcile] = await Promise.all([
-    loadFinanceReport(supabase, store.id, store.name, period, ["summary"]),
+  const before = previousPeriod(period);
+  const [current, earlier, refunds, reconcile] = await Promise.all([
+    loadSummary(supabase, store.id, period),
+    loadSummary(supabase, store.id, before),
     supabase.rpc("finance_refunds", { p_store: store.id, p_limit: 20 }),
     checking ? supabase.rpc("finance_reconcile", { p_store: store.id, p_from: period.from, p_to: period.to, p_fix: false }) : null,
   ]);
-  if (report.status !== "ok") {
-    return <main className="admin-content fi-page">{header}<p className="admin-error" role="alert">{report.status === "too-many" ? financeErrorText.error : financeErrorText[report.status]}</p></main>;
+  if (current.status !== "ok") {
+    return <main className="admin-content fi-page">{header}<PeriodFilter period={period} action={reportsPath} /><p className="admin-error" role="alert">{financeErrorText[current.status]}</p></main>;
   }
-  const summaryRows = report.tables.summary!.rows.slice(2, -1);
+  const { summary } = current;
+  // A previous period without any figure (a new store) would only fill two columns with zeros.
+  const previous = earlier.status === "ok" && (earlier.summary.totals.revenue || earlier.summary.totals.cost || earlier.summary.expenses) ? earlier.summary : null;
+  const figures = profitFigures(summary);
+  const lines = statementLines(summary, previous);
+  const byMonth = summary.bucket === "month";
+  // Newest first; days without sales or expenses would only make the table longer.
+  const days = seriesWithProfit(summary.series).filter((point) => point.orders || point.revenue || point.cost || point.expenses).reverse();
   const refundList = (refunds.data ?? []) as Refund[];
   const receiptUrls = await refundReceiptUrls(supabase, refundList.map((row) => row.receipt_path));
   const check = reconcile && !reconcile.error ? reconcile.data as Reconcile : null;
@@ -81,51 +98,130 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
     <main className="admin-content fi-page">
       {header}
       {notice && <Toast message={notice.text} variant={notice.tone} />}
-      <PeriodFilter period={period} action="/dashboard/finance/reports" />
+      <PeriodFilter period={period} action={reportsPath} />
+
+      {summary.totals.uncosted > 0 && (
+        <p className="fi-warning" role="status">
+          <span>{summary.totals.uncosted.toLocaleString("vi-VN")} phần món đã bán chưa có giá vốn, nên lợi nhuận dưới đây đang cao hơn thực tế.</span>
+          <Link href="/dashboard/stock/recipes?filter=missing">Ghi công thức cho món</Link>
+        </p>
+      )}
 
       <div className="fi-grid">
         <section className="fi-card" aria-labelledby="fi-report-summary">
-          <h2 className="fi-card-title" id="fi-report-summary">Báo cáo lợi nhuận</h2>
-          <dl className="fi-statement">
-            {summaryRows.map(([label, value]) => (
-              <div key={String(label)} className={/^(Doanh thu ghi nhận|Lợi nhuận)/.test(String(label)) ? "is-total" : undefined}>
-                <dt>{String(label).replace(/ \((VND|%)\)$/, "")}</dt>
-                <dd>{typeof value === "number" && String(label).endsWith("(VND)") ? <Money value={value} />
-                  : typeof value === "number" && String(label).endsWith("(%)") ? `${value.toLocaleString("vi-VN")}%`
-                  : typeof value === "number" ? value.toLocaleString("vi-VN") : value || "—"}</dd>
-              </div>
-            ))}
-          </dl>
+          <h2 className="fi-card-title" id="fi-report-summary">Kết quả kinh doanh</h2>
+          <p className="fi-report-lead"><Conclusion figures={figures} /></p>
+          <table className="fi-report">
+            <thead>
+              <tr>
+                <th scope="col">Khoản mục</th>
+                <th scope="col">Kỳ này</th>
+                <th scope="col" className="is-extra">% doanh thu</th>
+                {previous && <th scope="col" className="is-extra">Kỳ trước</th>}
+                {previous && <th scope="col">Thay đổi</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map((line) => (
+                <tr key={line.key} data-kind={line.kind}>
+                  <th scope="row">{line.label}</th>
+                  <td><Money value={line.value} /></td>
+                  <td className="is-extra">{formatPercent(marginPercent(line.value, figures.revenue))}</td>
+                  {line.previous !== null && <td className="is-extra"><Money value={line.previous} /></td>}
+                  {line.previous !== null && <td><Change line={line} /></td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="fi-note fi-report-foot">
+            {previous ? <>Kỳ trước: {periodLabel(before)}. </> : earlier.status === "ok" ? <>Kỳ trước ({periodLabel(before)}) chưa có số liệu để so sánh. </> : <>Chưa tải được số liệu kỳ trước để so sánh. </>}
+            Doanh thu tính theo ngày đơn hoàn tất và đã thanh toán (giờ Việt Nam); hoàn tiền tính vào ngày ghi nhận.
+            {summary.totals.sponsored > 0 && <> Doanh thu đã gồm {formatVnd(summary.totals.sponsored)} giảm giá do GrowDesk tài trợ.</>}
+          </p>
         </section>
 
-        <section className="fi-card" aria-labelledby="fi-report-files">
-          <h2 className="fi-card-title" id="fi-report-files">Xuất báo cáo</h2>
-          <ul className="fi-exports">
-            {(Object.entries(reportKinds) as [ReportKind, string][]).map(([kind, label]) => (
-              <li key={kind}>
-                <span>{label}</span>
-                <a className="fi-link" href={`/dashboard/finance/reports/export?report=${kind}&format=xls&${periodQuery(period)}`} download>Excel</a>
-                <a className="fi-link" href={`/dashboard/finance/reports/export?report=${kind}&format=csv&${periodQuery(period)}`} download>CSV</a>
-              </li>
-            ))}
-          </ul>
-          <p className="fi-note">Báo cáo giá vốn nằm trong báo cáo theo món (giá vốn từng món đã bán). File Excel đầy đủ gồm cả bốn báo cáo, mỗi báo cáo một trang tính.</p>
-        </section>
+        <div className="fi-stack">
+          <section className="fi-card" aria-labelledby="fi-report-files">
+            <h2 className="fi-card-title" id="fi-report-files">Tải từng báo cáo</h2>
+            <ul className="fi-exports">
+              {exportsList.map(({ kind, title, text }) => (
+                <li key={kind}>
+                  <span><b>{title}</b><small>{text}</small></span>
+                  {(["xls", "csv"] as const).map((format) => (
+                    <a key={format} className="fi-export-link" href={`${reportsPath}/export?report=${kind}&format=${format}&${periodQuery(period)}`} download
+                      aria-label={`Tải ${title} dạng ${format === "xls" ? "Excel" : "CSV"}`}>{format === "xls" ? "Excel" : "CSV"}</a>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="fi-card" aria-labelledby="fi-reconcile">
+            <h2 className="fi-card-title" id="fi-reconcile">Đối soát số liệu</h2>
+            <p className="fi-note">So sổ doanh thu với các đơn đặt trong kỳ để chắc chắn không đơn nào bị sót hay ghi trùng.</p>
+            {period.days > 93 ? <p className="fi-note">Mỗi lần đối soát tối đa 93 ngày, kỳ đang chọn dài {period.days} ngày. Hãy chọn kỳ ngắn hơn.</p>
+              : !checking ? <Link className="fi-button is-ghost" href={`${reportsPath}?${periodQuery(period)}&check=1#fi-reconcile`}>Đối soát kỳ này</Link>
+              : !check ? <p className="admin-error" role="alert">{financeErrorText[financeFailure(reconcile?.error ?? null)]}</p>
+              : check.mismatches.length === 0 && Number(check.queued) === 0 ? (
+                <p className="fi-ok" role="status">Khớp. Đã kiểm tra {Number(check.checked).toLocaleString("vi-VN")} đơn đặt trong kỳ, kể cả đơn hủy và đơn chưa xong.</p>
+              ) : (
+                <div className="fi-warning" role="status">
+                  <span>{check.mismatches.length} đơn lệch giữa đơn hàng và sổ doanh thu{Number(check.queued) ? `, ${check.queued} đơn đang chờ ghi lại` : ""}: {check.mismatches.slice(0, 10).map((row) => row.order_code).join(", ")}{check.mismatches.length > 10 ? "…" : ""}</span>
+                  <form action={repairLedger}><PeriodFields period={period} /><ConfirmButton className="fi-button is-ghost" message="Ghi lại các đơn lệch theo trạng thái hiện tại của đơn?">Ghi lại các đơn lệch</ConfirmButton></form>
+                </div>
+              )}
+          </section>
+        </div>
       </div>
 
+      <section className="fi-card" aria-labelledby="fi-days">
+        <h2 className="fi-card-title" id="fi-days">{byMonth ? "Chi tiết theo tháng" : "Chi tiết theo ngày"}</h2>
+        {days.length ? (
+          <div className="fi-table-wrap fi-days" tabIndex={0} role="region" aria-labelledby="fi-days"><table className="fi-table">
+            <thead><tr><th>{byMonth ? "Tháng" : "Ngày"}</th><th className="is-num">Số đơn</th><th className="is-num">Doanh thu</th><th className="is-num">Giá vốn</th><th className="is-num">Lợi nhuận gộp</th><th className="is-num">Chi phí vận hành</th><th className="is-num">Lợi nhuận ròng</th></tr></thead>
+            <tbody>{days.map((point) => (
+              <tr key={point.date}>
+                <td className="is-nowrap">{byMonth ? point.date.slice(0, 7).split("-").reverse().join("/") : periodLabel({ from: point.date, to: point.date })}</td>
+                <td className="is-num">{point.orders.toLocaleString("vi-VN")}</td>
+                <td className="is-num"><Money value={point.revenue} /></td>
+                <td className="is-num"><Money value={point.cost} /></td>
+                <td className="is-num"><Money value={point.grossProfit} /></td>
+                <td className="is-num"><Money value={point.expenses} /></td>
+                <td className="is-num"><b><Money value={point.netProfit} /></b></td>
+              </tr>
+            ))}</tbody>
+            <tfoot><tr>
+              <th scope="row">Cả kỳ</th>
+              <td className="is-num">{figures.orders.toLocaleString("vi-VN")}</td>
+              <td className="is-num"><Money value={figures.revenue} /></td>
+              <td className="is-num"><Money value={figures.cost} /></td>
+              <td className="is-num"><Money value={figures.grossProfit} /></td>
+              <td className="is-num"><Money value={figures.expenses} /></td>
+              <td className="is-num"><Money value={figures.netProfit} /></td>
+            </tr></tfoot>
+          </table></div>
+        ) : <p className="fi-note">Kỳ này chưa có đơn hoàn tất hay khoản chi nào. Hãy chọn khoảng thời gian khác.</p>}
+      </section>
+
       <section className="fi-card" aria-labelledby="fi-refunds">
-        <h2 className="fi-card-title" id="fi-refunds">Hoàn tiền sau khi đơn hoàn tất</h2>
-        <p className="fi-note">Dùng khi quán đã trả lại tiền cho khách (toàn bộ hoặc một phần) cho một đơn đã hoàn tất. Đây là ghi sổ: GrowDesk không chuyển tiền. Doanh thu bị trừ vào ngày ghi nhận; giá vốn giữ nguyên vì món đã làm.</p>
-        <RefundReceiptForm action={recordRefund} storeId={store.id} className="fi-refund-form">
-          <PeriodFields period={period} />
-          <input type="hidden" name="key" value={randomUUID()} />
-          <label className="fi-field"><span>Mã đơn</span><input name="order_code" required maxLength={40} placeholder="Ví dụ: GD8K2P" autoComplete="off" /></label>
-          <label className="fi-field"><span>Số tiền hoàn</span><MoneyInput name="amount" defaultValue={null} required /></label>
-          <label className="fi-field is-wide"><span>Lý do</span><input name="reason" required minLength={3} maxLength={250} placeholder="Ví dụ: giao thiếu 1 phần trà đào" /></label>
-          <div className="fi-field is-receipt"><RefundReceiptField /></div>
-          <div className="fi-form-actions"><ConfirmButton className="fi-button" message="Ghi nhận khoản hoàn tiền này? Thao tác không sửa được; nếu nhầm, hãy liên hệ hỗ trợ.">Ghi nhận hoàn tiền</ConfirmButton></div>
-        </RefundReceiptForm>
-        {refundList.length ? (
+        <div className="fi-report-head">
+          <div>
+            <h2 className="fi-card-title" id="fi-refunds">Hoàn tiền sau khi đơn hoàn tất</h2>
+            <p className="fi-note">Ghi lại khi quán đã trả tiền cho khách, toàn bộ hoặc một phần. Danh sách gồm 20 khoản gần nhất, không theo kỳ đang chọn.</p>
+          </div>
+          <RefundDialog action={recordRefund} storeId={store.id}>
+            <PeriodFields period={period} />
+            <input type="hidden" name="key" value={randomUUID()} />
+            <div className="fi-fields fi-refund-fields">
+              <label className="fi-field"><span>Mã đơn</span><input name="order_code" required maxLength={40} placeholder="Ví dụ: GD8K2P" autoComplete="off" /></label>
+              <label className="fi-field"><span>Số tiền hoàn</span><MoneyInput name="amount" defaultValue={null} required /></label>
+              <label className="fi-field is-wide"><span>Lý do</span><input name="reason" required minLength={3} maxLength={250} placeholder="Ví dụ: giao thiếu 1 phần trà đào" /></label>
+              <div className="fi-field is-wide"><RefundReceiptField /></div>
+            </div>
+            <div className="fi-form-actions"><ConfirmButton className="fi-button" message="Ghi nhận khoản hoàn tiền này? Thao tác không sửa được; nếu nhầm, hãy liên hệ hỗ trợ.">Ghi nhận hoàn tiền</ConfirmButton></div>
+          </RefundDialog>
+        </div>
+        {refunds.error ? <p className="admin-error" role="alert">{financeErrorText[financeFailure(refunds.error)]}</p> : refundList.length ? (
           <div className="fi-table-wrap"><table className="fi-table">
             <thead><tr><th>Thời gian</th><th>Đơn</th><th className="is-num">Tổng đơn</th><th className="is-num">Đã hoàn</th><th>Lý do</th><th>Người ghi</th><th>Biên lai</th></tr></thead>
             <tbody>{refundList.map((row) => (
@@ -144,22 +240,28 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
           </table></div>
         ) : <p className="fi-note">Chưa có khoản hoàn tiền nào.</p>}
       </section>
-
-      <section className="fi-card" aria-labelledby="fi-reconcile">
-        <h2 className="fi-card-title" id="fi-reconcile">Đối soát số liệu</h2>
-        <p className="fi-note">So sánh sổ doanh thu với các đơn đặt trong kỳ (tối đa 93 ngày) để chắc chắn không đơn nào bị sót hay ghi trùng.</p>
-        {period.days > 93 ? <p className="fi-note">Kỳ đang chọn dài {period.days} ngày. Hãy chọn kỳ ngắn hơn để đối soát.</p>
-          : !checking ? <Link className="fi-button is-ghost" href={`/dashboard/finance/reports?${periodQuery(period)}&check=1#fi-reconcile`}>Đối soát kỳ này</Link>
-          : !check ? <p className="admin-error" role="alert">{financeErrorText[financeFailure(reconcile?.error ?? null)]}</p>
-          : check.mismatches.length === 0 && Number(check.queued) === 0 ? (
-            <p className="fi-ok" role="status">Khớp: đã kiểm tra {Number(check.checked).toLocaleString("vi-VN")} đơn đặt trong kỳ (kể cả đơn hủy, đơn chưa xong); sổ doanh thu ghi đúng, không thiếu, không trùng.</p>
-          ) : (
-            <div className="fi-warning" role="status">
-              <span>{check.mismatches.length} đơn lệch giữa đơn hàng và sổ doanh thu{Number(check.queued) ? `, ${check.queued} đơn đang chờ ghi lại` : ""}: {check.mismatches.slice(0, 10).map((row) => row.order_code).join(", ")}{check.mismatches.length > 10 ? "…" : ""}</span>
-              <form action={repairLedger}><PeriodFields period={period} /><ConfirmButton className="fi-button is-ghost" message="Ghi lại các đơn lệch theo trạng thái hiện tại của đơn?">Ghi lại các đơn lệch</ConfirmButton></form>
-            </div>
-          )}
-      </section>
     </main>
   );
+}
+
+/** The period in one sentence. */
+function Conclusion({ figures }: { figures: ReturnType<typeof profitFigures> }) {
+  const { netProfit, netMargin, orders, revenue, expenses, cost } = figures;
+  if (!revenue && !expenses && !cost) return <>Kỳ này chưa có doanh thu hay chi phí.</>;
+  const from = orders ? <> từ {orders.toLocaleString("vi-VN")} đơn hợp lệ</> : null;
+  if (netProfit === 0) return <>Quán <b>hòa vốn</b>{from}.</>;
+  return <>Quán {netProfit > 0 ? "lãi" : "lỗ"} khoảng <b>{formatVnd(Math.abs(netProfit))}</b>{from}{netMargin !== null && netProfit > 0 ? <>, bằng {formatPercent(netMargin)} doanh thu</> : null}.</>;
+}
+
+/** Change from the previous period, of the size of the amount (a cost of -20.000 after -10.000 rose 100%). */
+function Change({ line }: { line: StatementLine }) {
+  const cost = line.kind === "group" || line.kind === "item";
+  const value = cost ? Math.abs(line.value) : line.value;
+  const previous = cost ? Math.abs(line.previous ?? 0) : line.previous ?? 0;
+  const change = changeRatio(value, previous);
+  if (change === null) return <span className="fi-change">{value === 0 ? "—" : "Mới"}</span>;
+  if (change === 0) return <span className="fi-change">0%</span>;
+  const tone = line.good === "none" ? undefined : change > 0 ? "up" : "down";
+  const size = Math.abs(change) > 9.99 ? "> 999%" : `${(Math.abs(change) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`;
+  return <span className="fi-change" data-tone={tone}>{change > 0 ? "Tăng" : "Giảm"} {size}</span>;
 }

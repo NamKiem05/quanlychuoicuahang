@@ -246,11 +246,11 @@ export const pageGuides: Record<string, PageGuide> = {
   },
   "/dashboard/finance/reports": {
     title: "Báo cáo tài chính",
-    intro: "Báo cáo doanh thu, chi phí, giá vốn và lợi nhuận của kỳ; xuất Excel hoặc CSV để lưu hay gửi kế toán.",
+    intro: "Kết quả kinh doanh của kỳ, từ doanh thu đến lợi nhuận ròng, so với kỳ trước; xuất Excel hoặc CSV để lưu hay gửi kế toán.",
     who: ownerOnly,
     steps: [
       { title: "Chọn kỳ và xuất file", text: "Chọn khoảng thời gian, bấm \"Xuất Excel đầy đủ\", hoặc xuất từng báo cáo (Excel hay CSV) ở mục Xuất báo cáo." },
-      { title: "Hoàn tiền sau khi đơn hoàn tất", text: "Khi trả lại tiền cho khách (toàn bộ hoặc một phần) của đơn đã hoàn tất, nhập mã đơn, số tiền và lý do. Doanh thu được trừ vào hôm nay." },
+      { title: "Hoàn tiền sau khi đơn hoàn tất", text: "Khi trả lại tiền cho khách (toàn bộ hoặc một phần) của đơn đã hoàn tất, bấm \"Ghi nhận hoàn tiền\" rồi nhập mã đơn, số tiền, lý do và ảnh biên lai. Doanh thu được trừ vào hôm nay." },
       { title: "Đối soát", text: "Bấm \"Đối soát kỳ này\" để kiểm tra sổ tài chính khớp với đơn hàng (tối đa 93 ngày mỗi lần)." },
     ],
     notes: [

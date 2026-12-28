@@ -2185,6 +2185,7 @@ html[data-theme="dark"] .admin-platform-shell .fi-guide { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .fi-guide-head { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .fi-guide-foot { background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .fi-link.fi-cost-missing { color: #f7c096; }
+html[data-theme="dark"] .admin-platform-shell .fi-days tfoot :is(th, td) { background: #1d2535; }
 
 /* src/app/(merchant)/dashboard/stock/stock.css */
 html[data-theme="dark"] .admin-platform-shell .st-qty.is-out { color: #ef9292; }
