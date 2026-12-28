@@ -135,8 +135,3 @@
 
 .overview-revenue-none { display: grid; place-items: center; flex: 1; min-height: 220px; margin: 0; padding: 16px; border: 1px dashed var(--rev-baseline); border-radius: 8px; color: var(--rev-text-2); font-size: 14px; text-align: center; }
 
-/* "Tùy chỉnh": the page's from-to form, opened under the period chips. */
-.overview-revenue-periods { position: relative; }
-.overview-revenue-custom > summary::after { width: 6px; height: 6px; margin: -3px 2px 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; content: ""; transform: rotate(45deg); }
-.overview-revenue-custom > div { position: absolute; top: calc(100% + 6px); left: 0; z-index: 5; max-width: 100%; padding: 12px; border: 1px solid var(--rev-baseline); border-radius: 8px; background: var(--rev-surface); box-shadow: var(--ui-shadow-overlay); }
-.overview-revenue-custom .mo-range { flex-wrap: wrap; }

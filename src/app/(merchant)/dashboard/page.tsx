@@ -77,8 +77,6 @@ function MoneyStat({ label, value, previous, good, note, isKey }: { label: strin
     delta={change !== null && previous !== undefined && <Delta change={change} good={good} before={formatPrice(Math.round(previous))} />} />;
 }
 
-/** Quick periods above the finance chart; they set the period of the whole page. */
-const chartPresets = [["today", "Hôm nay"], ["7d", "7 ngày qua"], ["30d", "30 ngày qua"], ["this_month", "Tháng này"], ["last_month", "Tháng trước"], ["12m", "12 tháng qua"]] as const;
 const chartUnits = { "ngày": "day", "tuần": "week", "tháng": "month" } as const;
 
 export const metadata: Metadata = { title: "Tổng quan cửa hàng | GrowDesk" };
@@ -116,8 +114,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     supabase, storeId: store.id, query, path: "/dashboard",
     range: {
       from: period.from, to: period.to, label, unit: chartUnits[orderUnit(period.days)], costs: loadCostSeries,
-      presets: chartPresets.map(([preset, text]) => ({ label: text, href: `/dashboard?period=${preset}`, current: period.preset === preset })),
-      custom: { current: period.preset === "custom", form: <PeriodRangeForm from={period.from} to={period.to} today={period.today} /> },
       statuses: periodRequest.then((result) => result.error ? null : (result.data as PeriodOverview | null)?.statuses ?? null),
     },
     children: Promise.all([paymentSplitRequest, planUsageRequest]).then(([split, plan]) => (

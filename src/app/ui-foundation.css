@@ -266,12 +266,11 @@ body:has(.merchant-plan-page, .vnpay-result-page) { font-family: var(--font-inte
 
 /* ---- Segmented filter (one choice for a list or a chart) and page tabs --- */
 .ui-segmented { display: flex; flex-wrap: wrap; gap: 2px; width: fit-content; max-width: 100%; padding: 3px; border-radius: var(--ui-radius-control); background: var(--ui-segment); }
-.ui-segmented > :is(a, button), .ui-segmented > details > summary { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--ui-space-3); border: 0; border-radius: var(--ui-radius-badge); background: transparent; color: var(--ui-text-2); font: inherit; font-size: var(--ui-font-sm); font-weight: var(--ui-weight-medium); text-decoration: none; white-space: nowrap; cursor: pointer; list-style: none; }
-.ui-segmented > details > summary::-webkit-details-marker { display: none; }
-.ui-segmented > :is(a, button):hover, .ui-segmented > details > summary:hover { color: var(--ui-text); }
-.ui-segmented > :is([aria-current="true"], [aria-current="page"], [aria-pressed="true"]), .ui-segmented > details > summary[data-current] { background: var(--ui-segment-on); color: var(--ui-link); font-weight: var(--ui-weight-semibold); box-shadow: var(--ui-shadow-sm); }
-.ui-segmented > :is(a, button):focus-visible, .ui-segmented > details > summary:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 1px; }
-@media (max-width: 760px) { .ui-segmented > :is(a, button), .ui-segmented > details > summary { min-height: 40px; } }
+.ui-segmented > :is(a, button) { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--ui-space-3); border: 0; border-radius: var(--ui-radius-badge); background: transparent; color: var(--ui-text-2); font: inherit; font-size: var(--ui-font-sm); font-weight: var(--ui-weight-medium); text-decoration: none; white-space: nowrap; cursor: pointer; list-style: none; }
+.ui-segmented > :is(a, button):hover { color: var(--ui-text); }
+.ui-segmented > :is([aria-current="true"], [aria-current="page"], [aria-pressed="true"]) { background: var(--ui-segment-on); color: var(--ui-link); font-weight: var(--ui-weight-semibold); box-shadow: var(--ui-shadow-sm); }
+.ui-segmented > :is(a, button):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 1px; }
+@media (max-width: 760px) { .ui-segmented > :is(a, button) { min-height: 40px; } }
 
 /* Two or three choices of a form (radio buttons), full width. */
 .ui-segmented.is-radio { flex-wrap: nowrap; box-sizing: border-box; width: 100%; min-height: var(--ui-control-height); }

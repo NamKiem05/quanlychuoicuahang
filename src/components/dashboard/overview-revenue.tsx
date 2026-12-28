@@ -18,15 +18,13 @@ type RevenueDay = {
  * order-state donut counts the orders placed in it (statuses from get_merchant_overview_range, a
  * promise so the page can start this block before its own queries finish; null when they could not be
  * loaded). unit groups the columns so there are
- * never too many; presets and custom choose the page's period. costs loads recognised revenue
+ * never too many. costs loads recognised revenue
  * (the figure of the page's Doanh thu card), cost of goods and expenses; null when the viewer may not
  * see them, and then the chart shows paid orders by payment date, alone.
  */
 type CostDay = { date: string; orders: number; revenue: number; cost: number; expenses: number };
 export type RevenueRange = {
   costs?: (from: string, to: string, byMonth: boolean) => Promise<CostDay[] | "error" | null>;
-  presets: { label: string; href: string; current: boolean }[];
-  custom: { current: boolean; form: React.ReactNode };
   from: string; to: string; label: string; unit: "day" | "week" | "month"; statuses: Promise<Record<string, number> | null> };
 
 export type RevenueSearchParams = {
@@ -194,17 +192,7 @@ export default async function OverviewRevenue({
           {customRange && <Link className="ui-link" href={path} scroll={false}>Về 7 ngày gần nhất</Link>}
         </Form>}
       </header>
-      {range ? (
-        <nav className="ui-segmented overview-revenue-periods" aria-label="Khoảng thời gian của cả trang">
-          {range.presets.map((preset) => (
-            <Link key={preset.href} href={preset.href} scroll={false} aria-current={preset.current ? "true" : undefined}>{preset.label}<LinkPending /></Link>
-          ))}
-          <details key={`${fromDate}:${toDate}`} className="overview-revenue-custom">
-            <summary data-current={range.custom.current || undefined}>Tùy chỉnh</summary>
-            <div>{range.custom.form}</div>
-          </details>
-        </nav>
-      ) : (
+      {!range && (
         <nav className="ui-segmented overview-revenue-periods" aria-label="Chu kỳ biểu đồ doanh thu">
           {([ ["day", "Ngày"], ["week", "Tuần"], ["month", "Tháng"], ["year", "Năm"] ] as const).map(([value, label]) => (
             <Link key={value} href={`${path}?revenue_period=${value}#overview-revenue`} scroll={false} aria-current={!customRange && period === value ? "true" : undefined}>{label}<LinkPending /></Link>

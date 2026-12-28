@@ -14,13 +14,8 @@ test("the dashboard falls back to the last 7 days", () => {
   assert.deepEqual(readPeriod({}, now, "7d"), { preset: "7d", from: "2026-12-21", to: "2026-12-27", days: 7, today: "2026-12-27" });
   assert.equal(readPeriod({ period: "custom", from: "2026-12-30", to: "2026-12-01" }, now, "7d").preset, "7d");
   assert.equal(readPeriod({ period: "nope" }, now).preset, "30d");
-});
-
-test("12 months: from the first day of the month 11 months ago", () => {
-  assert.deepEqual(readPeriod({ period: "12m" }, now), { preset: "12m", from: "2026-01-01", to: "2026-12-27", days: 361, today: "2026-12-27" });
-  const leap = readPeriod({ period: "12m" }, new Date("2028-02-29T03:00:00Z"));
-  assert.equal(leap.from, "2027-03-01");
-  assert.ok(leap.days <= 366);
+  // The old "12 tháng qua" chip: a saved link still opens the default period.
+  assert.equal(readPeriod({ period: "12m" }, now, "7d").preset, "7d");
 });
 
 test("previous period is the same number of days just before", () => {

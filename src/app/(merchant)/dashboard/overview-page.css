@@ -29,6 +29,7 @@
 .mo-page .merchant-order-side { gap: var(--mo-gap); align-content: start; }
 .mo-page .overview-revenue-card, .mo-page .merchant-order-distribution, .mo-page .plan-usage { margin: 0; padding: var(--ui-space-5); }
 .mo-page .overview-revenue-heading h2 { font-size: var(--ui-h2); font-weight: var(--ui-weight-semibold); }
+.mo-page .overview-revenue-heading { margin-bottom: var(--ui-space-4); }
 .mo-page .plan-usage ul { grid-template-columns: 1fr; gap: var(--ui-space-3); }
 /* Beside the order cards the chart grows to their height, so no gap is left under it (details closed). */
 @media (min-width: 1181px) {
@@ -135,7 +136,7 @@
 
 /* While new dates load: the dated figures dim (LinkPending, period-range-form.tsx). */
 .mo-page :is(.mo-stats, .mo-grid, .mo-revenue, .merchant-insights) { transition: opacity .2s; }
-.mo-page:has(:is(.mo-range, .overview-revenue-periods) .ui-link-pending[data-pending]) :is(.mo-stats, .mo-grid, .mo-revenue, .merchant-insights) { opacity: .5; }
+.mo-page:has(.mo-range .ui-link-pending[data-pending]) :is(.mo-stats, .mo-grid, .mo-revenue, .merchant-insights) { opacity: .5; }
 
 @media (max-width: 1180px) {
   .mo-page .merchant-revenue-layout { grid-template-columns: minmax(0, 1fr); }
