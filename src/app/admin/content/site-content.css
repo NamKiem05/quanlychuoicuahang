@@ -1,0 +1,27 @@
+/* Homepage content: questions (/admin/content/faq) and announcement bar (/admin/content/banner). */
+.sc-faqs { margin: 0; padding: 0; list-style: none; }
+.sc-faqs > li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: var(--ui-space-4); padding: var(--ui-space-4) 0; border-top: 1px solid var(--ui-border); scroll-margin-top: 80px; }
+.sc-faqs > li:first-child { padding-top: 0; border-top: 0; }
+.sc-faqs > li:last-child { padding-bottom: 0; }
+.sc-faqs h3 { margin: 0 0 4px; color: var(--ui-heading); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); line-height: 1.5; }
+.sc-faqs .al-text { max-width: 80ch; color: var(--ui-text-2); }
+.sc-faqs .ui-note { margin-top: 6px; }
+.sc-faqs > li[data-hidden] :is(h3, .al-text) { color: var(--ui-muted); }
+.sc-order { display: grid; align-content: start; justify-items: center; gap: 2px; color: var(--ui-muted); font-size: var(--ui-font-sm); font-variant-numeric: tabular-nums; }
+.sc-order form, .sc-actions form { margin: 0; }
+.sc-actions { display: flex; align-items: flex-start; gap: var(--ui-space-2); }
+.sc-actions > .ui-badge { margin: 4px var(--ui-space-2) 0 0; }
+
+.sc-status { margin-bottom: var(--ui-space-3); }
+.ui-segmented.is-radio.sc-tones span { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.sc-tones i { width: 10px; height: 10px; border-radius: 50%; background: #1561cc; }
+.sc-tones [data-tone="promo"] i { background: #e8590c; }
+.sc-tones [data-tone="warning"] i { background: #fcd34d; }
+/* Same colours as the bar on the homepage */
+.sc-preview { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--ui-radius-control); background: #1561cc; color: #fff; font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); line-height: 1.45; }
+.sc-preview[data-tone="promo"] { background: #e8590c; }
+.sc-preview[data-tone="warning"] { background: #fcd34d; color: #422006; }
+.sc-preview > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sc-preview u { margin-left: 8px; font-weight: var(--ui-weight-bold); text-underline-offset: 3px; }
+.sc-preview svg { flex: none; width: 16px; height: 16px; }
+.sc-preview + .ui-note, .ui-note + .ui-note { margin-top: var(--ui-space-3); }

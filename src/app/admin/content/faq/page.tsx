@@ -5,7 +5,10 @@ import { loadServicePlans } from "@/lib/merchant-plans";
 import { trialDaysToken, type PlatformFaq } from "@/lib/platform-content";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { deleteFaq, moveFaq, saveFaq } from "./actions";
-import "../content.css";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
+import FormDialog from "../../form-dialog";
+import "../../admin-list.css";
+import "../site-content.css";
 import Toast from "@/components/ui/toast";
 
 export const metadata = { title: "Quản lý FAQ | Quản trị" };
@@ -18,13 +21,16 @@ const messages: Record<string, string> = {
 };
 const successMessages = ["created", "updated", "moved", "deleted"];
 
-function FaqForm({ faq }: { faq?: PlatformFaq }) {
-  return <form className="content-form" action={saveFaq}>
-    {faq && <input type="hidden" name="id" value={faq.id} />}
-    <label>Câu hỏi<input name="question" required minLength={3} maxLength={300} defaultValue={faq?.question} placeholder="Ví dụ: Tôi có cần máy in hóa đơn không?" /></label>
-    <label>Câu trả lời<textarea name="answer" required maxLength={2000} rows={faq ? 4 : 5} defaultValue={faq?.answer} placeholder="Trả lời ngắn gọn, dùng từ chủ quán hay dùng." /></label>
-    <label className="content-check"><input type="checkbox" name="is_published" defaultChecked={faq?.is_published ?? true} /> Hiện trên trang chủ</label>
-    <button type="submit" className="content-primary">{faq ? "Lưu thay đổi" : "Thêm câu hỏi"}</button>
+function FaqForm({ faq, trialDays }: { faq?: PlatformFaq; trialDays: number }) {
+  return <form action={saveFaq}>
+    <div className="ui-dialog-body al-dialog-form">
+      {faq && <input type="hidden" name="id" value={faq.id} />}
+      <label className="ui-field"><span className="ui-required">Câu hỏi</span><input className="ui-input" name="question" required minLength={3} maxLength={300} defaultValue={faq?.question} placeholder="Ví dụ: Tôi có cần máy in hóa đơn không?" /></label>
+      <label className="ui-field"><span className="ui-required">Câu trả lời</span><textarea className="ui-textarea" name="answer" required maxLength={2000} rows={7} defaultValue={faq?.answer} placeholder="Trả lời ngắn gọn, dùng từ chủ quán hay dùng." />
+        <span className="ui-hint">Viết <span className="al-code">{trialDaysToken}</span> để trang chủ tự điền số ngày dùng thử dài nhất của các gói đang bán{trialDays > 0 ? ` (hiện là ${trialDays} ngày)` : ""}.</span></label>
+      <label className="al-check"><input type="checkbox" name="is_published" defaultChecked={faq?.is_published ?? true} /><span>Hiện trên trang chủ</span></label>
+    </div>
+    <div className="ui-dialog-actions"><button type="submit" className="ui-btn ui-btn-primary">{faq ? "Lưu thay đổi" : "Thêm câu hỏi"}</button></div>
   </form>;
 }
 
@@ -40,49 +46,39 @@ export default async function AdminFaqPage({ searchParams }: { searchParams: Pro
   const shown = faqs.filter((faq) => faq.is_published).length;
   const message = query.message ? messages[query.message] : undefined;
 
-  return <main className="admin-content content-page">
-    <header className="content-heading">
-      <span className="content-heading-icon"><SidebarIcon name="pages" /></span>
-      <div><div className="dashboard-kicker">QUẢN LÝ NỘI DUNG</div><h1 className="admin-page-title">Câu hỏi thường gặp</h1>
-        <p>Các câu hỏi ở cuối trang chủ. Lưu là trang chủ đổi ngay, không cần triển khai lại.</p></div>
-      <Link className="content-secondary" href="/#cau-hoi" target="_blank">Xem trang chủ ↗</Link>
+  return <main className="admin-content ui-page">
+    <header className="ui-page-head">
+      <div><h1>Câu hỏi thường gặp</h1><p className="ui-page-meta">Các câu hỏi ở cuối trang chủ. Lưu là trang chủ đổi ngay.</p></div>
+      <div className="ui-page-actions">
+        <Link className="ui-btn" href="/#cau-hoi" target="_blank">Xem trang chủ</Link>
+        {!result.error && <FormDialog wide trigger={<><SidebarIcon name="plus" />Thêm câu hỏi</>} triggerClassName="ui-btn ui-btn-primary" title="Thêm câu hỏi" note="Câu mới nằm cuối danh sách, dùng mũi tên để đổi vị trí."><FaqForm key={faqs.length} trialDays={trialDays} /></FormDialog>}
+      </div>
     </header>
     {message && <Toast message={message} variant={successMessages.includes(query.message ?? "") ? "success" : "error"} />}
-    {result.error && <p className="admin-error" role="alert">Không tải được câu hỏi. Cần chạy migration 202612090003_platform_content.sql.</p>}
-
-    {!result.error && <div className="content-workspace">
-      <section className="content-card" aria-labelledby="faq-list-title">
-        <div className="content-card-heading"><h2 id="faq-list-title">Danh sách câu hỏi</h2><span>{shown}/{faqs.length} đang hiện trên trang chủ</span></div>
-        {faqs.length ? <ol className="content-faq-list">{faqs.map((faq, index) => <li key={faq.id} id={`faq-${faq.id}`} className="content-faq-row" data-hidden={faq.is_published ? undefined : "true"}>
-          <div className="content-faq-order">
+    {result.error ? <p className="ui-alert ui-alert-danger" role="alert">Không tải được câu hỏi. Cần chạy migration 202612090003_platform_content.sql.</p>
+      : <section className="ui-card" aria-labelledby="faq-list-title">
+        <div className="ui-card-head"><div><h2 id="faq-list-title">Danh sách câu hỏi</h2></div><span>{shown}/{faqs.length} đang hiện trên trang chủ</span></div>
+        {faqs.length ? <ol className="sc-faqs">{faqs.map((faq, index) => <li key={faq.id} id={`faq-${faq.id}`} data-hidden={faq.is_published ? undefined : "true"}>
+          <div className="sc-order">
             <span>{index + 1}</span>
             <form action={moveFaq}><input type="hidden" name="id" value={faq.id} /><input type="hidden" name="direction" value="up" />
-              <button type="submit" disabled={index === 0} aria-label={`Đưa "${faq.question}" lên trên`}><SidebarIcon name="arrowUp" /></button></form>
+              <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" type="submit" disabled={index === 0} aria-label={`Đưa "${faq.question}" lên trên`}><SidebarIcon name="arrowUp" /></button></form>
             <form action={moveFaq}><input type="hidden" name="id" value={faq.id} /><input type="hidden" name="direction" value="down" />
-              <button type="submit" disabled={index === faqs.length - 1} aria-label={`Đưa "${faq.question}" xuống dưới`}><SidebarIcon name="arrowDown" /></button></form>
+              <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" type="submit" disabled={index === faqs.length - 1} aria-label={`Đưa "${faq.question}" xuống dưới`}><SidebarIcon name="arrowDown" /></button></form>
           </div>
-          <div className="content-faq-body">
-            <div className="content-faq-title"><h3>{faq.question}</h3><span className="content-badge" data-state={faq.is_published ? "on" : "off"}>{faq.is_published ? "Đang hiện" : "Đang ẩn"}</span></div>
-            <p>{faq.answer}</p>
-            {faq.answer.includes(trialDaysToken) && <small className="content-note">{trialDays > 0 ? `Trang chủ đang hiện: ${trialDays} ngày.` : "Không gói nào đang bán có dùng thử, nên câu này đang tự ẩn khỏi trang chủ."}</small>}
-            <small className="content-meta">Sửa lần cuối {dateFormat.format(new Date(faq.updated_at))}</small>
-            <details className="content-edit"><summary>Sửa</summary><FaqForm faq={faq} /></details>
-            <details className="content-delete"><summary>Xóa</summary><form action={deleteFaq}><input type="hidden" name="id" value={faq.id} />
-              <label><input type="checkbox" name="confirm_delete" value="yes" required /> Xóa hẳn câu hỏi này (muốn giữ lại thì bỏ chọn &ldquo;Hiện trên trang chủ&rdquo;)</label>
-              <button type="submit">Xác nhận xóa</button></form></details>
+          <div>
+            <h3>{faq.question}</h3>
+            <p className="al-text">{faq.answer}</p>
+            {faq.answer.includes(trialDaysToken) && <p className="ui-note">{trialDays > 0 ? `Trang chủ đang hiện: ${trialDays} ngày.` : "Không gói nào đang bán có dùng thử, nên câu này đang tự ẩn khỏi trang chủ."}</p>}
+            <p className="ui-note">Sửa lần cuối {dateFormat.format(new Date(faq.updated_at))}</p>
           </div>
-        </li>)}</ol> : <p className="content-empty">Chưa có câu hỏi nào. Trang chủ đang ẩn mục Câu hỏi thường gặp.</p>}
-      </section>
-
-      <aside className="content-card content-side" aria-labelledby="faq-add-title">
-        <h2 id="faq-add-title">Thêm câu hỏi</h2>
-        <p>Câu mới nằm cuối danh sách; dùng mũi tên để đổi vị trí.</p>
-        <FaqForm />
-        <div className="content-tip">
-          <b>Số ngày dùng thử tự động</b>
-          <p>Viết <code>{trialDaysToken}</code> trong câu trả lời, trang chủ sẽ thay bằng số ngày dùng thử dài nhất của các gói đang bán{trialDays > 0 ? ` (hiện là ${trialDays} ngày)` : ""}. Khi đổi gói không cần sửa lại FAQ.</p>
-        </div>
-      </aside>
-    </div>}
+          <div className="sc-actions">
+            <span className={`ui-badge${faq.is_published ? " ui-badge-success" : ""}`}>{faq.is_published ? "Đang hiện" : "Đang ẩn"}</span>
+            <FormDialog wide trigger="Sửa" label={`Sửa câu "${faq.question}"`} triggerClassName="ui-btn ui-btn-sm" title="Sửa câu hỏi"><FaqForm key={faq.updated_at} faq={faq} trialDays={trialDays} /></FormDialog>
+            <form action={deleteFaq}><input type="hidden" name="id" value={faq.id} /><input type="hidden" name="confirm_delete" value="yes" />
+              <ConfirmSubmit className="ui-btn ui-btn-sm ui-btn-danger-quiet" danger confirmLabel="Xóa câu hỏi" label={`Xóa câu "${faq.question}"`} message="Xóa hẳn câu hỏi này? Không lấy lại được. Muốn giữ lại thì bấm Sửa rồi bỏ chọn “Hiện trên trang chủ”.">Xóa</ConfirmSubmit></form>
+          </div>
+        </li>)}</ol> : <div className="ui-empty"><b>Chưa có câu hỏi nào</b><p>Trang chủ đang ẩn mục Câu hỏi thường gặp.</p></div>}
+      </section>}
   </main>;
 }

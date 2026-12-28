@@ -1,24 +1,7 @@
-/* /admin/reviews: customer reviews of dishes and orders. Panel, tabs, table and pills come from ../security/security.css. */
-.admin-reviews .security-tabs a { display: inline-flex; align-items: center; gap: 7px; }
-.admin-reviews-count { min-width: 20px; padding: 0 6px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 11.5px; line-height: 20px; text-align: center; }
-.admin-review-stars { display: inline-flex; gap: 2px; white-space: nowrap; }
-.admin-review-stars svg { width: 16px; height: 16px; fill: #e2e8f0; }
-.admin-review-stars svg.is-on { fill: #f59e0b; }
-.admin-reviews-table td.admin-review-content { min-width: 280px; max-width: 560px; }
-.admin-review-content > p { margin: 0; color: #1e293b; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
-.admin-review-content > p em { color: #94a3b8; }
-.admin-review-content .admin-review-reply { margin-top: 8px; padding: 7px 10px; border-left: 3px solid #cbd5e1; border-radius: 0 8px 8px 0; background: #f8fafc; color: #475569; font-size: 13px; }
-.admin-review-content .admin-review-reply b { color: #334155; }
-.admin-review-report { display: grid; gap: 2px; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #f1f5f9; color: #334155; font-size: 12.5px; line-height: 1.5; }
-.admin-review-report.is-pending { background: #fff7ed; color: #9a3412; }
-.admin-review-report q { font-style: italic; }
-.admin-reviews-table tr.is-reported td { background: #fffcf7; }
-.admin-review-actions { display: flex; justify-content: flex-end; gap: 6px; }
-.admin-review-actions form { margin: 0; }
-.admin-review-primary, .admin-review-outline { min-height: 34px; padding: 0 13px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 650; white-space: nowrap; cursor: pointer; }
-.admin-review-primary { border: 1px solid #1b66d3; background: #1b66d3; color: #fff; }
-.admin-review-primary:hover { background: #1458bd; }
-.admin-review-outline { border: 1px solid #cbd5e1; background: #fff; color: #334155; }
-.admin-review-outline:hover { border-color: #94a3b8; background: #f8fafc; }
-.admin-review-actions button:focus-visible, .admin-reviews .security-tabs a:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
-.admin-reviews-table th.admin-review-actions-head { text-align: right; }
+/* Customer reviews (/admin/reviews): the text column; the rest is ui-* and al-*. */
+.ui-page .ui-table td.rv-content { min-width: 280px; max-width: 560px; }
+.rv-reply, .rv-report { display: grid; gap: 2px; margin-top: var(--ui-space-2); padding: 8px 12px; border-radius: var(--ui-radius-control); background: var(--ui-segment); color: var(--ui-text-2); font-size: var(--ui-font-sm); line-height: 1.5; }
+.rv-report[data-pending] { background: var(--ui-warning-soft); color: var(--ui-warning); }
+.rv-reply > span { white-space: pre-line; overflow-wrap: anywhere; }
+.rv-gap { margin: var(--ui-space-4) 0; }
+.rv-gap:last-child { margin-bottom: 0; }

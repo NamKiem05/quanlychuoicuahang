@@ -2,9 +2,11 @@ import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
-import Editor from "./editor";
-import "../content.css";
-import "./keywords.css";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import KeywordBoard from "./editor";
+import "../../admin-list.css";
+
+export const metadata = { title: "Từ khóa tìm kiếm | Quản trị" };
 
 async function admin() {
   const client = await createClient();
@@ -12,7 +14,7 @@ async function admin() {
   return client;
 }
 
-async function save(id: string | null, _previous: string, form: FormData) {
+async function save(id: string | null, form: FormData) {
   "use server";
   const client = await admin();
   const keyword = String(form.get("keyword") ?? "").trim();
@@ -51,28 +53,19 @@ export default async function Page() {
     .from("menu_keywords")
     .select("id,keyword,phrases,enabled")
     .order("keyword");
+  const rows = data ?? [];
   return (
-    <main className="admin-content content-page keyword-board">
-      <Link href="/admin/content/mobile-home">← Trang chủ app</Link>
-      <h1 className="admin-page-title">Từ khóa tìm kiếm</h1>
-      <p>
-        Khi khách nhập đúng từ khóa, app tìm thêm các món có tên chứa một trong
-        các cụm từ liên quan. Khách có thể viết liền hoặc không dấu.
-      </p>
-      {error ? (
-        <p role="alert">Không tải được bộ từ khóa.</p>
-      ) : (
-        <>
-          <Editor action={save.bind(null, null)} />
-          <h2>
-            Đang bật {data.filter((row) => row.enabled).length}/{data.length}{" "}
-            nhóm
-          </h2>
-          {data.map((row) => (
-            <Editor key={row.id} row={row} action={save.bind(null, row.id)} />
-          ))}
-        </>
-      )}
+    <main className="admin-content ui-page">
+      <Link className="ui-btn ui-btn-ghost ui-btn-sm ui-back" href="/admin/content/mobile-home"><SidebarIcon name="arrowLeft" />Trang chủ app</Link>
+      <header className="ui-page-head">
+        <div><h1>Từ khóa tìm kiếm</h1><p className="ui-page-meta">Khi khách nhập đúng từ khóa, app tìm thêm các món có tên chứa một trong các cụm từ liên quan. Khách có thể viết liền hoặc không dấu.</p></div>
+        {!error && <div className="ui-page-actions"><KeywordBoard view="add" rows={rows} save={save} /></div>}
+      </header>
+      {error ? <p className="ui-alert ui-alert-danger" role="alert">Không tải được bộ từ khóa.</p>
+        : <section className="ui-card" aria-labelledby="keywords-title">
+          <div className="ui-card-head"><div><h2 id="keywords-title">Nhóm từ khóa</h2></div><span>{rows.filter((row) => row.enabled).length}/{rows.length} nhóm đang bật</span></div>
+          {rows.length ? <KeywordBoard view="list" rows={rows} save={save} /> : <div className="ui-empty"><b>Chưa có nhóm từ khóa nào</b><p>Thêm nhóm đầu tiên, ví dụ “Đồ ăn nhanh” gồm gà rán, hamburger, pizza.</p></div>}
+        </section>}
     </main>
   );
 }

@@ -4,7 +4,8 @@ import { requirePlatformPermission } from "@/lib/platform-account";
 import { announcementColumns, announcementTones, type PlatformAnnouncement } from "@/lib/platform-content";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { saveAnnouncement } from "./actions";
-import "../content.css";
+import "../../admin-list.css";
+import "../site-content.css";
 import Toast from "@/components/ui/toast";
 
 export const metadata = { title: "Dải thông báo trang chủ | Quản trị" };
@@ -44,48 +45,42 @@ export default async function AdminBannerPage({ searchParams }: { searchParams: 
   const status = row ? liveStatus(row) : null;
   const message = query.message ? messages[query.message] : undefined;
 
-  return <main className="admin-content content-page">
-    <header className="content-heading">
-      <span className="content-heading-icon"><SidebarIcon name="megaphone" /></span>
-      <div><div className="dashboard-kicker">QUẢN LÝ NỘI DUNG</div><h1 className="admin-page-title">Dải thông báo trang chủ</h1>
-        <p>Một dòng chữ trên cùng trang chủ cho người chưa đăng ký: ưu đãi, tính năng mới, lịch bảo trì. Chủ quán nhận tin qua trang <Link href="/admin/notifications">Thông báo</Link>.</p></div>
-      <Link className="content-secondary" href="/" target="_blank">Xem trang chủ ↗</Link>
+  return <main className="admin-content ui-page">
+    <header className="ui-page-head">
+      <div><h1>Dải thông báo trang chủ</h1><p className="ui-page-meta"><span>Một dòng chữ trên cùng trang chủ: ưu đãi, tính năng mới, lịch bảo trì. Gửi tin cho chủ quán ở trang <Link className="ui-link" href="/admin/notifications">Thông báo</Link>.</span></p></div>
+      <div className="ui-page-actions"><Link className="ui-btn" href="/" target="_blank">Xem trang chủ</Link></div>
     </header>
     {message && <Toast message={message} variant={query.message === "saved" ? "success" : "error"} />}
-    {(result.error || !row) && <p className="admin-error" role="alert">Không tải được dải thông báo. Cần chạy migration 202612090003_platform_content.sql.</p>}
+    {(result.error || !row) && <p className="ui-alert ui-alert-danger" role="alert">Không tải được dải thông báo. Cần chạy migration 202612090003_platform_content.sql.</p>}
 
-    {row && status && <div className="content-workspace">
-      <section className="content-card" aria-labelledby="banner-form-title">
-        <div className="content-card-heading"><h2 id="banner-form-title">Nội dung</h2><span className="content-badge" data-state={status.state}>{status.state === "on" ? "Đang hiện" : status.state === "wait" ? "Chờ đến giờ" : "Không hiện"}</span></div>
-        <p className="content-status">{status.text}</p>
-        <form className="content-form" action={saveAnnouncement}>
-          <label className="content-check"><input type="checkbox" name="is_enabled" defaultChecked={row.is_enabled} /> Bật dải thông báo</label>
-          <label>Nội dung<textarea name="message" maxLength={200} rows={2} defaultValue={row.message} placeholder="Ví dụ: Giảm 50% tháng đầu cho quán đăng ký trước 31/12" /><small>Tối đa 200 ký tự, nên giữ trong một dòng.</small></label>
-          <fieldset className="content-tones"><legend>Màu</legend>
-            {Object.entries(announcementTones).map(([value, label]) => <label key={value} data-tone={value}><input type="radio" name="tone" value={value} defaultChecked={row.tone === value} /><span>{label}</span></label>)}
-          </fieldset>
-          <div className="content-pair">
-            <label>Chữ trên nút (không bắt buộc)<input name="link_label" maxLength={40} defaultValue={row.link_label ?? ""} placeholder="Xem bảng giá" /></label>
-            <label>Đường dẫn<input name="link_url" maxLength={500} defaultValue={row.link_url ?? ""} placeholder="/#bang-gia hoặc https://…" /></label>
+    {row && status && <div className="al-columns">
+      <section className="ui-card" aria-labelledby="banner-form-title">
+        <div className="ui-card-head"><div><h2 id="banner-form-title">Nội dung</h2></div></div>
+        <form className="al-form" action={saveAnnouncement}>
+          <label className="ui-switch"><input type="checkbox" name="is_enabled" defaultChecked={row.is_enabled} /><i aria-hidden="true" /><span>Bật dải thông báo</span></label>
+          <label className="ui-field">Nội dung<textarea className="ui-textarea" name="message" maxLength={200} rows={2} defaultValue={row.message} placeholder="Ví dụ: Giảm 50% tháng đầu cho quán đăng ký trước 31/12" /><span className="ui-hint">Tối đa 200 ký tự, nên giữ trong một dòng</span></label>
+          <div className="ui-field" role="radiogroup" aria-labelledby="banner-tone"><span id="banner-tone">Màu</span>
+            <div className="ui-segmented is-radio sc-tones">{Object.entries(announcementTones).map(([value, label]) => <label key={value} data-tone={value}><input type="radio" name="tone" value={value} defaultChecked={row.tone === value} /><span><i aria-hidden="true" />{label}</span></label>)}</div>
           </div>
-          <div className="content-pair">
-            <label>Hiện từ (không bắt buộc)<input type="datetime-local" name="starts_at" defaultValue={inputTime(row.starts_at)} /></label>
-            <label>Đến (không bắt buộc)<input type="datetime-local" name="ends_at" defaultValue={inputTime(row.ends_at)} /></label>
+          <div className="ui-form-grid">
+            <label className="ui-field">Chữ trên nút<input className="ui-input" name="link_label" maxLength={40} defaultValue={row.link_label ?? ""} placeholder="Xem bảng giá" /><span className="ui-hint">Điền cả hai ô, hoặc để trống cả hai</span></label>
+            <label className="ui-field">Đường dẫn của nút<input className="ui-input" name="link_url" maxLength={500} defaultValue={row.link_url ?? ""} placeholder="/#bang-gia hoặc https://…" /></label>
+            <label className="ui-field">Hiện từ<input className="ui-input" type="datetime-local" name="starts_at" defaultValue={inputTime(row.starts_at)} /><span className="ui-hint">Giờ Việt Nam, để trống là hiện ngay</span></label>
+            <label className="ui-field">Đến<input className="ui-input" type="datetime-local" name="ends_at" defaultValue={inputTime(row.ends_at)} /><span className="ui-hint">Để trống là không tự tắt</span></label>
           </div>
-          <small className="content-meta">Giờ Việt Nam. Để trống là hiện ngay và không tự tắt.</small>
-          <button type="submit" className="content-primary">Lưu</button>
+          <div className="al-form-actions"><button type="submit" className="ui-btn ui-btn-primary">Lưu thay đổi</button></div>
         </form>
       </section>
 
-      <aside className="content-card content-side" aria-labelledby="banner-preview-title">
-        <h2 id="banner-preview-title">Đang lưu</h2>
-        <p>Dải thông báo như khách sẽ thấy (theo nội dung đã lưu).</p>
-        {row.message ? <div className="content-preview" data-tone={row.tone}>
-          <span>{row.message}{row.link_label && <u>{row.link_label} →</u>}</span><b aria-hidden="true">×</b>
-        </div> : <p className="content-empty">Chưa có nội dung.</p>}
-        <div className="content-tip"><b>Khách đóng dải thông báo</b><p>Khách bấm × thì dải ẩn trên máy của họ. Mỗi lần bạn lưu thay đổi, dải hiện lại cho mọi người.</p></div>
-        {row.updated_at && <small className="content-meta">Lưu lần cuối {dateFormat.format(new Date(row.updated_at))}</small>}
-      </aside>
+      <section className="ui-card" aria-labelledby="banner-preview-title">
+        <div className="ui-card-head"><div><h2 id="banner-preview-title">Đang lưu</h2></div><div><span className={`ui-badge${status.state === "on" ? " ui-badge-success" : status.state === "wait" ? " ui-badge-warning" : ""}`}>{status.state === "on" ? "Đang hiện" : status.state === "wait" ? "Chờ đến giờ" : "Không hiện"}</span></div></div>
+        <p className="ui-note sc-status">{status.text}</p>
+        {row.message ? <div className="sc-preview" data-tone={row.tone}>
+          <span>{row.message}{row.link_label && <u>{row.link_label}</u>}</span><SidebarIcon name="close" />
+        </div> : <p className="ui-note">Chưa có nội dung.</p>}
+        <p className="ui-note">Khách bấm nút đóng thì dải ẩn trên máy của họ. Mỗi lần bạn lưu thay đổi, dải hiện lại cho mọi người.</p>
+        {row.updated_at && <p className="ui-note">Lưu lần cuối {dateFormat.format(new Date(row.updated_at))}</p>}
+      </section>
     </div>}
   </main>;
 }

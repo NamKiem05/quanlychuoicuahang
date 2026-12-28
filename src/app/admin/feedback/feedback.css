@@ -1,24 +1,12 @@
-/* Admin › Đánh giá phần mềm (page.tsx): summary, star distribution, list. Panels and table come from security.css. */
-.feedback-summary { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(220px, 280px); gap: 12px; }
-.feedback-summary > * { padding: 18px 20px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
-.feedback-score { display: grid; align-content: start; gap: 6px; }
-.feedback-score small, .feedback-waiting small { color: #61768f; font-size: 12.5px; font-weight: 650; }
-.feedback-score strong { color: #172f4f; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
-.feedback-score strong span { margin-left: 4px; color: #8494a8; font-size: 18px; font-weight: 600; }
-.feedback-score p { margin: 2px 0 0; color: #697686; font-size: 12.5px; }
-.feedback-stars { display: inline-flex; gap: 2px; vertical-align: middle; }
-.feedback-stars svg { width: 17px; height: 17px; fill: #e2e8f0; }
-.feedback-stars svg.is-on { fill: #f59e0b; }
-.feedback-bars { display: grid; align-content: center; gap: 6px; margin: 0; padding-left: 20px; list-style: none; }
-.feedback-bars a { display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px; align-items: center; gap: 10px; padding: 3px 6px; border-radius: 8px; color: #334155; font-size: 13px; text-decoration: none; }
-.feedback-bars a:hover, .feedback-bars a[aria-current="true"] { background: #f1f5fb; }
-.feedback-bars a[aria-current="true"] span { color: #1d4ed8; font-weight: 700; }
-.feedback-bars i { height: 10px; overflow: hidden; border-radius: 4px; background: #eef2f7; }
-.feedback-bars b { display: block; height: 100%; min-width: 0; border-radius: inherit; background: #f59e0b; }
-.feedback-bars em { color: #475569; font-style: normal; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
-.feedback-waiting { display: grid; gap: 14px; }
-.feedback-waiting > div { display: grid; gap: 2px; }
-.feedback-waiting strong { color: #172f4f; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.feedback-waiting span { color: #697686; font-size: 12px; }
-.feedback-table td.feedback-comment { min-width: 260px; max-width: 520px; color: #1e293b; white-space: pre-line; overflow-wrap: anywhere; }
-.feedback-none { color: #94a3b8; font-style: italic; }
+/* Owners' rating of GrowDesk (/admin/feedback): score, star distribution, who has not rated. */
+.fb-summary { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(300px, 2fr) minmax(220px, 1fr); align-items: center; gap: var(--ui-space-6); }
+.fb-score { display: grid; justify-items: start; gap: 6px; }
+.fb-score > strong { color: var(--ui-heading); font-size: var(--ui-figure); font-weight: var(--ui-weight-bold); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.fb-score > strong > span { color: var(--ui-muted); font-size: var(--ui-font-lg); font-weight: var(--ui-weight-medium); }
+.fb-bars { display: grid; margin: 0; padding: 0; list-style: none; }
+.fb-bars a { display: grid; grid-template-columns: 44px minmax(0, 1fr) 36px; align-items: center; gap: 10px; min-height: 32px; padding: 0 8px; border-radius: var(--ui-radius-control); color: var(--ui-text-2); font-size: var(--ui-font-sm); font-variant-numeric: tabular-nums; text-decoration: none; }
+.fb-bars a:hover { background: var(--ui-subtle); color: var(--ui-text); }
+.fb-bars a[aria-current] { background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: var(--ui-weight-semibold); }
+.fb-bars a > :last-child { text-align: right; }
+.fb-bars .ui-bar > i { background: #f5a524; }
+.ui-page .ui-table td.fb-comment { min-width: 260px; max-width: 520px; }

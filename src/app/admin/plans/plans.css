@@ -8,7 +8,5 @@
 .pl-price { margin: 0; color: var(--ui-muted); font-size: var(--ui-font-sm); }
 .pl-price strong { color: var(--ui-heading); font-size: var(--ui-figure); font-weight: var(--ui-weight-bold); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .pl-card > p:not(.pl-price) { margin: 0; color: var(--ui-text-2); font-size: var(--ui-font-md); line-height: 1.5; }
-.pl-facts > div { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0; font-size: var(--ui-font-sm); }
-.pl-facts dd { font-weight: var(--ui-weight-medium); font-variant-numeric: tabular-nums; text-align: right; }
 .pl-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-top: auto; padding-top: var(--ui-space-4); border-top: 1px solid var(--ui-border); }
 .pl-actions form { margin: 0; }

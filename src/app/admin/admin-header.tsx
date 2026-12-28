@@ -12,7 +12,8 @@ import { canOpen, fullAccess } from "@/lib/platform-permissions";
 import "./admin-header.css";
 
 type Props = { storeError: boolean; name: string; userId: string; permissions: string[]; roleName: string; avatarUrl: string | null; hasUploadedAvatar: boolean; stores: { id: string; name: string }[] };
-const extraLabels: Record<string, string> = { new: "Tạo mới", edit: "Chỉnh sửa", delete: "Xóa cửa hàng", email: "Cấu hình email", shipping: "Vận chuyển" };
+const extraLabels: Record<string, string> = {
+  content: "Nội dung", "flash-sale": "Flash Sale", "search-keywords": "Từ khóa tìm kiếm", new: "Tạo mới", edit: "Chỉnh sửa", delete: "Xóa cửa hàng", email: "Cấu hình email", shipping: "Vận chuyển" };
 const icons = {
   sidebar: "M3 4h18v16H3z M9 4v16", search: "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M15 15l6 6",
   bell: "M4 17h16l-2-3V9a6 6 0 0 0-12 0v5z M10 20q2 3 4 0",

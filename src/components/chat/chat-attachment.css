@@ -9,3 +9,7 @@
 .chat-image a { display: block; }
 .chat-image img { display: block; width: auto; max-width: min(260px, 100%); height: auto; max-height: 260px; border-radius: 10px; object-fit: cover; background: #f3f4f6; }
 .chat-image-loading { display: grid; width: 200px; height: 140px; place-items: center; border-radius: 10px; background: #f3f4f6; color: #6b7280; font-size: 12px; }
+
+.chat-file-link button { display: inline-flex; align-items: center; gap: 6px; }
+.chat-file-link svg, .chat-file-upload svg { flex: none; width: 16px; height: 16px; }
+.chat-file-upload label { gap: 6px; }

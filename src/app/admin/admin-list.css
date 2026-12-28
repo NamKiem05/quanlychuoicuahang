@@ -91,3 +91,20 @@
 .al-code { color: var(--ui-text); font-family: inherit; font-size: inherit; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* A note typed by an admin: two lines, the rest on hover */
 .ui-page .ui-table td small.al-reason { display: -webkit-box; max-width: 220px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+/* Rating (stars.tsx): the star gold is the one colour that is not a token */
+.al-stars { display: inline-flex; gap: 2px; color: #f5a524; vertical-align: middle; }
+.al-stars svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+.al-stars svg[data-off] { color: var(--ui-line-strong); }
+/* Longer text written by a customer or an admin */
+.al-text.al-muted { color: var(--ui-muted); }
+.al-text { margin: 0; color: var(--ui-text); font-size: var(--ui-font-md); line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+/* A dialog written inside a table cell does not take the cell's alignment. */
+.al-wrap td > .ui-dialog { text-align: left; white-space: normal; }
+.al-wrap td.al-end > .ui-dialog + form { margin-left: var(--ui-space-1); }
+.ui-page .ui-table td.al-notice + td + td { min-width: 116px; }
+.ui-page .ui-table td.al-notice { min-width: 320px; max-width: 640px; }
+.ui-page .ui-table td.al-notice > .al-text { margin-top: 4px; color: var(--ui-text-2); }
+/* Label on the left, figure on the right */
+.al-facts > div { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0; font-size: var(--ui-font-sm); }
+.al-facts dd { font-weight: var(--ui-weight-medium); font-variant-numeric: tabular-nums; text-align: right; }

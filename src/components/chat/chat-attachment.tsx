@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import "./chat-attachment.css";
 
 export type ChatAttachmentMessage = { id: string; store_id: string; sender_id: string | null; sender_role: "merchant" | "admin"; body: string; created_at: string; attachment_path?: string | null; attachment_name?: string | null };
@@ -48,7 +49,7 @@ export function ChatAttachment({ path, name }: { path: string; name: string }) {
         : <span className="chat-image-loading" role="status">Đang tải ảnh…</span>}
     </div>;
   }
-  return <div className="chat-file-link"><button type="button" onClick={() => void download()}>📎 {name} ↓</button>{error && <small role="alert">{error}</small>}</div>;
+  return <div className="chat-file-link"><button type="button" onClick={() => void download()}><span>{name}</span><SidebarIcon name="download" /></button>{error && <small role="alert">{error}</small>}</div>;
 }
 
 export function ChatFileUpload({ storeId, onSent }: { storeId: string; onSent: (message: ChatAttachmentMessage) => void }) {
@@ -88,5 +89,5 @@ export function ChatFileUpload({ storeId, onSent }: { storeId: string; onSent: (
     }
     finally { setBusy(false); }
   }
-  return <div className="chat-file-upload"><label title="Gửi ảnh (JPEG, PNG, WebP) hoặc tệp PDF, văn bản tối đa 5 MB">{busy ? "Đang gửi…" : "🖼 Ảnh / tệp"}<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain" disabled={busy} onChange={(event) => void upload(event)} /></label>{error && <small role="alert">{error}</small>}</div>;
+  return <div className="chat-file-upload"><label title="Gửi ảnh (JPEG, PNG, WebP) hoặc tệp PDF, văn bản tối đa 5 MB">{busy ? "Đang gửi…" : <><SidebarIcon name="image" />Ảnh hoặc tệp</>}<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain" disabled={busy} onChange={(event) => void upload(event)} /></label>{error && <small role="alert">{error}</small>}</div>;
 }

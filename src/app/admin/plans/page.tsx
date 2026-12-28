@@ -110,7 +110,7 @@ export default async function AdminPlans({ searchParams }: { searchParams: Promi
         <p className="pl-price"><strong>{formatPlanAmount(plan.price_vnd)}</strong> {planPeriodLabel(plan.billing_months)}</p>
         <p>{plan.description || "Chưa có mô tả."}</p>
         <div className="al-badges">{plan.features.length ? plan.features.map((feature) => <span className="ui-badge" key={feature}>{planFeatureLabel(feature)}</span>) : <span className="al-muted ui-note">Không mở khóa tính năng trả phí</span>}</div>
-        <dl className="al-fields pl-facts">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        <dl className="al-fields al-facts">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         {canEdit && <div className="pl-actions">
           <FormDialog wide trigger="Chỉnh sửa" label={`Chỉnh sửa ${plan.name}`} triggerClassName="ui-btn ui-btn-sm" title={`Sửa ${plan.name}`} note="Giá và chu kỳ mới áp dụng từ lần mua hoặc gia hạn tiếp theo.">
             <PlanForm key={JSON.stringify(plan)} plan={plan} />

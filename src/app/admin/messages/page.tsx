@@ -4,6 +4,8 @@ import "./admin-messages.css";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
 
+export const metadata = { title: "Tin nhắn | Quản trị" };
+
 export default async function AdminMessagesPage({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
   const supabase = await createClient();
   await requirePlatformPermission(supabase, "chat.manage");

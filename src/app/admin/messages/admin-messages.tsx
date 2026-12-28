@@ -36,13 +36,6 @@ function formatTime(value: string, includeDate = false) {
   });
 }
 
-/** Stable avatar colour per store name, so each conversation is easy to spot. */
-const avatarTones = ["blue", "green", "amber", "rose", "violet", "teal"] as const;
-function avatarTone(name: string) {
-  let hash = 0;
-  for (const char of name) hash = (hash * 31 + (char.codePointAt(0) ?? 0)) >>> 0;
-  return avatarTones[hash % avatarTones.length];
-}
 function initial(name: string) {
   return name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "C";
 }
@@ -289,10 +282,10 @@ export default function AdminMessages({ stores, initialStoreId, admins }: { stor
               const selected = store.id === selectedStoreId;
               const unread = unreadByStore[store.id] ?? 0;
               const preview = latest
-                ? `${latest.sender_role === "admin" ? "Bạn: " : ""}${latest.attachment_name ? (/\.(jpe?g|png|webp)$/i.test(latest.attachment_name) ? "🖼 Hình ảnh" : `📎 ${latest.attachment_name}`) : latest.body}`
+                ? `${latest.sender_role === "admin" ? "Bạn: " : ""}${latest.attachment_name ? (/\.(jpe?g|png|webp)$/i.test(latest.attachment_name) ? "Đã gửi hình ảnh" : `Tệp: ${latest.attachment_name}`) : latest.body}`
                 : "Chưa có tin nhắn";
               return <button className={`msg-conversation${selected ? " is-selected" : ""}${unread > 0 ? " is-unread" : ""}`} type="button" key={store.id} onClick={() => { if (store.id !== selectedStoreId) { setAssignedTo(""); setAssignmentError(""); setPresence("unknown"); } setSelectedStoreId(store.id); setIsMobileThreadOpen(true); }} aria-pressed={selected}>
-                <span className={`msg-avatar is-${avatarTone(store.name)}`} aria-hidden="true">{initial(store.name)}</span>
+                <span className="msg-avatar" aria-hidden="true">{initial(store.name)}</span>
                 <span className="msg-conversation-copy">
                   <span className="msg-conversation-top"><b>{store.name}</b>{latest && <time dateTime={latest.created_at}>{formatTime(latest.created_at, true)}</time>}</span>
                   <span className="msg-conversation-bottom"><small>{preview}</small>{unread > 0 && <span className="msg-unread">{unread > 99 ? "99+" : unread}</span>}</span>
@@ -309,14 +302,14 @@ export default function AdminMessages({ stores, initialStoreId, admins }: { stor
               <button className="msg-back" type="button" onClick={() => setIsMobileThreadOpen(false)} aria-label="Quay lại danh sách">
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
               </button>
-              <span className={`msg-avatar is-${avatarTone(activeStore.name)}`} aria-hidden="true">{initial(activeStore.name)}<i className={`msg-presence is-${presence}`} /></span>
+              <span className="msg-avatar" aria-hidden="true">{initial(activeStore.name)}<i className={`msg-presence is-${presence}`} /></span>
               <div className="msg-thread-title">
                 <h2>{activeStore.name}</h2>
-                <p>{presenceLabel} · <Link href={`/admin/stores/${activeStore.id}`}>Hồ sơ cửa hàng</Link></p>
+                <p>{presenceLabel}<Link href={`/admin/stores/${activeStore.id}`}>Xem hồ sơ cửa hàng</Link></p>
               </div>
               <label className="msg-assign">
                 <span>Phụ trách</span>
-                <select value={assignedTo} onChange={(event) => void assign(event.target.value)} disabled={!admins.length} aria-label="Nhân viên hỗ trợ phụ trách">
+                <select className="ui-select" value={assignedTo} onChange={(event) => void assign(event.target.value)} disabled={!admins.length} aria-label="Nhân viên hỗ trợ phụ trách">
                   <option value="">Chưa phân công</option>
                   {assignedTo && !admins.some((admin) => admin.id === assignedTo) && <option value={assignedTo}>Tài khoản không còn quyền admin</option>}
                   {admins.map((admin) => <option key={admin.id} value={admin.id}>{admin.name}</option>)}
@@ -326,10 +319,10 @@ export default function AdminMessages({ stores, initialStoreId, admins }: { stor
             {assignmentError && <p className="msg-banner" role="alert">{assignmentError}</p>}
 
             <div className="msg-history" aria-live="polite" aria-relevant="additions text">
-              {hasOlder && visibleMessages.length > 0 && <button className="msg-load-older" type="button" disabled={loadingOlder} onClick={() => void loadOlder()}>{loadingOlder ? "Đang tải…" : "Xem tin nhắn trước"}</button>}
+              {hasOlder && visibleMessages.length > 0 && <button className="ui-btn ui-btn-sm msg-load-older" type="button" disabled={loadingOlder} onClick={() => void loadOlder()}>{loadingOlder ? "Đang tải…" : "Xem tin nhắn trước"}</button>}
               {isLoading && <p className="msg-loading">Đang tải tin nhắn…</p>}
               {!isLoading && visibleMessages.length === 0 && <div className="msg-empty">
-                <span className={`msg-avatar is-large is-${avatarTone(activeStore.name)}`} aria-hidden="true">{initial(activeStore.name)}</span>
+                <span className="msg-avatar is-large" aria-hidden="true">{initial(activeStore.name)}</span>
                 <b>{activeStore.name}</b><p>Chưa có tin nhắn. Gửi lời chào để bắt đầu trao đổi.</p>
               </div>}
               {visibleMessages.map((message, index) => {
@@ -338,7 +331,7 @@ export default function AdminMessages({ stores, initialStoreId, admins }: { stor
                 return <div key={message.id} className="msg-item">
                   {newDay && <div className="msg-day"><span>{chatDayLabel(message.created_at)}</span></div>}
                   <div className={`msg-row${ownMessage ? " is-own" : ""}${grouped ? " is-grouped" : ""}`}>
-                    {!ownMessage && <span className={`msg-avatar is-small is-${avatarTone(activeStore.name)}`} aria-hidden="true">{grouped ? "" : initial(activeStore.name)}</span>}
+                    {!ownMessage && <span className="msg-avatar is-small" aria-hidden="true">{grouped ? "" : initial(activeStore.name)}</span>}
                     <article className="msg-bubble">
                       {!ownMessage && !grouped && <small className="msg-sender">{activeStore.name}</small>}
                       {message.attachment_path && message.attachment_name ? <ChatAttachment path={message.attachment_path} name={message.attachment_name} /> : <p>{message.body}</p>}
