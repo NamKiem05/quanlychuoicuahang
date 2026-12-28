@@ -5,6 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { deviceLabel } from "@/lib/security/device";
+import Pager from "@/components/ui/pager";
+import StatCard from "@/components/ui/stat-card";
+import "../../admin-list.css";
 import "../security.css";
 
 export const metadata = { title: "Nhật ký đăng nhập | Quản trị" };
@@ -22,6 +25,7 @@ const eventLabels: Record<string, { label: string; tone: "good" | "warning" | "c
   login_blocked: { label: "Bị chặn tạm", tone: "warning" },
   mfa_blocked: { label: "Bị chặn nhập mã", tone: "warning" },
 };
+const toneBadges = { good: " ui-badge-success", warning: " ui-badge-warning", critical: " ui-badge-danger", neutral: "" };
 const methodLabels: Record<string, string> = { password: "Mật khẩu", email_code: "Mã qua email", google: "Google", facebook: "Facebook", email_link: "Link email", totp: "Ứng dụng xác thực" };
 const reasonLabels: Record<string, string> = {
   all_devices: "Mọi thiết bị",
@@ -70,48 +74,44 @@ export default async function LoginLogPage({ searchParams }: { searchParams: Pro
   };
   const num = (result: { count: number | null; error: unknown }) => result.error ? "—" : (result.count ?? 0).toLocaleString("vi-VN");
 
-  return <main className="admin-content security-page">
-    <header className="security-heading">
+  return <main className="admin-content ui-page">
+    <header className="ui-page-head">
       <div>
-        <div className="dashboard-kicker">HỆ THỐNG / BẢO MẬT / NHẬT KÝ ĐĂNG NHẬP</div>
-        <h1 className="admin-page-title">Nhật ký đăng nhập</h1>
-        <p>Đăng nhập, đăng nhập sai, mã 2 lớp, đăng xuất và thu hồi phiên, kèm IP và thiết bị. Lưu 180 ngày.</p>
+        <h1>Nhật ký đăng nhập</h1>
+        <p className="ui-page-meta">Đăng nhập, đăng nhập sai, mã 2 lớp, đăng xuất và thu hồi phiên, kèm IP và thiết bị. Lưu 180 ngày.</p>
       </div>
-      <Link className="security-secondary" href="/admin/security/detection">Phát hiện tấn công →</Link>
+      <div className="ui-page-actions"><Link className="ui-btn" href="/admin/security/detection">Phát hiện tấn công</Link></div>
     </header>
-    <section className="security-stats security-stats-2" aria-label="24 giờ qua">
-      <Link href={href({ type: "login_success" })}><small>Đăng nhập thành công</small><strong>{num(success24)}</strong><span>24 giờ qua</span></Link>
-      <Link href={href({ type: "failed" })}><small>Đăng nhập hoặc mã sai</small><strong>{num(failed24)}</strong><span>24 giờ qua</span></Link>
+    <section className="ui-stats" data-count="2" aria-label="24 giờ qua">
+      <StatCard label="Đăng nhập thành công" value={num(success24)} note={<Link href={href({ type: "login_success" })}>24 giờ qua</Link>} />
+      <StatCard label="Đăng nhập hoặc mã sai" value={num(failed24)} note={<Link href={href({ type: "failed" })}>24 giờ qua</Link>} />
     </section>
-    <section className="security-panel" aria-labelledby="login-log-title">
-      <header><div><h2 id="login-log-title">Sự kiện</h2><p>{error ? "Không tải được nhật ký." : `${total.toLocaleString("vi-VN")} sự kiện${type || term ? " phù hợp" : ""} · mới nhất trước.`}</p></div></header>
-      <form className="security-search" action="/admin/security/login-log" role="search">
+    <section className="ui-card" aria-labelledby="login-log-title">
+      <header className="ui-card-head"><div><h2 id="login-log-title">Sự kiện</h2><p>{error ? "Không tải được nhật ký." : `${total.toLocaleString("vi-VN")} sự kiện${type || term ? " phù hợp" : ""}, mới nhất trước.`}</p></div></header>
+      <nav className="ui-segmented" aria-label="Lọc theo loại">{(Object.keys(filters) as Filter[]).map((key) => <Link key={key || "all"} href={href({ type: key, page: 1 })} aria-current={type === key ? "true" : undefined}>{filters[key]}</Link>)}</nav>
+      <form className="al-tools" action="/admin/security/login-log" role="search">
         {type && <input type="hidden" name="type" value={type} />}
-        <input name="q" defaultValue={term} maxLength={120} placeholder="Email hoặc địa chỉ IP" aria-label="Tìm theo email hoặc IP" />
-        <button type="submit">Tìm</button>{term && <Link href={type ? `/admin/security/login-log?type=${type}` : "/admin/security/login-log"}>Xóa tìm kiếm</Link>}
+        <label className="ui-field al-search">Tìm theo email hoặc IP<input className="ui-input" type="search" name="q" defaultValue={term} maxLength={120} placeholder="Ví dụ: ten@email.com hoặc 113.161.1.1" /></label>
+        <button className="ui-btn" type="submit">Tìm</button>{term && <Link className="ui-link" href={type ? `/admin/security/login-log?type=${type}` : "/admin/security/login-log"}>Xóa tìm kiếm</Link>}
       </form>
-      <nav className="security-tabs" aria-label="Lọc theo loại">{(Object.keys(filters) as Filter[]).map((key) => <Link key={key || "all"} href={href({ type: key, page: 1 })} aria-current={type === key ? "true" : undefined}>{filters[key]}</Link>)}</nav>
-      <p className="security-note">Đăng nhập do trình duyệt báo về sau khi Supabase trả lời. Lần thử gọi thẳng vào Supabase (không qua trang GrowDesk) không có ở đây; Supabase tự giới hạn số lần thử theo IP.</p>
-      {error ? <p className="security-note is-error" role="alert">Không tải được nhật ký. Cần chạy migration 202612140006_security_phase1.sql.</p>
-        : rows.length === 0 ? <p className="security-empty">Chưa có sự kiện nào{type || term ? " phù hợp" : ""}.</p>
-          : <div className="security-table-wrap"><table className="security-table">
+      {error ? <p className="ui-alert ui-alert-danger" role="alert">Không tải được nhật ký. Cần chạy migration 202612140006_security_phase1.sql.</p>
+        : rows.length === 0 ? <div className="ui-empty"><b>Chưa có sự kiện nào{type || term ? " phù hợp" : ""}</b></div>
+          : <div className="ui-table-wrap al-wrap"><table className="ui-table">
             <thead><tr><th scope="col">Thời gian</th><th scope="col">Sự kiện</th><th scope="col">Tài khoản</th><th scope="col">Cách</th><th scope="col">IP</th><th scope="col">Thiết bị</th></tr></thead>
             <tbody>{rows.map((row) => {
               const kind = eventLabels[row.event] ?? { label: row.event, tone: "neutral" as const };
               return <tr key={row.id}>
-                <td><time dateTime={row.occurred_at}>{clock.format(new Date(row.occurred_at))}</time></td>
-                <td><span className={`security-pill is-${kind.tone}`}>{kind.label}</span>{row.reason && <small>{reasonLabels[row.reason] ?? row.reason}</small>}</td>
+                <td className="al-nowrap"><time dateTime={row.occurred_at}>{clock.format(new Date(row.occurred_at))}</time></td>
+                <td><span className={`ui-badge${toneBadges[kind.tone]}`}>{kind.label}</span>{row.reason && <small>{reasonLabels[row.reason] ?? row.reason}</small>}</td>
                 <td>{row.user_id ? <Link href={`/admin/accounts/${row.user_id}`}>{row.email ?? "Tài khoản"}</Link> : row.email ?? "—"}</td>
                 <td>{row.method ? methodLabels[row.method] ?? row.method : "—"}</td>
-                <td>{row.ip ? <Link href={`/admin/security/login-log?q=${encodeURIComponent(row.ip)}`}><code>{row.ip}</code></Link> : "—"}</td>
-                <td>{deviceLabel(row.user_agent)}</td>
+                <td>{row.ip ? <Link href={`/admin/security/login-log?q=${encodeURIComponent(row.ip)}`}><code className="al-code">{row.ip}</code></Link> : "—"}</td>
+                <td className="al-nowrap">{deviceLabel(row.user_agent)}</td>
               </tr>;
             })}</tbody>
           </table></div>}
-      {(page > 1 || page * pageSize < total) && <nav className="security-pagination" aria-label="Phân trang nhật ký">
-        <span>Trang {page}</span>
-        <div>{page > 1 && <Link href={href({ page: page - 1 })}>← Mới hơn</Link>}{page * pageSize < total && <Link href={href({ page: page + 1 })}>Cũ hơn →</Link>}</div>
-      </nav>}
+      <Pager page={page} pages={Math.max(page, Math.ceil(total / pageSize))} total={total} unit="sự kiện" href={(next) => href({ page: next })} />
     </section>
+    <p className="ui-note">Đăng nhập do trình duyệt báo về sau khi Supabase trả lời. Lần thử gọi thẳng vào Supabase (không qua trang GrowDesk) không có ở đây; Supabase tự giới hạn số lần thử theo IP.</p>
   </main>;
 }

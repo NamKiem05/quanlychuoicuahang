@@ -1,22 +1,12 @@
-"use client";
-
+import ConfirmSubmit from "@/components/ui/confirm-submit";
 import { revokePlatformAdmin } from "./actions";
 
-export default function RevokeAdminForm({ userId, email }: { userId: string; email: string }) {
+/** Takes away full platform access, after asking. className: the look where it stands (row menu or page head). */
+export default function RevokeAdminForm({ userId, email, className = "ui-btn ui-btn-danger-quiet" }: { userId: string; email: string; className?: string }) {
   return (
     <form action={revokePlatformAdmin}>
       <input type="hidden" name="user_id" value={userId} />
-      <button
-        className="quiet-action danger-action"
-        type="submit"
-        onClick={(event) => {
-          if (!window.confirm("Thu hồi quyền quản trị nền tảng của " + email + "? Tài khoản quản trị sẽ không còn truy cập được khu vực admin.")) {
-            event.preventDefault();
-          }
-        }}
-      >
-        Thu hồi quyền
-      </button>
+      <ConfirmSubmit className={className} danger message={`Thu hồi quyền quản trị nền tảng? ${email} sẽ không còn truy cập được khu vực quản trị.`}>Thu hồi quyền</ConfirmSubmit>
     </form>
   );
 }

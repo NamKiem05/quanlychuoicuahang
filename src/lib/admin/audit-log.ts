@@ -59,19 +59,19 @@ export async function loadAdminAudit({ client, db, since, kind, offset = 0, limi
     ...(roles?.data ?? []).map((r): AuditEvent => ({
       id: `role-${r.id}`, at: r.occurred_at, kind: "role", action: r.new_role ? (r.old_role ? "changed" : "granted") : "revoked", tone: r.new_role ? "warning" : "critical",
       title: r.new_role ? `${r.old_role ? "Đổi quyền" : "Cấp quyền"}: ${roleLabel(r.new_role)}` : "Thu hồi quyền quản trị",
-      detail: `${who(r.target_user)}${r.old_role ? ` · trước đó: ${roleLabel(r.old_role)}` : ""}`, actor: who(r.actor_id),
+      detail: `${who(r.target_user)}${r.old_role ? `, trước đó: ${roleLabel(r.old_role)}` : ""}`, actor: who(r.actor_id),
     })),
     ...(accounts?.data ?? []).map((a): AuditEvent => {
       const action = accountActions[a.action] ?? { label: a.action, tone: "neutral" as AuditTone };
       return { id: `account-${a.id}`, at: a.occurred_at, kind: "account", action: a.action, tone: action.tone, title: action.label, detail: a.target_email ?? `Tài khoản ${a.target_user_id.slice(0, 8)}`, actor: a.actor_email ?? who(a.actor_id), href: `/admin/accounts/${a.target_user_id}` };
     }),
     ...(stores?.data ?? []).map((s): AuditEvent => {
-      const statusChange = s.old_status !== s.new_status && s.new_status ? `${storeStatuses[s.old_status ?? ""] ?? s.old_status} → ${storeStatuses[s.new_status] ?? s.new_status}` : null;
+      const statusChange = s.old_status !== s.new_status && s.new_status ? `${storeStatuses[s.old_status ?? ""] ?? s.old_status} thành ${storeStatuses[s.new_status] ?? s.new_status}` : null;
       const fields = ((s.changed_fields as string[] | null) ?? []).filter((f) => f !== "status").map((f) => storeFields[f] ?? f);
       return {
         id: `store-${s.id}`, at: s.occurred_at, kind: "store", action: s.action, tone: s.action === "deleted" || s.new_status === "suspended" ? "critical" : "neutral",
         title: s.action === "deleted" ? `Xóa cửa hàng ${s.store_name}` : `Sửa cửa hàng ${s.store_name}`,
-        detail: [statusChange, fields.length ? `đổi ${fields.join(", ")}` : null].filter(Boolean).join(" · ") || "Cập nhật thông tin",
+        detail: [statusChange, fields.length ? `đổi ${fields.join(", ")}` : null].filter(Boolean).join(", ") || "Cập nhật thông tin",
         actor: who(s.actor_id), href: s.action === "deleted" ? undefined : `/admin/stores/${s.store_id}`,
       };
     }),

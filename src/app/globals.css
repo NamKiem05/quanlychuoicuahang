@@ -1719,14 +1719,7 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .admin-platform-shell .account-role-badge { padding: 4px 7px; border: 1px solid #e3eaf3; border-radius: 99px; background: #f5f8fc; color: #58677c; font-size: 11px; font-weight: 650; white-space: nowrap; }
 .admin-platform-shell .account-role-admin { border-color: #c9dcfa; background: #eaf2ff; color: #1a63c4; }
 .admin-platform-shell .account-protected-label { color: #5f6d82; font-size: 11px; }
-.admin-platform-shell .admin-admin-grant-form { display: flex; align-items: flex-end; gap: 12px; padding: 16px 18px; }
-.admin-platform-shell .admin-admin-grant-form label { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 6px; color: #56647b; font-size: 11px; font-weight: 650; }
-.admin-platform-shell .admin-admin-grant-form input { height: 39px; padding: 0 11px; border: 1px solid #e1e7ef; border-radius: 8px; background: #fff; color: #26344b; font-size: 11px; }
 
-@media (max-width: 760px) {
-  .admin-platform-shell .admin-admin-grant-form { align-items: stretch; flex-direction: column; }
-  .admin-platform-shell .admin-admin-grant-form label { min-width: 0; }
-}
 /* Keep the configured logo readable against the dark management sidebar. */
 .admin-platform-shell .admin-sidebar-brand > img {
   display: block;

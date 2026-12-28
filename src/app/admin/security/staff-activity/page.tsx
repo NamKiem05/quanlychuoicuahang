@@ -8,8 +8,11 @@ import { requirePlatformPermission } from "@/lib/platform-account";
 import { actionLabel, actionTone, activityGroups, detailLines, type ActivityGroup } from "@/lib/admin/activity-labels";
 import { staffRoleLabels } from "@/lib/platform-staff-role";
 import { deviceLabel } from "@/lib/security/device";
+import Pager from "@/components/ui/pager";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import StatCard, { StatDelta } from "@/components/ui/stat-card";
+import "../../admin-list.css";
 import "../security.css";
-import "./staff-activity.css";
 
 export const metadata = { title: "Nhật ký thao tác nhân viên | Quản trị" };
 
@@ -20,6 +23,7 @@ const timeFormat = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Min
 const periods = { "": "Mọi lúc", "1": "24 giờ qua", "7": "7 ngày qua", "30": "30 ngày qua" } as const;
 type Period = keyof typeof periods;
 const roleNames: Record<string, string> = { admin: "Quản trị viên", ...staffRoleLabels, none: "Không còn quyền" };
+const levelBadges: Record<string, string> = { "is-critical": " ui-badge-danger", "is-warning": " ui-badge-warning", "is-current": "" };
 const levelNames: Record<string, string> = { "is-critical": "Nhạy cảm", "is-warning": "Quan trọng", "is-current": "Thường" };
 
 type Row = {
@@ -71,7 +75,6 @@ async function actorAvatars(rows: Row[]) {
 
 const personName = (row: Row) => row.actor_name ?? row.actor_email ?? (row.actor_id ? "Tài khoản đã xóa" : "Không rõ");
 const initial = (name: string) => name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?";
-const avatarTone = (id: string | null) => id ? parseInt(id.replace(/-/g, "").slice(0, 6), 16) % 6 : 0;
 
 /** Change against the period before, as a whole percent; null when there is nothing to compare. */
 function trend(now: number, before: number | null | undefined) {
@@ -120,111 +123,97 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
     const q = params.toString();
     return `/admin/security/staff-activity${q ? `?${q}` : ""}`;
   };
-  const pageNumbers = Array.from(new Set([1, page - 1, page, page + 1, pages].filter((n) => n >= 1 && n <= pages))).sort((a, b) => a - b);
   const totalTrend = trend(summary?.total ?? 0, summary?.previous_total);
   const sensitiveTrend = trend(summary?.sensitive ?? 0, summary?.previous_sensitive);
   const count = (value: number | undefined) => summaryResult.error || value === undefined ? "—" : value.toLocaleString("vi-VN");
   const periodNote = period ? `so với ${periods[period].replace(" qua", "")} trước` : "từ khi bắt đầu ghi";
 
-  return <main className="admin-content security-page staff-activity-page">
-    <header className="security-heading">
+  const delta = (value: number | null, tone: "neutral" | "negative") => value === null ? undefined
+    : <StatDelta tone={value > 0 ? tone : "neutral"} hint={`${value >= 0 ? "Tăng" : "Giảm"} ${Math.abs(value)}% ${periodNote}`}>{value > 0 ? "+" : ""}{value}%</StatDelta>;
+
+  return <main className="admin-content ui-page">
+    <header className="ui-page-head">
       <div>
-        <div className="dashboard-kicker">HỆ THỐNG / BẢO MẬT / NHẬT KÝ THAO TÁC NHÂN VIÊN</div>
-        <h1 className="admin-page-title">Nhật ký thao tác nhân viên</h1>
-        <p>Mọi thao tác của quản trị viên và nhân viên GrowDesk trong trang quản trị. Lưu 365 ngày, không ai sửa hay xóa được.</p>
+        <h1>Nhật ký thao tác nhân viên</h1>
+        <p className="ui-page-meta">Mọi thao tác của quản trị viên và nhân viên GrowDesk trong trang quản trị. Lưu 365 ngày, không ai sửa hay xóa được.</p>
       </div>
-      <Link className="security-secondary" href="/admin/security">Tổng quan bảo mật →</Link>
+      <div className="ui-page-actions"><Link className="ui-btn" href="/admin/security">Tổng quan bảo mật</Link></div>
     </header>
 
-    <section className="sa-stats" aria-label="Tổng quan nhật ký">
-      <article className="sa-stat is-blue"><span className="sa-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5" /></svg></span>
-        <div><small>Tổng thao tác</small><strong>{count(summary?.total)}</strong>{totalTrend !== null ? <em className={totalTrend >= 0 ? "is-up" : "is-down"}>{totalTrend >= 0 ? "↑" : "↓"} {Math.abs(totalTrend)}% <span>{periodNote}</span></em> : <em><span>{periods[period]}</span></em>}</div></article>
-      <article className="sa-stat is-red"><span className="sa-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z M12 10v4 M12 17h.01" /></svg></span>
-        <div><small>Thao tác nhạy cảm</small><strong>{count(summary?.sensitive)}</strong>{sensitiveTrend !== null ? <em className={sensitiveTrend > 0 ? "is-down" : "is-up"}>{sensitiveTrend >= 0 ? "↑" : "↓"} {Math.abs(sensitiveTrend)}% <span>{periodNote}</span></em> : <em><span>Xóa, khóa, ẩn, hoàn tiền…</span></em>}</div></article>
-      <article className="sa-stat is-purple"><span className="sa-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21a7 7 0 0 1 14 0 M17 4a4 4 0 0 1 0 7 M22 21a6 6 0 0 0-4-5.6" /></svg></span>
-        <div><small>Người thực hiện</small><strong>{count(summary?.actors)}</strong><em><span>{actors.length.toLocaleString("vi-VN")} tài khoản quản trị</span></em></div></article>
-      <article className="sa-stat is-green"><span className="sa-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2" /></svg></span>
-        <div><small>Hôm nay</small><strong>{count(summary?.today)}</strong><em><span>Từ 0 giờ, giờ Việt Nam</span></em></div></article>
+    <section className="ui-stats" aria-label="Tổng quan nhật ký">
+      <StatCard label="Tổng thao tác" value={count(summary?.total)} delta={delta(totalTrend, "neutral")} note={totalTrend === null ? periods[period] : periodNote.replace("so", "So")} />
+      <StatCard label="Thao tác nhạy cảm" value={count(summary?.sensitive)} delta={delta(sensitiveTrend, "negative")} note="Xóa, khóa, ẩn, hoàn tiền…" />
+      <StatCard label="Người thực hiện" value={count(summary?.actors)} note={`${actors.length.toLocaleString("vi-VN")} tài khoản quản trị`} />
+      <StatCard label="Hôm nay" value={count(summary?.today)} note="Từ 0 giờ, giờ Việt Nam" />
     </section>
 
-    <form className="sa-toolbar" method="get" role="search">
-      <label className="sa-search"><span className="sr-label">Tìm kiếm</span><span aria-hidden="true">⌕</span>
-        <input type="search" name="q" defaultValue={search} maxLength={80} placeholder="Tìm người thực hiện, cửa hàng, đối tượng, IP…" /></label>
-      <label><span className="sr-label">Người thực hiện</span><select name="actor" defaultValue={actor ?? ""}>
-        <option value="">Tất cả người thực hiện</option>
-        {actors.map((a) => <option key={a.actor_id} value={a.actor_id}>{a.display_name ?? a.email ?? "Tài khoản đã xóa"} ({a.actions.toLocaleString("vi-VN")})</option>)}
-      </select></label>
-      <label><span className="sr-label">Vai trò</span><select name="role" defaultValue={role}>
-        <option value="">Tất cả vai trò</option>
-        {Object.entries(roleNames).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-      </select></label>
-      <label><span className="sr-label">Loại thao tác</span><select name="group" defaultValue={group}>
-        {(Object.keys(activityGroups) as ActivityGroup[]).map((key) => <option key={key || "all"} value={key}>{key ? activityGroups[key] : "Tất cả hành động"}</option>)}
-      </select></label>
-      <label><span className="sr-label">Thời gian</span><select name="period" defaultValue={period}>
-        {(Object.keys(periods) as Period[]).map((key) => <option key={key || "all"} value={key}>{periods[key]}</option>)}
-      </select></label>
-      <button type="submit">Lọc</button>
-      {filtered && <Link className="sa-clear" href="/admin/security/staff-activity">Xóa bộ lọc</Link>}
-    </form>
-
-    <div className={`sa-layout${selected ? " has-detail" : ""}`}>
-      <section className="sa-table-card" aria-label="Danh sách thao tác">
-        {log.error ? <p className="security-note is-error" role="alert">Không tải được nhật ký. Cần chạy migration 202612140012_admin_activity_filters.sql.</p>
-          : rows.length === 0 ? <p className="security-empty">Chưa có thao tác nào{filtered ? " phù hợp" : ""}.</p>
-            : <div className="security-table-wrap"><table className="sa-table">
-              <thead><tr><th scope="col">Thời gian</th><th scope="col">Người thực hiện</th><th scope="col">Vai trò</th><th scope="col">Hành động</th><th scope="col">Đối tượng</th><th scope="col">Mức độ</th><th scope="col">IP</th><th scope="col" className="sa-col-view">Chi tiết</th></tr></thead>
+    <div className="sc-split" data-open={selected ? true : undefined}>
+      <section className="ui-card" aria-label="Danh sách thao tác">
+        <form className="al-tools al-tools-many al-tools-first" method="get" role="search">
+          <label className="ui-field al-search">Tìm kiếm<input className="ui-input" type="search" name="q" defaultValue={search} maxLength={80} placeholder="Người, cửa hàng, đối tượng, IP" /></label>
+          <label className="ui-field">Người thực hiện<select className="ui-select" name="actor" defaultValue={actor ?? ""}>
+            <option value="">Tất cả</option>
+            {actors.map((a) => <option key={a.actor_id} value={a.actor_id}>{a.display_name ?? a.email ?? "Tài khoản đã xóa"} ({a.actions.toLocaleString("vi-VN")})</option>)}
+          </select></label>
+          <label className="ui-field">Vai trò<select className="ui-select" name="role" defaultValue={role}>
+            <option value="">Tất cả</option>
+            {Object.entries(roleNames).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select></label>
+          <label className="ui-field">Loại thao tác<select className="ui-select" name="group" defaultValue={group}>
+            {(Object.keys(activityGroups) as ActivityGroup[]).map((key) => <option key={key || "all"} value={key}>{key ? activityGroups[key] : "Tất cả"}</option>)}
+          </select></label>
+          <label className="ui-field">Thời gian<select className="ui-select" name="period" defaultValue={period}>
+            {(Object.keys(periods) as Period[]).map((key) => <option key={key || "all"} value={key}>{periods[key]}</option>)}
+          </select></label>
+          <button className="ui-btn" type="submit">Lọc</button>
+          {filtered && <Link className="ui-link" href="/admin/security/staff-activity">Xóa bộ lọc</Link>}
+        </form>
+        {log.error ? <p className="ui-alert ui-alert-danger" role="alert">Không tải được nhật ký. Cần chạy migration 202612140012_admin_activity_filters.sql.</p>
+          : rows.length === 0 ? <div className="ui-empty"><b>Chưa có thao tác nào{filtered ? " phù hợp" : ""}</b></div>
+            : <div className="ui-table-wrap al-wrap"><table className="ui-table">
+              <thead><tr><th scope="col">Thời gian</th><th scope="col">Người thực hiện</th><th scope="col">Hành động</th><th scope="col">Đối tượng</th><th scope="col" className="sc-extra">Mức độ</th><th scope="col" className="sc-extra">IP</th><th scope="col"><span className="sr-only">Chi tiết</span></th></tr></thead>
               <tbody>{rows.map((row) => {
                 const tone = actionTone(row.action);
                 const link = targetHref(row);
                 const name = personName(row);
                 const at = new Date(row.occurred_at);
                 return <tr key={row.id} aria-current={selected?.id === row.id ? "true" : undefined}>
-                  <td className="sa-time"><time dateTime={row.occurred_at}>{dateFormat.format(at)}<small>{timeFormat.format(at)}</small></time></td>
-                  <td><div className="sa-person"><AccountAvatar className={`sa-avatar tone-${avatarTone(row.actor_id)}`} initial={initial(name)} url={avatars.get(row.actor_id ?? "") ?? null} />
-                    <span>{row.actor_id ? <Link href={href({ actor: row.actor_id, page: 1, view: null })}>{name}</Link> : name}{row.actor_name && <small>{row.actor_email}</small>}</span></div></td>
-                  <td>{row.actor_role ? <span className={`sa-role role-${row.actor_role}`}>{roleNames[row.actor_role] ?? row.actor_role}</span> : <span className="sa-role role-none">Không còn quyền</span>}</td>
-                  <td className="sa-action">{actionLabel(row.action)}</td>
-                  <td className="sa-target">{link ? <Link href={link}>{targetText(row)}</Link> : targetText(row)}</td>
-                  <td><span className={`sa-level ${tone}`}>{levelNames[tone]}</span></td>
-                  <td className="sa-ip">{row.ip ?? "—"}</td>
-                  <td className="sa-col-view"><Link className="sa-view" href={href({ view: row.id })} aria-label={`Xem chi tiết: ${actionLabel(row.action)}`} scroll={false}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></Link></td>
+                  <td className="al-nowrap"><time dateTime={row.occurred_at}>{timeFormat.format(at)}<small>{dateFormat.format(at)}</small></time></td>
+                  <td><div className="al-who"><AccountAvatar className="ui-avatar" initial={initial(name)} url={avatars.get(row.actor_id ?? "") ?? null} />
+                    <div>{row.actor_id ? <Link href={href({ actor: row.actor_id, page: 1, view: null })} title={row.actor_email ?? undefined}>{name}</Link> : name}<small>{row.actor_role ? roleNames[row.actor_role] ?? row.actor_role : "Không còn quyền"}</small></div></div></td>
+                  <td className="sc-any">{actionLabel(row.action)}</td>
+                  <td className="sc-any">{link ? <Link className="al-store" href={link} title={targetText(row)}>{targetText(row)}</Link> : targetText(row)}</td>
+                  <td className="sc-extra"><span className={`ui-badge${levelBadges[tone]}`}>{levelNames[tone]}</span></td>
+                  <td className="sc-extra sc-any">{row.ip ?? "—"}</td>
+                  <td className="al-end"><Link className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" href={href({ view: row.id })} aria-label={`Xem chi tiết: ${actionLabel(row.action)}`} title="Xem chi tiết" scroll={false}><SidebarIcon name="eye" /></Link></td>
                 </tr>;
               })}</tbody>
             </table></div>}
-        <footer className="sa-footer">
-          <span>{total ? `Hiển thị ${((page - 1) * pageSize + 1).toLocaleString("vi-VN")}–${Math.min(page * pageSize, total).toLocaleString("vi-VN")} trong tổng số ${total.toLocaleString("vi-VN")} bản ghi` : "0 bản ghi"}</span>
-          {pages > 1 && <nav className="sa-pages" aria-label="Phân trang">
-            {page > 1 ? <Link href={href({ page: page - 1, view: null })} aria-label="Trang trước">‹</Link> : <span aria-hidden="true">‹</span>}
-            {pageNumbers.map((n, index) => <span key={n} className="sa-page-group">{index > 0 && n - pageNumbers[index - 1] > 1 && <span className="sa-gap">…</span>}
-              <Link href={href({ page: n, view: null })} aria-current={n === page ? "page" : undefined}>{n.toLocaleString("vi-VN")}</Link></span>)}
-            {page < pages ? <Link href={href({ page: page + 1, view: null })} aria-label="Trang sau">›</Link> : <span aria-hidden="true">›</span>}
-          </nav>}
-        </footer>
+        <Pager page={page} pages={pages} total={total} unit="thao tác" href={(next) => href({ page: next, view: null })} />
       </section>
 
-      {selected && <aside className="sa-detail" aria-labelledby="sa-detail-title">
-        <header><span className="sa-detail-icon" aria-hidden="true">i</span><h2 id="sa-detail-title">Chi tiết nhật ký</h2></header>
-        <div className="sa-detail-meta"><span className={`sa-level ${actionTone(selected.action)}`}>{levelNames[actionTone(selected.action)]}</span>
-          <time dateTime={selected.occurred_at}>{dateFormat.format(new Date(selected.occurred_at))} – {timeFormat.format(new Date(selected.occurred_at))}</time></div>
-        <div className="sa-detail-person"><AccountAvatar className={`sa-avatar is-large tone-${avatarTone(selected.actor_id)}`} initial={initial(personName(selected))} url={avatars.get(selected.actor_id ?? "") ?? null} />
-          <div><small>Người thực hiện</small><b>{personName(selected)}</b><span>{selected.actor_role ? roleNames[selected.actor_role] ?? selected.actor_role : "Không còn quyền"}{selected.actor_name && selected.actor_email ? ` · ${selected.actor_email}` : ""}</span></div></div>
-        <dl className="sa-detail-list">
+      {selected && <aside className="ui-card sc-detail" aria-labelledby="sa-detail-title">
+        <header className="ui-card-head"><h2 id="sa-detail-title">Chi tiết thao tác</h2>
+          <Link className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" href={href({ view: null })} scroll={false} aria-label="Đóng chi tiết"><SidebarIcon name="close" /></Link></header>
+        <div className="al-who"><AccountAvatar className="ui-avatar" initial={initial(personName(selected))} url={avatars.get(selected.actor_id ?? "") ?? null} />
+          <div><b>{personName(selected)}</b><small>{selected.actor_role ? roleNames[selected.actor_role] ?? selected.actor_role : "Không còn quyền"}</small>{selected.actor_name && selected.actor_email && <small>{selected.actor_email}</small>}</div></div>
+        <dl className="al-fields">
           <div><dt>Hành động</dt><dd>{actionLabel(selected.action)}</dd></div>
-          <div><dt>Đối tượng</dt><dd>{targetHref(selected) ? <Link href={targetHref(selected)!}>{targetText(selected)}</Link> : targetText(selected)}{selected.store_name && selected.target_label && selected.target_label !== selected.store_name && <small>{selected.target_label}</small>}</dd></div>
-          <div><dt>Địa chỉ IP</dt><dd className="sa-mono">{selected.ip ?? "Không ghi nhận"}</dd></div>
+          <div><dt>Mức độ</dt><dd><span className={`ui-badge${levelBadges[actionTone(selected.action)]}`}>{levelNames[actionTone(selected.action)]}</span></dd></div>
+          <div><dt>Thời gian</dt><dd><time dateTime={selected.occurred_at}>{timeFormat.format(new Date(selected.occurred_at))} {dateFormat.format(new Date(selected.occurred_at))}</time></dd></div>
+          <div><dt>Đối tượng</dt><dd>{targetHref(selected) ? <Link className="ui-link" href={targetHref(selected)!}>{targetText(selected)}</Link> : targetText(selected)}{selected.store_name && selected.target_label && selected.target_label !== selected.store_name && <>, {selected.target_label}</>}</dd></div>
+          <div><dt>Địa chỉ IP</dt><dd>{selected.ip ?? "Không ghi nhận"}</dd></div>
           <div><dt>Thiết bị</dt><dd>{selected.user_agent ? deviceLabel(selected.user_agent) : "Không ghi nhận"}</dd></div>
         </dl>
-        {detailLines(selected.detail).length > 0 && <section className="sa-detail-extra"><h3>Thông tin bổ sung</h3>
-          <dl>{detailLines(selected.detail).map((line) => <div key={line.label}><dt>{line.label}</dt><dd>{line.value}</dd></div>)}</dl></section>}
-        <section className="sa-detail-extra"><h3>Kỹ thuật</h3><dl>
-          <div><dt>Mã nhật ký</dt><dd className="sa-mono">#{selected.id}</dd></div>
-          <div><dt>Mã hành động</dt><dd className="sa-mono">{selected.action}</dd></div>
-          {selected.target_id && <div><dt>Mã đối tượng</dt><dd className="sa-mono">{selected.target_id}</dd></div>}
-          {selected.user_agent && <div><dt>Trình duyệt</dt><dd className="sa-mono sa-wrap">{selected.user_agent}</dd></div>}
-        </dl></section>
-        <Link className="sa-detail-close" href={href({ view: null })} scroll={false}>Đóng</Link>
+        {detailLines(selected.detail).length > 0 && <><h3 className="al-sub">Thông tin bổ sung</h3>
+          <dl className="al-fields">{detailLines(selected.detail).map((line) => <div key={line.label}><dt>{line.label}</dt><dd>{line.value}</dd></div>)}</dl></>}
+        <h3 className="al-sub">Kỹ thuật</h3>
+        <dl className="al-fields">
+          <div><dt>Mã nhật ký</dt><dd>#{selected.id}</dd></div>
+          <div><dt>Mã hành động</dt><dd>{selected.action}</dd></div>
+          {selected.target_id && <div><dt>Mã đối tượng</dt><dd>{selected.target_id}</dd></div>}
+          {selected.user_agent && <div><dt>Trình duyệt</dt><dd>{selected.user_agent}</dd></div>}
+        </dl>
       </aside>}
     </div>
   </main>;

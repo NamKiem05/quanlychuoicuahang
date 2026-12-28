@@ -5,6 +5,7 @@ import { requirePlatformAdminAccess } from "@/lib/platform-account";
 import { platformPermissions, type PlatformPermission } from "@/lib/platform-permissions";
 import Toast from "@/components/ui/toast";
 import GrantAdminForm from "../admins/grant-admin-form";
+import "../admin-list.css";
 import "./roles.css";
 
 export const metadata = { title: "Vai trò và phân quyền | Quản trị" };
@@ -41,39 +42,32 @@ export default async function PlatformRolesPage({ searchParams }: { searchParams
   const message = query.message && Object.hasOwn(messages, query.message) ? messages[query.message] : undefined;
   const permissionKeys = Object.keys(platformPermissions) as PlatformPermission[];
 
-  return <main className="admin-content roles-page">
-    <header className="roles-heading">
+  return <main className="admin-content ui-page">
+    <header className="ui-page-head">
       <div>
-        <div className="dashboard-kicker">NHÂN VIÊN & PHÂN QUYỀN</div>
-        <h1 className="admin-page-title">Vai trò và phân quyền</h1>
-        <p>Mỗi nhân viên có một vai trò; vai trò quyết định các trang và thao tác nhân viên được dùng.</p>
+        <h1>Vai trò và phân quyền</h1>
+        <p className="ui-page-meta">Mỗi nhân viên có một vai trò; vai trò quyết định các trang và thao tác được dùng. Giao vai trò trong hồ sơ từng nhân viên.</p>
       </div>
-      <Link className="roles-secondary" href="/admin/admins">Quản lý nhân viên →</Link>
+      <div className="ui-page-actions"><Link className="ui-btn" href="/admin/admins">Quản lý nhân viên</Link></div>
     </header>
     <Toast message={message?.text} variant={message?.variant} />
 
-    <div className="roles-steps">
-      <div><b>1</b><p><strong>Mời nhân viên</strong>Gửi lời mời qua email tại Quản lý nhân viên; nhân viên tự đặt mật khẩu.</p></div>
-      <div><b>2</b><p><strong>Giao vai trò</strong>Mở hồ sơ nhân viên, chọn vai trò ở mục Vai trò & quyền.</p></div>
-      <div><b>3</b><p><strong>Nhân viên đăng nhập</strong>Chỉ thấy menu và trang của vai trò; mọi thao tác được kiểm tra lại ở máy chủ.</p></div>
-    </div>
-
-    <section className="roles-panel" aria-labelledby="roles-matrix-title">
-      <div className="roles-panel-heading"><div><h2 id="roles-matrix-title">Bảng quyền</h2><p>Quyền cố định theo vai trò. Quản trị viên cấp cao (admin toàn nền tảng) có mọi quyền, kể cả quản lý nhân viên.</p></div></div>
-      {matrix.error ? <p className="roles-empty" role="alert">{matrix.error.code === "PGRST202" ? "Cần chạy migration 202612040004_platform_role_permissions.sql để áp dụng quyền theo vai trò." : "Chưa tải được bảng quyền."}</p>
-        : <div className="roles-table-wrap"><table className="roles-matrix">
-          <thead><tr><th scope="col">Quyền</th>{roles.map((r) => <th scope="col" key={r.code}><span>{r.display_name}</span><small>{counts.get(r.code) ?? 0} nhân viên</small></th>)}</tr></thead>
+    <section className="ui-card" aria-labelledby="roles-matrix-title">
+      <header className="ui-card-head"><div><h2 id="roles-matrix-title">Bảng quyền</h2><p>Quyền cố định theo vai trò và được kiểm tra lại ở máy chủ. Quản trị viên cấp cao có mọi quyền, kể cả quản lý nhân viên.</p></div></header>
+      {matrix.error ? <p className="ui-alert ui-alert-danger" role="alert">{matrix.error.code === "PGRST202" ? "Cần chạy migration 202612040004_platform_role_permissions.sql để áp dụng quyền theo vai trò." : "Chưa tải được bảng quyền."}</p>
+        : <div className="ui-table-wrap al-wrap"><table className="ui-table roles-matrix">
+          <thead><tr><th scope="col">Quyền</th>{roles.map((r) => <th scope="col" key={r.code}>{r.display_name}<small>{counts.get(r.code) ?? 0} nhân viên</small></th>)}</tr></thead>
           <tbody>{permissionKeys.map((key) => <tr key={key}>
-            <th scope="row"><b>{platformPermissions[key].label}</b><small>{platformPermissions[key].detail}</small></th>
-            {roles.map((r) => <td key={r.code}>{permissionsByRole.get(r.code)?.has(key) ? <span className="roles-yes" aria-label="Có">✓</span> : <span className="roles-no" aria-label="Không">–</span>}</td>)}
+            <td><b>{platformPermissions[key].label}</b><small>{platformPermissions[key].detail}</small></td>
+            {roles.map((r) => <td key={r.code}>{permissionsByRole.get(r.code)?.has(key) ? <span className="roles-yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg><span className="sr-only">Có</span></span> : <span className="sr-only">Không</span>}</td>)}
           </tr>)}
-            <tr className="roles-admin-only"><th scope="row"><b>Tổng quan, nhân viên & phân quyền</b><small>Dashboard tiền toàn nền tảng, xóa cửa hàng, giám sát bảo mật</small></th><td colSpan={roles.length}>Chỉ quản trị viên cấp cao</td></tr>
+            <tr><td><b>Tổng quan, nhân viên và phân quyền</b><small>Dashboard tiền toàn nền tảng, xóa cửa hàng, giám sát bảo mật</small></td><td colSpan={roles.length} className="al-muted">Chỉ quản trị viên cấp cao</td></tr>
           </tbody>
         </table></div>}
     </section>
 
-    <section className="roles-panel roles-grant" aria-labelledby="roles-grant-title">
-      <div className="roles-panel-heading"><div><h2 id="roles-grant-title">Cấp quyền quản trị viên cấp cao</h2><p>Toàn quyền khu vực quản trị, kể cả quản lý nhân viên và tiền. Chỉ cấp cho người thật sự cần; nhân viên đang có vai trò giới hạn phải được gỡ vai trò trước.</p></div></div>
+    <section className="ui-card" aria-labelledby="roles-grant-title">
+      <header className="ui-card-head"><div><h2 id="roles-grant-title">Cấp quyền quản trị viên cấp cao</h2><p>Toàn quyền khu vực quản trị, kể cả quản lý nhân viên và tiền. Chỉ cấp cho người thật sự cần; nhân viên đang có vai trò giới hạn phải được gỡ vai trò trước.</p></div></header>
       <GrantAdminForm />
     </section>
   </main>;

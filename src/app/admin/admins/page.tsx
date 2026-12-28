@@ -6,11 +6,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformAdminAccess } from "@/lib/platform-account";
 import RevokeAdminForm from "./revoke-admin-form";
-import { InviteAdminForm, InvitationActions } from "./invitation-forms";
+import { InviteAdminButton, InvitationActions } from "./invitation-forms";
+import RowMenu from "../row-menu";
+import StatCard from "@/components/ui/stat-card";
 import Link from "next/link";
 import type { AuthUser } from "@supabase/supabase-js";
 import { staffRoleLabels } from "@/lib/platform-staff-role";
-import "./admin-staff.css";
+import "../admin-list.css";
 import AccountAvatar from "@/components/ui/account-avatar";
 import { accountAvatarUrl } from "@/lib/avatar/url";
 
@@ -49,7 +51,7 @@ export default async function AdminManagementPage({ searchParams }: PageProps<"/
   try {
     adminClient = createAdminClient();
   } catch {
-    return <div className="admin-content"><h1 className="admin-page-title">Quản trị viên</h1><p className="admin-error" role="alert">Chưa cấu hình quyền truy cập quản trị Supabase ở phía máy chủ.</p></div>;
+    return <div className="admin-content ui-page"><header className="ui-page-head"><h1>Quản lý nhân viên</h1></header><p className="ui-alert ui-alert-danger" role="alert">Chưa cấu hình quyền truy cập quản trị Supabase ở phía máy chủ.</p></div>;
   }
 
   const { data: adminRows, error } = await adminClient
@@ -102,74 +104,43 @@ export default async function AdminManagementPage({ searchParams }: PageProps<"/
   };
 
   return (
-    <div className="admin-content admin-staff-page">
-      <header className="staff-head">
+    <div className="admin-content ui-page">
+      <header className="ui-page-head">
         <div>
-          <span className="staff-kicker">Quản lý nền tảng · Nhân sự</span>
           <h1>Quản lý nhân viên</h1>
-          <p>Mời nhân viên, theo dõi trạng thái tài khoản và vai trò của từng người.</p>
+          <p className="ui-page-meta">Mời nhân viên GrowDesk, theo dõi trạng thái tài khoản và vai trò của từng người.</p>
         </div>
-        <div className="staff-head-actions">
-          <Link className="staff-button is-ghost" href="/admin/roles">Vai trò &amp; phân quyền</Link>
-          <a className="staff-button" href="#invite-admin">+ Mời nhân viên</a>
+        <div className="ui-page-actions">
+          <Link className="ui-btn" href="/admin/roles">Vai trò và phân quyền</Link>
+          <InviteAdminButton />
         </div>
       </header>
       <Toast message={message} variant={toastVariantForMessage(messageKey)} />
-      {error && <p className="admin-error" role="alert">Không tải được danh sách quyền quản trị. Kiểm tra cấu hình Supabase.</p>}
-      {usersUnavailable && <p className="admin-error" role="alert">Một số tài khoản không tải được thông tin đăng nhập hoặc trạng thái; kết quả lọc có thể chưa đầy đủ.</p>}
-      {scopedResult.error && <p className="admin-error" role="alert">Chưa tải được vai trò của nhân viên. Kiểm tra migration 202612040004_platform_role_permissions.sql.</p>}
+      {error && <p className="ui-alert ui-alert-danger" role="alert">Không tải được danh sách quyền quản trị. Kiểm tra cấu hình Supabase.</p>}
+      {usersUnavailable && <p className="ui-alert ui-alert-danger" role="alert">Một số tài khoản không tải được thông tin đăng nhập hoặc trạng thái; kết quả lọc có thể chưa đầy đủ.</p>}
+      {scopedResult.error && <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được vai trò của nhân viên. Kiểm tra migration 202612040004_platform_role_permissions.sql.</p>}
 
-      <section className="staff-stats" aria-label="Thống kê nhân viên">
-        <div><span className="staff-stat-icon" aria-hidden="true">♙</span><p>Tổng nhân viên<strong>{statsAvailable ? staff.length : "—"}</strong><small>Tài khoản nhân sự</small></p></div>
-        <div><span className="staff-stat-icon is-green" aria-hidden="true">✓</span><p>Đã cấp quyền<strong>{statsAvailable ? permissionCount : "—"}</strong><small>Có vai trò hoặc toàn quyền</small></p></div>
-        <div><span className="staff-stat-icon is-gold" aria-hidden="true">◷</span><p>Chưa cấp quyền<strong>{statsAvailable ? staff.length - permissionCount : "—"}</strong><small>{pendingInvites ? `${pendingInvites} lời mời đang chờ` : "Cần giao vai trò"}</small></p></div>
-        <div><span className="staff-stat-icon is-red" aria-hidden="true">⊘</span><p>Đã khóa<strong>{statsAvailable ? lockedCount : "—"}</strong><small>Không đăng nhập được</small></p></div>
+      <section className="ui-stats" aria-label="Thống kê nhân viên">
+        <StatCard label="Tổng nhân viên" value={statsAvailable ? staff.length : "—"} note="Tài khoản nhân sự" />
+        <StatCard label="Đã cấp quyền" value={statsAvailable ? permissionCount : "—"} note="Có vai trò hoặc toàn quyền" />
+        <StatCard label="Chưa cấp quyền" value={statsAvailable ? staff.length - permissionCount : "—"} tone={statsAvailable && staff.length > permissionCount ? "warning" : undefined} note={pendingInvites ? `${pendingInvites} lời mời đang chờ` : "Cần giao vai trò"} />
+        <StatCard label="Đã khóa" value={statsAvailable ? lockedCount : "—"} note="Không đăng nhập được" />
       </section>
 
-      <div className="staff-top-grid">
-        <section id="invite-admin" className="staff-card staff-invite-card">
-          <div className="staff-card-head"><div><h2>Mời nhân viên qua email</h2><p>Dùng email riêng của nhân viên, không dùng email của tài khoản cửa hàng.</p></div></div>
-          <InviteAdminForm />
-          <ol className="staff-steps">
-            <li><b>1</b><span><strong>Gửi lời mời</strong>Hiệu lực trong 7 ngày</span></li>
-            <li><b>2</b><span><strong>Nhân viên chấp nhận</strong>Tự đặt mật khẩu qua email</span></li>
-            <li><b>3</b><span><strong>Giao vai trò</strong>Trong hồ sơ nhân viên</span></li>
-          </ol>
-        </section>
-        <section className="staff-card staff-invitations" aria-label="Lời mời gần đây">
-          <div className="staff-card-head"><div><h2>Lời mời gần đây</h2><p>50 lời mời mới nhất.</p></div>{pendingInvites > 0 && <span className="staff-count">{pendingInvites} đang chờ</span>}</div>
-          {invitations.error ? <p className="admin-error" role="alert">Chưa tải được lời mời. Hãy chạy các migration 202611180030 và 202611180031.</p>
-            : invitationRows.length === 0 ? <div className="staff-empty is-small"><span aria-hidden="true">✉</span><b>Chưa có lời mời nào</b><p>Lời mời bạn gửi sẽ hiện ở đây.</p></div>
-            : <ul className="staff-invitation-list">{invitationRows.map((invitation) => {
-              const expired = invitation.status === "pending" && Date.parse(invitation.expires_at) <= Date.now();
-              const state = expired ? "expired" : invitation.status;
-              const label = ({ expired: "Đã hết hạn", pending: "Chờ chấp nhận", processing: "Đang xử lý", accepted: "Đã chấp nhận", revoked: "Đã hủy" } as Record<string, string>)[state] ?? invitation.status;
-              return <li key={invitation.id}>
-                <div className="staff-invitation-main"><strong>{invitation.email}</strong><small>{staffRoleLabels[invitation.staff_role_label] ?? "Chưa chọn vai trò"} · Hết hạn {dateVN(invitation.expires_at)}</small></div>
-                <span className={`staff-pill is-${state}`}>{label}</span>
-                {invitation.status === "pending" && <InvitationActions id={invitation.id} expired={expired} />}
-              </li>;
-            })}</ul>}
-        </section>
-      </div>
-
-      <section className="staff-card staff-list-card">
-        <div className="staff-card-head"><div><h2>Danh sách nhân viên</h2><p>Tài khoản nhân viên được quản lý tách biệt với tài khoản cửa hàng.</p></div><span className="staff-count">{filteredRows.length} / {staff.length} nhân viên</span></div>
-        <div className="staff-toolbar">
-          <form className="staff-search" method="get" role="search">
-            {status && <input type="hidden" name="status" value={status} />}
-            <span aria-hidden="true">⌕</span>
-            <input type="search" name="q" maxLength={100} defaultValue={search} placeholder="Tìm theo tên, email hoặc số điện thoại..." aria-label="Tìm nhân viên" />
-            <button type="submit">Tìm</button>
-          </form>
-          <nav className="staff-tabs" aria-label="Lọc theo trạng thái">
-            {filterLinks.map(([value, label]) => <Link key={value} href={filterHref(value)} className={status === value ? "is-active" : ""} aria-current={status === value ? "page" : undefined}>{label}</Link>)}
-          </nav>
-          {(search || status) && <Link className="staff-clear" href="/admin/admins">Xóa lọc</Link>}
-        </div>
-        {error ? null : filteredRows.length ? <div className="staff-table" role="list">
-          <div className="staff-table-head" aria-hidden="true"><span>Nhân viên</span><span>Vai trò</span><span>Trạng thái</span><span>Cấp quyền</span><span /></div>
-          {filteredRows.map((user) => {
+      <section className="ui-card" aria-labelledby="staff-list-title">
+        <header className="ui-card-head"><div><h2 id="staff-list-title">Danh sách nhân viên</h2><p>Tài khoản nhân viên được quản lý tách biệt với tài khoản cửa hàng.</p></div><span>{filteredRows.length}/{staff.length} nhân viên</span></header>
+        <nav className="ui-segmented" aria-label="Lọc theo trạng thái">
+          {filterLinks.map(([value, label]) => <Link key={value} href={filterHref(value)} aria-current={status === value ? "page" : undefined}>{label}</Link>)}
+        </nav>
+        <form className="al-tools" method="get" role="search">
+          {status && <input type="hidden" name="status" value={status} />}
+          <label className="ui-field al-search">Tìm nhân viên<input className="ui-input" type="search" name="q" maxLength={100} defaultValue={search} placeholder="Tên, email hoặc số điện thoại" /></label>
+          <button className="ui-btn" type="submit">Tìm</button>
+          {(search || status) && <Link className="ui-link" href="/admin/admins">Xóa bộ lọc</Link>}
+        </form>
+        {error ? null : filteredRows.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+          <thead><tr><th scope="col">Nhân viên</th><th scope="col">Số điện thoại</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col">Cấp quyền</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr></thead>
+          <tbody>{filteredRows.map((user) => {
             const profile = profilesById.get(user.id);
             const email = user.email || user.phone || "Tài khoản không có email";
             const name = profile?.display_name || user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || email;
@@ -178,34 +149,44 @@ export default async function AdminManagementPage({ searchParams }: PageProps<"/
             const grantedAt = adminRoles.get(user.id) ?? scoped?.grantedAt;
             const suspended = isSuspended(user.banned_until);
             const invitedRole = staffRoleLabels[String(user.app_metadata?.staff_role_label ?? "")];
-            const roleClass = hasFullAccess ? "is-full" : scoped ? `is-${scoped.code.replace("_admin", "")}` : "is-none";
-            const roleLabel = hasFullAccess ? "Admin toàn quyền" : scoped ? staffRoleLabels[scoped.code] ?? scoped.code : scopedResult.error ? "Chưa xác định" : "Chưa có vai trò";
-            return (
-              <article className="staff-row" role="listitem" key={user.id}>
-                <div className="staff-person">
-                  <AccountAvatar className="staff-avatar" initial={String(name).trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"} url={accountAvatarUrl(profile?.avatar_path, user.user_metadata)} />
-                  <div><Link href={`/admin/admins/${user.id}`}>{name}</Link><small>{email}</small><small>{profile?.phone || user.phone || "Chưa có số điện thoại"}</small></div>
-                </div>
-                <div className="staff-cell" data-label="Vai trò"><span className={`staff-role ${roleClass}`}>{roleLabel}</span>{!hasFullAccess && !scoped && invitedRole && <small className="staff-hint">Mời với vai trò {invitedRole}</small>}</div>
-                <div className="staff-cell" data-label="Trạng thái">
-                  <span className={`staff-pill ${suspended ? "is-locked" : "is-accepted"}`}>{suspended ? "Đã khóa" : "Hoạt động"}</span>
-                  {!user.email_confirmed_at && <span className="staff-pill is-processing">Email chưa xác minh</span>}
-                  {!twoFactor.error && (hasFullAccess || scoped) && (hasTwoFactor.get(user.id)
-                    ? <span className="staff-pill is-accepted" title="Đăng nhập bằng mật khẩu và mã 6 số">2 lớp: đã bật</span>
-                    : <span className="staff-pill is-processing" title="Lần đăng nhập tới sẽ bắt thiết lập ứng dụng xác thực">2 lớp: chưa thiết lập</span>)}
-                </div>
-                <div className="staff-cell" data-label="Cấp quyền"><span className="staff-date">{grantedAt ? dateVN(grantedAt) : "—"}</span></div>
-                <div className="staff-row-actions">
-                  <Link href={`/admin/admins/${user.id}`}>{hasFullAccess ? "Chi tiết" : "Giao vai trò"} →</Link>
-                  {hasFullAccess && <RevokeAdminForm userId={user.id} email={email} />}
-                </div>
-              </article>
-            );
-          })}
-        </div> : <div className="staff-empty"><span aria-hidden="true">♜</span><b>{staff.length ? "Không tìm thấy nhân viên phù hợp" : "Chưa có nhân viên"}</b><p>{staff.length ? "Hãy thay đổi bộ lọc và thử lại." : "Gửi lời mời để thêm nhân viên."}</p></div>}
+            const roleLabel = hasFullAccess ? "Toàn quyền" : scoped ? staffRoleLabels[scoped.code] ?? scoped.code : scopedResult.error ? "Chưa xác định" : "Chưa có vai trò";
+            const phone = profile?.phone || user.phone;
+            return <tr key={user.id}>
+              <td><div className="al-who">
+                <AccountAvatar className="ui-avatar" initial={String(name).trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"} url={accountAvatarUrl(profile?.avatar_path, user.user_metadata)} />
+                <div><Link href={`/admin/admins/${user.id}`}>{name}</Link><small>{email}</small></div>
+              </div></td>
+              <td className="al-nowrap">{phone || <span className="al-muted">Chưa cập nhật</span>}</td>
+              <td><span className={`ui-badge${hasFullAccess ? " ui-badge-info" : scoped ? "" : " ui-badge-warning"}`}>{roleLabel}</span>{!hasFullAccess && !scoped && invitedRole && <small>Mời với vai trò {invitedRole}</small>}</td>
+              <td><div className="al-badges">
+                <span className={`ui-badge ${suspended ? "ui-badge-danger" : "ui-badge-success"}`}>{suspended ? "Đã khóa" : "Hoạt động"}</span>
+                {!user.email_confirmed_at && <span className="ui-badge ui-badge-warning">Email chưa xác minh</span>}
+                {!twoFactor.error && (hasFullAccess || scoped) && !hasTwoFactor.get(user.id) && <span className="ui-badge ui-badge-warning" title="Lần đăng nhập tới sẽ bắt thiết lập ứng dụng xác thực">Chưa bật 2 lớp</span>}
+              </div>{!twoFactor.error && (hasFullAccess || scoped) && hasTwoFactor.get(user.id) && <small title="Đăng nhập bằng mật khẩu và mã 6 số">Đã bật 2 lớp</small>}</td>
+              <td className="al-nowrap">{grantedAt ? dateVN(grantedAt) : <span className="al-muted">—</span>}</td>
+              <td className="al-end"><Link className="ui-btn ui-btn-sm" href={`/admin/admins/${user.id}`}>{hasFullAccess ? "Chi tiết" : "Giao vai trò"}</Link>{hasFullAccess && <RowMenu label={`Thao tác khác với ${name}`}><RevokeAdminForm userId={user.id} email={email} className="is-danger" /></RowMenu>}</td>
+            </tr>;
+          })}</tbody>
+        </table></div> : <div className="ui-empty"><b>{staff.length ? "Không tìm thấy nhân viên phù hợp" : "Chưa có nhân viên"}</b><p>{staff.length ? "Thử từ khóa khác hoặc xóa bộ lọc." : "Bấm Mời nhân viên để gửi lời mời đầu tiên."}</p></div>}
       </section>
 
-      <p className="staff-footnote">Để tránh khóa mình khỏi hệ thống, bạn không thể tự thu hồi quyền của chính mình hoặc thu hồi quyền của quản trị viên cuối cùng.</p>
+      <section className="ui-card" aria-labelledby="invitations-title">
+        <header className="ui-card-head"><div><h2 id="invitations-title">Lời mời gần đây</h2><p>50 lời mời mới nhất.</p></div>{pendingInvites > 0 && <span>{pendingInvites} đang chờ</span>}</header>
+        {invitations.error ? <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được lời mời. Hãy chạy các migration 202611180030 và 202611180031.</p>
+          : invitationRows.length === 0 ? <div className="ui-empty"><b>Chưa có lời mời nào</b><p>Lời mời bạn gửi sẽ hiện ở đây.</p></div>
+          : <ul className="al-rows">{invitationRows.map((invitation) => {
+            const expired = invitation.status === "pending" && Date.parse(invitation.expires_at) <= Date.now();
+            const state = expired ? "expired" : invitation.status;
+            const label = ({ expired: "Đã hết hạn", pending: "Chờ chấp nhận", processing: "Đang xử lý", accepted: "Đã chấp nhận", revoked: "Đã hủy" } as Record<string, string>)[state] ?? invitation.status;
+            const tone = ({ pending: " ui-badge-info", processing: " ui-badge-info", accepted: " ui-badge-success" } as Record<string, string>)[state] ?? "";
+            return <li key={invitation.id}>
+              <div><b>{invitation.email}</b><small>{staffRoleLabels[invitation.staff_role_label] ?? "Chưa chọn vai trò"}, {expired ? "hết hạn" : "hạn"} {dateVN(invitation.expires_at)}</small></div>
+              <div><span className={`ui-badge${tone}`}>{label}</span>{invitation.status === "pending" && <InvitationActions id={invitation.id} email={invitation.email} expired={expired} />}</div>
+            </li>;
+          })}</ul>}
+      </section>
+
+      <p className="ui-note">Để tránh khóa mình khỏi hệ thống, bạn không thể tự thu hồi quyền của chính mình hoặc thu hồi quyền của quản trị viên cuối cùng.</p>
     </div>
   );
 }

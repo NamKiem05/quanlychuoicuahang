@@ -5,6 +5,8 @@ import { requirePlatformPermission } from "@/lib/platform-account";
 import { deviceLabel } from "@/lib/security/device";
 import Toast from "@/components/ui/toast";
 import { endSession } from "./actions";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
+import "../../admin-list.css";
 import "../security.css";
 
 export const metadata = { title: "Phiên đăng nhập | Quản trị" };
@@ -39,32 +41,32 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
   const message = query.message ? messages[query.message] : undefined;
   const tab = (value: string, label: string) => <Link href={`/admin/security/sessions${value ? `?who=${value}` : ""}`} aria-current={who === value ? "true" : undefined}>{label}</Link>;
 
-  return <main className="admin-content security-page">
+  return <main className="admin-content ui-page">
     <Toast message={message?.text} variant={message?.variant} />
-    <header className="security-heading">
+    <header className="ui-page-head">
       <div>
-        <div className="dashboard-kicker">HỆ THỐNG / BẢO MẬT / PHIÊN ĐĂNG NHẬP</div>
-        <h1 className="admin-page-title">Phiên đăng nhập</h1>
-        <p>Những thiết bị đang đăng nhập GrowDesk. Thấy phiên lạ thì đăng xuất phiên đó, rồi khóa hoặc đổi mật khẩu tài khoản.</p>
+        <h1>Phiên đăng nhập</h1>
+        <p className="ui-page-meta">Những thiết bị đang đăng nhập GrowDesk. Thấy phiên lạ thì đăng xuất phiên đó, rồi khóa hoặc đổi mật khẩu tài khoản.</p>
       </div>
-      <Link className="security-secondary" href="/admin/security/login-log">Nhật ký đăng nhập →</Link>
+      <div className="ui-page-actions"><Link className="ui-btn" href="/admin/security/login-log">Nhật ký đăng nhập</Link></div>
     </header>
-    <section className="security-panel" aria-labelledby="sessions-title">
-      <header><div><h2 id="sessions-title">Đang mở</h2><p>{error ? "Không tải được danh sách phiên." : `${rows.length.toLocaleString("vi-VN")} phiên · hoạt động gần nhất ở trên.`}</p></div></header>
-      <nav className="security-tabs" aria-label="Lọc theo loại tài khoản">{tab("", "Tất cả")}{tab("staff", "Quản trị")}{tab("stores", "Cửa hàng và khách")}</nav>
-      {error ? <p className="security-note is-error" role="alert">Không tải được danh sách phiên. Cần chạy migration 202612140006_security_phase1.sql.</p>
-        : rows.length === 0 ? <p className="security-empty">Không có phiên nào.</p>
-          : <div className="security-table-wrap"><table className="security-table">
-            <thead><tr><th scope="col">Tài khoản</th><th scope="col">Thiết bị</th><th scope="col">IP</th><th scope="col">Đăng nhập lúc</th><th scope="col">Hoạt động</th><th scope="col">2 lớp</th><th scope="col" aria-label="Thao tác" /></tr></thead>
+    <section className="ui-card" aria-labelledby="sessions-title">
+      <header className="ui-card-head"><div><h2 id="sessions-title">Đang mở</h2><p>{error ? "Không tải được danh sách phiên." : `${rows.length.toLocaleString("vi-VN")} phiên, hoạt động gần nhất ở trên.`}</p></div></header>
+      <nav className="ui-segmented sc-filter" aria-label="Lọc theo loại tài khoản">{tab("", "Tất cả")}{tab("staff", "Quản trị")}{tab("stores", "Cửa hàng và khách")}</nav>
+      {error ? <p className="ui-alert ui-alert-danger" role="alert">Không tải được danh sách phiên. Cần chạy migration 202612140006_security_phase1.sql.</p>
+        : rows.length === 0 ? <div className="ui-empty"><b>Không có phiên nào</b></div>
+          : <div className="ui-table-wrap al-wrap"><table className="ui-table">
+            <thead><tr><th scope="col">Tài khoản</th><th scope="col">Thiết bị</th><th scope="col">IP</th><th scope="col">Đăng nhập lúc</th><th scope="col">Hoạt động</th><th scope="col">2 lớp</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr></thead>
             <tbody>{rows.map((row) => <tr key={row.session_id}>
-              <td><Link href={row.is_staff ? "/admin/admins" : `/admin/accounts/${row.user_id}`}><b>{row.display_name || row.email || "Tài khoản"}</b></Link><small>{row.email}{row.is_staff ? " · Quản trị" : ""}</small></td>
-              <td>{deviceLabel(row.user_agent)}</td>
-              <td><code>{row.ip ?? "—"}</code></td>
-              <td>{clock.format(new Date(row.created_at))}</td>
-              <td>{ago(row.last_active_at)}</td>
-              <td>{row.aal === "aal2" ? <span className="security-pill is-good">Đã nhập mã</span> : <span className="security-pill">Mật khẩu</span>}</td>
-              <td className="security-actions">{row.is_current ? <span className="security-pill is-current">Phiên của bạn</span>
-                : <form action={endSession}><input type="hidden" name="session_id" value={row.session_id} /><button className="security-danger" type="submit">Đăng xuất</button></form>}</td>
+              <td><Link href={row.is_staff ? "/admin/admins" : `/admin/accounts/${row.user_id}`}><b>{row.display_name || row.email || "Tài khoản"}</b></Link><small>{row.email}{row.is_staff ? ", quản trị" : ""}</small></td>
+              <td className="al-nowrap">{deviceLabel(row.user_agent)}</td>
+              <td><code className="al-code">{row.ip ?? "—"}</code></td>
+              <td className="al-nowrap">{clock.format(new Date(row.created_at))}</td>
+              <td className="al-nowrap">{ago(row.last_active_at)}</td>
+              <td>{row.aal === "aal2" ? <span className="ui-badge ui-badge-success">Đã nhập mã</span> : <span className="ui-badge">Mật khẩu</span>}</td>
+              <td className="al-end">{row.is_current ? <span className="ui-badge ui-badge-info">Phiên của bạn</span>
+                : <form action={endSession}><input type="hidden" name="session_id" value={row.session_id} /><ConfirmSubmit className="ui-btn ui-btn-danger-quiet ui-btn-sm" danger confirmLabel="Đăng xuất phiên" label={`Đăng xuất phiên của ${row.display_name || row.email || "tài khoản"}`}
+                  message={`Đăng xuất phiên này? ${row.email ?? "Tài khoản"} trên ${deviceLabel(row.user_agent)} phải đăng nhập lại.`}>Đăng xuất</ConfirmSubmit></form>}</td>
             </tr>)}</tbody>
           </table></div>}
     </section>
