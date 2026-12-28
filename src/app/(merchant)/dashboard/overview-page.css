@@ -43,7 +43,7 @@
 
 /* KPI cards */
 /* Three order channels: name, what the state means to guests, switch. */
-.mo-channels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--mo-gap); margin-bottom: var(--mo-gap); }
+.mo-channels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--mo-gap); margin-bottom: var(--mo-gap); scroll-margin-top: 80px; }
 .mo-channel { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 0; padding: 14px 16px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .mo-channel h2 { margin: 0; color: #172d4d; font-size: 14.5px; font-weight: 700; }
 .mo-channel p { margin: 3px 0 0; color: #5e6e82; font-size: 12.5px; line-height: 1.45; }
@@ -57,7 +57,8 @@
 .mo-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mo-gap); margin-bottom: var(--mo-gap); }
 .mo-kpi { --tone: #1d5fd1; position: relative; display: grid; gap: 6px; min-width: 0; padding: 20px; overflow: hidden; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .mo-kpi.is-green { --tone: #17945f; }.mo-kpi.is-violet { --tone: #6a4fd3; }.mo-kpi.is-orange { --tone: #d9731a; }
-.mo-kpi > span { color: #5a6f8a; font-size: 13px; font-weight: 700; }
+.mo-kpi > span, .mo-kpi-top > span { color: #5a6f8a; font-size: 13px; font-weight: 700; }
+.mo-kpi-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-height: 20px; }
 .mo-kpi > strong { color: #172d4d; font-size: clamp(22px, 2.2vw, 28px); font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
 .mo-kpi > small { color: #5e6e82; font-size: 12.5px; }
 .mo-kpi > small a { color: var(--ui-link); font-weight: 600; }

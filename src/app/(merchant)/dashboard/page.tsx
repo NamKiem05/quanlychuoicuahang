@@ -10,14 +10,14 @@ import PlanUsage from "./plan-usage";
 import MerchantInsights, { type MerchantInsights as MerchantInsightsData } from "./merchant-insights";
 import PaymentSplitCard from "./payment-split-card";
 import type { PaymentSplit } from "@/lib/payment-split";
-import { loadOperationsOverview } from "./operations-overview";
+import { loadCostSeries, loadOperationsOverview } from "./operations-overview";
 import { getMerchantPlanStatus, getMerchantTrial, getStorePlanUsage } from "@/lib/merchant-billing";
 import PlanExpiryBanner, { planEndsWithin } from "./plan-expiry-banner";
 import StoreOnboarding from "./store-onboarding";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { dashboardMessages, formatPrice, orderStatusLabels, requireDashboardPage } from "./data";
 import Toast from "@/components/ui/toast";
-import { formatPercent, periodLabel, periodQuery, readPeriod } from "@/lib/finance";
+import { changeRatio, formatPercent, periodLabel, periodQuery, readPeriod } from "@/lib/finance";
 import PeriodRangeForm from "./period-range-form";
 import { orderUnit } from "./overview-period";
 import DailyOrdersChart from "./daily-orders-chart";
@@ -60,11 +60,29 @@ function Signed({ value }: { value: number }) {
   return <span className={value < 0 ? "mo-loss" : undefined}>{formatPrice(Math.round(value))}</span>;
 }
 
-/** A top stat card showing one money figure (revenue, cost, expenses, net profit) and a note. */
-function MoneyKpi({ tone, label, value, note, strong }: { tone: string; label: string; value: number; note: ReactNode; strong?: boolean }) {
+/**
+ * Change of a money card from the previous period. good says which direction helps the store: "up" for
+ * revenue and profit, "down" for expenses, "none" for cost of goods, which simply follows sales.
+ */
+function ChangeBadge({ value, previous, good }: { value: number; previous: number; good: "up" | "down" | "none" }) {
+  const change = changeRatio(value, previous);
+  const before = `Kỳ trước: ${formatPrice(Math.round(previous))}`;
+  if (change === null) return value === 0 ? null : <b className="mo-kpi-change" data-tone="neutral" title={before}>Mới</b>;
+  const tone = change === 0 || good === "none" ? "neutral" : (change > 0) === (good === "up") ? "positive" : "negative";
+  const text = Math.abs(change) > 9.99 ? "> 999%" : changeFormat.format(Math.abs(change)).replace("+", "");
+  return (
+    <b className="mo-kpi-change" data-tone={tone} title={before} role="img"
+      aria-label={`${change > 0 ? "Tăng" : change < 0 ? "Giảm" : "Thay đổi"} ${text} so với kỳ trước`}>
+      {change > 0 ? "▲ " : change < 0 ? "▼ " : ""}{text}
+    </b>
+  );
+}
+
+/** A top stat card showing one money figure (revenue, cost, expenses, net profit), its change and a note. */
+function MoneyKpi({ tone, label, value, previous, good, note, strong }: { tone: string; label: string; value: number; previous: number | undefined; good: "up" | "down" | "none"; note: ReactNode; strong?: boolean }) {
   return (
     <article className={`mo-kpi is-${tone}${strong ? " is-strong" : ""}`}>
-      <span>{label}</span>
+      <div className="mo-kpi-top"><span>{label}</span>{previous !== undefined && <ChangeBadge value={value} previous={previous} good={good} />}</div>
       <strong className={value < 0 ? "mo-loss" : undefined}>{formatPrice(Math.round(value))}</strong>
       <small>{note}</small>
     </article>
@@ -106,7 +124,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const revenueBlock = OverviewRevenue({
     supabase, storeId: store.id, query, path: "/dashboard",
     range: {
-      from: period.from, to: period.to, label, query: pageQuery,
+      from: period.from, to: period.to, label, query: pageQuery, costs: loadCostSeries,
       statuses: periodRequest.then((result) => result.error ? null : (result.data as PeriodOverview | null)?.statuses ?? null),
     },
     children: Promise.all([paymentSplitRequest, planUsageRequest]).then(([split, plan]) => (
@@ -246,10 +264,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       ) : (
         <>
           <section className="mo-kpis" aria-label="Tài chính trong kỳ">
-            <MoneyKpi tone="blue" label="Doanh thu" value={profit.figures.revenue} note={`${profit.figures.orders.toLocaleString("vi-VN")} đơn hợp lệ`} />
-            <MoneyKpi tone="violet" label="Giá vốn hàng bán" value={profit.figures.cost} note={<>Lợi nhuận gộp <Signed value={profit.figures.grossProfit} /></>} />
-            <MoneyKpi tone="orange" label="Chi phí vận hành" value={profit.figures.expenses} note={<Link href="/dashboard/finance/expenses">Ghi chi phí</Link>} />
-            <MoneyKpi tone="green" label="Lợi nhuận ròng" value={profit.figures.netProfit} strong note={<>Biên {formatPercent(profit.figures.netMargin)}</>} />
+            <MoneyKpi tone="blue" label="Doanh thu" value={profit.figures.revenue} previous={profit.previous?.revenue} good="up" note={`${profit.figures.orders.toLocaleString("vi-VN")} đơn hợp lệ`} />
+            <MoneyKpi tone="violet" label="Giá vốn hàng bán" value={profit.figures.cost} previous={profit.previous?.cost} good="none" note={<>Lợi nhuận gộp <Signed value={profit.figures.grossProfit} /></>} />
+            <MoneyKpi tone="orange" label="Chi phí vận hành" value={profit.figures.expenses} previous={profit.previous?.expenses} good="down" note={<Link href="/dashboard/finance/expenses">Ghi chi phí</Link>} />
+            <MoneyKpi tone="green" label="Lợi nhuận ròng" value={profit.figures.netProfit} previous={profit.previous?.netProfit} good="up" strong note={<>Biên {formatPercent(profit.figures.netMargin)}</>} />
           </section>
           {profit.uncosted > 0 && (
             <p className="mo-notice mo-kpis-notice">

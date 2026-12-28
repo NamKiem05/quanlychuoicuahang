@@ -231,7 +231,7 @@ html[data-theme="dark"] .admin-platform-shell .admin-error { border-color: #5a22
 html[data-theme="dark"] .admin-platform-shell .admin-orders-watch-group li small { color: #f0b37a !important; }
 
 /* Revenue chart (shared by both overviews): its own tokens. */
-html[data-theme="dark"] .admin-platform-shell .overview-revenue-card { --rev-series-1: #4d9bff; --rev-series-2: #ff8a4c; --rev-surface: #111a2b; --rev-grid: #1f2b40; --rev-baseline: #3a4a66; --rev-text-2: #9fb0c7; }
+html[data-theme="dark"] .admin-platform-shell .overview-revenue-card { --rev-series-1: #4d9bff; --rev-series-2: #ff8a4c; --rev-cost: #35b87f; --rev-expenses: #d93a44; --rev-surface: #111a2b; --rev-grid: #1f2b40; --rev-baseline: #3a4a66; --rev-text-2: #9fb0c7; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-filter input { border-color: var(--dk-line-strong) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; color-scheme: dark; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-periods a { border-color: var(--dk-line) !important; color: var(--dk-ink-2) !important; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-periods a[aria-current] { border-color: var(--dk-accent) !important; background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
@@ -393,7 +393,6 @@ html[data-theme="dark"] .admin-platform-shell .order-pagination > p { color: var
 html[data-theme="dark"] .admin-platform-shell .card-number { color: var(--ui-primary); }
 html[data-theme="dark"] .admin-platform-shell .account-desk-rows a > small { color: var(--dk-ink-3); }
 html[data-theme="dark"] .admin-platform-shell .account-hub button[type="submit"] > span { color: #f87171; }
-html[data-theme="dark"] .admin-platform-shell .tables-switch p { color: var(--dk-ink-2); }
 /* The appearance preview panel stays white in dark mode (it mirrors the storefront): its link keeps the light-theme blue. */
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content .appearance-page a.appearance-open-store,
 html[data-theme="dark"] .admin-platform-shell .admin-page-content > .admin-content.appearance-page a.appearance-open-store { color: #1b66d3; }

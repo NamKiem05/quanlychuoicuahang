@@ -157,6 +157,14 @@ export function marginPercent(profit: number, revenue: number) {
   return Math.round(profit * 10_000 / revenue) / 100;
 }
 
+/**
+ * Change from the previous period as a share of it (0.25 = +25%); null when the previous figure is 0.
+ * Divides by its absolute value, so a smaller loss counts as an increase.
+ */
+export function changeRatio(value: number, previous: number) {
+  return previous === 0 ? null : (value - previous) / Math.abs(previous);
+}
+
 /** "51,11%" or "—". */
 export function formatPercent(value: number | null) {
   return value === null ? "—" : `${value.toLocaleString("vi-VN", { maximumFractionDigits: 2 })}%`;

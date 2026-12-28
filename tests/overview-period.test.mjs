@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { previousPeriod, readPeriod } from "../src/lib/finance.ts";
+import { changeRatio, previousPeriod, readPeriod } from "../src/lib/finance.ts";
 import { groupDailyOrders, orderAxis } from "../src/app/(merchant)/dashboard/overview-period.ts";
 
 const now = new Date("2026-12-27T03:00:00Z");
@@ -21,6 +21,16 @@ test("previous period is the same number of days just before", () => {
   assert.deepEqual(previousPeriod(readPeriod({ period: "today" }, now)), { from: "2026-12-26", to: "2026-12-26" });
   // November has 30 days: the 30 days before it.
   assert.deepEqual(previousPeriod(readPeriod({ period: "last_month" }, now)), { from: "2026-10-02", to: "2026-10-31" });
+});
+
+test("change from the previous period", () => {
+  assert.equal(changeRatio(150, 100), 0.5);
+  assert.equal(changeRatio(50, 100), -0.5);
+  assert.equal(changeRatio(100, 0), null);
+  // A smaller loss is an increase, a bigger one a decrease.
+  assert.equal(changeRatio(-50, -100), 0.5);
+  assert.equal(changeRatio(-150, -100), -0.5);
+  assert.equal(changeRatio(50, -100), 1.5);
 });
 
 test("order bars: by day, week or month", () => {

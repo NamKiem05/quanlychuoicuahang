@@ -1,6 +1,7 @@
 .overview-revenue-card {
-  /* Chart roles; the two series colours pass the dataviz palette check (CVD dE 28.6, normal dE 37.6). */
-  --rev-series-1: #216cdb; --rev-series-2: #f47230; --rev-surface: #fff; --rev-grid: #edf1f6; --rev-baseline: #c9d4e2; --rev-text-2: #52637b;
+  /* Chart roles; both sets pass the dataviz palette check: the admin's two columns (CVD dE 28.6)
+     and the store's three lines, all pairs (CVD dE 10.0, normal dE 27.9). */
+  --rev-series-1: #216cdb; --rev-series-2: #f47230; --rev-cost: #1fa866; --rev-expenses: #c42b36; --rev-surface: #fff; --rev-grid: #edf1f6; --rev-baseline: #c9d4e2; --rev-text-2: #52637b;
   margin: 16px 0;
   padding: clamp(14px, 2vw, 24px);
   border: 1px solid #dfe6f0;
@@ -59,6 +60,10 @@
 .overview-revenue-line line { stroke: var(--rev-grid); stroke-width: 1; }
 .overview-revenue-line line[data-baseline] { stroke: var(--rev-baseline); }
 .overview-revenue-line polyline { fill: none; stroke: var(--rev-series-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.overview-revenue-line polyline[data-series="cost"] { stroke: var(--rev-cost); }
+.overview-revenue-line polyline[data-series="expenses"] { stroke: var(--rev-expenses); }
+.overview-revenue-marker[data-series="cost"], :is(.overview-revenue-swatch, .overview-revenue-tooltip-row i)[data-series="cost"] { background: var(--rev-cost); }
+.overview-revenue-marker[data-series="expenses"], :is(.overview-revenue-swatch, .overview-revenue-tooltip-row i)[data-series="expenses"] { background: var(--rev-expenses); }
 
 .overview-revenue-column { position: absolute; top: 0; bottom: 0; z-index: 1; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .overview-revenue-column:focus-visible { outline: 2px solid var(--rev-series-1); outline-offset: -2px; border-radius: 6px; }

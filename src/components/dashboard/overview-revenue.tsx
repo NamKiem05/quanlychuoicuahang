@@ -17,9 +17,14 @@ type RevenueDay = {
  * The page's own period (store dashboard): the chart covers it instead of its own date form, and the
  * order-state donut counts the orders placed in it (statuses from get_merchant_overview_range, a
  * promise so the page can start this block before its own queries finish; null when they could not be
- * loaded). query keeps the period in the chart's grouping links.
+ * loaded). query keeps the period in the chart's grouping links. costs loads recognised revenue
+ * (the figure of the page's Doanh thu card), cost of goods and expenses; null when the viewer may not
+ * see them, and then the chart shows paid orders by payment date, alone.
  */
-export type RevenueRange = { from: string; to: string; label: string; query: string; statuses: Promise<Record<string, number> | null> };
+type CostDay = { date: string; orders: number; revenue: number; cost: number; expenses: number };
+export type RevenueRange = {
+  costs?: (from: string, to: string, byMonth: boolean) => Promise<CostDay[] | "error" | null>;
+  from: string; to: string; label: string; query: string; statuses: Promise<Record<string, number> | null> };
 
 export type RevenueSearchParams = {
   revenue_from?: string | string[];
@@ -98,33 +103,45 @@ export default async function OverviewRevenue({
     return { data: failed ? null : results.flatMap((result) => (result.data ?? []) as RevenueDay[]), error: failed };
   }
   const planRevenue = !showMetrics && !rangeError ? await getPlatformPlanRevenue(supabase, chartFrom, nextDate) : null;
-  const { data, error: orderRevenueError } = rangeError || !showMetrics ? { data: null, error: null } : await revenueBetween(chartFrom, toDate);
+  const costDays = await range?.costs?.(fromDate, toDate, period === "month") ?? null;
+  const showCosts = Array.isArray(costDays);
+  const { data, error: orderRevenueError } = showCosts
+    ? { data: costDays.map((day) => ({ revenue_day: day.date.slice(0, 10), revenue_vnd: day.revenue, paid_orders: day.orders })), error: null }
+    : rangeError || !showMetrics ? { data: null, error: null } : await revenueBetween(chartFrom, toDate);
   const error = planRevenue?.error ?? orderRevenueError;
   const orderDays = (data ?? []) as RevenueDay[];
   const dailyDays = planRevenue?.days ?? orderDays;
   // Plan revenue keeps its upgrade share per bucket for the stacked columns (admin); store orders have none.
   const grouped = new Map<string, { revenue_day: string; revenue_vnd: number; upgrade_vnd: number }>();
+  const bucketOf = (day: string) => {
+    if (period === "week") {
+      const date = new Date(`${day}T00:00:00Z`);
+      date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+      return date.toISOString().slice(0, 10);
+    }
+    return period === "month" ? `${day.slice(0, 7)}-01` : period === "year" ? `${day.slice(0, 4)}-01-01` : day;
+  };
   for (const day of dailyDays) {
     const upgrade = "upgrade_revenue_vnd" in day ? day.upgrade_revenue_vnd : 0;
-    let key = day.revenue_day;
-    if (period === "week") {
-      const date = new Date(`${key}T00:00:00Z`);
-      date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
-      key = date.toISOString().slice(0, 10);
-    } else if (period === "month") key = `${key.slice(0, 7)}-01`;
-    else if (period === "year") key = `${key.slice(0, 4)}-01-01`;
+    const key = bucketOf(day.revenue_day);
     const existing = grouped.get(key);
     if (existing) {
       existing.revenue_vnd += day.revenue_vnd;
       existing.upgrade_vnd += upgrade;
     } else grouped.set(key, { revenue_day: key, revenue_vnd: day.revenue_vnd, upgrade_vnd: upgrade });
   }
-  const days = [...grouped.values()];
+  const costs = new Map<string, { cost: number; expenses: number }>();
+  for (const day of showCosts ? costDays : []) {
+    const key = bucketOf(day.date.slice(0, 10));
+    const sum = costs.get(key) ?? { cost: 0, expenses: 0 };
+    costs.set(key, { cost: sum.cost + day.cost, expenses: sum.expenses + day.expenses });
+  }
+  const days = [...grouped.values()].map((day) => ({ ...day, ...(costs.get(day.revenue_day) ?? { cost: 0, expenses: 0 }) }));
   const total = days.reduce((sum, day) => sum + day.revenue_vnd, 0);
   const orders = orderDays.reduce((sum, day) => sum + day.paid_orders, 0);
   const paidPlans = planRevenue?.days.reduce((sum, day) => sum + day.paid_payments, 0) ?? 0;
   const upgradeTotal = planRevenue?.days.reduce((sum, day) => sum + day.upgrade_revenue_vnd, 0) ?? 0;
-  const peak = Math.max(0, ...days.map((day) => day.revenue_vnd));
+  const peak = Math.max(0, ...days.flatMap((day) => [day.revenue_vnd, day.cost, day.expenses]));
   const targetStep = Math.max(1, peak / 4 || 250_000);
   const magnitude = 10 ** Math.floor(Math.log10(targetStep));
   const step = ([1, 2, 2.5, 5, 10].find((factor) => factor * magnitude >= targetStep) ?? 10) * magnitude;
@@ -135,12 +152,16 @@ export default async function OverviewRevenue({
     const value = (tickCount - index) * step;
     return { y: 92 - value / scaleMax * 84, value };
   });
+  // A bucket can go below zero when an earlier sale is reversed: its line stops at the baseline, the tooltip keeps the figure.
+  const plotY = (value: number) => 92 - Math.max(0, value) / scaleMax * 84;
   const points = days.map((day, index) => ({
     ...day,
     label: period === "year" ? day.revenue_day.slice(0, 4) : period === "month" ? `${day.revenue_day.slice(5, 7)}/${day.revenue_day.slice(0, 4)}` : dayLabel.format(new Date(day.revenue_day)),
     fullLabel: period === "year" ? day.revenue_day.slice(0, 4) : period === "month" ? `${day.revenue_day.slice(5, 7)}/${day.revenue_day.slice(0, 4)}` : fullDateLabel.format(new Date(day.revenue_day)),
     x: (index + 0.5) * 100 / days.length,
-    y: 92 - day.revenue_vnd / scaleMax * 84,
+    y: plotY(day.revenue_vnd),
+    costY: plotY(day.cost),
+    expensesY: plotY(day.expenses),
     /** Share of the plot height for the stacked columns (admin): renewals/new below, upgrades on top. */
     baseHeight: (day.revenue_vnd - day.upgrade_vnd) / scaleMax * 84,
     upgradeHeight: day.upgrade_vnd / scaleMax * 84,
@@ -148,7 +169,7 @@ export default async function OverviewRevenue({
   const bars = !showMetrics;
   const periodWord = period === "week" ? "Tuần từ" : period === "month" ? "Tháng" : period === "year" ? "Năm" : "Ngày";
   // One direct label: the highest bucket (selective labels, never a number on every point).
-  const peakPoint = peak > 0 ? points.reduce((best, point) => (point.revenue_vnd > best.revenue_vnd ? point : best), points[0]) : null;
+  const peakPoint = points.some((point) => point.revenue_vnd > 0) ? points.reduce((best, point) => (point.revenue_vnd > best.revenue_vnd ? point : best), points[0]) : null;
   const areaPath = points.length
     ? `M ${points[0].x} 92 ${points.map(({ x, y }) => `L ${x} ${y}`).join(" ")} L ${points[points.length - 1].x} 92 Z`
     : "";
@@ -183,8 +204,16 @@ export default async function OverviewRevenue({
               <div><span>Nâng cấp gói</span><strong>{currency.format(upgradeTotal)}</strong></div>
             </div>
           )}
-          <h3 className="overview-revenue-chartTitle">Doanh thu theo {period === "week" ? "tuần" : period === "month" ? "tháng" : period === "year" ? "năm" : "ngày"} <span>(₫)</span></h3>
-          {(showMetrics ? orders : paidPlans) === 0 && <p className="overview-revenue-empty">{showMetrics ? "Chưa có đơn đã thanh toán trong kỳ này." : "Chưa có giao dịch gói đã xác nhận trong kỳ này."}</p>}
+          <h3 className="overview-revenue-chartTitle">{showCosts ? "Doanh thu, giá vốn và chi phí" : "Doanh thu"} theo {period === "week" ? "tuần" : period === "month" ? "tháng" : period === "year" ? "năm" : "ngày"} <span>(₫)</span></h3>
+          {(showMetrics ? orders : paidPlans) === 0 && <p className="overview-revenue-empty">{showCosts ? "Chưa có đơn được ghi nhận doanh thu trong kỳ này." : showMetrics ? "Chưa có đơn đã thanh toán trong kỳ này." : "Chưa có giao dịch gói đã xác nhận trong kỳ này."}</p>}
+          {costDays === "error" && <p className="overview-revenue-error" role="alert">Chưa tải được giá vốn và chi phí. Vui lòng tải lại trang.</p>}
+          {showCosts && (
+            <ul className="overview-revenue-legend" aria-label="Chú thích">
+              <li><span className="overview-revenue-swatch" data-series="base" aria-hidden="true" />Doanh thu</li>
+              <li><span className="overview-revenue-swatch" data-series="cost" aria-hidden="true" />Giá vốn hàng bán</li>
+              <li><span className="overview-revenue-swatch" data-series="expenses" aria-hidden="true" />Chi phí vận hành</li>
+            </ul>
+          )}
           {bars && (
             <ul className="overview-revenue-legend" aria-label="Chú thích">
               <li><span className="overview-revenue-swatch" data-series="base" aria-hidden="true" />Mua mới và gia hạn</li>
@@ -210,22 +239,28 @@ export default async function OverviewRevenue({
                   ))}
                   {!bars && points.length > 0 && <>
                     <path className="overview-revenue-area" d={areaPath} fill="url(#overview-revenue-fill)" />
+                    {showCosts && <>
+                      <polyline data-series="expenses" points={points.map(({ x, expensesY }) => `${x},${expensesY}`).join(" ")} vectorEffect="non-scaling-stroke" />
+                      <polyline data-series="cost" points={points.map(({ x, costY }) => `${x},${costY}`).join(" ")} vectorEffect="non-scaling-stroke" />
+                    </>}
                     <polyline points={points.map(({ x, y }) => `${x},${y}`).join(" ")} vectorEffect="non-scaling-stroke" />
                   </>}
                 </svg>
                 {points.map((point, index) => {
                   const amount = currency.format(point.revenue_vnd);
                   const base = point.revenue_vnd - point.upgrade_vnd;
+                  const top = showCosts ? Math.min(point.y, point.costY, point.expensesY) : point.y;
                   return (
                     <button
                       className="overview-revenue-column"
                       type="button"
                       key={point.revenue_day}
-                      style={{ left: `${index * 100 / points.length}%`, width: `${100 / points.length}%`, ["--point-y" as string]: `${point.y}%`, animationDelay: `${index * 35}ms` }}
+                      style={{ left: `${index * 100 / points.length}%`, width: `${100 / points.length}%`, ["--point-y" as string]: `${top}%`, animationDelay: `${index * 35}ms` }}
                       aria-label={bars
                         ? `${periodWord} ${point.fullLabel}: tổng ${amount}, mua mới và gia hạn ${currency.format(base)}, nâng cấp ${currency.format(point.upgrade_vnd)}`
+                        : showCosts ? `${periodWord} ${point.fullLabel}: doanh thu ${amount}, giá vốn ${currency.format(point.cost)}, chi phí ${currency.format(point.expenses)}`
                         : `${periodWord} ${point.fullLabel}: ${amount}`}
-                      data-tooltip-below={point.y < 38}
+                      data-tooltip-below={top < (showCosts ? 55 : 38)}
                       data-edge={index < 2 ? "start" : index >= points.length - 2 ? "end" : undefined}
                     >
                       <span className="overview-revenue-guide" aria-hidden="true" />
@@ -235,7 +270,13 @@ export default async function OverviewRevenue({
                           {base > 0 && <span data-series="base" style={{ flexGrow: base }} />}
                         </span>
                       ) : (
-                        <span className="overview-revenue-marker" aria-hidden="true" />
+                        <>
+                          {showCosts && <>
+                            <span className="overview-revenue-marker" data-series="expenses" style={{ top: `${point.expensesY}%` }} aria-hidden="true" />
+                            <span className="overview-revenue-marker" data-series="cost" style={{ top: `${point.costY}%` }} aria-hidden="true" />
+                          </>}
+                          <span className="overview-revenue-marker" style={{ top: `${point.y}%` }} aria-hidden="true" />
+                        </>
                       )}
                       <span className="overview-revenue-tooltip" aria-hidden="true">
                         <span>{periodWord} {point.fullLabel}</span>
@@ -243,6 +284,10 @@ export default async function OverviewRevenue({
                           <span className="overview-revenue-tooltip-row"><i data-series="base" />Mua mới và gia hạn<b>{currency.format(base)}</b></span>
                           <span className="overview-revenue-tooltip-row"><i data-series="upgrade" />Nâng cấp gói<b>{currency.format(point.upgrade_vnd)}</b></span>
                           <strong>Tổng {amount}</strong>
+                        </> : showCosts ? <>
+                          <span className="overview-revenue-tooltip-row"><i data-series="base" />Doanh thu<b>{amount}</b></span>
+                          <span className="overview-revenue-tooltip-row"><i data-series="cost" />Giá vốn hàng bán<b>{currency.format(point.cost)}</b></span>
+                          <span className="overview-revenue-tooltip-row"><i data-series="expenses" />Chi phí vận hành<b>{currency.format(point.expenses)}</b></span>
                         </> : <strong>{amount}</strong>}
                       </span>
                     </button>
@@ -263,7 +308,7 @@ export default async function OverviewRevenue({
             <summary>Xem chi tiết doanh thu</summary>
             <table>
               <thead>
-                <tr><th scope="col">{periodWord}</th>{bars && <><th scope="col">Mua mới và gia hạn</th><th scope="col">Nâng cấp</th></>}<th scope="col">{bars ? "Tổng" : "Doanh thu"}</th></tr>
+                <tr><th scope="col">{periodWord}</th>{bars && <><th scope="col">Mua mới và gia hạn</th><th scope="col">Nâng cấp</th></>}<th scope="col">{bars ? "Tổng" : "Doanh thu"}</th>{showCosts && <><th scope="col">Giá vốn</th><th scope="col">Chi phí</th></>}</tr>
               </thead>
               <tbody>
                 {points.map((day) => (
@@ -271,6 +316,7 @@ export default async function OverviewRevenue({
                     <th scope="row"><time dateTime={day.revenue_day}>{day.fullLabel}</time></th>
                     {bars && <><td>{currency.format(day.revenue_vnd - day.upgrade_vnd)}</td><td>{currency.format(day.upgrade_vnd)}</td></>}
                     <td><strong>{currency.format(day.revenue_vnd)}</strong></td>
+                    {showCosts && <><td>{currency.format(day.cost)}</td><td>{currency.format(day.expenses)}</td></>}
                   </tr>
                 ))}
               </tbody>
@@ -278,8 +324,9 @@ export default async function OverviewRevenue({
           </details>
         </>
       )}
-      <p className="overview-revenue-note">{showMetrics
-        ? "Ghi nhận theo ngày xác nhận thanh toán, giờ Việt Nam. Đơn hủy hoặc bị từ chối được loại khỏi thống kê."
+      <p className="overview-revenue-note">{showCosts
+        ? "Doanh thu và giá vốn tính theo ngày đơn được ghi nhận doanh thu, đã trừ giảm giá và hoàn tiền. Chi phí tính theo ngày phát sinh. Giờ Việt Nam."
+        : showMetrics ? "Ghi nhận theo ngày xác nhận thanh toán, giờ Việt Nam. Đơn hủy hoặc bị từ chối được loại khỏi thống kê."
         : "Tính phí đã xác nhận theo ngày nhận tiền, giờ Việt Nam. Giao dịch cần đối soát được loại khỏi thống kê."}</p>
       {!showMetrics && <Link className="overview-revenue-payments-link" href="/admin/plan-payments">Xem giao dịch thanh toán gói →</Link>}
     </section>
