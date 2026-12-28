@@ -1,6 +1,6 @@
 // Notices shown after a change on the mobile home admin pages (?message=…).
 export const messages: Record<string, string> = {
-  created: "Đã thêm mục (bản nháp). Điền thông tin rồi xuất bản.", saved: "Đã lưu vào bản nháp. Khách chưa thấy thay đổi cho tới khi bấm Xuất bản ở trang Trang chủ app.", state: "Đã đổi trạng thái.",
+  created: "Đã thêm mục ở dạng nháp. Điền thông tin bên dưới.", saved: "Đã lưu vào bản nháp.", state: "Đã đổi trạng thái.",
   moved: "Đã đổi thứ tự.", duplicated: "Đã nhân bản thành bản nháp.", deleted: "Đã xóa mục.", ranking: "Đã lưu trọng số xếp hạng.",
   "banner-copied": "Đã tạo bản sao ở cuối danh sách và đặt ở trạng thái ẩn.",
   "item-added": "Đã thêm vào mục.", "item-saved": "Đã lưu.", "item-changed": "Đã cập nhật danh sách.",
@@ -14,7 +14,7 @@ export const messages: Record<string, string> = {
   published: "Đã xuất bản. App khách hàng nhận trang chủ mới trong khoảng 1 phút.",
   restored: "Đã khôi phục phiên bản vào bản nháp. Xem trước rồi bấm Xuất bản để khách thấy.",
   "restored-partial": "Đã khôi phục vào bản nháp; vài món hoặc quán chọn tay đã bị xóa khỏi hệ thống nên được bỏ qua.",
-  confirm: "Hãy tick ô xác nhận trước khi thực hiện.",
+  confirm: "Hãy xác nhận trước khi thực hiện.",
   changed: "Bản nháp vừa được người khác sửa. Xem lại thay đổi rồi xuất bản lại.",
   stale: "Danh sách mục vừa thay đổi. Tải lại trang rồi sắp xếp lại.",
   content: "Nội dung tùy chỉnh cần chữ hoặc ảnh: chữ tối đa 600 ký tự, ảnh https://, nút tối đa 30 ký tự và cần đích đến.",

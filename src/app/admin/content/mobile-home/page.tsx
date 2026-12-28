@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import SidebarIcon from "@/components/ui/sidebar-icon";
+import StatCard from "@/components/ui/stat-card";
 import Toast from "@/components/ui/toast";
 import {
   dataSources, hasUnpublishedChanges, layoutTypes, rankingColumns, sectionColumns, sectionState, sectionTypes, viewAllLabel, weightFields,
@@ -11,29 +12,29 @@ import {
 import { createSection, publishHomepage, saveRanking } from "./actions";
 import { messages, successMessages } from "./messages";
 import SectionList, { type SectionRow } from "./section-list";
-import "../content.css";
+import FormDialog from "../../form-dialog";
+import "../../admin-list.css";
 import "./mobile-home.css";
 
 export const metadata = { title: "Trang chủ app khách hàng | Quản trị" };
 
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
-const when = (value: string | null | undefined) => value ? dateFormat.format(new Date(value)) : "—";
+const when = (value: string | null | undefined) => value ? dateFormat.format(new Date(value)) : "chưa có";
 
 function rowOf(section: HomeSection, picked: number): SectionRow {
-  const state = sectionState(section);
   const type = sectionTypes[section.section_type];
-  const chips: SectionRow["chips"] = [
-    { text: dataSources[section.data_source] }, { text: layoutTypes[section.layout_type] }, { text: `Tối đa ${section.item_limit}` },
-  ];
-  if (type?.items) chips.push({ text: `${picked} ${type.items === "promotion" ? "chiến dịch" : "chọn tay"}`, tone: "blue" });
-  const scheduled = Boolean(section.start_at || section.end_at);
-  chips.push({ text: scheduled ? `${section.start_at ? when(section.start_at) : "Ngay"} → ${section.end_at ? when(section.end_at) : "không hạn"}` : "Luôn hiện", tone: scheduled ? "amber" : undefined, icon: "calendar" });
-  if (section.province_codes?.length) chips.push({ text: `${section.province_codes.length} tỉnh/thành` });
-  if (section.requires_login) chips.push({ text: "Cần đăng nhập", icon: "lock" });
-  if (section.show_view_all) chips.push({ text: `Xem tất cả: ${viewAllLabel(section.settings.view_all)}` });
+  const facts = [dataSources[section.data_source], layoutTypes[section.layout_type], `tối đa ${section.item_limit} mục`];
+  if (type?.items) facts.push(`${picked} ${type.items === "promotion" ? "chiến dịch" : "chọn tay"}`);
+  if (section.show_view_all) facts.push(`Xem tất cả mở ${viewAllLabel(section.settings.view_all)}`);
+  const limits = [];
+  if (section.start_at || section.end_at) limits.push(`Hiện từ ${section.start_at ? when(section.start_at) : "khi xuất bản"}${section.end_at ? ` đến ${when(section.end_at)}` : ", không hạn"}`);
+  if (section.province_codes?.length) limits.push(`chỉ ${section.province_codes.length} tỉnh/thành`);
+  if (section.requires_login) limits.push("cần đăng nhập");
+  const limited = limits.join(", ");
   return {
     id: section.id, title: section.title, code: section.code, typeLabel: type?.label ?? section.section_type, kind: type?.kind ?? "store",
-    state: state.state, stateText: state.text, isActive: section.is_active, isDraft: section.status === "draft", chips,
+    state: sectionState(section), isActive: section.is_active, isDraft: section.status === "draft",
+    facts: facts.join(", "), limits: limited.charAt(0).toUpperCase() + limited.slice(1),
   };
 }
 
@@ -60,105 +61,82 @@ export default async function MobileHomePage({ searchParams }: { searchParams: P
   const bannerSections = new Set(sections.filter((section) => section.section_type === "banners").map((section) => section.id));
   const banners = items.filter((row) => row.item_type === "banner" && bannerSections.has(row.section_id));
   const rows = sections.map((section) => rowOf(section, itemCounts.get(section.id) ?? 0));
-  const live = rows.filter((row) => row.state === "on").length;
-  const held = rows.filter((row) => row.state === "draft").length;
+  const live = rows.filter((row) => row.state.state === "on").length;
+  const held = rows.filter((row) => row.state.state === "draft").length;
   const message = query.message === "settings" ? query.detail : query.message ? messages[query.message] : undefined;
 
-  return <main className="admin-content content-page">
-    <header className="content-heading">
-      <span className="content-heading-icon"><SidebarIcon name="mobile" /></span>
-      <div><div className="dashboard-kicker">QUẢN LÝ NỘI DUNG</div><h1 className="admin-page-title">Trang chủ app khách hàng</h1>
-        <p>Sửa bản nháp, xem trước rồi xuất bản. App khách hàng chỉ đọc phiên bản đang xuất bản và nhận thay đổi trong khoảng 1 phút.</p></div>
-      <nav className="mh-head-actions" aria-label="Công cụ trang chủ app">
-        <Link className="mh-head-link" href="/admin/content/search-keywords">Từ khóa tìm kiếm</Link>
-        <Link className="mh-head-link" href="/admin/content/flash-sale">Flash Sale</Link>
-        <span className="mh-head-sep" aria-hidden="true" />
-        <Link className="content-secondary mh-preview-link" href="/admin/content/mobile-home/versions"><SidebarIcon name="history" />Lịch sử</Link>
-        <Link className="content-secondary mh-preview-link" href="/admin/content/mobile-home/preview"><SidebarIcon name="mobile" />Xem trước App</Link>
-      </nav>
+  return <main className="admin-content ui-page">
+    <header className="ui-page-head">
+      <div>
+        <h1>Trang chủ app khách hàng</h1>
+        <p className="ui-page-meta">Sửa bản nháp, xem trước rồi xuất bản. App chỉ đọc phiên bản đang xuất bản và nhận thay đổi trong khoảng 1 phút.</p>
+      </div>
+      <div className="ui-page-actions">
+        <Link className="ui-btn" href="/admin/content/mobile-home/versions"><SidebarIcon name="history" />Lịch sử</Link>
+        <Link className="ui-btn" href="/admin/content/mobile-home/preview"><SidebarIcon name="mobile" />Xem trước</Link>
+        {!sectionsResult.error && <FormDialog trigger="Xuất bản" triggerClassName="ui-btn ui-btn-primary" title="Xuất bản trang chủ app?"
+          note="Phiên bản đang xuất bản chuyển vào lưu trữ và có thể khôi phục.">
+          <form action={publishHomepage}>
+            <input type="hidden" name="expected_change" value={config?.draft_changed_at ?? ""} /><input type="hidden" name="confirm_publish" value="yes" />
+            <div className="ui-dialog-body al-dialog-form">
+              <p>Khách sẽ thấy đúng bản nháp hiện tại: {live} mục đang hiện{held ? `, ${held} mục nháp được giữ lại` : ""}. Hãy xem trước nếu bạn chưa xem.</p>
+              <label className="ui-field">Ghi chú phiên bản<input className="ui-input" name="note" maxLength={200} placeholder="Ví dụ: Banner Tết, thêm Khuyến mãi hôm nay" /></label>
+            </div>
+            <div className="ui-dialog-actions">
+              <Link className="ui-btn" href="/admin/content/mobile-home/preview">Xem trước</Link>
+              <button type="submit" className="ui-btn ui-btn-primary">Xuất bản</button>
+            </div>
+          </form>
+        </FormDialog>}
+      </div>
     </header>
     {message && <Toast message={message} variant={successMessages.includes(query.message ?? "") ? "success" : "error"} />}
-    {(sectionsResult.error || configResult.error) && <p className="admin-error" role="alert">Không tải được cấu hình. Cần chạy migration 202612170001 … 202612170007 (trang chủ app).</p>}
+    {(sectionsResult.error || configResult.error) && <p className="ui-alert ui-alert-danger" role="alert">Không tải được cấu hình. Cần chạy migration 202612170001 đến 202612170007 (trang chủ app).</p>}
 
     {!sectionsResult.error && <>
-      <section className="mh-overview" aria-label="Tổng quan">
-        <div className="mh-publish" id="publish" data-pending={pending || undefined}>
-          <div className="mh-publish-state">
-            <span className="mh-dot" aria-hidden="true" />
-            <div>
-              <b>{pending ? "Có thay đổi chưa xuất bản" : "Bản nháp trùng với bản đang xuất bản"}</b>
-              <small>Nháp sửa lần cuối {when(config?.draft_changed_at)}</small>
-            </div>
-          </div>
-          <div className="mh-publish-live">
-            <small>Đang xuất bản</small>
-            <b>{current ? `Phiên bản ${current.version_no}` : "Chưa có"}</b>
-            <small>{current ? `${when(current.published_at)}${current.published_by_name ? ` · ${current.published_by_name}` : ""}` : "App dùng trang chủ dựng sẵn"}</small>
-          </div>
-          <div className="mh-publish-actions">
-            <a className="content-secondary" href="#sections">Chỉnh sửa trang chủ</a>
-            <details className="mh-publish-dialog">
-              <summary className="content-primary"><SidebarIcon name="megaphone" />Xuất bản</summary>
-              <form action={publishHomepage} className="content-form">
-                <input type="hidden" name="expected_change" value={config?.draft_changed_at ?? ""} />
-                <p>Khách sẽ thấy đúng bản nháp hiện tại: {live} mục đang hiện{held ? `, ${held} mục nháp được giữ lại` : ""}. Phiên bản đang xuất bản chuyển vào lưu trữ và có thể khôi phục.</p>
-                <label>Ghi chú phiên bản<input name="note" maxLength={200} placeholder="Ví dụ: Banner Tết, thêm Khuyến mãi hôm nay" /></label>
-                <label className="content-check"><input type="checkbox" name="confirm_publish" value="yes" required /> Tôi đã xem trước và muốn xuất bản</label>
-                <div className="mh-dialog-actions">
-                  <Link className="content-secondary" href="/admin/content/mobile-home/preview">Xem trước</Link>
-                  <button type="submit" className="content-primary">Xác nhận xuất bản</button>
-                </div>
-              </form>
-            </details>
-          </div>
-        </div>
-        <ul className="mh-stats" aria-label="Số liệu">
-          <li><b>{banners.filter((row) => row.is_active).length}</b>Banner<small>{banners.length} tất cả</small></li>
-          <li><b>{sections.length}</b>Khu vực nội dung<small>{held} nháp</small></li>
-          <li data-state="on"><b>{live}</b>Đang hoạt động<small>trong bản nháp</small></li>
-          <li data-state={pending ? "wait" : undefined}><b>{current?.version_no ?? 0}</b>Phiên bản<small>{pending ? "có thay đổi mới" : "đã cập nhật"}</small></li>
-        </ul>
+      <section className="ui-stats" id="publish" aria-label="Tổng quan">
+        <StatCard label="Bản nháp" value={pending ? "Có thay đổi" : "Đã xuất bản hết"} tone={pending ? "warning" : undefined} note={`Sửa lần cuối ${when(config?.draft_changed_at)}`} />
+        <StatCard label="Khách đang thấy" value={current ? `Phiên bản ${current.version_no}` : "Chưa có"}
+          note={current ? `${when(current.published_at)}${current.published_by_name ? `, ${current.published_by_name}` : ""}` : "App dùng trang chủ dựng sẵn"} />
+        <StatCard label="Mục đang hiện" value={live} note={`Trong ${sections.length} mục, ${held} mục nháp`} />
+        <StatCard label="Banner đang bật" value={banners.filter((row) => row.is_active).length} note={`Trong ${banners.length} banner`} />
       </section>
 
-      <div className="content-workspace">
-        <section className="content-card" id="sections" aria-labelledby="sections-title">
-          <div className="content-card-heading"><h2 id="sections-title">Bố cục trang chủ</h2><span>Kéo ⠿ hoặc bấm ↑ ↓ để đổi thứ tự</span></div>
-          {sections.length ? <SectionList rows={rows} /> : <p className="mh-empty">Chưa có mục nào. App sẽ dùng trang chủ dựng sẵn.</p>}
-        </section>
-
-        <aside className="mh-side">
-          <section className="content-card content-side" aria-labelledby="add-title">
-            <h2 id="add-title">Thêm mục</h2>
-            <p>Mục mới ở cuối danh sách, dạng nháp: không được xuất bản cho tới khi bạn bấm &ldquo;Sẵn sàng&rdquo;.</p>
-            <form className="content-form" action={createSection}>
-              <label>Loại mục<select name="section_type" required defaultValue="featured_products">
-                {Object.entries(sectionTypes).map(([value, type]) => <option key={value} value={value}>{type.label}</option>)}
-              </select></label>
-              <label>Tiêu đề<input name="title" required maxLength={80} placeholder="Ví dụ: Ưu đãi cuối tuần" /></label>
-              <button type="submit" className="content-primary">Thêm mục</button>
+      <section className="ui-card" id="sections" aria-labelledby="sections-title">
+        <header className="ui-card-head">
+          <div><h2 id="sections-title">Bố cục trang chủ</h2><p>Kéo tay nắm hoặc bấm mũi tên để đổi thứ tự.</p></div>
+          <FormDialog trigger={<><SidebarIcon name="plus" />Thêm mục</>} triggerClassName="ui-btn" title="Thêm mục"
+            note="Mục mới ở cuối danh sách, dạng nháp. Khách chưa thấy cho tới khi bạn đánh dấu sẵn sàng và xuất bản.">
+            <form action={createSection}>
+              <div className="ui-dialog-body al-dialog-form">
+                <label className="ui-field">Loại mục<select className="ui-select" name="section_type" required defaultValue="featured_products">
+                  {Object.entries(sectionTypes).map(([value, type]) => <option key={value} value={value}>{type.label}</option>)}
+                </select></label>
+                <label className="ui-field"><span className="ui-required">Tiêu đề</span><input className="ui-input" name="title" required maxLength={80} placeholder="Ví dụ: Ưu đãi cuối tuần" /></label>
+              </div>
+              <div className="ui-dialog-actions"><button type="submit" className="ui-btn ui-btn-primary">Thêm mục</button></div>
             </form>
-          </section>
+          </FormDialog>
+        </header>
+        {sections.length ? <SectionList rows={rows} /> : <div className="ui-empty"><b>Chưa có mục nào</b><p>App sẽ dùng trang chủ dựng sẵn.</p></div>}
+      </section>
 
-          <section className="content-card content-side" id="ranking" aria-labelledby="ranking-title">
-            <h2 id="ranking-title">Trọng số xếp hạng</h2>
-            <p>Dùng cho Món nổi bật, Dành riêng cho bạn và các danh sách món tự động. Áp dụng ngay, không cần xuất bản. Tổng phải đúng 100%.</p>
-            {ranking ? <form className="content-form" action={saveRanking}>
-              <div className="mh-weights">{weightFields.map(([field, label]) =>
-                <label key={field}>{label}<span className="mh-unit"><input name={field} type="number" min={0} max={100} step={0.1} required defaultValue={Math.round(Number(ranking[field]) * 1000) / 10} />%</span></label>)}</div>
-              <div className="content-pair">
-                <label>Món tối đa mỗi quán<input name="per_store_cap" type="number" min={1} max={10} required defaultValue={ranking.per_store_cap} /></label>
-                <label>Bán kính mặc định (km)<input name="default_radius_km" type="number" min={0.5} max={50} step={0.5} required defaultValue={ranking.default_radius_m / 1000} /></label>
-              </div>
-              <div className="content-pair">
-                <label>Quán mới trong (ngày)<input name="new_store_days" type="number" min={1} max={365} required defaultValue={ranking.new_store_days} /></label>
-                <label>Quán đã xem tối đa<input name="recent_store_limit" type="number" min={1} max={50} required defaultValue={ranking.recent_store_limit} /></label>
-              </div>
-              <button type="submit" className="content-primary">Lưu trọng số</button>
-              <small className="content-meta">Lưu lần cuối {when(ranking.updated_at)}. Thống kê bán, xem, yêu thích được tính lại mỗi 15 phút.</small>
-            </form> : <p className="mh-empty">Không tải được trọng số.</p>}
-          </section>
-        </aside>
-      </div>
+      <section className="ui-card" id="ranking" aria-labelledby="ranking-title">
+        <header className="ui-card-head"><div><h2 id="ranking-title">Trọng số xếp hạng</h2>
+          <p>Dùng cho Món nổi bật, Dành riêng cho bạn và các danh sách món tự động. Áp dụng ngay, không cần xuất bản. Tổng phải đúng 100%.</p></div></header>
+        {ranking ? <form className="mh-ranking" action={saveRanking}>
+          <div className="ui-form-grid al-form-3">{weightFields.map(([field, label]) =>
+            <label key={field} className="ui-field">{label}<span className="ui-group" data-align="end"><input name={field} type="number" min={0} max={100} step={0.1} required defaultValue={Math.round(Number(ranking[field]) * 1000) / 10} /><span>%</span></span></label>)}</div>
+          <div className="ui-form-grid mh-limits-grid">
+            <label className="ui-field">Món tối đa mỗi quán<input className="ui-input" name="per_store_cap" type="number" min={1} max={10} required defaultValue={ranking.per_store_cap} /></label>
+            <label className="ui-field">Bán kính mặc định (km)<input className="ui-input" name="default_radius_km" type="number" min={0.5} max={50} step={0.5} required defaultValue={ranking.default_radius_m / 1000} /></label>
+            <label className="ui-field">Quán mới trong (ngày)<input className="ui-input" name="new_store_days" type="number" min={1} max={365} required defaultValue={ranking.new_store_days} /></label>
+            <label className="ui-field">Quán đã xem tối đa<input className="ui-input" name="recent_store_limit" type="number" min={1} max={50} required defaultValue={ranking.recent_store_limit} /></label>
+          </div>
+          <div className="mh-ranking-foot"><button type="submit" className="ui-btn">Lưu trọng số</button>
+            <p className="ui-note">Lưu lần cuối {when(ranking.updated_at)}. Thống kê bán, xem, yêu thích được tính lại mỗi 15 phút.</p></div>
+        </form> : <p className="ui-alert ui-alert-danger" role="alert">Không tải được trọng số.</p>}
+      </section>
     </>}
   </main>;
 }

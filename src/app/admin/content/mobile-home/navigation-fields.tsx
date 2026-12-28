@@ -30,10 +30,11 @@ export default function Navigation({
   const change = (next: string) => setValues({ ...values, [type]: next });
   const keyword = type === "category" || type === "search";
   return (
-    <div className="ce-pair">
-      <label>
+    <div className="ui-form-grid">
+      <label className="ui-field">
         Hành động khi nhấn
         <select
+          className="ui-select"
           name="target_type"
           value={type}
           onChange={(e) => {
@@ -51,9 +52,9 @@ export default function Navigation({
         </select>
       </label>
       {type === "business_category" ? (
-        <label>
+        <label className="ui-field">
           Ngành hàng
-          <select name="target_value" required value={value} onChange={(e) => change(e.target.value)}>
+          <select className="ui-select" name="target_value" required value={value} onChange={(e) => change(e.target.value)}>
             <option value="">Chọn ngành hàng</option>
             {value && !categories.some((c) => c.slug === value) && <option value={value}>{value}</option>}
             {categories.map((c) => (
@@ -64,9 +65,10 @@ export default function Navigation({
           </select>
         </label>
       ) : type && type !== "promotion" ? (
-        <label>
+        <label className="ui-field">
           {destinations[type][0]}
           <input
+            className="ui-input"
             key={type}
             name="target_value"
             type={type === "url" ? "url" : "text"}
@@ -79,9 +81,9 @@ export default function Navigation({
           />
         </label>
       ) : (
-        <small className="ce-note">
+        <p className="ui-note mh-nav-note">
           {type ? "Mở thẳng trang ưu đãi trên ứng dụng." : "Chỉ hiển thị nội dung, không mở trang khác."}
-        </small>
+        </p>
       )}
     </div>
   );
