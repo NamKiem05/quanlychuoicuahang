@@ -188,10 +188,10 @@ export default async function OverviewRevenue({
           {range ? <span>{range.label}</span> : !customRange && <span>{period === "day" ? "7 ngày gần nhất" : period === "week" ? "12 tuần gần đây" : period === "month" ? "12 tháng gần đây" : "5 năm gần đây"}</span>}
         </div>
         {!range && <Form key={`${chartFrom}:${toDate}`} className="overview-revenue-filter" action={path} scroll={false}>
-          <label>Từ ngày<input type="date" name="revenue_from" defaultValue={chartFrom} required /></label>
-          <label>Đến ngày<input type="date" name="revenue_to" defaultValue={toDate} required /></label>
-          <button type="submit">Áp dụng</button>
-          {customRange && <Link href={path} scroll={false}>Về 7 ngày gần nhất</Link>}
+          <label className="ui-field">Từ ngày<input className="ui-input" type="date" name="revenue_from" defaultValue={chartFrom} required /></label>
+          <label className="ui-field">Đến ngày<input className="ui-input" type="date" name="revenue_to" defaultValue={toDate} required /></label>
+          <button className="ui-btn ui-btn-primary" type="submit">Áp dụng</button>
+          {customRange && <Link className="ui-link" href={path} scroll={false}>Về 7 ngày gần nhất</Link>}
         </Form>}
       </header>
       {range ? (
@@ -322,7 +322,7 @@ export default async function OverviewRevenue({
         ? "Doanh thu và giá vốn tính theo ngày đơn được ghi nhận doanh thu, đã trừ giảm giá và hoàn tiền. Chi phí tính theo ngày phát sinh. Giờ Việt Nam."
         : showMetrics ? "Ghi nhận theo ngày xác nhận thanh toán, giờ Việt Nam. Đơn hủy hoặc bị từ chối được loại khỏi thống kê."
         : "Tính phí đã xác nhận theo ngày nhận tiền, giờ Việt Nam. Giao dịch cần đối soát được loại khỏi thống kê."}</p>
-      {!showMetrics && <Link className="overview-revenue-payments-link" href="/admin/plan-payments">Xem giao dịch thanh toán gói →</Link>}
+      {!showMetrics && <Link className="overview-revenue-payments-link" href="/admin/plan-payments">Xem giao dịch thanh toán gói</Link>}
     </section>
   );
   if (!showMetrics || !storeId) return revenueCard;

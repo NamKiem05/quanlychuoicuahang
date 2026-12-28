@@ -85,12 +85,12 @@ function HeaderControls({ path, name, userId, permissions, roleName, avatarUrl, 
       {storeMatches.map(store => <Link key={store.id} href={`/admin/stores/${store.id}`}>{store.name}<small>Cửa hàng</small></Link>)}
       {storeError && term && <p role="status">Không tải được gợi ý cửa hàng. Bạn có thể tải lại trang để thử lại.</p>}
       {!matches.length && !storeMatches.length && <p role="status">Không tìm thấy kết quả gợi ý.</p>}
-      {canOpen(permissions, "/admin/orders") && term && <Link href={`/admin/orders?q=${encodeURIComponent(query.trim())}`} onClick={() => setPanel(null)}>Tìm trong đơn hàng →</Link>}
+      {canOpen(permissions, "/admin/orders") && term && <Link href={`/admin/orders?q=${encodeURIComponent(query.trim())}`} onClick={() => setPanel(null)}>Tìm trong đơn hàng</Link>}
     </section>}</div>
     <div className="gd-anchor"><button className="gd-icon" type="button" data-trigger="bell" aria-label={`Thông báo, ${count} chưa đọc`} aria-expanded={panel === "bell"} onClick={() => setPanel(panel === "bell" ? null : "bell")}><Icon name="bell"/>{count > 0 && <sup>{count}</sup>}</button>
     {panel === "bell" && <section className="gd-pop"><strong>Thông báo</strong>{!unread.length && <p>{isStaff && !canOpen(permissions, "/admin/messages") ? "Chưa có thông báo cho vai trò của bạn." : "Chưa có tin nhắn mới trong phiên này."}</p>}
       {unread.map(([id, n]) => <div key={id}><Link href={`/admin/messages?store=${id}`} onClick={() => markStoreRead(id)}>{stores.find(s => s.id === id)?.name ?? "Cửa hàng"} · {n} tin mới</Link><button onClick={() => markStoreRead(id)}>Đánh dấu đã đọc</button></div>)}
-      {canOpen(permissions, "/admin/messages") && <Link href="/admin/messages">Xem tất cả tin nhắn →</Link>}{canOpen(permissions, "/admin/notifications") && <Link href="/admin/notifications">Thông báo đã gửi →</Link>}</section>}</div>
+      {canOpen(permissions, "/admin/messages") && <Link href="/admin/messages">Xem tất cả tin nhắn</Link>}{canOpen(permissions, "/admin/notifications") && <Link href="/admin/notifications">Thông báo đã gửi</Link>}</section>}</div>
     <div className="gd-anchor"><button className="gd-account" type="button" data-trigger="profile" aria-label="Menu tài khoản" aria-expanded={panel === "profile"} onClick={() => setPanel(panel === "profile" ? null : "profile")}><AccountAvatar initial={name.trim().charAt(0).toLocaleUpperCase("vi")} url={avatarUrl} /><span className="gd-identity"><b>{name}</b><small>{role}</small></span><span className="gd-account-chevron"><Icon name="chevron"/></span></button>
     {panel === "profile" && <section className="gd-pop gd-account-menu" aria-label="Tài khoản">
       <div className="gd-account-head"><AccountAvatar initial={name.trim().charAt(0).toLocaleUpperCase("vi")} url={avatarUrl} /><div><b>{name}</b><small>{role}</small></div></div>

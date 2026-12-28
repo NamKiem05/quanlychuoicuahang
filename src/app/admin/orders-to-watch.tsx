@@ -43,16 +43,16 @@ export default async function OrdersToWatch({ supabase, stores }: {
   ];
 
   return (
-    <section className="admin-orders-watch" aria-labelledby="admin-orders-watch-title">
+    <section className="ui-card" aria-labelledby="admin-orders-watch-title">
       <OrdersWatchRefresh />
-      <header>
+      <header className="ui-card-head">
         <h2 id="admin-orders-watch-title">Đơn hàng cần theo dõi</h2>
-        <Link href="/admin/orders">Tất cả đơn hàng →</Link>
+        <Link href="/admin/orders">Tất cả đơn hàng</Link>
       </header>
-      <div className="admin-orders-watch-grid">
+      <div className="ow-grid">
         {groups.map(({ id, title, detail, result }) => (
-          <section key={id} className="admin-orders-watch-group" aria-labelledby={`orders-watch-${id}`}>
-            <h3 id={`orders-watch-${id}`}>{title}{!result.error && <span>{result.count ?? 0}</span>}</h3>
+          <section key={id} className="ow-group" aria-labelledby={`orders-watch-${id}`}>
+            <h3 id={`orders-watch-${id}`}>{title}{!result.error && <span className={`ui-badge${result.count ? " ui-badge-warning" : ""}`}>{result.count ?? 0}</span>}</h3>
             <p>{detail}</p>
             {result.error ? <p role="alert">Chưa tải được nhóm đơn này.</p> : result.data?.length ? (
               <ul>
@@ -65,9 +65,9 @@ export default async function OrdersToWatch({ supabase, stores }: {
                         <span>{names.get(order.store_id) ?? "Cửa hàng"}</span>
                         <small>{id === "overdue" ? "Trễ" : "Chờ"} {elapsedTime(order.since, now.getTime())}</small>
                       </div>
-                      <div className="admin-orders-watch-actions">
-                        <Link href={`/admin/orders?${query}`} aria-label={`Xem đơn ${order.public_code}`}>Xem đơn</Link>
-                        <Link href={`/admin/messages?store=${encodeURIComponent(order.store_id)}`} aria-label={`Nhắn quán về đơn ${order.public_code}`}>Nhắn quán</Link>
+                      <div className="ow-actions">
+                        <Link className="ui-link" href={`/admin/orders?${query}`} aria-label={`Xem đơn ${order.public_code}`}>Xem đơn</Link>
+                        <Link className="ui-link" href={`/admin/messages?store=${encodeURIComponent(order.store_id)}`} aria-label={`Nhắn quán về đơn ${order.public_code}`}>Nhắn quán</Link>
                       </div>
                     </li>
                   );

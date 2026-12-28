@@ -38,56 +38,56 @@ export default function PlanLifecyclePanel({ data, isCurrentMonth }: { data: Pla
   const label = monthLabel(data.month);
   const day1 = `1/${Number(data.month.slice(5, 7))}`;
 
-  return <section className="reports-panel reports-lifecycle" aria-labelledby="reports-lifecycle-title">
-    <div className="reports-panel-heading"><div>
+  return <section className="ui-card" aria-labelledby="reports-lifecycle-title">
+    <header className="ui-card-head"><div>
       <h2 id="reports-lifecycle-title">Vòng đời gói</h2>
       <p>Có bao nhiêu chủ quán đang trả tiền, ai mới đến, ai quay lại và ai ngừng trả phí trong tháng {label}.</p>
-    </div></div>
+    </div></header>
 
-    <p className="reports-lifecycle-summary">
+    <p className="rp-summary">
       Ngày {day1} có <b>{number.format(m.paying_start)} chủ quán</b> đang trả phí. {changesSentence(m, isCurrentMonth)}{" "}
       {isCurrentMonth ? "Hiện tại" : "Cuối tháng"} có <b>{number.format(m.paying_end)} chủ quán</b> đang trả phí.
       {m.pending > 0 && <> {number.format(m.pending)} chủ quán vừa hết hạn, còn trong {data.grace_days} ngày chờ gia hạn.</>}
     </p>
 
-    <div className="reports-lifecycle-figures">
-      <div><small>ĐANG TRẢ PHÍ NGÀY {day1}</small><strong>{number.format(m.paying_start)}</strong>
-        <p>{isCurrentMonth ? "Hiện tại" : "Cuối tháng"}: {number.format(m.paying_end)} chủ quán</p></div>
-      <div><small>MỚI TRẢ PHÍ LẦN ĐẦU</small><strong>{number.format(m.new_paid)}</strong>
-        <p>Quay lại sau khi đã ngừng: {number.format(m.returned)}</p></div>
-      <div data-tone="churn"><small>KHÔNG GIA HẠN</small><strong>{number.format(m.churned)}</strong>
-        <p>{m.paying_start > 0 ? `${share(m.churned, m.paying_start)} số chủ quán đầu tháng` : "Đầu tháng chưa có ai trả phí"}
-          {m.pending > 0 ? ` · ${number.format(m.pending)} đang chờ gia hạn` : ""}</p></div>
-      <div><small>DÙNG THỬ RỒI TRẢ PHÍ</small><strong>{share(trials.converted, decided)}</strong>
-        <p>{trials.started === 0 ? "Không ai bắt đầu dùng thử trong tháng"
-          : `${number.format(trials.converted)}/${number.format(trials.started)} người dùng thử đã trả phí${trials.in_trial > 0 ? ` · ${number.format(trials.in_trial)} còn đang dùng thử` : ""}`}</p></div>
-    </div>
+    <dl className="rp-figures">
+      <div><dt>Đang trả phí ngày {day1}</dt><dd>{number.format(m.paying_start)}</dd>
+        <dd className="rp-context">{isCurrentMonth ? "Hiện tại" : "Cuối tháng"}: {number.format(m.paying_end)} chủ quán</dd></div>
+      <div><dt>Mới trả phí lần đầu</dt><dd>{number.format(m.new_paid)}</dd>
+        <dd className="rp-context">Quay lại sau khi đã ngừng: {number.format(m.returned)}</dd></div>
+      <div data-tone={m.churned > 0 ? "danger" : undefined}><dt>Không gia hạn</dt><dd>{number.format(m.churned)}</dd>
+        <dd className="rp-context">{m.paying_start > 0 ? `${share(m.churned, m.paying_start)} số chủ quán đầu tháng` : "Đầu tháng chưa có ai trả phí"}
+          {m.pending > 0 ? ` · ${number.format(m.pending)} đang chờ gia hạn` : ""}</dd></div>
+      <div><dt>Dùng thử rồi trả phí</dt><dd>{share(trials.converted, decided)}</dd>
+        <dd className="rp-context">{trials.started === 0 ? "Không ai bắt đầu dùng thử trong tháng"
+          : `${number.format(trials.converted)}/${number.format(trials.started)} người dùng thử đã trả phí${trials.in_trial > 0 ? ` · ${number.format(trials.in_trial)} còn đang dùng thử` : ""}`}</dd></div>
+    </dl>
 
-    <div className="reports-lifecycle-table">
-      <table>
+    <div className="ui-table-wrap rp-table">
+      <table className="ui-table">
         <caption className="sr-only">Vòng đời gói 12 tháng đến tháng {label}</caption>
         <thead><tr>
           <th scope="col">Tháng</th>
-          <th scope="col">Đang trả phí<small>ngày 1</small></th>
-          <th scope="col">Mới<small>trả phí lần đầu</small></th>
-          <th scope="col">Quay lại<small>sau khi đã ngừng</small></th>
-          <th scope="col">Không gia hạn<small>ngừng trả phí</small></th>
-          <th scope="col">% không gia hạn<small>so với ngày 1</small></th>
-          <th scope="col">Được tặng<small>Admin tặng gói</small></th>
+          <th scope="col" className="ui-num">Đang trả phí<small>ngày 1</small></th>
+          <th scope="col" className="ui-num">Mới<small>trả phí lần đầu</small></th>
+          <th scope="col" className="ui-num">Quay lại<small>sau khi đã ngừng</small></th>
+          <th scope="col" className="ui-num">Không gia hạn<small>ngừng trả phí</small></th>
+          <th scope="col" className="ui-num">% không gia hạn<small>so với ngày 1</small></th>
+          <th scope="col" className="ui-num">Được tặng<small>Admin tặng gói</small></th>
         </tr></thead>
         <tbody>{[...data.months].reverse().map((row) => <tr key={row.month_start_date} aria-current={row.month_start_date === data.month ? "true" : undefined}>
           <th scope="row">{monthLabel(row.month_start_date)}</th>
-          <td>{number.format(row.paying_start)}</td>
-          <td>{number.format(row.new_paid)}</td>
-          <td>{number.format(row.returned)}</td>
-          <td>{number.format(row.churned)}{row.pending > 0 && <small> +{number.format(row.pending)} chờ gia hạn</small>}</td>
-          <td>{share(row.churned, row.paying_start)}</td>
-          <td>{number.format(row.grants)}</td>
+          <td className="ui-num">{number.format(row.paying_start)}</td>
+          <td className="ui-num">{number.format(row.new_paid)}</td>
+          <td className="ui-num">{number.format(row.returned)}</td>
+          <td className="ui-num">{number.format(row.churned)}{row.pending > 0 && <small> +{number.format(row.pending)} chờ gia hạn</small>}</td>
+          <td className="ui-num">{share(row.churned, row.paying_start)}</td>
+          <td className="ui-num">{number.format(row.grants)}</td>
         </tr>)}</tbody>
       </table>
     </div>
 
-    <div className="reports-lifecycle-help">
+    <div className="rp-help">
       <h3>Cách đọc</h3>
       <ul>
         <li><b>Đang trả phí ngày 1:</b> số chủ quán còn hạn gói trả tiền vào ngày đầu tháng. Gói dùng thử và gói Admin tặng không tính.</li>

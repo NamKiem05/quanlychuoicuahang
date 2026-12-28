@@ -100,11 +100,11 @@
 
 .ui-btn, .ui-input, .ui-select, .ui-textarea, .ui-card, .ui-image, .ui-image *, .ui-image-dialog { box-sizing: border-box; }
 
-/* ---- Text font of the store dashboard ---------------------------------
+/* ---- Text font of the store dashboard and the admin area ---------------------------------
    Set on <body> so dialogs moved there get it too. The storefront preview (.apv) and printed bills
    keep the font customers see. */
-body:has(.merchant-dashboard-shell) { font-family: var(--font-inter), system-ui, "Segoe UI", "Noto Sans", Arial, sans-serif; }
-body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "Noto Sans", Arial, sans-serif; }
+body:has(.admin-platform-shell) { font-family: var(--font-inter), system-ui, "Segoe UI", "Noto Sans", Arial, sans-serif; }
+body:has(.admin-platform-shell) .apv { font-family: system-ui, "Segoe UI", "Noto Sans", Arial, sans-serif; }
 
 /* The plan pages stand outside the dashboard shell but belong to it. */
 body:has(.merchant-plan-page, .vnpay-result-page) { font-family: var(--font-inter), system-ui, "Segoe UI", "Noto Sans", Arial, sans-serif; }

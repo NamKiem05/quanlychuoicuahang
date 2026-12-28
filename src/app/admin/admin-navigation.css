@@ -50,8 +50,7 @@
     --sb-muted: #8190a6; /* 5.5:1 on --sb-bg (#0f172a) */
     --sb-icon: #94a3b8;
     --sb-hover: rgb(255 255 255 / 6%);
-    --sb-active: rgb(255 255 255 / 9%);
-    --sb-accent: #3b82f6;
+    --sb-active: rgb(255 255 255 / 11%);
     width: 252px;
     padding: 14px 12px 12px;
     overflow: hidden;
@@ -63,12 +62,12 @@
   /* Text wordmark: the platform name in white, no logo plate. */
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-brand {
     display: flex; align-items: center;
-    height: 52px; margin: 0 2px 14px; padding: 0 10px;
+    height: 42px; margin: 0 0 14px; padding: 0 10px;
     border-radius: 6px; background: none;
   }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-wordmark {
     overflow: hidden; color: #fff;
-    font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2;
+    font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2;
     text-overflow: ellipsis; white-space: nowrap;
   }
 
@@ -82,14 +81,14 @@
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-group { display: grid; gap: 2px; }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-group h2 {
     padding: 0 10px 6px; color: var(--sb-muted);
-    font-size: 11px; font-weight: 600; letter-spacing: .06em;
+    font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none;
   }
 
   /* Menu items */
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link {
     gap: 10px; min-height: 36px; padding: 8px 10px;
-    border-radius: 8px; color: var(--sb-text);
-    font-size: 13.5px; font-weight: 500; line-height: 1.25;
+    border-radius: var(--ui-radius-control); color: var(--sb-text);
+    font-size: 13px; font-weight: 500; line-height: 1.25;
     box-shadow: none;
     transition: background .12s, color .12s;
   }
@@ -99,7 +98,7 @@
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link:hover { background: var(--sb-hover); color: #f8fafc; }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link.active {
     background: var(--sb-active); color: #fff; font-weight: 600;
-    box-shadow: inset 3px 0 0 var(--sb-accent);
+    box-shadow: none;
   }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link.active .admin-sidebar-icon { color: #60a5fa; }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link:focus-visible,
@@ -119,7 +118,7 @@
     gap: 1px; margin: 2px 0 6px 19px; padding-left: 10px; border-left: 1px solid var(--sb-edge);
   }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu-link {
-    min-height: 32px; padding: 6px 10px; border-radius: 7px;
+    min-height: 32px; padding: 6px 10px; border-radius: var(--ui-radius-control);
     color: var(--sb-icon); font-size: 13px; font-weight: 500;
   }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar a.admin-sidebar-submenu-link:hover { background: var(--sb-hover); color: #f8fafc; }
@@ -128,17 +127,24 @@
 
   /* "Sắp có" badges */
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar :is(.admin-sidebar-unavailable, .admin-sidebar-submenu-link) small {
-    padding: 1px 6px; border-radius: 6px; background: #1e293b; color: var(--sb-muted); font-size: 11px; font-weight: 500;
+    padding: 1px 6px; border-radius: var(--ui-radius-badge); background: #1e293b; color: var(--sb-muted); font-size: 12px; font-weight: 500;
   }
 
-  /* Footer: role and quick links */
+  /* Unread messages, new security alerts */
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-badge {
+    display: inline-grid; flex: none; place-items: center; min-width: 20px; height: 20px; margin-left: auto; padding: 0 5px;
+    border-radius: var(--ui-radius-badge); background: #e11d48; color: #fff; font-size: 12px; font-weight: 600; line-height: 1;
+  }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-badge + .admin-sidebar-submenu-arrow { margin-left: 0; }
+
+  /* Footer: ways out of the admin area */
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-bottom {
-    gap: 8px; margin-top: 12px; padding: 12px 10px 2px; border-top: 1px solid var(--sb-edge);
+    gap: 2px; margin-top: 12px; padding: 10px 0 0; border-top: 1px solid var(--sb-edge);
   }
-  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-role-pill {
-    display: flex; align-items: center; gap: 8px; color: var(--sb-text); font-size: 12px; font-weight: 600; letter-spacing: .02em;
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-bottom > a {
+    display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 10px; border-radius: var(--ui-radius-control);
+    color: var(--sb-icon); font-size: 13px; text-decoration: none;
   }
-  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-role-pill > span { width: 7px; height: 7px; box-shadow: 0 0 0 3px rgb(68 194 122 / 18%); }
-  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-bottom > a { color: var(--sb-icon); font-size: 12.5px; text-decoration: none; }
-  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-bottom > a:hover { color: #fff; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-bottom > a:hover { background: var(--sb-hover); color: #fff; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-bottom > a > svg { width: 16px; height: 16px; flex: none; color: inherit; }
 }

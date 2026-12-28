@@ -211,8 +211,6 @@ footer > span:last-child b { margin-left: 5px; color: var(--green); font-weight:
 .admin-sidebar-bottom { display: flex; flex-direction: column; gap: 13px; margin-top: auto; padding: 16px 10px 0; border-top: 1px solid #efede6; }
 .admin-sidebar-bottom > a { color: #74786c; font-size: 9px; }
 .admin-sidebar-bottom > a:hover { color: var(--green); }
-.admin-role-pill { display: flex; align-items: center; gap: 7px; color: #637057; font-size: 8px; font-weight: 700; letter-spacing: .08em; }
-.admin-role-pill > span { width: 6px; height: 6px; border-radius: 50%; background: #7f9a62; }
 .admin-workspace { min-width: 0; flex: 1; }
 .admin-topbar { height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 clamp(20px, 4vw, 54px); border-bottom: 1px solid #e8e4da; background: #fffefa; }
 .admin-topbar > span { min-width: 0; overflow: hidden; color: #8b8d82; font-size: 8px; font-weight: 700; letter-spacing: .14em; text-overflow: ellipsis; white-space: nowrap; }
@@ -961,11 +959,11 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .admin-platform-shell {
   --green: #175fce;
   --accent: #2677ed;
-  --paper: #f3f6fb;
-  --line: #dfe6f0;
-  --ink: #17243a;
+  --paper: var(--ui-bg);
+  --line: var(--ui-line);
+  --ink: var(--ui-text);
   min-height: 100vh;
-  background: #f3f6fb;
+  background: var(--ui-bg);
 }
 .admin-platform-shell > .admin-sidebar {
   width: 236px;
@@ -1006,11 +1004,9 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .admin-platform-shell .admin-sidebar-icon { color: #aebdd1; }
 .admin-platform-shell .admin-sidebar-link.active .admin-sidebar-icon { color: #fff; }
 .admin-platform-shell .admin-sidebar-bottom { border-top-color: #ffffff1c; }
-.admin-platform-shell .admin-role-pill { color: #c4d0e0; }
-.admin-platform-shell .admin-role-pill > span { background: #44c27a; box-shadow: 0 0 0 3px #44c27a24; }
 .admin-platform-shell .admin-sidebar-bottom > a { color: #aebdd1; }
 .admin-platform-shell .admin-sidebar-bottom > a:hover { color: #fff; }
-.admin-platform-shell .admin-workspace { min-width: 0; background: #f3f6fb; }
+.admin-platform-shell .admin-workspace { min-width: 0; background: var(--ui-bg); }
 .admin-platform-shell .admin-topbar {
   position: sticky;
   z-index: 20;
@@ -1027,7 +1023,7 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 /* Pages fill the workspace; individual dialogs and forms keep their own sizing. */
 .admin-platform-shell .admin-page-content > .admin-content { width: 100%; max-width: none; min-width: 0; }
 .admin-platform-shell .dashboard-kicker { color: #2b6bc7; font-size: 11px; letter-spacing: .12em; }
-.admin-platform-shell .admin-page-title { margin: 7px 0 5px; color: #17243a; font-size: clamp(27px, 2.5vw, 34px); font-weight: 730; letter-spacing: -.9px; }
+.admin-platform-shell .admin-page-title { margin: 0; color: var(--ui-heading); font-size: var(--ui-h1); font-weight: 700; letter-spacing: -.02em; line-height: 1.3; }
 .admin-platform-shell .dashboard-intro { margin: 0; color: #626d83; font-size: 13.5px; line-height: 1.6; }
 .admin-platform-shell .admin-page-heading { display: flex; align-items: center; gap: 16px; margin: 0 0 20px; }
 .admin-platform-shell .admin-page-heading-icon { width: 58px; height: 58px; display: grid; flex: none; place-items: center; border-radius: 8px; background: #e4efff; color: #1468d8; font-size: 27px; }

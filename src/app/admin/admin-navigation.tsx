@@ -4,9 +4,8 @@ import Link from "next/link";
 import { monitoringMenu } from '@/lib/monitoring/menu';
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { usePathname } from "next/navigation";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { useAdminChatNotifications } from "./admin-chat-notifications";
-import styles from "@/components/chat/chat-notifications.module.css";
 import { themeAdminMenu, themeAdminPath } from "@/lib/theme-admin-menu";
 import { featureEnabled, type MvpFeature } from "@/lib/mvp-features";
 import { canOpen, fullAccess } from "@/lib/platform-permissions";
@@ -96,25 +95,6 @@ const items = groups.flatMap((group) => group.items);
 /** Pages that have their own top-level entry: a submenu shortcut to one of them is never shown as current. */
 const topLevelHrefs = new Set(items.flatMap((item) => item.href ? [item.href] : []));
 
-const unreadBadgeStyle: CSSProperties = {
-  width: 24,
-  minWidth: 24,
-  height: 24,
-  display: "inline-grid",
-  placeItems: "center",
-  flex: "none",
-  marginLeft: "auto",
-  padding: 0,
-  border: "2px solid #fff",
-  borderRadius: "50%",
-  background: "#ff304b",
-  color: "#fff",
-  boxShadow: "0 0 0 1px #d7203c, 0 3px 10px #d7203c55",
-  fontSize: 10,
-  fontWeight: 800,
-  lineHeight: 1,
-};
-
 const alertsHref = "/admin/security/alerts";
 
 export default function AdminNavigation({ permissions, platformName, securityAlerts = 0 }: { permissions: string[]; platformName: string; securityAlerts?: number }) {
@@ -146,9 +126,9 @@ export default function AdminNavigation({ permissions, platformName, securityAle
       const childActive = (href: string) => !topLevelHrefs.has(href) && isActive(href);
       const active = item.children.some((child) => child.href && childActive(child.href));
       return <details className="admin-sidebar-submenu" key={`${item.label}:${active}`} open={active || undefined}>
-      <summary className={`admin-sidebar-link${active ? " active" : ""}`}><SidebarIcon name={item.icon} /><span>{item.label}</span>{securityAlerts > 0 && item.children.some((child) => child.href === alertsHref) && <span className={styles.sidebarBadge} style={unreadBadgeStyle} aria-label={`${securityAlerts} cảnh báo an ninh mới`}>{securityAlerts > 9 ? "9+" : securityAlerts}</span>}<span className="admin-sidebar-submenu-arrow" aria-hidden="true"><SidebarIcon name="chevronDown" /></span></summary>
+      <summary className={`admin-sidebar-link${active ? " active" : ""}`}><SidebarIcon name={item.icon} /><span>{item.label}</span>{securityAlerts > 0 && item.children.some((child) => child.href === alertsHref) && <span className="admin-sidebar-badge" aria-label={`${securityAlerts} cảnh báo an ninh mới`}>{securityAlerts > 9 ? "9+" : securityAlerts}</span>}<span className="admin-sidebar-submenu-arrow" aria-hidden="true"><SidebarIcon name="chevronDown" /></span></summary>
       <div className="admin-sidebar-submenu-items">{item.children.map((child) => child.href
-        ? <Link key={child.label} href={child.href} className={`admin-sidebar-submenu-link${childActive(child.href) ? " active" : ""}`} aria-current={childActive(child.href) ? "page" : undefined} onClick={() => setSettingsOpen(false)}>{child.icon ? <span className="admin-theme-sublink"><SidebarIcon name={child.icon} />{child.label}</span> : child.label}{child.href === alertsHref && securityAlerts > 0 && <span className={styles.sidebarBadge} style={unreadBadgeStyle} aria-label={`${securityAlerts} cảnh báo mới`}>{securityAlerts > 9 ? "9+" : securityAlerts}</span>}</Link>
+        ? <Link key={child.label} href={child.href} className={`admin-sidebar-submenu-link${childActive(child.href) ? " active" : ""}`} aria-current={childActive(child.href) ? "page" : undefined} onClick={() => setSettingsOpen(false)}>{child.icon ? <span className="admin-theme-sublink"><SidebarIcon name={child.icon} />{child.label}</span> : child.label}{child.href === alertsHref && securityAlerts > 0 && <span className="admin-sidebar-badge" aria-label={`${securityAlerts} cảnh báo mới`}>{securityAlerts > 9 ? "9+" : securityAlerts}</span>}</Link>
         : <span key={child.label} className="admin-sidebar-submenu-link is-unavailable" aria-disabled="true" title="Chức năng chưa được triển khai">{child.label}<small>Sắp có</small></span>)}</div>
     </details>;
     }
@@ -158,7 +138,7 @@ export default function AdminNavigation({ permissions, platformName, securityAle
       <Link className={`admin-sidebar-link${active ? " active" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => setSettingsOpen(false)}>
         <SidebarIcon name={item.icon} />
         {item.label}
-        {item.href === "/admin/messages" && unreadMessages > 0 && <span className={styles.sidebarBadge} style={unreadBadgeStyle} aria-label={`${unreadMessages} tin nhắn chưa đọc`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}
+        {item.href === "/admin/messages" && unreadMessages > 0 && <span className="admin-sidebar-badge" aria-label={`${unreadMessages} tin nhắn chưa đọc`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}
       </Link>
     );
   }
@@ -182,9 +162,8 @@ export default function AdminNavigation({ permissions, platformName, securityAle
         </div>}
       </nav>
       <div className="admin-sidebar-bottom">
-        <span className="admin-role-pill"><span /> {isAdmin ? "QUẢN TRỊ VIÊN" : "NHÂN VIÊN"}</span>
-        {isAdmin && <Link href="/dashboard">↗ Khu vực cửa hàng</Link>}
-        <Link href="/">← Về trang chủ</Link>
+                {isAdmin && <Link href="/dashboard"><SidebarIcon name="store" />Khu vực cửa hàng</Link>}
+        <Link href="/"><SidebarIcon name="arrowLeft" />Về trang chủ</Link>
       </div>
     </aside>
   );
