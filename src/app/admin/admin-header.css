@@ -258,4 +258,3 @@
 .admin-platform-shell .gd-header .gd-avatar-group button:disabled { cursor:progress; opacity:.7; }
 
 /* Avatar rows of the admin account menu (admin-header.tsx). */
-html[data-theme="dark"] .admin-platform-shell .gd-pop .gd-avatar-group .is-danger, html[data-theme="dark"] .admin-platform-shell .gd-pop .gd-avatar-group .is-danger svg, html[data-theme="dark"] .admin-platform-shell .gd-pop .gd-avatar-group .avatar-editor-error { color: #ff8a8a !important; }

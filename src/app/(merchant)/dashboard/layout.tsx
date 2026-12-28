@@ -17,10 +17,7 @@ import ActiveStoreFormGuard from "./active-store-form-guard";
 import { accountDisplayName } from "@/lib/auth/social-name";
 import { canOpenDashboardPath, deliversOnly } from "@/lib/store-permissions";
 import { countOpenOnlineOrders, countDueRefunds, countOpenTables } from "@/lib/order-badges";
-import ThemeToggle from "@/components/ui/theme-toggle";
 import "./merchant-topbar.css";
-import "../../dashboard-theme.generated.css";
-import "../../dashboard-theme.css";
 import "./store-setup.css";
 import PwaSetup from "./pwa-setup";
 import OrderPushPrompt from "./order-push-prompt";
@@ -98,7 +95,6 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             <Suspense fallback={null}><PlanBadge supabase={supabase} storeId={store.id} owner={membership?.role === "owner"} /></Suspense>
             <StoreAdminChat key={`chat:${store.id}`} mode="merchant" theme="admin" storeId={store.id} storeName={store.name} />
             {store && <OrderNotificationBell storeId={store.id} storeName={store.name} permissions={permissions} userId={userId} />}
-            <ThemeToggle className="merchant-theme-toggle" />
             <DashboardAccountMenu storeName={store?.name ?? null} email={email} role={membership?.role ?? null} staffRole={staffRole} avatarUrl={avatarUrl} displayName={displayName} />
           </div>
         </header>

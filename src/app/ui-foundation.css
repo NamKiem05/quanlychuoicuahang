@@ -97,41 +97,6 @@
   --ui-shadow-card: var(--ui-shadow-sm);
   --ui-shadow-popover: var(--ui-shadow-overlay);
 }
-html[data-theme="dark"]:is(:has(.admin-platform-shell), :has(.merchant-dashboard-shell)) {
-  --ui-primary: #6aa3ff;
-  --ui-primary-hover: #8ab4ff;
-  --ui-primary-ink: #0b1220;
-  --ui-primary-line: #30415c;
-  --ui-link: #769df2;
-  --ui-focus: 0 0 0 3px rgb(106 165 255 / 28%);
-  --ui-focus-color: #6aa5ff;
-  --ui-heading: #c3d6f0;
-  --ui-faint: #64748b;
-  --ui-hair: #29374a;
-  --ui-primary-soft: #1b3156;
-  --ui-bg: #0b1220;
-  --ui-surface: #111a2b;
-  --ui-surface-2: #17223a;
-  --ui-segment: #0d1626;
-  --ui-segment-on: #22304b;
-  --ui-border: #24324a;
-  --ui-border-strong: #31415e;
-  --ui-text: #e6edf7;
-  --ui-text-2: #b4c2d6;
-  --ui-text-3: #8496ae;
-  --ui-placeholder: #6b7d95;
-  --ui-success: #5cc68b;
-  --ui-success-soft: #143224;
-  --ui-warning: #e6a84a;
-  --ui-warning-soft: #33260f;
-  --ui-danger: #f07167;
-  --ui-danger-hover: #f48d85;
-  --ui-danger-soft: #3a1714;
-  --ui-info: #5b9bf0;
-  --ui-info-soft: #1b3156;
-  --ui-shadow-sm: none;
-  --ui-shadow-overlay: 0 8px 24px rgb(0 0 0 / 40%);
-}
 
 .ui-btn, .ui-input, .ui-select, .ui-textarea, .ui-card, .ui-image, .ui-image *, .ui-image-dialog { box-sizing: border-box; }
 
@@ -355,7 +320,7 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 }
 
 /* ---- Photo tile (components/ui/photo-tile.tsx) -------------------------
-   The photo picker of every dashboard form: the tile is the button. Tokens carry the dark values. */
+   The photo picker of every dashboard form: the tile is the button. */
 .ui-photo-row { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
 .ui-photo-side { display: grid; align-content: start; gap: 8px; min-width: 0; padding-top: 2px; color: var(--ui-muted); font-size: 12.5px; font-weight: 500; line-height: 1.5; }
 .ui-photo-side :is(button, a) { justify-self: start; }

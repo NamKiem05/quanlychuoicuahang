@@ -1,7 +1,6 @@
 /* Promotions page ("Mã giảm giá"): header with the create button, tabs (codes / loyalty / Flash Sale),
    a stats strip, the codes as a table (cards on phones) and the create form in a dialog.
-   Built only on the --ui-* tokens of ui-foundation.css, which carry their own dark values,
-   so the page needs no dark rules of its own. Loyalty-only parts are in loyalty.css. */
+   Built only on the --ui-* tokens of ui-foundation.css. Loyalty-only parts are in loyalty.css. */
 
 .promotions-page { display: grid; align-content: start; gap: 20px; }
 /* Grid items may shrink below their content, so the wide table scrolls inside its panel. */
@@ -34,8 +33,7 @@
 .promo-flash-text b { color: var(--ui-warning); font-size: 14px; font-weight: 700; }
 .promo-flash-text small { color: var(--ui-text-2); font-size: 12px; font-weight: 500; }
 
-/* The dashboard dark theme paints every link of the content blue (dashboard-theme.css, specificity 0,4,2);
-   these links keep their own colours in both themes. */
+/* These links keep their own colours. */
 .admin-platform-shell .admin-page-content > .admin-content.promotions-page .promo-tabs a { color: var(--ui-muted); }
 .admin-platform-shell .admin-page-content > .admin-content.promotions-page .promo-tabs a:is(:hover, [aria-current="page"]) { color: var(--ui-ink); }
 .admin-platform-shell .admin-page-content > .admin-content.promotions-page .promo-filter a { color: var(--ui-text-2); }
@@ -149,7 +147,7 @@
 .promo-form :is(input[type="text"], input:not([type]), input[type="number"], input[type="date"]) {
   width: 100%; min-width: 0; height: var(--ui-control-height); padding: 0 12px;
   border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); outline: 0;
-  background: var(--ui-surface); color: var(--ui-ink); color-scheme: light dark; font: inherit; font-size: 14px; font-weight: 400;
+  background: var(--ui-surface); color: var(--ui-ink); color-scheme: light; font: inherit; font-size: 14px; font-weight: 400;
   transition: border-color .15s, box-shadow .15s;
 }
 .promo-form input::placeholder { color: var(--ui-placeholder); }

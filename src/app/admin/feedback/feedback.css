@@ -22,12 +22,3 @@
 .feedback-waiting span { color: #697686; font-size: 12px; }
 .feedback-table td.feedback-comment { min-width: 260px; max-width: 520px; color: #1e293b; white-space: pre-line; overflow-wrap: anywhere; }
 .feedback-none { color: #94a3b8; font-style: italic; }
-html[data-theme="dark"] .feedback-summary > * { border-color: #223042; background: #131c2a; }
-html[data-theme="dark"] .feedback-score strong, html[data-theme="dark"] .feedback-waiting strong { color: #e2e8f0; }
-html[data-theme="dark"] .feedback-bars a { color: #cbd5e1; }
-html[data-theme="dark"] .feedback-bars a:hover, html[data-theme="dark"] .feedback-bars a[aria-current="true"] { background: #1c2838; }
-html[data-theme="dark"] .feedback-bars i { background: #223042; }
-html[data-theme="dark"] .feedback-bars em { color: #cbd5e1; }
-html[data-theme="dark"] .feedback-stars svg { fill: #334155; }
-html[data-theme="dark"] .feedback-stars svg.is-on { fill: #fbbf24; }
-html[data-theme="dark"] .feedback-table td.feedback-comment { color: #d6deea; }

@@ -71,16 +71,3 @@
   .tf-actions > button { flex: 1 1 auto; }
   .tf-off > .tf-secondary { width: 100%; }
 }
-
-html[data-theme="dark"] .tf-card { border-color: var(--dk-line); background: var(--dk-surface); box-shadow: none; color: var(--dk-ink); }
-html[data-theme="dark"] :is(.tf-muted, .tf-summary p) { color: var(--dk-ink-2); }
-html[data-theme="dark"] .tf-summary h2 { color: var(--dk-ink); }
-html[data-theme="dark"] :is(.tf-summary, .tf-off) { border-color: var(--dk-line); }
-html[data-theme="dark"] :is(.tf-summary-icon, .tf-badge) { background: var(--dk-surface-2); color: var(--dk-ink-2); }
-html[data-theme="dark"] :is(.tf-summary-icon.is-on, .tf-badge.is-on) { background: #12351f; color: #86efac; }
-html[data-theme="dark"] .tf-summary-icon.is-on .admin-sidebar-icon { color: #86efac !important; }
-html[data-theme="dark"] .tf-steps > li::before { background: #13233f; color: #93c5fd; }
-html[data-theme="dark"] .tf-secret { background: var(--dk-surface-2); color: var(--dk-ink); }
-html[data-theme="dark"] .tf-secondary { border-color: var(--dk-line); background: var(--dk-surface-2); color: var(--dk-ink); }
-html[data-theme="dark"] .tf-secondary:hover { background: var(--dk-hover); }
-html[data-theme="dark"] .tf-art-screen { fill: var(--dk-surface-2); }

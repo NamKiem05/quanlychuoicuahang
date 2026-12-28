@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { sidebarCollapsedValue, sidebarStorageKey } from "@/lib/dashboard-theme";
+import { sidebarCollapsedValue, sidebarStorageKey } from "@/lib/dashboard-sidebar-state";
 import { dashboardMenuOpenEvent, dashboardMenuStateEvent } from "./dashboard-menu-events";
 
 /*
  * Header menu button.
  * - Computers: hides or shows the sidebar. The state is <html data-sidebar="collapsed">, saved in
  *   localStorage and applied before the first paint by the root layout's inline script
- *   (lib/dashboard-theme.ts), so a hidden sidebar does not flash open on load.
+ *   (lib/dashboard-sidebar-state.ts), so a hidden sidebar does not flash open on load.
  * - Phones (the sidebar is a bottom dock there): opens the vertical menu, which lives in
  *   DashboardSidebar (a sibling in the layout), through a window event. The sidebar answers with its
  *   open state for aria-expanded and so focus can come back here when the menu closes.

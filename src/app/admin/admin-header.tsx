@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { signOutEverywhere } from "@/app/(merchant)/dashboard/actions";
 import { adminHeaderRoutes } from "./admin-navigation";
 import { useAdminChatNotifications } from "./admin-chat-notifications";
-import ThemeToggle from "@/components/ui/theme-toggle";
 import AccountAvatar from "@/components/ui/account-avatar";
 import AvatarEditor from "@/components/ui/avatar-editor";
 import { canOpen, fullAccess } from "@/lib/platform-permissions";
@@ -88,7 +87,6 @@ function HeaderControls({ path, name, userId, permissions, roleName, avatarUrl, 
       {!matches.length && !storeMatches.length && <p role="status">Không tìm thấy kết quả gợi ý.</p>}
       {canOpen(permissions, "/admin/orders") && term && <Link href={`/admin/orders?q=${encodeURIComponent(query.trim())}`} onClick={() => setPanel(null)}>Tìm trong đơn hàng →</Link>}
     </section>}</div>
-    <ThemeToggle className="gd-icon" />
     <div className="gd-anchor"><button className="gd-icon" type="button" data-trigger="bell" aria-label={`Thông báo, ${count} chưa đọc`} aria-expanded={panel === "bell"} onClick={() => setPanel(panel === "bell" ? null : "bell")}><Icon name="bell"/>{count > 0 && <sup>{count}</sup>}</button>
     {panel === "bell" && <section className="gd-pop"><strong>Thông báo</strong>{!unread.length && <p>{isStaff && !canOpen(permissions, "/admin/messages") ? "Chưa có thông báo cho vai trò của bạn." : "Chưa có tin nhắn mới trong phiên này."}</p>}
       {unread.map(([id, n]) => <div key={id}><Link href={`/admin/messages?store=${id}`} onClick={() => markStoreRead(id)}>{stores.find(s => s.id === id)?.name ?? "Cửa hàng"} · {n} tin mới</Link><button onClick={() => markStoreRead(id)}>Đánh dấu đã đọc</button></div>)}

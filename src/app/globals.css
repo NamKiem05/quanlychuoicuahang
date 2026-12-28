@@ -1774,7 +1774,7 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .admin-platform-shell:where(.merchant-dashboard-shell) .status-badge { padding: 4px 9px; border-radius: 4px; font-size: 12px; font-weight: 650; }
 .admin-platform-shell:where(.merchant-dashboard-shell) .empty-row { font-size: 14px; }
 .admin-platform-shell:where(.merchant-dashboard-shell) .merchant-section-heading > div > span { font-size: 11px; }
-/* Slate in place of the old warm greys; anchored on the shell so the dark theme generator maps them. */
+/* Slate in place of the old warm greys. */
 .merchant-dashboard-shell.admin-platform-shell .field-hint,
 .merchant-dashboard-shell.admin-platform-shell .empty-row,
 .merchant-dashboard-shell.admin-platform-shell .merchant-section-heading > div > span { color: #5f6e84; }
@@ -1970,14 +1970,6 @@ main.storefront-page[data-layout="menu-first"] .menu-section { border-top: 0; }
 .builder-preview-dialog { position:fixed; inset:0; margin:0; width:100%; height:100%; max-width:none; max-height:none; overflow:auto; padding:clamp(12px,3vw,28px); color:CanvasText; background:Canvas; }
 .builder-preview-dialog::backdrop { background:Canvas; }
 .builder-preview-page { margin:16px auto 0; }
-@media (prefers-color-scheme:dark) {
-  .theme-studio .studio-preview-block,
-  .builder-preview-dialog .published-theme-block {
-    color:var(--builder-text,#e7edf5);
-    background:var(--builder-background,var(--gd-surface,#172436));
-    border-color:var(--gd-border,#36475d);
-  }
-}
 .published-theme-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); list-style:none; padding:0; gap:12px; }
 .published-theme-grid a { display:grid; gap:6px; }
 .published-theme-grid img { width:100%; height:auto; aspect-ratio:8/5; object-fit:cover; }

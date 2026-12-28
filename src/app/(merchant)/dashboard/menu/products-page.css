@@ -125,7 +125,7 @@
 .products-page .dashboard-form :is(input, select, textarea):focus-visible { outline: 2px solid #9cc5f8; outline-offset: 1px; }
 
 /* Choosing several dishes and acting on them at once */
-/* Dark green, white text; a ring while selection mode is on. Colours through variables so the dark theme keeps the hue. */
+/* Dark green, white text; a ring while selection mode is on. */
 /* Secondary outline; while selection mode is on it reads as pressed (blue tint). */
 .products-select-toggle { --select-bg: var(--ui-surface); --select-hover: var(--ui-subtle); --select-ink: var(--ui-text); --select-line: var(--ui-line-strong); flex: none; height: var(--ui-control-height); margin-left: auto; padding: 0 14px; border: 1px solid var(--select-line); border-radius: 6px; background: var(--select-bg); color: var(--select-ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background-color .15s; }
 .products-select-toggle:hover { background: var(--select-hover); }
@@ -139,7 +139,7 @@
 .products-bulk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .products-bulk-move { display: inline-flex; gap: 6px; }
 .products-bulk-move select { height: var(--ui-control-height-sm); max-width: 190px; padding: 0 10px; border: 1px solid #d5e1ef; border-radius: 6px; background: #fff; color: #2f4867; font: inherit; font-size: 13px; }
-/* Each action has its colour (set through variables, so the dark theme keeps the hue). */
+/* Each action has its colour (set through variables). */
 .products-bulk-button { --bulk-bg: #fff; --bulk-hover: #f1f5fb; --bulk-ink: #2f4867; --bulk-line: #d5e1ef; height: var(--ui-control-height-sm); padding: 0 14px; border: 1px solid var(--bulk-line); border-radius: 6px; background: var(--bulk-bg); color: var(--bulk-ink); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .15s, border-color .15s; }
 .products-bulk-button:hover:not(:disabled) { background: var(--bulk-hover); }
 .products-bulk-button:disabled { opacity: .5; cursor: not-allowed; }

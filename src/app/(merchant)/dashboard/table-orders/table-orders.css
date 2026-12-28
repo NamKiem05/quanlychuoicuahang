@@ -176,7 +176,7 @@
 .to-qr-close { display: grid; flex: none; width: 34px; height: 34px; place-items: center; padding: 0 0 2px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-2); font-size: 20px; line-height: 1; cursor: pointer; }
 .to-qr-close:hover { background: var(--ui-subtle); }
 .to-qr-dialog .bank-transfer-box { width: auto; margin: 16px 20px 0; padding: 16px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
-/* The QR stays dark on white in both themes so every banking app can read it. */
+/* The QR stays dark on white so every banking app can read it. */
 .to-qr-dialog .bank-transfer-box { gap: 12px; }
 .to-qr-dialog .bank-transfer-qr svg { width: 220px; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 4px; background: #fff; }
 .to-qr-dialog .bank-transfer-details { width: 100%; gap: 4px; color: var(--ui-ink); font-size: 14px; }

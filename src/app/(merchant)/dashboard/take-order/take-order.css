@@ -1,7 +1,6 @@
 /*
  * Staff "Gọi món" screen. Reuses the table QR menu (dine-in.css) inside the dashboard, recoloured to
- * the merchant dashboard palette (navy + blue). The menu has many light surfaces, so the screen keeps
- * its light look in the dashboard dark theme instead of half-inverting.
+ * the merchant dashboard palette (navy + blue).
  */
 .dine-in-page.take-order-page {
   --di-ink: #17243a;
@@ -20,7 +19,6 @@
   color-scheme: light;
 }
 .dine-in-page.take-order-page :is(button, a, input, textarea):focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
-html[data-theme="dark"] .dine-in-page.take-order-page { padding: 18px 14px 112px; background: var(--di-bg); }
 
 /* Header */
 .take-order-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }

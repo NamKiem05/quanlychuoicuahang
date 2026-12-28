@@ -87,19 +87,6 @@
 
 .admin-page-content > .growdesk-loading-contained { min-height: 100%; }
 
-html[data-theme="dark"] .growdesk-loading {
-  --gl-accent: #6aa3ff;
-  --gl-accent-2: #3fd2bf;
-  --gl-soft: #1f2d44;
-  --gl-ink: #dbe4f2;
-  --gl-muted: #8796ad;
-  background:
-    radial-gradient(60% 45% at 50% 38%, rgba(106, 163, 255, .10), transparent 70%),
-    radial-gradient(40% 35% at 62% 60%, rgba(63, 210, 191, .08), transparent 70%),
-    #0c1422;
-}
-html[data-theme="dark"] .growdesk-loading-contained { background: transparent; }
-
 @keyframes growdesk-loading-appear {
   from { opacity: 0; visibility: visible; }
   to { opacity: 1; visibility: visible; }

@@ -1,7 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap");
 .admin-denied{--bg1:#ffffff;--bg2:#eef4ff;--blob:#dfeaff;--ink:#0b1b4a;--soft:#4b5b86;--line:#dbe6fb;--card:#f1f6ff;--cardline:#d3e2ff;--p1:#3b82f6;--p2:#1d4ed8;--link:#1d4ed8;--surface:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){.admin-denied:not([data-theme="light"]){--bg1:#0a1226;--bg2:#0d1a3a;--blob:#122452;--ink:#eaf1ff;--soft:#9fb2de;--line:#1d2f5c;--card:#0f1d42;--cardline:#223a74;--link:#7db0ff;--surface:#0f1d42;color-scheme:dark}}
-.admin-denied[data-theme="dark"]{--bg1:#0a1226;--bg2:#0d1a3a;--blob:#122452;--ink:#eaf1ff;--soft:#9fb2de;--line:#1d2f5c;--card:#0f1d42;--cardline:#223a74;--link:#7db0ff;--surface:#0f1d42;color-scheme:dark}
 .admin-denied *{box-sizing:border-box;margin:0}
 .admin-denied,.admin-denied{min-height:100%}
 .admin-denied{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);background:var(--bg1);position:relative;overflow-x:hidden;display:flex;flex-direction:column;min-height:100vh}

@@ -79,7 +79,7 @@
 .rf-dialog-qr > b { color: var(--ui-ink); font-size: 13.5px; }
 .rf-dialog-missing { margin: 0; padding: 12px 14px; border-radius: var(--ui-radius-control); background: var(--ui-warning-soft); color: var(--ui-ink); font-size: 13.5px; line-height: 1.5; }
 .rf-dialog-missing a { color: var(--ui-link); font-weight: 600; }
-/* The QR stays dark on white in both themes so every banking app can read it. */
+/* The QR stays dark on white so every banking app can read it. */
 .rf-dialog .bank-transfer-box { width: auto; margin: 0; padding: 16px; gap: 12px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
 .rf-dialog .bank-transfer-qr svg { width: 200px; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 4px; background: #fff; }
 .rf-dialog .bank-transfer-details { width: 100%; gap: 4px; color: var(--ui-ink); font-size: 14px; }

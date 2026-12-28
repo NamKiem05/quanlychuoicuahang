@@ -1,6 +1,6 @@
 /*
  * Store staff page (/dashboard/staff): invite with a role, members, pending invitations. Messages are toasts.
- * Built only from the --ui-* tokens of ui-foundation.css, so the dark theme needs no rules of its own.
+ * Built only from the --ui-* tokens of ui-foundation.css.
  */
 .store-staff-header { margin: 4px 0 20px; }
 .store-staff-header .admin-page-title { margin: 4px 0 0; }

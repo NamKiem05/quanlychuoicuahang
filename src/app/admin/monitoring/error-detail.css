@@ -1,4 +1,4 @@
-/* Error group detail (built on overview.css tokens; dark theme comes from dashboard-theme.css). */
+/* Error group detail (built on overview.css tokens). */
 .mon-errd-head { display: flex; align-items: center; justify-content: flex-start; gap: 14px; }
 .mon-errd-head .mon-err-code { flex: 0 0 56px; height: 44px; border-radius: 6px; font-size: 16px; }
 .mon-errd-head h1 { overflow-wrap: anywhere; }

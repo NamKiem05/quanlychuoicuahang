@@ -6,7 +6,7 @@ import { defaultPlatformSettings } from "@/lib/platform-settings";
 import "./globals.css";
 import "./ui-foundation.css";
 import LoadingScreen from "../components/ui/loading-screen";
-import { themeScript } from "@/lib/dashboard-theme";
+import { sidebarScript } from "@/lib/dashboard-sidebar-state";
 import { inter, playfair } from "@/lib/fonts";
 
 async function platformMetadata(): Promise<Metadata> {
@@ -31,12 +31,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // data-theme drives the light/dark theme of the admin and merchant dashboards (dashboard-theme.css);
-    // the inline script applies the saved choice before the first paint (no flash), so the html
-    // element may differ from the server render: suppressHydrationWarning.
-    <html lang="vi" className={`h-full antialiased ${playfair.variable} ${inter.variable}`} data-theme="light" suppressHydrationWarning>
+    // The inline script hides the merchant sidebar before the first paint when it was left hidden, so the
+    // html element may differ from the server render: suppressHydrationWarning.
+    <html lang="vi" className={`h-full antialiased ${playfair.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: sidebarScript }} />
       </head>
       <body className="min-h-full flex flex-col"><Suspense fallback={<LoadingScreen />}>{children}</Suspense></body>
     </html>

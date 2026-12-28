@@ -20,22 +20,6 @@
   font: 15px/1.5 "Be Vietnam Pro", system-ui, "Segoe UI", sans-serif;
 }
 
-.store-auth[data-theme="dark"] {
-  --auth-bg: #060a18;
-  --auth-card: #0d1226;
-  --auth-text: #eef1ff;
-  --auth-muted: #a1acd2;
-  --auth-line: #283153;
-  --auth-field: #0a0f20;
-  --auth-link: #8cb9ff;
-  --auth-ring: #60a5fa70;
-  --auth-error-bg: #321928;
-  --auth-error: #ff9eb0;
-  --auth-notice-bg: #122a26;
-  --auth-notice: #85e4bd;
-  color-scheme: dark;
-}
-
 .store-auth-panel {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -118,24 +102,6 @@
   padding: max(72px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
 }
 .store-auth-card { width: min(100%, 420px); }
-.store-auth-theme {
-  position: absolute;
-  top: max(18px, env(safe-area-inset-top));
-  right: max(18px, env(safe-area-inset-right));
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid var(--auth-line);
-  border-radius: 10px;
-  background: var(--auth-card);
-  color: var(--auth-muted);
-  cursor: pointer;
-}
-.store-auth-theme span, .store-auth-theme svg { display: block; width: 18px; height: 18px; }
-.store-auth-theme .store-auth-theme-sun { display: none; }
-.store-auth[data-theme="dark"] .store-auth-theme-moon { display: none; }
-.store-auth[data-theme="dark"] .store-auth-theme-sun { display: block; }
 
 .store-auth-modes {
   position: relative;
@@ -216,7 +182,6 @@
   cursor: pointer;
 }
 .store-auth-eye svg { width: 18px; height: 18px; }
-.store-auth :is(.store-auth-eye, .store-auth-theme):hover { color: var(--auth-text); }
 .store-auth-meter { display: flex; gap: 4px; margin-top: 8px; }
 .store-auth-meter span { flex: 1; height: 4px; border-radius: 4px; background: var(--auth-line); }
 .store-auth-meter [data-filled="true"] { background: var(--auth-strength); }
@@ -274,8 +239,6 @@
   box-shadow: 0 30px 80px -20px #2563eb40, 0 12px 32px -12px #0d133026;
 }
 .store-auth-otp-dialog::backdrop { background: linear-gradient(160deg, #dbe6ffcc, #eef3ffcc); backdrop-filter: blur(6px); }
-.store-auth[data-theme="dark"] .store-auth-otp-dialog::backdrop { background: #060a18cc; }
-@media (prefers-color-scheme: dark) { .store-auth:not([data-theme]) .store-auth-otp-dialog::backdrop { background: #060a18cc; } }
 .store-auth-otp-body { display: grid; justify-items: center; padding: 36px 28px 30px; text-align: center; }
 .store-auth-otp-icon {
   display: grid;
@@ -319,8 +282,6 @@
 .store-auth-otp-boxes input[data-filled] { border-color: #93b4f3; background: var(--auth-card); }
 .store-auth-otp-boxes input:focus { border-color: var(--auth-blue); background: var(--auth-card); box-shadow: 0 0 0 4px var(--auth-ring); }
 .store-auth-otp-boxes input[aria-invalid="true"] { border-color: var(--auth-error); }
-.store-auth[data-theme="dark"] .store-auth-otp-boxes input:not(:focus):not([data-filled]) { border-color: var(--auth-line); background: var(--auth-field); }
-@media (prefers-color-scheme: dark) { .store-auth:not([data-theme]) .store-auth-otp-boxes input:not(:focus):not([data-filled]) { border-color: var(--auth-line); background: var(--auth-field); } }
 .store-auth-otp-body .store-auth-message { width: 100%; margin: -8px 0 16px; text-align: left; }
 .store-auth-otp-submit {
   display: flex;
@@ -340,8 +301,6 @@
 }
 .store-auth-otp-submit:hover:not(:disabled) { filter: brightness(1.08); }
 .store-auth .store-auth-otp-submit:disabled { opacity: 1; background: linear-gradient(90deg, #a9c6fb, #9fb1ec); box-shadow: none; }
-.store-auth[data-theme="dark"] .store-auth-otp-submit:disabled { background: #22315c; color: #8f9cc4; }
-@media (prefers-color-scheme: dark) { .store-auth:not([data-theme]) .store-auth-otp-submit:disabled { background: #22315c; color: #8f9cc4; } }
 .store-auth-otp-body > .store-auth-otp-resend { margin-top: 20px; font-size: 14px; }
 .store-auth-otp-link { border: 0; padding: 0; background: none; color: var(--auth-link); font: inherit; font-weight: 700; cursor: pointer; }
 .store-auth-otp-link:hover:not(:disabled) { text-decoration: underline; }
@@ -357,26 +316,6 @@
 .store-auth-back { display: block; margin-top: 12px; text-align: center; color: var(--auth-link); font-size: 13px; }
 .store-auth :is(.store-auth-text-button, .store-auth-back):hover { text-decoration: underline; }
 .store-auth-spinner { width: 16px; height: 16px; border: 2px solid #ffffff66; border-top-color: white; border-radius: 50%; }
-
-@media (prefers-color-scheme: dark) {
-  .store-auth:not([data-theme]) {
-    --auth-bg: #060a18;
-    --auth-card: #0d1226;
-    --auth-text: #eef1ff;
-    --auth-muted: #a1acd2;
-    --auth-line: #283153;
-    --auth-field: #0a0f20;
-    --auth-link: #8cb9ff;
-    --auth-ring: #60a5fa70;
-    --auth-error-bg: #321928;
-    --auth-error: #ff9eb0;
-    --auth-notice-bg: #122a26;
-    --auth-notice: #85e4bd;
-    color-scheme: dark;
-  }
-  .store-auth:not([data-theme]) .store-auth-theme-moon { display: none; }
-  .store-auth:not([data-theme]) .store-auth-theme-sun { display: block; }
-}
 
 @media (prefers-reduced-motion: no-preference) {
   .store-auth-login-panel .store-auth-card {

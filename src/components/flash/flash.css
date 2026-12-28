@@ -587,39 +587,6 @@
   }
 }
 
-/* Dark theme (admin and dashboard share html[data-theme]) */
-html[data-theme="dark"] .fs-board {
-  --fs-ink: #e6edf7;
-  --fs-muted: #9fb0c6;
-  --fs-line: #2a3a52;
-  --fs-soft: #162236;
-  --fs-blue: #7fb0ff;
-}
-html[data-theme="dark"]
-  .fs-board
-  :is(
-    .fs-card,
-    .fs-stats div,
-    .fs-empty,
-    .fs-button,
-    .fs-remove,
-    .fs-card input,
-    .fs-card select
-  ) {
-  background: #101a2b;
-  color: var(--fs-ink);
-}
-html[data-theme="dark"] .fs-hero {
-  background: var(--fs-soft);
-}
-html[data-theme="dark"] .fs-board .fs-primary {
-  background: #2f6fd6;
-  color: #fff;
-}
-html[data-theme="dark"] .fs-card input {
-  color-scheme: dark;
-}
-
 .fs-banner-field {
   display: grid;
   gap: 8px;

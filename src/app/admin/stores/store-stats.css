@@ -115,12 +115,9 @@
 .admin-platform-shell .stores-results-heading .admin-csv-link { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid #d6e1ef; border-radius: 8px; background: #fff; color: #2164be; font-size: 12px; font-weight: 700; text-decoration: none; }
 .admin-platform-shell .stores-results-heading .admin-csv-link:hover { background: #f3f7fd; }
 .admin-platform-shell .stores-results-heading .admin-csv-link:focus-visible { outline: 2px solid #2164be; outline-offset: 2px; }
-html[data-theme="dark"] .admin-platform-shell .stores-results-heading .admin-csv-link { border-color: #2f3f55; background: #172231; color: #8fb8f0; }
 
 /* Average published review rating */
 .admin-platform-shell .stores-rating { display: grid; gap: 2px; font-size: 13px; }
 .admin-platform-shell .stores-rating-score { display: inline-flex; align-items: center; gap: 5px; color: #1f3452; font-weight: 750; font-variant-numeric: tabular-nums; }
 .admin-platform-shell .stores-rating-star { color: #e8a317; font-size: 15px; line-height: 1; }
 .admin-platform-shell .stores-rating small { color: #677588; font-size: 12px; }
-html[data-theme="dark"] .admin-platform-shell .stores-rating-score { color: #e6edf6; }
-html[data-theme="dark"] .admin-platform-shell .stores-rating small { color: #93a3b8; }

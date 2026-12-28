@@ -775,7 +775,7 @@
       "name": "Header Icon Button",
       "kind": "button",
       "refersTo": "icon-button",
-      "description": "Nút ☰, chuông, sáng/tối: chỉ icon, kèm huy hiệu đếm.",
+      "description": "Nút ☰, Hỗ trợ, chuông: chỉ icon, kèm huy hiệu đếm.",
       "html": "<button class=\"ds-icon-btn\" aria-label=\"2 thông báo chưa xem\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg><span class=\"ds-count\">2</span></button>",
       "css": ".ds-icon-btn{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:transparent;color:#475569;cursor:pointer;transition:color .15s}.ds-icon-btn:hover{color:#0f172a}.ds-icon-btn:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}.ds-count{position:absolute;top:1px;right:0;min-width:18px;height:18px;padding:0 5px;border:2px solid #fff;border-radius:999px;background:#e11d48;color:#fff;font:700 10.5px/14px system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif}"
     },
@@ -842,7 +842,7 @@
       "Một màu xanh cho thao tác; đỏ chỉ cho số đếm và thao tác phá hủy; xanh lá cho trạng thái thành công.",
       "Dùng font hệ thống cho mọi chữ; phân cấp bằng độ đậm (600–800) và cỡ chữ, không đổi font.",
       "Điều khiển rõ ràng và tự tin: nút chính tô đặc, vùng bấm từ 40px, nút trên header chỉ có icon.",
-      "Đủ giao diện sáng và tối (`html[data-theme]`) với bộ token `--dk-*` tương ứng."
+      "Chỉ có giao diện sáng."
     ],
     "rules": [
       {
@@ -895,7 +895,7 @@
       "**Do** dùng Counter Blue cho một thao tác chính duy nhất và Link Blue cho liên kết chữ cùng nút viền.",
       "**Do** giữ nút trên header chỉ có icon (vùng bấm 40px, icon 24px) và hiện số đếm bằng huy hiệu Alert Rose nhỏ.",
       "**Do** thiết kế mỗi màn hình quản trị cửa hàng cho điện thoại trước (thanh menu dưới, một cột, vùng bấm từ 44px), rồi mới mở rộng ra hết vùng làm việc trên máy tính.",
-      "**Do** làm đủ hai giao diện: mỗi màu mới cần một màu tương ứng trong `html[data-theme=\"dark\"]` lấy từ bộ token `--dk-*`.",
+      "**Do** chỉ làm giao diện sáng; không thêm giao diện tối.",
       "**Do** chỉ hiện số liệu mà vai trò của người dùng được xem; ẩn hẳn ô hoặc dòng thay vì hiện dấu gạch.",
       "**Do** (website cửa hàng) kiểm tra mỗi thay đổi với ít nhất hai màu quán (một sáng như amber, một tối như charcoal) và ba phong cách khác nhau (Tối giản, Năng động, Ấm cúng), trên điện thoại 375px.",
       "**Do** (website cửa hàng) làm chung cho bản xem trước ở `/dashboard/appearance`: thay đổi nào khách thấy được thì bản xem trước cũng phải thể hiện.",

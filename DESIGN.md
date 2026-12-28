@@ -21,13 +21,6 @@ colors:
   alert-rose: "#e11d48"
   danger-red: "#dc2626"
   success-green: "#15803d"
-  dark-bg: "#0b1220"
-  dark-surface: "#111a2b"
-  dark-surface-2: "#17223a"
-  dark-line: "#24324a"
-  dark-ink: "#e6edf7"
-  dark-ink-2: "#9fb0c7"
-  dark-accent: "#6aa5ff"
   sf-ink: "#202221"
   sf-muted: "#565f5a"
   sf-preset-dark: "#0b3d1d"
@@ -54,11 +47,10 @@ typography:
     fontSize: "17px"
     fontWeight: 700
     lineHeight: 1.35
-  topbar-title:
-    fontFamily: "system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif"
-    fontSize: "20px"
-    fontWeight: 700
-    letterSpacing: "-0.01em"
+  topbar-store:
+    fontFamily: "Inter, system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
   body:
     fontFamily: "system-ui, \"Segoe UI\", \"Noto Sans\", Arial, sans-serif"
     fontSize: "14px"
@@ -233,7 +225,7 @@ Không đưa màu xanh của khu quản trị vào các khu đó, và ngược l
 - Một màu xanh cho thao tác; đỏ chỉ cho số đếm và thao tác phá hủy; xanh lá cho trạng thái thành công.
 - Dùng font hệ thống cho mọi chữ; phân cấp bằng độ đậm (600–800) và cỡ chữ, không đổi font.
 - Điều khiển rõ ràng và tự tin: nút chính tô đặc, vùng bấm từ 40px, nút trên header chỉ có icon.
-- Đủ giao diện sáng và tối (`html[data-theme]`) với bộ token `--dk-*` tương ứng.
+- Chỉ có giao diện sáng; giao diện tối đã bỏ ngày 2026-12-28 theo quyết định của chủ dự án.
 
 ## Colors
 
@@ -261,19 +253,6 @@ Nền xám xanh và navy mát, một màu xanh cho thao tác, cộng vài màu t
 - **Danger Red** (`danger-red`): thao tác phá hủy (đăng xuất, xóa), dùng làm màu chữ trên nền đỏ nhạt.
 - **Success Green** (`success-green`): đã lưu, đã liên kết, đã xác nhận, trên nền xanh lá nhạt.
 
-### Dark theme
-Khi `html[data-theme="dark"]`, giao diện đổi sang:
-
-| Token | Vai trò |
-|---|---|
-| **Night Harbour** (`dark-bg`) | nền trang |
-| `dark-surface` | thẻ và header |
-| `dark-surface-2` | ô nhập và ô nhỏ |
-| `dark-line` | viền |
-| `dark-ink`, `dark-ink-2` | chữ |
-| **Night Signal** (`dark-accent`) | liên kết |
-
-Icon xanh sáng lên thành #60a5fa. Nền trạng thái nhạt đổi thành sắc đậm: thành công #12351f, lỗi #3a1418.
 
 ### Named Rules
 **The One Action Blue Rule.** Mỗi màn hình chỉ có một kiểu nút xanh tô đặc: Counter Blue. Thao tác phụ dùng nút viền hoặc chữ; không thêm màu tô đặc thứ hai cho thao tác "quan trọng".
@@ -354,7 +333,7 @@ Các cỡ chữ đều co giãn theo màn hình bằng `clamp()`; số trong ngo
 
 **Điện thoại (từ 760px trở xuống):**
 - Thanh menu thành thanh nổi dưới đáy, cách mép 10px, bo góc 22px.
-- Header gồm ☰, tên trang, chuông và nút sáng/tối (không có ảnh đại diện).
+- Header gồm ☰, tên quán, gói (chỉ biểu tượng), Hỗ trợ và chuông (không có ảnh đại diện).
 - Trang thành một cột, khoảng cách 12–16px, và chừa khoảng trống phía dưới để nút cuối không bị thanh dưới che.
 
 **Bước khoảng cách** đang dùng: 6, 8, 12, 16, 20 và 22px (đệm trong thẻ). Dùng các bước này, tránh giá trị lẻ.
@@ -439,7 +418,7 @@ Nền trang là màu nền phong cách pha 25% với trắng. Các phần không
 - **Danger:** chữ Danger Red trên nền đỏ nhạt có viền đỏ (đăng xuất).
 
 ### Header icon buttons
-Chỉ có icon: không viền, không nền, ô vuông 40px, icon 24px màu Slate Soft, đậm thành Midnight Slate khi hover. Dùng cho ☰, chuông và nút sáng/tối. Huy hiệu đếm của chuông nằm ở góc trên bên phải icon.
+Chỉ có icon: không viền, không nền, ô vuông 40px, icon 24px màu Slate Soft, đậm thành Midnight Slate khi hover. Dùng cho ☰, Hỗ trợ và chuông. Huy hiệu đếm của chuông nằm ở góc trên bên phải icon.
 
 ### Cards / Containers
 - **Corner Style:** 8px (`--ui-radius-card`), bóng `--ui-shadow-card` rất nhẹ.
@@ -512,13 +491,13 @@ CSS nằm ở `src/components/storefront/` (`storefront-home.css` khung chung, `
   - nền trắng 96%, viền trên `--storefront-line`;
   - mỗi mục cao 48px, icon 22px, nhãn 11px; mục đang mở màu `--accent`;
   - số món trong giỏ hiện trên icon Giỏ hàng.
-- **Xem trước ở `/dashboard/appearance`:** bản thu nhỏ dùng chung biến và `data-style` với website thật (`.appearance-preview`). Bản này luôn ở giao diện sáng, kể cả khi khu quản trị đang ở chế độ tối.
+- **Xem trước ở `/dashboard/appearance`:** bản thu nhỏ dùng chung biến và `data-style` với website thật (`.appearance-preview`).
 
 ## Tokens của khu quản trị
 
-Nguồn duy nhất: `src/app/ui-foundation.css`, nạp ở root layout. Giá trị sáng nằm trên `:root`, giá trị tối trên `html[data-theme="dark"]` khi trang có khu quản trị. File này cũng chứa các class dùng chung `.ui-btn`, `.ui-input`, `.ui-field`, `.ui-table`, `.ui-badge`, `.ui-alert`, `.ui-card` và `.ui-image`. CSS của từng trang dùng tên theo vai trò bên dưới thay cho số trực tiếp. Bộ `--fi-*` của Kho và Tài chính đã trỏ về các token này.
+Nguồn duy nhất: `src/app/ui-foundation.css`, nạp ở root layout. Giá trị nằm trên `:root`. File này cũng chứa các class dùng chung `.ui-btn`, `.ui-input`, `.ui-field`, `.ui-table`, `.ui-badge`, `.ui-alert`, `.ui-card` và `.ui-image`. CSS của từng trang dùng tên theo vai trò bên dưới thay cho số trực tiếp. Bộ `--fi-*` của Kho và Tài chính đã trỏ về các token này.
 
-- **Hành động:** `--ui-primary` (#1b66d3), `--ui-primary-hover`, `--ui-primary-ink` (chữ trên nền xanh; tối là #0b1220 cho đủ tương phản), `--ui-primary-soft`, `--ui-primary-line`, `--ui-link`.
+- **Hành động:** `--ui-primary` (#1b66d3), `--ui-primary-hover`, `--ui-primary-ink` (chữ trên nền xanh), `--ui-primary-soft`, `--ui-primary-line`, `--ui-link`.
 - **Focus:** `--ui-focus` là vòng sáng (box-shadow), `--ui-focus-color` là màu viền hoặc outline. `--ui-focus-ring` là tên khác của `--ui-focus`.
 - **Chữ và nền:** `--ui-heading`, `--ui-text` (= `--ui-ink`), `--ui-text-2`, `--ui-muted` (= `--ui-text-3`), `--ui-faint`, `--ui-line` (= `--ui-border`), `--ui-line-strong` (= `--ui-border-strong`), `--ui-hair`, `--ui-bg`, `--ui-surface`, `--ui-subtle` (= `--ui-surface-2`).
 - **Tín hiệu:** `--ui-success`, `--ui-warning`, `--ui-danger`, `--ui-info`, mỗi màu có bản `-soft` làm nền. Chỉ dùng khi màu mang nghĩa: xong, cần chú ý, lỗi, thông tin.
@@ -531,6 +510,8 @@ Nguồn duy nhất: `src/app/ui-foundation.css`, nạp ở root layout. Giá tr�
 Trang mới và trang được chuyển đổi dùng các class và component này, không tự vẽ lại:
 
 - **Đầu trang** `.ui-page-head`: một tên trang, một dòng `.ui-page-meta` khi cần, nút ở `.ui-page-actions`. Không đặt dòng chữ nhỏ in hoa phía trên tên trang.
+- **Khung trang:** sidebar mang logo và tên GrowDesk; thanh trên cao 56px mang tên quán, gói, Hỗ trợ, chuông, tài khoản. Tên trang chỉ nằm ở tiêu đề của trang, không lặp trên thanh trên. Không đặt nút nổi đè lên nội dung.
+- **Thông báo đầu trang** `.order-push-prompt`, `.platform-feedback`: một hàng nền trắng viền mảnh, chỉ biểu tượng mang màu.
 - **Thẻ số liệu** `components/ui/stat-card.tsx` trong `.ui-stats`: nhãn, số, một dòng giải thích, phần trăm thay đổi ở góc phải. Không biểu tượng, không màu trang trí. `isKey` cho đúng một số quan trọng nhất trong hàng; `tone` chỉ khi số đó cần chú ý.
 - **Thẻ nội dung** `.ui-card` với `.ui-card-head`: chỉ viền mảnh, không bóng.
 - **Bộ lọc** `.ui-segmented`: lọc danh sách hoặc biểu đồ trong trang. **Tab** `.ui-tabs` (gạch chân): chuyển trang con. Không thêm kiểu thứ ba.
@@ -539,15 +520,12 @@ Trang mới và trang được chuyển đổi dùng các class và component n�
 - **Màu nhãn:** cam là đang chờ quán, xanh dương là đang xử lý, xanh lá là xong, đỏ là hủy hoặc lỗi. Cách nhận món và cách trả tiền không phải trạng thái nên dùng nhãn xám.
 - **Công tắc** bật dùng màu chính.
 
-Bộ sinh màu tối (`npm run theme:dark`) bỏ qua giá trị `var()`, nên khi thêm token mới phải khai báo luôn giá trị tối trong `ui-foundation.css`.
-
 ## Do's and Don'ts
 
 ### Do:
 - **Do** dùng Counter Blue cho một thao tác chính duy nhất và Link Blue cho liên kết chữ cùng nút viền.
 - **Do** giữ nút trên header chỉ có icon (vùng bấm 40px, icon 24px) và hiện số đếm bằng huy hiệu Alert Rose nhỏ.
 - **Do** thiết kế mỗi màn hình quản trị cửa hàng cho điện thoại trước (thanh menu dưới, một cột, vùng bấm từ 44px), rồi mới mở rộng ra hết vùng làm việc trên máy tính.
-- **Do** làm đủ hai giao diện: mỗi màu mới cần một màu tương ứng trong `html[data-theme="dark"]` lấy từ bộ token `--dk-*`.
 - **Do** chỉ hiện số liệu mà vai trò của người dùng được xem; ẩn hẳn ô hoặc dòng thay vì hiện dấu gạch.
 - **Do** (website cửa hàng) kiểm tra mỗi thay đổi với ít nhất hai màu quán (một sáng như amber, một tối như charcoal) và ba phong cách khác nhau (Tối giản, Năng động, Ấm cúng), trên điện thoại 375px.
 - **Do** (website cửa hàng) làm chung cho bản xem trước ở `/dashboard/appearance`: thay đổi nào khách thấy được thì bản xem trước cũng phải thể hiện.
@@ -563,7 +541,7 @@ Bộ sinh màu tối (`npm run theme:dark`) bỏ qua giá trị `var()`, nên kh
 - **Don't** (website cửa hàng) viết luật cho một phong cách cụ thể khi biến `--store-style-*` đã đủ diễn đạt; chỉ thêm luật `[data-style="..."]` cho dấu hiệu riêng của phong cách đó.
 - **Don't** (website cửa hàng) đổi màu huy hiệu giảm giá, món mới, hết hàng theo màu quán.
 - **Don't** (website cửa hàng) dùng chuyển động nảy quá đích hay hiệu ứng trang trí kéo dài; khách đang đói và muốn đặt nhanh.
-- **Don't** (website cửa hàng) dùng chế độ tối: website khách chỉ có giao diện sáng, và khu quản trị tối không được làm tối bản xem trước.
+- **Don't** (website cửa hàng) dùng chế độ tối: website khách chỉ có giao diện sáng.
 
 ## Trang giới thiệu GrowDesk
 

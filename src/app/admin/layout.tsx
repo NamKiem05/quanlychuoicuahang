@@ -10,8 +10,6 @@ import AdminNavigation from "./admin-navigation";
 import LoadingScreen from "@/components/ui/loading-screen";
 import AdminChatNotificationsProvider from "./admin-chat-notifications";
 import "./admin-navigation.css";
-import "../dashboard-theme.generated.css";
-import "../dashboard-theme.css";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { myPlatformPermissions } from "@/lib/platform-account";
 import { fullAccess } from "@/lib/platform-permissions";

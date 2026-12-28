@@ -92,12 +92,10 @@
 @media(max-width: 700px) {
   .ce-dialog.bm-dialog { width: calc(100vw - 16px); }
 }
-html[data-theme="dark"] .bm-panel { --paper: #131c2a; --quiet: #1b283b; --line: #33455d; --muted: #bccadd; --blue: #96bfff; color: #e6eef9; }
 .mh-edit[data-module="banner"] { --content-blue: #2563eb; }
 .mh-edit[data-module="banner"] .mh-edit-head { background: #fff; border-radius: 8px; }
 .mh-edit[data-module="banner"] .mh-kind { color: #2563eb; background: #eff6ff; border-radius: 7px; }
 .mh-edit[data-module="banner"] :is(.mh-block,.mh-summary,.mh-color i) { border-radius: 8px; background-image: none; }
-html[data-theme="dark"] .mh-edit[data-module="banner"] .mh-edit-head { background: #131c2a; }
 .bm-dialog .bm-jump.ce-link { display: none; }
 @media(max-width: 960px) {
   .bm-dialog .bm-jump.ce-link { display: inline-flex; min-width: 0; margin-right: auto; min-height: 36px; }

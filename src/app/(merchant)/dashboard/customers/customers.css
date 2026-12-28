@@ -1,6 +1,6 @@
 /*
  * Customers (/dashboard/customers and /dashboard/customers/[key]).
- * Built only from the --ui-* tokens of ui-foundation.css, so the dark theme needs no rules of its own
+ * Built only from the --ui-* tokens of ui-foundation.css
  * apart from the link colours at the end.
  */
 .cu-page { display: grid; gap: 16px; }
@@ -118,7 +118,7 @@
 .cu-status[data-status="completed"] { background: var(--ui-success-soft); color: var(--ui-success); }
 .cu-status:is([data-status="cancelled"], [data-status="rejected"]) { background: var(--ui-danger-soft); color: var(--ui-danger); }
 
-/* The generic dark-theme link rule paints every content link blue; these links keep their own colour. */
+/* These links keep their own colour. */
 .admin-platform-shell .admin-page-content > .admin-content.cu-page .cu-segment { color: var(--ui-text-2); }
 .admin-platform-shell .admin-page-content > .admin-content.cu-page .cu-segment:hover { color: var(--ui-ink); }
 .admin-platform-shell .admin-page-content > .admin-content.cu-page .cu-segment[aria-current="page"] { color: var(--ui-primary); }

@@ -65,16 +65,6 @@
 
 .account-hub-group { display: grid; gap: 8px; min-width: 0; }
 
-/* Dark theme (app/dashboard-theme.css tokens) */
-html[data-theme="dark"] .account-hub-head { background: #1e3a8a; }
-html[data-theme="dark"] :is(.account-hub-stats, .account-hub-list) { background: var(--dk-surface); box-shadow: none; outline: 1px solid var(--dk-line); }
-html[data-theme="dark"] :is(.account-hub-stats > a, .account-hub-list > a) { color: var(--dk-ink); }
-html[data-theme="dark"] :is(.account-hub-stats span, .account-hub-list small) { color: var(--dk-ink-2); }
-html[data-theme="dark"] .account-hub-stats > a + a, html[data-theme="dark"] .account-hub-list > a + a { border-color: var(--dk-line); }
-html[data-theme="dark"] :is(.account-hub-stats, .account-hub-list) .admin-sidebar-icon { color: #60a5fa !important; }
-html[data-theme="dark"] .account-hub-signout-all { color: #fca5a5; }
-html[data-theme="dark"] .account-hub-signout { border-color: #7f1d1d; background: #2a1215; color: #fca5a5; }
-
 /* ==========================================================================
    Computers (1024px and up): the card layout; the app-style list above is for phones and tablets.
    ========================================================================== */
@@ -151,17 +141,6 @@ html[data-theme="dark"] .account-hub-signout { border-color: #7f1d1d; background
 .account-desk-linked.is-on { background: #dcfce7; color: #147c3b; }
 .account-desk :is(a, button):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 
-html[data-theme="dark"] .account-desk-heading h1, html[data-theme="dark"] :is(.account-desk-title, .account-desk-name h2, .account-desk-details dd, .account-desk-stats > a, .account-desk-rows :is(a, li)) { color: var(--dk-ink); }
-html[data-theme="dark"] :is(.account-desk-heading p, .account-desk-identity p, .account-desk-details dt, .account-desk-stats span) { color: var(--dk-ink-2); }
-html[data-theme="dark"] .account-desk-card { border-color: var(--dk-line); background: var(--dk-surface); box-shadow: none; }
-html[data-theme="dark"] .account-desk-avatar { border-color: var(--dk-surface); }
-html[data-theme="dark"] :is(.account-desk-details > div + div, .account-desk-rows > :is(a, li, form) + :is(a, li, form)) { border-color: var(--dk-line); }
-html[data-theme="dark"] .account-desk-heading > span { background: var(--dk-surface-2); }
-html[data-theme="dark"] .account-desk-stats > :is(.is-blue, .is-amber, .is-rose, .is-green) { background: var(--dk-surface-2); }
-html[data-theme="dark"] .account-desk-cover { background: #1e3a8a; }
-html[data-theme="dark"] .account-desk-linked { background: var(--dk-surface-2); color: var(--dk-ink-2); }
-html[data-theme="dark"] .account-desk-linked.is-on { background: #12351f; color: #86efac; }
-
 /* ==========================================================================
    Personal details card with "Chỉnh sửa" (account/profile-info-card.tsx), on the computer account
    page and on account/info (phones).
@@ -204,13 +183,6 @@ html[data-theme="dark"] .account-desk-linked.is-on { background: #12351f; color:
   .account-desk-details > div { grid-template-columns: minmax(120px, 42%) minmax(0, 1fr); }
   .account-info-actions button { flex: 1; height: 44px; }
 }
-html[data-theme="dark"] .account-info-edit { border-color: #1e40af; background: transparent; color: #93c5fd; }
-html[data-theme="dark"] .account-info-form { border-color: var(--dk-line); }
-html[data-theme="dark"] .account-info-form label > span { color: var(--dk-ink-2); }
-html[data-theme="dark"] .account-info-form input { border-color: var(--dk-line); background: var(--dk-surface-2); color: var(--dk-ink); }
-html[data-theme="dark"] .account-info-cancel { border-color: var(--dk-line); background: transparent; color: var(--dk-ink); }
-html[data-theme="dark"] .account-info-message.is-error { background: #3a1418; color: #fca5a5; }
-html[data-theme="dark"] .account-info-message.is-success { background: #12351f; color: #86efac; }
 
 /* "Thông báo khi khóa máy" switch (order-push-toggle.tsx, styles in pwa-setup.css). */
 .account-hub-push { padding: 14px 16px; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
@@ -222,5 +194,4 @@ html[data-theme="dark"] .account-info-message.is-success { background: #12351f; 
   display: grid; width: 56px; height: 56px; flex: none; place-items: center; border-radius: 50%;
   background: #dbeafe; color: #1d4ed8; font-size: 22px; font-weight: 750;
 }
-html[data-theme="dark"] .account-info-avatar { background: var(--dk-surface-2, #273449); color: #93c5fd; }
 @media (max-width: 760px) { .account-desk-details > .account-info-avatar-row { grid-template-columns: 1fr; } }

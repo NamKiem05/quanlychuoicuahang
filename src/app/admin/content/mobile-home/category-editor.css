@@ -77,8 +77,3 @@ body:has(.ce-dialog[open]) { overflow: hidden; }
   .ce-colors { gap: 8px; }
 }
 @media(max-width: 360px) { .ce-colors { grid-template-columns: minmax(0,1fr); } }
-html[data-theme="dark"] .ce-dialog {
-  --ce-line: #33455d; --ce-muted: #b4c4d9; --ce-surface: #131c2a; --ce-soft: #1b283b;
-  color: #e6eef9; color-scheme: dark;
-}
-html[data-theme="dark"] :is(.ce-edit,.ce-add,.ce-dialog .ce-link) { color: #93c5fd; }

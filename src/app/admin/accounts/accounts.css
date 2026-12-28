@@ -89,7 +89,6 @@
 .admin-platform-shell .accounts-muted { color: #94a3b8; font-size: 13px; }
 .admin-platform-shell .accounts-phone a { color: #1e293b; font-size: 13.5px; font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap; }
 .admin-platform-shell .accounts-phone a:hover { color: #1d4ed8; text-decoration: underline; }
-html[data-theme="dark"] .admin-platform-shell .accounts-phone a { color: #d6deea; }
 .admin-platform-shell .accounts-verify { font-size: 13px; font-weight: 650; white-space: nowrap; }
 .admin-platform-shell .accounts-verify.is-ok { color: #18805a; }
 .admin-platform-shell .accounts-verify.is-pending { padding: 4px 10px; border-radius: 999px; background: #fff3e2; color: #a75a00; }
@@ -154,4 +153,3 @@ html[data-theme="dark"] .admin-platform-shell .accounts-phone a { color: #d6deea
 .admin-platform-shell .accounts-results-heading .admin-csv-link { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid #d6e1ef; border-radius: 8px; background: #fff; color: #2164be; font-size: 12px; font-weight: 700; text-decoration: none; }
 .admin-platform-shell .accounts-results-heading .admin-csv-link:hover { background: #f3f7fd; }
 .admin-platform-shell .accounts-results-heading .admin-csv-link:focus-visible { outline: 2px solid #2164be; outline-offset: 2px; }
-html[data-theme="dark"] .admin-platform-shell .accounts-results-heading .admin-csv-link { border-color: #2f3f55; background: #172231; color: #8fb8f0; }

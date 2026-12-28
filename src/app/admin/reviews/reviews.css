@@ -21,13 +21,4 @@
 .admin-review-outline { border: 1px solid #cbd5e1; background: #fff; color: #334155; }
 .admin-review-outline:hover { border-color: #94a3b8; background: #f8fafc; }
 .admin-review-actions button:focus-visible, .admin-reviews .security-tabs a:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
-html[data-theme="dark"] .admin-review-stars svg { fill: #334155; }
-html[data-theme="dark"] .admin-review-stars svg.is-on { fill: #fbbf24; }
-html[data-theme="dark"] .admin-review-content > p { color: #d6deea; }
-html[data-theme="dark"] .admin-review-content .admin-review-reply { border-color: #334155; background: #18222f; color: #b6c3d6; }
-html[data-theme="dark"] .admin-review-content .admin-review-reply b { color: #d6deea; }
-html[data-theme="dark"] .admin-review-report { background: #1c2939; color: #c2d2e8; }
-html[data-theme="dark"] .admin-review-report.is-pending { background: #2d1d0e; color: #fdba74; }
-html[data-theme="dark"] .admin-reviews-table tr.is-reported td { background: #1a1710; }
-html[data-theme="dark"] .admin-review-outline { border-color: #3f4a5c; background: #1f2937; color: #e2e8f0; }
 .admin-reviews-table th.admin-review-actions-head { text-align: right; }

@@ -70,13 +70,6 @@
 .store-staff-invites { margin: 0; padding: 0; list-style: none; }
 .store-staff-invites li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f4f8; color: #344761; font-size: 12px; overflow-wrap: anywhere; }
 .store-staff-invites small { color: #66788e; white-space: nowrap; }
-html[data-theme="dark"] .store-staff-table th { border-color: #2a3849; color: #9fb0c8; }
-html[data-theme="dark"] .store-staff-table td, html[data-theme="dark"] .store-staff-invites li { border-color: #223042; color: #c2d2e8; }
-html[data-theme="dark"] .store-staff-summary { color: #c2d2e8; }
-html[data-theme="dark"] .store-staff-subtitle { color: #d3dbef; }
-html[data-theme="dark"] .store-staff-role { background: #1c2939; color: #a8b7d0; }
-html[data-theme="dark"] .store-staff-role.is-owner { background: #15301f; color: #7fd3a4; }
-html[data-theme="dark"] .store-staff-table a { color: #8fb8f0; }
 
 /* Average customer rating card */
 .store-detail-stats strong.store-detail-rating { display: flex; align-items: center; gap: 6px; }

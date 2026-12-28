@@ -66,7 +66,6 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
   // On by default: store accounts stay signed in for 30 days without activity (growdesk_session_status);
   // unticked, the session cookies end with the browser. Admin sessions keep their own short limits either way.
   const [rememberLogin, setRememberLoginChecked] = useState(true);
-  const [theme, setTheme] = useState<"light" | "dark" | undefined>();
   const [lock, setLock] = useState<{ seconds: number; id: number } | null>(null);
   const lockFor = (seconds: number) => { setErrorMessage(""); setLock((current) => ({ seconds, id: (current?.id ?? 0) + 1 })); };
   const [errorMessage, setErrorMessage] = useState(
@@ -354,16 +353,11 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
     setNotice("");
   }
 
-  function toggleTheme() {
-    const dark = theme ? theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    setTheme(dark ? "light" : "dark");
-  }
-
   const signingUp = mode === "signup";
   const strength = passwordStrength(password);
 
   return (
-    <main className="store-auth" data-theme={theme}>
+    <main className="store-auth">
       <div className="store-auth-panel store-auth-login-panel">
         <aside className="store-auth-brand-panel">
           <Link className="store-auth-brand" href="/" aria-label={`Trở về trang giới thiệu ${branding.platform_name}`}>
@@ -379,10 +373,6 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
           </div>
         </aside>
         <section className="store-auth-content" data-mode={mode} aria-labelledby="store-auth-title">
-          <button type="button" className="store-auth-theme" onClick={toggleTheme} aria-label="Đổi giao diện sáng hoặc tối">
-            <span className="store-auth-theme-sun"><AuthIcon name="sun" /></span>
-            <span className="store-auth-theme-moon"><AuthIcon name="moon" /></span>
-          </button>
           <div className="store-auth-card">
             <div className="store-auth-modes" role="group" aria-label="Chọn đăng nhập hoặc đăng ký">
               <button type="button" aria-pressed={!signingUp} disabled={isBusy} onClick={() => changeMode("signin")}>Đăng nhập</button>
