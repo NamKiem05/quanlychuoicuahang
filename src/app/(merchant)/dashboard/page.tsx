@@ -1,25 +1,27 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
 import OverviewRevenue, { type RevenueSearchParams } from "@/components/dashboard/overview-revenue";
 import { loadStoreCategoryOptions, storeCategoryChoices } from "@/lib/mvp-store-categories";
-import { featureEnabled } from "@/lib/mvp-features";
 import { getStoreBannerUrls } from "@/lib/store-appearance";
 import ReadyChecklist, { type ReadyChecklistState } from "./ready-checklist";
 import PlanUsage from "./plan-usage";
 import MerchantInsights, { type MerchantInsights as MerchantInsightsData } from "./merchant-insights";
 import PaymentSplitCard from "./payment-split-card";
 import type { PaymentSplit } from "@/lib/payment-split";
-import OperationsOverviewCards, { loadOperationsOverview, stockTasks } from "./operations-overview";
+import { loadOperationsOverview } from "./operations-overview";
 import { getMerchantPlanStatus, getMerchantTrial, getStorePlanUsage } from "@/lib/merchant-billing";
 import PlanExpiryBanner, { planEndsWithin } from "./plan-expiry-banner";
 import StoreOnboarding from "./store-onboarding";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { dashboardMessages, formatPrice, orderStatusLabels, requireDashboardPage } from "./data";
 import Toast from "@/components/ui/toast";
-import { periodLabel, periodQuery, readPeriod } from "@/lib/finance";
+import { formatPercent, periodLabel, periodQuery, readPeriod } from "@/lib/finance";
 import PeriodRangeForm from "./period-range-form";
-import { groupDailyOrders } from "./overview-period";
+import { orderUnit } from "./overview-period";
+import DailyOrdersChart from "./daily-orders-chart";
+import StoreChannels from "./store-channels";
 import { toastVariantForMessage } from "@/lib/toast";
 import "./merchant-overview.css";
 import "./overview-page.css";
@@ -49,6 +51,22 @@ function PeriodKpi({ tone, label, value, previous, note }: { tone: string; label
         {change !== null && <b className="mo-kpi-change" data-tone={change === 0 ? "neutral" : change > 0 ? "positive" : "negative"}>{changeFormat.format(change)}</b>}
         {value === null ? "Chưa tải được số liệu" : previous === null ? note : `${note} · kỳ trước ${previous.toLocaleString("vi-VN")}`}
       </small>
+    </article>
+  );
+}
+
+/** A money figure, red when it is a loss. */
+function Signed({ value }: { value: number }) {
+  return <span className={value < 0 ? "mo-loss" : undefined}>{formatPrice(Math.round(value))}</span>;
+}
+
+/** A top stat card showing one money figure (revenue, cost, expenses, net profit) and a note. */
+function MoneyKpi({ tone, label, value, note, strong }: { tone: string; label: string; value: number; note: ReactNode; strong?: boolean }) {
+  return (
+    <article className={`mo-kpi is-${tone}${strong ? " is-strong" : ""}`}>
+      <span>{label}</span>
+      <strong className={value < 0 ? "mo-loss" : undefined}>{formatPrice(Math.round(value))}</strong>
+      <small>{note}</small>
     </article>
   );
 }
@@ -101,7 +119,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const [
     { data: planAllowsOrders, error: planStatusError },
-    { count: unansweredReviewCount, error: reviewCountError },
     { data: latestOrders, error: latestOrdersError },
     overviewResult,
     { count: activeDishCount },
@@ -119,12 +136,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   ] = await Promise.all([
     // Whether the plan lets the store take orders; run with the rest instead of before it.
     supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
-    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "published").is("owner_reply", null),
     supabase.from("orders").select("id, public_code, customer_name, status, total_vnd, created_at, order_items(product_name_snapshot)").eq("store_id", store.id).order("created_at", { ascending: false }).limit(6),
     supabase.rpc("get_merchant_tasks", { p_store_id: store.id }),
     // "Sẵn sàng bán hàng" checklist inputs.
     supabase.from("products").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "active"),
-    supabase.from("stores").select("order_hours").eq("id", store.id).maybeSingle(),
+    supabase.from("stores").select("order_hours, dine_in_enabled, show_in_app").eq("id", store.id).maybeSingle(),
     supabase.from("store_payment_methods").select("store_id").eq("store_id", store.id).eq("is_enabled", true).maybeSingle(),
     // Customers see the QR option only while SePay confirms payments (migration 202612210002).
     supabase.rpc("store_bank_transfer_available", { target_store: store.id }),
@@ -148,8 +164,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const periodData = periodResult.error ? null : periodResult.data as PeriodOverview | null;
   const count = (value: number | undefined) => value != null ? Number(value).toLocaleString("vi-VN") : "—";
   const money = (value: number | undefined) => value != null ? formatPrice(Number(value)) : "—";
-  const orderBars = groupDailyOrders(periodData?.daily_orders ?? []);
-  const maxDailyOrders = Math.max(1, ...orderBars.bars.map((item) => item.total));
   const card = (key: keyof PeriodCards) => ({ value: periodData ? Number(periodData.current[key]) : null, previous: periodData ? Number(periodData.previous[key]) : null });
   const checklist: ReadyChecklistState = {
     storeSlug: store.slug,
@@ -174,15 +188,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const acceptingState = store.status !== "active"
     ? { tone: store.status === "suspended" ? "red" : "amber", label: store.status === "suspended" ? "Gian hàng đã tạm dừng" : "Đang chờ duyệt" }
     : planStatusError || planAllowsOrders == null ? { tone: "gray", label: "Chưa xác định trạng thái nhận đơn" }
-    : store.accepts_orders && planAllowsOrders ? { tone: "green", label: "Đang nhận đơn" } : { tone: "amber", label: "Đã tạm ngưng nhận đơn" };
-  const showLowStock = featureEnabled("retail") || Number(overview?.low_stock ?? 0) > 0;
-  const tasks = [
-    { key: "new", label: "Đơn chờ xác nhận", value: overviewReady ? Number(overview.new_orders) : null, href: "/dashboard/online-orders", tone: "amber", hint: "Xác nhận để quán bắt đầu làm" },
-    { key: "processing", label: "Đơn đang thực hiện", value: overviewReady ? Number(overview.processing_orders) : null, href: "/dashboard/online-orders", tone: "blue", hint: "Đang chuẩn bị hoặc đang giao" },
-    ...(showLowStock ? [{ key: "stock", label: "Món sắp hết hàng", value: overviewReady ? Number(overview.low_stock) : null, href: "/dashboard/menu", tone: "red", hint: "Cập nhật số lượng còn lại" }] : []),
-    ...stockTasks(operations.stock),
-    ...(featureEnabled("reviews") ? [{ key: "reviews", label: "Đánh giá chưa trả lời", value: reviewCountError ? null : unansweredReviewCount ?? 0, href: "/dashboard/reviews", tone: "blue", hint: "Trả lời để khách thấy quán lắng nghe" }] : []),
-  ];
+    : store.accepts_orders && planAllowsOrders ? { tone: "green", label: "Đang nhận đơn" }
+    : orderHoursRow?.dine_in_enabled && planAllowsOrders ? { tone: "amber", label: "Chỉ nhận đơn tại bàn" } : { tone: "amber", label: "Đã tạm ngưng nhận đơn" };
+  // Finance figures for the top cards; null when the viewer cannot see money (staff, or a plan without finance),
+  // and then the customer/order cards are shown instead.
+  const profit = operations.profit;
   const todayLabel = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" })
     .format(new Date()).replace(/^./, (letter) => letter.toLocaleUpperCase("vi-VN"));
   const newOrders = overviewReady ? Number(overview.new_orders) : 0;
@@ -220,46 +230,44 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {(!overviewReady || !periodData) && <p className="dashboard-help approval-note" role="alert">Chưa tải được thống kê tổng quan. Hãy kiểm tra migration 202612270003_overview_range.sql, 202612270004_merchant_tasks.sql và tải lại trang.</p>}
       {showChecklist && <ReadyChecklist state={checklist} />}
 
-      <section className="mo-tasks" aria-label="Việc cần làm">
-        {tasks.map((task) => {
-          const state = task.value === null ? "unknown" : task.value > 0 ? "open" : "done";
-          return (
-            <Link key={task.key} href={task.href} className={`mo-task tone-${task.tone} is-${state}`}>
-              <b>{task.value === null ? "—" : task.value.toLocaleString("vi-VN")}</b>
-              <span><strong>{task.label}</strong><small>{state === "unknown" ? "Chưa tải được số liệu" : state === "done" ? "Không có việc chờ" : task.hint}</small></span>
-              <i aria-hidden="true">→</i>
-            </Link>
-          );
-        })}
-      </section>
+      {orderHoursRow
+        ? <StoreChannels storeId={store.id} owner={membership?.role === "owner"} state={{ online: store.accepts_orders, dineIn: orderHoursRow.dine_in_enabled, app: orderHoursRow.show_in_app }} />
+        : <p className="dashboard-help approval-note" role="alert">Chưa tải được trạng thái nhận đơn. Vui lòng tải lại trang.</p>}
 
-      <section className="mo-kpis" aria-label="Khách hàng và đơn trong kỳ">
-        <PeriodKpi tone="blue" label="Khách đặt đơn" {...card("customers")} note="Không tính đơn hủy" />
-        <PeriodKpi tone="green" label="Khách mới" {...card("new_customers")} note="Lần đầu đặt ở quán" />
-        <PeriodKpi tone="violet" label="Món đã bán" {...card("items_sold")} note="Số phần, không tính đơn hủy" />
-        <PeriodKpi tone="orange" label="Đơn hoàn tất" {...card("completed_orders")} note={periodData ? `Trên ${count(periodData.current.orders)} đơn đã đặt` : "Theo ngày đặt đơn"} />
-      </section>
-
-      <OperationsOverviewCards data={operations} />
+      {profit == null ? (
+        <section className="mo-kpis" aria-label="Khách hàng và đơn trong kỳ">
+          <PeriodKpi tone="blue" label="Khách đặt đơn" {...card("customers")} note="Không tính đơn hủy" />
+          <PeriodKpi tone="green" label="Khách mới" {...card("new_customers")} note="Lần đầu đặt ở quán" />
+          <PeriodKpi tone="violet" label="Món đã bán" {...card("items_sold")} note="Số phần, không tính đơn hủy" />
+          <PeriodKpi tone="orange" label="Đơn hoàn tất" {...card("completed_orders")} note={periodData ? `Trên ${count(periodData.current.orders)} đơn đã đặt` : "Theo ngày đặt đơn"} />
+        </section>
+      ) : profit.status !== "ok" ? (
+        <p className="dashboard-help approval-note" role="alert">Chưa tải được số liệu tài chính. Vui lòng tải lại trang.</p>
+      ) : (
+        <>
+          <section className="mo-kpis" aria-label="Tài chính trong kỳ">
+            <MoneyKpi tone="blue" label="Doanh thu" value={profit.figures.revenue} note={`${profit.figures.orders.toLocaleString("vi-VN")} đơn hợp lệ`} />
+            <MoneyKpi tone="violet" label="Giá vốn hàng bán" value={profit.figures.cost} note={<>Lợi nhuận gộp <Signed value={profit.figures.grossProfit} /></>} />
+            <MoneyKpi tone="orange" label="Chi phí vận hành" value={profit.figures.expenses} note={<Link href="/dashboard/finance/expenses">Ghi chi phí</Link>} />
+            <MoneyKpi tone="green" label="Lợi nhuận ròng" value={profit.figures.netProfit} strong note={<>Biên {formatPercent(profit.figures.netMargin)}</>} />
+          </section>
+          {profit.uncosted > 0 && (
+            <p className="mo-notice mo-kpis-notice">
+              {profit.uncosted.toLocaleString("vi-VN")} phần món đã bán chưa có giá vốn, nên lợi nhuận đang cao hơn thực tế.{" "}
+              <Link href="/dashboard/stock/recipes?filter=missing">Ghi công thức cho món</Link>
+            </p>
+          )}
+        </>
+      )}
 
       <div className="mo-revenue">
         {revenueBlock}
       </div>
 
       <div className="mo-grid">
-        <section className="mo-card" aria-labelledby="mo-daily-title">
-          <header className="mo-card-head"><div><h2 id="mo-daily-title">Đơn hàng theo {orderBars.unit}</h2><p>{label} · theo ngày đặt đơn, mọi trạng thái</p></div></header>
-          {!periodData ? <p className="mo-muted">Chưa tải được dữ liệu.</p> : (
-            <div className="mo-bars" data-dense={orderBars.bars.length > 7 || undefined} style={{ gridTemplateColumns: `repeat(${Math.max(1, orderBars.bars.length)}, minmax(0, 1fr))` }}>
-              {orderBars.bars.map((bar) => (
-                <div key={bar.key} title={`${bar.title}: ${count(bar.total)} đơn`}>
-                  <b>{count(bar.total)}</b>
-                  <span className="mo-bar-track"><span style={{ height: `${Math.max(bar.total ? 4 : 0, bar.total / maxDailyOrders * 100)}%` }} /></span>
-                  <small>{bar.label}</small>
-                </div>
-              ))}
-            </div>
-          )}
+        <section className="mo-card mo-daily" aria-labelledby="mo-daily-title">
+          <header className="mo-card-head"><div><h2 id="mo-daily-title">Đơn hàng theo {orderUnit(period.days)}</h2><p>{label} · theo ngày đặt đơn, mọi trạng thái</p></div></header>
+          {!periodData ? <p className="mo-muted">Chưa tải được dữ liệu.</p> : <DailyOrdersChart days={periodData.daily_orders} />}
         </section>
         <section className="mo-card" aria-labelledby="mo-top-title">
           <header className="mo-card-head"><div><h2 id="mo-top-title">Món bán chạy theo doanh thu</h2><p>{label} · đơn đã thanh toán</p></div><Link href="/dashboard/menu">Thực đơn →</Link></header>

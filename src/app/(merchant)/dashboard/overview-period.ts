@@ -7,8 +7,12 @@
 export type DailyOrders = { day: string; total: number | string };
 export type OrderBar = { key: string; label: string; title: string; total: number };
 
+export function orderUnit(days: number): "ngày" | "tuần" | "tháng" {
+  return days <= 14 ? "ngày" : days <= 98 ? "tuần" : "tháng";
+}
+
 export function groupDailyOrders(days: readonly DailyOrders[]): { unit: "ngày" | "tuần" | "tháng"; bars: OrderBar[] } {
-  const unit = days.length <= 14 ? "ngày" : days.length <= 98 ? "tuần" : "tháng";
+  const unit = orderUnit(days.length);
   const bars = new Map<string, OrderBar>();
   for (const row of days) {
     const day = row.day.slice(0, 10);
@@ -29,4 +33,13 @@ export function groupDailyOrders(days: readonly DailyOrders[]): { unit: "ngày" 
     bars.set(key, bar);
   }
   return { unit, bars: [...bars.values()] };
+}
+
+/** Whole-number axis for the order bars: round steps, 2 to 5 of them, from the top value down to 0. */
+export function orderAxis(peak: number) {
+  const target = Math.max(1, peak / 5);
+  const magnitude = 10 ** Math.floor(Math.log10(target));
+  const step = [1, 2, 5, 10].map((factor) => factor * magnitude).find((value) => value >= target) ?? target;
+  const count = Math.max(2, Math.ceil(peak / step));
+  return { max: count * step, ticks: Array.from({ length: count + 1 }, (_, index) => (count - index) * step) };
 }

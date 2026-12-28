@@ -42,12 +42,28 @@
 .mo-task:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
 
 /* KPI cards */
+/* Three order channels: name, what the state means to guests, switch. */
+.mo-channels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--mo-gap); margin-bottom: var(--mo-gap); }
+.mo-channel { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 0; padding: 14px 16px; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
+.mo-channel h2 { margin: 0; color: #172d4d; font-size: 14.5px; font-weight: 700; }
+.mo-channel p { margin: 3px 0 0; color: #5e6e82; font-size: 12.5px; line-height: 1.45; }
+.mo-channel .merchant-order-acceptance-switch { flex: none; }
+.mo-channel .merchant-order-acceptance-switch:disabled { cursor: progress; }
+.mo-channel-state { flex: none; color: #5e6e82; font-size: 13px; }
+.mo-channel[data-on="true"] .mo-channel-state { color: #14603b; }
+.mo-channels-error { grid-column: 1 / -1; margin: 0; color: var(--ui-danger); font-size: 13px; }
+@media (max-width: 1000px) { .mo-channels { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+
 .mo-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mo-gap); margin-bottom: var(--mo-gap); }
 .mo-kpi { --tone: #1d5fd1; position: relative; display: grid; gap: 6px; min-width: 0; padding: 20px; overflow: hidden; border: 1px solid #e3ebf5; border-radius: 8px; background: #fff; box-shadow: var(--ui-shadow-sm); }
 .mo-kpi.is-green { --tone: #17945f; }.mo-kpi.is-violet { --tone: #6a4fd3; }.mo-kpi.is-orange { --tone: #d9731a; }
 .mo-kpi > span { color: #5a6f8a; font-size: 13px; font-weight: 700; }
 .mo-kpi > strong { color: #172d4d; font-size: clamp(22px, 2.2vw, 28px); font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
 .mo-kpi > small { color: #5e6e82; font-size: 12.5px; }
+.mo-kpi > small a { color: var(--ui-link); font-weight: 600; }
+.mo-kpi > strong.mo-loss { color: var(--ui-danger); }
+.mo-kpi.is-strong { border-color: color-mix(in srgb, var(--tone) 32%, #e3ebf5); background: color-mix(in srgb, var(--tone) 6%, #fff); }
+.mo-kpis-notice { margin: calc(-1 * var(--mo-gap) + 4px) 0 var(--mo-gap); }
 
 /* Revenue card + side column (order states donut, plan usage) from the shared component */
 .mo-revenue { margin-bottom: var(--mo-gap); }
@@ -56,6 +72,15 @@
 .mo-page .overview-revenue-card { padding: 20px; border-color: #e3ebf5; border-radius: 8px; box-shadow: var(--ui-shadow-sm); }
 .mo-page .overview-revenue-heading h2 { color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
 .mo-page .merchant-order-side { gap: var(--mo-gap); }
+/* Beside the order cards the chart grows to their height, so no gap is left under it (details closed). */
+@media (min-width: 1181px) {
+  .mo-page .merchant-revenue-layout { align-items: stretch; }
+  .mo-page .overview-revenue-card { display: flex; flex-direction: column; }
+  .mo-page .overview-revenue-scroll { display: grid; flex: 1 0 auto; }
+  .mo-page .overview-revenue-chart { grid-template-rows: minmax(0, 1fr) auto; }
+  .mo-page .overview-revenue-plot { height: auto; min-height: 290px; }
+  .mo-page .overview-revenue-line { position: absolute; inset: 0; }
+}
 .mo-page .merchant-order-distribution { padding: 20px; border-color: #e3ebf5; border-radius: 8px; box-shadow: var(--ui-shadow-sm); }
 .mo-page .merchant-order-distribution h2 { color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
 .mo-page .merchant-order-donut svg { max-width: 360px; margin: 0 auto; }
@@ -74,12 +99,27 @@
 .mo-muted { margin: 6px 0; color: #5e6e82; font-size: 13.5px; }
 .mo-caption { margin: 14px 0 0; color: #606e81; font-size: 12px; line-height: 1.5; }
 
-.mo-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; height: 210px; }
-.mo-bars > div { display: grid; grid-template-rows: 20px 1fr 20px; justify-items: center; gap: 6px; min-width: 0; }
-.mo-bars b { color: #2a4264; font-size: 13px; font-variant-numeric: tabular-nums; }
-.mo-bar-track { position: relative; display: block; width: min(100%, 38px); border-radius: 8px 8px 4px 4px; background: #f1f5fa; }
-.mo-bar-track > span { position: absolute; inset: auto 0 0; border-radius: inherit; background: #4f8ff7; }
-.mo-bars small { color: #5e6e82; font-size: 12px; }
+/* Orders per day/week/month: the plot takes the height left in the card. */
+.mo-daily { display: flex; flex-direction: column; }
+.mo-orders-summary { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 0 0 20px; }
+.mo-orders-summary > div { display: grid; gap: 2px; }
+.mo-orders-summary dt { color: #5e6e82; font-size: 12.5px; }
+.mo-orders-summary dd { margin: 0; color: #172d4d; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mo-orders-chart { --foot: 40px; position: relative; display: grid; flex: 1 0 auto; min-height: 250px; padding: 18px 0 0 34px; }
+.mo-orders-axis, .mo-orders-grid { position: absolute; top: 18px; bottom: var(--foot); }
+.mo-orders-axis { left: 0; width: 26px; }
+.mo-orders-axis span { position: absolute; right: 0; color: #5e6e82; font-size: 11.5px; font-variant-numeric: tabular-nums; line-height: 1; transform: translateY(50%); }
+.mo-orders-grid { right: 0; left: 34px; }
+.mo-orders-grid i { position: absolute; right: 0; left: 0; border-top: 1px solid #edf1f6; }
+.mo-orders-grid i:last-child { border-color: #c9d4e2; }
+.mo-orders-columns { position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin: 0; padding: 0; list-style: none; }
+.mo-orders-columns li { display: grid; grid-template-rows: minmax(0, 1fr) var(--foot); min-width: 0; border-radius: 6px 6px 0 0; }
+.mo-orders-columns li:hover { background: rgb(33 108 219 / 6%); }
+.mo-orders-plot { position: relative; display: block; }
+.mo-orders-bar { position: absolute; bottom: 0; left: 50%; width: min(56%, 40px); border-radius: 4px 4px 0 0; background: #216cdb; transform: translateX(-50%); }
+.mo-orders-bar b { position: absolute; bottom: calc(100% + 4px); left: 50%; color: #172d4d; font-size: 13px; font-variant-numeric: tabular-nums; line-height: 1; transform: translateX(-50%); }
+.mo-orders-columns small { display: grid; align-content: start; justify-items: center; gap: 1px; padding-top: 7px; color: #5e6e82; font-size: 12px; line-height: 1.3; white-space: nowrap; }
+.mo-orders-columns small span { color: #2a4264; font-weight: 600; }
 
 .mo-rank, .mo-customers, .mo-order-list { margin: 0; padding: 0; list-style: none; }
 .mo-rank li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #f0f3f8; }
@@ -169,7 +209,7 @@
   .mo-head { align-items: stretch; flex-direction: column; }
   .mo-head-actions > * { flex: 1; }
   .mo-card, .mo-page .overview-revenue-card, .mo-page .merchant-order-distribution { padding: 16px; }
-  .mo-bars { height: 170px; gap: 6px; }
+  .mo-orders-chart { min-height: 220px; }
 }
 @media (max-width: 520px) {
   .mo-page { --mo-gap: 12px; }
@@ -230,16 +270,13 @@
 .mo-kpi-change[data-tone="negative"] { background: #fbe5e3; color: #913c36; }
 
 /* More than 7 bars (a long period): smaller numbers and dates. */
-.mo-bars[data-dense] { gap: 6px; }
-.mo-bars[data-dense] b { font-size: 11.5px; }
-.mo-bars[data-dense] small { font-size: 11px; white-space: nowrap; }
 
 @media (max-width: 760px) {
   .mo-head-actions > .mo-range { display: grid; flex: 1 1 100%; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
   .mo-range input[type="date"] { width: 100%; min-width: 0; min-height: 46px; font-size: 16px; }
   .mo-range-submit { min-height: 46px; }
-  .mo-bars[data-dense] b { font-size: 10px; }
-  .mo-bars[data-dense] small { font-size: 9.5px; }
+  .mo-orders-chart[data-dense] small { font-size: 10.5px; }
+  .mo-orders-chart[data-dense] li:nth-child(even) time { visibility: hidden; }
 }
 
 /* While new dates or a chart grouping load: the dated figures dim (LinkPending, period-range-form.tsx). */

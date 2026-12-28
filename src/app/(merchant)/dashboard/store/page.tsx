@@ -216,9 +216,7 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
               {owner ? (
                 <form action={updateStoreOrderAcceptance}>
                   <input type="hidden" name="accepts_orders" value={store.accepts_orders ? "false" : "true"} />
-                  <button type="submit" role="switch" aria-checked={store.accepts_orders} aria-label="Nhận đơn trực tuyến" className="merchant-order-acceptance-switch">
-                    <span aria-hidden="true">{store.accepts_orders ? "ON" : "OFF"}</span>
-                  </button>
+                  <button type="submit" role="switch" aria-checked={store.accepts_orders} aria-label="Nhận đơn trực tuyến" className="merchant-order-acceptance-switch" />
                 </form>
               ) : <span className={`shop-badge is-${store.accepts_orders ? "good" : "muted"}`}>{store.accepts_orders ? "Đang bật" : "Đang tắt"}</span>}
             </div>

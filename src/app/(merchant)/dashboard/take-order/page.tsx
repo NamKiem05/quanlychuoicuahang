@@ -29,7 +29,7 @@ export default async function TakeOrderPage({ searchParams }: { searchParams: Pr
 
   return <TakeOrderClient
     storeId={store.id}
-    acceptsOrders={store.accepts_orders !== false && menu.planAllowsOrders}
+    acceptsOrders={menu.planAllowsOrders}
     tables={tables}
     initialTable={initialTable}
     categories={menu.categories}

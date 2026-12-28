@@ -32,31 +32,7 @@ const dayLabel = new Intl.DateTimeFormat("vi-VN", { day: "numeric", month: "nume
 const fullDateLabel = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeZone: "UTC" });
 const vietnamDate = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 const axisNumber = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
-const changeFormat = new Intl.NumberFormat("vi-VN", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
 const dayMs = 86_400_000;
-
-function Metric({ label, value, current, previous, caption = "So với kỳ trước", inverse = false }: {
-  label: string;
-  value: string;
-  current: number | null;
-  previous: number | null;
-  caption?: string;
-  inverse?: boolean;
-}) {
-  const change = current !== null && previous !== null && previous > 0 ? (current - previous) / previous : null;
-  return (
-    <div className="overview-revenue-metric">
-      <span>{label}</span>
-      {change !== null && (
-        <span className="overview-revenue-change" data-tone={change === 0 ? "neutral" : (change > 0) !== inverse ? "positive" : "negative"}>
-          {changeFormat.format(change)}
-        </span>
-      )}
-      <strong>{value}</strong>
-      <small>{change === null && current !== null ? `${caption} · Chưa có tỷ lệ so sánh` : caption}</small>
-    </div>
-  );
-}
 
 function readDate(value: string | string[] | undefined) {
   if (typeof value !== "string" || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return null;
@@ -109,10 +85,6 @@ export default async function OverviewRevenue({
   if (period === "month") presetStart.setUTCMonth(presetStart.getUTCMonth() - 11, 1);
   if (period === "year") presetStart.setUTCFullYear(presetStart.getUTCFullYear() - 4, 0, 1);
   const chartFrom = !range && !customRange && period !== "day" ? presetStart.toISOString().slice(0, 10) : fromDate;
-  // The store's figures cover the chart's span; "previous" is the same number of days just before it.
-  const spanDays = (Date.parse(toDate) - Date.parse(chartFrom)) / dayMs + 1;
-  const previousFrom = new Date(Date.parse(chartFrom) - spanDays * dayMs).toISOString().slice(0, 10);
-  const previousTo = new Date(Date.parse(chartFrom) - dayMs).toISOString().slice(0, 10);
   const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
   /** Daily store revenue; get_overview_revenue accepts at most 366 days, so longer spans are fetched in windows. */
   async function revenueBetween(start: string, end: string) {
@@ -125,26 +97,8 @@ export default async function OverviewRevenue({
     const failed = results.find((result) => result.error)?.error ?? null;
     return { data: failed ? null : results.flatMap((result) => (result.data ?? []) as RevenueDay[]), error: failed };
   }
-  function countOrders(start: string, end: string, cancelled = false) {
-    const orders = supabase.from("orders").select("id", { count: "exact", head: true })
-      .gte("created_at", `${start}T00:00:00+07:00`).lt("created_at", `${end}T00:00:00+07:00`);
-    if (storeId) orders.eq("store_id", storeId);
-    if (cancelled) orders.eq("status", "cancelled");
-    return orders;
-  }
-
-  const emptyCount = { count: null, error: null };
   const planRevenue = !showMetrics && !rangeError ? await getPlatformPlanRevenue(supabase, chartFrom, nextDate) : null;
-  const [{ data, error: orderRevenueError }, { count: cancelledCount, error: cancelledError }, orderCount, priorRevenue, priorOrders, priorCancelled] = rangeError || !showMetrics
-    ? [{ data: null, error: null }, emptyCount, emptyCount, null, emptyCount, emptyCount]
-    : await Promise.all([
-      revenueBetween(chartFrom, toDate),
-      countOrders(chartFrom, nextDate, true),
-      countOrders(chartFrom, nextDate),
-      revenueBetween(previousFrom, previousTo),
-      countOrders(previousFrom, chartFrom),
-      countOrders(previousFrom, chartFrom, true),
-    ]);
+  const { data, error: orderRevenueError } = rangeError || !showMetrics ? { data: null, error: null } : await revenueBetween(chartFrom, toDate);
   const error = planRevenue?.error ?? orderRevenueError;
   const orderDays = (data ?? []) as RevenueDay[];
   const dailyDays = planRevenue?.days ?? orderDays;
@@ -170,10 +124,6 @@ export default async function OverviewRevenue({
   const orders = orderDays.reduce((sum, day) => sum + day.paid_orders, 0);
   const paidPlans = planRevenue?.days.reduce((sum, day) => sum + day.paid_payments, 0) ?? 0;
   const upgradeTotal = planRevenue?.days.reduce((sum, day) => sum + day.upgrade_revenue_vnd, 0) ?? 0;
-  const priorDays = priorRevenue?.error ? null : priorRevenue?.data as RevenueDay[] | null | undefined;
-  const priorTotal = priorDays?.reduce((sum, day) => sum + day.revenue_vnd, 0) ?? null;
-  const priorPaid = priorDays?.reduce((sum, day) => sum + day.paid_orders, 0) ?? null;
-  const formatCount = (count: number | null) => count?.toLocaleString("vi-VN") ?? "—";
   const peak = Math.max(0, ...days.map((day) => day.revenue_vnd));
   const targetStep = Math.max(1, peak / 4 || 250_000);
   const magnitude = 10 ** Math.floor(Math.log10(targetStep));
@@ -226,14 +176,7 @@ export default async function OverviewRevenue({
       {error && <p className="overview-revenue-error" role="alert">Chưa tải được số liệu doanh thu.</p>}
       {!rangeError && !error && (
         <>
-          {showMetrics ? (
-            <div className="overview-revenue-metrics">
-              <Metric label="Tổng doanh thu" value={currency.format(total)} current={total} previous={priorTotal} />
-              <Metric label="Tổng đơn hàng" value={formatCount(orderCount.count)} current={orderCount.count} previous={priorOrders.count} caption={orderCount.error ? "Chưa tải được số đơn" : "Theo ngày đặt đơn"} />
-              <Metric label="Đơn đã thanh toán" value={formatCount(orders)} current={orders} previous={priorPaid} />
-              <Metric label="Đơn đã hủy" value={formatCount(cancelledCount)} current={cancelledCount} previous={priorCancelled.count} caption={cancelledError ? "Chưa tải được số đơn đã hủy" : "Theo ngày đặt đơn"} inverse />
-            </div>
-          ) : (
+          {!showMetrics && (
             <div className="overview-revenue-summary">
               <div><span>Tổng phí đã thu</span><strong>{currency.format(total)}</strong></div>
               <div><span>Mua mới và gia hạn</span><strong>{currency.format(total - upgradeTotal)}</strong></div>

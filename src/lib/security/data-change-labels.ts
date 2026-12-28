@@ -34,7 +34,7 @@ const columnLabels: Record<string, string> = {
   name: "Tên", price_vnd: "Giá", sale_price_vnd: "Giá khuyến mãi", price_adjustment_vnd: "Giá cộng thêm", status: "Trạng thái",
   description: "Mô tả", image_url: "Ảnh", category_id: "Danh mục", slug: "Đường dẫn",
   bank_code: "Ngân hàng", bank_name: "Tên ngân hàng", account_number: "Số tài khoản", account_name: "Chủ tài khoản", is_enabled: "Đang bật",
-  phone: "Số điện thoại", address: "Địa chỉ", logo_url: "Logo", banner_url: "Ảnh bìa", banner_urls: "Ảnh bìa", accepts_orders: "Nhận đơn",
+  phone: "Số điện thoại", address: "Địa chỉ", logo_url: "Logo", banner_url: "Ảnh bìa", banner_urls: "Ảnh bìa", accepts_orders: "Nhận đơn online", show_in_app: "Hiển thị trên app",
   delivery_enabled: "Giao hàng", delivery_radius_m: "Bán kính giao (m)", delivery_fee_vnd: "Phí giao", order_hours: "Giờ nhận đơn",
   preparation_minutes: "Thời gian chuẩn bị (phút)",
   storefront_style: "Kiểu trang quán", zalo_url: "Zalo", facebook_url: "Facebook", tiktok_url: "TikTok", dine_in_enabled: "Gọi món tại bàn",

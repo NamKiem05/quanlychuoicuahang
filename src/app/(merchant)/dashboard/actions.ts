@@ -1,5 +1,6 @@
 "use server";
 
+import { storeChannels, type StoreChannel } from "@/lib/store-channels";
 import { recordSecurityEvent } from "@/lib/security/events";
 import { parseDimensions, readDimensions } from "@/lib/shipping/packaging";
 
@@ -494,6 +495,28 @@ export async function updateStoreOrderAcceptance(formData: FormData) {
 
   if (error || !data) redirect("/dashboard/store?message=store-order-setting-failed");
   redirect(acceptsOrders ? "/dashboard/store?message=store-orders-enabled" : "/dashboard/store?message=store-orders-paused");
+}
+
+/** One of the three switches on the dashboard home. The store comes from the session; expectedStoreId only guards a stale tab. */
+export async function setStoreChannel(expectedStoreId: string, channel: StoreChannel, enabled: boolean): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (!storeChannels.includes(channel) || typeof enabled !== "boolean") return { ok: false, message: "Yêu cầu không hợp lệ. Hãy tải lại trang." };
+  const { supabase, userId } = await getSessionUser();
+  const membership = await getActiveMembership(supabase, userId);
+  if (membership?.role !== "owner") return { ok: false, message: "Chỉ chủ cửa hàng mới thay đổi được công tắc này." };
+  const storeId = membership.store_id;
+  if (storeId !== expectedStoreId) return { ok: false, message: "Cửa hàng đang làm việc đã thay đổi. Hãy tải lại trang." };
+
+  let failed: boolean;
+  if (channel === "online") {
+    const { data, error } = await supabase.from("stores").update({ accepts_orders: enabled }).eq("id", storeId).select("id").maybeSingle();
+    failed = Boolean(error) || !data;
+  } else {
+    const { error } = await supabase.rpc(channel === "dineIn" ? "store_set_dine_in_enabled" : "store_set_show_in_app", { p_store_id: storeId, p_enabled: enabled });
+    failed = Boolean(error);
+  }
+  if (failed) return { ok: false, message: "Chưa lưu được thay đổi. Hãy tải lại trang rồi thử lại." };
+  revalidatePath("/dashboard", "layout");
+  return { ok: true };
 }
 
 export async function updateStorePreparation(formData: FormData) {

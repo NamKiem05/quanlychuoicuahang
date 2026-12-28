@@ -181,7 +181,7 @@ html[data-theme="dark"] .admin-platform-shell :is(
 
 /* Inner fills (rows, chips, tracks, summary boxes) */
 html[data-theme="dark"] .admin-platform-shell :is(
-  .admin-orders-watch-group, .overview-revenue-summary div, .overview-revenue-metric, .merchant-overview-alerts a, .merchant-insight-promo div, .merchant-insight-slow li,
+  .admin-orders-watch-group, .overview-revenue-summary div, .merchant-overview-alerts a, .merchant-insight-promo div, .merchant-insight-slow li,
   .ready-checklist > footer, .merchant-overview-ranking li > span, .merchant-order-bar-track, .admin-store-status-track, .plan-usage-bar, .merchant-insight-reasons i
 ) { border-color: var(--dk-line) !important; background: var(--dk-surface-2) !important; }
 html[data-theme="dark"] .admin-platform-shell :is(.overview-revenue-summary div:first-child) { background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
@@ -205,7 +205,7 @@ html[data-theme="dark"] .admin-platform-shell :is(
 html[data-theme="dark"] .admin-platform-shell :is(
   .admin-primary-stat-grid small, .admin-primary-stat-grid em, .admin-stat-grid .merchant-stat-card small, .admin-list-heading p, .admin-list-heading > span, .admin-overview-store-row > div > span,
   .admin-store-status-row > div:first-child, .admin-health-footer, .admin-overview-extra p, .admin-activity-list time, .admin-orders-watch-group p, .admin-empty,
-  .overview-revenue-heading > div > span, .overview-revenue-filter label, .overview-revenue-summary span, .overview-revenue-metric > span:first-child, .overview-revenue-metric small,
+  .overview-revenue-heading > div > span, .overview-revenue-filter label, .overview-revenue-summary span,
   .overview-revenue-chartTitle span, .overview-revenue-legend, .overview-revenue-daily thead th, .overview-revenue-note, .overview-revenue-empty,
   .merchant-overview-section .merchant-section-heading small, .merchant-insights .merchant-section-heading small, .merchant-overview-metrics article > span, .merchant-overview-metrics small,
   .merchant-overview-caption, .merchant-overview-panel-heading span, .merchant-overview-empty, .merchant-overview-alerts a, .merchant-overview-ranking small, .merchant-order-chart :is(strong, small),
@@ -235,9 +235,6 @@ html[data-theme="dark"] .admin-platform-shell .overview-revenue-card { --rev-ser
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-filter input { border-color: var(--dk-line-strong) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; color-scheme: dark; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-periods a { border-color: var(--dk-line) !important; color: var(--dk-ink-2) !important; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-periods a[aria-current] { border-color: var(--dk-accent) !important; background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
-html[data-theme="dark"] .admin-platform-shell .overview-revenue-change { background: var(--dk-surface-2) !important; color: var(--dk-ink-2) !important; }
-html[data-theme="dark"] .admin-platform-shell .overview-revenue-change[data-tone="positive"] { background: #11301f !important; color: #7be0a2 !important; }
-html[data-theme="dark"] .admin-platform-shell .overview-revenue-change[data-tone="negative"] { background: #3d1820 !important; color: #ff8a9a !important; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-tooltip { background: #e6edf7; color: #0b1220; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-tooltip > span:first-child { color: #52637b; }
 

@@ -760,10 +760,16 @@ html[data-theme="dark"] .admin-platform-shell .mo-task.is-open { border-color: c
 html[data-theme="dark"] .admin-platform-shell .mo-task.is-done > b { background: #232a33; color: #aab8d1; }
 html[data-theme="dark"] .admin-platform-shell .mo-task.is-done strong { color: #abb9d2; }
 html[data-theme="dark"] .admin-platform-shell .mo-task.is-unknown { border-color: #542c2c; background: #3e1212; }
+html[data-theme="dark"] .admin-platform-shell .mo-channel { border: 1px solid #293a50; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .mo-channel h2 { color: #c3d4ed; }
+html[data-theme="dark"] .admin-platform-shell .mo-channel p { color: #abb9d2; }
+html[data-theme="dark"] .admin-platform-shell .mo-channel-state { color: #abb9d2; }
+html[data-theme="dark"] .admin-platform-shell .mo-channel[data-on="true"] .mo-channel-state { color: #b9f0d6; }
 html[data-theme="dark"] .admin-platform-shell .mo-kpi { border: 1px solid #293a50; background: #111b2c; }
 html[data-theme="dark"] .admin-platform-shell .mo-kpi > span { color: #aab8d1; }
 html[data-theme="dark"] .admin-platform-shell .mo-kpi > strong { color: #c3d4ed; }
 html[data-theme="dark"] .admin-platform-shell .mo-kpi > small { color: #abb9d2; }
+html[data-theme="dark"] .admin-platform-shell .mo-kpi.is-strong { border-color: color-mix(in srgb, var(--tone) 32%, #293a50); background: color-mix(in srgb, var(--tone) 6%, #111b2c); }
 html[data-theme="dark"] .admin-platform-shell .mo-page .overview-revenue-card { border-color: #293a50; }
 html[data-theme="dark"] .admin-platform-shell .mo-page .merchant-order-distribution { border-color: #293a50; }
 html[data-theme="dark"] .admin-platform-shell .mo-page .plan-usage { border-color: #293a50; }
@@ -771,9 +777,14 @@ html[data-theme="dark"] .admin-platform-shell .mo-card { border: 1px solid #293a
 html[data-theme="dark"] .admin-platform-shell .mo-card-head p { color: #abb9d2; }
 html[data-theme="dark"] .admin-platform-shell .mo-muted { color: #abb9d2; }
 html[data-theme="dark"] .admin-platform-shell .mo-caption { color: #aab9d1; }
-html[data-theme="dark"] .admin-platform-shell .mo-bars b { color: #bccce3; }
-html[data-theme="dark"] .admin-platform-shell .mo-bar-track { background: #1e2937; }
-html[data-theme="dark"] .admin-platform-shell .mo-bars small { color: #abb9d2; }
+html[data-theme="dark"] .admin-platform-shell .mo-orders-summary dt { color: #abb9d2; }
+html[data-theme="dark"] .admin-platform-shell .mo-orders-summary dd { color: #c3d4ed; }
+html[data-theme="dark"] .admin-platform-shell .mo-orders-axis span { color: #abb9d2; }
+html[data-theme="dark"] .admin-platform-shell .mo-orders-grid i { border-top: 1px solid #2a3849; }
+html[data-theme="dark"] .admin-platform-shell .mo-orders-grid i:last-child { border-color: #364659; }
+html[data-theme="dark"] .admin-platform-shell .mo-orders-bar b { color: #c3d4ed; }
+html[data-theme="dark"] .admin-platform-shell .mo-orders-columns small { color: #abb9d2; }
+html[data-theme="dark"] .admin-platform-shell .mo-orders-columns small span { color: #bccce3; }
 html[data-theme="dark"] .admin-platform-shell .mo-rank li { border-top: 1px solid #283449; }
 html[data-theme="dark"] .admin-platform-shell .mo-rank-no { background: #1d2939; color: #b0bdd4; }
 html[data-theme="dark"] .admin-platform-shell .mo-rank li:first-child .mo-rank-no { background: #4a3815; color: #f7d3a0; }
@@ -1975,8 +1986,7 @@ html[data-theme="dark"] .admin-platform-shell .order-hours-closed { color: #aab9
 html[data-theme="dark"] .admin-platform-shell .order-hours-day.is-closed .order-hours-day-toggle b { color: #aab9d1; }
 
 /* src/app/(merchant)/dashboard/order-acceptance-switch.css */
-html[data-theme="dark"] .admin-platform-shell .merchant-order-acceptance-switch { background: #19273f; color: #b8c4d9; }
-html[data-theme="dark"] .admin-platform-shell .merchant-order-acceptance-switch::before { border: 1px solid #232f43; background: #111b2c; }
+html[data-theme="dark"] .admin-platform-shell .merchant-order-acceptance-switch::before { background: #111b2c; }
 
 /* src/app/(merchant)/dashboard/payment/payment.css */
 html[data-theme="dark"] .admin-platform-shell .pay-header .dashboard-kicker { color: #aab8d1; }

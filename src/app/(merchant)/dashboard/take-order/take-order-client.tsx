@@ -91,7 +91,7 @@ export default function TakeOrderClient({ storeId, acceptsOrders, tables, initia
         <Link className="take-order-link" href="/dashboard/table-orders">Đơn tại bàn →</Link>
       </header>
 
-      {!acceptsOrders && <p className="dine-in-notice" role="status">Quán đang tắt nhận đơn hoặc gói dịch vụ đã hết hạn, nên chưa gọi món được.</p>}
+      {!acceptsOrders && <p className="dine-in-notice" role="status">Gói dịch vụ của quán đã hết hạn, nên chưa gọi món được.</p>}
 
       {sent && <div className="take-order-sent" role="status">
         <span aria-hidden="true">✓</span>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { previousPeriod, readPeriod } from "../src/lib/finance.ts";
-import { groupDailyOrders } from "../src/app/(merchant)/dashboard/overview-period.ts";
+import { groupDailyOrders, orderAxis } from "../src/app/(merchant)/dashboard/overview-period.ts";
 
 const now = new Date("2026-12-27T03:00:00Z");
 const days = (from, count) => Array.from({ length: count }, (_, index) => {
@@ -42,4 +42,13 @@ test("order bars: by day, week or month", () => {
   assert.equal(year.bars.length, 12);
   assert.equal(year.bars[1].title, "Tháng 02/2026");
   assert.equal(year.bars[1].total, 28);
+});
+
+test("the order axis uses whole, round steps and always reaches the peak", () => {
+  assert.deepEqual(orderAxis(1).ticks, [2, 1, 0]);
+  assert.deepEqual(orderAxis(7).ticks, [8, 6, 4, 2, 0]);
+  for (let peak = 1; peak <= 3000; peak++) {
+    const { max, ticks } = orderAxis(peak);
+    assert.ok(max >= peak && ticks.every(Number.isInteger) && ticks.length >= 3 && ticks.length <= 6, String(peak));
+  }
 });
