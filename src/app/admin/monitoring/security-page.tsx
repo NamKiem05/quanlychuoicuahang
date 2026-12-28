@@ -3,11 +3,9 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { auditKindLabels, loadAdminAudit } from "@/lib/admin/audit-log";
+import StatCard from "@/components/ui/stat-card";
 import { TimeChart } from "./charts";
-import { MonitorFilters, MonitorHeader, Pill, StatusBanner, monitorClock, rangeLabel, timeAxis, type Tone } from "./monitor-ui";
-import "./overview.css";
-import "./database.css";
-import "./security.css";
+import { MonitorFrame, Panel, Pill, monitorClock, rangeLabel, timeAxis, type Tone } from "./monitor-ui";
 
 /*
  * Security monitoring (platform admins only): requests refused with 401/403 (monitor_samples), and
@@ -58,48 +56,46 @@ export default async function SecurityPage({ hours }: { hours: number }) {
       : { tone: "good", title: "Không có dấu hiệu bất thường", detail: `${totalRejected ? `${totalRejected} yêu cầu bị từ chối` : "Không có yêu cầu bị từ chối"} và không có thay đổi quyền quản trị trong ${rangeLabel(hours)}.` };
 
   return (
-    <main className="admin-content mon-ov">
-      <MonitorHeader crumb="Security Monitoring" title="Security Monitoring" description="Yêu cầu bị từ chối truy cập và các thay đổi do quản trị viên thực hiện: quyền, tài khoản, cửa hàng." />
-      <MonitorFilters path="/admin/monitoring/security" hours={hours} />
-      <StatusBanner tone={banner.tone} title={banner.title}>{banner.detail}</StatusBanner>
-
-      <section className="mon-tiles mon-tiles-4" aria-label="Chỉ số bảo mật">
-        <article className="mon-tile"><span className="mon-tile-label">Yêu cầu bị từ chối</span><strong className="mon-tile-value">{totalRejected.toLocaleString("vi-VN")}{totalRejected >= sampleLimit && "+"}</strong><span className="mon-tile-caption">{s401.reduce((n, v) => n + v, 0)} chưa đăng nhập · {s403.reduce((n, v) => n + v, 0)} không đủ quyền</span></article>
-        <article className="mon-tile"><span className="mon-tile-label">Thay đổi quyền quản trị</span><strong className="mon-tile-value">{roleChanges}</strong><span className="mon-tile-caption">cấp, đổi hoặc thu hồi</span></article>
-        <article className="mon-tile"><span className="mon-tile-label">Tài khoản bị khóa</span><strong className="mon-tile-value">{accountLogMissing ? "—" : suspensions}</strong><span className="mon-tile-caption">{accountLogMissing ? "cần migration 202612040001" : "do quản trị viên khóa"}</span></article>
-        <article className="mon-tile"><span className="mon-tile-label">Thay đổi cửa hàng</span><strong className="mon-tile-value">{audit.failed.includes("store") || audit.missing.includes("store") ? "—" : storeChanges}</strong><span className="mon-tile-caption">do quản trị viên thực hiện</span></article>
+    <MonitorFrame title="Từ chối truy cập" description="Yêu cầu bị từ chối truy cập và các thay đổi do quản trị viên thực hiện: quyền, tài khoản, cửa hàng."
+      path="/admin/monitoring/security" hours={hours} banner={banner}>
+      <section className="ui-stats" aria-label="Chỉ số bảo mật">
+        <StatCard label="Yêu cầu bị từ chối" value={`${totalRejected.toLocaleString("vi-VN")}${totalRejected >= sampleLimit ? "+" : ""}`} note={`${s401.reduce((n, v) => n + v, 0)} chưa đăng nhập, ${s403.reduce((n, v) => n + v, 0)} không đủ quyền`} />
+        <StatCard label="Thay đổi quyền quản trị" value={roleChanges} note="cấp, đổi hoặc thu hồi" />
+        <StatCard label="Tài khoản bị khóa" value={accountLogMissing ? "—" : suspensions} note={accountLogMissing ? "cần migration 202612040001" : "do quản trị viên khóa"} />
+        <StatCard label="Thay đổi cửa hàng" value={audit.failed.includes("store") || audit.missing.includes("store") ? "—" : storeChanges} note="do quản trị viên thực hiện" />
       </section>
 
       <div className="mon-grid">
-        <TimeChart title="Yêu cầu bị từ chối" subtitle="401: chưa đăng nhập hoặc chữ ký sai · 403: không đủ quyền" kind="column" stacked format="count"
+        <TimeChart title="Yêu cầu bị từ chối" subtitle="401: chưa đăng nhập hoặc chữ ký sai. 403: không đủ quyền." kind="column" stacked format="count"
           granularity={granularity} buckets={buckets.map((t) => new Date(t).toISOString())}
           emptyText="Không có yêu cầu nào bị từ chối trong khoảng thời gian này."
           series={[
             { key: "401", label: "401", color: "var(--mon-warning)", values: s401 },
             { key: "403", label: "403", color: "var(--mon-critical)", values: s403 },
           ]} />
-        <section className="mon-panel" aria-labelledby="mon-sec-routes">
-          <header><h2 id="mon-sec-routes">Route bị từ chối nhiều nhất</h2></header>
-          {topRoutes.length ? <ul className="mon-list">{topRoutes.map(([route, r]) => <li key={route}>
-            <div><b><code>{route}</code></b><small>Gần nhất {monitorClock.format(new Date(r.last))}</small></div>
-            <span className="mon-sec-counts">{r.s401 > 0 && <Pill tone="warning">{r.s401} × 401</Pill>}{r.s403 > 0 && <Pill tone="critical">{r.s403} × 403</Pill>}</span>
-          </li>)}</ul> : <p className="mon-db-empty">Không có route nào bị từ chối.</p>}
-        </section>
+        <Panel id="mon-sec-routes" title="Route bị từ chối nhiều nhất">
+          {topRoutes.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+            <thead><tr><th scope="col">Route</th><th scope="col" className="ui-num">401</th><th scope="col" className="ui-num">403</th><th scope="col">Gần nhất</th></tr></thead>
+            <tbody>{topRoutes.map(([route, r]) => <tr key={route}>
+              <td><code>{route}</code></td><td className="ui-num">{r.s401}</td><td className="ui-num">{r.s403}</td><td className="al-nowrap">{monitorClock.format(new Date(r.last))}</td>
+            </tr>)}</tbody>
+          </table></div> : <p className="ui-empty">Không có route nào bị từ chối.</p>}
+        </Panel>
       </div>
 
-      <section className="mon-panel mon-db-queries" aria-labelledby="mon-sec-log">
-        <header><h2 id="mon-sec-log">Nhật ký thay đổi quản trị</h2><span className="mon-db-hint">Quyền, tài khoản và cửa hàng · {rangeLabel(hours)}</span></header>
-        {accountLogMissing && <p className="mon-db-empty">Chưa có nhật ký tài khoản: chạy migration 202612040001_admin_account_audit.sql.</p>}
-        {audit.failed.length > 0 && <p className="mon-db-empty" role="alert">Không đọc được nhật ký: {audit.failed.map((k) => auditKindLabels[k].toLowerCase()).join(", ")}.</p>}
-        {events.length ? <ol className="mon-sec-log">{events.map((e) => <li key={e.id} data-tone={e.tone}>
-          <span className="mon-sec-kind" data-kind={e.kind}>{auditKindLabels[e.kind]}</span>
-          <div className="mon-sec-copy">
-            <b>{e.href ? <Link href={e.href}>{e.title}</Link> : e.title}</b>
-            <small>{e.detail}</small>
-          </div>
-          <div className="mon-sec-meta"><span>{e.actor}</span><time dateTime={e.at}>{monitorClock.format(new Date(e.at))}</time></div>
-        </li>)}</ol> : <p className="mon-db-empty">Không có thay đổi nào trong {rangeLabel(hours)}.</p>}
-      </section>
-    </main>
+      <Panel id="mon-sec-log" title="Nhật ký thay đổi quản trị" aside={<span>Quyền, tài khoản và cửa hàng trong {rangeLabel(hours)}</span>}>
+        {accountLogMissing && <p className="ui-note">Chưa có nhật ký tài khoản: chạy migration 202612040001_admin_account_audit.sql.</p>}
+        {audit.failed.length > 0 && <p className="ui-empty" role="alert">Không đọc được nhật ký: {audit.failed.map((k) => auditKindLabels[k].toLowerCase()).join(", ")}.</p>}
+        {events.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+          <thead><tr><th scope="col">Thời điểm</th><th scope="col">Loại</th><th scope="col">Thay đổi</th><th scope="col">Người thực hiện</th></tr></thead>
+          <tbody>{events.map((e) => <tr key={e.id}>
+            <td className="al-nowrap"><time dateTime={e.at}>{monitorClock.format(new Date(e.at))}</time></td>
+            <td><Pill tone={e.tone}>{auditKindLabels[e.kind]}</Pill></td>
+            <td>{e.href ? <Link href={e.href}>{e.title}</Link> : e.title}<small>{e.detail}</small></td>
+            <td>{e.actor}</td>
+          </tr>)}</tbody>
+        </table></div> : <p className="ui-empty">Không có thay đổi nào trong {rangeLabel(hours)}.</p>}
+      </Panel>
+    </MonitorFrame>
   );
 }

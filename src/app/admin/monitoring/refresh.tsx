@@ -78,14 +78,14 @@ export default function Refresh() {
  const label = !mode ? 'Đã tắt tự cập nhật'
   : pending ? 'Đang cập nhật…'
    : mode === -1 && connection === 'connecting' ? 'Đang kết nối trực tiếp…'
-    : mode === -1 && connection === 'failed' ? 'Mất kết nối trực tiếp · làm mới mỗi phút'
-     : updatedAt ? `${live ? 'Trực tiếp · ' : ''}cập nhật lúc ${clock.format(updatedAt)}` : live ? 'Trực tiếp' : 'Tự cập nhật';
+    : mode === -1 && connection === 'failed' ? 'Mất kết nối trực tiếp, làm mới mỗi phút'
+     : updatedAt ? `${live ? 'Trực tiếp, cập nhật' : 'Cập nhật'} lúc ${clock.format(updatedAt)}` : live ? 'Trực tiếp' : 'Tự cập nhật';
 
- return <span className="mon-live" data-on={mode !== 0 || undefined} data-live={live || undefined} data-failed={(mode === -1 && connection === 'failed') || undefined} data-busy={pending || undefined}>
-  <span className="mon-live-dot" aria-hidden="true" />
-  <span className="mon-live-text" role="status">{label}</span>
+ return <span className="mon-live" data-live={live || undefined} data-failed={(mode === -1 && connection === 'failed') || undefined} data-busy={pending || undefined}>
+  <i aria-hidden="true" />
+  <span>{label}</span>
   <label><span className="sr-only">Cách tự cập nhật</span>
-   <select value={mode} onChange={(event) => choose(Number(event.target.value))}>
+   <select className="ui-select" value={mode} onChange={(event) => choose(Number(event.target.value))}>
     {choices.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
    </select>
   </label>

@@ -1,1 +1,102 @@
-/* Shared by the monitoring detail pages (errors/[id], jobs/[id]); the section pages use overview.css. */
+/* Monitoring pages: what the shared ui-* and al-* classes do not cover (filters, charts, code).
+   Chart marks use a validated categorical order (blue, orange, green); warning and critical are
+   kept for 4xx/5xx and failures. Text always uses the text tokens, never a series colour. */
+.mon {
+  --mon-surface: var(--ui-surface);
+  --mon-series-1: var(--ui-primary);
+  --mon-series-2: #f47230;
+  --mon-series-3: #0c9b84;
+  --mon-warning: #d98a0b;
+  --mon-critical: var(--ui-danger);
+  --mon-neutral: var(--ui-faint);
+}
+
+/* Filters above everything they scope */
+.mon-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
+.mon-search { display: flex; flex: 0 1 400px; align-items: center; gap: var(--ui-space-2); min-width: 0; margin: 0; }
+.mon-search > .ui-input { flex: 1; min-width: 0; }
+.mon-search > .ui-link { flex: none; font-size: var(--ui-font-sm); }
+.mon-live { display: inline-flex; align-items: center; gap: var(--ui-space-2); color: var(--ui-muted); font-size: var(--ui-font-sm); font-variant-numeric: tabular-nums; }
+.mon-live > i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ui-faint); }
+.mon-live[data-live] > i { background: var(--ui-success); }
+.mon-live[data-failed] > i { background: var(--mon-warning); }
+.mon-live[data-busy] > i { background: var(--ui-primary); }
+.mon-live .ui-select { width: auto; min-height: var(--ui-control-height-sm); height: var(--ui-control-height-sm); font-size: var(--ui-font-sm); }
+
+.mon-status > div { min-width: 0; }
+.mon-status strong { font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.mon-status p { max-width: 960px; margin: 2px 0 0; color: var(--ui-text-2); }
+.mon-status > .ui-btn { flex: none; margin-left: auto; }
+
+.mon .ui-stats[data-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ui-space-3); }
+.mon .ui-stats[data-count="5"] .ui-stat { padding-inline: var(--ui-space-4); }
+.mon .ui-stats[data-count="5"] .ui-stat-value { font-size: var(--ui-font-2xl); }
+.mon .ui-stat .ui-bar { margin-bottom: 6px; }
+.mon-when { font-size: var(--ui-font-lg); letter-spacing: 0; }
+
+.mon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4); }
+.mon-title { margin: var(--ui-space-2) 0 0; color: var(--ui-heading); font-size: var(--ui-h2); font-weight: var(--ui-weight-semibold); }
+.mon-after { margin-top: var(--ui-space-3); }
+
+/* Tables: sources and codes */
+.mon code, .mon pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: var(--ui-font-xs); }
+.mon td code { overflow-wrap: anywhere; }
+.mon-source { min-width: 200px; }
+.mon-share { display: flex; align-items: center; justify-content: flex-end; gap: var(--ui-space-2); }
+.mon-share > .ui-bar { flex: none; width: 88px; }
+.mon-share > b { min-width: 56px; }
+.mon .ui-bar[data-tone="warning"] > i { background: var(--mon-warning); }
+.mon .ui-bar[data-tone="critical"] > i { background: var(--mon-critical); }
+.al-wrap td.al-end > form.mon-acts { display: inline-flex; gap: var(--ui-space-2); }
+.mon-bad { color: var(--ui-danger); font-weight: var(--ui-weight-semibold); }
+.ui-page .ui-table td small.mon-error { display: -webkit-box; max-width: 420px; overflow: hidden; color: var(--ui-danger); -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+.mon-routes { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin: var(--ui-space-3) 0; padding: 0; list-style: none; }
+.mon-routes code { display: block; padding: 4px var(--ui-space-2); border-radius: var(--ui-radius-badge); background: var(--ui-segment); color: var(--ui-text); }
+.mon-spark { display: block; }
+
+/* Guides and stack traces that open on demand */
+.mon-more > summary { width: fit-content; color: var(--ui-link); font-size: var(--ui-font-sm); font-weight: var(--ui-weight-semibold); cursor: pointer; }
+.mon-more > summary:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
+.mon-more > :is(p, div, pre) { margin: var(--ui-space-3) 0 0; }
+.mon-more pre { max-height: 360px; padding: var(--ui-space-3); overflow: auto; border-radius: var(--ui-radius-control); background: var(--ui-subtle); color: var(--ui-text); line-height: 1.55; }
+
+/* Rule on/off: a button, because it is saved at once */
+.mon-switch { position: relative; display: block; width: 40px; height: 22px; padding: 0; border: 0; border-radius: 11px; background: var(--ui-faint); cursor: pointer; transition: background-color .15s; }
+.mon-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.mon-switch[aria-checked="true"] { background: var(--ui-primary); }
+.mon-switch[aria-checked="true"]::after { transform: translateX(18px); }
+.mon-switch:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
+
+/* Stores by status */
+.mon-parts { display: flex; gap: 2px; height: 10px; margin-bottom: var(--ui-space-4); overflow: hidden; border-radius: var(--ui-radius-badge); background: var(--ui-segment); }
+.mon-parts > span { min-width: 4px; }
+.mon-swatch { display: inline-block; width: 10px; height: 10px; margin-right: var(--ui-space-2); border-radius: 2px; }
+.mon-value { font-weight: var(--ui-weight-semibold); font-variant-numeric: tabular-nums; }
+
+/* Charts */
+.mon-chart { margin: 0; }
+.mon-chart > figcaption { flex-wrap: wrap; margin-bottom: var(--ui-space-3); }
+.mon-legend { display: flex; flex-wrap: wrap; gap: 6px var(--ui-space-4); margin: 0; padding: 0; color: var(--ui-text-2); font-size: var(--ui-font-sm); line-height: 24px; list-style: none; }
+.mon-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.mon-key-box { width: 10px; height: 10px; border-radius: 2px; }
+.mon-key-line { width: 14px; height: 2px; }
+.mon-plot { position: relative; min-width: 0; min-height: 210px; }
+.mon-plot svg { display: block; overflow: visible; outline: none; }
+.mon-plot svg:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
+.mon-gridline { stroke: var(--ui-hair); }
+.mon-baseline { stroke: var(--ui-line-strong); }
+.mon-crosshair { stroke: var(--ui-text-3); }
+.mon-tick { fill: var(--ui-muted); font-size: var(--ui-font-xs); font-variant-numeric: tabular-nums; }
+.mon-plot > .ui-empty { min-height: 210px; place-content: center; text-align: center; }
+.mon-tooltip { position: absolute; top: 4px; z-index: 2; min-width: 150px; padding: var(--ui-space-2) var(--ui-space-3); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface); box-shadow: var(--ui-shadow-overlay); color: var(--ui-text-2); font-size: var(--ui-font-sm); transform: translateX(-50%); pointer-events: none; }
+.mon-tooltip > strong { display: block; margin-bottom: 4px; font-size: var(--ui-font-xs); font-weight: var(--ui-weight-medium); }
+.mon-tooltip > div { display: grid; grid-template-columns: 14px auto 1fr; align-items: center; gap: var(--ui-space-2); }
+.mon-tooltip b { color: var(--ui-text); font-weight: var(--ui-weight-semibold); font-variant-numeric: tabular-nums; }
+.mon-chart .mon-more { margin-top: var(--ui-space-2); }
+.mon-chart .ui-table-wrap { max-height: 320px; overflow: auto; }
+
+/* One error group */
+.mon-options { display: grid; gap: var(--ui-space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.mon-options > legend { margin-bottom: 6px; padding: 0; color: var(--ui-text); font-size: var(--ui-font-sm); font-weight: var(--ui-weight-semibold); }
+.mon-options > label { display: flex; align-items: center; gap: var(--ui-space-2); color: var(--ui-text); font-size: var(--ui-font-md); cursor: pointer; }
+.mon-options input { width: 16px; height: 16px; margin: 0; accent-color: var(--ui-primary); }

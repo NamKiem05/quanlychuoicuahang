@@ -11,7 +11,7 @@ type ClaimedIncident = {
 export const metricLabels: Record<string, { label: string; unit: string }> = {
   api_error_rate: { label: "Tỷ lệ lỗi máy chủ API (5xx)", unit: "%" },
   api_latency: { label: "Thời gian phản hồi API trung bình", unit: " ms" },
-  database_latency: { label: "Thời gian phản hồi database trung bình", unit: " ms" },
+  database_latency: { label: "Thời gian phản hồi cơ sở dữ liệu trung bình", unit: " ms" },
   service_failures: { label: "Số lần kiểm tra dịch vụ thất bại", unit: "" },
   job_failures: { label: "Số tác vụ nền thất bại", unit: "" },
   auth_rejections: { label: "Số yêu cầu bị từ chối đăng nhập", unit: "" },

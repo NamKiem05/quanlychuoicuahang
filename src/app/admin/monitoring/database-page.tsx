@@ -3,11 +3,10 @@ import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { probeDataApi } from "@/lib/monitoring/probes";
 import { series as loadSeries } from "@/lib/monitoring/service";
+import StatCard from "@/components/ui/stat-card";
 import { TimeChart } from "./charts";
 import { formatBytes, formatValue } from "./chart-format";
-import { MonitorFilters, MonitorHeader, Pill, StatusBanner, monitorClock, rangeLabel, timeAxis, type Tone } from "./monitor-ui";
-import "./overview.css";
-import "./database.css";
+import { MonitorFrame, Panel, Pill, monitorClock, rangeLabel, timeAxis, type Tone } from "./monitor-ui";
 
 /*
  * Database monitoring:
@@ -70,83 +69,51 @@ export default async function DatabasePage({ hours, q }: { hours: number; q: str
     ? { tone: "critical", title: "Supabase Data API không phản hồi", detail: "Lần kiểm tra vừa rồi thất bại. Ứng dụng có thể không đọc/ghi được dữ liệu; kiểm tra trang trạng thái của Supabase." }
     : verySlow > 0 ? { tone: "serious", title: `${verySlow} truy vấn có thời gian trung bình từ 1 giây trở lên`, detail: "Xem bảng truy vấn chậm bên dưới: thường cần thêm chỉ mục (index) hoặc giới hạn dữ liệu trả về." }
       : liveTone === "warning" || liveTone === "critical" ? { tone: "serious", title: "Data API đang phản hồi chậm", detail: `Lần kiểm tra vừa rồi mất ${formatValue(live.duration, "ms")}.` }
-        : { tone: "good", title: "Database hoạt động bình thường", detail: `Data API phản hồi trong ${formatValue(live.duration, "ms")}; chưa có truy vấn nào chậm từ 1 giây.` };
+        : { tone: "good", title: "Cơ sở dữ liệu hoạt động bình thường", detail: `Data API phản hồi trong ${formatValue(live.duration, "ms")}; chưa có truy vấn nào chậm từ 1 giây.` };
 
   return (
-    <main className="admin-content mon-ov">
-      <MonitorHeader crumb="Database" title="Database" description="Sức khỏe PostgreSQL, truy vấn chậm và độ trễ Supabase Data API. Giờ hiển thị theo giờ Việt Nam." />
-      <MonitorFilters path="/admin/monitoring/database" hours={hours} q={q} search />
-      <StatusBanner tone={banner.tone} title={banner.title}>{banner.detail}</StatusBanner>
-
-      <section className="mon-tiles mon-tiles-5" aria-label="Chỉ số database">
-        <article className="mon-tile">
-          <span className="mon-tile-label">Dung lượng database</span>
-          <strong className="mon-tile-value">{stats.data ? formatBytes(Number(stats.data.bytes)) : "—"}</strong>
-          <span className="mon-tile-caption">{stats.error ? "chưa đọc được (monitor_db_stats)" : "pg_database_size"}</span>
-        </article>
-        <article className="mon-tile">
-          <span className="mon-tile-label">Kết nối đang hoạt động</span>
-          <strong className="mon-tile-value">{stats.data ? Number(stats.data.active_connections).toLocaleString("vi-VN") : "—"}</strong>
-          <span className="mon-tile-caption">truy vấn đang chạy lúc này</span>
-        </article>
-        <article className="mon-tile">
-          <span className="mon-tile-label">Data API · vừa đo</span>
-          <strong className="mon-tile-value">{formatValue(live.duration, "ms")}</strong>
-          <span className="mon-tile-caption"><Pill tone={liveTone}>{live.state === "Operational" ? (liveTone === "good" ? "Bình thường" : "Chậm") : live.state === "Unknown" ? "Không xác định" : "Gián đoạn"}</Pill></span>
-        </article>
-        <article className="mon-tile" data-empty={!checks || undefined}>
-          <span className="mon-tile-label">Trung bình {rangeLabel(hours)}</span>
-          <strong className="mon-tile-value">{formatValue(average, "ms")}</strong>
-          <span className="mon-tile-caption">{checks ? `${checks.toLocaleString("vi-VN")} lần đo · P95 cao nhất ${formatValue(worstP95, "ms")}` : "chưa có lần đo trong khoảng này"}</span>
-        </article>
-        <article className="mon-tile">
-          <span className="mon-tile-label">Truy vấn chậm nhất</span>
-          <strong className="mon-tile-value">{queries?.length ? formatValue(slowest, "ms") : "—"}</strong>
-          <span className="mon-tile-caption">{queries === null ? "chưa bật pg_stat_statements" : failures ? `${failures.toLocaleString("vi-VN")} lần đo Data API lỗi` : "thời gian trung bình mỗi lần gọi"}</span>
-        </article>
+    <MonitorFrame title="Cơ sở dữ liệu" description="Sức khỏe PostgreSQL, truy vấn chậm và độ trễ Supabase Data API, theo giờ Việt Nam."
+      path="/admin/monitoring/database" hours={hours} q={q} search banner={banner}>
+      <section className="ui-stats" data-count="5" aria-label="Chỉ số cơ sở dữ liệu">
+        <StatCard label="Dung lượng" value={stats.data ? formatBytes(Number(stats.data.bytes)) : "—"} note={stats.error ? "chưa đọc được (monitor_db_stats)" : "toàn bộ cơ sở dữ liệu"} />
+        <StatCard label="Kết nối hoạt động" value={stats.data ? Number(stats.data.active_connections).toLocaleString("vi-VN") : "—"} note="truy vấn đang chạy lúc này" />
+        <StatCard label="Data API vừa đo" value={formatValue(live.duration, "ms")} note={<Pill tone={liveTone}>{live.state === "Operational" ? (liveTone === "good" ? "Bình thường" : "Chậm") : live.state === "Unknown" ? "Không xác định" : "Gián đoạn"}</Pill>} />
+        <StatCard label={`Trung bình ${rangeLabel(hours)}`} value={formatValue(average, "ms")} note={checks ? `${checks.toLocaleString("vi-VN")} lần đo, P95 cao nhất ${formatValue(worstP95, "ms")}` : "chưa có lần đo"} />
+        <StatCard label="Truy vấn chậm nhất" value={queries?.length ? formatValue(slowest, "ms") : "—"} note={queries === null ? "chưa bật pg_stat_statements" : failures ? `${failures.toLocaleString("vi-VN")} lần đo Data API lỗi` : "trung bình mỗi lần gọi"} />
       </section>
 
-      {history.problem !== undefined && <p className="mon-footnote" role="alert">{history.problem}</p>}
-      <div className="mon-grid">
-        <div className="mon-wide">
-          <TimeChart title="Độ trễ Supabase Data API" subtitle="Trung bình và P95 của các lần đo trong từng mốc" kind="line" format="ms"
-            granularity={granularity} buckets={buckets.map((t) => new Date(t).toISOString())}
-            emptyText={q ? `Không có lần đo nào khớp nguồn “${q}”.` : "Chưa có lần đo nào trong khoảng thời gian này."}
-            series={[
-              { key: "mean", label: "Trung bình", color: "var(--mon-series-1)", values: sum.map((total, i) => (n[i] ? total / n[i] : null)) },
-              { key: "p95", label: "P95", color: "var(--mon-series-2)", values: p95 },
-            ]} />
-        </div>
-      </div>
-      {filledBuckets > 0 && filledBuckets < 3 && <p className="mon-sparse" role="note">
+      {history.problem !== undefined && <p className="ui-alert ui-alert-danger" role="alert">{history.problem}</p>}
+      <TimeChart title="Độ trễ Supabase Data API" subtitle="Trung bình và P95 của các lần đo trong từng mốc" kind="line" format="ms"
+        granularity={granularity} buckets={buckets.map((t) => new Date(t).toISOString())}
+        emptyText={q ? `Không có lần đo nào khớp nguồn “${q}”.` : "Chưa có lần đo nào trong khoảng thời gian này."}
+        series={[
+          { key: "mean", label: "Trung bình", color: "var(--mon-series-1)", values: sum.map((total, i) => (n[i] ? total / n[i] : null)) },
+          { key: "p95", label: "P95", color: "var(--mon-series-2)", values: p95 },
+        ]} />
+      {filledBuckets > 0 && filledBuckets < 3 && <p className="ui-note">
         Mới có số liệu ở {filledBuckets} mốc trong {rangeLabel(hours)} nên biểu đồ chỉ hiện {filledBuckets === 1 ? "một điểm" : "vài điểm"}: Data API hiện chỉ được đo khi có người mở trang này.
-        {hours > 1 && <> Xem <Link href={`/admin/monitoring/database?hours=${hours > 6 ? 6 : 1}${q ? `&q=${encodeURIComponent(q)}` : ""}`}>{hours > 6 ? "6 giờ" : "1 giờ"}</Link> để thấy chi tiết theo từng 5 phút, hoặc đặt lịch đo định kỳ (bên dưới).</>}
+        {hours > 1 && <> Xem <Link className="ui-link" href={`/admin/monitoring/database?hours=${hours > 6 ? 6 : 1}${q ? `&q=${encodeURIComponent(q)}` : ""}`}>{hours > 6 ? "6 giờ" : "1 giờ"}</Link> để thấy chi tiết theo từng 5 phút, hoặc đặt lịch đo định kỳ.</>}
       </p>}
-      <p className="mon-footnote">Mỗi lần mở trang này đo Data API một lần ({monitorClock.format(new Date(now))}) và lưu vào lịch sử. Để có số liệu liên tục, đặt lịch gọi <code>/api/monitoring/collect</code> mỗi phút (xem <code>docs/system-monitoring.md</code>).</p>
+      <p className="ui-note">Mỗi lần mở trang này đo Data API một lần ({monitorClock.format(new Date(now))}) và lưu vào lịch sử. Để có số liệu liên tục, đặt lịch gọi <code>/api/monitoring/collect</code> mỗi phút (xem <code>docs/system-monitoring.md</code>).</p>
 
-      <section className="mon-panel mon-db-queries" aria-labelledby="mon-db-slow">
-        <header>
-          <h2 id="mon-db-slow">Truy vấn chậm nhất</h2>
-          <span className="mon-db-hint">10 câu lệnh có thời gian trung bình cao nhất</span>
-        </header>
-        {queries === null ? <p className="mon-db-empty">Chưa có nguồn <code>pg_stat_statements</code>. Bật extension này trong Supabase (Database → Extensions) để xem truy vấn chậm.</p>
-          : !queries.length ? <p className="mon-db-empty">Chưa có thống kê truy vấn nào.</p>
-            : <div className="mon-table-scroll"><table className="mon-db-table">
-              <thead><tr><th scope="col">#</th><th scope="col">Mã truy vấn</th><th scope="col">Trung bình</th><th scope="col" className="is-num">Lượt gọi</th><th scope="col" className="is-num">Tổng thời gian</th><th scope="col">Đánh giá</th></tr></thead>
-              <tbody>{queries.map((query, i) => {
+      <Panel id="mon-db-slow" title="Truy vấn chậm nhất" aside={<span>10 câu lệnh có thời gian trung bình cao nhất</span>}>
+        {queries === null ? <p className="ui-empty">Chưa có nguồn pg_stat_statements. Bật extension này trong Supabase (Database, mục Extensions) để xem truy vấn chậm.</p>
+          : !queries.length ? <p className="ui-empty">Chưa có thống kê truy vấn nào.</p>
+            : <div className="ui-table-wrap al-wrap"><table className="ui-table">
+              <thead><tr><th scope="col">Mã truy vấn</th><th scope="col" className="ui-num">Trung bình</th><th scope="col" className="ui-num">Lượt gọi</th><th scope="col" className="ui-num">Tổng thời gian</th><th scope="col">Đánh giá</th></tr></thead>
+              <tbody>{queries.map((query) => {
                 const tone = queryTone(query.mean_ms);
                 return <tr key={query.identifier}>
-                  <td className="mon-db-rank">{i + 1}</td>
-                  <td><code className="mon-db-id" title={query.identifier}>{query.identifier}</code></td>
-                  <td><span className="mon-db-bar" data-tone={tone}><i style={{ width: `${Math.max(4, (query.mean_ms / Math.max(slowest, 1)) * 100)}%` }} /></span><b className="mon-db-ms">{formatValue(query.mean_ms, "ms")}</b></td>
-                  <td className="is-num">{query.calls.toLocaleString("vi-VN")}</td>
-                  <td className="is-num">{formatValue(query.calls * query.mean_ms, "ms")}</td>
+                  <td><code>{query.identifier}</code></td>
+                  <td className="ui-num"><span className="mon-share"><span className="ui-bar" data-tone={tone} aria-hidden="true"><i style={{ width: `${Math.max(4, (query.mean_ms / Math.max(slowest, 1)) * 100)}%` }} /></span><b>{formatValue(query.mean_ms, "ms")}</b></span></td>
+                  <td className="ui-num">{query.calls.toLocaleString("vi-VN")}</td>
+                  <td className="ui-num">{formatValue(query.calls * query.mean_ms, "ms")}</td>
                   <td><Pill tone={tone}>{queryToneLabel[tone]}</Pill></td>
                 </tr>;
               })}</tbody>
             </table></div>}
-        <p className="mon-footnote">Số liệu cộng dồn từ lần đặt lại <code>pg_stat_statements</code> gần nhất, không theo khoảng thời gian đã chọn. Xem nội dung câu lệnh trong Supabase SQL Editor: <code>select query from pg_stat_statements where queryid = &lt;mã truy vấn&gt;;</code></p>
-      </section>
-    </main>
+        <p className="ui-note mon-after">Số liệu cộng dồn từ lần đặt lại <code>pg_stat_statements</code> gần nhất, không theo khoảng thời gian đã chọn. Xem nội dung câu lệnh trong Supabase SQL Editor: <code>select query from pg_stat_statements where queryid = &lt;mã truy vấn&gt;;</code></p>
+      </Panel>
+    </MonitorFrame>
   );
 }

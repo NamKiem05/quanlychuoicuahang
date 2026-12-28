@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type P
 import { formatBytes, formatValue, type Granularity, type ValueFormat } from "./chart-format";
 
 /*
- * Time-series charts for the monitoring overview, drawn in SVG (no chart library).
+ * Time-series charts for the monitoring pages, drawn in SVG (no chart library).
  * Marks follow the dataviz specs: columns ≤ 24px with 4px rounded tops and a square baseline,
  * 2px lines, hairline grid, one y-axis. Every chart has a hover/focus readout (crosshair) and a
  * table view, so no value depends on hovering or on colour alone.
@@ -18,8 +18,8 @@ const tickDay = new Intl.DateTimeFormat("vi-VN", { timeZone, day: "2-digit", mon
 const fullTime = new Intl.DateTimeFormat("vi-VN", { timeZone, hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
 
 function axisValue(value: number, format: ValueFormat) {
-  if (format === "percent") return `${value}%`;
-  if (format === "ms") return value >= 1000 ? `${value / 1000}s` : `${value}`;
+  if (format === "percent") return `${value.toLocaleString("vi-VN")}%`;
+  if (format === "ms") return value >= 1000 ? `${(value / 1000).toLocaleString("vi-VN")} s` : `${value}`;
   if (format === "bytesPerSecond") return formatBytes(value);
   return value >= 10000 ? `${value / 1000}K` : value.toLocaleString("vi-VN");
 }
@@ -107,16 +107,15 @@ export function TimeChart({ title, subtitle, kind, series, buckets, granularity,
   const tooltipLeft = active == null ? 0 : Math.min(Math.max(x(active), 90), Math.max(90, width - 90));
 
   return (
-    <figure className="mon-chart">
-      <figcaption>
-        <h3>{title}</h3>
-        {subtitle && <p>{subtitle}</p>}
+    <figure className="ui-card mon-chart">
+      <figcaption className="ui-card-head">
+        <div><h3>{title}</h3>{subtitle && <p>{subtitle}</p>}</div>
         {series.length > 1 && <ul className="mon-legend">{series.map((s) => <li key={s.key}>
           <span className={kind === "line" ? "mon-key-line" : "mon-key-box"} style={{ background: s.color }} aria-hidden="true" />{s.label}
         </li>)}</ul>}
       </figcaption>
       <div className="mon-plot" ref={wrapRef}>
-        {!hasData ? <p className="mon-empty">{emptyText}</p> : width > 0 && <>
+        {!hasData ? <p className="ui-empty">{emptyText}</p> : width > 0 && <>
           <svg width={width} height={height} role="img" tabIndex={0} onKeyDown={keys} onFocus={() => setActive((v) => v ?? n - 1)} onBlur={() => setActive(null)}
             aria-label={`${title}. ${n} mốc thời gian, cao nhất ${formatValue(max, format)}. Dùng phím mũi tên để đọc từng mốc; bảng số liệu ở bên dưới.`}
             aria-describedby={tableId}>
@@ -169,20 +168,20 @@ export function TimeChart({ title, subtitle, kind, series, buckets, granularity,
           </svg>
           {active != null && <div className="mon-tooltip" role="status" style={{ left: tooltipLeft }}>
             <strong>{fullTime.format(new Date(buckets[active]))}</strong>
-            {series.map((s) => <div key={s.key} className="mon-tooltip-row">
+            {series.map((s) => <div key={s.key}>
               <span className="mon-key-line" style={{ background: s.color }} aria-hidden="true" />
               <b>{formatValue(s.values[active], format)}</b><span>{s.label}</span>
             </div>)}
           </div>}
         </>}
       </div>
-      {hasData && <details className="mon-table-view" id={tableId}>
+      {hasData && <details className="mon-more" id={tableId}>
         <summary>Bảng số liệu</summary>
-        <div className="mon-table-scroll"><table>
-          <thead><tr><th scope="col">Thời điểm</th>{series.map((s) => <th scope="col" key={s.key}>{s.label}</th>)}</tr></thead>
+        <div className="ui-table-wrap"><table className="ui-table">
+          <thead><tr><th scope="col">Thời điểm</th>{series.map((s) => <th scope="col" className="ui-num" key={s.key}>{s.label}</th>)}</tr></thead>
           <tbody>{buckets.map((b, i) => series.some((s) => s.values[i] != null) && <tr key={b}>
-            <th scope="row">{fullTime.format(new Date(b))}</th>
-            {series.map((s) => <td key={s.key}>{formatValue(s.values[i], format)}</td>)}
+            <td>{fullTime.format(new Date(b))}</td>
+            {series.map((s) => <td className="ui-num" key={s.key}>{formatValue(s.values[i], format)}</td>)}
           </tr>)}</tbody>
         </table></div>
       </details>}
@@ -190,11 +189,11 @@ export function TimeChart({ title, subtitle, kind, series, buckets, granularity,
   );
 }
 
-/** Small trend line for a stat tile: muted history, the latest value in the accent colour. */
+/** Small trend line for a table row: muted history, the latest value in the accent colour. */
 export function Sparkline({ values, label }: { values: (number | null)[]; label: string }) {
   const width = 120, height = 32, pad = 4;
   const known = values.map((v, i) => ({ v, i })).filter((p): p is { v: number; i: number } => p.v != null);
-  if (known.length < 2) return <span className="mon-spark-empty" aria-hidden="true" />;
+  if (known.length < 2) return <span className="al-muted">Chưa đủ lần đo</span>;
   const max = Math.max(...known.map((p) => p.v), 1e-9);
   const sx = (i: number) => pad + ((width - 2 * pad) * i) / Math.max(1, values.length - 1);
   const sy = (v: number) => height - pad - ((height - 2 * pad) * v) / max;
@@ -202,7 +201,7 @@ export function Sparkline({ values, label }: { values: (number | null)[]; label:
   values.forEach((v, i) => { if (v == null) return; d += `${d && values[i - 1] != null ? "L" : "M"}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`; });
   const last = known[known.length - 1];
   return <svg className="mon-spark" width={width} height={height} role="img" aria-label={label}>
-    <path d={d} fill="none" stroke="var(--mon-muted-mark)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+    <path d={d} fill="none" stroke="var(--mon-neutral)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
     <circle cx={sx(last.i)} cy={sy(last.v)} r={3.5} fill="var(--mon-series-1)" stroke="var(--mon-surface)" strokeWidth={2} />
   </svg>;
 }

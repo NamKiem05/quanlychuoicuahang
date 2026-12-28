@@ -1,12 +1,10 @@
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
 import { metricLabels, severityLabels } from "@/lib/monitoring/alerts";
-import { MonitorFilters, MonitorHeader, Pill, StatusBanner, monitorClock, rangeLabel, type Tone } from "./monitor-ui";
+import { MonitorFrame, Panel, Pill, monitorClock, rangeLabel, type Tone } from "./monitor-ui";
+import FormDialog from "../form-dialog";
 import { saveRule, setMonitoringGrant, toggleRule, updateIncident } from "./actions";
-import "./overview.css";
-import "./database.css";
-import "./security.css";
-import "./alerts.css";
 
 /*
  * Alert configuration (platform admins only): the rules monitor_evaluate() checks every minute,
@@ -22,23 +20,29 @@ const incidentStates: Record<string, { label: string; tone: Tone }> = {
   open: { label: "Đang mở", tone: "critical" }, acknowledged: { label: "Đã tiếp nhận", tone: "warning" }, resolved: { label: "Đã xử lý", tone: "good" },
 };
 const metricUnit = (metric: string) => metricLabels[metric]?.unit ?? "";
-const valueWithUnit = (value: number | null, metric: string) => (value == null ? "—" : `${Math.round(Number(value) * 10) / 10}${metricUnit(metric)}`);
+const valueWithUnit = (value: number | null, metric: string) => (value == null ? "—" : `${Number(value).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}${metricUnit(metric)}`);
 
 function RuleFields({ rule }: { rule?: Rule }) {
-  return <form action={saveRule} className="mon-rule-form">
+  return <form action={saveRule}>
     <input type="hidden" name="id" value={rule?.id ?? ""} />
-    <label className="is-wide">Tên quy tắc<input name="name" defaultValue={rule?.name} required maxLength={100} placeholder="Ví dụ: Webhook thanh toán lỗi nhiều" /></label>
-    <label className="is-wide">Chỉ số<select name="metric" defaultValue={rule?.metric ?? "api_error_rate"}>
-      {Object.entries(metricLabels).map(([key, m]) => <option key={key} value={key}>{m.label}{m.unit ? ` (${m.unit.trim()})` : ""}</option>)}
-    </select></label>
-    <label>Điều kiện<select name="comparison" defaultValue={rule?.comparison ?? "gt"}><option value="gt">Lớn hơn</option><option value="lt">Nhỏ hơn</option></select></label>
-    <label>Ngưỡng<input type="number" step="any" min="0" name="threshold" defaultValue={rule?.threshold} required /></label>
-    <label>Trong (phút)<input type="number" name="window" min={1} max={1440} defaultValue={rule?.window_minutes ?? 5} required /></label>
-    <label>Chờ trước khi báo lại (phút)<input type="number" name="cooldown" min={1} max={1440} defaultValue={rule?.cooldown_minutes ?? 30} required /></label>
-    <label>Mức độ<select name="severity" defaultValue={rule?.severity ?? "medium"}>
-      {Object.entries(severityLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-    </select></label>
-    <button type="submit" className="mon-rule-save">{rule ? "Lưu thay đổi" : "Tạo quy tắc"}</button>
+    <div className="ui-dialog-body al-dialog-form">
+      <label className="ui-field"><span className="ui-required">Tên quy tắc</span><input className="ui-input" name="name" defaultValue={rule?.name} required maxLength={100} placeholder="Ví dụ: Webhook thanh toán lỗi nhiều" /></label>
+      <label className="ui-field">Chỉ số<select className="ui-select" name="metric" defaultValue={rule?.metric ?? "api_error_rate"}>
+        {Object.entries(metricLabels).map(([key, m]) => <option key={key} value={key}>{m.label}{m.unit ? ` (${m.unit.trim()})` : ""}</option>)}
+      </select></label>
+      <div className="ui-form-grid al-form-3">
+        <label className="ui-field">Điều kiện<select className="ui-select" name="comparison" defaultValue={rule?.comparison ?? "gt"}><option value="gt">Lớn hơn</option><option value="lt">Nhỏ hơn</option></select></label>
+        <label className="ui-field"><span className="ui-required">Ngưỡng</span><input className="ui-input" type="number" step="any" min="0" name="threshold" defaultValue={rule?.threshold} required /></label>
+        <label className="ui-field"><span className="ui-required">Trong (phút)</span><input className="ui-input" type="number" name="window" min={1} max={1440} defaultValue={rule?.window_minutes ?? 5} required /></label>
+      </div>
+      <div className="ui-form-grid">
+        <label className="ui-field"><span className="ui-required">Chờ trước khi báo lại (phút)</span><input className="ui-input" type="number" name="cooldown" min={1} max={1440} defaultValue={rule?.cooldown_minutes ?? 30} required /></label>
+        <label className="ui-field">Mức độ<select className="ui-select" name="severity" defaultValue={rule?.severity ?? "medium"}>
+          {Object.entries(severityLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select></label>
+      </div>
+    </div>
+    <div className="ui-dialog-actions"><button type="submit" className="ui-btn ui-btn-primary">{rule ? "Lưu thay đổi" : "Tạo quy tắc"}</button></div>
   </form>;
 }
 
@@ -74,89 +78,78 @@ export default async function AlertsPage({ hours }: { hours: number }) {
       : { tone: "good", title: "Không có sự cố đang mở", detail: `${ruleRows.filter((r) => r.enabled).length} quy tắc đang được kiểm tra mỗi phút.` };
 
   return (
-    <main className="admin-content mon-ov">
-      <MonitorHeader crumb="Cấu hình cảnh báo" title="Cấu hình cảnh báo" description="Quy tắc được kiểm tra mỗi phút; khi vượt ngưỡng, hệ thống mở sự cố và gửi email cho quản trị viên." />
-      <MonitorFilters path="/admin/monitoring/alerts" hours={hours} />
-      <StatusBanner tone={banner.tone} title={banner.title}>{banner.detail}</StatusBanner>
-
-      <section className="mon-panel mon-db-queries" aria-labelledby="mon-al-incidents">
-        <header><h2 id="mon-al-incidents">Sự cố</h2><span className="mon-db-hint">Mở trong {rangeLabel(hours)} · mới nhất trước</span></header>
-        {incidentRows.length ? <ol className="mon-sec-log">{incidentRows.map((incident) => {
-          const state = incidentStates[incident.status] ?? { label: incident.status, tone: "neutral" as Tone };
-          const rule = incident.monitor_rules;
-          return <li key={incident.id} data-tone={state.tone === "good" ? "good" : severityTone[rule?.severity ?? ""] === "critical" || severityTone[rule?.severity ?? ""] === "serious" ? "critical" : "warning"}>
-            <Pill tone={state.tone}>{state.label}</Pill>
-            <div className="mon-sec-copy">
-              <b>{rule?.name ?? "Quy tắc đã xóa"}</b>
-              <small>Giá trị đo {valueWithUnit(incident.observed, rule?.metric ?? "")} · {severityLabels[rule?.severity ?? ""] ?? rule?.severity} · {incident.notified_at ? `đã gửi email ${monitorClock.format(new Date(incident.notified_at))}` : incident.notify_error ? `chưa gửi được email: ${incident.notify_error}` : "chưa gửi email"}</small>
-            </div>
-            <div className="mon-al-actions">
-              <time dateTime={incident.created_at}>{monitorClock.format(new Date(incident.created_at))}</time>
-              {incident.status !== "resolved" && <form action={updateIncident}>
+    <MonitorFrame title="Cấu hình cảnh báo" description="Quy tắc được kiểm tra mỗi phút; khi vượt ngưỡng, hệ thống mở sự cố và gửi email cho quản trị viên."
+      path="/admin/monitoring/alerts" hours={hours} banner={banner}>
+      <Panel id="mon-al-incidents" title="Sự cố" aside={<span>Mở trong {rangeLabel(hours)}, mới nhất trước</span>}>
+        {incidentRows.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+          <thead><tr><th scope="col">Sự cố</th><th scope="col">Mức độ</th><th scope="col" className="ui-num">Giá trị đo</th><th scope="col">Phát hiện</th><th scope="col">Email</th><th scope="col">Trạng thái</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr></thead>
+          <tbody>{incidentRows.map((incident) => {
+            const state = incidentStates[incident.status] ?? { label: incident.status, tone: "neutral" as Tone };
+            const rule = incident.monitor_rules;
+            return <tr key={incident.id}>
+              <td className="mon-source"><b>{rule?.name ?? "Quy tắc đã xóa"}</b></td>
+              <td><Pill tone={severityTone[rule?.severity ?? ""] ?? "neutral"}>{severityLabels[rule?.severity ?? ""] ?? rule?.severity ?? "—"}</Pill></td>
+              <td className="ui-num">{valueWithUnit(incident.observed, rule?.metric ?? "")}</td>
+              <td className="al-nowrap"><time dateTime={incident.created_at}>{monitorClock.format(new Date(incident.created_at))}</time></td>
+              <td>{incident.notified_at ? `Đã gửi ${monitorClock.format(new Date(incident.notified_at))}` : incident.notify_error ? <>Chưa gửi được<small>{incident.notify_error}</small></> : "Chưa gửi"}</td>
+              <td><Pill tone={state.tone}>{state.label}</Pill></td>
+              <td className="al-end">{incident.status !== "resolved" && <form action={updateIncident} className="mon-acts">
                 <input type="hidden" name="id" value={incident.id} />
-                {incident.status === "open" && <button name="status" value="acknowledged">Tiếp nhận</button>}
-                <button name="status" value="resolved" className="is-primary">Đã xử lý</button>
-              </form>}
-            </div>
-          </li>;
-        })}</ol> : <p className="mon-db-empty">Không có sự cố nào trong {rangeLabel(hours)}.</p>}
-      </section>
+                {incident.status === "open" && <button name="status" value="acknowledged" className="ui-btn ui-btn-sm">Tiếp nhận</button>}
+                <button name="status" value="resolved" className="ui-btn ui-btn-outline ui-btn-sm">Đã xử lý</button>
+              </form>}</td>
+            </tr>;
+          })}</tbody>
+        </table></div> : <p className="ui-empty">Không có sự cố nào trong {rangeLabel(hours)}.</p>}
+      </Panel>
 
-      <section className="mon-panel mon-db-queries" aria-labelledby="mon-al-rules">
-        <header><h2 id="mon-al-rules">Quy tắc</h2><span className="mon-db-hint">{ruleRows.filter((r) => r.enabled).length}/{ruleRows.length} đang bật</span></header>
-        <ul className="mon-rules">{ruleRows.map((rule) => {
-          const metric = metricLabels[rule.metric] ?? { label: rule.metric, unit: "" };
-          return <li key={rule.id} data-off={!rule.enabled || undefined}>
-            <details>
-              <summary>
-                <span className="mon-rule-main">
-                  <b>{rule.name}</b>
-                  <small>{metric.label} {rule.comparison === "lt" ? "<" : ">"} {Number(rule.threshold).toLocaleString("vi-VN")}{metric.unit} trong {rule.window_minutes} phút · báo lại sau {rule.cooldown_minutes} phút</small>
-                </span>
-                <Pill tone={severityTone[rule.severity] ?? "neutral"}>{severityLabels[rule.severity] ?? rule.severity}</Pill>
-                <span className="mon-rule-edit">Sửa</span>
-              </summary>
-              <RuleFields rule={rule} />
-            </details>
-            <form action={toggleRule} className="mon-rule-toggle">
-              <input type="hidden" name="id" value={rule.id} />
-              <input type="hidden" name="enabled" value={String(!rule.enabled)} />
-              <button type="submit" role="switch" aria-checked={rule.enabled} aria-label={`${rule.enabled ? "Tắt" : "Bật"} quy tắc ${rule.name}`}><span aria-hidden="true" /></button>
-            </form>
-          </li>;
-        })}</ul>
-        <p className="mon-footnote">Tỷ lệ lỗi API chỉ tính lỗi máy chủ (5xx); yêu cầu bị từ chối (4xx) như webhook sai khóa không tính. Tỷ lệ lỗi và thời gian phản hồi API chỉ được đánh giá khi có ít nhất 5 yêu cầu trong khung thời gian; riêng 3 lỗi 5xx trở lên vẫn báo dù ít yêu cầu.</p>
-        <details className="mon-rule-new">
-          <summary>+ Thêm quy tắc</summary>
-          <RuleFields />
-        </details>
-      </section>
+      <Panel id="mon-al-rules" title={`Quy tắc, ${ruleRows.filter((r) => r.enabled).length}/${ruleRows.length} đang bật`}
+        aside={<FormDialog trigger="Thêm quy tắc" triggerClassName="ui-btn ui-btn-primary ui-btn-sm" title="Thêm quy tắc" wide><RuleFields /></FormDialog>}>
+        {ruleRows.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+          <thead><tr><th scope="col">Quy tắc</th><th scope="col">Điều kiện</th><th scope="col">Báo lại sau</th><th scope="col">Mức độ</th><th scope="col">Bật</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr></thead>
+          <tbody>{ruleRows.map((rule) => {
+            const metric = metricLabels[rule.metric] ?? { label: rule.metric, unit: "" };
+            return <tr key={rule.id}>
+              <td className="mon-source"><b>{rule.name}</b></td>
+              <td>{metric.label} {rule.comparison === "lt" ? "nhỏ hơn" : "lớn hơn"} {Number(rule.threshold).toLocaleString("vi-VN")}{metric.unit} trong {rule.window_minutes} phút</td>
+              <td className="al-nowrap">{rule.cooldown_minutes} phút</td>
+              <td><Pill tone={severityTone[rule.severity] ?? "neutral"}>{severityLabels[rule.severity] ?? rule.severity}</Pill></td>
+              <td><form action={toggleRule}>
+                <input type="hidden" name="id" value={rule.id} />
+                <input type="hidden" name="enabled" value={String(!rule.enabled)} />
+                <button type="submit" className="mon-switch" role="switch" aria-checked={rule.enabled} aria-label={`Quy tắc ${rule.name}`} />
+              </form></td>
+              <td className="al-end"><FormDialog trigger="Sửa" triggerClassName="ui-btn ui-btn-sm" label={`Sửa quy tắc ${rule.name}`} title="Sửa quy tắc" wide><RuleFields rule={rule} /></FormDialog></td>
+            </tr>;
+          })}</tbody>
+        </table></div> : <p className="ui-empty">Chưa có quy tắc nào.</p>}
+        <p className="ui-note mon-after">Tỷ lệ lỗi API chỉ tính lỗi máy chủ (5xx); yêu cầu bị từ chối (4xx) như webhook sai khóa không tính. Tỷ lệ lỗi và thời gian phản hồi API chỉ được đánh giá khi có ít nhất 5 yêu cầu trong khung thời gian; riêng 3 lỗi 5xx trở lên vẫn báo dù ít yêu cầu.</p>
+      </Panel>
 
       <div className="mon-grid">
-        <section className="mon-panel" aria-labelledby="mon-al-email">
-          <header><h2 id="mon-al-email">Email cảnh báo</h2></header>
-          {emails === null ? <p className="mon-db-empty">Chưa đọc được danh sách người nhận (cần migration 202612020008).</p>
-            : emails.length ? <ul className="mon-list">{emails.map((email) => <li key={email}><div><b>{email}</b><small>Quản trị viên nền tảng</small></div></li>)}</ul>
-              : <p className="mon-db-empty">Chưa có quản trị viên nền tảng nào có email.</p>}
-          <p className="mon-footnote">Email chỉ được gửi khi có lịch gọi <code>/api/monitoring/collect</code> mỗi phút (xem <code>docs/system-monitoring.md</code>).</p>
-        </section>
+        <Panel id="mon-al-email" title="Email cảnh báo">
+          {emails === null ? <p className="ui-empty" role="alert">Chưa đọc được danh sách người nhận (cần migration 202612020008).</p>
+            : emails.length ? <ul className="al-rows">{emails.map((email) => <li key={email}><div><b>{email}</b><small>Quản trị viên nền tảng</small></div></li>)}</ul>
+              : <p className="ui-empty">Chưa có quản trị viên nền tảng nào có email.</p>}
+          <p className="ui-note mon-after">Email chỉ được gửi khi có lịch gọi <code>/api/monitoring/collect</code> mỗi phút (xem <code>docs/system-monitoring.md</code>).</p>
+        </Panel>
 
-        <section className="mon-panel" aria-labelledby="mon-al-grants">
-          <header><h2 id="mon-al-grants">Quyền đọc giám sát kỹ thuật</h2></header>
-          <p className="mon-db-empty">Cho nhân viên nền tảng (không phải quản trị viên) xem các trang Hạ tầng, Database, API, Dịch vụ, Lỗi và Tác vụ nền.</p>
-          {granted.size ? <ul className="mon-list">{[...granted].map((id) => <li key={id}>
+        <Panel id="mon-al-grants" title="Quyền đọc giám sát kỹ thuật">
+          <p className="ui-note">Cho nhân viên nền tảng (không phải quản trị viên) xem các trang Hạ tầng, Cơ sở dữ liệu, Yêu cầu API, Dịch vụ kết nối, Lỗi hệ thống và Tác vụ nền.</p>
+          {granted.size ? <ul className="al-rows mon-after">{[...granted].map((id) => <li key={id}>
             <div><b>{label(id)}</b><small>Đang có quyền đọc</small></div>
-            <form action={setMonitoringGrant}><input type="hidden" name="user_id" value={id} /><button name="operation" value="revoke" className="mon-al-revoke">Thu hồi</button></form>
-          </li>)}</ul> : <p className="mon-db-empty">Chưa cấp quyền cho ai.</p>}
-          {staff.some((u) => !granted.has(u.id)) ? <form action={setMonitoringGrant} className="mon-al-grant">
-            <label><span className="sr-only">Nhân viên nền tảng</span><select name="user_id" required defaultValue="">
-              <option value="" disabled>Chọn nhân viên nền tảng…</option>
+            <form action={setMonitoringGrant}><input type="hidden" name="user_id" value={id} /><ConfirmSubmit name="operation" value="revoke" className="ui-btn ui-btn-danger-quiet ui-btn-sm" danger confirmLabel="Thu hồi quyền" label={`Thu hồi quyền đọc của ${label(id)}`}
+              message={`Thu hồi quyền đọc giám sát của ${label(id)}? Tài khoản này sẽ không mở được các trang giám sát nữa.`}>Thu hồi</ConfirmSubmit></form>
+          </li>)}</ul> : <p className="ui-empty mon-after">Chưa cấp quyền cho ai.</p>}
+          {staff.some((u) => !granted.has(u.id)) ? <form action={setMonitoringGrant} className="mon-search mon-after">
+            <select className="ui-select" name="user_id" required defaultValue="" aria-label="Nhân viên nền tảng">
+              <option value="" disabled>Chọn nhân viên nền tảng</option>
               {staff.filter((u) => !granted.has(u.id)).map((u) => <option key={u.id} value={u.id}>{label(u.id)}</option>)}
-            </select></label>
-            <button name="operation" value="grant">Cấp quyền đọc</button>
-          </form> : <p className="mon-footnote">Không còn nhân viên nền tảng nào để cấp quyền.</p>}
-        </section>
+            </select>
+            <button name="operation" value="grant" className="ui-btn">Cấp quyền đọc</button>
+          </form> : <p className="ui-note mon-after">Không còn nhân viên nền tảng nào để cấp quyền.</p>}
+        </Panel>
       </div>
-    </main>
+    </MonitorFrame>
   );
 }

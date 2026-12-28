@@ -8,7 +8,7 @@ import { staffRoleLabels } from "@/lib/platform-staff-role";
  *  - platform_staff_role_audit: staff roles (read with the admin session, RLS allows platform admins);
  *  - admin_account_audit (202612040001): regular accounts (service role);
  *  - admin_store_security_audit (202611180013): stores (service role).
- * Used by Bảo mật (/admin/security) and Security Monitoring.
+ * Used by Bảo mật (/admin/security) and Từ chối truy cập (/admin/monitoring/security).
  */
 
 export type AuditKind = "role" | "account" | "store";

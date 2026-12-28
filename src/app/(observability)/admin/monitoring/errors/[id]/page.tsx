@@ -1,14 +1,13 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import StatCard from "@/components/ui/stat-card";
 import { monitoringReader } from "@/lib/monitoring/authorize";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { triageError } from "@/app/admin/monitoring/actions";
 import { errorKinds, errorStatuses } from "@/app/admin/monitoring/errors-page";
-import { Pill, StatusBanner, type Tone } from "@/app/admin/monitoring/monitor-ui";
-import "@/app/admin/monitoring/overview.css";
-import "@/app/admin/monitoring/errors.css";
-import "@/app/admin/monitoring/error-detail.css";
+import { Panel, Pill, StatusBanner, type Tone } from "@/app/admin/monitoring/monitor-ui";
 
 /*
  * One error group (monitor_errors: source + kind + HTTP status): what the code means, when it was seen,
@@ -34,7 +33,7 @@ const httpMeanings: Record<number, string> = {
   503: "Dịch vụ không trả lời được: với kiểm tra Supabase, thường là quá thời gian chờ hoặc dịch vụ tạm gián đoạn.",
   504: "Quá thời gian chờ dịch vụ phía sau.",
 };
-const meaning = (status: number) => httpMeanings[status] ?? (status >= 500 ? "Lỗi phía máy chủ." : "Yêu cầu bị từ chối phía client.");
+const meaning = (status: number) => httpMeanings[status] ?? (status >= 500 ? "Lỗi phía máy chủ." : "Yêu cầu bị từ chối phía gọi.");
 
 type ErrorGroup = { id: string; source: string; kind: string; http_status: number; occurrences: number; status: string; first_seen: string; last_seen: string };
 type Sample = { id: string; environment: string | null; created_at: string; trace_id: string | null; duration_ms: number | null };
@@ -80,80 +79,67 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const rows = (samples.data ?? []) as Sample[];
 
   return (
-    <main className="admin-content mon-ov mon-errd">
-      <nav className="mon-crumbs" aria-label="Đường dẫn">
-        <Link href="/admin">Quản trị</Link><span aria-hidden="true">/</span>
-        <Link href="/admin/monitoring">Giám sát hệ thống</Link><span aria-hidden="true">/</span>
-        <Link href="/admin/monitoring/errors">Error Monitoring</Link><span aria-hidden="true">/</span>
-        <span>Chi tiết lỗi</span>
-      </nav>
-      <header className="mon-head mon-errd-head">
-        <span className="mon-err-code" data-tone={server ? "critical" : "warning"}>{r.http_status}</span>
-        <div>
-          <h1><code>{r.source}</code></h1>
-          <p>{errorKinds[r.kind] ?? r.kind} · HTTP {r.http_status}</p>
-        </div>
-      </header>
+    <main className="admin-content ui-page mon">
+      <Link className="ui-btn ui-btn-ghost ui-btn-sm ui-back" href="/admin/monitoring/errors"><SidebarIcon name="arrowLeft" />Lỗi hệ thống</Link>
+      <header className="ui-page-head"><div>
+        <h1>{r.source}</h1>
+        <p className="ui-page-meta">{errorKinds[r.kind] ?? r.kind}, mã HTTP {r.http_status}<Pill tone={status.tone}>{status.label}</Pill></p>
+      </div></header>
 
       <StatusBanner tone={banner.tone} title={banner.title}>{meaning(r.http_status)}</StatusBanner>
 
-      <section className="mon-tiles mon-errd-tiles" aria-label="Tóm tắt nhóm lỗi">
-        <article className="mon-tile"><span className="mon-tile-label">Số lần gặp</span><strong className="mon-tile-value">{Number(r.occurrences).toLocaleString("vi-VN")}</strong></article>
-        <article className="mon-tile"><span className="mon-tile-label">Lần đầu</span><strong className="mon-errd-time">{at(r.first_seen)}</strong></article>
-        <article className="mon-tile"><span className="mon-tile-label">Lần gần nhất</span><strong className="mon-errd-time">{at(r.last_seen)}</strong></article>
-        <article className="mon-tile"><span className="mon-tile-label">Trạng thái</span><span><Pill tone={status.tone}>{status.label}</Pill></span></article>
+      <section className="ui-stats" data-count="3" aria-label="Tóm tắt nhóm lỗi">
+        <StatCard label="Số lần gặp" value={Number(r.occurrences).toLocaleString("vi-VN")} />
+        <StatCard label="Lần đầu" value={<span className="mon-when">{at(r.first_seen)}</span>} />
+        <StatCard label="Lần gần nhất" value={<span className="mon-when">{at(r.last_seen)}</span>} />
       </section>
 
-      <div className="mon-errd-grid">
-        <div className="mon-errd-main">
-          <section className="mon-panel" aria-labelledby="mon-errd-samples">
-            <header><h2 id="mon-errd-samples">Mẫu gần nhất</h2><span className="mon-db-hint">{rows.length ? `${rows.length} lần gần nhất` : ""}</span></header>
-            {rows.length ? <div className="mon-table-scroll"><table className="mon-errd-table">
-              <thead><tr><th scope="col">Thời điểm</th><th scope="col">Môi trường</th><th scope="col">Thời gian xử lý</th><th scope="col">Mã mẫu</th></tr></thead>
+      <div className={canManage ? "al-columns" : undefined}>
+        <div>
+          <Panel id="mon-errd-samples" title="Mẫu gần nhất" aside={rows.length ? <span>{rows.length} lần gần nhất</span> : undefined}>
+            {rows.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+              <thead><tr><th scope="col">Thời điểm</th><th scope="col">Môi trường</th><th scope="col" className="ui-num">Thời gian xử lý</th><th scope="col">Mã mẫu</th></tr></thead>
               <tbody>{rows.map((s) => <tr key={s.id}>
-                <td>{at(s.created_at)}</td>
+                <td className="al-nowrap">{at(s.created_at)}</td>
                 <td>{environments[s.environment ?? ""] ?? s.environment ?? "—"}</td>
-                <td>{s.duration_ms == null ? "—" : `${Number(s.duration_ms).toLocaleString("vi-VN")} ms`}</td>
-                <td><code title={s.id}>{s.id.slice(0, 8)}</code>{s.trace_id && <small> · trace <code title={s.trace_id}>{s.trace_id.slice(0, 12)}</code></small>}</td>
+                <td className="ui-num">{s.duration_ms == null ? "—" : `${Number(s.duration_ms).toLocaleString("vi-VN")} ms`}</td>
+                <td><code title={s.id}>{s.id.slice(0, 8)}</code>{s.trace_id && <small>trace <code title={s.trace_id}>{s.trace_id.slice(0, 12)}</code></small>}</td>
               </tr>)}</tbody>
-            </table></div> : <p className="mon-db-empty">Các mẫu của nhóm lỗi này đã quá 31 ngày và được dọn khỏi lịch sử.</p>}
-            {canManage && <details className="mon-errd-stack">
+            </table></div> : <p className="ui-empty">Các mẫu của nhóm lỗi này đã quá 31 ngày và được dọn khỏi lịch sử.</p>}
+            {canManage && <details className="mon-more mon-after">
               <summary>Stack trace đã lọc</summary>
               {stack?.data?.stack_frames?.length ? <pre>{stack.data.stack_frames.join("\n")}</pre>
-                : <p className="mon-db-empty">Không có khung gọi để hiển thị. Lỗi do công cụ kiểm tra dịch vụ hoặc do yêu cầu bị từ chối thường không có stack trace.</p>}
+                : <p className="ui-note">Không có khung gọi để hiển thị. Lỗi do công cụ kiểm tra dịch vụ hoặc do yêu cầu bị từ chối thường không có stack trace.</p>}
             </details>}
-          </section>
+          </Panel>
 
-          <section className="mon-panel" aria-labelledby="mon-errd-history">
-            <header><h2 id="mon-errd-history">Lịch sử xử lý</h2></header>
-            {events.length ? <ol className="mon-errd-history">{events.map((e) => {
+          <Panel id="mon-errd-history" title="Lịch sử xử lý">
+            {events.length ? <ol className="al-rows">{events.map((e) => {
               const s = errorStatuses[e.status] ?? { label: e.status, tone: "neutral" as Tone };
               return <li key={e.id}>
-                <div className="mon-errd-history-head"><Pill tone={s.tone}>{s.label}</Pill><b>{actorName(e.actor)}</b><time dateTime={e.created_at}>{at(e.created_at)}</time></div>
-                {e.note && <p>{e.note}</p>}
+                <div><b>{actorName(e.actor)}</b><small><time dateTime={e.created_at}>{at(e.created_at)}</time></small>{e.note && <p className="al-text">{e.note}</p>}</div>
+                <Pill tone={s.tone}>{s.label}</Pill>
               </li>;
-            })}</ol> : <p className="mon-db-empty">Chưa có ai đổi trạng thái nhóm lỗi này.</p>}
-          </section>
+            })}</ol> : <p className="ui-empty">Chưa có ai đổi trạng thái nhóm lỗi này.</p>}
+          </Panel>
         </div>
 
-        {canManage && <aside className="mon-panel mon-errd-triage" aria-labelledby="mon-errd-triage">
-          <header><h2 id="mon-errd-triage">Xử lý</h2></header>
-          <form action={triageError}>
+        {canManage && <div><Panel id="mon-errd-triage" title="Xử lý">
+          <form action={triageError} className="al-form">
             <input type="hidden" name="id" value={r.id} />
-            <fieldset>
+            <fieldset className="mon-options" key={r.status}>
               <legend>Trạng thái</legend>
-              {Object.entries(errorStatuses).map(([key, s]) => <label key={key} className="mon-errd-option">
-                <input type="radio" name="status" value={key} defaultChecked={key === r.status} />
-                <span>{s.label}</span>
+              {Object.entries(errorStatuses).map(([key, s]) => <label key={key}>
+                <input type="radio" name="status" value={key} defaultChecked={key === r.status} />{s.label}
               </label>)}
             </fieldset>
-            <label className="mon-errd-note">Ghi chú xử lý
-              <textarea name="note" maxLength={500} rows={4} placeholder="Ví dụ: quá thời gian chờ một lần, các lần đo trước và sau bình thường." />
-              <small>Không nhập mật khẩu, khóa API hay thông tin bí mật.</small>
+            <label className="ui-field">Ghi chú xử lý
+              <textarea className="ui-textarea" name="note" maxLength={500} rows={4} placeholder="Ví dụ: quá thời gian chờ một lần, các lần đo trước và sau bình thường." />
+              <span className="ui-hint">Không nhập mật khẩu, khóa API hay thông tin bí mật.</span>
             </label>
-            <button type="submit">Lưu trạng thái</button>
+            <div><button type="submit" className="ui-btn ui-btn-primary">Lưu trạng thái</button></div>
           </form>
-        </aside>}
+        </Panel></div>}
       </div>
     </main>
   );

@@ -2,15 +2,15 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { series as loadSeries, type Series } from "@/lib/monitoring/service";
-import { Sparkline, TimeChart } from "./charts";
+import StatCard from "@/components/ui/stat-card";
+import { TimeChart } from "./charts";
 import { formatValue, type Granularity } from "./chart-format";
-import { MonitorFilters, MonitorHeader, Pill, StatusBanner, monitorClock as clock, rangeLabel, timeAxis, type Tone } from "./monitor-ui";
-import "./overview.css";
+import { MonitorFrame, Panel, Pill, rangeLabel, timeAxis, monitorClock as clock, type Tone } from "./monitor-ui";
 
 /*
  * Monitoring overview (platform admins). Reads the same sources as before - monitor_series,
  * monitor_incidents, monitor_job_series and the latest probe samples - and lays them out as a
- * status banner, stat tiles and time charts on a continuous time axis.
+ * status banner, stat cards and time charts on a continuous time axis.
  */
 
 const severityLabels: Record<string, { label: string; tone: Tone }> = {
@@ -92,7 +92,7 @@ export default async function MonitoringOverview({ hours, q }: { hours: number; 
         : !totalRequests && !services.some((s) => fresh(s.created_at)) ? { tone: "neutral", title: "Chưa đủ dữ liệu để đánh giá", detail: "Chưa có mẫu đo trong khoảng thời gian này. Dữ liệu xuất hiện khi có yêu cầu API hoặc lần kiểm tra dịch vụ." }
           : { tone: "good", title: "Hệ thống hoạt động bình thường", detail: services.some((s) => fresh(s.created_at))
             ? "Không có sự cố mở và không có dịch vụ lỗi trong lần kiểm tra 3 phút gần nhất."
-            : "Không có sự cố mở. Chưa có lần kiểm tra dịch vụ trong 3 phút gần nhất (mở Service Monitoring để kiểm tra ngay)." };
+            : "Không có sự cố mở. Chưa có lần kiểm tra dịch vụ trong 3 phút gần nhất (mở Dịch vụ kết nối để kiểm tra ngay)." };
 
   // Per-source totals for the period.
   const bySource = new Map<string, { kind: string; source: string; method: string | null; requests: number; failures: number; serverErrors: number; weighted: number; p95: number | null; last: string }>();
@@ -108,34 +108,20 @@ export default async function MonitoringOverview({ hours, q }: { hours: number; 
   const sources = [...bySource.values()].sort((a, b) => b.requests - a.requests).slice(0, 30);
   const axisIso = buckets.map((t) => new Date(t).toISOString());
 
-  const tiles = [
-    { label: "Yêu cầu API", value: formatValue(totalRequests, "count"), caption: `trong ${rangeLabel(hours)}`, spark: requests as (number | null)[] },
-    { label: "Tỷ lệ lỗi HTTP", value: totalRequests ? formatValue((100 * totalFailures) / totalRequests, "percent") : "—", caption: totalRequests ? `${totalFailures.toLocaleString("vi-VN")} lỗi 4xx/5xx` : "chưa có yêu cầu", spark: errorRate },
-    { label: "Phản hồi API trung bình", value: formatValue(meanApi, "ms"), caption: "thời gian chạy route", spark: apiMean },
-    { label: "Database", value: formatValue(lastDb?.mean_ms ?? null, "ms"), caption: lastDb ? `đo lúc ${clock.format(new Date(lastDb.last_seen))}` : "chưa có mẫu", spark: dbMean },
-    { label: "Sự cố chưa đóng", value: openIncidents == null ? "—" : String(openIncidents), caption: "tất cả quy tắc", spark: null, href: "/admin/monitoring/alerts" },
-    { label: "Tác vụ nền thất bại", value: jobs.error ? "—" : jobsFailed.toLocaleString("vi-VN"), caption: jobs.error ? "chưa đọc được pg_cron" : `trên ${jobsTotal.toLocaleString("vi-VN")} lần chạy`, spark: null, href: "/admin/monitoring/jobs" },
-  ];
-
   return (
-    <main className="admin-content mon-ov">
-      <MonitorHeader crumb="Giám sát hệ thống" title="Tổng quan giám sát" description="Lưu lượng, độ trễ, lỗi và sự cố trên toàn nền tảng. Giờ hiển thị theo giờ Việt Nam." />
-      <MonitorFilters path="/admin/monitoring" hours={hours} q={q} search />
+    <MonitorFrame title="Tổng quan giám sát" description="Lưu lượng, độ trễ, lỗi và sự cố trên toàn nền tảng, theo giờ Việt Nam."
+      path="/admin/monitoring" hours={hours} q={q} search banner={status}
+      action={status.tone === "critical" ? <Link href="/admin/monitoring/alerts">Xem sự cố</Link> : undefined}>
+      {history.problem !== undefined && <p className="ui-alert ui-alert-danger" role="alert">{history.problem}</p>}
 
-      {history.problem !== undefined && <p className="mon-alert" role="alert">{history.problem}</p>}
-
-      <StatusBanner tone={status.tone} title={status.title} action={status.tone === "critical" ? <Link href="/admin/monitoring/alerts">Xem sự cố →</Link> : undefined}>{status.detail}</StatusBanner>
-
-      <section className="mon-tiles" aria-label="Chỉ số chính">
-        {tiles.map((tile) => {
-          const content = <>
-            <span className="mon-tile-label">{tile.label}</span>
-            <strong className="mon-tile-value">{tile.value}</strong>
-            <span className="mon-tile-caption">{tile.caption}</span>
-            {tile.spark && <Sparkline values={tile.spark} label={`Xu hướng ${tile.label.toLowerCase()}`} />}
-          </>;
-          return tile.href ? <Link key={tile.label} className="mon-tile is-link" href={tile.href}>{content}</Link> : <article key={tile.label} className="mon-tile">{content}</article>;
-        })}
+      <section className="ui-stats" data-count="3" aria-label="Chỉ số chính">
+        <StatCard label="Yêu cầu API" value={formatValue(totalRequests, "count")} note={`trong ${rangeLabel(hours)}`} />
+        <StatCard label="Tỷ lệ lỗi HTTP" value={totalRequests ? formatValue((100 * totalFailures) / totalRequests, "percent") : "—"} note={totalRequests ? `${totalFailures.toLocaleString("vi-VN")} lỗi 4xx/5xx` : "chưa có yêu cầu"} />
+        <StatCard label="Phản hồi API trung bình" value={formatValue(meanApi, "ms")} note="thời gian chạy route" />
+        <StatCard label="Phản hồi cơ sở dữ liệu" value={formatValue(lastDb?.mean_ms ?? null, "ms")} note={lastDb ? `đo lúc ${clock.format(new Date(lastDb.last_seen))}` : "chưa có mẫu"} />
+        <StatCard label="Sự cố chưa đóng" value={openIncidents ?? "—"} tone={openIncidents ? "danger" : undefined} note={<Link href="/admin/monitoring/alerts">Xem sự cố</Link>} />
+        <StatCard label="Tác vụ nền thất bại" value={jobs.error ? "—" : jobsFailed.toLocaleString("vi-VN")} tone={jobsFailed ? "danger" : undefined}
+          note={jobs.error ? "chưa đọc được pg_cron" : <>trên {jobsTotal.toLocaleString("vi-VN")} lần chạy, <Link href="/admin/monitoring/jobs">xem tác vụ</Link></>} />
       </section>
 
       <div className="mon-grid">
@@ -145,57 +131,52 @@ export default async function MonitoringOverview({ hours, q }: { hours: number; 
           series={[{ key: "errors", label: "Tỷ lệ lỗi", color: "var(--mon-series-1)", values: errorRate }]} />
         <TimeChart title="Độ trễ API" subtitle="Trung bình theo lượt gọi, và P95 của nguồn chậm nhất" kind="line" format="ms" granularity={granularity} buckets={axisIso}
           series={[{ key: "mean", label: "Trung bình", color: "var(--mon-series-1)", values: apiMean }, { key: "p95", label: "P95", color: "var(--mon-series-2)", values: apiP95 }]} />
-        <TimeChart title="Độ trễ database" subtitle="Thời gian truy vấn qua Supabase Data API" kind="line" format="ms" granularity={granularity} buckets={axisIso}
-          series={[{ key: "db", label: "Database", color: "var(--mon-series-1)", values: dbMean }]} />
-        <div className="mon-wide">
-          <TimeChart title="Tác vụ nền (pg_cron)" subtitle={jobs.error ? "Không đọc được lịch sử pg_cron." : "Số lần chạy theo kết quả"} kind="column" stacked format="count"
-            granularity={jobAxis.granularity} buckets={jobAxis.buckets.map((t) => new Date(t).toISOString())}
-            emptyText={jobs.error ? "Không đọc được lịch sử pg_cron." : "Chưa có lần chạy trong khoảng thời gian này."}
-            series={[{ key: "done", label: "Thành công", color: "var(--mon-series-1)", values: jobDone }, { key: "failed", label: "Thất bại", color: "var(--mon-series-2)", values: jobFailed }]} />
-        </div>
+        <TimeChart title="Độ trễ cơ sở dữ liệu" subtitle="Thời gian truy vấn qua Supabase Data API" kind="line" format="ms" granularity={granularity} buckets={axisIso}
+          series={[{ key: "db", label: "Cơ sở dữ liệu", color: "var(--mon-series-1)", values: dbMean }]} />
       </div>
+      <TimeChart title="Tác vụ nền (pg_cron)" subtitle={jobs.error ? "Không đọc được lịch sử pg_cron." : "Số lần chạy theo kết quả"} kind="column" stacked format="count"
+        granularity={jobAxis.granularity} buckets={jobAxis.buckets.map((t) => new Date(t).toISOString())}
+        emptyText={jobs.error ? "Không đọc được lịch sử pg_cron." : "Chưa có lần chạy trong khoảng thời gian này."}
+        series={[{ key: "done", label: "Thành công", color: "var(--mon-series-1)", values: jobDone }, { key: "failed", label: "Thất bại", color: "var(--mon-critical)", values: jobFailed }]} />
 
-      <div className="mon-panels">
-        <section className="mon-panel" aria-labelledby="mon-services">
-          <header><h2 id="mon-services">Sức khỏe dịch vụ</h2><Link href="/admin/monitoring/services">Chi tiết →</Link></header>
-          {services.length === 0 ? <p className="mon-muted">Chưa có lần kiểm tra dịch vụ nào.</p> : <ul className="mon-list">
+      <div className="mon-grid">
+        <Panel id="mon-services" title="Sức khỏe dịch vụ" aside={<Link href="/admin/monitoring/services">Xem dịch vụ</Link>}>
+          {services.length === 0 ? <p className="ui-empty">Chưa có lần kiểm tra dịch vụ nào.</p> : <ul className="al-rows">
             {services.map((s) => <li key={s.source}>
-              <div><b>{s.source}</b><small>{clock.format(new Date(s.created_at))}{s.duration_ms != null && ` · ${formatValue(s.duration_ms, "ms")}`}</small></div>
+              <div><b>{s.source}</b><small>Kiểm tra lúc {clock.format(new Date(s.created_at))}{s.duration_ms != null && `, mất ${formatValue(s.duration_ms, "ms")}`}</small></div>
               <Pill tone={s.tone}>{s.tone === "good" ? "Hoạt động" : s.tone === "critical" ? `Lỗi ${s.status}` : s.tone === "warning" ? `Cảnh báo ${s.status}` : "Chưa kiểm tra lại"}</Pill>
             </li>)}
           </ul>}
-        </section>
-        <section className="mon-panel" aria-labelledby="mon-incidents">
-          <header><h2 id="mon-incidents">Sự cố gần đây</h2><Link href="/admin/monitoring/alerts">Cấu hình cảnh báo →</Link></header>
-          {recent.error ? <p className="mon-muted">Không đọc được sự cố.</p> : !recent.data?.length ? <p className="mon-muted">Chưa có sự cố nào được ghi nhận.</p> : <ul className="mon-list">
+        </Panel>
+        <Panel id="mon-incidents" title="Sự cố gần đây" aside={<Link href="/admin/monitoring/alerts">Cấu hình cảnh báo</Link>}>
+          {recent.error ? <p className="ui-empty" role="alert">Không đọc được sự cố.</p> : !recent.data?.length ? <p className="ui-empty">Chưa có sự cố nào được ghi nhận.</p> : <ul className="al-rows">
             {recent.data.map((incident) => {
               const rule = (Array.isArray(incident.monitor_rules) ? incident.monitor_rules[0] : incident.monitor_rules) as { name?: string; severity?: string } | null;
               const severity = severityLabels[rule?.severity ?? ""] ?? { label: rule?.severity ?? "—", tone: "neutral" as Tone };
               return <li key={incident.id}>
-                <div><b>{rule?.name ?? "Quy tắc đã xóa"}</b><small>{clock.format(new Date(incident.created_at))} · {incidentStatus[incident.status] ?? incident.status}</small></div>
+                <div><b>{rule?.name ?? "Quy tắc đã xóa"}</b><small>{clock.format(new Date(incident.created_at))}, {(incidentStatus[incident.status] ?? incident.status).toLowerCase()}</small></div>
                 <Pill tone={incident.status === "resolved" ? "neutral" : severity.tone}>{severity.label}</Pill>
               </li>;
             })}
           </ul>}
-        </section>
+        </Panel>
       </div>
 
-      <section className="mon-panel mon-sources" aria-labelledby="mon-sources">
-        <header><h2 id="mon-sources">Chi tiết theo nguồn</h2><span className="mon-muted">{sources.length ? `${sources.length} nguồn, nhiều yêu cầu nhất trước` : ""}</span></header>
-        {sources.length === 0 ? <p className="mon-muted">Chưa có mẫu đo trong khoảng thời gian này.</p> : <div className="mon-table-scroll"><table>
-          <thead><tr><th scope="col">Nguồn</th><th scope="col">Loại</th><th scope="col" className="num">Yêu cầu</th><th scope="col" className="num">Lỗi</th><th scope="col" className="num">Tỷ lệ lỗi</th><th scope="col" className="num">Trung bình</th><th scope="col" className="num">P95</th><th scope="col">Gần nhất</th></tr></thead>
+      <Panel id="mon-sources" title="Chi tiết theo nguồn" aside={sources.length ? <span>{sources.length} nguồn, nhiều yêu cầu nhất trước</span> : undefined}>
+        {sources.length === 0 ? <p className="ui-empty">Chưa có mẫu đo trong khoảng thời gian này.</p> : <div className="ui-table-wrap al-wrap"><table className="ui-table">
+          <thead><tr><th scope="col">Nguồn</th><th scope="col">Loại</th><th scope="col" className="ui-num">Yêu cầu</th><th scope="col" className="ui-num">Lỗi</th><th scope="col" className="ui-num">Tỷ lệ lỗi</th><th scope="col" className="ui-num">Trung bình</th><th scope="col" className="ui-num">P95</th><th scope="col">Gần nhất</th></tr></thead>
           <tbody>{sources.map((s) => <tr key={`${s.kind}|${s.method}|${s.source}`}>
-            <th scope="row"><code>{s.method ? `${s.method} ` : ""}{s.source}</code></th>
-            <td>{s.kind === "api" ? "API" : s.kind === "database" ? "Database" : s.kind === "service" ? "Dịch vụ" : "Ứng dụng"}</td>
-            <td className="num">{s.requests.toLocaleString("vi-VN")}</td>
-            <td className="num">{s.failures.toLocaleString("vi-VN")}{s.serverErrors > 0 && <small> ({s.serverErrors} × 5xx)</small>}</td>
-            <td className="num">{formatValue(s.requests ? (100 * s.failures) / s.requests : null, "percent")}</td>
-            <td className="num">{formatValue(s.requests ? s.weighted / s.requests : null, "ms")}</td>
-            <td className="num">{formatValue(s.p95, "ms")}</td>
-            <td>{clock.format(new Date(s.last))}</td>
+            <td className="mon-source"><code>{s.method ? `${s.method} ` : ""}{s.source}</code></td>
+            <td>{s.kind === "api" ? "API" : s.kind === "database" ? "Cơ sở dữ liệu" : s.kind === "service" ? "Dịch vụ" : "Ứng dụng"}</td>
+            <td className="ui-num">{s.requests.toLocaleString("vi-VN")}</td>
+            <td className="ui-num">{s.failures.toLocaleString("vi-VN")}{s.serverErrors > 0 && <small>{s.serverErrors.toLocaleString("vi-VN")} lỗi 5xx</small>}</td>
+            <td className="ui-num">{formatValue(s.requests ? (100 * s.failures) / s.requests : null, "percent")}</td>
+            <td className="ui-num">{formatValue(s.requests ? s.weighted / s.requests : null, "ms")}</td>
+            <td className="ui-num">{formatValue(s.p95, "ms")}</td>
+            <td className="al-nowrap">{clock.format(new Date(s.last))}</td>
           </tr>)}</tbody>
         </table></div>}
-      </section>
-    </main>
+      </Panel>
+    </MonitorFrame>
   );
 }

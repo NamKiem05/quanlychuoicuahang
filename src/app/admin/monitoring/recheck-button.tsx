@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 export default function RecheckButton() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  return <button type="button" className="mon-recheck" disabled={pending} onClick={() => startTransition(() => router.refresh())}>
-    <span aria-hidden="true">↻</span>{pending ? "Đang kiểm tra…" : "Kiểm tra lại"}
+  return <button type="button" className="ui-btn ui-btn-sm" disabled={pending} aria-busy={pending} onClick={() => startTransition(() => router.refresh())}>
+    {pending ? "Đang kiểm tra…" : "Kiểm tra lại"}
   </button>;
 }

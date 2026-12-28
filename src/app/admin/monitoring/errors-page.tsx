@@ -4,11 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { series as loadSeries } from "@/lib/monitoring/service";
 import { TimeChart } from "./charts";
-import { MonitorFilters, MonitorHeader, Pill, StatusBanner, monitorClock, rangeLabel, timeAxis, type Tone } from "./monitor-ui";
+import { MonitorFrame, MonitorPager, Panel, Pill, ago, monitorClock, rangeLabel, timeAxis, type Tone } from "./monitor-ui";
 import { triageError } from "./actions";
-import "./overview.css";
-import "./database.css";
-import "./errors.css";
 
 /*
  * Error monitoring: error groups (monitor_errors, one per source + kind + HTTP status) seen in the
@@ -21,17 +18,9 @@ export const errorStatuses: Record<string, { label: string; tone: Tone }> = {
   resolved: { label: "Đã xử lý", tone: "good" },
   ignored: { label: "Bỏ qua", tone: "neutral" },
 };
-export const errorKinds: Record<string, string> = { api: "API", application: "Trang", database: "Database", service: "Dịch vụ" };
+export const errorKinds: Record<string, string> = { api: "API", application: "Trang", database: "Cơ sở dữ liệu", service: "Dịch vụ" };
 const httpTone = (status: number): Tone => (status >= 500 ? "critical" : "warning");
 const pageSize = 25;
-
-function ago(value: string, now: number) {
-  const minutes = Math.floor((now - Date.parse(value)) / 60000);
-  if (minutes < 1) return "Vừa xong";
-  if (minutes < 60) return `${minutes} phút trước`;
-  if (minutes < 1440) return `${Math.floor(minutes / 60)} giờ trước`;
-  return `${Math.floor(minutes / 1440)} ngày trước`;
-}
 
 export default async function ErrorsPage({ hours, q, page, status }: { hours: number; q: string; page: number; status: string }) {
   await connection();
@@ -83,56 +72,43 @@ export default async function ErrorsPage({ hours, q, page, status }: { hours: nu
   const href = (next: { status?: string; page?: number }) => `/admin/monitoring/errors?${new URLSearchParams({ hours: String(hours), ...(q ? { q } : {}), ...(next.status ? { status: next.status } : {}), ...(next.page && next.page > 1 ? { page: String(next.page) } : {}) })}`;
 
   return (
-    <main className="admin-content mon-ov">
-      <MonitorHeader crumb="Error Monitoring" title="Error Monitoring" description="Lỗi được nhóm theo module, loại và mã HTTP. Chọn một nhóm để xem mẫu, stack trace và lịch sử xử lý." />
-      <MonitorFilters path="/admin/monitoring/errors" hours={hours} q={q} search />
-      <StatusBanner tone={banner.tone} title={banner.title}>{banner.detail}</StatusBanner>
+    <MonitorFrame title="Lỗi hệ thống" description="Lỗi được nhóm theo nguồn, loại và mã HTTP. Mở một nhóm để xem mẫu, stack trace và lịch sử xử lý."
+      path="/admin/monitoring/errors" hours={hours} q={q} search banner={banner}>
+      <TimeChart title="Lỗi theo thời gian" subtitle="Số phản hồi lỗi của route API và trang, theo từng mốc" kind="column" stacked format="count"
+        granularity={granularity} buckets={buckets.map((t) => new Date(t).toISOString())}
+        emptyText="Không có phản hồi lỗi nào trong khoảng thời gian này."
+        series={[
+          { key: "4xx", label: "Lỗi phía gọi (4xx)", color: "var(--mon-warning)", values: client4xx },
+          { key: "5xx", label: "Lỗi máy chủ (5xx)", color: "var(--mon-critical)", values: server5xx },
+        ]} />
 
-      <div className="mon-grid">
-        <div className="mon-wide">
-          <TimeChart title="Lỗi theo thời gian" subtitle="Số phản hồi lỗi của route API và trang, theo từng mốc" kind="column" stacked format="count"
-            granularity={granularity} buckets={buckets.map((t) => new Date(t).toISOString())}
-            emptyText="Không có phản hồi lỗi nào trong khoảng thời gian này."
-            series={[
-              { key: "4xx", label: "Lỗi client (4xx)", color: "var(--mon-warning)", values: client4xx },
-              { key: "5xx", label: "Lỗi máy chủ (5xx)", color: "var(--mon-critical)", values: server5xx },
-            ]} />
-        </div>
-      </div>
-
-      <section className="mon-panel mon-db-queries" aria-labelledby="mon-err-list">
-        <header><h2 id="mon-err-list">Nhóm lỗi</h2><span className="mon-db-hint">Gặp gần nhất trong {rangeLabel(hours)}</span></header>
-        <nav className="mon-err-tabs" aria-label="Lọc theo trạng thái xử lý">
-          <Link href={href({})} aria-current={!filter ? "true" : undefined}>Tất cả <span>{total ?? "—"}</span></Link>
-          {Object.entries(errorStatuses).map(([key, s], i) => <Link key={key} href={href({ status: key })} aria-current={filter === key ? "true" : undefined}>{s.label} <span>{count(i + 1) ?? "—"}</span></Link>)}
+      <Panel id="mon-err-list" title="Nhóm lỗi" aside={<span>Gặp trong {rangeLabel(hours)}, gần nhất trước</span>}>
+        <nav className="ui-segmented" aria-label="Lọc theo trạng thái xử lý">
+          <Link href={href({})} aria-current={!filter ? "true" : undefined}>Tất cả <span className="ui-count">{total ?? "—"}</span></Link>
+          {Object.entries(errorStatuses).map(([key, s], i) => <Link key={key} href={href({ status: key })} aria-current={filter === key ? "true" : undefined}>{s.label} <span className="ui-count">{count(i + 1) ?? "—"}</span></Link>)}
         </nav>
-        {rows.length ? <ul className="mon-err-list">
-          {rows.slice(0, pageSize).map((r) => {
+        {rows.length ? <div className="ui-table-wrap al-wrap mon-after"><table className="ui-table">
+          <thead><tr><th scope="col">Nguồn</th><th scope="col">Mã HTTP</th><th scope="col">Loại</th><th scope="col" className="ui-num">Số lần</th><th scope="col">Gần nhất</th><th scope="col">Trạng thái</th>{canManage && <th scope="col"><span className="sr-only">Thao tác</span></th>}</tr></thead>
+          <tbody>{rows.slice(0, pageSize).map((r) => {
             const s = errorStatuses[r.status] ?? { label: r.status, tone: "neutral" as Tone };
-            return <li key={r.id} data-status={r.status}>
-              <Link className="mon-err-main" href={`/admin/monitoring/errors/${r.id}`}>
-                <span className="mon-err-code" data-tone={httpTone(r.http_status)}>{r.http_status}</span>
-                <span className="mon-err-copy">
-                  <code>{r.source}</code>
-                  <small>{errorKinds[r.kind] ?? r.kind} · {Number(r.occurrences).toLocaleString("vi-VN")} lần · lần đầu {monitorClock.format(new Date(r.first_seen))}</small>
-                </span>
-              </Link>
-              <span className="mon-err-when" title={monitorClock.format(new Date(r.last_seen))}>{ago(r.last_seen, now)}</span>
-              <Pill tone={s.tone}>{s.label}</Pill>
-              {canManage && r.status !== "resolved" ? <form action={triageError} className="mon-err-quick">
+            return <tr key={r.id}>
+              <td className="mon-source"><Link href={`/admin/monitoring/errors/${r.id}`}><code>{r.source}</code></Link><small>Lần đầu {monitorClock.format(new Date(r.first_seen))}</small></td>
+              <td><Pill tone={httpTone(r.http_status)}>{r.http_status}</Pill></td>
+              <td>{errorKinds[r.kind] ?? r.kind}</td>
+              <td className="ui-num">{Number(r.occurrences).toLocaleString("vi-VN")}</td>
+              <td className="al-nowrap" title={monitorClock.format(new Date(r.last_seen))}>{ago(r.last_seen, now)}</td>
+              <td><Pill tone={s.tone}>{s.label}</Pill></td>
+              {canManage && <td className="al-end">{r.status !== "resolved" && <form action={triageError}>
                 <input type="hidden" name="id" value={r.id} />
                 <input type="hidden" name="status" value="resolved" />
                 <input type="hidden" name="note" value="Đánh dấu nhanh từ danh sách" />
-                <button type="submit">Đã xử lý</button>
-              </form> : <span className="mon-err-quick" aria-hidden="true" />}
-            </li>;
-          })}
-        </ul> : <p className="mon-db-empty">{filter ? `Không có nhóm lỗi “${errorStatuses[filter].label}” trong ${rangeLabel(hours)}.` : `Không có lỗi nào trong ${rangeLabel(hours)}.`}</p>}
-        {(page > 1 || more) && <nav className="mon-svc-pages" aria-label="Phân trang lỗi">
-          <span>Trang {page}</span>
-          <div>{page > 1 && <Link href={href({ status: filter, page: page - 1 })}>← Mới hơn</Link>}{more && <Link href={href({ status: filter, page: page + 1 })}>Cũ hơn →</Link>}</div>
-        </nav>}
-      </section>
-    </main>
+                <button type="submit" className="ui-btn ui-btn-sm" aria-label={`Đánh dấu đã xử lý ${r.source}`}>Đã xử lý</button>
+              </form>}</td>}
+            </tr>;
+          })}</tbody>
+        </table></div> : <p className="ui-empty mon-after">{filter ? `Không có nhóm lỗi “${errorStatuses[filter].label}” trong ${rangeLabel(hours)}.` : `Không có lỗi nào trong ${rangeLabel(hours)}.`}</p>}
+        <MonitorPager label="Phân trang lỗi" page={page} more={more} href={(p) => href({ status: filter, page: p })} />
+      </Panel>
+    </MonitorFrame>
   );
 }

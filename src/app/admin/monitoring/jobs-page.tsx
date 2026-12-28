@@ -1,13 +1,10 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import StatCard from "@/components/ui/stat-card";
 import { TimeChart } from "./charts";
 import { formatValue, type Granularity } from "./chart-format";
-import { MonitorFilters, MonitorHeader, Pill, StatusBanner, monitorClock, rangeLabel, type Tone } from "./monitor-ui";
-import "./overview.css";
-import "./database.css";
-import "./services.css";
-import "./jobs.css";
+import { MonitorFrame, MonitorPager, Panel, Pill, ago, rangeLabel, type Tone } from "./monitor-ui";
 
 /*
  * Background jobs (pg_cron): one card per scheduled job (monitor_job_summary, 202612040003; the
@@ -24,7 +21,7 @@ const purposes: Record<string, string> = {
   "growdesk-monitor-retention": "Dọn dữ liệu giám sát cũ",
   "growdesk-plan-expiry-reminders": "Nhắc chủ quán gia hạn gói dịch vụ",
 };
-const runStates: Record<string, { label: string; tone: Tone }> = {
+export const runStates: Record<string, { label: string; tone: Tone }> = {
   succeeded: { label: "Thành công", tone: "good" }, failed: { label: "Thất bại", tone: "critical" },
   running: { label: "Đang chạy", tone: "warning" }, starting: { label: "Đang khởi động", tone: "warning" },
 };
@@ -45,15 +42,6 @@ function describeSchedule(schedule: string) {
   if (/^\d+$/.test(minute) && hour === "*") return `Mỗi giờ, phút ${minute}`;
   if (/^\d+$/.test(minute) && /^\d+$/.test(hour)) return `Hằng ngày lúc ${String((Number(hour) + 7) % 24).padStart(2, "0")}:${minute.padStart(2, "0")}`;
   return schedule;
-}
-
-function ago(value: string | null, now: number) {
-  if (!value) return "Chưa chạy";
-  const minutes = Math.floor((now - Date.parse(value)) / 60000);
-  if (minutes < 1) return "Vừa xong";
-  if (minutes < 60) return `${minutes} phút trước`;
-  if (minutes < 1440) return `${Math.floor(minutes / 60)} giờ trước`;
-  return `${Math.floor(minutes / 1440)} ngày trước`;
 }
 
 export default async function JobsPage({ hours, page }: { hours: number; page: number }) {
@@ -97,84 +85,70 @@ export default async function JobsPage({ hours, page }: { hours: number; page: n
   const failing = jobs.filter((job) => Number(job.failed) > 0);
 
   const banner: { tone: Tone; title: string; detail: string } = runs === null
-    ? { tone: "neutral", title: "Chưa có pg_cron trong môi trường này", detail: "Bật extension pg_cron trong Supabase (Database → Extensions) để chạy và theo dõi tác vụ nền." }
-    : totalFailed ? { tone: "critical", title: `${totalFailed.toLocaleString("vi-VN")} lần chạy thất bại trong ${rangeLabel(hours)}`, detail: failing.length ? `Tác vụ lỗi: ${failing.map((job) => job.jobname ?? `#${job.jobid}`).join(", ")}. Xem thông báo lỗi ở thẻ tác vụ bên dưới.` : "Xem các lần chạy có trạng thái Thất bại bên dưới." }
+    ? { tone: "neutral", title: "Chưa có pg_cron trong môi trường này", detail: "Bật extension pg_cron trong Supabase (Database, mục Extensions) để chạy và theo dõi tác vụ nền." }
+    : totalFailed ? { tone: "critical", title: `${totalFailed.toLocaleString("vi-VN")} lần chạy thất bại trong ${rangeLabel(hours)}`, detail: failing.length ? `Tác vụ lỗi: ${failing.map((job) => job.jobname ?? `#${job.jobid}`).join(", ")}. Xem thông báo lỗi ở bảng tác vụ bên dưới.` : "Xem các lần chạy có trạng thái Thất bại bên dưới." }
       : totalRuns ? { tone: "good", title: "Tác vụ nền chạy ổn định", detail: `${totalRuns.toLocaleString("vi-VN")} lần chạy trong ${rangeLabel(hours)}, không có lần nào thất bại.` }
         : { tone: "neutral", title: "Chưa có lần chạy nào", detail: `Không có tác vụ nào chạy trong ${rangeLabel(hours)}.` };
   const more = (runs?.length ?? 0) > pageSize;
   const href = (p: number) => `/admin/monitoring/jobs?${new URLSearchParams({ hours: String(hours), ...(p > 1 ? { page: String(p) } : {}) })}`;
 
   return (
-    <main className="admin-content mon-ov">
-      <MonitorHeader crumb="Background Jobs" title="Background Jobs" description="Tác vụ chạy theo lịch trong PostgreSQL (pg_cron): lịch chạy, kết quả và thời gian từng lần chạy. Giờ hiển thị theo giờ Việt Nam." />
-      <MonitorFilters path="/admin/monitoring/jobs" hours={hours} />
-      <StatusBanner tone={banner.tone} title={banner.title}>{banner.detail}</StatusBanner>
-
-      <section className="mon-tiles mon-tiles-5" aria-label="Chỉ số tác vụ nền">
-        <article className="mon-tile"><span className="mon-tile-label">Tác vụ đang bật</span><strong className="mon-tile-value">{summary ? `${activeJobs}/${jobs.length}` : "—"}</strong><span className="mon-tile-caption">{summary ? "theo lịch pg_cron" : "cần migration 202612040003"}</span></article>
-        <article className="mon-tile"><span className="mon-tile-label">Lần chạy</span><strong className="mon-tile-value">{totalRuns.toLocaleString("vi-VN")}</strong><span className="mon-tile-caption">{rangeLabel(hours)}</span></article>
-        <article className="mon-tile"><span className="mon-tile-label">Thất bại</span><strong className="mon-tile-value">{totalFailed.toLocaleString("vi-VN")}</strong><span className="mon-tile-caption"><Pill tone={totalFailed ? "critical" : "good"}>{totalFailed ? "Cần kiểm tra" : "Không có"}</Pill></span></article>
-        <article className="mon-tile"><span className="mon-tile-label">Tỷ lệ thành công</span><strong className="mon-tile-value">{successRate == null ? "—" : `${successRate.toLocaleString("vi-VN", { maximumFractionDigits: successRate >= 99.95 ? 0 : 2 })}%`}</strong><span className="mon-tile-caption">trên tổng số lần chạy</span></article>
-        <article className="mon-tile"><span className="mon-tile-label">Thời gian chạy TB</span><strong className="mon-tile-value">{formatValue(average, "ms")}</strong><span className="mon-tile-caption">mỗi lần chạy</span></article>
+    <MonitorFrame title="Tác vụ nền" description="Tác vụ chạy theo lịch trong PostgreSQL (pg_cron): lịch chạy, kết quả và thời gian, theo giờ Việt Nam."
+      path="/admin/monitoring/jobs" hours={hours} banner={banner}>
+      <section className="ui-stats" data-count="5" aria-label="Chỉ số tác vụ nền">
+        <StatCard label="Tác vụ đang bật" value={summary ? `${activeJobs}/${jobs.length}` : "—"} note={summary ? "theo lịch pg_cron" : "cần migration 202612040003"} />
+        <StatCard label="Lần chạy" value={totalRuns.toLocaleString("vi-VN")} note={`trong ${rangeLabel(hours)}`} />
+        <StatCard label="Thất bại" value={totalFailed.toLocaleString("vi-VN")} tone={totalFailed ? "danger" : undefined} note={totalFailed ? "cần kiểm tra" : "không có lần nào"} />
+        <StatCard label="Tỷ lệ thành công" value={successRate == null ? "—" : `${successRate.toLocaleString("vi-VN", { maximumFractionDigits: successRate >= 99.95 ? 0 : 2 })}%`} note="trên tổng số lần chạy" />
+        <StatCard label="Thời gian trung bình" value={formatValue(average, "ms")} note="mỗi lần chạy" />
       </section>
 
-      <div className="mon-grid">
-        <div className="mon-wide">
-          <TimeChart title="Lần chạy theo thời gian" subtitle={seriesResult.error ? "Không đọc được lịch sử pg_cron." : "Số lần chạy theo kết quả"} kind="column" stacked format="count"
-            granularity={granularity} buckets={axis.map((t) => new Date(t).toISOString())}
-            emptyText="Chưa có lần chạy nào trong khoảng thời gian này."
-            series={[
-              { key: "done", label: "Thành công", color: "var(--mon-series-3)", values: done },
-              { key: "failed", label: "Thất bại", color: "var(--mon-critical)", values: failed },
-            ]} />
-        </div>
-      </div>
+      <TimeChart title="Lần chạy theo thời gian" subtitle={seriesResult.error ? "Không đọc được lịch sử pg_cron." : "Số lần chạy theo kết quả"} kind="column" stacked format="count"
+        granularity={granularity} buckets={axis.map((t) => new Date(t).toISOString())}
+        emptyText="Chưa có lần chạy nào trong khoảng thời gian này."
+        series={[
+          { key: "done", label: "Thành công", color: "var(--mon-series-1)", values: done },
+          { key: "failed", label: "Thất bại", color: "var(--mon-critical)", values: failed },
+        ]} />
 
-      {summary && <>
-        <h2 className="mon-section-title">Tác vụ</h2>
-        <section className="mon-svc-grid mon-job-grid" aria-label="Các tác vụ theo lịch">
-          {jobs.map((job) => {
+      {summary && <Panel id="mon-job-list" title="Các tác vụ theo lịch">
+        {jobs.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+          <thead><tr><th scope="col">Tác vụ</th><th scope="col">Lịch chạy</th><th scope="col" className="ui-num">Lần chạy</th><th scope="col" className="ui-num">Thất bại</th><th scope="col" className="ui-num">Trung bình</th><th scope="col" className="ui-num">Lâu nhất</th><th scope="col">Lần gần nhất</th><th scope="col">Trạng thái</th></tr></thead>
+          <tbody>{jobs.map((job) => {
             const last = runStates[job.last_status ?? ""];
-            const tone: Tone = !job.active ? "neutral" : Number(job.failed) ? "critical" : "good";
-            return <article key={job.jobid} className="mon-svc" data-tone={tone} data-off={!job.active || undefined}>
-              <header>
-                <div><b>{job.jobname ?? `Tác vụ #${job.jobid}`}</b><small>{(job.jobname && purposes[job.jobname]) ?? `pg_cron #${job.jobid}`}</small></div>
-                <Pill tone={job.active ? "good" : "neutral"}>{job.active ? "Đang bật" : "Tạm dừng"}</Pill>
-              </header>
-              <p className="mon-job-schedule"><span aria-hidden="true">◷</span>{describeSchedule(job.schedule)}<code>{job.schedule}</code></p>
-              <dl>
-                <div><dt>Lần chạy</dt><dd>{Number(job.runs).toLocaleString("vi-VN")}</dd></div>
-                <div><dt>Thất bại</dt><dd className={Number(job.failed) ? "is-bad" : undefined}>{Number(job.failed).toLocaleString("vi-VN")}</dd></div>
-                <div><dt>TB / lâu nhất</dt><dd>{formatValue(job.avg_ms, "ms")}<small> / {formatValue(job.max_ms, "ms")}</small></dd></div>
-              </dl>
-              <p className="mon-job-last">Gần nhất: {ago(job.last_start, now)}{last && <> · <Pill tone={last.tone}>{last.label}</Pill></>}</p>
-              {job.last_error && <p className="mon-job-error" title={job.last_error}>{job.last_error}</p>}
-            </article>;
-          })}
-        </section>
-      </>}
+            const schedule = describeSchedule(job.schedule);
+            return <tr key={job.jobid}>
+              <td className="mon-source"><b>{(job.jobname && purposes[job.jobname]) ?? job.jobname ?? `Tác vụ #${job.jobid}`}</b><small>{job.jobname ?? `pg_cron #${job.jobid}`}</small>
+                {job.last_error && <small className="mon-error" title={job.last_error}>{job.last_error}</small>}</td>
+              <td>{schedule}{schedule !== job.schedule && <small><code>{job.schedule}</code></small>}</td>
+              <td className="ui-num">{Number(job.runs).toLocaleString("vi-VN")}</td>
+              <td className="ui-num">{Number(job.failed) ? <span className="mon-bad">{Number(job.failed).toLocaleString("vi-VN")}</span> : "0"}</td>
+              <td className="ui-num">{formatValue(job.avg_ms, "ms")}</td>
+              <td className="ui-num">{formatValue(job.max_ms, "ms")}</td>
+              <td>{job.last_start ? ago(job.last_start, now) : "Chưa chạy"}{last && <small>{last.label}</small>}</td>
+              <td><Pill tone={job.active ? "good" : "neutral"}>{job.active ? "Đang bật" : "Tạm dừng"}</Pill></td>
+            </tr>;
+          })}</tbody>
+        </table></div> : <p className="ui-empty">Chưa có tác vụ nào được đặt lịch.</p>}
+      </Panel>}
 
-      <section className="mon-panel mon-db-queries" aria-labelledby="mon-job-runs">
-        <header><h2 id="mon-job-runs">Các lần chạy gần nhất</h2><span className="mon-db-hint">{rangeLabel(hours)} · mới nhất trước</span></header>
-        {runs === null ? <p className="mon-db-empty">Chưa có nguồn lịch sử pg_cron trong môi trường này.</p>
-          : runs.length ? <div className="mon-table-scroll"><table className="mon-db-table">
-            <thead><tr><th scope="col">Tác vụ</th><th scope="col">Lần chạy</th><th scope="col">Kết quả</th><th scope="col">Bắt đầu</th><th scope="col" className="is-num">Thời gian</th></tr></thead>
+      <Panel id="mon-job-runs" title="Các lần chạy" aside={<span>Trong {rangeLabel(hours)}, mới nhất trước</span>}>
+        {runs === null ? <p className="ui-empty">Chưa có nguồn lịch sử pg_cron trong môi trường này.</p>
+          : runs.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+            <thead><tr><th scope="col">Lần chạy</th><th scope="col">Tác vụ</th><th scope="col">Bắt đầu</th><th scope="col" className="ui-num">Thời gian</th><th scope="col">Kết quả</th></tr></thead>
             <tbody>{runs.slice(0, pageSize).map((run) => {
               const state = runStates[run.status] ?? { label: run.status, tone: "neutral" as Tone };
-              return <tr key={run.runid} className={run.status === "failed" ? "is-failed" : undefined}>
-                <td><b>{nameOf(run.jobid)}</b></td>
-                <td><Link className="mon-job-run" href={`/admin/monitoring/jobs/${run.runid}`}>#{run.runid}</Link></td>
+              return <tr key={run.runid}>
+                <td><Link href={`/admin/monitoring/jobs/${run.runid}`}>#{run.runid}</Link></td>
+                <td>{nameOf(run.jobid)}</td>
+                <td className="al-nowrap">{fullTime.format(new Date(run.start_time))}</td>
+                <td className="ui-num">{run.end_time ? formatValue(run.duration_ms, "ms") : "Đang chạy"}</td>
                 <td><Pill tone={state.tone}>{state.label}</Pill></td>
-                <td className="mon-api-time" title={fullTime.format(new Date(run.start_time))}>{monitorClock.format(new Date(run.start_time))}</td>
-                <td className="is-num">{run.end_time ? formatValue(run.duration_ms, "ms") : "Đang chạy"}</td>
               </tr>;
             })}</tbody>
-          </table></div> : <p className="mon-db-empty">Chưa có lần chạy nào trong khoảng thời gian này.</p>}
-        {(page > 1 || more) && <nav className="mon-svc-pages" aria-label="Phân trang lần chạy">
-          <span>Trang {page}</span>
-          <div>{page > 1 && <Link href={href(page - 1)}>← Mới hơn</Link>}{more && <Link href={href(page + 1)}>Cũ hơn →</Link>}</div>
-        </nav>}
-      </section>
-    </main>
+          </table></div> : <p className="ui-empty">Chưa có lần chạy nào trong khoảng thời gian này.</p>}
+        <MonitorPager label="Phân trang lần chạy" page={page} more={more} href={href} />
+      </Panel>
+    </MonitorFrame>
   );
 }

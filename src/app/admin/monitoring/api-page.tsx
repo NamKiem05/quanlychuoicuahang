@@ -1,11 +1,9 @@
 import { connection } from "next/server";
 import { series as loadSeries } from "@/lib/monitoring/service";
+import StatCard from "@/components/ui/stat-card";
 import { TimeChart } from "./charts";
 import { formatValue } from "./chart-format";
-import { MonitorFilters, MonitorHeader, Pill, StatusBanner, monitorClock, rangeLabel, timeAxis, type Tone } from "./monitor-ui";
-import "./overview.css";
-import "./database.css";
-import "./api.css";
+import { MonitorFrame, Panel, Pill, monitorClock, rangeLabel, timeAxis, type Tone } from "./monitor-ui";
 
 /*
  * API monitoring: requests recorded by monitorRoute() (webhooks, auth callback, exports, …), per
@@ -65,47 +63,24 @@ export default async function ApiPage({ hours, q }: { hours: number; q: string }
   const banner: { tone: Tone; title: string; detail: string } = history.problem !== undefined
     ? { tone: "neutral", title: "Chưa tải được lịch sử giám sát", detail: history.problem }
     : !total ? { tone: "neutral", title: q ? `Không có yêu cầu nào khớp “${q}”` : "Chưa có yêu cầu API nào được ghi nhận", detail: `Trong ${rangeLabel(hours)} qua. Chỉ các route được gắn giám sát mới được đo: webhook thanh toán và vận chuyển, đăng nhập, xuất file…` }
-      : serverErrors ? { tone: "critical", title: `${serverErrors.toLocaleString("vi-VN")} lỗi máy chủ (5xx)`, detail: "Xem cột 5xx trong bảng endpoint bên dưới và mục Error Monitoring để biết chi tiết." }
-        : errorTone(errorRate) !== "good" ? { tone: "serious", title: `Tỷ lệ lỗi ${formatValue(errorRate, "percent")}`, detail: "Phần lớn là lỗi phía client (4xx): sai chữ ký webhook, thiếu quyền hoặc dữ liệu không hợp lệ." }
+      : serverErrors ? { tone: "critical", title: `${serverErrors.toLocaleString("vi-VN")} lỗi máy chủ (5xx)`, detail: "Xem cột 5xx trong bảng theo route bên dưới và mục Lỗi hệ thống để biết chi tiết." }
+        : errorTone(errorRate) !== "good" ? { tone: "serious", title: `Tỷ lệ lỗi ${formatValue(errorRate, "percent")}`, detail: "Phần lớn là lỗi phía gọi (4xx): sai chữ ký webhook, thiếu quyền hoặc dữ liệu không hợp lệ." }
           : latencyTone(worstP95) !== "good" ? { tone: "serious", title: "Một số yêu cầu phản hồi chậm", detail: `P95 cao nhất ${formatValue(worstP95, "ms")}.` }
             : { tone: "good", title: "API hoạt động bình thường", detail: `${total.toLocaleString("vi-VN")} yêu cầu, không có lỗi máy chủ.` };
 
   return (
-    <main className="admin-content mon-ov">
-      <MonitorHeader crumb="API Monitoring" title="API Monitoring" description="Lưu lượng, tỷ lệ lỗi và độ trễ của từng route được gắn giám sát. Giờ hiển thị theo giờ Việt Nam." />
-      <MonitorFilters path="/admin/monitoring/api" hours={hours} q={q} search />
-      <StatusBanner tone={banner.tone} title={banner.title}>{banner.detail}</StatusBanner>
-
-      <section className="mon-tiles mon-tiles-5" aria-label="Chỉ số API">
-        <article className="mon-tile" data-empty={!total || undefined}>
-          <span className="mon-tile-label">Tổng yêu cầu</span>
-          <strong className="mon-tile-value">{total.toLocaleString("vi-VN")}</strong>
-          <span className="mon-tile-caption">{ranked.length} endpoint · {rangeLabel(hours)}</span>
-        </article>
-        <article className="mon-tile" data-empty={!total || undefined}>
-          <span className="mon-tile-label">Tỷ lệ lỗi</span>
-          <strong className="mon-tile-value">{formatValue(errorRate, "percent")}</strong>
-          <span className="mon-tile-caption">{total ? <Pill tone={errorTone(errorRate)}>{failures.toLocaleString("vi-VN")} phản hồi 4xx/5xx</Pill> : "chưa có yêu cầu"}</span>
-        </article>
-        <article className="mon-tile" data-empty={!total || undefined}>
-          <span className="mon-tile-label">Lỗi máy chủ (5xx)</span>
-          <strong className="mon-tile-value">{total ? serverErrors.toLocaleString("vi-VN") : "—"}</strong>
-          <span className="mon-tile-caption">{total ? <Pill tone={serverErrors ? "critical" : "good"}>{serverErrors ? "Cần kiểm tra" : "Không có"}</Pill> : "chưa có yêu cầu"}</span>
-        </article>
-        <article className="mon-tile" data-empty={!total || undefined}>
-          <span className="mon-tile-label">Thời gian phản hồi TB</span>
-          <strong className="mon-tile-value">{formatValue(average, "ms")}</strong>
-          <span className="mon-tile-caption">trung bình theo lượt gọi</span>
-        </article>
-        <article className="mon-tile" data-empty={!total || undefined}>
-          <span className="mon-tile-label">P95 cao nhất</span>
-          <strong className="mon-tile-value">{formatValue(worstP95, "ms")}</strong>
-          <span className="mon-tile-caption">{total ? <Pill tone={latencyTone(worstP95)}>{latencyTone(worstP95) === "good" ? "Nhanh" : "Chậm"}</Pill> : "95% yêu cầu nhanh hơn mức này"}</span>
-        </article>
+    <MonitorFrame title="Yêu cầu API" description="Lưu lượng, tỷ lệ lỗi và độ trễ của từng route được gắn giám sát, theo giờ Việt Nam."
+      path="/admin/monitoring/api" hours={hours} q={q} search banner={banner}>
+      <section className="ui-stats" data-count="5" aria-label="Chỉ số API">
+        <StatCard label="Tổng yêu cầu" value={total.toLocaleString("vi-VN")} note={`${ranked.length} route trong ${rangeLabel(hours)}`} />
+        <StatCard label="Tỷ lệ lỗi" value={formatValue(errorRate, "percent")} note={total ? <Pill tone={errorTone(errorRate)}>{failures.toLocaleString("vi-VN")} lỗi 4xx/5xx</Pill> : "chưa có yêu cầu"} />
+        <StatCard label="Lỗi máy chủ (5xx)" value={total ? serverErrors.toLocaleString("vi-VN") : "—"} note={total ? <Pill tone={serverErrors ? "critical" : "good"}>{serverErrors ? "Cần kiểm tra" : "Không có"}</Pill> : "chưa có yêu cầu"} />
+        <StatCard label="Phản hồi trung bình" value={formatValue(average, "ms")} note="tính theo lượt gọi" />
+        <StatCard label="P95 cao nhất" value={formatValue(worstP95, "ms")} note={total ? <Pill tone={latencyTone(worstP95)}>{latencyTone(worstP95) === "good" ? "Nhanh" : "Chậm"}</Pill> : "95% yêu cầu nhanh hơn mức này"} />
       </section>
 
       <div className="mon-grid">
-        <TimeChart title="Lượng yêu cầu" subtitle="Theo kết quả: thành công, lỗi client (4xx), lỗi máy chủ (5xx)" kind="column" stacked format="count"
+        <TimeChart title="Lượng yêu cầu" subtitle="Theo kết quả trả về" kind="column" stacked format="count"
           granularity={granularity} buckets={buckets.map((t) => new Date(t).toISOString())}
           emptyText="Chưa có yêu cầu nào trong khoảng thời gian này."
           series={[
@@ -122,32 +97,29 @@ export default async function ApiPage({ hours, q }: { hours: number; q: string }
           ]} />
       </div>
 
-      <section className="mon-panel mon-db-queries" aria-labelledby="mon-api-endpoints">
-        <header>
-          <h2 id="mon-api-endpoints">Endpoint</h2>
-          <span className="mon-db-hint">Sắp theo số yêu cầu · {rangeLabel(hours)}</span>
-        </header>
-        {ranked.length ? <div className="mon-table-scroll"><table className="mon-db-table">
-          <thead><tr><th scope="col">Route</th><th scope="col">Lượng yêu cầu</th><th scope="col" className="is-num">Tỷ lệ lỗi</th><th scope="col" className="is-num">5xx</th><th scope="col" className="is-num">TB</th><th scope="col" className="is-num">P95</th><th scope="col" className="is-num">Gần nhất</th></tr></thead>
+      <Panel id="mon-api-endpoints" title="Theo route" aside={<span>Nhiều yêu cầu nhất trước, trong {rangeLabel(hours)}</span>}>
+        {ranked.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+          <thead><tr><th scope="col">Route</th><th scope="col">Phương thức</th><th scope="col" className="ui-num">Yêu cầu</th><th scope="col" className="ui-num">Tỷ lệ lỗi</th><th scope="col" className="ui-num">5xx</th><th scope="col" className="ui-num">Trung bình</th><th scope="col" className="ui-num">P95</th><th scope="col">Gần nhất</th></tr></thead>
           <tbody>{ranked.slice(0, 50).map((e) => {
             const rate = percent(e.failures, e.requests);
             const mean = e.requests ? e.weighted / e.requests : null;
             return <tr key={`${e.method} ${e.source}`}>
-              <td><span className="mon-api-route"><span className="mon-api-method" data-method={e.method}>{e.method}</span><code title={e.source}>{e.source}</code></span></td>
-              <td><span className="mon-db-bar" data-tone="good"><i style={{ width: `${Math.max(4, (e.requests / busiest) * 100)}%` }} /></span><b className="mon-db-ms">{e.requests.toLocaleString("vi-VN")}</b></td>
-              <td className="is-num"><Pill tone={errorTone(rate)}>{formatValue(rate, "percent")}</Pill></td>
-              <td className="is-num">{e.serverErrors ? <b className="mon-api-5xx">{e.serverErrors.toLocaleString("vi-VN")}</b> : "0"}</td>
-              <td className="is-num">{formatValue(mean, "ms")}</td>
-              <td className="is-num">{formatValue(e.p95, "ms")}</td>
-              <td className="is-num mon-api-time">{monitorClock.format(new Date(e.last))}</td>
+              <td className="mon-source"><code>{e.source}</code></td>
+              <td>{e.method}</td>
+              <td className="ui-num"><span className="mon-share"><span className="ui-bar" aria-hidden="true"><i style={{ width: `${Math.max(4, (e.requests / busiest) * 100)}%` }} /></span><b>{e.requests.toLocaleString("vi-VN")}</b></span></td>
+              <td className="ui-num"><Pill tone={errorTone(rate)}>{formatValue(rate, "percent")}</Pill></td>
+              <td className="ui-num">{e.serverErrors ? <span className="mon-bad">{e.serverErrors.toLocaleString("vi-VN")}</span> : "0"}</td>
+              <td className="ui-num">{formatValue(mean, "ms")}</td>
+              <td className="ui-num">{formatValue(e.p95, "ms")}</td>
+              <td className="al-nowrap">{monitorClock.format(new Date(e.last))}</td>
             </tr>;
           })}</tbody>
-        </table></div> : <div className="mon-api-empty">
-          <p>Chưa có endpoint nào được ghi nhận trong khoảng thời gian này. Các route đang được giám sát:</p>
-          <ul>{monitoredRoutes.map((route) => <li key={route}><code>{route}</code></li>)}</ul>
-          <p>Dữ liệu xuất hiện khi các route này nhận yêu cầu, ví dụ khi có webhook thanh toán hoặc người dùng đăng nhập bằng liên kết email.</p>
-        </div>}
-      </section>
-    </main>
+        </table></div> : <>
+          <p className="ui-empty">Chưa có yêu cầu nào được ghi nhận trong khoảng thời gian này. Các route đang được giám sát:</p>
+          <ul className="mon-routes">{monitoredRoutes.map((route) => <li key={route}><code>{route}</code></li>)}</ul>
+          <p className="ui-note">Dữ liệu xuất hiện khi các route này nhận yêu cầu, ví dụ khi có webhook thanh toán hoặc người dùng đăng nhập bằng liên kết email.</p>
+        </>}
+      </Panel>
+    </MonitorFrame>
   );
 }
