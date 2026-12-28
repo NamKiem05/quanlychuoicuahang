@@ -11,70 +11,78 @@ import { featureEnabled, type MvpFeature } from "@/lib/mvp-features";
 import { canOpen, fullAccess } from "@/lib/platform-permissions";
 
 type MenuItem = { label: string; icon: Parameters<typeof SidebarIcon>[0]["name"]; href?: string; feature?: MvpFeature; children?: { label: string; href?: string; icon?: Parameters<typeof SidebarIcon>[0]["name"] }[] };
-const allGroups: { label: string; items: MenuItem[] }[] = [
-  { label: "Tổng quan", items: [
-    { href: "/admin", label: "Dashboard", icon: "overview" },
-    { href: "/admin/reports", label: "Báo cáo & thống kê", icon: "chart" },
+/**
+ * Order: what is opened every day first, setup last. Labels match the page titles.
+ * The first group has no visible heading (its only name would repeat its first link).
+ */
+const allGroups: { label: string; hideLabel?: boolean; items: MenuItem[] }[] = [
+  { label: "Tổng quan", hideLabel: true, items: [
+    { href: "/admin", label: "Tổng quan", icon: "overview" },
+    { href: "/admin/reports", label: "Báo cáo kinh doanh", icon: "chart" },
   ] },
   { label: "Cửa hàng & đơn hàng", items: [
-    { href: "/admin/stores", label: "Quản lý cửa hàng", icon: "store" },
-    { href: "/admin/accounts", label: "Quản lý tài khoản", icon: "accounts" },
+    { href: "/admin/stores", label: "Cửa hàng", icon: "store" },
     { href: "/admin/orders", label: "Đơn hàng", icon: "bag" },
+    { href: "/admin/accounts", label: "Tài khoản", icon: "accounts" },
+    { href: "/admin/reviews", label: "Đánh giá của khách", icon: "reviews", feature: "reviews" },
+    { href: "/admin/business-categories", label: "Danh mục ngành hàng", icon: "folders" },
     { label: "Quản lý vận chuyển", icon: "delivery", feature: "ghn", children: [
       { href: "/admin/shipping", label: "Tổng quan vận chuyển" },
       { href: "/admin/shipping/providers", label: "Nhà cung cấp" },
       { href: "/admin/shipping/accounts", label: "Tài khoản vận chuyển" },
     ] },
-    { href: "/admin/business-categories", label: "Danh mục ngành hàng", icon: "folders" },
     { href: "/admin/domains", label: "Tên miền & Website", icon: "domains", feature: "customDomains" },
   ] },
   // What GrowDesk sells to stores. The homepage price table reads this plan catalog too.
-  { label: "Gói dịch vụ & doanh thu", items: [
-    { href: "/admin/plans", label: "Gói dịch vụ", icon: "layers" },
+  { label: "Gói & thanh toán", items: [
+    { href: "/admin/plan-payments", label: "Thanh toán gói", icon: "payment" },
     { href: "/admin/subscriptions", label: "Đăng ký dịch vụ", icon: "calendar" },
-    { href: "/admin/plan-payments", label: "Thanh toán & giao dịch", icon: "payment" },
+    { href: "/admin/plans", label: "Gói dịch vụ", icon: "layers" },
     { href: "/admin/invoices", label: "Hóa đơn", icon: "orders", feature: "serviceInvoices" },
   ] },
-  { label: "Nội dung & giao diện", items: [
-    { label: "Website GrowDesk", icon: "desktop", children: [
-      { label: "Quản lý trang giới thiệu" },
-      { label: "Quản lý bài viết" },
-      { label: "Quản lý FAQ", href: "/admin/content/faq" },
-      { label: "Dải thông báo trang chủ", href: "/admin/content/banner" },
-    ] },
+  { label: "Chăm sóc khách hàng", items: [
+    { href: "/admin/messages", label: "Tin nhắn", icon: "support" },
+    { href: "/admin/tickets", label: "Hỗ trợ khách hàng", icon: "headset" },
+    { href: "/admin/notifications", label: "Thông báo", icon: "bell" },
+    { href: "/admin/feedback", label: "Đánh giá phần mềm", icon: "megaphone" },
+  ] },
+  { label: "Nội dung", items: [
     { label: "App khách hàng", icon: "mobile", children: [
       { label: "Trang chủ app khách hàng", href: "/admin/content/mobile-home" },
+      { label: "Flash Sale", href: "/admin/content/flash-sale" },
+      { label: "Từ khóa tìm kiếm", href: "/admin/content/search-keywords" },
       { label: "Chủ đề theo mùa", href: "/admin/content/seasonal-themes" },
+    ] },
+    { label: "Website GrowDesk", icon: "desktop", children: [
+      { label: "Dải thông báo trang chủ", href: "/admin/content/banner" },
+      { label: "Câu hỏi thường gặp", href: "/admin/content/faq" },
+      { label: "Quản lý trang giới thiệu" },
+      { label: "Quản lý bài viết" },
     ] },
     { label: "Quản lý giao diện", icon: "appearance", feature: "themeStudio", children: themeAdminMenu.map(item => ({ ...item, href: themeAdminPath(item.slug) })) },
     { label: "Pháp lý & chính sách", icon: "shield", children: [
-      { label: "Tổng quan", href: "/admin/legal" },
+      { label: "Tổng quan pháp lý", href: "/admin/legal" },
       { label: "Điều khoản dịch vụ", href: "/admin/legal/terms-of-service" },
       { label: "Chính sách bảo mật", href: "/admin/legal/privacy-policy" },
       { label: "Chính sách thanh toán", href: "/admin/legal/payment-policy" },
       { label: "Chính sách cookie", href: "/admin/legal/cookie-policy" },
+      { label: "Quy chế hoạt động", href: "/admin/legal/operating-rules" },
+      { label: "Giải quyết tranh chấp", href: "/admin/legal/dispute-resolution" },
       { label: "Giấy phép giao diện", href: "/admin/legal/theme-license" },
       { label: "Lịch sử chấp thuận", href: "/admin/legal/chap-thuan" },
     ] },
   ] },
-  { label: "Chăm sóc khách hàng", items: [
-    { href: "/admin/tickets", label: "Hỗ trợ khách hàng", icon: "headset" },
-    { href: "/admin/messages", label: "Live Chat", icon: "support" },
-    { href: "/admin/notifications", label: "Thông báo", icon: "bell" },
-    { href: "/admin/reviews", label: "Đánh giá", icon: "reviews", feature: "reviews" },
-    { href: "/admin/feedback", label: "Đánh giá phần mềm", icon: "megaphone" },
-  ] },
   { label: "Hệ thống", items: [
-    { label: "Nhân viên & phân quyền", icon: "admins", children: [
-      { label: "Quản lý nhân viên", href: "/admin/admins" },
+    { label: "Nhân viên & quyền", icon: "admins", children: [
+      { label: "Quản trị viên", href: "/admin/admins" },
       { label: "Vai trò và phân quyền", href: "/admin/roles" },
     ] },
     { label: "Bảo mật", icon: "lock", children: [
       { label: "Tổng quan bảo mật", href: "/admin/security" },
+      { label: "Trung tâm cảnh báo", href: "/admin/security/alerts" },
+      { label: "Phát hiện tấn công", href: "/admin/security/detection" },
       { label: "Phiên đăng nhập", href: "/admin/security/sessions" },
       { label: "Nhật ký đăng nhập", href: "/admin/security/login-log" },
-      { label: "Phát hiện tấn công", href: "/admin/security/detection" },
-      { label: "Trung tâm cảnh báo", href: "/admin/security/alerts" },
       { label: "Nhật ký thay đổi dữ liệu", href: "/admin/security/data-log" },
       { label: "Nhật ký thao tác nhân viên", href: "/admin/security/staff-activity" },
     ] },
@@ -149,7 +157,7 @@ export default function AdminNavigation({ permissions, platformName, securityAle
         <span className="admin-sidebar-wordmark">{platformName}</span>
       </Link>
       <nav className="admin-sidebar-nav admin-platform-sidebar-nav" aria-label="Menu quản trị">
-        <div className="sidebar-desktop-links">{visibleGroups.map((group) => <section className="admin-sidebar-group" key={group.label} aria-label={group.label}><h2>{group.label}</h2>{group.items.map(renderLink)}</section>)}</div>
+        <div className="sidebar-desktop-links">{visibleGroups.map((group) => <section className="admin-sidebar-group" key={group.label} aria-label={group.label}>{!group.hideLabel && <h2>{group.label}</h2>}{group.items.map(renderLink)}</section>)}</div>
         <div className="sidebar-mobile-main">{mobileMainItems.map(renderLink)}</div>
         {mobileSettingsItems.length > 0 && <div className="sidebar-mobile-settings">
           <button className={`admin-sidebar-link sidebar-settings-toggle${settingsIsActive ? " active" : ""}`} type="button" aria-expanded={settingsOpen} aria-controls="admin-mobile-settings" onClick={() => setSettingsOpen((open) => !open)}>
