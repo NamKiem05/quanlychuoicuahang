@@ -63,7 +63,9 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberLogin, setRememberLoginChecked] = useState(false);
+  // On by default: store accounts stay signed in for 30 days without activity (growdesk_session_status);
+  // unticked, the session cookies end with the browser. Admin sessions keep their own short limits either way.
+  const [rememberLogin, setRememberLoginChecked] = useState(true);
   const [theme, setTheme] = useState<"light" | "dark" | undefined>();
   const [lock, setLock] = useState<{ seconds: number; id: number } | null>(null);
   const lockFor = (seconds: number) => { setErrorMessage(""); setLock((current) => ({ seconds, id: (current?.id ?? 0) + 1 })); };
@@ -427,7 +429,7 @@ function LoginForm({ destination, initialMode, plan, callbackError, accessError,
                 <div className="store-auth-login-options">
                   <label className="store-auth-consent">
                     <input type="checkbox" checked={rememberLogin} onChange={(event) => setRememberLoginChecked(event.target.checked)} disabled={isBusy} />
-                    Ghi nhớ đăng nhập
+                    <span>Ghi nhớ đăng nhập<small>Bỏ chọn nếu dùng máy chung</small></span>
                   </label>
                   <Link className="store-auth-text-button store-auth-resend" href="/forgot-password">Quên mật khẩu?</Link>
                 </div>

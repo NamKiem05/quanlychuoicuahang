@@ -465,4 +465,5 @@
 .store-auth-legal a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .store-auth-form .store-auth-consent { display: flex; align-items: flex-start; gap: 10px; margin: 2px 0 0; color: var(--auth-text); font-size: 13px; font-weight: 500; line-height: 1.55; cursor: pointer; }
 .store-auth-form .store-auth-consent input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 1px 0 0; padding: 0; border-radius: 4px; accent-color: var(--auth-blue); cursor: pointer; }
+.store-auth-form .store-auth-consent small { display: block; font-size: 12px; font-weight: 400; line-height: 1.4; opacity: .8; }
 .store-auth-form .store-auth-consent a { color: var(--auth-link); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
