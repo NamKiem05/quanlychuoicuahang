@@ -77,3 +77,17 @@
 
 /* Small laptop: tighter cells instead of a table wider than its card */
 @media (max-width: 1320px) { .ui-page .al-wrap :is(th, td) { padding-inline: var(--ui-space-2); } }
+
+/* Form in a dialog (form-dialog.tsx) */
+.al-dialog-wide { width: min(760px, calc(100vw - 32px)); }
+/* A long form: the save button stays in view while the fields scroll */
+.al-dialog-wide .ui-dialog-actions { position: sticky; bottom: 0; padding-block: var(--ui-space-3); border-top: 1px solid var(--ui-border); background: var(--ui-surface); }
+.ui-dialog-body.al-dialog-form { gap: var(--ui-space-4); }
+.al-fieldset { display: grid; gap: var(--ui-space-3); min-width: 0; margin: 0; padding: var(--ui-space-4) 0 0; border: 0; border-top: 1px solid var(--ui-border); }
+.al-fieldset > legend { float: left; width: 100%; padding: 0; color: var(--ui-heading); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.al-fieldset > * { clear: both; }
+.al-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-2) var(--ui-space-4); }
+.al-form-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.al-code { color: var(--ui-text); font-family: inherit; font-size: inherit; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* A note typed by an admin: two lines, the rest on hover */
+.ui-page .ui-table td small.al-reason { display: -webkit-box; max-width: 220px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

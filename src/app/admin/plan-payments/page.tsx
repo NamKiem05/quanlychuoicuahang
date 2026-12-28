@@ -3,10 +3,12 @@ import { createClient } from "@/lib/supabase/server";
 import { myPlatformPermissions, requirePlatformPermission } from "@/lib/platform-account";
 import { hasPermission } from "@/lib/platform-permissions";
 import { formatPlanAmount, loadServicePlans, planByCode } from "@/lib/merchant-plans";
-import SidebarIcon from "@/components/ui/sidebar-icon";
+import Pager from "@/components/ui/pager";
+import { featureEnabled } from "@/lib/mvp-features";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import ReviewQueue, { type ReviewDecision, type ReviewItem } from "./review-queue";
+import "../admin-list.css";
 import "./plan-payments.css";
 
 const reviewMessages: Record<string, string> = {
@@ -27,6 +29,7 @@ export const instant = false;
 const pageSize = 25;
 const fields = "id, user_id, plan, amount_vnd, transfer_code, status, created_at, paid_at, sepay_transaction_id, valid_until";
 const statuses = { pending: "Chờ thanh toán", approved: "Đã nhận tiền", expired: "Hết hạn", cancelled: "Đã hủy", needs_review: "Cần đối soát" };
+const statusTones: Partial<Record<keyof typeof statuses, string>> = { pending: " ui-badge-warning", approved: " ui-badge-success", needs_review: " ui-badge-danger" };
 const dates = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 
 function formatDate(value: string | null) {
@@ -105,70 +108,46 @@ export default async function AdminPlanPayments({ searchParams }: { searchParams
     return `/admin/plan-payments?${new URLSearchParams({ q: search, status, page: String(nextPage) })}`;
   }
 
+  const total = result.count ?? 0;
+
   return (
-    <main className="admin-content plan-payments">
-      <header className="plan-payments-heading">
-        <span className="plan-payments-icon"><SidebarIcon name="payment" /></span>
-        <div>
-          <h1 className="admin-page-title">Thanh toán gói</h1>
-          <p className="dashboard-intro">Đối soát phí dịch vụ theo mã chuyển khoản, mã giao dịch SePay hoặc VNPay.</p>
-        </div>
-      </header>
+    <main className="admin-content ui-page">
+      <header className="ui-page-head"><div>
+        <h1>Thanh toán gói</h1>
+        <p className="ui-page-meta">Đối soát phí dịch vụ theo mã chuyển khoản, mã giao dịch SePay hoặc VNPay.</p>
+      </div></header>
       <Toast message={message ? reviewMessages[message] : undefined} variant={message ? toastVariantForMessage(message) : "success"} />
       <ReviewQueue items={reviewItems} decisions={decisions} planName={planName} error={Boolean(queueResult.error)} canManage={canManage} />
-      <section className="plan-payments-panel" aria-labelledby="plan-payments-results">
-        <form className="dashboard-form plan-payments-filters" action="/admin/plan-payments">
-          <label>Mã giao dịch
-            <span className="plan-payments-search"><SidebarIcon name="search" /><input name="q" type="search" defaultValue={search} maxLength={120} placeholder="Mã GGP, mã SePay hoặc VNPay" /></span>
-          </label>
-          <label>Trạng thái<select name="status" defaultValue={status}>
+      <section className="ui-card" aria-labelledby="plan-payments-results">
+        <div className="ui-card-head"><div><h2 id="plan-payments-results">Giao dịch</h2></div>{!result.error && <span>{total.toLocaleString("vi-VN")} giao dịch</span>}</div>
+        <form className="al-tools al-tools-first" action="/admin/plan-payments" role="search">
+          <label className="ui-field al-search">Mã giao dịch<input className="ui-input" name="q" type="search" defaultValue={search} maxLength={120} placeholder="Mã GGP, mã SePay hoặc VNPay" /></label>
+          <label className="ui-field">Trạng thái<select className="ui-select" name="status" defaultValue={status}>
             <option value="">Tất cả trạng thái</option>
             {Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select></label>
-          <div className="plan-payments-filter-actions">
-            <button className="plan-payments-submit" type="submit">Lọc giao dịch</button>
-            {(search || status) && <Link href="/admin/plan-payments">Xóa lọc</Link>}
-          </div>
+          <button className="ui-btn" type="submit">Lọc</button>
+          {(search || status) && <Link className="ui-link" href="/admin/plan-payments">Xóa bộ lọc</Link>}
         </form>
-        <header className="plan-payments-results">
-          <h2 id="plan-payments-results">Giao dịch</h2>
-          {!result.error && <span>{(result.count ?? 0).toLocaleString("vi-VN")} kết quả</span>}
-        </header>
-        {result.error ? <p className="plan-payments-empty" role="alert">Chưa tải được giao dịch thanh toán gói.</p> : rows.length === 0 ? (
-          <div className="plan-payments-empty"><SidebarIcon name="orders" /><p>{search || status ? "Không có giao dịch khớp bộ lọc." : "Chưa có giao dịch thanh toán gói."}</p></div>
-        ) : (
-          <div className="plan-payments-scroll" tabIndex={0} role="region" aria-label="Bảng giao dịch thanh toán gói">
-            <table className="plan-payments-table">
-              <thead><tr><th scope="col">Chủ cửa hàng</th><th scope="col">Gói dịch vụ</th><th scope="col">Số tiền</th><th scope="col">Mã giao dịch</th><th scope="col">Trạng thái</th><th scope="col">Ngày nhận tiền</th><th scope="col">Hạn gói</th></tr></thead>
-              <tbody>
-                {rows.map((row) => {
-                  const late = row.paid_at && row.upgrade_expires_at && Date.parse(row.paid_at) >= Date.parse(row.upgrade_expires_at);
-                  const expected = row.upgrade_amount_vnd ?? row.amount_vnd;
-                  return (
-                    <tr key={row.id}>
-                      <th scope="row" className="plan-payments-owner">{names.get(row.user_id) || <code>{row.user_id}</code>}</th>
-                      <td><strong>{planName(row.plan)}</strong>{row.upgrade_amount_vnd != null && <small>Nâng cấp</small>}{row.is_admin_grant ? <small title={row.grant_reason ?? undefined}>Admin tặng · {row.grant_reason}</small> : Number(row.amount_vnd) === 0 && <small>Dùng thử miễn phí</small>}</td>
-                      <td className="plan-payments-amount">{formatPlanAmount(row.received_amount_vnd ?? expected)}{row.received_amount_vnd != null && row.received_amount_vnd !== expected && <small>Yêu cầu {formatPlanAmount(expected)}</small>}</td>
-                      <td><code className="plan-payments-code">{row.transfer_code}</code>{row.sepay_transaction_id && <small>SePay {row.sepay_transaction_id}</small>}{row.vnpay_transaction_no && <small>VNPay {row.vnpay_transaction_no}</small>}{row.bank_reference && <small>Đối soát ngân hàng · {row.bank_reference}</small>}{["pending", "approved"].includes(row.status) && !late && Number(row.amount_vnd) > 0 && <small><Link href={`/admin/invoices/new?payment=${row.id}`}>Tạo chứng từ →</Link></small>}</td>
-                      <td><span className="plan-payments-status" data-status={late ? "late" : row.status}>{late ? "Cần đối soát" : statuses[row.status]}</span>{late && <small>Nhận tiền sau hạn</small>}{row.status === "needs_review" && <small>Nhận tiền sau khi hủy mã</small>}</td>
-                      <td>{formatDate(row.paid_at)}</td>
-                      <td>{formatDate(row.valid_until ?? row.upgrade_expires_at ?? null)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {!result.error && (page > 1 || first + pageSize < (result.count ?? 0)) && (
-          <nav className="plan-payments-pagination" aria-label="Phân trang giao dịch">
-            <span>Trang {page}</span>
-            <div>
-              {page > 1 && <Link href={pageHref(page - 1)}>← Trang trước</Link>}
-              {first + pageSize < (result.count ?? 0) && <Link href={pageHref(page + 1)}>Trang sau →</Link>}
-            </div>
-          </nav>
-        )}
+        {result.error ? <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được giao dịch thanh toán gói.</p>
+          : rows.length === 0 ? <div className="ui-empty"><b>{search || status ? "Không có giao dịch khớp bộ lọc" : "Chưa có giao dịch thanh toán gói"}</b><p>{search || status ? "Thử mã khác hoặc xóa bộ lọc." : "Khi chủ quán mua gói, giao dịch sẽ hiện ở đây."}</p></div>
+          : <div className="ui-table-wrap al-wrap"><table className="ui-table">
+            <thead><tr><th scope="col">Chủ cửa hàng</th><th scope="col">Gói dịch vụ</th><th scope="col" className="ui-num">Số tiền</th><th scope="col">Mã giao dịch</th><th scope="col">Trạng thái</th><th scope="col">Ngày nhận tiền</th><th scope="col">Hạn gói</th></tr></thead>
+            <tbody>{rows.map((row) => {
+              const late = row.paid_at && row.upgrade_expires_at && Date.parse(row.paid_at) >= Date.parse(row.upgrade_expires_at);
+              const expected = row.upgrade_amount_vnd ?? row.amount_vnd;
+              return <tr key={row.id}>
+                <td><Link href={`/admin/accounts/${row.user_id}`}><b>{names.get(row.user_id) || "Chưa đặt tên"}</b></Link></td>
+                <td>{planName(row.plan)}{row.upgrade_amount_vnd != null && <small>Nâng cấp</small>}{row.is_admin_grant ? <small className="al-reason" title={row.grant_reason ?? undefined}>Admin tặng: {row.grant_reason}</small> : Number(row.amount_vnd) === 0 && <small>Dùng thử miễn phí</small>}</td>
+                <td className="ui-num"><b>{formatPlanAmount(row.received_amount_vnd ?? expected)}</b>{row.received_amount_vnd != null && row.received_amount_vnd !== expected && <small>Yêu cầu {formatPlanAmount(expected)}</small>}</td>
+                <td><span className="al-code">{row.transfer_code}</span>{row.sepay_transaction_id && <small>SePay {row.sepay_transaction_id}</small>}{row.vnpay_transaction_no && <small>VNPay {row.vnpay_transaction_no}</small>}{row.bank_reference && <small>Đối soát ngân hàng {row.bank_reference}</small>}{featureEnabled("serviceInvoices") && ["pending", "approved"].includes(row.status) && !late && Number(row.amount_vnd) > 0 && <small><Link className="ui-link" href={`/admin/invoices/new?payment=${row.id}`}>Tạo chứng từ</Link></small>}</td>
+                <td><span className={`ui-badge${late ? " ui-badge-danger" : statusTones[row.status] ?? ""}`}>{late ? "Cần đối soát" : statuses[row.status]}</span>{late && <small>Nhận tiền sau hạn</small>}{row.status === "needs_review" && <small>Nhận tiền sau khi hủy mã</small>}</td>
+                <td className="al-nowrap">{formatDate(row.paid_at)}</td>
+                <td className="al-nowrap">{formatDate(row.valid_until ?? row.upgrade_expires_at ?? null)}</td>
+              </tr>;
+            })}</tbody>
+          </table></div>}
+        {!result.error && <Pager page={page} pages={Math.max(page, Math.ceil(total / pageSize))} total={total} unit="giao dịch" href={pageHref} />}
       </section>
     </main>
   );

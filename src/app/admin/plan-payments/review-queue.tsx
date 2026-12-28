@@ -1,4 +1,5 @@
 import { formatPlanAmount } from "@/lib/merchant-plans";
+import FormDialog from "../form-dialog";
 import { activatePlanPayment, resolvePlanMoney } from "./actions";
 
 /** One open item of admin_plan_review_queue(). */
@@ -35,87 +36,80 @@ export default function ReviewQueue({ items, decisions, planName, error, canMana
   canManage: boolean;
 }) {
   return (
-    <section id="doi-soat" className="plan-review" aria-labelledby="plan-review-title">
-      <header className="plan-review-heading">
-        <div>
-          <h2 id="plan-review-title">Cần đối soát <span className="plan-review-count" data-empty={items.length === 0 || undefined}>{items.length}</span></h2>
-          <p>Tiền đã vào tài khoản GrowDesk nhưng chưa kích hoạt được gói. Hoàn tiền thực hiện ngoài hệ thống (ngân hàng, cổng VNPay), sau đó ghi nhận tại đây.</p>
-        </div>
-      </header>
-      {error ? <p className="plan-review-empty" role="alert">Chưa tải được danh sách đối soát. Hãy chạy migration 202612020007_plan_payment_reconciliation.sql rồi tải lại trang.</p>
-        : items.length === 0 ? <p className="plan-review-empty">Không có khoản tiền nào cần đối soát.</p>
-        : <ol className="plan-review-list">
+    <section id="doi-soat" className="ui-card" aria-labelledby="plan-review-title">
+      <div className="ui-card-head">
+        <div><h2 id="plan-review-title">Cần đối soát</h2><p>Tiền đã vào tài khoản GrowDesk nhưng chưa kích hoạt được gói. Hoàn tiền thực hiện ngoài hệ thống (ngân hàng, cổng VNPay), sau đó ghi nhận tại đây.</p></div>
+        {!error && items.length > 0 && <div><span className="ui-badge ui-badge-warning">{items.length} khoản</span></div>}
+      </div>
+      {error ? <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được danh sách đối soát. Hãy chạy migration 202612020007_plan_payment_reconciliation.sql rồi tải lại trang.</p>
+        : items.length === 0 ? <p className="ui-note">Không có khoản tiền nào cần đối soát.</p>
+        : <ol className="pp-queue">
           {items.map((item, index) => {
             // RPC results can differ from the local schema. Never infer a payment action for an unknown row.
             if (!item || typeof item.kind !== "string" || !Object.hasOwn(kinds, item.kind)
               || typeof item.ref !== "string" || !item.ref.trim()
               || typeof item.occurred_at !== "string" || !Number.isFinite(Date.parse(item.occurred_at))) {
-              return <li key={`unsupported:${index}`} className="plan-review-item">
-                <strong>Chưa nhận diện được khoản đối soát</strong>
-                <p className="plan-review-warning">Dữ liệu chưa đầy đủ hoặc loại giao dịch chưa được hỗ trợ. Vui lòng kiểm tra nguồn dữ liệu trước khi xử lý.</p>
-                {typeof item?.kind === "string" && <p>Loại giao dịch <code>{item.kind}</code></p>}
-                {typeof item?.ref === "string" && <p>Mã tham chiếu <code>{item.ref}</code></p>}
+              return <li key={`unsupported:${index}`}>
+                <h3>Chưa nhận diện được khoản đối soát</h3>
+                <p className="ui-alert ui-alert-warning">Dữ liệu chưa đầy đủ hoặc loại giao dịch chưa được hỗ trợ. Vui lòng kiểm tra nguồn dữ liệu trước khi xử lý.</p>
+                {typeof item?.kind === "string" && <p className="ui-note">Loại giao dịch <span className="al-code">{item.kind}</span></p>}
+                {typeof item?.ref === "string" && <p className="ui-note">Mã tham chiếu <span className="al-code">{item.ref}</span></p>}
               </li>;
             }
             const kind = kinds[item.kind];
             const amountDiffers = item.expected_vnd != null && item.received_vnd != null && item.expected_vnd !== item.received_vnd;
-            return <li key={`${item.kind}:${item.ref}`} className="plan-review-item" data-kind={item.kind}>
-              <div className="plan-review-item-head">
-                <strong>{kind.title}</strong>
-                <time dateTime={item.occurred_at}>{dates.format(new Date(item.occurred_at))}</time>
-              </div>
-              <p className="plan-review-hint">{kind.hint}</p>
-              <dl className="plan-review-facts">
+            // What the dialog is about, so the admin does not have to look behind it.
+            const subject = `${item.customer_name ?? "Không xác định được tài khoản"}, mã ${item.transfer_code ?? "—"}, đã nhận ${item.received_vnd != null ? formatPlanAmount(item.received_vnd) : "—"}.`;
+            const target = <><input type="hidden" name="kind" value={resolveKind(item)} /><input type="hidden" name="ref" value={item.ref} /></>;
+            return <li key={`${item.kind}:${item.ref}`}>
+              <div className="pp-top"><div><h3>{kind.title}</h3><p className="ui-note">{kind.hint}</p></div><time dateTime={item.occurred_at}>{dates.format(new Date(item.occurred_at))}</time></div>
+              <dl className="pp-facts">
                 <div><dt>Khách</dt><dd>{item.customer_name ?? "Không xác định được tài khoản"}{item.store_name && <small>{item.store_name}</small>}</dd></div>
-                <div><dt>Mã thanh toán</dt><dd><code>{item.transfer_code ?? "—"}</code>{item.plan && <small>{planName(item.plan)}</small>}</dd></div>
+                <div><dt>Mã thanh toán</dt><dd>{item.transfer_code ?? "—"}{item.plan && <small>{planName(item.plan)}</small>}</dd></div>
                 <div><dt>Đã nhận</dt><dd><b>{item.received_vnd != null ? formatPlanAmount(item.received_vnd) : "—"}</b>{item.expected_vnd != null && <small data-warn={amountDiffers || undefined}>Giá {formatPlanAmount(item.expected_vnd)}</small>}</dd></div>
-                <div><dt>Giao dịch</dt><dd>{providers[item.provider]}{item.transaction_ref && <small><code>{item.transaction_ref}</code></small>}</dd></div>
+                <div><dt>Giao dịch</dt><dd>{providers[item.provider]}{item.transaction_ref && <small>{item.transaction_ref}</small>}</dd></div>
               </dl>
-              {item.has_later_payment && <p className="plan-review-warning">Tài khoản này đã thanh toán một yêu cầu khác sau đó. Kích hoạt thêm sẽ cộng dồn thời gian; cân nhắc hoàn tiền.</p>}
-              {!canManage ? <p className="plan-review-blocked">Chỉ nhân viên tài chính hoặc quản trị viên xử lý được khoản này.</p> : <div className="plan-review-actions">
-                {item.kind === "cancelled_paid" && (item.can_activate
-                  ? <details>
-                      <summary className="is-primary">Kích hoạt gói</summary>
-                      <form action={activatePlanPayment}>
-                        <input type="hidden" name="payment_id" value={item.ref} />
-                        <label>Ghi chú<input name="note" required minLength={3} maxLength={1000} placeholder="Ví dụ: Khách xác nhận qua Zalo, giữ khoản thanh toán" /></label>
-                        <p>Gói bắt đầu như một lần thanh toán bình thường (nối sau thời gian gói còn lại).</p>
-                        <button type="submit">Xác nhận kích hoạt</button>
-                      </form>
-                    </details>
-                  : <span className="plan-review-blocked">{amountDiffers ? "Số tiền khác giá gói: chỉ hoàn tiền được." : "Báo giá nâng cấp đã hết hạn: chỉ hoàn tiền được."}</span>)}
-                <details>
-                  <summary>Đã hoàn tiền</summary>
-                  <form action={resolvePlanMoney}>
-                    <input type="hidden" name="kind" value={resolveKind(item)} />
-                    <input type="hidden" name="ref" value={item.ref} />
-                    <input type="hidden" name="action" value="refunded" />
-                    <label>Số tiền đã hoàn (₫)<input name="amount" type="number" required min={1} max={item.received_vnd ?? undefined} step={1} defaultValue={item.received_vnd ?? undefined} /></label>
-                    <label>Ghi chú<input name="note" required minLength={3} maxLength={1000} placeholder="Ví dụ: Đã hoàn qua VCB, mã FT123…" /></label>
-                    <button type="submit">Ghi nhận đã hoàn tiền</button>
+              {item.has_later_payment && <p className="ui-alert ui-alert-warning">Tài khoản này đã thanh toán một yêu cầu khác sau đó. Kích hoạt thêm sẽ cộng dồn thời gian; cân nhắc hoàn tiền.</p>}
+              {!canManage ? <p className="ui-note">Chỉ nhân viên tài chính hoặc quản trị viên xử lý được khoản này.</p> : <div className="pp-actions">
+                {item.kind === "cancelled_paid" && item.can_activate && <FormDialog trigger="Kích hoạt gói" triggerClassName="ui-btn ui-btn-sm ui-btn-primary" title="Kích hoạt gói cho khoản này" note={subject}>
+                  <form action={activatePlanPayment}>
+                    <div className="ui-dialog-body al-dialog-form">
+                      <input type="hidden" name="payment_id" value={item.ref} />
+                      <p>Gói bắt đầu như một lần thanh toán bình thường, nối sau thời gian gói còn lại.</p>
+                      <label className="ui-field"><span className="ui-required">Ghi chú</span><input className="ui-input" name="note" required minLength={3} maxLength={1000} placeholder="Ví dụ: Khách xác nhận qua Zalo, giữ khoản thanh toán" /></label>
+                    </div>
+                    <div className="ui-dialog-actions"><button className="ui-btn ui-btn-primary" type="submit">Kích hoạt gói</button></div>
                   </form>
-                </details>
-                <details>
-                  <summary>Không cần xử lý</summary>
+                </FormDialog>}
+                <FormDialog trigger="Đã hoàn tiền" triggerClassName="ui-btn ui-btn-sm" title="Ghi nhận đã hoàn tiền" note={subject}>
                   <form action={resolvePlanMoney}>
-                    <input type="hidden" name="kind" value={resolveKind(item)} />
-                    <input type="hidden" name="ref" value={item.ref} />
-                    <input type="hidden" name="action" value="dismissed" />
-                    <label>Lý do<input name="note" required minLength={3} maxLength={1000} placeholder="Ví dụ: Đã tặng thời gian gói thay cho hoàn tiền" /></label>
-                    <button type="submit">Đóng mục này</button>
+                    <div className="ui-dialog-body al-dialog-form">
+                      {target}<input type="hidden" name="action" value="refunded" />
+                      <label className="ui-field"><span className="ui-required">Số tiền đã hoàn</span><span className="ui-group" data-align="end"><input name="amount" type="number" required min={1} max={item.received_vnd ?? undefined} step={1} defaultValue={item.received_vnd ?? undefined} /><span>₫</span></span></label>
+                      <label className="ui-field"><span className="ui-required">Ghi chú</span><input className="ui-input" name="note" required minLength={3} maxLength={1000} placeholder="Ví dụ: Đã hoàn qua VCB, mã FT123" /></label>
+                    </div>
+                    <div className="ui-dialog-actions"><button className="ui-btn ui-btn-primary" type="submit">Ghi nhận đã hoàn tiền</button></div>
                   </form>
-                </details>
+                </FormDialog>
+                <FormDialog trigger="Không cần xử lý" triggerClassName="ui-btn ui-btn-sm ui-btn-ghost" title="Đóng khoản này mà không xử lý" note={subject}>
+                  <form action={resolvePlanMoney}>
+                    <div className="ui-dialog-body al-dialog-form">
+                      {target}<input type="hidden" name="action" value="dismissed" />
+                      <label className="ui-field"><span className="ui-required">Lý do</span><input className="ui-input" name="note" required minLength={3} maxLength={1000} placeholder="Ví dụ: Đã tặng thời gian gói thay cho hoàn tiền" /></label>
+                    </div>
+                    <div className="ui-dialog-actions"><button className="ui-btn ui-btn-primary" type="submit">Đóng khoản này</button></div>
+                  </form>
+                </FormDialog>
+                {item.kind === "cancelled_paid" && !item.can_activate && <span className="ui-note">{amountDiffers ? "Số tiền khác giá gói: chỉ hoàn tiền được." : "Báo giá nâng cấp đã hết hạn: chỉ hoàn tiền được."}</span>}
               </div>}
             </li>;
           })}
         </ol>}
-      {decisions.length > 0 && <details className="plan-review-history">
+      {decisions.length > 0 && <details className="pp-history">
         <summary>Đã xử lý gần đây ({decisions.length})</summary>
-        <ul>{decisions.map((decision) => <li key={decision.id}>
-          <span data-action={decision.action}>{actionLabels[decision.action]}{decision.refunded_amount_vnd != null && ` ${formatPlanAmount(decision.refunded_amount_vnd)}`}</span>
-          <code>{decision.target}</code>
-          <p>{decision.note}</p>
-          <small>{decision.resolver} · {dates.format(new Date(decision.resolved_at))}</small>
+        <ul className="al-rows">{decisions.map((decision) => <li key={decision.id}>
+          <div><b>{decision.target}</b><small>{decision.note}</small><small>{decision.resolver}, {dates.format(new Date(decision.resolved_at))}</small></div>
+          <div><span className={`ui-badge${decision.action === "activated" ? " ui-badge-success" : ""}`}>{actionLabels[decision.action]}{decision.refunded_amount_vnd != null && ` ${formatPlanAmount(decision.refunded_amount_vnd)}`}</span></div>
         </li>)}</ul>
       </details>}
     </section>

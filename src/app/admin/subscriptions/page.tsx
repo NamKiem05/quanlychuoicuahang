@@ -6,13 +6,14 @@ import { requirePlatformPermission } from "@/lib/platform-account";
 import { loadServicePlans, planByCode } from "@/lib/merchant-plans";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { expiringPlanDays, expiringPlanOwners } from "@/lib/admin/expiring-plans";
-import "./subscriptions.css";
+import Pager from "@/components/ui/pager";
+import PlanStateBadge, { planState } from "./plan-state-badge";
+import "../admin-list.css";
 
 export const metadata = { title: "Đăng ký dịch vụ | Quản trị" };
 const pageSize = 25;
 const dateFormatter = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" });
 function date(value: string | null | undefined) { return value ? dateFormatter.format(new Date(value)) : "—"; }
-function isActive(value: string | null | undefined) { return Boolean(value && Date.parse(value) > Date.now()); }
 
 export default async function Subscriptions({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; expiring?: string }> }) {
   await connection();
@@ -48,26 +49,38 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
     : { store, payment: null, error: false });
   function pageHref(next: number) { const params = new URLSearchParams({ page: String(next) }); if (search) params.set("q", search); if (expiring) params.set("expiring", String(expiringPlanDays)); return `/admin/subscriptions?${params}`; }
   const total = stores.count ?? 0;
-  return <main className="admin-content subscriptions-page subscriptions-list">
-    <header className="subscriptions-list-heading">
-      <div><div className="dashboard-kicker">QUẢN LÝ KINH DOANH / ĐĂNG KÝ DỊCH VỤ</div><h1 className="admin-page-title">Đăng ký dịch vụ</h1><p>Theo dõi gói và lịch sử thanh toán của từng cửa hàng.</p></div>
-      <Link className="subscriptions-secondary-button" href="/admin/plan-payments"><SidebarIcon name="payment" />Xem giao dịch</Link>
+  const listHref = (onlyExpiring: boolean) => { const params = new URLSearchParams({ ...(search && { q: search }), ...(onlyExpiring && { expiring: String(expiringPlanDays) }) }).toString(); return "/admin/subscriptions" + (params && `?${params}`); };
+  return <main className="admin-content ui-page">
+    <header className="ui-page-head">
+      <div><h1>Đăng ký dịch vụ</h1><p className="ui-page-meta">Gói và lịch sử thanh toán của từng cửa hàng.</p></div>
+      <div className="ui-page-actions"><Link className="ui-btn" href="/admin/plan-payments"><SidebarIcon name="payment" />Xem giao dịch</Link></div>
     </header>
-    <form className="subscriptions-filter" method="get" role="search">
-      <label><span>Tìm cửa hàng</span><span className="subscriptions-search-field"><SidebarIcon name="search" /><input type="search" name="q" defaultValue={search} maxLength={60} placeholder="Tên hoặc đường dẫn cửa hàng" /></span></label>
-      {expiring && <input type="hidden" name="expiring" value={expiringPlanDays} />}
-      <button type="submit">Tìm kiếm</button>
-      <Link className="subscriptions-expiring-toggle" href={expiring ? "/admin/subscriptions" : `/admin/subscriptions?expiring=${expiringPlanDays}`} aria-pressed={expiring}>{expiring ? "✓ " : ""}Hết hạn trong {expiringPlanDays} ngày</Link>
-      {(search || expiring) && <Link href="/admin/subscriptions">Xóa lọc</Link>}
-    </form>
-    <section className="subscriptions-panel"><div className="subscriptions-panel-heading"><span className="subscriptions-panel-icon" aria-hidden="true"><SidebarIcon name="store" /></span><div><h2>Danh sách cửa hàng</h2><p>Chọn cửa hàng để xem lịch sử gói và giao dịch.</p></div>{!stores.error && <span className="subscriptions-count">{total.toLocaleString("vi-VN")} cửa hàng</span>}</div>
-      {stores.error ? <p className="subscriptions-empty" role="alert">Không tải được danh sách. Kiểm tra quyền truy cập và migration gói dịch vụ.</p> : rows.length === 0 ? <p className="subscriptions-empty">{expiring ? `Không có cửa hàng nào hết hạn gói trong ${expiringPlanDays} ngày tới.` : search ? "Không tìm thấy cửa hàng phù hợp." : "Chưa có cửa hàng nào."}</p> : <div className="subscriptions-scroll"><table><thead><tr><th>Cửa hàng</th><th>Gói gần nhất</th><th>Trạng thái</th><th>Thanh toán gần nhất</th><th>Ngày hết hạn</th><th><span className="sr-only">Thao tác</span></th></tr></thead><tbody>{rows.map(({ store, payment, error }) => {
-        const state = error ? "Không tải được" : !store.billing_owner_id ? "Chưa liên kết" : !payment ? "Chưa có gói" : isActive(payment.valid_until) ? "Còn hiệu lực" : "Hết hạn";
-        const tone = state === "Còn hiệu lực" ? "ok" : state === "Hết hạn" ? "bad" : state === "Không tải được" ? "warn" : undefined;
-        return <tr key={store.id}><td><Link className="subscriptions-store" href={`/admin/stores/${store.id}`}>{store.name}</Link><small>/{store.slug}</small></td><td className={payment && !error ? "subscriptions-plan-cell" : undefined}>{error ? "—" : payment ? planName(payment.plan) : "—"}</td><td><span className="subscription-pill" data-tone={tone}>{state}</span></td><td>{date(payment?.paid_at)}</td><td>{date(payment?.valid_until)}</td><td className="subscriptions-action-cell"><Link className="subscriptions-link" href={`/admin/subscriptions/${store.id}`}>Chi tiết →</Link></td></tr>;
-      })}</tbody></table></div>}
-      {!stores.error && (page > 1 || start + pageSize < total) && <nav className="subscriptions-pagination" aria-label="Phân trang đăng ký"><p>Hiển thị {(start + 1).toLocaleString("vi-VN")}–{Math.min(start + pageSize, total).toLocaleString("vi-VN")} trong {total.toLocaleString("vi-VN")} cửa hàng</p><div>{page > 1 ? <Link href={pageHref(page - 1)} rel="prev">← Trước</Link> : <span aria-disabled="true">← Trước</span>}<span className="is-current" aria-current="page">Trang {page}</span>{start + pageSize < total ? <Link href={pageHref(page + 1)} rel="next">Tiếp →</Link> : <span aria-disabled="true">Tiếp →</span>}</div></nav>}
+    <section className="ui-card" aria-label="Danh sách cửa hàng">
+      <nav className="ui-segmented" aria-label="Lọc theo hạn gói">
+        <Link href={listHref(false)} aria-current={expiring ? undefined : "page"}>Tất cả{!expiring && !stores.error && <> <span className="ui-count">{total.toLocaleString("vi-VN")}</span></>}</Link>
+        <Link href={listHref(true)} aria-current={expiring ? "page" : undefined}>Hết hạn trong {expiringPlanDays} ngày{expiring && !stores.error && <> <span className="ui-count">{total.toLocaleString("vi-VN")}</span></>}</Link>
+      </nav>
+      <form className="al-tools" method="get" role="search">
+        {expiring && <input type="hidden" name="expiring" value={expiringPlanDays} />}
+        <label className="ui-field al-search">Tìm cửa hàng<input className="ui-input" type="search" name="q" defaultValue={search} maxLength={60} placeholder="Tên hoặc đường dẫn cửa hàng" /></label>
+        <button className="ui-btn" type="submit">Tìm</button>
+        {(search || expiring) && <Link className="ui-link" href="/admin/subscriptions">Xóa bộ lọc</Link>}
+      </form>
+      {stores.error ? <p className="ui-alert ui-alert-danger" role="alert">Không tải được danh sách. Kiểm tra quyền truy cập và migration gói dịch vụ.</p>
+        : rows.length === 0 ? <div className="ui-empty"><b>{expiring ? `Không có cửa hàng nào hết hạn gói trong ${expiringPlanDays} ngày tới` : search ? "Không tìm thấy cửa hàng phù hợp" : "Chưa có cửa hàng nào"}</b></div>
+        : <div className="ui-table-wrap al-wrap"><table className="ui-table">
+          <thead><tr><th scope="col">Cửa hàng</th><th scope="col">Gói gần nhất</th><th scope="col">Trạng thái</th><th scope="col">Thanh toán gần nhất</th><th scope="col">Ngày hết hạn</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr></thead>
+          <tbody>{rows.map(({ store, payment, error }) => <tr key={store.id}>
+            <td><Link className="al-store" href={`/admin/stores/${store.id}`} title={store.name}><b>{store.name}</b></Link><small>/{store.slug}</small></td>
+            <td>{error || !payment ? <span className="al-muted">—</span> : planName(payment.plan)}</td>
+            <td><PlanStateBadge state={planState({ failed: error, linked: Boolean(store.billing_owner_id), plan: payment })} /></td>
+            <td className="al-nowrap">{date(payment?.paid_at)}</td>
+            <td className="al-nowrap">{date(payment?.valid_until)}</td>
+            <td className="al-end"><Link className="ui-btn ui-btn-sm" href={`/admin/subscriptions/${store.id}`} aria-label={`Chi tiết gói của ${store.name}`}>Chi tiết</Link></td>
+          </tr>)}</tbody>
+        </table></div>}
+      {!stores.error && <Pager page={page} pages={Math.max(page, Math.ceil(total / pageSize))} total={total} unit="cửa hàng" href={pageHref} />}
     </section>
-    <p className="subscriptions-note"><span aria-hidden="true"><SidebarIcon name="info" /></span><span><strong>Cách tính trạng thái:</strong> từ giao dịch đã xác nhận và hạn gói; ngày bắt đầu chưa được lưu riêng. Tài khoản chưa tạo cửa hàng xem tại <Link href="/admin/plan-payments">Thanh toán & giao dịch</Link>.</span></p>
+    <p className="ui-note"><b>Cách tính trạng thái:</b> từ giao dịch đã xác nhận và hạn gói. Tài khoản chưa tạo cửa hàng xem tại <Link className="ui-link" href="/admin/plan-payments">Thanh toán gói</Link>.</p>
   </main>;
 }

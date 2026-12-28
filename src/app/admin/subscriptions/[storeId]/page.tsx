@@ -10,7 +10,11 @@ import Toast from "@/components/ui/toast";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { toastVariantForMessage } from "@/lib/toast";
 import { grantPlanTime } from "../actions";
-import "../subscriptions.css";
+import Pager from "@/components/ui/pager";
+import StatCard from "@/components/ui/stat-card";
+import FormDialog from "../../form-dialog";
+import PlanStateBadge, { planState } from "../plan-state-badge";
+import "../../admin-list.css";
 
 const grantMessages: Record<string, string> = {
   "grant-done": "Đã tặng thời gian gói. Thời gian được cộng nối sau thời gian gói hiện có.",
@@ -21,7 +25,6 @@ const grantMessages: Record<string, string> = {
 
 const dateFormatter = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 function date(value: string | null | undefined) { return value ? dateFormatter.format(new Date(value)) : "—"; }
-function isActive(value: string | null | undefined) { return Boolean(value && Date.parse(value) > Date.now()); }
 const dayMs = 86_400_000;
 /** Whole days left until `until` (0 when it has passed). */
 function daysLeft(until: string | null | undefined) { return until ? Math.max(0, Math.ceil((Date.parse(until) - Date.now()) / dayMs)) : 0; }
@@ -31,8 +34,10 @@ function periodUsed(from: string | null | undefined, until: string | null | unde
   const start = Date.parse(from), end = Date.parse(until);
   return end > start ? Math.min(100, Math.max(0, Math.round(((Date.now() - start) / (end - start)) * 100))) : null;
 }
-/** Status pill tone per payment status. */
-const statusTones: Record<string, string> = { pending: "warn", approved: "ok", expired: "muted", cancelled: "muted", needs_review: "bad" };
+const dayFormatter = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" });
+function day(value: string | null | undefined) { return value ? dayFormatter.format(new Date(value)) : "—"; }
+/** Badge tone per payment status; the rest stays grey. */
+const statusTones: Record<string, string> = { pending: " ui-badge-warning", approved: " ui-badge-success", needs_review: " ui-badge-danger" };
 const statuses: Record<string, string> = { pending: "Chờ thanh toán", approved: "Đã xác nhận", expired: "Hết hạn", cancelled: "Đã hủy yêu cầu", needs_review: "Cần đối soát" };
 const pageSize = 25;
 
@@ -49,7 +54,7 @@ export default async function SubscriptionDetail({ params, searchParams }: { par
   ]);
   const canManage = hasPermission(permissions, "billing.manage");
   const planName = (code: string) => planByCode(plans, code)?.name ?? code;
-  if (storeResult.error) return <main className="admin-content"><p className="admin-error">Không tải được cửa hàng.</p><Link href="/admin/subscriptions">← Danh sách đăng ký</Link></main>;
+  if (storeResult.error) return <main className="admin-content ui-page"><p className="ui-alert ui-alert-danger" role="alert">Không tải được cửa hàng.</p><Link className="ui-link" href="/admin/subscriptions">Về danh sách đăng ký</Link></main>;
   const store = storeResult.data;
   if (!store) notFound();
   const page = typeof query.page === "string" && /^[1-9]\d{0,5}$/.test(query.page) ? Number(query.page) : 1;
@@ -66,58 +71,65 @@ export default async function SubscriptionDetail({ params, searchParams }: { par
   // Grants: any plan on sale or retired (drafts were never sold).
   const grantablePlans = plans.filter((option) => option.status !== "draft");
   const message = query.message && Object.hasOwn(grantMessages, query.message) ? query.message : null;
-  const active = Boolean(plan && isActive(plan.valid_until));
-  const statusText = current?.error ? "Không tải được" : !store.billing_owner_id ? "Chưa liên kết" : !plan ? "Chưa có gói" : active ? "Còn hiệu lực" : "Hết hạn";
-  const statusTone = active ? "ok" : plan ? "bad" : "muted";
+  const state = planState({ failed: Boolean(current?.error), linked: Boolean(store.billing_owner_id), plan });
+  const active = state === "active";
   const left = active ? daysLeft(plan?.valid_until) : 0;
   const used = active ? periodUsed(plan?.valid_from, plan?.valid_until) : null;
-  return <main className="admin-content subscriptions-page subscription-detail"><Link className="subscriptions-back" href="/admin/subscriptions">← Danh sách đăng ký</Link>
-    <header className="subscription-hero">
-      <span className="subscription-hero-mark" aria-hidden="true">{store.name.trim().charAt(0).toLocaleUpperCase("vi-VN")}</span>
-      <div className="subscription-hero-main">
-        <small>ĐĂNG KÝ DỊCH VỤ</small>
-        <h1>{store.name}</h1>
-        <p>/{store.slug}</p>
-      </div>
-      <div className="subscription-hero-plan">
-        <div className="subscription-hero-plan-top">
-          <span className="subscription-pill" data-tone={statusTone}>{statusText}</span>
-          {plan && <b>{planName(plan.plan)}</b>}
-        </div>
-        {active && <>
-          <p><strong>Còn {left} ngày</strong> · hết hạn {date(plan?.valid_until)}</p>
-          {used !== null && <div className="subscription-progress" role="progressbar" aria-label="Thời gian đã dùng của kỳ hiện tại" aria-valuemin={0} aria-valuemax={100} aria-valuenow={used}><span style={{ width: `${used}%` }} /></div>}
-        </>}
-        {!active && plan && <p>Hết hạn từ {date(plan.valid_until)}</p>}
-      </div>
-      <div className="subscription-hero-actions">
-        {store.billing_owner_id && canManage && <a className="is-primary" href="#tang-thoi-gian"><SidebarIcon name="gift" />Tặng thời gian</a>}
-        <Link href={`/admin/stores/${store.id}`}>Hồ sơ cửa hàng ↗</Link>
+  const historyTotal = history?.count ?? 0;
+
+  return <main className="admin-content ui-page">
+    <Toast message={message ? grantMessages[message] : undefined} variant={message ? toastVariantForMessage(message) : "success"} />
+    <Link className="ui-btn ui-btn-ghost ui-btn-sm ui-back" href="/admin/subscriptions"><SidebarIcon name="arrowLeft" />Đăng ký dịch vụ</Link>
+    <header className="ui-page-head">
+      <div><h1>{store.name}</h1><p className="ui-page-meta">/{store.slug} <PlanStateBadge state={state} /></p></div>
+      <div className="ui-page-actions" id="tang-thoi-gian">
+        <Link className="ui-btn" href={`/admin/stores/${store.id}`}>Hồ sơ cửa hàng</Link>
+        {store.billing_owner_id && canManage && grantablePlans.length > 0 && <FormDialog trigger={<><SidebarIcon name="gift" />Tặng thời gian</>} triggerClassName="ui-btn ui-btn-primary" title="Tặng hoặc gia hạn thời gian gói"
+          note="Dùng để bù ngày khi có sự cố, kéo dài dùng thử hoặc ghi nhận khách đã trả ngoài hệ thống. Không tính doanh thu; thời gian được cộng nối sau thời gian gói hiện có.">
+          <form action={grantPlanTime} key={historyTotal}>
+            <div className="ui-dialog-body al-dialog-form">
+              <input type="hidden" name="store_id" value={store.id} />
+              <div className="ui-form-grid">
+                <label className="ui-field"><span className="ui-required">Gói</span><select className="ui-select" name="plan" required defaultValue={plan && grantablePlans.some((option) => option.code === plan.plan) ? plan.plan : grantablePlans[0].code}>{grantablePlans.map((option) => <option key={option.code} value={option.code}>{option.name}{option.status === "retired" ? " (ngừng bán)" : ""}</option>)}</select></label>
+                <label className="ui-field"><span className="ui-required">Số ngày</span><span className="ui-group" data-align="end"><input name="days" type="number" required min={1} max={365} step={1} defaultValue={30} /><span>ngày</span></span></label>
+                <label className="ui-field ui-span-full"><span className="ui-required">Lý do</span><input className="ui-input" name="reason" required minLength={3} maxLength={500} placeholder="Ví dụ: Bù 7 ngày do lỗi đặt hàng ngày 01/12" /></label>
+              </div>
+            </div>
+            <div className="ui-dialog-actions"><button className="ui-btn ui-btn-primary" type="submit">Tặng thời gian</button></div>
+          </form>
+        </FormDialog>}
       </div>
     </header>
-    <section className="subscription-summary" aria-label="Thông tin gói">
-      <article><span aria-hidden="true"><SidebarIcon name="layers" /></span><div><small>Gói gần nhất</small><b>{current?.error ? "Không tải được" : plan ? planName(plan.plan) : "Chưa có"}</b></div></article>
-      <article><span aria-hidden="true"><SidebarIcon name="calendar" /></span><div><small>Ngày hết hạn</small><b>{date(plan?.valid_until)}</b>{active && <em>Còn {left} ngày</em>}</div></article>
-      <article><span aria-hidden="true"><SidebarIcon name="payment" /></span><div><small>Thanh toán gần nhất</small><b>{date(plan?.paid_at)}</b></div></article>
-      <article><span aria-hidden="true"><SidebarIcon name="chart" /></span><div><small>Tổng đã thanh toán</small><b>{paidRows?.error ? "Không tải được" : totalPaid === null ? "—" : formatPlanAmount(totalPaid)}</b>{paidRows?.data && <em>{paidRows.data.length} giao dịch đã xác nhận</em>}</div></article>
+
+    <section className="ui-stats" aria-label="Thông tin gói">
+      <StatCard label="Gói gần nhất" value={current?.error ? "—" : plan ? planName(plan.plan) : "Chưa có"} note={current?.error ? "Không tải được" : active ? `Còn ${left} ngày` : plan ? "Đã hết hạn" : undefined} />
+      <StatCard label="Ngày hết hạn" value={day(plan?.valid_until)} note={used !== null ? <><span className="ui-bar" role="progressbar" aria-label="Thời gian đã dùng của kỳ hiện tại" aria-valuemin={0} aria-valuemax={100} aria-valuenow={used}><i style={{ width: `${used}%` }} /></span>Đã dùng {used}% kỳ này</> : undefined} />
+      <StatCard label="Thanh toán gần nhất" value={day(plan?.paid_at)} />
+      <StatCard label="Tổng đã thanh toán" value={paidRows?.error || totalPaid === null ? "—" : formatPlanAmount(totalPaid)} note={paidRows?.error ? "Không tải được" : paidRows?.data ? `${paidRows.data.length} giao dịch đã xác nhận` : undefined} />
     </section>
-    <Toast message={message ? grantMessages[message] : undefined} variant={message ? toastVariantForMessage(message) : "success"} />
-    {store.billing_owner_id && <section id="tang-thoi-gian" className="subscriptions-panel subscription-grant"><div className="subscriptions-panel-heading"><span className="subscriptions-panel-icon" aria-hidden="true"><SidebarIcon name="gift" /></span><div><h2>Tặng / gia hạn thời gian gói</h2><p>Dùng để bù ngày khi có sự cố, kéo dài dùng thử hoặc ghi nhận khách đã trả ngoài hệ thống. Không tính doanh thu; thời gian được cộng nối sau thời gian gói hiện có.</p></div></div>
-      {grantablePlans.length === 0 ? <p className="subscriptions-empty">Chưa có gói nào trong danh mục.</p> : !canManage ? <p className="subscriptions-empty">Chỉ nhân viên tài chính hoặc quản trị viên được tặng thời gian gói.</p> : <form className="subscription-grant-form" action={grantPlanTime}>
-        <input type="hidden" name="store_id" value={store.id} />
-        <label>Gói<select name="plan" required defaultValue={plan && grantablePlans.some((option) => option.code === plan.plan) ? plan.plan : grantablePlans[0].code}>{grantablePlans.map((option) => <option key={option.code} value={option.code}>{option.name}{option.status === "retired" ? " (ngừng bán)" : ""}</option>)}</select></label>
-        <label>Số ngày<input name="days" type="number" required min={1} max={365} step={1} defaultValue={30} /></label>
-        <label className="subscription-grant-reason">Lý do<input name="reason" required minLength={3} maxLength={500} placeholder="Ví dụ: Bù 7 ngày do lỗi đặt hàng ngày 01/12" /></label>
-        <button type="submit">Tặng thời gian</button>
-      </form>}
-    </section>}
-    <section className="subscriptions-panel"><div className="subscriptions-panel-heading"><span className="subscriptions-panel-icon" aria-hidden="true"><SidebarIcon name="history" /></span><div><h2>Lịch sử giao dịch gói</h2><p>Gồm mua mới, gia hạn và nâng cấp đã được ghi nhận.</p></div><Link href="/admin/plan-payments">Quản lý giao dịch →</Link></div>
-      {!store.billing_owner_id ? <p className="subscriptions-empty">Cửa hàng chưa liên kết chủ thanh toán.</p> : history?.error ? <p className="subscriptions-empty" role="alert">Không tải được lịch sử giao dịch.</p> : !history?.data?.length ? <p className="subscriptions-empty">Chưa có giao dịch gói.</p> : <div className="subscriptions-scroll"><table><thead><tr><th>Gói</th><th>Loại</th><th>Số tiền</th><th>Trạng thái</th><th>Ngày tạo</th><th>Ngày thanh toán</th><th>Hiệu lực</th><th>Mã giao dịch</th></tr></thead><tbody>{history.data.map((item) => {
-        const late = item.paid_at && item.upgrade_expires_at && Date.parse(item.paid_at) >= Date.parse(item.upgrade_expires_at);
-        return <tr key={item.id}><td className="subscriptions-plan-cell">{planName(item.plan)}</td><td><span className="subscription-type" data-kind={item.is_admin_grant ? "grant" : item.is_trial ? "trial" : item.upgrade_amount_vnd != null ? "upgrade" : "buy"}>{item.is_admin_grant ? "Admin tặng" : item.is_trial ? "Dùng thử" : item.upgrade_amount_vnd != null ? "Nâng cấp" : "Mua mới / gia hạn"}</span>{item.is_admin_grant && item.grant_reason && <small title={item.grant_reason}>{item.grant_reason}</small>}</td><td className="subscriptions-amount">{formatPlanAmount(item.received_amount_vnd ?? item.upgrade_amount_vnd ?? item.amount_vnd)}</td><td><span className="subscription-pill" data-tone={late ? "bad" : statusTones[item.status] ?? "muted"}>{late ? "Cần đối soát" : statuses[item.status] ?? item.status}</span></td><td>{date(item.created_at)}</td><td>{date(item.paid_at)}</td><td>{item.valid_from ? <>{date(item.valid_from)}<small>→ {date(item.valid_until)}</small></> : date(item.valid_until)}</td><td><code>{item.transfer_code}</code></td></tr>;
-      })}</tbody></table></div>}
-      {history && !history.error && (page > 1 || start + pageSize < (history.count ?? 0)) && <nav className="subscriptions-pagination" aria-label="Phân trang lịch sử"><p>Hiển thị {(start + 1).toLocaleString("vi-VN")}–{Math.min(start + pageSize, history.count ?? 0).toLocaleString("vi-VN")} trong {(history.count ?? 0).toLocaleString("vi-VN")} giao dịch</p><div>{page > 1 ? <Link href={`/admin/subscriptions/${store.id}?page=${page - 1}`} rel="prev">← Trước</Link> : <span aria-disabled="true">← Trước</span>}<span className="is-current" aria-current="page">Trang {page}</span>{start + pageSize < (history.count ?? 0) ? <Link href={`/admin/subscriptions/${store.id}?page=${page + 1}`} rel="next">Tiếp →</Link> : <span aria-disabled="true">Tiếp →</span>}</div></nav>}
+
+    <section className="ui-card"><div className="ui-card-head"><div><h2>Lịch sử giao dịch gói</h2><p>Gồm mua mới, gia hạn, nâng cấp, dùng thử và thời gian được tặng.</p></div><Link href="/admin/plan-payments">Xem mọi giao dịch</Link></div>
+      {!store.billing_owner_id ? <p className="ui-note">Cửa hàng chưa liên kết chủ thanh toán.</p>
+        : history?.error ? <p className="ui-alert ui-alert-danger" role="alert">Không tải được lịch sử giao dịch.</p>
+        : !history?.data?.length ? <p className="ui-note">Chưa có giao dịch gói.</p>
+        : <div className="ui-table-wrap al-wrap"><table className="ui-table">
+          <thead><tr><th scope="col">Gói</th><th scope="col">Loại</th><th scope="col" className="ui-num">Số tiền</th><th scope="col">Trạng thái</th><th scope="col">Ngày tạo</th><th scope="col">Ngày thanh toán</th><th scope="col">Hiệu lực</th><th scope="col">Mã giao dịch</th></tr></thead>
+          <tbody>{history.data.map((item) => {
+            const late = item.paid_at && item.upgrade_expires_at && Date.parse(item.paid_at) >= Date.parse(item.upgrade_expires_at);
+            return <tr key={item.id}>
+              <td><b>{planName(item.plan)}</b></td>
+              <td>{item.is_admin_grant ? "Admin tặng" : item.is_trial ? "Dùng thử" : item.upgrade_amount_vnd != null ? "Nâng cấp" : "Mua mới, gia hạn"}{item.is_admin_grant && item.grant_reason && <small className="al-reason" title={item.grant_reason}>{item.grant_reason}</small>}</td>
+              <td className="ui-num"><b>{formatPlanAmount(item.received_amount_vnd ?? item.upgrade_amount_vnd ?? item.amount_vnd)}</b></td>
+              <td><span className={`ui-badge${late ? " ui-badge-danger" : statusTones[item.status] ?? ""}`}>{late ? "Cần đối soát" : statuses[item.status] ?? item.status}</span></td>
+              <td className="al-nowrap">{date(item.created_at)}</td>
+              <td className="al-nowrap">{date(item.paid_at)}</td>
+              <td className="al-nowrap">{item.valid_from ? <>{day(item.valid_from)}<small>đến {day(item.valid_until)}</small></> : day(item.valid_until)}</td>
+              <td><span className="al-code">{item.transfer_code}</span></td>
+            </tr>;
+          })}</tbody>
+        </table></div>}
+      {history && !history.error && <Pager page={page} pages={Math.max(page, Math.ceil(historyTotal / pageSize))} total={historyTotal} unit="giao dịch" href={(next) => `/admin/subscriptions/${store.id}?page=${next}`} />}
     </section>
-    <p className="subscriptions-note"><span aria-hidden="true"><SidebarIcon name="info" /></span><span><strong>Chưa hỗ trợ:</strong> hủy, tạm dừng hoặc rút ngắn gói đang chạy. Tiền khách trả nhưng chưa kích hoạt được gói được xử lý tại <Link href="/admin/plan-payments#doi-soat">Thanh toán & giao dịch → Cần đối soát</Link>.</span></p>
+    <p className="ui-note"><b>Chưa hỗ trợ:</b> hủy, tạm dừng hoặc rút ngắn gói đang chạy. Tiền khách trả nhưng chưa kích hoạt được gói được xử lý tại <Link className="ui-link" href="/admin/plan-payments#doi-soat">Thanh toán gói, mục Cần đối soát</Link>.{store.billing_owner_id && !canManage && " Chỉ nhân viên tài chính hoặc quản trị viên được tặng thời gian gói."}</p>
   </main>;
 }
