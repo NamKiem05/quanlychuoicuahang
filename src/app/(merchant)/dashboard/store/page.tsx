@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import StoreLocationPicker from "./location-picker";
-import { updateStoreOrderAcceptance, updateStoreOrderHours, updateStorePreparation, updateStoreProfile } from "../actions";
+import { updateStoreOrderHours, updateStorePreparation, updateStoreProfile } from "../actions";
 import { dashboardMessages, getStoreMode, requireDashboardPage } from "../data";
 import CopyStoreLink from "../copy-store-link";
 import Toast from "@/components/ui/toast";
@@ -16,7 +16,6 @@ import type { OrderHours } from "@/lib/store-order-hours";
 import OrderHoursEditor from "./order-hours-editor";
 import DescriptionField from "./description-field";
 import "./order-hours.css";
-import "../order-acceptance-switch.css";
 import "./store-settings.css";
 
 export const metadata: Metadata = { title: "Cửa hàng | Quản lý cửa hàng" };
@@ -206,26 +205,6 @@ export default async function MerchantStorePage({ searchParams }: { searchParams
         </div>
 
         <aside className="shop-side">
-          {/* Online ordering */}
-          <section className="shop-card">
-            <div className="shop-card-heading">
-              <div>
-                <h2>Nhận đơn trực tuyến</h2>
-                <p>{store.accepts_orders ? "Khách đặt được món trong giờ nhận đơn." : "Khách vẫn xem được thực đơn nhưng chưa đặt được món."}</p>
-              </div>
-              {owner ? (
-                <form action={updateStoreOrderAcceptance}>
-                  <input type="hidden" name="accepts_orders" value={store.accepts_orders ? "false" : "true"} />
-                  <button type="submit" role="switch" aria-checked={store.accepts_orders} aria-label="Nhận đơn trực tuyến" className="merchant-order-acceptance-switch" />
-                </form>
-              ) : <span className={`shop-badge is-${store.accepts_orders ? "good" : "muted"}`}>{store.accepts_orders ? "Đang bật" : "Đang tắt"}</span>}
-            </div>
-            {planAllowsOrders === false && (
-              <p className="shop-alert">Cửa hàng chưa có gói dịch vụ còn hiệu lực nên chưa nhận được đơn, kể cả khi công tắc đang bật. {owner && <Link href="/merchant-plan">Chọn gói hoặc dùng thử →</Link>}</p>
-            )}
-            {!owner && <p className="shop-muted">Chỉ chủ cửa hàng mới thay đổi được trạng thái này.</p>}
-          </section>
-
           {/* Related settings */}
           <section className="shop-card">
             <div className="shop-card-heading"><div><h2>Thiết lập liên quan</h2><p>Các phần khách sẽ gặp khi đặt món.</p></div></div>

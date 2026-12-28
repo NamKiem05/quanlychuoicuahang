@@ -473,30 +473,6 @@ export async function saveStoreAppearance(formData: FormData) {
     : "/dashboard/appearance?message=store-appearance-saved");
 }
 
-export async function updateStoreOrderAcceptance(formData: FormData) {
-  const { supabase, userId } = await getSessionUser(formData);
-  const activeMembership = await getActiveMembership(supabase, userId);
-  const membership = activeMembership?.role === "owner" ? activeMembership : null;
-
-  if (!membership) redirect("/dashboard/store?message=owner-required");
-
-  const requestedValue = formText(formData, "accepts_orders");
-  if (!["true", "false"].includes(requestedValue)) {
-    redirect("/dashboard/store?message=invalid-store-order-setting");
-  }
-
-  const acceptsOrders = requestedValue === "true";
-  const { data, error } = await supabase
-    .from("stores")
-    .update({ accepts_orders: acceptsOrders })
-    .eq("id", membership.store_id)
-    .select("id")
-    .maybeSingle();
-
-  if (error || !data) redirect("/dashboard/store?message=store-order-setting-failed");
-  redirect(acceptsOrders ? "/dashboard/store?message=store-orders-enabled" : "/dashboard/store?message=store-orders-paused");
-}
-
 /** One of the three switches on the dashboard home. The store comes from the session; expectedStoreId only guards a stale tab. */
 export async function setStoreChannel(expectedStoreId: string, channel: StoreChannel, enabled: boolean): Promise<{ ok: true } | { ok: false; message: string }> {
   if (!storeChannels.includes(channel) || typeof enabled !== "boolean") return { ok: false, message: "Yêu cầu không hợp lệ. Hãy tải lại trang." };
@@ -1551,16 +1527,6 @@ function formTableId(formData: FormData) {
   const id = formText(formData, "table_id");
   if (!uuidPattern.test(id)) redirect(`${tablesPath}?message=table-invalid`);
   return id;
-}
-
-export async function updateDineInEnabled(formData: FormData) {
-  const { supabase, storeId } = await getTableOwnerStore(formData);
-  const value = formText(formData, "dine_in_enabled");
-  if (!["true", "false"].includes(value)) redirect(`${tablesPath}?message=dine-in-failed`);
-  const { error } = await supabase.rpc("store_set_dine_in_enabled", { p_store_id: storeId, p_enabled: value === "true" });
-  if (error) redirect(`${tablesPath}?message=dine-in-failed`);
-  revalidatePath(tablesPath);
-  redirect(`${tablesPath}?message=${value === "true" ? "dine-in-enabled" : "dine-in-disabled"}`);
 }
 
 /** Creates a table (no table_id) or updates one. */

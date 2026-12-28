@@ -34,7 +34,7 @@ export default function StoreChannels({ storeId, state, owner }: { storeId: stri
   }
 
   return (
-    <section className="mo-channels" aria-label="Kênh nhận đơn" aria-busy={pending}>
+    <section className="mo-channels" id="order-channels" aria-label="Kênh nhận đơn" aria-busy={pending}>
       {channels.map(({ key, title, on, off }) => (
         <div key={key} className="mo-channel" data-on={shown[key]}>
           <div><h2 id={`channel-${key}`}>{title}</h2><p id={`channel-${key}-note`}>{shown[key] ? on : off}</p></div>

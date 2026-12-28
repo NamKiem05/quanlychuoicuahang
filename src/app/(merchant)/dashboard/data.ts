@@ -136,9 +136,6 @@ export { reviewReportReasons } from "@/lib/review-reports";
 
 export const dashboardMessages: Record<string, string> = {
   "store-changed": "Cửa hàng đang làm việc đã thay đổi. Hãy kiểm tra lại thông tin trước khi thực hiện thao tác.",
-  "dine-in-enabled": "Đã bật gọi món tại bàn. Khách quét mã QR trên bàn là gọi được món.",
-  "dine-in-disabled": "Đã tạm dừng gọi món tại bàn. Mã QR vẫn giữ nguyên, khách quét sẽ thấy thông báo tạm dừng.",
-  "dine-in-failed": "Chưa đổi được cài đặt gọi món tại bàn. Hãy thử lại.",
   "table-saved": "Đã lưu bàn.",
   "table-invalid": "Tên bàn cần từ 1 đến 40 ký tự, khu vực tối đa 40 ký tự và thứ tự từ 0 đến 9999.",
   "table-name-taken": "Cửa hàng đã có bàn trùng tên. Hãy đặt tên khác.",
@@ -176,10 +173,6 @@ export const dashboardMessages: Record<string, string> = {
   "invalid-store-zalo": "Zalo chưa hợp lệ. Hãy nhập số điện thoại dùng Zalo hoặc link zalo.me.",
   "invalid-store-facebook": "Facebook chưa hợp lệ. Hãy dán link trang Facebook của quán, ví dụ facebook.com/tenquan.",
   "appearance-migration-required": "Cần chạy migration 017 và 018 trong Supabase trước khi tùy chỉnh giao diện cửa hàng.",
-  "invalid-store-order-setting": "Trạng thái nhận đơn không hợp lệ.",
-  "store-order-setting-failed": "Chưa thay đổi được trạng thái nhận đơn. Hãy tải lại trang rồi thử lại.",
-  "store-orders-enabled": "Cửa hàng đã mở nhận đơn trở lại.",
-  "store-orders-paused": "Cửa hàng đã tạm ngưng nhận đơn.",
   "invalid-store-order-hours": "Giờ mở và giờ đóng phải hợp lệ và khác nhau.",
   "store-order-hours-failed": "Chưa lưu được lịch nhận đơn. Vui lòng thử lại.",
   "store-order-hours-updated": "Đã lưu lịch nhận đơn.",

@@ -50,7 +50,7 @@ export default function OrderHoursEditor({ hours }: { hours: OrderHours | null }
       <p className="dashboard-help">
         {enabled
           ? "Ngoài các khung giờ này, khách xem được thực đơn nhưng không đặt được món. Quán nghỉ trưa thì thêm khung giờ thứ hai."
-          : "Đang tắt: quán nhận đơn cả ngày (vẫn có thể tạm ngưng bằng công tắc nhận đơn)."}
+          : "Đang tắt: quán nhận đơn cả ngày (vẫn có thể tạm ngưng bằng công tắc Nhận đơn online ở trang Tổng quan)."}
       </p>
       {/* Shown only while the schedule is on; the entered days stay in state if it is switched off and on again. */}
       {enabled && <fieldset className="order-hours-week">

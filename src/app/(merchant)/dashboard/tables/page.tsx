@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import { getAppOrigin, tableOrderUrl } from "@/lib/app-origin";
-import { deleteStoreTable, rotateStoreTableQr, saveStoreTable, updateDineInEnabled } from "../actions";
+import { deleteStoreTable, rotateStoreTableQr, saveStoreTable } from "../actions";
 import { dashboardMessages, getStoreMode, requireDashboardPage } from "../data";
 import AddTableDialog, { EditTableDialog } from "./add-table-dialog";
 import TableQr, { ConfirmButton } from "./table-qr";
@@ -15,7 +15,8 @@ export const metadata: Metadata = { title: "Bàn & mã QR | Quản lý cửa hà
 type StoreTable = { id: string; name: string; area: string; qr_token: string; is_active: boolean; sort_order: number };
 
 /*
- * Dine-in setup for a food store: the switch, the list of tables and their QR codes. Everyone in the
+ * Dine-in setup for a food store: the list of tables and their QR codes. Table ordering is
+ * switched on and off on the overview page. Everyone in the
  * store sees and prints the codes; only the owner changes them (checked again by the database).
  */
 export default async function StoreTablesPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
@@ -24,20 +25,17 @@ export default async function StoreTablesPage({ searchParams }: { searchParams: 
   const mode = await getStoreMode(store.id);
   if (mode !== "food") redirect("/dashboard");
 
-  const [setting, tablesResult, origin] = await Promise.all([
-    supabase.from("stores").select("dine_in_enabled").eq("id", store.id).maybeSingle(),
+  const [tablesResult, origin] = await Promise.all([
     supabase.from("store_tables").select("id, name, area, qr_token, is_active, sort_order").eq("store_id", store.id).order("sort_order").order("name"),
     getAppOrigin(),
   ]);
   const owner = membership.role === "owner";
   const message = query.message ? dashboardMessages[query.message] : undefined;
-  const loadError = setting.error ?? tablesResult.error;
+  const loadError = tablesResult.error;
   // Missing column / table (migration not run) versus any other failure (permissions, network).
   const migrationMissing = Boolean(loadError && ["42703", "42P01", "PGRST204", "PGRST205"].includes(loadError.code));
-  const enabled = setting.data?.dine_in_enabled === true;
   const tables = (tablesResult.data ?? []) as StoreTable[];
   const nextSortOrder = tables.reduce((highest, table) => Math.max(highest, table.sort_order), 0) + 1;
-  const activeCount = tables.filter((table) => table.is_active).length;
 
   return (
     <main className="admin-content tables-page">
@@ -50,19 +48,6 @@ export default async function StoreTablesPage({ searchParams }: { searchParams: 
           ? "Chưa tải được dữ liệu bàn. Hãy chạy các migration 202612020001, 202612020002 và 202612020003 (gọi món tại bàn) rồi tải lại trang."
           : "Chưa tải được dữ liệu bàn. Hãy tải lại trang; nếu vẫn lỗi, hãy liên hệ hỗ trợ."}</p>
       ) : <>
-        <section className="tables-switch" data-enabled={enabled}>
-          <div>
-            <span className="tables-switch-state">{enabled ? "Đang nhận gọi món tại bàn" : "Đang tạm dừng"}</span>
-            <p>{enabled
-              ? `${activeCount} bàn đang mở. Đơn gọi tại bàn vào mục Đơn hàng và cần được xác nhận trước khi làm món.`
-              : "Khách quét mã sẽ thấy thông báo quán tạm dừng gọi món tại bàn. Mã QR đã in vẫn dùng lại được khi bạn bật lại."}</p>
-          </div>
-          {owner && <form action={updateDineInEnabled}>
-            <input type="hidden" name="dine_in_enabled" value={enabled ? "false" : "true"} />
-            <button className={enabled ? "tables-button" : "tables-button tables-button-primary"} type="submit">{enabled ? "Tạm dừng" : "Bật gọi món tại bàn"}</button>
-          </form>}
-        </section>
-
         <section className="tables-card">
           <div className="tables-list-heading">
             <h2>Danh sách bàn <small>{tables.length} bàn</small></h2>

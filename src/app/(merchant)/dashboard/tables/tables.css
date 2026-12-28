@@ -26,27 +26,6 @@
 .table-tile-actions .tables-link { display: inline-flex; align-items: center; min-height: 32px; }
 .tables-link.is-danger { color: #b3402c; }
 
-/* Switch */
-.tables-switch {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 20px;
-  margin-top: 18px;
-  padding: 18px 20px;
-  border: 1px solid #f1dcb4;
-  border-radius: 8px;
-  background: #fffaf0;
-}
-.tables-switch[data-enabled="true"] { border-color: #bfe3cf; background: #f0faf4; }
-.tables-switch > div { flex: 1 1 320px; }
-.tables-switch p { margin: 6px 0 0; color: var(--tables-muted); font-size: 14px; line-height: 1.55; }
-.tables-switch-state { display: inline-flex; align-items: center; gap: 8px; color: #8a5a10; font-size: 15px; font-weight: 750; }
-.tables-switch-state::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #e0a43a; }
-.tables-switch[data-enabled="true"] .tables-switch-state { color: #0b6a40; }
-.tables-switch[data-enabled="true"] .tables-switch-state::before { background: #12a05e; box-shadow: 0 0 0 4px #12a05e26; }
-
 /* Cards and forms */
 .tables-card { margin-top: 18px; padding: 20px; border: 1px solid var(--tables-line); border-radius: 8px; background: #fff; }
 .tables-card h2 { margin: 0 0 14px; color: var(--ui-heading); font-size: var(--ui-h2); font-weight: 700; }
