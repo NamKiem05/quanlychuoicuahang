@@ -10,7 +10,7 @@ export const OPERATIONS_CACHE_SECONDS = 30;
 let client: ReturnType<typeof createClient> | null = null;
 
 /** Anonymous and cookie-free: the settings row is public (RLS lets anon read it) and the same for everyone. */
-function anonymousClient() {
+export function anonymousClient() {
   const { url, publishableKey } = getSupabaseEnv();
   client ??= createClient(url, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },

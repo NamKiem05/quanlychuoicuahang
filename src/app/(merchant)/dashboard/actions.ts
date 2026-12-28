@@ -18,6 +18,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { getMerchantPlanStatus, requireMerchantFeature } from "@/lib/merchant-billing";
 import { requireMerchantAccount } from "@/lib/platform-account";
+import { refreshStorefront } from "@/lib/storefront-cache";
 import { allowedStoreCategoryIds } from "@/lib/mvp-store-categories";
 import { normalizeFacebook, normalizeZalo } from "@/lib/store-social";
 import { isReservedStoreSlug } from "@/lib/reserved-store-slugs";
@@ -298,6 +299,7 @@ export async function updateStoreLocation(formData: FormData) {
   const membership = activeMembership?.role === "owner" ? activeMembership : null;
 
   if (!membership) redirect("/dashboard/store?message=owner-required");
+  refreshStorefront(membership.store_id);
 
   const latitudeText = formText(formData, "latitude");
   const longitudeText = formText(formData, "longitude");
@@ -324,6 +326,7 @@ export async function updateStoreProfile(formData: FormData) {
   const membership = activeMembership?.role === "owner" ? activeMembership : null;
 
   if (!membership) redirect("/dashboard/store?message=owner-required");
+  refreshStorefront(membership.store_id);
 
   const name = formText(formData, "name");
   const slug = slugify(formText(formData, "slug"));
@@ -383,6 +386,7 @@ export async function saveStoreAppearance(formData: FormData) {
   const membership = activeMembership?.role === "owner" ? activeMembership : null;
 
   if (!membership) redirect("/dashboard/store?message=owner-required");
+  refreshStorefront(membership.store_id);
   await requireMerchantFeature(supabase, membership.store_id, "appearance");
 
   const rawLogoUrl = formText(formData, "logo_url");
@@ -481,6 +485,7 @@ export async function setStoreChannel(expectedStoreId: string, channel: StoreCha
   if (membership?.role !== "owner") return { ok: false, message: "Chỉ chủ cửa hàng mới thay đổi được công tắc này." };
   const storeId = membership.store_id;
   if (storeId !== expectedStoreId) return { ok: false, message: "Cửa hàng đang làm việc đã thay đổi. Hãy tải lại trang." };
+  refreshStorefront(storeId);
 
   let failed: boolean;
   if (channel === "online") {
@@ -514,6 +519,7 @@ export async function updateStoreOrderHours(formData: FormData) {
   const { supabase, membership, store } = await getMerchantContext();
   if (!store || membership?.role !== "owner") redirect("/dashboard/store?message=owner-required");
   requireExpectedStore(formData, store.id);
+  refreshStorefront(store.id);
 
   // Each open day posts up to MAX_ORDER_WINDOWS windows as opens_<day>_<n> / closes_<day>_<n>.
   let hours: (OrderWindow[] | null)[] | null = null;
@@ -550,6 +556,7 @@ export async function updateStorePaymentSettings(formData: FormData) {
   const membership = activeMembership?.role === "owner" ? activeMembership : null;
 
   if (!membership) redirect("/dashboard/payment?message=payment-owner-required");
+  refreshStorefront(membership.store_id);
 
   const bankCode = formText(formData, "bank_code").toUpperCase();
   const accountNumber = formText(formData, "account_number");
@@ -595,6 +602,7 @@ export async function createSePayWebhookKey(expectedStoreId: string) {
   const membership = activeMembership?.role === "owner" ? activeMembership : null;
 
   if (!membership) return { ok: false as const, message: "Chỉ chủ cửa hàng mới có thể thiết lập." };
+  refreshStorefront(membership.store_id);
   if (membership.store_id !== expectedStoreId) return { ok: false as const, message: "Cửa hàng đang làm việc đã thay đổi. Hãy tải lại trang." };
 
   const { data: paymentSettings } = await supabase
@@ -623,6 +631,7 @@ export async function updateStoreDeliverySettings(formData: FormData) {
   const membership = activeMembership?.role === "owner" ? activeMembership : null;
 
   if (!membership) redirect("/dashboard/shipping?message=owner-required");
+  refreshStorefront(membership.store_id);
 
   const enabled = formData.get("delivery_enabled") === "on";
   const pickupEnabled = formData.get("pickup_enabled") === "on";
@@ -675,6 +684,7 @@ export async function saveCategory(
 ): Promise<string | null> {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
+  refreshStorefront(storeId);
   const name = formText(formData, "name");
   const slug = slugify(name);
   if (!name || !slug || name.length > 100) return "Hãy nhập tên danh mục hợp lệ.";
@@ -712,6 +722,7 @@ export async function saveCategory(
 export async function deleteCategory(categoryId: string, _previous: string | null, formData: FormData): Promise<string | null> {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
+  refreshStorefront(storeId);
   const { data, error } = await supabase.from("categories").delete()
     .eq("store_id", storeId).eq("id", categoryId).select().maybeSingle();
 
@@ -873,6 +884,7 @@ function parseOptionLines(text: string) {
 export async function createProduct(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
+  refreshStorefront(storeId);
   const name = formText(formData, "name");
   const priceVnd = Number(formText(formData, "price_vnd"));
   const categoryId = formText(formData, "category_id");
@@ -964,6 +976,7 @@ export async function createProduct(formData: FormData) {
 export async function updateProduct(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
+  refreshStorefront(storeId);
   const productId = formText(formData, "product_id");
   const name = formText(formData, "name");
   const priceVnd = Number(formText(formData, "price_vnd"));
@@ -1035,7 +1048,7 @@ export async function updateProduct(formData: FormData) {
 
 export async function saveProductOptionGroup(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
-  await getManagedStoreId(supabase, userId);
+  refreshStorefront(await getManagedStoreId(supabase, userId));
   const productId = formText(formData, "product_id");
   const groupId = formText(formData, "group_id");
   const name = formText(formData, "group_name");
@@ -1070,7 +1083,7 @@ export async function saveProductOptionGroup(formData: FormData) {
 
 export async function deleteProductOptionGroup(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
-  await getManagedStoreId(supabase, userId);
+  refreshStorefront(await getManagedStoreId(supabase, userId));
   const groupId = formText(formData, "group_id");
   const productId = formText(formData, "product_id");
   if (!/^[0-9a-f-]{36}$/i.test(groupId)) redirect(menuRedirect("product-options-delete-failed", productId));
@@ -1084,6 +1097,7 @@ export async function deleteProductOptionGroup(formData: FormData) {
 export async function setProductVisibility(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
+  refreshStorefront(storeId);
   const productId = formText(formData, "product_id");
   const status = formText(formData, "status");
 
@@ -1107,6 +1121,7 @@ export async function setProductVisibility(formData: FormData) {
 export async function deleteProduct(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
+  refreshStorefront(storeId);
   const productId = formText(formData, "product_id");
 
   if (!/^[0-9a-f-]{36}$/i.test(productId)) redirect("/dashboard/menu?message=product-delete-failed");
@@ -1144,6 +1159,7 @@ const maxBulkProducts = 200;
 export async function bulkUpdateProducts(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
+  refreshStorefront(storeId);
   const action = formText(formData, "bulk_action");
   const ids = [...new Set(formData.getAll("product_id").map(String))];
   if (!["show", "hide", "move", "delete"].includes(action) || !ids.length || ids.length > maxBulkProducts
@@ -1188,6 +1204,7 @@ export async function bulkUpdateProducts(formData: FormData) {
 export async function saveMenuOrder(formData: FormData) {
   const { supabase, userId } = await getSessionUser(formData);
   const storeId = await getManagedStoreId(supabase, userId);
+  refreshStorefront(storeId);
   const categoryIds = formData.getAll("category_id").map(String);
   const productIds = formData.getAll("product_id").map(String);
   if (categoryIds.length > 500 || productIds.length > 3000 || !categoryIds.length && !productIds.length
@@ -1374,7 +1391,7 @@ function reviewsUrl(formData: FormData, message: string, reviewId: string) {
 export async function replyToReview(formData: FormData) {
   requireFeature("reviews");
   const { supabase, userId } = await getSessionUser(formData);
-  await getManagedStoreId(supabase, userId);
+  refreshStorefront(await getManagedStoreId(supabase, userId));
   const reviewId = formText(formData, "review_id");
   const reply = formText(formData, "intent") === "remove" ? "" : formText(formData, "reply");
   if (!reviewId || reply.length > 1000) redirect(reviewsUrl(formData, "review-reply-failed", reviewId));
@@ -1607,7 +1624,8 @@ export async function updateKitchenOrderStatus(formData: FormData) {
  * the dish belongs to a store where the member works the kitchen or the menu.
  */
 export async function setDishSoldOut(formData: FormData) {
-  const { supabase } = await getSessionUser(formData);
+  const { supabase, userId } = await getSessionUser(formData);
+  refreshStorefront(await getManagedStoreId(supabase, userId));
   // Used from the kitchen screen and from the Menu page's dish menu; only these two pages are returned to.
   const back = formText(formData, "return_to") === "menu" ? "/dashboard/menu" : kitchenPath;
   const productId = formText(formData, "product_id");

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { recordAdminActivity } from "@/lib/admin/activity-log";
+import { refreshAllStorefronts } from "@/lib/storefront-cache";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,6 +16,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function grantPlanTime(formData: FormData) {
   const supabase = await createClient();
   await requirePlatformPermission(supabase, "billing.manage");
+  refreshAllStorefronts();
   const storeId = String(formData.get("store_id") ?? "");
   if (!uuid.test(storeId)) redirect("/admin/subscriptions");
   const path = `/admin/subscriptions/${storeId}`;

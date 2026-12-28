@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getMerchantContext } from "@/app/(merchant)/dashboard/data";
 import { readDimensions } from "@/lib/shipping/packaging";
 import { requireExpectedStore } from "@/lib/active-store";
+import { refreshStorefront } from "@/lib/storefront-cache";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function context(form: FormData) {
   const ctx = await getMerchantContext();
@@ -14,6 +15,7 @@ async function context(form: FormData) {
   if (!uuid.test(product)) redirect("/dashboard/menu");
   const found = await ctx.supabase.from("products").select("id").eq("store_id", ctx.store.id).eq("id", product).maybeSingle();
   if (found.error || !found.data) redirect("/dashboard/menu");
+  refreshStorefront(ctx.store.id);
   return { ...ctx, store: ctx.store, product };
 }
 function number(form: FormData, name: string, max: number) {

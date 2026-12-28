@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { recordAdminActivity } from "@/lib/admin/activity-log";
+import { refreshAllStorefronts } from "@/lib/storefront-cache";
 
 /*
  * Reconciliation of plan payments (money received without a plan in force). The database functions
@@ -28,6 +29,7 @@ function done(message: string): never {
 export async function activatePlanPayment(formData: FormData) {
   const supabase = await createClient();
   await requirePlatformPermission(supabase, "billing.manage");
+  refreshAllStorefronts();
   const paymentId = String(formData.get("payment_id") ?? "");
   const note = readNote(formData);
   if (!uuid.test(paymentId) || !note) redirect(`${path}?message=review-invalid#doi-soat`);
@@ -45,6 +47,7 @@ export async function activatePlanPayment(formData: FormData) {
 export async function resolvePlanMoney(formData: FormData) {
   const supabase = await createClient();
   await requirePlatformPermission(supabase, "billing.manage");
+  refreshAllStorefronts();
   const kind = String(formData.get("kind") ?? "");
   const ref = String(formData.get("ref") ?? "").trim();
   const action = String(formData.get("action") ?? "");

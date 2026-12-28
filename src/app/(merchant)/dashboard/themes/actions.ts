@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { readThemeManifest, themeIdPattern } from "@/lib/theme-studio";
 import { getMerchantContext } from "../data";
 import { themePermissionLabels } from "@/lib/store-theme-menu";
+import { refreshStorefront } from "@/lib/storefront-cache";
 
 export async function saveThemeStaffPermissions(form:FormData){
   requireFeature("themeStudio");
@@ -39,6 +40,7 @@ export async function manageStoreTheme(form: FormData) {
   const { supabase, store, membership } = await getMerchantContext();
   if (!store || !membership) redirect("/dashboard");
   const shop = store.id;
+  refreshStorefront(shop);
   const theme = String(form.get("theme") ?? "");
   if (!themeIdPattern.test(theme) || form.get("store") !== shop) back("invalid");
   const operation = form.get("operation");

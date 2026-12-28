@@ -9,6 +9,7 @@ import {
 } from "@/lib/menu-import";
 import { menuReaderConfigured, readMenuPhotos } from "@/lib/ai/menu-reader";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { refreshStorefront } from "@/lib/storefront-cache";
 
 export type ReadPhotosResult =
   | { ok: true; isMenu: boolean; dishes: ImportedDish[]; used: number; limit: number }
@@ -97,6 +98,7 @@ export async function readMenuPhotosAction(form: FormData): Promise<ReadPhotosRe
 export async function saveImportedDishes(form: FormData): Promise<string> {
   const manager = await menuManager(form);
   if (!manager) return "Chỉ chủ quán và quản lý của quán ăn mới thêm được món.";
+  refreshStorefront(manager.storeId);
   const dishes = readReviewedDishes(String(form.get("dishes") ?? ""));
   if (dishes === "empty") return "Hãy chọn ít nhất một món để thêm.";
   if (dishes === "price") return "Mỗi món được chọn cần có giá (và giá cho từng kích cỡ).";

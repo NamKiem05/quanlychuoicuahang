@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { authCookieOptions, getSupabaseEnv, hasSupabaseEnv, sessionCookieSettings } from "./env";
 import { recoveryHeaders } from "@/lib/auth/recovery-headers";
 import { twoFactorPath } from "@/lib/auth/two-factor";
-import { readPlatformOperations } from "@/lib/platform-operations-state";
+import { anonymousClient, readPlatformOperations } from "@/lib/platform-operations-state";
+import { storeSlugCache } from "@/lib/storefront-cache";
 import { limitByRequest, limitSignedInWrite } from "@/lib/security/request-guard";
 
 export function getRequestHostname(request: NextRequest) {
@@ -53,6 +54,18 @@ function storeSubdomainRedirect(request: NextRequest) {
   return NextResponse.redirect(destination, { status: 307, headers: { "Cache-Control": "no-store" } });
 }
 
+async function loadActiveSlug(slug: string) {
+  const { data, error } = await anonymousClient()
+    .from("stores")
+    .select("slug")
+    .eq("slug", slug)
+    .eq("status", "active")
+    .abortSignal(AbortSignal.timeout(2500))
+    .maybeSingle();
+  if (error) throw error;
+  return data ? slug : null;
+}
+
 export async function resolveStoreSlug(request: NextRequest, supabase: Awaited<ReturnType<typeof createServerClient>>) {
   const hostname = getRequestHostname(request);
   if (!hostname || hostname === "localhost" || hostname.includes(":")) return null;
@@ -63,13 +76,8 @@ export async function resolveStoreSlug(request: NextRequest, supabase: Awaited<R
   if (platformDomain && hostname.endsWith(`.${platformDomain}`)) {
     const slug = storeSubdomainSlug(hostname);
     if (!slug) return null;
-    const { data: store } = await supabase
-      .from("stores")
-      .select("slug")
-      .eq("slug", slug)
-      .eq("status", "active")
-      .maybeSingle();
-    return store?.slug ?? null;
+    // Without an answer from the database, go on to the store page: it checks the store itself and offers to try again.
+    return storeSlugCache().read(slug, () => loadActiveSlug(slug)).catch(() => slug);
   }
 
   const { data, error } = await supabase.rpc("resolve_custom_store_hostname", {

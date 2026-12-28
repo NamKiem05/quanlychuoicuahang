@@ -3,6 +3,7 @@ import { requireFeature } from "@/lib/mvp-features";
 import { revalidatePath } from "next/cache";
 import { getMerchantContext } from "../data";
 import { requireExpectedStore } from "@/lib/active-store";
+import { refreshStorefront } from "@/lib/storefront-cache";
 
 type Result = { ok: boolean; message: string };
 export async function adjustStock(form: FormData): Promise<Result> {
@@ -10,6 +11,7 @@ export async function adjustStock(form: FormData): Promise<Result> {
   const ctx = await getMerchantContext();
   if (!ctx.store) return { ok:false, message:"Không tìm thấy cửa hàng." };
   requireExpectedStore(form, ctx.store.id);
+  refreshStorefront(ctx.store.id);
   const product = String(form.get("product_id") || ""), variant = String(form.get("variant_id") || "");
   const expected = String(form.get("expected_stock") || ""), next = String(form.get("stock") || ""), reason = String(form.get("reason") || "").trim();
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { resolveCname, resolveTxt } from "node:dns/promises";
 import { recordAdminActivity } from "@/lib/admin/activity-log";
+import { refreshAllStorefronts } from "@/lib/storefront-cache";
 
 function storeListRedirect(formData: FormData, message: string) {
   const params = new URLSearchParams({ message });
@@ -21,6 +22,7 @@ function storeListRedirect(formData: FormData, message: string) {
 export async function updateStoreStatus(formData: FormData) {
   const supabase = await createClient();
   await requirePlatformPermission(supabase, "stores.manage");
+  refreshAllStorefronts();
 
   const storeId = String(formData.get("store_id") ?? "").trim();
   const status = String(formData.get("status") ?? "").trim();
@@ -44,6 +46,7 @@ export async function updateStoreStatus(formData: FormData) {
 export async function updateAdminStoreProfile(formData: FormData) {
   const supabase = await createClient();
   await requirePlatformPermission(supabase, "stores.manage");
+  refreshAllStorefronts();
   const id = String(formData.get("store_id") ?? "");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) redirect("/admin/stores");
   const name = String(formData.get("name") ?? "").trim();
@@ -64,6 +67,7 @@ export async function deleteAdminStore(formData: FormData) {
   const supabase = await createClient();
   const { data: isAdmin } = await supabase.rpc("is_platform_admin");
   if (isAdmin !== true) redirect("/admin");
+  refreshAllStorefronts();
   const id = String(formData.get("store_id") ?? "");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) redirect("/admin/stores");
   const { error } = await supabase.rpc("admin_delete_empty_store", { requested_store_id: id, confirmation_name: String(formData.get("confirmation_name") ?? "") });
@@ -84,6 +88,7 @@ export async function updateAdminReviewStatus(formData: FormData) {
   requireFeature("reviews");
   const supabase = await createClient();
   await requirePlatformPermission(supabase, "content.manage");
+  refreshAllStorefronts();
 
   const reviewId = String(formData.get("review_id") ?? "").trim();
   const decision = String(formData.get("decision") ?? "").trim();
