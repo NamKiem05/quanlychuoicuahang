@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { setStoreChannel } from "./actions";
-import type { StoreChannel } from "@/lib/store-channels";
+import { channelNeedsPlan, type StoreChannel } from "@/lib/store-channels";
 import "./order-acceptance-switch.css";
 
 export type StoreChannelState = Record<StoreChannel, boolean>;
@@ -13,8 +14,12 @@ const channels: { key: StoreChannel; title: string; on: string; off: string }[] 
   { key: "app", title: "Hiển thị trên app", on: "Khách thấy quán khi tìm quán, tìm món trên app.", off: "Quán không có trong danh sách của app. Website vẫn mở." },
 ];
 
-/** The three switches at the top of the dashboard home; only the owner can change them. */
-export default function StoreChannels({ storeId, state, owner }: { storeId: string; state: StoreChannelState; owner: boolean }) {
+/**
+ * The three switches at the top of the dashboard home; only the owner can change them. needsPlan: the store
+ * has no running service plan, so the database refuses every order. The two order switches then show off and
+ * locked; the saved choice stays and counts again once there is a plan.
+ */
+export default function StoreChannels({ storeId, state, owner, needsPlan }: { storeId: string; state: StoreChannelState; owner: boolean; needsPlan: boolean }) {
   const [shown, setShown] = useOptimistic(state);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
@@ -35,15 +40,23 @@ export default function StoreChannels({ storeId, state, owner }: { storeId: stri
 
   return (
     <section className="ui-card mo-channels" id="order-channels" aria-label="Kênh nhận đơn" aria-busy={pending}>
-      {channels.map(({ key, title, on, off }) => (
-        <div key={key} className="mo-channel" data-on={shown[key]}>
-          <div><h2 id={`channel-${key}`}>{title}</h2><p id={`channel-${key}-note`}>{shown[key] ? on : off}</p></div>
-          {owner ? (
-            <button type="button" role="switch" className="merchant-order-acceptance-switch" aria-checked={shown[key]} disabled={pending}
-              aria-labelledby={`channel-${key}`} aria-describedby={`channel-${key}-note`} onClick={() => toggle(key)} />
-          ) : <b className="mo-channel-state">{shown[key] ? "Đang bật" : "Đang tắt"}</b>}
-        </div>
-      ))}
+      {channels.map(({ key, title, on, off }) => {
+        const locked = needsPlan && channelNeedsPlan(key);
+        const active = shown[key] && !locked;
+        return (
+          <div key={key} className="mo-channel" data-on={active}>
+            <div>
+              <h2 id={`channel-${key}`}>{title}</h2>
+              <p id={`channel-${key}-note`}>{locked ? "Cần gói dịch vụ để nhận đơn." : active ? on : off}</p>
+              {locked && owner && <Link className="ui-link" href="/merchant-plan" aria-label={`Chọn gói để bật ${title.toLowerCase()}`}>Chọn gói</Link>}
+            </div>
+            {owner ? (
+              <button type="button" role="switch" className="merchant-order-acceptance-switch" aria-checked={active} disabled={pending || locked} data-locked={locked || undefined}
+                aria-labelledby={`channel-${key}`} aria-describedby={`channel-${key}-note`} onClick={() => toggle(key)} />
+            ) : <b className="mo-channel-state">{active ? "Đang bật" : "Đang tắt"}</b>}
+          </div>
+        );
+      })}
       {error && <p className="mo-channels-error" role="alert">{error}</p>}
     </section>
   );

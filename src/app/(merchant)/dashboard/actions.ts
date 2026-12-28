@@ -1,6 +1,6 @@
 "use server";
 
-import { storeChannels, type StoreChannel } from "@/lib/store-channels";
+import { channelNeedsPlan, storeChannels, type StoreChannel } from "@/lib/store-channels";
 import { recordSecurityEvent } from "@/lib/security/events";
 import { parseDimensions, readDimensions } from "@/lib/shipping/packaging";
 
@@ -502,6 +502,11 @@ export async function setStoreChannel(expectedStoreId: string, channel: StoreCha
   if (membership?.role !== "owner") return { ok: false, message: "Chỉ chủ cửa hàng mới thay đổi được công tắc này." };
   const storeId = membership.store_id;
   if (storeId !== expectedStoreId) return { ok: false, message: "Cửa hàng đang làm việc đã thay đổi. Hãy tải lại trang." };
+  if (enabled && channelNeedsPlan(channel)) {
+    const { data: planAllowsOrders, error } = await supabase.rpc("merchant_plan_allows_orders", { target_store: storeId });
+    if (error || planAllowsOrders == null) return { ok: false, message: "Chưa kiểm tra được gói dịch vụ. Hãy thử lại sau ít phút." };
+    if (!planAllowsOrders) return { ok: false, message: "Cửa hàng chưa có gói dịch vụ còn hiệu lực nên chưa bật được nhận đơn. Hãy chọn gói rồi thử lại." };
+  }
   refreshStorefront(storeId);
 
   let failed: boolean;

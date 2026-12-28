@@ -11,6 +11,7 @@ export type ReadyChecklistState = {
   approved: boolean;
   hasDishes: boolean;
   acceptingOrders: boolean;
+  needsPlan: boolean;
   hasLocation: boolean;
   hasOrderHours: boolean;
   hasLogo: boolean;
@@ -76,8 +77,11 @@ export default function ReadyChecklist({ state }: { state: ReadyChecklistState }
       hint: "Khách chỉ đặt được những món đang bán." },
     { required: true, done: state.hasLocation, title: "Ghim vị trí cửa hàng", href: "/dashboard/store#store-location", action: "Ghim vị trí",
       hint: "Chưa có vị trí thì quán không hiện trong danh sách quán gần khách trên ứng dụng GrowFood." },
-    { required: true, done: state.acceptingOrders, title: "Bật nhận đơn online", href: "/dashboard#order-channels", action: "Bật nhận đơn",
-      hint: "Khi tắt, khách xem được thực đơn nhưng không đặt món được." },
+    state.needsPlan
+      ? { required: true, done: false, title: "Bật nhận đơn online", href: "/merchant-plan", action: "Chọn gói",
+          hint: "Cần gói dịch vụ còn hiệu lực để nhận đơn." }
+      : { required: true, done: state.acceptingOrders, title: "Bật nhận đơn online", href: "/dashboard#order-channels", action: "Bật nhận đơn",
+          hint: "Khi tắt, khách xem được thực đơn nhưng không đặt món được." },
     { done: state.hasOrderHours, title: "Cài giờ nhận đơn", href: "/dashboard/store#order-hours", action: "Cài giờ",
       hint: "Tự ngừng nhận đơn ngoài giờ mở cửa. Chưa cài thì quán nhận đơn cả ngày." },
     { done: photosDone, title: `Thêm ảnh cho ${photoTarget || PHOTO_TARGET} món`, href: "/dashboard/menu", action: "Thêm ảnh",

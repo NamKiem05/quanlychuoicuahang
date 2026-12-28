@@ -178,6 +178,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     approved: store.status === "active",
     hasDishes: (activeDishCount ?? 0) > 0,
     acceptingOrders: store.accepts_orders && planAllowsOrders === true,
+    needsPlan: planAllowsOrders === false,
     hasOrderHours: orderHoursRow?.order_hours != null,
     hasLocation: (locationRow as { latitude: number | null; longitude: number | null } | null)?.latitude != null,
     hasLogo: Boolean(imageRow?.logo_url),
@@ -234,7 +235,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {showChecklist && <ReadyChecklist state={checklist} />}
 
       {orderHoursRow
-        ? <StoreChannels storeId={store.id} owner={membership?.role === "owner"} state={{ online: store.accepts_orders, dineIn: orderHoursRow.dine_in_enabled, app: orderHoursRow.show_in_app }} />
+        ? <StoreChannels storeId={store.id} owner={membership?.role === "owner"} needsPlan={planAllowsOrders === false} state={{ online: store.accepts_orders, dineIn: orderHoursRow.dine_in_enabled, app: orderHoursRow.show_in_app }} />
         : <p className="dashboard-help approval-note" role="alert">Chưa tải được trạng thái nhận đơn. Vui lòng tải lại trang.</p>}
 
       {profit == null ? (
