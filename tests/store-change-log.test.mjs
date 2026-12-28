@@ -48,3 +48,8 @@ test("a transfer reads as a stock document", () => {
   assert.equal(ownerTableLabels.inventory_transfers, "Phiếu điều chuyển kho");
   assert.equal(ownerChangeLines("inventory_transfers", "insert", { transferred_on: "2026-12-24" })[0].label, "Ngày điều chuyển");
 });
+
+test("dates and the app switch of a promotion code read in plain words", () => {
+  assert.deepEqual(ownerChangeLines("store_promotions", "insert", { starts_on: "2026-12-28", is_public: true }),
+    [{ label: "Bắt đầu", from: null, to: "28/12/2026" }, { label: "Hiện trên app", from: null, to: "Có" }]);
+});

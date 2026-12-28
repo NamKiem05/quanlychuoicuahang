@@ -43,7 +43,7 @@ const columnLabels: Record<string, string> = {
   role: "Vai trò", staff_role: "Vai trò nhân viên", user_id: "Tài khoản", email: "Email", invited_by: "Người mời",
   expires_at: "Hết hạn", responded_at: "Trả lời lúc",
   code: "Mã", discount_type: "Kiểu giảm", discount_value: "Mức giảm", minimum_subtotal_vnd: "Đơn tối thiểu",
-  starts_on: "Bắt đầu", ends_on: "Kết thúc", usage_limit: "Giới hạn lượt dùng", is_active: "Đang bật",
+  starts_on: "Bắt đầu", ends_on: "Kết thúc", usage_limit: "Giới hạn lượt dùng", is_active: "Đang bật", is_public: "Hiện trên app",
   billing_months: "Số tháng", trial_days: "Ngày dùng thử", features: "Tính năng", highlights: "Điểm nổi bật",
   product_limit: "Giới hạn món", staff_limit: "Giới hạn nhân viên", monthly_order_limit: "Giới hạn đơn/tháng",
   plan: "Gói", amount_vnd: "Số tiền", received_amount_vnd: "Đã nhận", upgrade_amount_vnd: "Tiền nâng cấp", valid_from: "Hiệu lực từ",
@@ -77,6 +77,8 @@ export function formatChangeValue(column: string, value: unknown): string {
   if (typeof value === "boolean") return value ? "Có" : "Không";
   if (typeof value === "number") return column.endsWith("_vnd") ? `${money.format(value)}đ` : money.format(value);
   if (typeof value === "string") {
+    const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (day) return `${day[3]}/${day[2]}/${day[1]}`;
     if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) {
       const date = new Date(value);
       if (!Number.isNaN(date.getTime())) return date.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });

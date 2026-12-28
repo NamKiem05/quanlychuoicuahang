@@ -1,8 +1,5 @@
 /* End-of-day report (/dashboard/end-of-day). Buttons, cards, stats, tables and fields come from
    ui-foundation.css; here is layout and the bars. Cash = green, transfer = blue, not recorded = amber. */
-.eod-days { display: flex; align-items: center; gap: var(--ui-space-1); }
-.eod-days form { display: flex; gap: var(--ui-space-1); margin: 0; }
-.eod-days .ui-input { width: 150px; }
 .eod-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--ui-space-4); }
 .eod-page .ui-card > .ui-note:last-child { margin-top: var(--ui-space-3); }
 .eod-page .ui-card-head + .ui-note:last-child { margin-top: 0; }
@@ -74,10 +71,8 @@
 @media (max-width: 900px) { .eod-page .ui-table { min-width: 560px; } }
 @media (max-width: 640px) {
   .eod-page .ui-card { padding: var(--ui-space-4); }
-  .eod-page .ui-page-actions, .eod-days { width: 100%; }
+  .eod-page .ui-page-actions { width: 100%; }
   .eod-page .ui-page-actions > .ui-btn-primary { flex: 1; }
-  .eod-days form { flex: 1; min-width: 0; }
-  .eod-days .ui-input { flex: 1; width: auto; }
   .eod-hours { height: 150px; gap: 3px; }
   .eod-hours em { display: none; }
   /* Every other hour: on a phone the labels would run into each other. */

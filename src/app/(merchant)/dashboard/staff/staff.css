@@ -1,110 +1,34 @@
-/*
- * Store staff page (/dashboard/staff): invite with a role, members, pending invitations. Messages are toasts.
- * Built only from the --ui-* tokens of ui-foundation.css.
- */
-.store-staff-header { margin: 4px 0 20px; }
-.store-staff-header .admin-page-title { margin: 4px 0 0; }
-.store-staff-header p { max-width: 640px; margin: 6px 0 0; color: var(--ui-muted); font-size: 14px; line-height: 1.5; }
-.store-staff-card-heading p { margin: 0; color: var(--ui-muted); font-size: 13.5px; line-height: 1.5; }
+/* Store staff page (/dashboard/staff): layout only, on top of the ui-* classes. */
+.store-staff-invite { gap: var(--ui-space-4); }
 
-/* Summary */
-.store-staff-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
-.store-staff-stats > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
-.store-staff-stats dt { color: var(--ui-muted); font-size: 13px; font-weight: 600; }
-.store-staff-stats dd { margin: 0; color: var(--ui-ink); font-size: 24px; font-weight: 750; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.store-staff-stats dd.store-staff-stat-note { color: var(--ui-muted); font-size: 12.5px; font-weight: 400; line-height: 1.4; }
+.store-staff-search { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
+.store-staff-search > label { position: relative; flex: 1 1 200px; }
+.store-staff-search .ui-input { padding-left: 38px; }
+.merchant-dashboard-shell.admin-platform-shell .store-staff-search .admin-sidebar-icon { position: absolute; top: 50%; left: 12px; color: var(--ui-muted); transform: translateY(-50%); pointer-events: none; }
+.store-staff-search > .ui-link { font-size: var(--ui-font-sm); }
+.store-staff-page .ui-avatar .admin-sidebar-icon { color: inherit !important; }
 
-/* Cards */
-.store-staff-card { margin: 0 0 16px; padding: 18px 20px 20px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
-.store-staff-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.store-staff-card-heading h2 { margin: 0 0 4px; color: var(--ui-ink); font-size: var(--ui-h2); font-weight: 700; }
-.store-staff-count { flex: none; color: var(--ui-muted); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-/* Invite form */
-.store-staff-invite { display: grid; grid-template-columns: minmax(0, 1fr) 200px auto; align-items: end; gap: 12px; }
-.store-staff-invite label { display: grid; gap: 6px; min-width: 0; color: var(--ui-text-2); font-size: 13px; font-weight: 600; }
-.store-staff-page :is(.store-staff-invite, .store-staff-search) input,
-.store-staff-page :is(.store-staff-invite, .store-staff-change-role) select { width: 100%; min-height: var(--ui-control-height); padding: 0 12px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-ink); font: inherit; font-size: 14px; font-weight: 400; outline: none; transition: border-color .15s, box-shadow .15s; }
-.store-staff-page :is(input, select):focus { border-color: var(--ui-focus-color); box-shadow: var(--ui-focus); }
-.store-staff-page input::placeholder { color: var(--ui-placeholder); }
-.store-staff-invite > button, .store-staff-search > button { min-height: var(--ui-control-height); padding: 0 18px; border: 1px solid var(--ui-primary); border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); font: inherit; font-size: 14px; font-weight: 650; white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s; }
-.store-staff-invite > button:hover, .store-staff-search > button:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
-.store-staff-invite > button:disabled { opacity: .6; cursor: not-allowed; }
-.store-staff-search > button { border-color: var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-ink); }
-.store-staff-search > button:hover { border-color: var(--ui-primary); background: var(--ui-surface); color: var(--ui-primary); }
-.store-staff-invite .store-staff-role-hint { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border: 1px solid var(--ui-primary-line); border-radius: var(--ui-radius-control); background: var(--ui-primary-soft); color: var(--ui-text-2); font-size: 13px; line-height: 1.5; }
-.store-staff-role-hint b { color: var(--ui-ink); font-weight: 650; }
-
-.store-staff-note { margin: 14px 0 0; color: var(--ui-muted); font-size: 12.5px; line-height: 1.6; }
-.store-staff-note a, .store-staff-search a { color: var(--ui-link); font-weight: 600; }
-.store-staff-warning { margin: 14px 0 0; padding: 10px 12px; border-radius: var(--ui-radius-control); background: var(--ui-warning-soft); color: var(--ui-text); font-size: 13px; line-height: 1.5; }
-.store-staff-error, .store-staff-success { padding: 12px 14px; border-radius: var(--ui-radius-control); background: var(--ui-danger-soft); color: var(--ui-danger); font-size: 13px; }
-.store-staff-success { background: var(--ui-success-soft); color: var(--ui-success); }
-
-/* Search */
-.store-staff-search { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.store-staff-search label { position: relative; flex: 1; min-width: 220px; }
-.store-staff-search label svg { position: absolute; top: 50%; left: 12px; width: 17px; height: 17px; color: var(--ui-muted); transform: translateY(-50%); pointer-events: none; }
-.store-staff-page .store-staff-search input { padding-left: 38px; }
-
-/* Member and invitation rows: one framed list, rows split by a line. */
-.store-staff-list { display: grid; margin-top: 14px; overflow: hidden; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); }
-.store-staff-card-heading + .store-staff-list { margin-top: 0; }
-.store-staff-list article { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 12px 14px; border-top: 1px solid var(--ui-line); transition: background .15s; }
-.store-staff-list article:first-child { border-top: 0; }
-.store-staff-list article:hover { background: var(--ui-subtle); }
-.store-staff-avatar { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 15px; font-weight: 750; }
-.store-staff-avatar[data-tone="pending"] { background: var(--ui-subtle); color: var(--ui-muted); }
-.store-staff-avatar svg { width: 18px; height: 18px; }
-.store-staff-person { display: grid; gap: 3px; min-width: 0; }
-.store-staff-person b { display: flex; align-items: center; gap: 8px; overflow: hidden; color: var(--ui-ink); font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-.store-staff-person em { padding: 1px 7px; border-radius: var(--ui-radius-badge); background: var(--ui-subtle); color: var(--ui-text-2); font-size: 11.5px; font-style: normal; font-weight: 600; }
-.store-staff-person small { overflow: hidden; color: var(--ui-muted); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
-.store-staff-role { justify-self: end; padding: 3px 9px; border-radius: var(--ui-radius-badge); background: var(--ui-subtle); color: var(--ui-text-2); font-size: 12px; font-weight: 650; white-space: nowrap; }
-.store-staff-role[data-role="owner"] { background: var(--ui-primary-soft); color: var(--ui-primary); }
-.store-staff-role[data-role="pending"] { background: var(--ui-warning-soft); color: var(--ui-warning); }
-.store-staff-list article[data-owner] .store-staff-role { grid-column: 3 / -1; }
-
-.store-staff-change-role { display: flex; align-items: center; gap: 6px; justify-self: end; }
-.store-staff-page .store-staff-change-role select { width: 150px; min-height: var(--ui-control-height-sm); padding: 0 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
-.store-staff-change-role button { min-height: var(--ui-control-height-sm); padding: 0 12px; border: 1px solid var(--ui-primary); border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; }
-.store-staff-change-role button:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
-
-.store-staff-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+/* Member and invitation rows, split by a line. */
+.store-staff-list > article { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--ui-space-3); padding: 12px 0; border-bottom: 1px solid var(--ui-line); }
+.store-staff-list > article:last-child { padding-bottom: 0; border-bottom: 0; }
+.store-staff-list > .ui-empty { padding-top: var(--ui-space-4); }
+.ui-card-head + .store-staff-list > :first-child { padding-top: 0; }
+.store-staff-list + .ui-note { margin-top: var(--ui-space-4); }
+.store-staff-person { display: grid; gap: 2px; min-width: 0; }
+.store-staff-person b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--ui-space-2); color: var(--ui-text); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); overflow-wrap: anywhere; }
+.store-staff-person small { color: var(--ui-muted); font-size: var(--ui-font-sm); line-height: 1.5; overflow-wrap: anywhere; }
+.store-staff-state, .store-staff-change-role, .store-staff-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
 .store-staff-actions form { margin: 0; }
-.store-staff-resend button, .store-staff-danger { min-height: var(--ui-control-height-sm); padding: 0 12px; border-radius: var(--ui-radius-control); font: inherit; font-size: 12.5px; font-weight: 650; white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
-.store-staff-resend button { border: 1px solid var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-ink); }
-.store-staff-resend button:hover { border-color: var(--ui-primary); color: var(--ui-primary); }
-.store-staff-resend button:disabled { opacity: .6; cursor: not-allowed; }
-.store-staff-danger { border: 1px solid var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-danger); }
-.store-staff-danger:hover { border-color: var(--ui-danger); background: var(--ui-danger-soft); }
+.store-staff-change-role .ui-select { width: 150px; min-height: var(--ui-control-height-sm); font-size: var(--ui-font-sm); }
 
-.store-staff-theme { grid-column: 2 / -1; color: var(--ui-text-2); font-size: 12.5px; }
-.store-staff-theme summary { color: var(--ui-link); font-weight: 600; cursor: pointer; }
-.store-staff-theme form { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; }
+.store-staff-theme { grid-column: 2 / -1; color: var(--ui-text-2); font-size: var(--ui-font-sm); }
+.store-staff-theme summary { color: var(--ui-link); font-weight: var(--ui-weight-semibold); cursor: pointer; }
+.store-staff-theme form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2) var(--ui-space-4); margin-top: 10px; }
 .store-staff-theme label { display: flex; align-items: center; gap: 6px; }
 
-.store-staff-empty { margin: 0; padding: 28px 16px; color: var(--ui-muted); font-size: 13.5px; text-align: center; }
-.store-staff-page :is(a, button, summary):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
-
-@media (max-width: 900px) {
-  .store-staff-invite { grid-template-columns: minmax(0, 1fr) 180px; }
-  .store-staff-invite > button { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+  .store-staff-page .ui-page-actions, .store-staff-page .ui-page-actions > .ui-btn { width: 100%; min-height: 44px; }
+  .store-staff-search > .ui-btn, .store-staff-list .ui-btn, .store-staff-change-role .ui-select { min-height: 44px; }
+  .store-staff-list > article { grid-template-columns: auto minmax(0, 1fr); }
+  .store-staff-list > article > :nth-child(n + 3) { grid-column: 2; justify-self: start; }
 }
-@media (max-width: 650px) {
-  .store-staff-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .store-staff-stats > div { padding: 12px; }
-  .store-staff-stats dd { font-size: 20px; }
-  .store-staff-stats dd.store-staff-stat-note { display: none; }
-  .store-staff-card { padding: 16px; }
-  .store-staff-invite { grid-template-columns: 1fr; }
-  .store-staff-search > button { flex: 1; }
-  .store-staff-list article { grid-template-columns: 40px minmax(0, 1fr); gap: 8px 12px; }
-  .store-staff-list article > :is(.store-staff-role, .store-staff-change-role, .store-staff-actions) { grid-column: 2; justify-self: start; }
-  .store-staff-list article[data-owner] .store-staff-role { grid-column: 2; }
-}
-
-/* An admin page writes .store-staff-role dark colours too; these keep the badge tones on this page. */
-.admin-platform-shell .admin-page-content > .store-staff-page .store-staff-role { background: var(--ui-subtle); color: var(--ui-text-2); }
-.admin-platform-shell .admin-page-content > .store-staff-page .store-staff-role[data-role="owner"] { background: var(--ui-primary-soft); color: var(--ui-primary); }
-.admin-platform-shell .admin-page-content > .store-staff-page .store-staff-role[data-role="pending"] { background: var(--ui-warning-soft); color: var(--ui-warning); }

@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import AccountAvatar from "@/components/ui/account-avatar";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import { uploadedAvatarUrl } from "@/lib/avatar/url";
 import {
   ownerChangeGroups, ownerChangeLines, ownerChangeTone, ownerChangeVerb, ownerTableLabels, type OwnerChangeGroup,
 } from "@/lib/store-change-log";
 import { getMerchantContext } from "../data";
+import { Pager } from "../finance/finance-ui";
 import "./change-log.css";
 
 export const metadata: Metadata = { title: "Lịch sử thay đổi | GrowDesk" };
@@ -60,9 +62,9 @@ export default async function ChangeLogPage({ searchParams }: { searchParams: Pr
   const [{ supabase, store, membership }, query] = await Promise.all([getMerchantContext(), searchParams]);
   if (!store) redirect("/dashboard");
   if (membership?.role !== "owner") {
-    return <main className="admin-content cl-page"><div className="cl-blocked"><b>Chỉ chủ quán xem được lịch sử thay đổi</b>
+    return <main className="admin-content ui-page"><section className="ui-card"><div className="ui-empty"><b>Chỉ chủ quán xem được lịch sử thay đổi</b>
       <p>Trang này cho biết ai đã sửa giá món, mã khuyến mãi, tài khoản nhận tiền, thông tin quán và nhân viên.</p>
-      <Link href="/dashboard">Về trang tổng quan</Link></div></main>;
+      <Link className="ui-btn" href="/dashboard">Về tổng quan</Link></div></section></main>;
   }
 
   const group = (Object.hasOwn(ownerChangeGroups, query.group ?? "") ? query.group ?? "" : "") as OwnerChangeGroup;
@@ -91,16 +93,15 @@ export default async function ChangeLogPage({ searchParams }: { searchParams: Pr
   };
 
   return (
-    <main className="admin-content cl-page">
-      <header className="cl-head">
+    <main className="admin-content ui-page cl-page">
+      <header className="ui-page-head">
         <div>
-          <span className="cl-kicker">Quản lý · {store.name}</span>
           <h1>Lịch sử thay đổi</h1>
-          <p>Ai đã sửa món và giá, mã khuyến mãi, tài khoản nhận tiền, thông tin quán và nhân viên. Lưu 180 ngày.</p>
+          <p className="ui-page-meta">Ai đã sửa món và giá, mã khuyến mãi, tài khoản nhận tiền, thông tin quán và nhân viên. Lưu 180 ngày.</p>
         </div>
       </header>
 
-      <nav className="cl-groups" aria-label="Loại thay đổi">
+      <nav className="ui-segmented" aria-label="Loại thay đổi">
         {(Object.entries(ownerChangeGroups) as [OwnerChangeGroup, string][]).map(([key, label]) => (
           <Link key={key || "all"} href={href({ group: key || null })} aria-current={group === key ? "page" : undefined}>{label}</Link>
         ))}
@@ -108,42 +109,43 @@ export default async function ChangeLogPage({ searchParams }: { searchParams: Pr
 
       <form className="cl-filters" method="get" action="/dashboard/change-log">
         {group && <input type="hidden" name="group" value={group} />}
-        <label><span>Người thực hiện</span>
-          <select name="staff" defaultValue={staff ?? ""}>
+        <label className="ui-field"><span>Người thực hiện</span>
+          <select className="ui-select" name="staff" defaultValue={staff ?? ""}>
             <option value="">Tất cả mọi người</option>
             {members.map((member) => <option key={member.user_id} value={member.user_id}>{member.display_name || member.email || "Thành viên"}</option>)}
           </select>
         </label>
-        <label><span>Thời gian</span>
-          <select name="period" defaultValue={period}>
+        <label className="ui-field"><span>Thời gian</span>
+          <select className="ui-select" name="period" defaultValue={period}>
             {(Object.entries(periods) as [Period, string][]).map(([key, label]) => <option key={key} value={key}>{label} gần đây</option>)}
           </select>
         </label>
-        <button type="submit">Lọc</button>
-        {(staff || period !== "30") && <Link className="cl-clear" href={href({ staff: null, period: null })}>Xóa lọc</Link>}
+        <button type="submit" className="ui-btn">Lọc</button>
+        {(staff || period !== "30") && <Link className="ui-link" href={href({ staff: null, period: null })}>Xóa lọc</Link>}
       </form>
 
-      {log.error ? <p className="admin-error" role="alert">Chưa tải được lịch sử thay đổi. Vui lòng tải lại trang.</p>
+      {log.error ? <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được lịch sử thay đổi. Vui lòng tải lại trang.</p>
         : rows.length === 0 ? (
-          <div className="cl-empty">
-            <span className="cl-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.6 6.4 M3 4v6h6 M12 7v5l3 2" /></svg></span>
-            <b>Chưa có thay đổi nào</b>
-            <p>Khi bạn hoặc nhân viên sửa món, giá, mã khuyến mãi, tài khoản nhận tiền, thông tin quán hay nhân viên, thay đổi sẽ hiện ở đây kèm tên người sửa.</p>
-          </div>
+          <section className="ui-card"><div className="ui-empty">
+            {group || staff || period !== "180" ? <><b>Không có thay đổi nào khớp bộ lọc</b>
+              <Link className="ui-btn ui-btn-sm" href="/dashboard/change-log?period=180">Xem mọi thay đổi trong 180 ngày</Link></>
+              : <><b>Chưa có thay đổi nào</b><p>Khi bạn hoặc nhân viên sửa món, giá, mã khuyến mãi, tài khoản nhận tiền, thông tin quán hay nhân viên, thay đổi sẽ hiện ở đây kèm tên người sửa.</p></>}
+          </div></section>
         ) : (
           <>
             {byDay(rows).map((day) => (
-              <section className="cl-day" key={day.key} aria-label={day.title}>
-                <h2>{day.title}</h2>
+              <section className="ui-card cl-day" key={day.key} aria-label={day.title}>
+                <div className="ui-card-head"><h2>{day.title}</h2></div>
                 <ol className="cl-list">
                   {day.rows.map((row) => {
                     const lines = ownerChangeLines(row.table_name, row.operation, row.changes);
                     const name = actorLabel(row);
                     const tone = ownerChangeTone(row.table_name, row.changes ?? {});
                     return (
-                      <li key={row.id} className={`cl-entry is-${tone}`}>
-                        <AccountAvatar className={`cl-avatar is-${row.actor_kind}`} initial={row.actor_kind === "system" ? "⚙" : name.charAt(0).toLocaleUpperCase("vi-VN")}
-                          url={row.actor_kind === "member" ? uploadedAvatarUrl(row.actor_avatar) : null} />
+                      <li key={row.id} className="cl-entry">
+                        {row.actor_kind === "member"
+                          ? <AccountAvatar className="ui-avatar" initial={name.charAt(0).toLocaleUpperCase("vi-VN")} url={uploadedAvatarUrl(row.actor_avatar)} />
+                          : <span className="ui-avatar" data-tone="muted" aria-hidden="true">{row.actor_kind === "system" ? <SidebarIcon name="settings" /> : name.charAt(0).toLocaleUpperCase("vi-VN")}</span>}
                         <div className="cl-body">
                           <p className="cl-title">
                             {row.actor_id && row.actor_kind === "member"
@@ -152,13 +154,14 @@ export default async function ChangeLogPage({ searchParams }: { searchParams: Pr
                             {" "}{ownerChangeVerb(row.table_name, row.operation).toLocaleLowerCase("vi-VN")}{" "}
                             {(ownerTableLabels[row.table_name] ?? row.table_name).toLocaleLowerCase("vi-VN")}
                             {row.subject && <> <strong>{row.subject}</strong></>}
+                            {tone === "sensitive" && <> <span className="ui-badge ui-badge-warning">Cần để ý</span></>}
                           </p>
                           <time dateTime={row.occurred_at}>{clock.format(new Date(row.occurred_at))}</time>
                           {lines.length > 0 && (
                             <ul className="cl-lines">
                               {lines.slice(0, 8).map((line) => (
-                                <li key={line.label}><span>{line.label}</span>
-                                  {line.from !== null && <><s>{line.from}</s><i aria-label="thành">→</i></>}<b>{line.to}</b></li>
+                                <li key={line.label}><span className="cl-label">{line.label}</span>
+                                  <span className="cl-value">{line.from !== null && <><s>{line.from}</s><SidebarIcon name="arrowRight" /><span className="sr-only">thành</span></>}<b>{line.to}</b></span></li>
                               ))}
                               {lines.length > 8 && <li className="cl-more">và {lines.length - 8} mục khác</li>}
                             </ul>
@@ -170,14 +173,7 @@ export default async function ChangeLogPage({ searchParams }: { searchParams: Pr
                 </ol>
               </section>
             ))}
-            <footer className="cl-footer">
-              <span>Hiển thị {((page - 1) * pageSize + 1).toLocaleString("vi-VN")}–{((page - 1) * pageSize + rows.length).toLocaleString("vi-VN")} trong {total.toLocaleString("vi-VN")} thay đổi</span>
-              {pages > 1 && <nav aria-label="Trang">
-                {page > 1 ? <Link href={href({ page: String(page - 1) })}>← Mới hơn</Link> : <span aria-hidden="true">← Mới hơn</span>}
-                <b>Trang {page}/{pages}</b>
-                {page < pages ? <Link href={href({ page: String(page + 1) })}>Cũ hơn →</Link> : <span aria-hidden="true">Cũ hơn →</span>}
-              </nav>}
-            </footer>
+            <Pager page={page} pages={pages} total={total} unit="thay đổi" href={(next) => href({ page: next > 1 ? String(next) : null })} />
           </>
         )}
     </main>

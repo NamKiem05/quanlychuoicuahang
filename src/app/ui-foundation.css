@@ -289,6 +289,9 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 
 /* First letter of a person's name (components/ui/initial-avatar.tsx). */
 .ui-avatar { display: grid; flex: none; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.ui-avatar[data-size="small"] { width: 24px; height: 24px; font-size: var(--ui-font-xs); }
+.ui-avatar[data-tone="muted"] { background: var(--ui-segment); color: var(--ui-text-2); }
+.ui-avatar > svg { width: 18px; height: 18px; }
 .ui-avatar[data-size="large"] { width: 56px; height: 56px; font-size: var(--ui-font-xl); }
 
 /* Share of a whole as a thin bar; the number is written beside it. */
@@ -302,6 +305,12 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 @media (min-width: 761px) { .ui-period-range { flex-wrap: nowrap; } .ui-period-range > .ui-field { flex: none; width: 150px; } }
 main:has(> .ui-period .ui-link-pending[data-pending]) > .ui-period ~ * { opacity: .5; transition: opacity .2s; }
 @media (max-width: 760px) { .ui-period-range { width: 100%; } }
+
+/* One day of a report (components/ui/day-nav.tsx). */
+.ui-days { display: flex; align-items: center; gap: var(--ui-space-1); }
+.ui-days form { display: flex; gap: var(--ui-space-1); margin: 0; }
+.ui-days .ui-input { width: 150px; }
+@media (max-width: 640px) { .ui-days { width: 100%; } .ui-days form { flex: 1; min-width: 0; } .ui-days .ui-input { flex: 1; width: auto; } }
 
 .ui-tabs { display: flex; gap: var(--ui-space-1); overflow-x: auto; border-bottom: 1px solid var(--ui-border); scrollbar-width: none; }
 .ui-tabs > :is(a, button) { flex: none; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; margin-bottom: -1px; padding: 0 var(--ui-space-3); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ui-text-2); font: inherit; font-size: var(--ui-font-md); font-weight: var(--ui-weight-medium); text-decoration: none; white-space: nowrap; cursor: pointer; }

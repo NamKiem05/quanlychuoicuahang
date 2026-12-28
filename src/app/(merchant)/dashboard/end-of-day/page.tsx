@@ -6,6 +6,7 @@ import { formatPrice } from "../data";
 import { saveReportShifts } from "./actions";
 import { loadDayReport } from "./report-data";
 import "./end-of-day.css";
+import DayNav from "@/components/ui/day-nav";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import StatCard from "@/components/ui/stat-card";
 import Toast from "@/components/ui/toast";
@@ -43,17 +44,7 @@ export default async function EndOfDayPage({ searchParams }: { searchParams: Pro
         <p className="ui-page-meta">{title}{day.day === day.today ? " (hôm nay)" : ""}</p>
       </div>
       <div className="ui-page-actions">
-        {day.day !== day.today && <Link className="ui-btn ui-btn-ghost" href="/dashboard/end-of-day">Hôm nay</Link>}
-        <nav className="eod-days" aria-label="Chọn ngày">
-          <Link className="ui-btn ui-btn-icon" href={`/dashboard/end-of-day?date=${day.previous}`} aria-label="Ngày trước"><SidebarIcon name="arrowLeft" /></Link>
-          {/* key: the date box is uncontrolled, so the arrows must give it a new form to show the new day. */}
-          <form key={day.day} method="get" action="/dashboard/end-of-day">
-            <input className="ui-input" type="date" name="date" defaultValue={day.day} max={day.today} aria-label="Ngày báo cáo" required />
-            <button type="submit" className="ui-btn">Xem</button>
-          </form>
-          {day.next ? <Link className="ui-btn ui-btn-icon" href={`/dashboard/end-of-day?date=${day.next}`} aria-label="Ngày sau"><SidebarIcon name="arrowRight" /></Link>
-            : <span className="ui-btn ui-btn-icon" aria-disabled="true" aria-label="Chưa có ngày sau"><SidebarIcon name="arrowRight" /></span>}
-        </nav>
+        <DayNav action="/dashboard/end-of-day" day={day} label="Ngày báo cáo" />
         {result.status === "ok" && <a className="ui-btn ui-btn-primary" href={`/dashboard/end-of-day/export?date=${day.day}`} download><SidebarIcon name="download" />Xuất Excel</a>}
       </div>
     </header>

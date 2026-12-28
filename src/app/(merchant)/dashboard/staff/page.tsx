@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import StatCard from "@/components/ui/stat-card";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import { getMerchantContext } from "../data";
@@ -26,7 +28,7 @@ const messages: Record<string, string> = {
 export default async function StoreStaffPage({ searchParams }: { searchParams: Promise<{ message?: string; q?: string }> }) {
   const [{ supabase, store, membership, userId }, query] = await Promise.all([getMerchantContext(), searchParams]);
   if (!store) redirect("/dashboard");
-  if (membership?.role !== "owner") return <main className="admin-content store-staff-page"><h1 className="admin-page-title">Nhân viên &amp; phân quyền</h1><p className="store-staff-error">Chỉ chủ cửa hàng được quản lý nhân viên.</p></main>;
+  if (membership?.role !== "owner") return <main className="admin-content ui-page"><section className="ui-card"><div className="ui-empty"><b>Chỉ chủ quán quản lý được nhân viên</b><p>Hãy liên hệ chủ quán nếu bạn cần đổi vai trò hoặc thêm người.</p><Link className="ui-btn" href="/dashboard">Về tổng quan</Link></div></section></main>;
   const [themeGrants, roleResult] = await Promise.all([
     supabase.from("store_theme_staff_permissions").select("user_id,permissions").eq("store_id",store.id),
     supabase.from("store_members").select("user_id, staff_role").eq("store_id", store.id).eq("role", "staff"),
@@ -53,86 +55,74 @@ export default async function StoreStaffPage({ searchParams }: { searchParams: P
   const staffCount = members.filter((member) => member.role === "staff").length;
   const date = (value: string) => new Date(value).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
 
-  return <main className="admin-content store-staff-page">
-    <header className="store-staff-header">
-      <div className="dashboard-kicker">NHÂN VIÊN</div>
-      <h1 className="admin-page-title">Nhân viên &amp; phân quyền</h1>
-      <p>Mời người làm cùng bằng email và chọn vai trò. Mỗi vai trò có sẵn một bộ quyền; đổi vai trò là đổi quyền.</p>
+  return <main className="admin-content ui-page store-staff-page">
+    <header className="ui-page-head">
+      <div>
+        <h1>Nhân viên &amp; phân quyền</h1>
+        <p className="ui-page-meta">Mời người làm cùng bằng email và chọn vai trò. Mỗi vai trò có sẵn một bộ quyền; đổi vai trò là đổi quyền.</p>
+      </div>
+      {!loadError && <div className="ui-page-actions"><InviteStaff rolesEnabled={rolesEnabled} /></div>}
     </header>
     <Toast message={query.message ? messages[query.message] : undefined} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
-    {loadError ? <p className="store-staff-error" role="alert">Chưa tải được dữ liệu. Hãy kiểm tra migration 202611180027_store_staff_invitations.sql và quyền truy cập.</p> : <>
-      <dl className="store-staff-stats" aria-label="Tổng quan nhân sự">
-        <div><dt>Tổng thành viên</dt><dd>{members.length}</dd><dd className="store-staff-stat-note">Bao gồm chủ cửa hàng</dd></div>
-        <div><dt>Nhân viên</dt><dd>{staffCount}</dd><dd className="store-staff-stat-note">Đã tham gia cửa hàng</dd></div>
-        <div><dt>Lời mời chờ</dt><dd>{invitations.length}</dd><dd className="store-staff-stat-note">Còn hiệu lực</dd></div>
-      </dl>
-
-      <section className="store-staff-card">
-        <div className="store-staff-card-heading"><div><h2>Mời nhân viên</h2><p>Tạo lời mời qua email cho người đã có hoặc sẽ đăng ký tài khoản GrowDesk.</p></div></div>
-        <InviteStaff rolesEnabled={rolesEnabled} />
-        {!rolesEnabled && <p className="store-staff-warning">Chưa chọn được vai trò (quản lý, thu ngân, phục vụ, bếp, giao hàng): cơ sở dữ liệu cần chạy migration 202612060001_store_staff_roles.sql. Hiện mọi nhân viên có quyền như quản lý.</p>}
-        <p className="store-staff-note">Lời mời có hiệu lực 7 ngày. Nhân viên đăng nhập bằng đúng email đã xác minh rồi mở <Link href="/staff-invitations">Lời mời cửa hàng</Link> để chấp nhận. Cần cấu hình email ứng dụng và địa chỉ website công khai.</p>
+    {loadError ? <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được danh sách nhân viên. Hãy tải lại trang.</p> : <>
+      <section className="ui-stats" data-count="3" aria-label="Tổng quan nhân sự">
+        <StatCard label="Tổng thành viên" value={members.length} note="Bao gồm chủ cửa hàng" />
+        <StatCard label="Nhân viên" value={staffCount} note="Đã tham gia cửa hàng" />
+        <StatCard label="Lời mời chờ" value={invitations.length} note="Còn hiệu lực" />
       </section>
+      {!rolesEnabled && <p className="ui-alert ui-alert-warning">Chưa chọn được vai trò (quản lý, thu ngân, phục vụ, bếp, giao hàng): cơ sở dữ liệu cần chạy migration 202612060001_store_staff_roles.sql. Hiện mọi nhân viên có quyền như quản lý.</p>}
 
-      <section className="store-staff-card">
-        <div className="store-staff-card-heading"><div><h2>Thành viên cửa hàng</h2><p>Tài khoản có quyền truy cập cửa hàng này.</p></div><span className="store-staff-count">{search ? `${filtered.length} / ${members.length} người` : `${members.length} người`}</span></div>
+      <section className="ui-card">
+        <div className="ui-card-head"><div><h2>Thành viên cửa hàng</h2><p>Tài khoản có quyền truy cập cửa hàng này.</p></div><span>{search ? `${filtered.length} / ${members.length} người` : `${members.length} người`}</span></div>
         <form className="store-staff-search" method="get">
-          <label><span className="sr-only">Tìm nhân viên</span><Icon name="search" /><input name="q" type="search" defaultValue={search} maxLength={100} placeholder="Tìm theo tên hoặc email" /></label>
-          <button type="submit">Tìm kiếm</button>
-          {search && <Link href="/dashboard/staff">Xóa lọc</Link>}
+          <label><span className="sr-only">Tìm nhân viên</span><SidebarIcon name="search" /><input className="ui-input" name="q" type="search" defaultValue={search} maxLength={100} placeholder="Tìm theo tên hoặc email" /></label>
+          <button type="submit" className="ui-btn">Tìm</button>
+          {search && <Link className="ui-link" href="/dashboard/staff">Xóa tìm kiếm</Link>}
         </form>
         <div className="store-staff-list">
           {filtered.map((member) => {
             const name = member.display_name || member.email || "Tài khoản";
             const owner = member.role === "owner";
             const staffRole = staffRoleOf.get(member.user_id);
-            return <article key={member.user_id} data-owner={owner || undefined}>
-              <AccountAvatar className="store-staff-avatar" initial={name.charAt(0).toLocaleUpperCase("vi-VN")} url={uploadedAvatarUrl(member.avatar_path)} />
+            return <article key={member.user_id}>
+              <AccountAvatar className="ui-avatar" initial={name.charAt(0).toLocaleUpperCase("vi-VN")} url={uploadedAvatarUrl(member.avatar_path)} />
               <div className="store-staff-person">
-                <b>{name}{member.user_id === userId && <em>Bạn</em>}</b>
+                <b>{name}{member.user_id === userId && <span className="ui-badge">Bạn</span>}</b>
                 <small>{member.email ?? "Không có email"} · Tham gia {date(member.joined_at)}</small>
               </div>
               {owner || !rolesEnabled
-                ? <span className="store-staff-role" data-role={owner ? "owner" : undefined}>{owner ? "Chủ cửa hàng" : roleLabel(staffRole)}</span>
+                ? <span className={`ui-badge${owner ? " ui-badge-info" : ""}`}>{owner ? "Chủ cửa hàng" : roleLabel(staffRole)}</span>
                 : <ChangeStaffRole userId={member.user_id} name={name} current={isStaffRole(staffRole) ? staffRole : "manager"} />}
               {!owner && <div className="store-staff-actions">
                 <RemoveStaff userId={member.user_id} name={name} />
               </div>}
-              {!owner && featureEnabled("themeStudio") && <details className="store-staff-theme"><summary>Quyền giao diện</summary>{themeGrants.error ? <p>Chưa tải được quyền giao diện.</p> : <form action={saveThemeStaffPermissions}><input type="hidden" name="store" value={store.id}/><input type="hidden" name="member" value={member.user_id}/>{Object.entries(themePermissionLabels).map(([key,label]) => <label key={key}><input name="permission" type="checkbox" value={key} defaultChecked={themeGrants.data?.find(g => g.user_id === member.user_id)?.permissions?.includes(key) ?? false}/>{label}</label>)}<button>Lưu quyền</button></form>}</details>}
+              {!owner && featureEnabled("themeStudio") && <details className="store-staff-theme"><summary>Quyền giao diện</summary>{themeGrants.error ? <p>Chưa tải được quyền giao diện.</p> : <form action={saveThemeStaffPermissions}><input type="hidden" name="store" value={store.id}/><input type="hidden" name="member" value={member.user_id}/>{Object.entries(themePermissionLabels).map(([key,label]) => <label key={key}><input name="permission" type="checkbox" value={key} defaultChecked={themeGrants.data?.find(g => g.user_id === member.user_id)?.permissions?.includes(key) ?? false}/>{label}</label>)}<button className="ui-btn ui-btn-sm">Lưu quyền</button></form>}</details>}
             </article>;
           })}
-          {!filtered.length && <p className="store-staff-empty">Không tìm thấy thành viên phù hợp.</p>}
+          {!filtered.length && <div className="ui-empty"><b>Không có ai khớp “{query.q}”</b><Link className="ui-btn ui-btn-sm" href="/dashboard/staff">Xem tất cả thành viên</Link></div>}
         </div>
       </section>
 
-      <section className="store-staff-card">
-        <div className="store-staff-card-heading"><div><h2>Lời mời đang chờ</h2><p>Lời mời chưa được chấp nhận và còn hiệu lực.</p></div><span className="store-staff-count">{invitations.length} lời mời</span></div>
+      <section className="ui-card">
+        <div className="ui-card-head"><div><h2>Lời mời đang chờ</h2><p>Lời mời chưa được chấp nhận và còn hiệu lực.</p></div><span>{invitations.length} lời mời</span></div>
         <div className="store-staff-list">
           {invitations.map((invite) => <article key={invite.id}>
-            <span className="store-staff-avatar" data-tone="pending" aria-hidden="true"><Icon name="mail" /></span>
+            <span className="ui-avatar" data-tone="muted" aria-hidden="true"><SidebarIcon name="mail" /></span>
             <div className="store-staff-person">
               <b>{invite.email}</b>
               <small>Hết hạn {new Date(invite.expires_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })}</small>
             </div>
-            <span className="store-staff-role" data-role="pending">Chờ chấp nhận{rolesEnabled ? ` · ${roleLabel(invite.staff_role)}` : ""}</span>
+            <span className="store-staff-state">{rolesEnabled && <span className="ui-badge">{roleLabel(invite.staff_role)}</span>}<span className="ui-badge ui-badge-warning">Chờ chấp nhận</span></span>
             <div className="store-staff-actions">
               <ResendInvite id={invite.id} />
               <CancelInvite id={invite.id} email={invite.email} />
             </div>
           </article>)}
-          {!invitations.length && <p className="store-staff-empty">Không có lời mời đang chờ.</p>}
+          {!invitations.length && <p className="ui-empty">Không có lời mời đang chờ.</p>}
         </div>
+        <p className="ui-note">Lời mời có hiệu lực 7 ngày. Nhân viên đăng nhập bằng đúng email đã xác minh rồi mở <Link className="ui-link" href="/staff-invitations">Lời mời cửa hàng</Link> để chấp nhận.</p>
       </section>
     </>}
   </main>;
-}
-
-/** Line icons of this page (stroke follows the text colour). */
-function Icon({ name }: { name: "mail" | "search" }) {
-  const paths: Record<typeof name, string> = {
-    mail: "M3 7l9 6 9-6 M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z",
-    search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4",
-  };
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
 }

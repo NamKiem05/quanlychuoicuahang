@@ -6,6 +6,9 @@ import { formatPrice } from "../data";
 import { loadStaffActivity } from "./activity-data";
 import "./staff-activity.css";
 import AccountAvatar from "@/components/ui/account-avatar";
+import DayNav from "@/components/ui/day-nav";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import StatCard from "@/components/ui/stat-card";
 
 export const metadata: Metadata = { title: "Hoạt động nhân viên | GrowDesk" };
 
@@ -14,11 +17,9 @@ const clock = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-dig
 const hourOf = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Ho_Chi_Minh" });
 const maxShown = 300;
 
-/** Colour group and icon of each action in the timeline. */
-const tones: Record<ActionKind, string> = {
-  confirmed: "process", preparing: "kitchen", ready: "kitchen", out_for_delivery: "process", completed: "done",
-  rejected: "refuse", cancelled: "refuse", cancellation_approved: "refuse", cancellation_declined: "process",
-  paid: "money", payment: "money", refund: "refuse",
+/** Green: finished or paid. Red: refused, cancelled, refunded. Every other step stays grey. */
+const tones: Partial<Record<ActionKind, string>> = {
+  completed: "done", paid: "done", rejected: "refuse", cancelled: "refuse", cancellation_approved: "refuse", refund: "refuse",
 };
 const icons: Record<ActionKind, string> = {
   confirmed: "M5 12.5l4.5 4.5L19 7.5",
@@ -58,14 +59,13 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
   const result = await loadStaffActivity(query.date);
   if (result.status === "no-store") redirect("/dashboard");
   if (result.status === "forbidden") {
-    return <main className="admin-content sa-page"><div className="sa-blocked"><b>Chỉ chủ quán xem được hoạt động nhân viên</b><p>Trang này cho biết từng người đã xử lý đơn nào và thu bao nhiêu tiền.</p><Link href="/dashboard">← Về tổng quan</Link></div></main>;
+    return <main className="admin-content ui-page"><section className="ui-card"><div className="ui-empty"><b>Chỉ chủ quán xem được hoạt động nhân viên</b><p>Trang này cho biết từng người đã xử lý đơn nào và thu bao nhiêu tiền.</p><Link className="ui-btn" href="/dashboard">Về tổng quan</Link></div></section></main>;
   }
   const { day } = result;
   const title = dayTitle.format(new Date(`${day.day}T12:00:00+07:00`)).replace(/^./, (letter) => letter.toLocaleUpperCase("vi-VN"));
-  const href = (params: { date?: string; staff?: string | null }) => {
+  const href = (params: { staff: string | null }) => {
     const search = new URLSearchParams();
-    const date = params.date ?? day.day;
-    if (date !== day.today) search.set("date", date);
+    if (day.day !== day.today) search.set("date", day.day);
     if (params.staff) search.set("staff", params.staff);
     const text = search.toString();
     return `/dashboard/staff-activity${text ? `?${text}` : ""}`;
@@ -75,37 +75,28 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
   const picked = people.find((person) => person.id === query.staff) ?? null;
 
   const head = (
-    <header className="sa-head">
+    <header className="ui-page-head">
       <div>
-        <span className="sa-kicker">Quản lý · {day.day === day.today ? "Hôm nay" : "Ngày đã qua"}</span>
         <h1>Hoạt động nhân viên</h1>
-        <p>{title}</p>
+        <p className="ui-page-meta">{title}{day.day === day.today ? " (hôm nay)" : ""}</p>
       </div>
-      <nav className="sa-days" aria-label="Chọn ngày">
-        <Link href={href({ date: day.previous, staff: picked?.id })} aria-label="Ngày trước">←</Link>
-        <form method="get" action="/dashboard/staff-activity">
-          <input type="date" name="date" defaultValue={day.day} max={day.today} aria-label="Ngày xem" required />
-          {picked && <input type="hidden" name="staff" value={picked.id} />}
-          <button type="submit">Xem</button>
-        </form>
-        {day.next ? <Link href={href({ date: day.next, staff: picked?.id })} aria-label="Ngày sau">→</Link> : <span aria-hidden="true">→</span>}
-        {day.day !== day.today && <Link className="sa-today" href={href({ date: day.today, staff: picked?.id })}>Hôm nay</Link>}
-      </nav>
+      <div className="ui-page-actions">
+        <DayNav action="/dashboard/staff-activity" day={day} label="Ngày xem" hidden={picked ? { staff: picked.id } : undefined} />
+      </div>
     </header>
   );
 
   if (result.status !== "ok") {
-    return <main className="admin-content sa-page">{head}<p className="admin-error" role="alert">{result.status === "too-many"
+    return <main className="admin-content ui-page sa-page">{head}<p className="ui-alert ui-alert-danger" role="alert">{result.status === "too-many"
       ? "Ngày này có hơn 5.000 thao tác, vượt giới hạn của trang. Hãy liên hệ hỗ trợ."
       : "Chưa tải được hoạt động nhân viên. Vui lòng tải lại trang."}</p></main>;
   }
   const { totals } = result.activity;
   if (!people.length) {
-    return <main className="admin-content sa-page">{head}<div className="sa-empty">
-      <span className="sa-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.6 6.4 M3 4v6h6 M12 7v5l3 2" /></svg></span>
+    return <main className="admin-content ui-page sa-page">{head}<section className="ui-card"><div className="ui-empty">
       <b>Chưa có hoạt động nào trong ngày</b>
       <p>Khi nhân viên xác nhận, làm món, hoàn tất hay thu tiền một đơn, thao tác sẽ hiện ở đây kèm tên người làm.</p>
-    </div></main>;
+    </div></section></main>;
   }
 
   const entries = result.activity.entries.filter((entry) => !picked || entry.actorId === picked.id);
@@ -113,27 +104,27 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
   const initial = (name: string) => name.charAt(0).toLocaleUpperCase("vi-VN");
 
   return (
-    <main className="admin-content sa-page">
+    <main className="admin-content ui-page sa-page">
       {head}
-      <section className="sa-kpis" aria-label="Tổng kết trong ngày">
-        <article className="sa-kpi"><span>Thao tác</span><strong>{totals.actions.toLocaleString("vi-VN")}</strong><small>xác nhận, làm món, hoàn tất, thu tiền…</small></article>
-        <article className="sa-kpi"><span>Đơn được xử lý</span><strong>{totals.orders.toLocaleString("vi-VN")}</strong><small>mỗi đơn tính một lần</small></article>
-        <article className="sa-kpi is-money"><span>Nhân viên đã thu</span><strong>{formatPrice(totals.collected.amount)}</strong><small>{totals.collected.count} lần thu tiền tại quán</small></article>
-        <article className="sa-kpi"><span>Người làm việc</span><strong>{totals.people}</strong><small>có ít nhất một thao tác</small></article>
+      <section className="ui-stats" aria-label="Tổng kết trong ngày">
+        <StatCard label="Thao tác" value={totals.actions.toLocaleString("vi-VN")} note="xác nhận, làm món, thu tiền…" />
+        <StatCard label="Đơn được xử lý" value={totals.orders.toLocaleString("vi-VN")} note="mỗi đơn tính một lần" />
+        <StatCard label="Nhân viên đã thu" value={formatPrice(totals.collected.amount)} note={`${totals.collected.count} lần thu tiền tại quán`} />
+        <StatCard label="Người làm việc" value={totals.people} note="có ít nhất một thao tác" />
       </section>
 
       <div className="sa-layout">
-        <aside className="sa-panel sa-people" aria-label="Nhân viên">
-          <header className="sa-panel-head"><h2>Nhân viên</h2><span>Bấm để xem riêng</span></header>
-          <Link className="sa-person is-all" href={href({ staff: null })} aria-current={!picked ? "true" : undefined}>
-            <span className="sa-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21a7 7 0 0 1 14 0 M16 3.5a4 4 0 0 1 0 7.5 M22 21a7 7 0 0 0-4-6.3" /></svg></span>
+        <aside className="ui-card sa-people" aria-label="Nhân viên">
+          <header className="ui-card-head"><h2>Nhân viên</h2><span>Bấm để xem riêng</span></header>
+          <Link className="sa-person" href={href({ staff: null })} aria-current={!picked ? "true" : undefined}>
+            <span className="ui-avatar" data-tone="muted" aria-hidden="true"><SidebarIcon name="accounts" /></span>
             <span className="sa-person-name"><b>Tất cả mọi người</b><small>{totals.actions} thao tác</small></span>
           </Link>
           {people.map((person) => (
-            <Link key={person.id} className="sa-person" href={href({ staff: picked?.id === person.id ? null : person.id })} aria-current={picked?.id === person.id ? "true" : undefined} data-former={person.former || undefined}>
-              <AccountAvatar className="sa-avatar" initial={initial(person.name)} url={person.avatarUrl ?? null} />
+            <Link key={person.id} className="sa-person" href={href({ staff: picked?.id === person.id ? null : person.id })} aria-current={picked?.id === person.id ? "true" : undefined} >
+              <AccountAvatar className="ui-avatar" initial={initial(person.name)} url={person.avatarUrl ?? null} />
               <span className="sa-person-name"><b>{person.name}</b><small>{person.former ? "Không còn trong quán" : person.role} · {person.orders} đơn · lần cuối {clock.format(new Date(person.lastAt))}</small></span>
-              <span className="sa-person-count" title="Số thao tác">{person.actions}</span>
+              <span className="sa-person-count">{person.actions}<span className="sr-only"> thao tác</span></span>
               <dl className="sa-person-stats">
                 <div><dt>Xác nhận</dt><dd>{person.confirmed}</dd></div>
                 <div><dt>Làm xong</dt><dd>{person.cooked}</dd></div>
@@ -148,8 +139,8 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
           ))}
         </aside>
 
-        <section className="sa-panel sa-timeline-panel" aria-labelledby="sa-timeline-title" data-single={picked ? "" : undefined}>
-          <header className="sa-panel-head">
+        <section className="ui-card sa-timeline-panel" aria-labelledby="sa-timeline-title" data-single={picked ? "" : undefined}>
+          <header className="ui-card-head">
             <h2 id="sa-timeline-title">{picked ? `Thao tác của ${picked.name}` : "Dòng thời gian"}</h2>
             <span>{entries.length.toLocaleString("vi-VN")} thao tác · mới nhất trước</span>
           </header>
@@ -166,9 +157,9 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
                       <span className="sa-line">
                         <b>{actionLabels[entry.kind]}</b>
                         <span className="sa-code">{entry.code ?? "đơn đã xóa"}</span>
-                        {entry.place && <span className="sa-place">{entry.place}</span>}
+                        {entry.place && <span className="ui-badge">{entry.place}</span>}
                       </span>
-                      {!picked && person && <span className="sa-who"><AccountAvatar className="sa-avatar is-small" initial={initial(person.name)} url={person.avatarUrl ?? null} /><span>{person.name}</span></span>}
+                      {!picked && person && <span className="sa-who"><span>{person.name}</span></span>}
                       <span className="sa-amount">{entry.amount ? `${entry.kind === "refund" ? "−" : "+"}${formatPrice(entry.amount)}` : ""}</span>
                     </Link>
                   </li>;
@@ -176,7 +167,7 @@ export default async function StaffActivityPage({ searchParams }: { searchParams
               </ol>
             </div>
           ))}
-          {entries.length > maxShown && <p className="sa-more">Đang hiện {maxShown} thao tác mới nhất. Chọn một nhân viên bên trái để xem riêng của người đó.</p>}
+          {entries.length > maxShown && <p className="ui-note">Đang hiện {maxShown} thao tác mới nhất. Chọn một nhân viên bên trái để xem riêng của người đó.</p>}
         </section>
       </div>
     </main>
