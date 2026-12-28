@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { flushSync } from "react-dom";
+import { flushSync, useFormStatus } from "react-dom";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import { ImageField, type ImageFieldHandle } from "@/components/ui/image-field";
 import {
   contrastRatio, seasonalAudiences, seasonalColorKeys, seasonalColorLabels, seasonalEffectKeys, seasonalEffectLabels, seasonalImageKeys,
@@ -63,11 +64,21 @@ function ColorInput({ name, label, hint, value, fallback, onChange }: {
     </label>
     <div>
       <span>{label}</span>
-      <input name={name} value={value} maxLength={7} spellCheck={false} placeholder={fallback} aria-label={`${label}: mã màu`}
+      <input className="ui-input" name={name} value={value} maxLength={7} spellCheck={false} placeholder={fallback} aria-label={`${label}: mã màu`}
         aria-invalid={value !== "" && !valid ? true : undefined}
         onChange={(event) => { const raw = event.target.value.trim().toUpperCase(); onChange(raw && !raw.startsWith("#") ? `#${raw}` : raw); }} />
       <small>{value !== "" && !valid ? "Nhập dạng #RRGGBB." : hint}</small>
     </div>
+  </div>;
+}
+
+/** Save buttons: off while pictures go up and while the save runs. */
+function SaveButtons({ busy, onReset }: { busy: boolean; onReset: () => void }) {
+  const { pending } = useFormStatus();
+  return <div className="st-bar-actions">
+    <button type="reset" className="ui-btn ui-btn-ghost" disabled={busy || pending} onClick={onReset}>Hoàn tác thay đổi</button>
+    <button type="submit" name="intent" value="save" className="ui-btn" disabled={busy || pending}>Lưu nháp</button>
+    <button type="submit" name="intent" value="publish" className="ui-btn ui-btn-primary" disabled={busy || pending}>Xuất bản</button>
   </div>;
 }
 
@@ -203,13 +214,13 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
           <span className="st-section-name"><strong>{title}</strong><span>{marked ? <b className="st-removing">Sẽ gỡ khi lưu</b> : summary}</span></span>
         </button>
         {removable && marked
-          ? <button type="button" className="st-row-action" onClick={() => fieldHandles.current[removable.key]?.undo()}>Hoàn tác</button>
+          ? <button type="button" className="ui-btn ui-btn-sm" onClick={() => fieldHandles.current[removable.key]?.undo()}>Hoàn tác</button>
           : removable?.has
-            ? <button type="button" className="st-row-action st-row-remove" aria-label={`Xóa ${removableName ?? "ảnh"}`}
+            ? <button type="button" className="ui-btn ui-btn-sm ui-btn-danger-quiet" aria-label={`Xóa ${removableName ?? "ảnh"}`}
               onClick={() => fieldHandles.current[removable.key]?.remove()}>Xóa</button>
             : null}
-        <button type="button" className="st-section-toggle" aria-expanded={open} aria-controls={panel} tabIndex={-1}
-          onClick={() => setOpenItem(open ? null : id)}>{open ? "Thu gọn" : "Chỉnh sửa"}</button>
+        <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm st-section-toggle" aria-expanded={open} aria-controls={panel} tabIndex={-1}
+          onClick={() => setOpenItem(open ? null : id)}>{open ? "Thu gọn" : "Chỉnh sửa"}<SidebarIcon name="chevronDown" /></button>
       </div>
       {/* Hidden, not unmounted: a closed row's picked file and colour still go with the form. */}
       <div id={panel} className="st-section-body" hidden={!open}>{children}</div>
@@ -220,7 +231,7 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
     const picture = images[key] ?? null;
     return row({ id: `img:${key}`, picture, fit: label.fit, title: label.label,
       removable: { key, has: Boolean(picture) }, removableName: label.label,
-      summary: <>{picture ? <b className="st-set">Đã có ảnh</b> : "Chưa có ảnh"}{" · "}{summary}</>,
+      summary: <>{picture ? <b className="st-set">Đã có ảnh</b> : "Chưa có ảnh"}{". "}{summary}</>,
       children: imageField(key) });
   };
   const sectionField = (section: SeasonalSection) => {
@@ -244,11 +255,11 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
     };
     return row({ id: `sec:${section.code}`, picture, shared: !own && Boolean(picture),
       removable: { key, has: Boolean(own) }, removableName: `ảnh nền ${section.title}`,
-      title: <>{section.title}{section.active ? null : <small> · đang tắt</small>}</>,
-      summary: <>{own ? <b className="st-set">Ảnh riêng</b> : picture ? "Dùng ảnh chung" : "Chưa có ảnh"}{" · "}
-        {corners ? <b className="st-set">{corners} ảnh góc riêng</b> : sharedCorners ? "Góc chung" : "Không có ảnh góc"}{" · "}
+      title: <>{section.title}{section.active ? null : <small> (đang tắt)</small>}</>,
+      summary: <>{own ? <b className="st-set">Ảnh riêng</b> : picture ? "Dùng ảnh chung" : "Chưa có ảnh"}{". "}
+        {corners ? <b className="st-set">{corners} ảnh góc riêng</b> : sharedCorners ? "Góc chung" : "Không có ảnh góc"}{". "}
         {color ? <><i className="st-section-dot" style={{ background: color }} />{color.toUpperCase()}{ownColor ? "" : " (chung)"}</> : "Chữ tối trên nhãn trắng"}
-        {ownInk ? <>{" · "}<b className="st-set">Màu chữ/giá riêng</b></> : null}</>,
+        {ownInk ? <>{". "}<b className="st-set">Màu chữ/giá riêng</b></> : null}</>,
       children: <>
         <input type="hidden" name={`current_${key}`} value={uploaded[key] ?? theme.draft.section_images?.[section.code] ?? ""} />
         <ImageField label="Ảnh nền khung" hint="Ảnh ngang 2:1, vd 1200×600, nên nhạt" fileName={`image_${key}`} removeName={`remove_${key}`}
@@ -269,60 +280,81 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
       </> });
   };
 
+  /** Back to the saved draft: the form resets the plain fields, this resets the rest. */
+  const resetToDraft = () => {
+    setKind(theme.kind);
+    setActivation(theme.activation);
+    setColors(Object.fromEntries(seasonalColorKeys.map((key) => [key, theme.draft.colors?.[key] ?? ""])) as Record<SeasonalColorKey, string>);
+    setEffects(theme.draft.effects ?? {});
+    setTitleColors(theme.draft.section_title_colors ?? {});
+    setTextColors(theme.draft.section_text_colors ?? {});
+    setPriceColors(theme.draft.section_price_colors ?? {});
+    setGreeting(theme.draft.greeting ?? "");
+    setImages(imageUrls);
+    setUploaded({});
+    setUploadProblem(null);
+    setResetKey((value) => value + 1);
+  };
+
   return <form className="st-editor" action={saveSeasonalTheme} onSubmit={uploadThenSave}>
     <input type="hidden" name="id" value={theme.id} />
+    <div className="st-bar">
+      <span role="status">{uploading ?? "Khách chỉ thấy bản đã xuất bản. Lưu nháp không làm thay đổi app."}</span>
+      <SaveButtons busy={Boolean(uploading)} onReset={resetToDraft} />
+      {uploadProblem ? <p className="ui-alert ui-alert-danger" role="alert">{uploadProblem}</p> : null}
+    </div>
     <div className="st-settings">
-      <section className="content-card" aria-labelledby="st-info">
-        <h2 id="st-info">Thông tin</h2>
-        <div className="content-pair">
-          <label>Tên chủ đề<input name="name" required maxLength={80} defaultValue={theme.name} /></label>
-          <label>Mã chủ đề<input name="code" required maxLength={40} pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={theme.code} title="Chữ thường, số và dấu gạch ngang" /></label>
+      <section className="ui-card" aria-labelledby="st-info">
+        <header className="ui-card-head"><h2 id="st-info">Thông tin</h2></header>
+        <div className="ui-form-grid">
+          <label className="ui-field">Tên chủ đề<input className="ui-input" name="name" required maxLength={80} defaultValue={theme.name} /></label>
+          <label className="ui-field">Mã chủ đề<input className="ui-input" name="code" required maxLength={40} pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={theme.code} title="Chữ thường, số và dấu gạch ngang" /></label>
         </div>
-        <div className="content-pair">
-          <label>Loại chủ đề<select name="kind" value={kind} onChange={(event) => setKind(event.target.value as SeasonalKind)}>
+        <div className="ui-form-grid">
+          <label className="ui-field">Loại chủ đề<select className="ui-select" name="kind" value={kind} onChange={(event) => setKind(event.target.value as SeasonalKind)}>
             {Object.entries(seasonalKinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select></label>
-          <label>Áp dụng cho<select name="audience" defaultValue={theme.audience}>
+          <label className="ui-field">Áp dụng cho<select className="ui-select" name="audience" defaultValue={theme.audience}>
             {Object.entries(seasonalAudiences).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select></label>
         </div>
       </section>
 
-      <section className="content-card" aria-labelledby="st-schedule">
-        <h2 id="st-schedule">Lịch kích hoạt</h2>
-        <div className="st-radios" role="radiogroup" aria-label="Cách kích hoạt">
-          <label><input type="radio" name="activation" value="auto" checked={activation === "auto"} onChange={() => setActivation("auto")} />Tự động theo lịch<small>Tự bật lúc bắt đầu và tự tắt lúc kết thúc.</small></label>
-          <label><input type="radio" name="activation" value="manual" checked={activation === "manual"} onChange={() => setActivation("manual")} />Bật/tắt thủ công<small>Chạy khi bạn bấm Kích hoạt ở danh sách, tới khi bấm Tắt.</small></label>
+      <section className="ui-card" aria-labelledby="st-schedule">
+        <header className="ui-card-head"><h2 id="st-schedule">Lịch kích hoạt</h2></header>
+        <div className="st-choices" role="radiogroup" aria-label="Cách kích hoạt">
+          <label><input type="radio" name="activation" value="auto" checked={activation === "auto"} onChange={() => setActivation("auto")} /><span><b>Tự động theo lịch</b>Tự bật lúc bắt đầu và tự tắt lúc kết thúc.</span></label>
+          <label><input type="radio" name="activation" value="manual" checked={activation === "manual"} onChange={() => setActivation("manual")} /><span><b>Bật/tắt thủ công</b>Chạy khi bạn bấm Kích hoạt ở danh sách, tới khi bấm Tắt.</span></label>
         </div>
-        <div className="content-pair" hidden={activation !== "auto"}>
-          <label>Bắt đầu<input type="datetime-local" name="starts_at" defaultValue={toVietnamInput(theme.starts_at)} /></label>
-          <label>Kết thúc<input type="datetime-local" name="ends_at" defaultValue={toVietnamInput(theme.ends_at)} /></label>
+        <div className="ui-form-grid" hidden={activation !== "auto"}>
+          <label className="ui-field">Bắt đầu<input className="ui-input" type="datetime-local" name="starts_at" defaultValue={toVietnamInput(theme.starts_at)} /></label>
+          <label className="ui-field">Kết thúc<input className="ui-input" type="datetime-local" name="ends_at" defaultValue={toVietnamInput(theme.ends_at)} /></label>
         </div>
-        <div className="content-pair">
-          <label>Độ ưu tiên (0–100)<input type="number" name="priority" min={0} max={100} required defaultValue={theme.priority} /></label>
-          <label>Múi giờ<input value="Giờ Việt Nam (Asia/Ho_Chi_Minh)" readOnly /></label>
+        <div className="ui-form-grid">
+          <label className="ui-field">Độ ưu tiên (0–100)<input className="ui-input" type="number" name="priority" min={0} max={100} required defaultValue={theme.priority} /></label>
+          <label className="ui-field">Múi giờ<input className="ui-input" value="Giờ Việt Nam (Asia/Ho_Chi_Minh)" readOnly /></label>
         </div>
-        <small className="content-meta">Khi nhiều chủ đề chạy cùng lúc cho cùng đối tượng: độ ưu tiên cao hơn được hiện; bằng nhau thì chủ đề bắt đầu muộn hơn được hiện.</small>
+        <p className="ui-note">Khi nhiều chủ đề chạy cùng lúc cho cùng đối tượng: độ ưu tiên cao hơn được hiện; bằng nhau thì chủ đề bắt đầu muộn hơn được hiện.</p>
       </section>
 
-      <section className="content-card" aria-labelledby="st-colors">
-        <div className="content-card-heading"><h2 id="st-colors">Màu sắc</h2>
-          <button type="button" className="content-secondary st-small" onClick={restorePreset}>Khôi phục mặc định của {seasonalKinds[kind]}</button></div>
-        <p className="st-note">Trên app GrowFood, chủ đề dùng màu chính (đầu trang chủ, thanh tab), màu phụ (chữ nhỏ trên đầu trang), màu nhấn (lời chào), màu chữ tiêu đề mục (tiêu đề trên khung có ảnh nền), màu chữ (tên món, tên quán, danh mục trong các khung ở trang chủ) và màu giá (giá món ở trang chủ). Mỗi mục còn đặt được màu chữ và màu giá riêng ở phần Hình nền riêng từng mục. Các màu còn lại dành cho website cửa hàng. Để trống thì dùng màu thường. Giỏ hàng, thanh toán và đơn hàng luôn giữ màu thường.</p>
+      <section className="ui-card" aria-labelledby="st-colors">
+        <header className="ui-card-head"><h2 id="st-colors">Màu sắc</h2>
+          <button type="button" className="ui-btn ui-btn-sm" onClick={restorePreset}>Khôi phục mặc định của {seasonalKinds[kind]}</button></header>
+        <p className="ui-note">Trên app GrowFood, chủ đề dùng màu chính (đầu trang chủ, thanh tab), màu phụ (chữ nhỏ trên đầu trang), màu nhấn (lời chào), màu chữ tiêu đề mục (tiêu đề trên khung có ảnh nền), màu chữ (tên món, tên quán, danh mục trong các khung ở trang chủ) và màu giá (giá món ở trang chủ). Mỗi mục còn đặt được màu chữ và màu giá riêng ở phần Hình nền riêng từng mục. Các màu còn lại dành cho website cửa hàng. Để trống thì dùng màu thường. Giỏ hàng, thanh toán và đơn hàng luôn giữ màu thường.</p>
         <div className="st-colors">{seasonalColorKeys.map((key) => <ColorInput key={key} name={`color_${key}`} label={seasonalColorLabels[key].label}
           hint={seasonalColorLabels[key].hint} fallback={seasonalColorLabels[key].fallback} value={colors[key]} onChange={(value) => setColors((current) => ({ ...current, [key]: value }))} />)}</div>
-        {warnings.length ? <ul className="st-warnings" role="status">{warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul> : null}
+        {warnings.length ? <div className="ui-alert ui-alert-warning" role="status"><ul className="st-warnings">{warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></div> : null}
       </section>
 
-      <section className="content-card" aria-labelledby="st-images">
-        <h2 id="st-images">Hình ảnh</h2>
-        <p className="st-note">PNG, JPG hoặc WebP, tối đa 3 MB mỗi ảnh. Ảnh được tự thu nhỏ và nén (WebP) cho vừa điện thoại khi bấm Lưu nháp hoặc Xuất bản.</p>
+      <section className="ui-card" aria-labelledby="st-images">
+        <header className="ui-card-head"><h2 id="st-images">Hình ảnh</h2></header>
+        <p className="ui-note">PNG, JPG hoặc WebP, tối đa 3 MB mỗi ảnh. Ảnh được tự thu nhỏ và nén (WebP) cho vừa điện thoại khi bấm Lưu nháp hoặc Xuất bản.</p>
         <div className="st-images st-images-basic" key={resetKey}>{BASIC_IMAGES.map(imageField)}</div>
       </section>
 
-      <section className="content-card" aria-labelledby="st-decor">
-        <h2 id="st-decor">Trang trí app</h2>
-        <p className="st-note">Bấm vào một ảnh để tải lên hoặc đổi. Ô nào trống thì phần đó giữ giao diện thường. Cách đơn giản nhất là chỉ đặt &quot;Hình nền khung mục&quot;. Có huy hiệu thì tiêu đề các mục chuyển thành dải màu chính. Nên dùng PNG hoặc WebP nền trong suốt, nhẹ (dưới 500 KB).</p>
+      <section className="ui-card" aria-labelledby="st-decor">
+        <header className="ui-card-head"><h2 id="st-decor">Trang trí app</h2></header>
+        <p className="ui-note">Bấm vào một ảnh để tải lên hoặc đổi. Ô nào trống thì phần đó giữ giao diện thường. Cách đơn giản nhất là chỉ đặt &quot;Hình nền khung mục&quot;. Có huy hiệu thì tiêu đề các mục chuyển thành dải màu chính. Nên dùng PNG hoặc WebP nền trong suốt, nhẹ (dưới 500 KB).</p>
         <div className="st-groups" key={resetKey}>{DECOR_GROUPS.map((group) => {
           const done = group.items.filter(([key]) => images[key]).length;
           return <div key={group.title} className="st-group">
@@ -332,66 +364,44 @@ export default function ThemeEditor({ theme, imageUrls, sections, sectionUrls }:
         })}</div>
       </section>
 
-      <section className="content-card" aria-labelledby="st-sections">
-        <h2 id="st-sections">Hình nền riêng từng mục</h2>
-        <p className="st-note">Bấm vào một mục để đổi ảnh nền, 2 ảnh góc trên, màu chữ tiêu đề, màu chữ và màu giá của khung đó. Mục nào để trống thì dùng &quot;Hình nền khung mục&quot; ở trên; cả hai trống thì giữ nền thường. Màu chữ tiêu đề: để trống thì dùng &quot;Màu chữ tiêu đề mục&quot; ở phần Màu sắc; cả hai trống thì tiêu đề là chữ tối trên nhãn trắng mờ. Chỉ liệt kê các mục có khung: danh mục, khung món, khung quán.</p>
+      <section className="ui-card" aria-labelledby="st-sections">
+        <header className="ui-card-head"><h2 id="st-sections">Hình nền riêng từng mục</h2></header>
+        <p className="ui-note">Bấm vào một mục để đổi ảnh nền, 2 ảnh góc trên, màu chữ tiêu đề, màu chữ và màu giá của khung đó. Mục nào để trống thì dùng &quot;Hình nền khung mục&quot; ở trên; cả hai trống thì giữ nền thường. Màu chữ tiêu đề: để trống thì dùng &quot;Màu chữ tiêu đề mục&quot; ở phần Màu sắc; cả hai trống thì tiêu đề là chữ tối trên nhãn trắng mờ. Chỉ liệt kê các mục có khung: danh mục, khung món, khung quán.</p>
         {sections.length
           ? <div className="st-sections" key={resetKey}>{sections.map(sectionField)}</div>
-          : <p className="content-empty">Trang chủ chưa có mục nào có khung.</p>}
+          : <p className="ui-note">Trang chủ chưa có mục nào có khung.</p>}
       </section>
 
-      <section className="content-card" aria-labelledby="st-effects">
-        <h2 id="st-effects">Hiệu ứng</h2>
-        <p className="st-note">Hiệu ứng chạy khoảng 12 giây khi mở trang rồi dừng, và tự tắt trên máy bật chế độ giảm chuyển động.</p>
+      <section className="ui-card" aria-labelledby="st-effects">
+        <header className="ui-card-head"><h2 id="st-effects">Hiệu ứng</h2></header>
+        <p className="ui-note">Hiệu ứng chạy khoảng 12 giây khi mở trang rồi dừng, và tự tắt trên máy bật chế độ giảm chuyển động.</p>
         <div className="st-effects">{seasonalEffectKeys.map((key) => {
           const effect = effects[key];
           return <div key={key} className="st-effect" data-on={effect?.enabled || undefined}>
-            <label className="st-check"><input type="checkbox" name={`effect_${key}`} checked={effect?.enabled ?? false} onChange={(event) => setEffect(key, { enabled: event.target.checked })} />{seasonalEffectLabels[key]}</label>
-            <label className="st-intensity">Mức độ<select name={`intensity_${key}`} value={effect?.intensity ?? 2} onChange={(event) => setEffect(key, { intensity: Number(event.target.value) as SeasonalIntensity })}>
+            <label className="al-check"><input type="checkbox" name={`effect_${key}`} checked={effect?.enabled ?? false} onChange={(event) => setEffect(key, { enabled: event.target.checked })} />{seasonalEffectLabels[key]}</label>
+            <label className="st-intensity">Mức độ<select className="ui-select" name={`intensity_${key}`} value={effect?.intensity ?? 2} onChange={(event) => setEffect(key, { intensity: Number(event.target.value) as SeasonalIntensity })}>
               {Object.entries(seasonalIntensityLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select></label>
           </div>;
         })}</div>
       </section>
 
-      <section className="content-card" aria-labelledby="st-greeting">
-        <h2 id="st-greeting">Lời chào</h2>
-        <label>Dòng chữ trên đầu trang chủ<input name="greeting" maxLength={60} value={greeting} placeholder="Ví dụ: Chúc mừng năm mới"
+      <section className="ui-card" aria-labelledby="st-greeting">
+        <header className="ui-card-head"><h2 id="st-greeting">Lời chào</h2></header>
+        <label className="ui-field">Dòng chữ trên đầu trang chủ<input className="ui-input" name="greeting" maxLength={60} value={greeting} placeholder="Ví dụ: Chúc mừng năm mới"
           onChange={(event) => setGreeting(event.target.value.replace(/[<>]/g, ""))} /></label>
       </section>
     </div>
 
-    <aside className="st-preview-pane" aria-label="Xem trước">
+    <aside className="ui-card st-preview-pane" aria-label="Xem trước">
       <div className="st-preview-bar">
-        <b>Xem trước</b>
-        <div className="st-device" role="group" aria-label="Thiết bị">
+        <h2>Xem trước</h2>
+        <div className="ui-segmented" role="group" aria-label="Thiết bị">
           <button type="button" aria-pressed={device === "mobile"} onClick={() => setDevice("mobile")}>Điện thoại</button>
           <button type="button" aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}>Máy tính</button>
         </div>
       </div>
       <SeasonalPreview config={config} images={images} device={device} />
-      <div className="st-actions">
-        <button type="reset" className="content-secondary" onClick={() => {
-          // Back to the saved draft: the form resets the plain fields, this resets the rest.
-          setKind(theme.kind);
-          setActivation(theme.activation);
-          setColors(Object.fromEntries(seasonalColorKeys.map((key) => [key, theme.draft.colors?.[key] ?? ""])) as Record<SeasonalColorKey, string>);
-          setEffects(theme.draft.effects ?? {});
-          setTitleColors(theme.draft.section_title_colors ?? {});
-          setTextColors(theme.draft.section_text_colors ?? {});
-          setPriceColors(theme.draft.section_price_colors ?? {});
-          setGreeting(theme.draft.greeting ?? "");
-          setImages(imageUrls);
-          setUploaded({});
-          setUploadProblem(null);
-          setResetKey((value) => value + 1);
-        }}>Hoàn tác thay đổi</button>
-        <button type="submit" name="intent" value="save" className="content-secondary" disabled={Boolean(uploading)}>Lưu nháp</button>
-        <button type="submit" name="intent" value="publish" className="content-primary" disabled={Boolean(uploading)}>Xuất bản</button>
-      </div>
-      {uploading ? <p className="content-meta" role="status">{uploading}</p> : null}
-      {uploadProblem ? <p className="st-error" role="alert">{uploadProblem}</p> : null}
-      <small className="content-meta">Khách chỉ thấy bản đã xuất bản. Lưu nháp không làm thay đổi app.</small>
       <AppPreview themeId={theme.id} />
     </aside>
   </form>;

@@ -23,7 +23,7 @@ export default function AppPreview({ themeId }: { themeId: string }) {
         <li>Sửa rồi bấm <b>Lưu nháp</b>: app tự cập nhật sau khoảng 15 giây.</li>
       </ol>
       <p>Chỉ tài khoản quản trị thấy bản nháp; khách vẫn thấy bản đã xuất bản.</p>
-      <button type="button" className="st-link" onClick={() => {
+      <button type="button" className="ui-btn ui-btn-sm" onClick={() => {
         void navigator.clipboard?.writeText(link).then(() => setCopied(true), () => undefined);
       }}>{copied ? "Đã chép link" : "Chép link"}</button>
     </div>
