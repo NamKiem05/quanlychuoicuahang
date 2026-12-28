@@ -1,12 +1,34 @@
 "use client";
+
 import Link from "next/link";
-import { useActionState } from "react";
 import { saveOperations } from "./actions";
-import { ResultToast } from "@/components/ui/toast";
+import SettingForm from "../setting-form";
+import { SettingCard, SettingError, SettingSwitch } from "../setting-parts";
 
 export type OperationSettings = { maintenance_enabled: boolean; maintenance_message: string; public_signup_enabled: boolean; max_notification_length: number };
+
 export default function OperationsForm({ settings }: { settings: OperationSettings | null }) {
-  const [result, action, pending] = useActionState(saveOperations, null);
-  return <section className="platform-settings-card platform-settings-operations"><div className="platform-settings-card-title"><span>07</span><div><h2>Cấu hình vận hành</h2><p>Kiểm soát bảo trì, đăng ký và giới hạn đang được hỗ trợ.</p></div></div>{!settings ? <p className="platform-settings-error" role="alert">Chưa tải được cấu hình. Hãy chạy migration 202611180026_platform_operations.sql.</p> : <form className="platform-settings-form" action={action} onSubmit={(event) => { const form = new FormData(event.currentTarget); if (form.get("maintenance_enabled") === "on" && !settings.maintenance_enabled && !window.confirm("Bật bảo trì sẽ tạm chặn khu vực công khai và cửa hàng. Tiếp tục?")) event.preventDefault(); }}><div className="notification-setting-switches"><label><input type="checkbox" name="maintenance_enabled" defaultChecked={settings.maintenance_enabled} /><span><b>Chế độ bảo trì</b><small>Trả về trang bảo trì cho phần công khai và khu vực cửa hàng; Admin, đăng nhập và webhook vẫn hoạt động.</small></span></label><label><input type="checkbox" name="public_signup_enabled" defaultChecked={settings.public_signup_enabled} /><span><b>Cho phép đăng ký tài khoản mới</b><small>Kiểm soát đăng ký công khai qua Supabase Auth; Admin vẫn có thể tạo tài khoản.</small></span></label></div><div className="platform-settings-grid"><label className="platform-settings-wide">Nội dung thông báo bảo trì<textarea name="maintenance_message" required maxLength={1000} rows={3} defaultValue={settings.maintenance_message} /></label><label>Giới hạn nội dung thông báo nền tảng · ký tự<input type="number" name="max_notification_length" required min={100} max={4000} defaultValue={settings.max_notification_length} /></label></div><p className="security-setting-help">Giới hạn áp dụng khi tạo thông báo mới, không thay đổi thông báo đã gửi. Khi không đọc được cấu hình bảo trì, ứng dụng tiếp tục hoạt động; chế độ bảo trì không chặn truy cập trực tiếp Supabase.</p><ResultToast result={result} message={result?.error ?? result?.success} error={!!result?.error} /><div className="platform-settings-footer"><button type="submit" disabled={pending}>{pending ? "Đang lưu…" : "Lưu cấu hình vận hành"}</button></div></form>}
-    <div className="platform-settings-subsection"><h3>Tính năng theo kế hoạch triển khai</h3><p className="security-setting-help">Các công tắc đang hỗ trợ nằm tại box thanh toán và box thông báo trong trang này. Chưa có công tắc tổng quát cho các tính năng khác.</p><Link className="storage-backup-link" href="/admin/notifications">Quản lý thông báo →</Link></div></section>;
+  return <div className="al-columns">
+    <div>
+      <SettingCard title="Bảo trì và đăng ký" note="Có hiệu lực trên toàn trang trong khoảng 30 giây sau khi lưu.">
+        {!settings ? <SettingError>Chưa tải được cấu hình. Hãy chạy migration 202611180026_platform_operations.sql.</SettingError>
+          : <SettingForm action={saveOperations} submit="Lưu cấu hình vận hành"
+            confirm={{ when: (form) => form.get("maintenance_enabled") === "on" && !settings.maintenance_enabled, title: "Bật chế độ bảo trì?", body: "Khách không đặt được món và chủ cửa hàng không vào được trang quản lý cho đến khi bạn tắt.", label: "Bật bảo trì" }}>
+            <SettingSwitch name="maintenance_enabled" checked={settings.maintenance_enabled} title="Chế độ bảo trì" note="Khách và cửa hàng chỉ thấy trang bảo trì. Trang quản trị, đăng nhập và webhook vẫn chạy." />
+            <label className="ui-field"><span className="ui-required">Nội dung trang bảo trì</span><textarea className="ui-textarea" name="maintenance_message" required maxLength={1000} rows={3} defaultValue={settings.maintenance_message} /></label>
+            <SettingSwitch name="public_signup_enabled" checked={settings.public_signup_enabled} title="Cho phép đăng ký tài khoản mới" note="Khi tắt, quản trị viên vẫn tạo được tài khoản." />
+            <label className="ui-field ps-short"><span className="ui-required">Độ dài tối đa của thông báo nền tảng (ký tự)</span><input className="ui-input" type="number" name="max_notification_length" required min={100} max={4000} defaultValue={settings.max_notification_length} /><span className="ui-hint">Từ 100 đến 4.000. Chỉ áp dụng cho thông báo tạo sau khi lưu.</span></label>
+          </SettingForm>}
+      </SettingCard>
+    </div>
+    <div>
+      <SettingCard title="Cần biết">
+        <ul className="ps-notes">
+          <li>Nếu ứng dụng không đọc được cấu hình bảo trì, trang vẫn hoạt động bình thường.</li>
+          <li>Chế độ bảo trì không chặn truy cập trực tiếp vào Supabase.</li>
+          <li>Công tắc thanh toán nằm ở <Link className="ui-link" href="/admin/settings?tab=payment">Thanh toán</Link>, công tắc thông báo ở <Link className="ui-link" href="/admin/settings?tab=notifications">Thông báo</Link>. Các tính năng khác chưa có công tắc.</li>
+        </ul>
+      </SettingCard>
+    </div>
+  </div>;
 }

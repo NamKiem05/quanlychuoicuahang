@@ -1,19 +1,36 @@
 import Link from "next/link";
+import { NotBuilt, SettingCard, SettingUrl } from "../setting-parts";
 
-type Props = { publicBaseUrl: string | null; sepayConfigured: boolean; vnpayConfigured: boolean; vnpayEnabled: boolean | null; smtpConfigured: boolean | null; storageAvailable: boolean; };
-export default function IntegrationsPanel({ publicBaseUrl, sepayConfigured, vnpayConfigured, vnpayEnabled, smtpConfigured, storageAvailable }: Props) {
-  const planWebhook = publicBaseUrl ? new URL("/api/webhooks/sepay-merchant-plan", publicBaseUrl).toString() : null;
-  const storeWebhook = publicBaseUrl ? new URL("/api/webhooks/sepay", publicBaseUrl).toString() : null;
-  const vnpayIpn = publicBaseUrl ? new URL("/api/webhooks/vnpay-merchant-plan", publicBaseUrl).toString() : null;
-  return <section className="platform-settings-card platform-settings-integrations"><div className="platform-settings-card-title"><span>08</span><div><h2>Cấu hình tích hợp</h2><p>Các dịch vụ và webhook đã được kết nối trong GrowDesk.</p></div></div>
-    <div className="integration-list"><article><div><h3>SePay · thanh toán gói dịch vụ</h3><p>Nhận webhook chuyển khoản cho gói dịch vụ. Tài khoản ngân hàng và khóa được cấu hình ở box thanh toán.</p></div><span className="integration-status">{sepayConfigured ? "Đã có cấu hình khóa" : "Chưa cấu hình khóa"}</span></article>
-      <article><div><h3>VNPay · thanh toán gói dịch vụ</h3><p>Thanh toán thẻ, ví và QR qua cổng VNPay. Gói chỉ kích hoạt khi VNPay gửi xác nhận (IPN). Bật hoặc tắt ở box thanh toán.</p></div><span className="integration-status">{!vnpayConfigured ? "Chưa cấu hình khóa" : vnpayEnabled === null ? "Chưa chạy migration VNPay" : vnpayEnabled ? "Đã cấu hình · đang bật" : "Đã cấu hình · đang tắt"}</span></article>
-      <article><div><h3>SePay · đơn hàng cửa hàng</h3><p>Mỗi cửa hàng tự tạo khóa webhook tại Cấu hình cửa hàng → Thanh toán QR.</p></div><span className="integration-status">Tùy từng cửa hàng</span></article>
-      <article><div><h3>Email SMTP</h3><p>Dùng gửi email đơn hàng; cài đặt và gửi thử tại box cấu hình email.</p></div><span className="integration-status">{smtpConfigured === null ? "Chưa kiểm tra được" : smtpConfigured ? "Đã lưu cấu hình" : "Chưa lưu cấu hình"}</span></article>
-      <article><div><h3>Supabase Storage</h3><p>Lưu ảnh và tệp; thông tin bucket được hiển thị trong box lưu trữ và sao lưu.</p></div><span className="integration-status">{storageAvailable ? "Đã tải danh sách bucket" : "Chưa tải được bucket"}</span></article>
-      <article><div><h3>Bản đồ</h3><p>Dùng tile bản đồ để chọn vị trí cửa hàng. URL tile được cấu hình qua biến NEXT_PUBLIC_MAP_TILE_URL khi triển khai.</p></div><span className="integration-status">Đã tích hợp</span></article>
+type Props = { publicBaseUrl: string | null; sepayConfigured: boolean; vnpayConfigured: boolean; vnpayEnabled: boolean | null; smtpConfigured: boolean | null; menuReaderReady: boolean; storageAvailable: boolean };
+type State = [text: string, tone?: "success" | "warning"];
+
+export default function IntegrationsPanel({ publicBaseUrl, sepayConfigured, vnpayConfigured, vnpayEnabled, smtpConfigured, menuReaderReady, storageAvailable }: Props) {
+  const url = (path: string) => (publicBaseUrl ? new URL(path, publicBaseUrl).toString() : null);
+  const tab = (id: string, label: string) => <Link className="ui-link" href={`/admin/settings?tab=${id}`}>{label}</Link>;
+  const services: { name: string; note: React.ReactNode; state: State }[] = [
+    { name: "SePay, tiền gói dịch vụ", note: <>Nhận báo có chuyển khoản. Đặt ở {tab("payment", "Thanh toán")}.</>, state: sepayConfigured ? ["Đã có khóa", "success"] : ["Thiếu khóa", "warning"] },
+    { name: "VNPay, tiền gói dịch vụ", note: <>Thẻ, ví và QR. Đặt ở {tab("payment", "Thanh toán")}.</>, state: !vnpayConfigured ? ["Thiếu khóa", "warning"] : vnpayEnabled === null ? ["Chưa chạy migration", "warning"] : vnpayEnabled ? ["Đang bật", "success"] : ["Đang tắt"] },
+    { name: "SePay, đơn hàng của quán", note: "Mỗi cửa hàng tự tạo khóa webhook trong phần Thanh toán QR của mình.", state: ["Tùy từng cửa hàng"] },
+    { name: "Email SMTP", note: <>Gửi email đơn hàng. Đặt ở {tab("email", "Email")}.</>, state: smtpConfigured === null ? ["Chưa kiểm tra được", "warning"] : smtpConfigured ? ["Đã lưu cấu hình", "success"] : ["Chưa cấu hình", "warning"] },
+    { name: "Gemini", note: "Đọc thực đơn từ ảnh khi cửa hàng nhập món.", state: menuReaderReady ? ["Đã có khóa", "success"] : ["Thiếu khóa", "warning"] },
+    { name: "Supabase Storage", note: <>Lưu ảnh và tệp. Xem ở {tab("storage", "Lưu trữ")}.</>, state: storageAvailable ? ["Đọc được", "success"] : ["Chưa đọc được", "warning"] },
+    { name: "Bản đồ", note: <>Chọn vị trí cửa hàng. Nguồn bản đồ đặt bằng <code>NEXT_PUBLIC_MAP_TILE_URL</code>.</>, state: ["Đã tích hợp", "success"] },
+  ];
+  return <div className="al-columns">
+    <div>
+      <SettingCard title="Dịch vụ đang dùng" note={<>Trạng thái dựa trên cấu hình đã lưu, không xác nhận dịch vụ đang chạy. Xem tình trạng thật ở <Link className="ui-link" href="/admin/monitoring/services">Dịch vụ kết nối</Link>.</>}>
+        <ul className="al-rows">{services.map(({ name, note, state: [text, tone] }) => <li key={name}><div><b>{name}</b><small>{note}</small></div><div><span className={`ui-badge${tone ? ` ui-badge-${tone}` : ""}`}>{text}</span></div></li>)}</ul>
+      </SettingCard>
     </div>
-    <div className="platform-settings-subsection"><h3>Webhook tiếp nhận</h3><div className="payment-setting-details"><div><span>Thanh toán gói dịch vụ</span><code>{planWebhook ?? "Chưa cấu hình NEXT_PUBLIC_APP_URL"}</code></div><div><span>Thanh toán đơn hàng</span><code>{storeWebhook ?? "Chưa cấu hình NEXT_PUBLIC_APP_URL"}</code></div><div><span>VNPay IPN (gói dịch vụ)</span><code>{vnpayIpn ?? "Chưa cấu hình NEXT_PUBLIC_APP_URL"}</code></div></div><p className="security-setting-help integration-webhook-note">Cần URL HTTPS công khai để nhà cung cấp gọi webhook. Địa chỉ localhost chỉ dùng để phát triển và không nhận được webhook từ Internet.</p></div>
-    <div className="platform-settings-subsection"><h3>Dịch vụ chưa tích hợp</h3><div className="security-setting-list"><div><span>Dịch vụ AI</span><b>Chưa tích hợp</b></div><div><span>Dịch vụ SMS</span><b>Chưa tích hợp</b></div><div><span>API bên thứ ba và webhook tùy chỉnh</span><b>Chưa tích hợp</b></div></div><p className="security-setting-help">Trạng thái trên chỉ phản ánh cấu hình hoặc dữ liệu đọc được, không xác nhận nhà cung cấp đang kết nối. Xem thêm tại <Link href="/admin/monitoring">Giám sát hệ thống</Link>.</p></div>
-  </section>;
+    <div>
+      <SettingCard title="Địa chỉ webhook" note="Phải là HTTPS công khai. Địa chỉ localhost không nhận được webhook.">
+        <dl className="al-fields ps-stack">
+          <SettingUrl label="SePay, tiền gói dịch vụ" url={url("/api/webhooks/sepay-merchant-plan")} />
+          <SettingUrl label="SePay, đơn hàng của quán" url={url("/api/webhooks/sepay")} />
+          <SettingUrl label="VNPay IPN, tiền gói dịch vụ" url={url("/api/webhooks/vnpay-merchant-plan")} />
+        </dl>
+      </SettingCard>
+      <SettingCard title="Chưa tích hợp"><NotBuilt items={["Dịch vụ SMS", "API bên thứ ba và webhook tùy chỉnh"]} /></SettingCard>
+    </div>
+  </div>;
 }

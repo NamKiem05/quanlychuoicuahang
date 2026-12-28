@@ -1,12 +1,33 @@
 "use client";
-import { useActionState } from "react";
+
+import Link from "next/link";
 import { saveSecuritySettings } from "./actions";
-import { ResultToast } from "@/components/ui/toast";
+import SettingForm from "../setting-form";
+import { SettingCard, SettingError } from "../setting-parts";
+
+const guides = [
+  ["Chính sách mật khẩu chung", "password-security"], ["Thời gian hết hạn phiên", "sessions"], ["Giới hạn yêu cầu đăng nhập", "rate-limits"],
+  ["Xác thực hai yếu tố (2FA)", "auth-mfa"], ["Xác minh email", "general-configuration"],
+] as const;
 
 export default function SecurityForm({ minLength }: { minLength: number | null }) {
-  const [result, action, pending] = useActionState(saveSecuritySettings, null);
-  return <section className="platform-settings-card platform-settings-security"><div className="platform-settings-card-title"><span>04</span><div><h2>Cấu hình bảo mật</h2><p>Quản lý chính sách cho nhân viên và xem phạm vi bảo vệ hiện có.</p></div></div>
-    {minLength === null ? <p className="platform-settings-error" role="alert">Chưa tải được chính sách nhân viên. Hãy chạy migration 202611180023_platform_security_settings.sql.</p> : <form action={action} className="platform-settings-form"><div className="platform-settings-grid"><label>Độ dài mật khẩu tối thiểu cho nhân viên mới<input name="staff_password_min_length" type="number" min={12} max={64} step={1} required defaultValue={minLength} /></label></div><p className="security-setting-help">Chỉ áp dụng khi tạo nhân viên trong Admin; mật khẩu tối đa 72 byte. Chính sách đăng ký và đổi mật khẩu chung cần cấu hình tại Supabase Auth.</p><ResultToast result={result} message={result?.error ?? result?.success} error={!!result?.error} /><div className="platform-settings-footer"><button type="submit" disabled={pending}>{pending ? "Đang lưu…" : "Lưu chính sách nhân viên"}</button></div></form>}
-    <div className="platform-settings-subsection"><h3>Các thiết lập xác thực</h3><p className="security-setting-help">Các trạng thái dưới đây chưa được GrowDesk đọc hoặc thay đổi tự động. Kiểm tra và cấu hình trực tiếp tại Supabase Auth.</p><div className="security-setting-list"><div><span>Chính sách mật khẩu chung</span><a href="https://supabase.com/docs/guides/auth/password-security" target="_blank" rel="noreferrer">Hướng dẫn ↗</a></div><div><span>Thời gian hết hạn phiên</span><a href="https://supabase.com/docs/guides/auth/sessions" target="_blank" rel="noreferrer">Hướng dẫn ↗</a></div><div><span>Giới hạn yêu cầu đăng nhập</span><a href="https://supabase.com/docs/guides/auth/rate-limits" target="_blank" rel="noreferrer">Hướng dẫn ↗</a></div><div><span>Xác thực hai yếu tố (2FA)</span><a href="https://supabase.com/docs/guides/auth/auth-mfa" target="_blank" rel="noreferrer">Hướng dẫn ↗</a></div><div><span>Xác minh email</span><a href="https://supabase.com/docs/guides/auth/general-configuration" target="_blank" rel="noreferrer">Hướng dẫn ↗</a></div><div><span>IP được phép truy cập Admin</span><b>Chưa tích hợp</b></div></div><p className="security-setting-help">2FA cần luồng đăng ký và xác minh trong ứng dụng; bật riêng tại Supabase chưa tự bảo vệ khu vực Admin. Giới hạn yêu cầu Auth không đồng nghĩa với khóa tài khoản sau một số lần sai cố định.</p></div>
-  </section>;
+  return <div className="al-columns">
+    <div>
+      <SettingCard title="Mật khẩu nhân viên nền tảng" note="Áp dụng khi tạo nhân viên mới trong trang quản trị.">
+        {minLength === null ? <SettingError>Chưa tải được chính sách nhân viên. Hãy chạy migration 202611180023_platform_security_settings.sql.</SettingError>
+          : <SettingForm action={saveSecuritySettings} submit="Lưu chính sách nhân viên">
+            <label className="ui-field ps-short"><span className="ui-required">Độ dài tối thiểu (ký tự)</span><input className="ui-input" name="staff_password_min_length" type="number" min={12} max={64} step={1} required defaultValue={minLength} /><span className="ui-hint">Từ 12 đến 64. Mật khẩu dài nhất là 72 byte.</span></label>
+          </SettingForm>}
+      </SettingCard>
+    </div>
+    <div>
+      <SettingCard title="Đặt tại Supabase Auth" note="GrowDesk không đọc hay đổi các mục này.">
+        <ul className="al-rows">
+          {guides.map(([label, path]) => <li key={path}><div>{label}</div><div><a className="ui-link" href={`https://supabase.com/docs/guides/auth/${path}`} target="_blank" rel="noreferrer" aria-label={`Hướng dẫn ${label}, mở thẻ mới`}>Hướng dẫn</a></div></li>)}
+          <li><div>IP được phép truy cập trang quản trị</div><div><span className="ui-badge">Chưa tích hợp</span></div></li>
+        </ul>
+        <p className="ui-note ps-after">Bước nhập mã hai yếu tố khi đăng nhập do GrowDesk kiểm tra. Xem ai đã bật ở <Link className="ui-link" href="/admin/admins">Quản trị viên</Link>. Giới hạn yêu cầu đăng nhập không phải là khóa tài khoản sau một số lần sai.</p>
+      </SettingCard>
+    </div>
+  </div>;
 }

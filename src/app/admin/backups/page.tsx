@@ -1,23 +1,26 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
+import Pager from "@/components/ui/pager";
+import StatCard from "@/components/ui/stat-card";
 import Toast from "@/components/ui/toast";
+import FormDialog from "../form-dialog";
 import { recordBackup, recordRestore } from "./actions";
+import "../admin-list.css";
 import "./backups.css";
 
 export const metadata = { title: "Sao lưu & khôi phục | Quản trị" };
 
 /*
- * A manual log: admins back up and restore with outside tools (Supabase dashboard, CLI) and record
- * the result here. The status tiles are computed from these records: how old the latest successful
+ * A log, not a tool: backups and restores run outside (scripts/backup-prod.sh, Supabase) and their
+ * result is recorded here, by that script or by an admin. The figures say how old the latest successful
  * backup of each kind is, and whether a restore was ever tested.
  */
 const scopes: Record<string, string> = { database: "Cơ sở dữ liệu", images: "Ảnh cửa hàng", store_files: "Tệp cửa hàng", other: "Khác" };
-const integrityLabels: Record<string, string> = { not_checked: "Chưa kiểm tra toàn vẹn", passed: "Toàn vẹn: đạt", failed: "Toàn vẹn: không đạt" };
-const targetLabels: Record<string, string> = { test: "Môi trường thử nghiệm", production: "Môi trường chính", other: "Môi trường khác" };
-const dates = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
+const integrityLabels: Record<string, string> = { not_checked: "Chưa kiểm tra", passed: "Đạt", failed: "Không đạt" };
+const targetLabels: Record<string, string> = { test: "Thử nghiệm", production: "Môi trường chính", other: "Khác" };
+const dates = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" });
 const messages: Record<string, { text: string; variant: "success" | "error" }> = {
   "backup-recorded": { text: "Đã ghi nhận kết quả sao lưu.", variant: "success" },
   "restore-recorded": { text: "Đã ghi nhận kết quả khôi phục.", variant: "success" },
@@ -26,9 +29,10 @@ const messages: Record<string, { text: string; variant: "success" | "error" }> =
   failed: { text: "Chưa lưu được bản ghi. Kiểm tra migration và quyền quản trị.", variant: "error" },
 };
 const dayMs = 86_400_000;
+const perPage = 10;
 type Backup = { id: string; scope: string; result: string; integrity_result: string; completed_at: string; reference: string; notes: string; recorded_at: string; recorded_by: string };
 type Restore = { id: string; backup_id: string; target: string; result: string; completed_at: string; notes: string; recorded_at: string; recorded_by: string; backup_records: { reference: string; scope: string } | null };
-type Tone = "good" | "warning" | "critical";
+type Tone = "warning" | "danger" | undefined;
 
 function age(value: string | null, now: number) {
   if (!value) return null;
@@ -37,13 +41,45 @@ function age(value: string | null, now: number) {
 }
 /** A backup is fresh within a day, acceptable within a week. */
 function freshness(value: string | null, now: number): Tone {
-  if (!value) return "critical";
+  if (!value) return "danger";
   const days = (now - Date.parse(value)) / dayMs;
-  return days <= 1 ? "good" : days <= 7 ? "warning" : "critical";
+  return days <= 1 ? undefined : days <= 7 ? "warning" : "danger";
 }
 
-function RecordedBy({ id, names }: { id: string; names: Map<string, string> }) {
-  return <>{names.get(id) || `Admin ${id.slice(0, 8)}`}</>;
+const Result = ({ value }: { value: string }) => <span className={`ui-badge ui-badge-${value === "success" ? "success" : "danger"}`}>{value === "success" ? "Thành công" : "Thất bại"}</span>;
+const FinishedAt = () => <label className="ui-field"><span className="ui-required">Hoàn tất lúc (giờ Việt Nam)</span><input className="ui-input" type="datetime-local" name="completed_at" required /></label>;
+const ResultField = () => <label className="ui-field">Kết quả<select className="ui-select" name="result" defaultValue="success"><option value="success">Thành công</option><option value="failed">Thất bại</option></select></label>;
+const options = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>);
+
+function BackupFields() {
+  return <form action={recordBackup}>
+    <div className="ui-dialog-body al-dialog-form">
+      <label className="ui-field"><span className="ui-required">Tên hoặc mã bản sao</span><input className="ui-input" name="reference" maxLength={160} required placeholder="Ví dụ: database-2026-12-04" /></label>
+      <div className="ui-form-grid">
+        <label className="ui-field">Loại dữ liệu<select className="ui-select" name="scope" defaultValue="database">{options(scopes)}</select></label>
+        <FinishedAt />
+        <ResultField />
+        <label className="ui-field">Kiểm tra toàn vẹn<select className="ui-select" name="integrity" defaultValue="not_checked">{options(integrityLabels)}</select><span className="ui-hint">Bản sao thất bại không thể ghi là đạt.</span></label>
+      </div>
+      <label className="ui-field">Ghi chú<textarea className="ui-textarea" name="notes" maxLength={1000} rows={3} placeholder="Ví dụ: bản sao tự động hằng ngày của Supabase" /><span className="ui-hint">Không nhập mật khẩu, khóa truy cập hoặc đường dẫn bí mật.</span></label>
+    </div>
+    <div className="ui-dialog-actions"><button type="submit" className="ui-btn ui-btn-primary">Lưu bản ghi</button></div>
+  </form>;
+}
+
+function RestoreFields({ backupId }: { backupId: string }) {
+  return <form action={recordRestore}>
+    <input type="hidden" name="backup_id" value={backupId} />
+    <div className="ui-dialog-body al-dialog-form">
+      <div className="ui-form-grid">
+        <label className="ui-field">Khôi phục vào<select className="ui-select" name="target" defaultValue="test">{options(targetLabels)}</select></label>
+        <ResultField />
+      </div>
+      <FinishedAt />
+      <label className="ui-field">Ghi chú<textarea className="ui-textarea" name="notes" rows={3} maxLength={1000} placeholder="Ví dụ: khôi phục vào project Test, đã đối chiếu số đơn hàng" /></label>
+    </div>
+    <div className="ui-dialog-actions"><button type="submit" className="ui-btn ui-btn-primary">Lưu lần khôi phục</button></div>
+  </form>;
 }
 
 export default async function BackupsPage({ searchParams }: { searchParams: Promise<{ message?: string; page?: string; restore_page?: string }> }) {
@@ -56,8 +92,8 @@ export default async function BackupsPage({ searchParams }: { searchParams: Prom
   const latestSuccess = (scopeList: string[]) => supabase.from("backup_records").select("completed_at").eq("result", "success").in("scope", scopeList).order("completed_at", { ascending: false }).limit(1).maybeSingle();
 
   const [backups, restores, lastDatabase, lastFiles, lastRestore] = await Promise.all([
-    supabase.from("backup_records").select("id, scope, result, integrity_result, completed_at, reference, notes, recorded_at, recorded_by", { count: "exact" }).order("completed_at", { ascending: false }).order("id").range((page - 1) * 20, page * 20 - 1),
-    supabase.from("backup_restore_records").select("id, backup_id, target, result, completed_at, notes, recorded_at, recorded_by, backup_records(reference, scope)", { count: "exact" }).order("completed_at", { ascending: false }).order("id").range((restorePage - 1) * 20, restorePage * 20 - 1).overrideTypes<Restore[], { merge: false }>(),
+    supabase.from("backup_records").select("id, scope, result, integrity_result, completed_at, reference, notes, recorded_at, recorded_by", { count: "exact" }).order("completed_at", { ascending: false }).order("id").range((page - 1) * perPage, page * perPage - 1),
+    supabase.from("backup_restore_records").select("id, backup_id, target, result, completed_at, notes, recorded_at, recorded_by, backup_records(reference, scope)", { count: "exact" }).order("completed_at", { ascending: false }).order("id").range((restorePage - 1) * perPage, restorePage * perPage - 1).overrideTypes<Restore[], { merge: false }>(),
     latestSuccess(["database"]),
     latestSuccess(["images", "store_files"]),
     supabase.from("backup_restore_records").select("completed_at, target").eq("result", "success").order("completed_at", { ascending: false }).limit(1).maybeSingle(),
@@ -71,111 +107,80 @@ export default async function BackupsPage({ searchParams }: { searchParams: Prom
   const databaseAt = lastDatabase.data?.completed_at ?? null;
   const filesAt = lastFiles.data?.completed_at ?? null;
   const restoreAt = lastRestore.data?.completed_at ?? null;
+  const when = (value: string) => dates.format(new Date(value));
   const tiles: { label: string; at: string | null; tone: Tone; empty: string; note: string }[] = [
-    { label: "Cơ sở dữ liệu", at: databaseAt, tone: freshness(databaseAt, now), empty: "Chưa có bản sao", note: "Bản sao thành công gần nhất" },
-    { label: "Ảnh & tệp (Storage)", at: filesAt, tone: freshness(filesAt, now), empty: "Chưa có bản sao", note: "Sao lưu riêng với database" },
-    { label: "Thử khôi phục", at: restoreAt, tone: restoreAt ? (now - Date.parse(restoreAt) <= 90 * dayMs ? "good" : "warning") : "critical", empty: "Chưa từng thử", note: lastRestore.data ? `Gần nhất trên ${targetLabels[lastRestore.data.target]?.toLowerCase()}` : "Bản sao chưa thử khôi phục thì chưa chắc dùng được" },
+    { label: "Cơ sở dữ liệu", at: databaseAt, tone: freshness(databaseAt, now), empty: "Chưa có bản sao", note: databaseAt ? `Bản sao tốt gần nhất: ${when(databaseAt)}` : "Chưa ghi nhận lần nào thành công" },
+    { label: "Ảnh và tệp", at: filesAt, tone: freshness(filesAt, now), empty: "Chưa có bản sao", note: filesAt ? `Bản sao tốt gần nhất: ${when(filesAt)}` : "Chỉ tính bản ghi loại ảnh hoặc tệp" },
+    { label: "Thử khôi phục", at: restoreAt, tone: restoreAt ? (now - Date.parse(restoreAt) <= 90 * dayMs ? undefined : "warning") : "danger", empty: "Chưa từng thử", note: lastRestore.data ? `${when(lastRestore.data.completed_at)}, vào ${targetLabels[lastRestore.data.target]?.toLowerCase()}` : "Bản sao chưa thử khôi phục thì chưa chắc dùng được" },
   ];
-  const problem = !databaseAt ? "Chưa ghi nhận bản sao database nào"
-    : freshness(databaseAt, now) === "critical" ? `Bản sao database gần nhất đã ${age(databaseAt, now)?.toLowerCase()}`
+  const problem = !databaseAt ? "Chưa ghi nhận bản sao cơ sở dữ liệu nào"
+    : freshness(databaseAt, now) === "danger" ? `Bản sao cơ sở dữ liệu gần nhất đã ${age(databaseAt, now)?.toLowerCase()}`
       : !restoreAt ? "Chưa từng thử khôi phục từ bản sao" : null;
   const message = query.message && Object.hasOwn(messages, query.message) ? messages[query.message] : undefined;
   const href = (nextPage: number, nextRestore: number) => `/admin/backups?${new URLSearchParams({ ...(nextPage > 1 ? { page: String(nextPage) } : {}), ...(nextRestore > 1 ? { restore_page: String(nextRestore) } : {}) })}`;
 
-  return <main className="admin-content backups-page">
-    <header className="backups-heading">
+  const recorder = (id: string) => names.get(id) || `Quản trị viên ${id.slice(0, 8)}`;
+  const pages = (count: number | null) => Math.max(1, Math.ceil((count ?? 0) / perPage));
+
+  return <main className="admin-content ui-page">
+    <header className="ui-page-head">
       <div>
-        <div className="dashboard-kicker">HỆ THỐNG / SAO LƯU</div>
-        <h1 className="admin-page-title">Sao lưu & khôi phục</h1>
-        <p>Sổ ghi nhận các lần sao lưu và khôi phục thực hiện bằng công cụ của Supabase.</p>
+        <h1>Sao lưu & khôi phục</h1>
+        <p className="ui-page-meta">Sổ ghi kết quả các lần sao lưu và khôi phục dữ liệu nền tảng.</p>
       </div>
-      <a className="backups-primary" href="#record-backup"><span aria-hidden="true">+</span> Ghi nhận bản sao</a>
+      <div className="ui-page-actions"><FormDialog trigger="Ghi nhận bản sao" triggerClassName="ui-btn ui-btn-primary" title="Ghi nhận bản sao" note="Sao lưu trước, rồi ghi lại kết quả ở đây." wide><BackupFields /></FormDialog></div>
     </header>
     <Toast message={message?.text} variant={message?.variant} />
-    {(backups.error || restores.error) && <p className="admin-error" role="alert">Chưa tải được lịch sử. Cần chạy migration 202611180012_backup_records.sql và kiểm tra quyền admin.</p>}
+    {(backups.error || restores.error) && <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được lịch sử. Cần chạy migration 202611180012_backup_records.sql và kiểm tra quyền quản trị.</p>}
 
-    <section className={`backups-banner${problem ? " is-problem" : ""}`} aria-live="polite">
-      <span aria-hidden="true">{problem ? "!" : "✓"}</span>
-      <div><b>{problem ?? "Sao lưu đang được duy trì"}</b><p>Trang này không tự sao lưu: các số liệu dưới đây dựa trên kết quả admin ghi nhận sau khi thao tác trên Supabase.</p></div>
-    </section>
-
-    <section className="backups-status" aria-label="Tình trạng sao lưu">
-      {tiles.map((t) => <article key={t.label} data-tone={t.tone}>
-        <small>{t.label}</small>
-        <strong>{age(t.at, now) ?? t.empty}</strong>
-        <span>{t.at ? `${dates.format(new Date(t.at))} · ${t.note}` : t.note}</span>
-      </article>)}
-    </section>
-
-    <div className="backups-columns">
-      <section className="backups-panel" aria-labelledby="backups-history">
-        <header><div><h2 id="backups-history">Bản sao</h2><p>{backups.error ? "Không tải được" : `${(backups.count ?? 0).toLocaleString("vi-VN")} bản ghi · mới nhất trước`}</p></div></header>
-        {!backups.error && (rows.length ? <ol className="backups-list">{rows.map((backup) => <li key={backup.id} data-result={backup.result}>
-          <div className="backups-row-top">
-            <div><span className="backups-kind">{scopes[backup.scope] ?? backup.scope}</span><h3>{backup.reference}</h3></div>
-            <span className={`backups-result is-${backup.result}`}>{backup.result === "success" ? "Thành công" : "Thất bại"}</span>
-          </div>
-          <p>{dates.format(new Date(backup.completed_at))} · <span className={`backups-integrity is-${backup.integrity_result}`}>{integrityLabels[backup.integrity_result] ?? backup.integrity_result}</span></p>
-          {backup.notes && <p className="backups-notes">{backup.notes}</p>}
-          <small>Ghi nhận bởi <RecordedBy id={backup.recorded_by} names={names} /> · {dates.format(new Date(backup.recorded_at))}</small>
-          {backup.result === "success" && <details className="backups-restore">
-            <summary>Ghi nhận lần khôi phục từ bản sao này</summary>
-            <form className="backups-form" action={recordRestore}>
-              <input type="hidden" name="backup_id" value={backup.id} />
-              <div className="backups-form-grid">
-                <label>Môi trường<select name="target" defaultValue="test"><option value="test">Thử nghiệm</option><option value="production">Môi trường chính</option><option value="other">Khác</option></select></label>
-                <label>Kết quả<select name="result" defaultValue="success"><option value="success">Thành công</option><option value="failed">Thất bại</option></select></label>
-                <label>Hoàn tất lúc (giờ Việt Nam)<input type="datetime-local" name="completed_at" required /></label>
-              </div>
-              <label>Ghi chú<textarea name="notes" rows={2} maxLength={1000} placeholder="Ví dụ: khôi phục vào project Test, đã đối chiếu số đơn hàng" /></label>
-              <button className="backups-primary" type="submit">Lưu lần khôi phục</button>
-            </form>
-          </details>}
-        </li>)}</ol> : <p className="backups-empty">Chưa có bản ghi sao lưu. Sau khi sao lưu trên Supabase, ghi nhận kết quả ở biểu mẫu bên dưới.</p>)}
-        {!backups.error && (page > 1 || page * 20 < (backups.count ?? 0)) && <nav className="backups-pagination" aria-label="Phân trang bản sao"><span>Trang {page}</span><div>{page > 1 && <Link href={href(page - 1, restorePage)}>← Mới hơn</Link>}{page * 20 < (backups.count ?? 0) && <Link href={href(page + 1, restorePage)}>Cũ hơn →</Link>}</div></nav>}
-      </section>
-
-      <section className="backups-panel" aria-labelledby="backups-restores">
-        <header><div><h2 id="backups-restores">Lần khôi phục</h2><p>{restores.error ? "Không tải được" : `${(restores.count ?? 0).toLocaleString("vi-VN")} bản ghi · mới nhất trước`}</p></div></header>
-        {!restores.error && (restoreRows.length ? <ol className="backups-list">{restoreRows.map((entry) => <li key={entry.id} data-result={entry.result}>
-          <div className="backups-row-top">
-            <div><span className="backups-kind">{targetLabels[entry.target] ?? entry.target}</span><h3>{entry.backup_records?.reference ?? "Không tìm thấy bản sao"}</h3></div>
-            <span className={`backups-result is-${entry.result}`}>{entry.result === "success" ? "Thành công" : "Thất bại"}</span>
-          </div>
-          <p>{dates.format(new Date(entry.completed_at))} · {scopes[entry.backup_records?.scope ?? ""] ?? "—"}</p>
-          {entry.notes && <p className="backups-notes">{entry.notes}</p>}
-          <small>Ghi nhận bởi <RecordedBy id={entry.recorded_by} names={names} /> · {dates.format(new Date(entry.recorded_at))}</small>
-        </li>)}</ol> : <p className="backups-empty">Chưa có lần khôi phục nào. Nên thử khôi phục định kỳ vào project Test để chắc bản sao dùng được.</p>)}
-        {!restores.error && (restorePage > 1 || restorePage * 20 < (restores.count ?? 0)) && <nav className="backups-pagination" aria-label="Phân trang khôi phục"><span>Trang {restorePage}</span><div>{restorePage > 1 && <Link href={href(page, restorePage - 1)}>← Mới hơn</Link>}{restorePage * 20 < (restores.count ?? 0) && <Link href={href(page, restorePage + 1)}>Cũ hơn →</Link>}</div></nav>}
-      </section>
+    <div className={`ui-alert ${problem ? "ui-alert-warning" : "ui-alert-success"}`}>
+      <p><b>{problem ?? "Sao lưu đang được duy trì"}.</b> Trang này không tự sao lưu. Kết quả do quản trị viên nhập, hoặc do lệnh <code>npm run db:backup-prod</code> tự ghi.</p>
     </div>
 
-    <section className="backups-panel backups-create" id="record-backup" aria-labelledby="backups-create-title">
-      <div className="backups-guide">
-        <h2 id="backups-create-title">Ghi nhận bản sao</h2>
-        <p>Sao lưu trên Supabase trước, sau đó ghi lại kết quả tại đây.</p>
-        <ol>
-          <li><b>Cơ sở dữ liệu:</b> Supabase tự sao lưu hằng ngày ở gói trả phí (Database → Backups), hoặc tải bản dump bằng Supabase CLI.</li>
-          <li><b>Ảnh & tệp:</b> Storage không nằm trong bản sao database, cần tải riêng.</li>
-          <li><b>Thử khôi phục</b> vào project Test rồi ghi nhận ở mục &ldquo;Ghi nhận lần khôi phục&rdquo; của bản sao.</li>
-        </ol>
-        <div className="backups-links">
-          <a href="https://supabase.com/docs/guides/platform/backups" target="_blank" rel="noreferrer">Sao lưu database ↗</a>
-          <a href="https://supabase.com/docs/guides/storage/management/download-objects" target="_blank" rel="noreferrer">Tải tệp Storage ↗</a>
-        </div>
-        <p className="backups-warning">Không nhập mật khẩu, khóa truy cập hoặc đường dẫn chứa thông tin bí mật.</p>
-      </div>
-      <form className="backups-form" action={recordBackup}>
-        <div className="backups-form-grid is-two">
-          <label>Loại dữ liệu<select name="scope" defaultValue="database"><option value="database">Cơ sở dữ liệu</option><option value="images">Ảnh cửa hàng</option><option value="store_files">Tệp cửa hàng</option><option value="other">Khác</option></select></label>
-          <label>Kết quả sao lưu<select name="result" defaultValue="success"><option value="success">Thành công</option><option value="failed">Thất bại</option></select></label>
-          <label>Kiểm tra toàn vẹn<select name="integrity" defaultValue="not_checked"><option value="not_checked">Chưa kiểm tra</option><option value="passed">Đạt</option><option value="failed">Không đạt</option></select></label>
-          <label>Hoàn tất lúc (giờ Việt Nam)<input type="datetime-local" name="completed_at" required /></label>
-        </div>
-        <label>Tên hoặc mã bản sao<input name="reference" maxLength={160} required placeholder="Ví dụ: database-2026-12-04" /></label>
-        <label>Ghi chú<textarea name="notes" maxLength={1000} rows={3} placeholder="Ví dụ: bản sao tự động hằng ngày của Supabase" /></label>
-        <button className="backups-primary" type="submit">Lưu bản ghi</button>
-      </form>
+    <section className="ui-stats" data-count="3" aria-label="Tình trạng sao lưu">
+      {tiles.map((t) => <StatCard key={t.label} label={t.label} value={age(t.at, now) ?? t.empty} tone={t.tone} note={t.note} />)}
+    </section>
+
+    <section className="ui-card" aria-labelledby="backups-history">
+      <div className="ui-card-head"><h2 id="backups-history">Bản sao</h2>{!backups.error && <span>{(backups.count ?? 0).toLocaleString("vi-VN")} bản ghi, mới nhất trước</span>}</div>
+      {backups.error ? <p className="ui-empty">Không tải được.</p> : rows.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+        <thead><tr><th scope="col">Bản sao</th><th scope="col">Loại dữ liệu</th><th scope="col">Hoàn tất lúc</th><th scope="col">Kết quả</th><th scope="col">Toàn vẹn</th><th scope="col">Người ghi</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr></thead>
+        <tbody>{rows.map((backup) => <tr key={backup.id}>
+          <td className="backups-name"><b>{backup.reference}</b>{backup.notes && <small>{backup.notes}</small>}</td>
+          <td className="al-nowrap">{scopes[backup.scope] ?? backup.scope}</td>
+          <td className="al-nowrap">{dates.format(new Date(backup.completed_at))}</td>
+          <td><Result value={backup.result} /></td>
+          <td><span className={`ui-badge${backup.integrity_result === "passed" ? " ui-badge-success" : backup.integrity_result === "failed" ? " ui-badge-danger" : ""}`}>{integrityLabels[backup.integrity_result] ?? backup.integrity_result}</span></td>
+          <td className="backups-by">{recorder(backup.recorded_by)}<small>{dates.format(new Date(backup.recorded_at))}</small></td>
+          <td className="al-end">{backup.result === "success" && <FormDialog trigger="Ghi khôi phục" triggerClassName="ui-btn ui-btn-sm" label={`Ghi khôi phục từ ${backup.reference}`} title="Ghi nhận lần khôi phục" note={`Từ bản sao ${backup.reference}`}><RestoreFields backupId={backup.id} /></FormDialog>}</td>
+        </tr>)}</tbody>
+      </table></div> : <p className="ui-empty">Chưa có bản ghi nào. Sao lưu xong, bấm Ghi nhận bản sao để lưu kết quả.</p>}
+      {!backups.error && <Pager page={page} pages={pages(backups.count)} total={backups.count ?? 0} unit="bản ghi" href={(next) => href(next, restorePage)} />}
+    </section>
+
+    <section className="ui-card" aria-labelledby="backups-restores">
+      <div className="ui-card-head"><h2 id="backups-restores">Lần khôi phục</h2>{!restores.error && <span>{(restores.count ?? 0).toLocaleString("vi-VN")} bản ghi, mới nhất trước</span>}</div>
+      {restores.error ? <p className="ui-empty">Không tải được.</p> : restoreRows.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+        <thead><tr><th scope="col">Từ bản sao</th><th scope="col">Loại dữ liệu</th><th scope="col">Khôi phục vào</th><th scope="col">Hoàn tất lúc</th><th scope="col">Kết quả</th><th scope="col">Người ghi</th></tr></thead>
+        <tbody>{restoreRows.map((entry) => <tr key={entry.id}>
+          <td className="backups-name"><b>{entry.backup_records?.reference ?? "Không tìm thấy bản sao"}</b>{entry.notes && <small>{entry.notes}</small>}</td>
+          <td className="al-nowrap">{scopes[entry.backup_records?.scope ?? ""] ?? "—"}</td>
+          <td className="al-nowrap">{targetLabels[entry.target] ?? entry.target}</td>
+          <td className="al-nowrap">{dates.format(new Date(entry.completed_at))}</td>
+          <td><Result value={entry.result} /></td>
+          <td className="backups-by">{recorder(entry.recorded_by)}<small>{dates.format(new Date(entry.recorded_at))}</small></td>
+        </tr>)}</tbody>
+      </table></div> : <p className="ui-empty">Chưa có lần khôi phục nào. Nên thử khôi phục định kỳ vào project Test để chắc bản sao dùng được.</p>}
+      {!restores.error && <Pager page={restorePage} pages={pages(restores.count)} total={restores.count ?? 0} unit="bản ghi" href={(next) => href(page, next)} />}
+    </section>
+
+    <section className="ui-card" aria-labelledby="backups-guide">
+      <div className="ui-card-head"><h2 id="backups-guide">Cách sao lưu</h2></div>
+      <ol className="al-steps">
+        <li><b>Cơ sở dữ liệu:</b> chạy <code>npm run db:backup-prod</code>, hoặc dùng bản sao hằng ngày của Supabase ở gói trả phí. <a className="ui-link" href="https://supabase.com/docs/guides/platform/backups" target="_blank" rel="noreferrer">Hướng dẫn của Supabase</a></li>
+        <li><b>Ảnh và tệp:</b> bản sao của Supabase không gồm Storage, cần tải riêng. <a className="ui-link" href="https://supabase.com/docs/guides/storage/management/download-objects" target="_blank" rel="noreferrer">Hướng dẫn tải tệp</a></li>
+        <li><b>Thử khôi phục</b> vào project Test, rồi bấm Ghi khôi phục ở dòng của bản sao đó.</li>
+      </ol>
     </section>
   </main>;
 }

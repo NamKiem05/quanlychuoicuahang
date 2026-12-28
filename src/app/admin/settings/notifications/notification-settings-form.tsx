@@ -1,12 +1,36 @@
 "use client";
+
 import Link from "next/link";
-import { useActionState } from "react";
 import { saveNotificationSettings } from "./actions";
-import { ResultToast } from "@/components/ui/toast";
+import SettingForm from "../setting-form";
+import { NotBuilt, SettingCard, SettingError, SettingSwitch } from "../setting-parts";
 
 export type NotificationSettings = { in_app_enabled: boolean; maintenance_enabled: boolean; payment_enabled: boolean; maintenance_title: string; maintenance_body: string; payment_title: string; payment_body: string };
+
 export default function NotificationSettingsForm({ settings }: { settings: NotificationSettings | null }) {
-  const [result, action, pending] = useActionState(saveNotificationSettings, null);
-  return <section className="platform-settings-card platform-settings-notifications"><div className="platform-settings-card-title"><span>05</span><div><h2>Cấu hình thông báo</h2><p>Thiết lập thông báo nền tảng gửi thủ công tới cửa hàng.</p></div></div>{settings ? <form action={action} className="platform-settings-form"><div className="notification-setting-switches"><label><input type="checkbox" name="in_app_enabled" defaultChecked={settings.in_app_enabled} /><span><b>Thông báo trong hệ thống</b><small>Bật hoặc tắt gửi thông báo mới trong ứng dụng.</small></span></label><label><input type="checkbox" name="maintenance_enabled" defaultChecked={settings.maintenance_enabled} /><span><b>Thông báo bảo trì</b><small>Cho phép gửi thủ công loại bảo trì.</small></span></label><label><input type="checkbox" name="payment_enabled" defaultChecked={settings.payment_enabled} /><span><b>Thông báo thanh toán</b><small>Cho phép gửi thủ công loại thanh toán.</small></span></label></div><div className="platform-settings-subsection"><h3>Nội dung mẫu bảo trì</h3><div className="platform-settings-grid"><label className="platform-settings-wide">Tiêu đề<input name="maintenance_title" required minLength={3} maxLength={160} defaultValue={settings.maintenance_title} /></label><label className="platform-settings-wide">Nội dung<textarea name="maintenance_body" required maxLength={4000} rows={3} defaultValue={settings.maintenance_body} /></label></div></div><div className="platform-settings-subsection"><h3>Nội dung mẫu thanh toán</h3><div className="platform-settings-grid"><label className="platform-settings-wide">Tiêu đề<input name="payment_title" required minLength={3} maxLength={160} defaultValue={settings.payment_title} /></label><label className="platform-settings-wide">Nội dung<textarea name="payment_body" required maxLength={4000} rows={3} defaultValue={settings.payment_body} /></label></div></div><ResultToast result={result} message={result?.error ?? result?.success} error={!!result?.error} /><div className="platform-settings-footer"><button type="submit" disabled={pending}>{pending ? "Đang lưu…" : "Lưu cấu hình thông báo"}</button></div></form> : <p className="platform-settings-error" role="alert">Chưa tải được cấu hình. Hãy chạy migration 202611180024_platform_notification_settings.sql.</p>}
-    <div className="platform-settings-subsection"><h3>Chưa tích hợp tự động</h3><div className="security-setting-list"><div><span>Email thông báo nền tảng</span><b>Chưa tích hợp</b></div><div><span>Thông báo đăng ký mới</span><b>Chưa tích hợp</b></div><div><span>Thông báo tự động khi bảo trì hoặc thanh toán</span><b>Chưa tích hợp</b></div></div><p className="security-setting-help">Nội dung mẫu chỉ được điền khi quản trị viên chọn trong <Link href="/admin/notifications">Quản lý thông báo</Link>; hệ thống không tự gửi.</p></div></section>;
+  const templates = settings && [
+    { key: "maintenance", legend: "Nội dung mẫu bảo trì", title: settings.maintenance_title, body: settings.maintenance_body },
+    { key: "payment", legend: "Nội dung mẫu thanh toán", title: settings.payment_title, body: settings.payment_body },
+  ];
+  return <div className="al-columns">
+    <div>
+      <SettingCard title="Thông báo tới cửa hàng" note="Các loại thông báo quản trị viên được gửi, và nội dung điền sẵn.">
+        {!settings || !templates ? <SettingError>Chưa tải được cấu hình. Hãy chạy migration 202611180024_platform_notification_settings.sql.</SettingError>
+          : <SettingForm action={saveNotificationSettings} submit="Lưu cấu hình thông báo">
+            <SettingSwitch name="in_app_enabled" checked={settings.in_app_enabled} title="Thông báo trong hệ thống" note="Khi tắt, không gửi được thông báo mới nào, kể cả thông báo pháp lý." />
+            <SettingSwitch name="maintenance_enabled" checked={settings.maintenance_enabled} title="Thông báo bảo trì" note="Cho phép gửi loại bảo trì." />
+            <SettingSwitch name="payment_enabled" checked={settings.payment_enabled} title="Thông báo thanh toán" note="Cho phép gửi loại thanh toán." />
+            {templates.map(({ key, legend, title, body }) => <fieldset key={key} className="al-fieldset"><legend>{legend}</legend>
+              <label className="ui-field"><span className="ui-required">Tiêu đề</span><input className="ui-input" name={`${key}_title`} required minLength={3} maxLength={160} defaultValue={title} /></label>
+              <label className="ui-field"><span className="ui-required">Nội dung</span><textarea className="ui-textarea" name={`${key}_body`} required maxLength={4000} rows={3} defaultValue={body} /></label>
+            </fieldset>)}
+          </SettingForm>}
+      </SettingCard>
+    </div>
+    <div>
+      <SettingCard title="Chưa gửi tự động" note={<>Nội dung mẫu chỉ được điền khi bạn chọn trong <Link className="ui-link" href="/admin/notifications">Thông báo</Link>.</>}>
+        <NotBuilt items={["Email thông báo nền tảng", "Thông báo đăng ký mới", "Thông báo tự động khi bảo trì hoặc thanh toán"]} />
+      </SettingCard>
+    </div>
+  </div>;
 }

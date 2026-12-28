@@ -163,7 +163,7 @@ export default async function LegalOverviewPage({ searchParams }: { searchParams
         <header className="ui-card-head"><h2>Thông báo và chấp thuận</h2></header>
         <ul className="la-notes">
           <li>Khi xuất bản, bạn chọn có gửi <b>thông báo trong trang quản lý</b> tới tất cả cửa hàng hay không. Thông báo cũng gửi được sau, từ lịch sử phiên bản (ví dụ trước ngày có hiệu lực).</li>
-          <li>Thông báo trong ứng dụng có thể bị tắt chung tại <Link className="ui-link" href="/admin/settings/notifications">Cài đặt thông báo</Link>; khi tắt, việc gửi thông báo pháp lý sẽ báo lỗi.</li>
+          <li>Thông báo trong ứng dụng có thể bị tắt chung tại <Link className="ui-link" href="/admin/settings?tab=notifications">Cài đặt thông báo</Link>; khi tắt, việc gửi thông báo pháp lý sẽ báo lỗi.</li>
           <li>Thay đổi <b>quan trọng</b> có thể yêu cầu người dùng chấp thuận lại. Thay đổi nhỏ không bao giờ yêu cầu chấp thuận lại.</li>
           <li>Gửi email hàng loạt chưa được hỗ trợ trong đợt này.</li>
         </ul>
