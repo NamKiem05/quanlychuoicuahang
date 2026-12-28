@@ -1,15 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import StatCard from "@/components/ui/stat-card";
 import Toast from "@/components/ui/toast";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { featureEnabled } from "@/lib/mvp-features";
-import { legalActorNames, legalAdminPath, legalDateTime, legalEventLabels, legalTypeFromSlug, legalVersionStateLabels } from "@/lib/legal/admin";
+import { legalActorNames, legalAdminPath, legalDateTime, legalEventLabels, legalTypeFromSlug } from "@/lib/legal/admin";
 import { getAdminLegalDocument, getLegalAcceptanceSummary, legalDocumentTypeLabels } from "@/lib/legal/documents";
 import DocumentSettingsForm from "../document-settings-form";
 import LegalAdminHeader from "../legal-admin-header";
 import VersionActions from "../version-actions";
+import VersionBadge from "../version-badge";
+import "../../admin-list.css";
 import "../legal-admin.css";
 
 const messages: Record<string, { text: string; variant: "success" | "warning" }> = {
@@ -36,9 +40,9 @@ export default async function LegalDocumentPage({ params, searchParams }: {
   const [result, summary] = await Promise.all([getAdminLegalDocument(supabase, type), getLegalAcceptanceSummary(supabase)]);
   if (result.error) {
     return (
-      <main className="admin-content la-page">
-        <LegalAdminHeader title={legalDocumentTypeLabels[type]} current={type} crumbs={[{ label: legalDocumentTypeLabels[type] }]} />
-        <div className="la-state is-error" role="alert"><b>Chưa tải được tài liệu.</b><p>Hãy tải lại trang. Nếu lỗi lặp lại, kiểm tra migration 202612010004.</p></div>
+      <main className="admin-content ui-page">
+        <LegalAdminHeader title={legalDocumentTypeLabels[type]} active={legalAdminPath(type)} />
+        <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được tài liệu. Hãy tải lại trang. Nếu lỗi lặp lại, kiểm tra migration 202612010004.</p>
       </main>
     );
   }
@@ -57,77 +61,70 @@ export default async function LegalDocumentPage({ params, searchParams }: {
   const versionPath = (label: string | number) => legalAdminPath(type, `/phien-ban/${label}`);
 
   return (
-    <main className="admin-content la-page">
+    <main className="admin-content ui-page">
       {message && <Toast message={message.text} variant={message.variant} />}
       <LegalAdminHeader
         title={document.title}
-        current={type}
-        crumbs={[{ label: legalDocumentTypeLabels[type] }]}
-        description={<>{document.description || "Chưa có mô tả."}</>}
+        active={legalAdminPath(type)}
+        description={document.description || "Chưa có mô tả."}
         actions={<>
-          {current && active && !hiddenTheme && <Link className="la-button" href={`/phap-ly/${document.slug}`} target="_blank" rel="noopener">Xem trang công khai ↗</Link>}
-          {active && <Link className="la-button is-primary" href={legalAdminPath(type, "/soan-thao")}>{draft ? "Soạn tiếp bản nháp" : current ? "Soạn phiên bản mới" : "Soạn thảo"}</Link>}
+          {current && active && !hiddenTheme && <Link className="ui-btn" href={`/phap-ly/${document.slug}`} target="_blank" rel="noopener"><SidebarIcon name="eye" />Xem trang công khai</Link>}
+          {active && <Link className="ui-btn ui-btn-primary" href={legalAdminPath(type, "/soan-thao")}>{draft ? "Soạn tiếp bản nháp" : current ? "Soạn phiên bản mới" : "Soạn thảo"}</Link>}
         </>}
       />
 
-      {!active && <p className="la-state is-warning" role="status">Tài liệu đang được lưu trữ: không hiện ở trang công khai, không yêu cầu chấp thuận và không chỉnh sửa được. Kích hoạt lại trong phần Cài đặt bên dưới.</p>}
-      {hiddenTheme && <p className="la-state is-warning" role="status">Theme Studio đang tắt trong phạm vi MVP, nên giấy phép giao diện chưa hiện ở trang công khai.</p>}
+      {!active && <p className="ui-alert ui-alert-warning" role="status">Tài liệu đang được lưu trữ: không hiện ở trang công khai, không yêu cầu chấp thuận và không chỉnh sửa được. Kích hoạt lại trong phần Cài đặt tài liệu bên dưới.</p>}
+      {hiddenTheme && <p className="ui-alert ui-alert-warning" role="status">Theme Studio đang tắt trong phạm vi MVP, nên giấy phép giao diện chưa hiện ở trang công khai.</p>}
 
-      <section className="la-summary-grid" aria-label="Tình trạng">
-        <div className="la-summary-card">
-          <span>Phiên bản hiện hành</span>
-          <b>{current ? `Phiên bản ${current.version_number}` : "Chưa xuất bản"}</b>
-          <small>{current ? `Hiệu lực từ ${legalDateTime(current.effective_at)}` : "Trang công khai đang hiện thông báo “Đang cập nhật”."}</small>
-        </div>
-        <div className="la-summary-card">
-          <span>Bản nháp</span>
-          <b>{draft ? "Đang soạn" : "Không có"}</b>
-          <small>{draft ? `Sửa lần cuối ${legalDateTime(draft.updated_at)} bởi ${names.get(draft.updated_by) ?? "quản trị viên"}` : "Bấm “Soạn” để bắt đầu từ phiên bản hiện hành."}</small>
-        </div>
-        <div className="la-summary-card">
-          <span>Chấp thuận</span>
-          <b>{!document.requires_acceptance ? "Không bắt buộc" : acceptance ? `${acceptance.accepted_count}/${acceptance.subject_count} người dùng` : "Chưa áp dụng"}</b>
-          <small>{document.requires_acceptance
-            ? acceptance ? <>Cần đạt phiên bản {acceptance.required_version_number} trở lên. <Link className="la-link" href={`/admin/legal/chap-thuan?document=${document.id}`}>Xem lịch sử</Link></> : "Áp dụng khi có phiên bản đang hiệu lực."
-            : "Tài liệu chỉ để đọc, không cần bấm đồng ý."}</small>
-        </div>
+      <section className="ui-stats" data-count="3" aria-label="Tình trạng">
+        <StatCard label="Phiên bản hiện hành" value={current ? `Phiên bản ${current.version_number}` : "Chưa xuất bản"}
+          note={current ? `Hiệu lực từ ${legalDateTime(current.effective_at)}` : "Trang công khai đang hiện thông báo “Đang cập nhật”."} />
+        <StatCard label="Bản nháp" value={draft ? "Đang soạn" : "Không có"}
+          note={draft ? `Sửa lần cuối ${legalDateTime(draft.updated_at)} bởi ${names.get(draft.updated_by) ?? "quản trị viên"}` : "Bản nháp mới bắt đầu từ phiên bản mới nhất."} />
+        <StatCard label="Chấp thuận" value={!document.requires_acceptance ? "Không bắt buộc" : acceptance ? `${acceptance.accepted_count}/${acceptance.subject_count} người dùng` : "Chưa áp dụng"}
+          note={document.requires_acceptance
+            ? acceptance ? <>Cần đạt phiên bản {acceptance.required_version_number} trở lên. <Link className="ui-link" href={`/admin/legal/chap-thuan?document=${document.id}`}>Xem lịch sử</Link></> : "Áp dụng khi có phiên bản đang hiệu lực."
+            : "Tài liệu chỉ để đọc, không cần bấm đồng ý."} />
       </section>
 
-      <section className="la-panel">
-        <header className="la-panel-header">
+      <section className="ui-card">
+        <header className="ui-card-head">
           <h2>Lịch sử phiên bản</h2>
-          {versions.filter((version) => version.status === "published").length >= 2 && current && (
-            <Link className="la-link" href={`${versionPath(current.version_number!)}?so-sanh=${current.version_number! - 1}`}>So sánh hai phiên bản gần nhất</Link>
+          {versions.filter((version) => version.status === "published").length >= 2 && current && current.version_number! > 1 && (
+            <Link href={`${versionPath(current.version_number!)}?so-sanh=${current.version_number! - 1}`}>So sánh với phiên bản trước</Link>
           )}
         </header>
         {versions.length === 0 ? (
-          <div className="la-empty"><p>Chưa có phiên bản nào. Bắt đầu bằng cách soạn bản nháp đầu tiên.</p></div>
+          <div className="ui-empty"><b>Chưa có phiên bản nào</b><p>Bắt đầu bằng cách soạn bản nháp đầu tiên.</p></div>
         ) : (
-          <div className="la-table-wrap">
-            <table className="la-table">
+          <div className="ui-table-wrap al-wrap">
+            <table className="ui-table">
               <thead>
-                <tr><th scope="col">Phiên bản</th><th scope="col">Trạng thái</th><th scope="col">Mức độ</th><th scope="col">Ghi chú thay đổi</th><th scope="col">Người chỉnh sửa</th><th scope="col">Xuất bản</th><th scope="col">Hiệu lực từ</th><th scope="col"><span className="la-visually-hidden">Thao tác</span></th></tr>
+                <tr><th scope="col">Phiên bản</th><th scope="col">Trạng thái</th><th scope="col">Thay đổi</th><th scope="col">Người chỉnh sửa</th><th scope="col">Xuất bản</th><th scope="col">Hiệu lực từ</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr>
               </thead>
               <tbody>
                 {versions.map((version) => {
                   const label = version.status === "draft" ? "nhap" : version.version_number!;
+                  const published = version.status === "published";
                   return (
                     <tr key={version.id}>
-                      <td><b>{version.status === "draft" ? "Bản nháp" : `v${version.version_number}`}</b>{version.restored_from_version_id && <small>Khôi phục từ phiên bản cũ</small>}</td>
-                      <td><span className={`la-chip is-${version.state}`}>{legalVersionStateLabels[version.state]}</span>{notified.has(version.id) && <small>Đã gửi thông báo</small>}</td>
-                      <td>{version.change_level === "major" ? <>Quan trọng{version.requires_reacceptance && <small>Yêu cầu chấp thuận lại</small>}</> : version.change_level === "minor" ? "Nhỏ" : "—"}</td>
-                      <td className="la-cell-wrap">{version.change_summary || <span className="la-muted">—</span>}</td>
-                      <td>{names.get(version.published_by ?? version.updated_by) ?? "—"}<small>{legalDateTime(version.updated_at)}</small></td>
-                      <td>{legalDateTime(version.published_at)}</td>
-                      <td>{legalDateTime(version.effective_at)}</td>
-                      <td className="la-row-actions">
-                        <Link className="la-link-button" href={versionPath(label)}>Xem</Link>
-                        {current && version.id !== current.id && <Link className="la-link-button" href={`${versionPath(label)}?so-sanh=${current.version_number}`}>So sánh</Link>}
-                        {version.status === "published" && (
-                          <VersionActions documentId={document.id} versionId={version.id} versionNumber={version.version_number!}
-                            editorPath={legalAdminPath(type, "/soan-thao")}
-                            canRestore={active && !draft} canNotify={active && !notified.has(version.id) && version.state !== "superseded"} />
-                        )}
+                      <td className="al-nowrap"><Link href={versionPath(label)}><b>{published ? `Phiên bản ${version.version_number}` : "Bản nháp"}</b></Link>{version.restored_from_version_id && <small>Khôi phục từ bản cũ</small>}</td>
+                      <td><VersionBadge state={version.state} />{notified.has(version.id) && <small>Đã gửi thông báo</small>}</td>
+                      <td className="la-change">
+                        {version.change_level ? <b>{version.change_level === "major" ? "Quan trọng" : "Nhỏ"}</b> : !version.change_summary && <span className="al-muted">—</span>}
+                        {version.requires_reacceptance && <small>Yêu cầu chấp thuận lại</small>}
+                        {version.change_summary && <p title={version.change_summary}>{version.change_summary}</p>}
+                      </td>
+                      <td className="la-actor">{names.get(version.published_by ?? version.updated_by) ?? "—"}<small>{legalDateTime(version.updated_at)}</small></td>
+                      <td className="al-nowrap">{legalDateTime(version.published_at)}</td>
+                      <td className="al-nowrap">{legalDateTime(version.effective_at)}</td>
+                      <td className="al-end">
+                        <Link className="ui-btn ui-btn-sm" href={versionPath(label)} aria-label={published ? `Xem phiên bản ${version.version_number}` : "Xem bản nháp"}>Xem</Link>
+                        <VersionActions documentId={document.id} versionId={version.id} versionNumber={version.version_number}
+                          compareHref={current && version.id !== current.id ? `${versionPath(label)}?so-sanh=${current.version_number}` : null}
+                          editorPath={legalAdminPath(type, "/soan-thao")}
+                          canRestore={published && active && !draft}
+                          canNotify={published && active && !notified.has(version.id) && version.state !== "superseded"} />
                       </td>
                     </tr>
                   );
@@ -138,24 +135,24 @@ export default async function LegalDocumentPage({ params, searchParams }: {
         )}
       </section>
 
-      <div className="la-two-columns">
-        <section className="la-panel">
-          <header className="la-panel-header"><h2>Cài đặt tài liệu</h2></header>
+      <div className="la-two">
+        <section className="ui-card">
+          <header className="ui-card-head"><h2>Cài đặt tài liệu</h2></header>
           <DocumentSettingsForm documentId={document.id} title={document.title} description={document.description}
             requiresAcceptance={document.requires_acceptance} status={document.status} />
         </section>
-        <section className="la-panel">
-          <header className="la-panel-header"><h2>Nhật ký thao tác</h2><small className="la-muted">50 thao tác gần nhất</small></header>
-          {events.length === 0 ? <div className="la-empty"><p>Chưa có thao tác nào.</p></div> : (
-            <ol className="la-timeline">
+        <section className="ui-card">
+          <header className="ui-card-head"><h2>Nhật ký thao tác</h2><span>50 thao tác gần nhất</span></header>
+          {events.length === 0 ? <div className="ui-empty"><b>Chưa có thao tác nào</b></div> : (
+            <ol className="al-rows la-log" tabIndex={0} aria-label="Nhật ký thao tác">
               {events.map((event) => (
-                <li key={event.id}>
+                <li key={event.id}><div>
                   <b>{legalEventLabels[event.action] ?? event.action}</b>
-                  {typeof event.detail.version_number === "number" && <span> · phiên bản {event.detail.version_number}</span>}
-                  {typeof event.detail.from_version === "number" && <span> · từ phiên bản {event.detail.from_version}</span>}
-                  <small>{legalDateTime(event.created_at)} · {names.get(event.actor_id) ?? "quản trị viên"}</small>
-                  {typeof event.detail.note === "string" && <p>{event.detail.note}</p>}
-                </li>
+                  {typeof event.detail.version_number === "number" && <span>, phiên bản {event.detail.version_number}</span>}
+                  {typeof event.detail.from_version === "number" && <span>, từ phiên bản {event.detail.from_version}</span>}
+                  <small>{legalDateTime(event.created_at)}, {names.get(event.actor_id) ?? "quản trị viên"}</small>
+                  {typeof event.detail.note === "string" && <small>Ghi chú: {event.detail.note}</small>}
+                </div></li>
               ))}
             </ol>
           )}

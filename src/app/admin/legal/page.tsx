@@ -5,10 +5,12 @@ import { requirePlatformPermission } from "@/lib/platform-account";
 import { featureEnabled } from "@/lib/mvp-features";
 import { legalAdminBase, legalAdminPath, legalDate, legalDateTime } from "@/lib/legal/admin";
 import { getLegalAcceptanceSummary, legalDocumentTypeLabels, legalDocumentTypes, listAdminLegalDocuments, type AdminLegalDocument } from "@/lib/legal/documents";
+import StatCard from "@/components/ui/stat-card";
 import LegalAdminHeader from "./legal-admin-header";
+import "../admin-list.css";
 import "./legal-admin.css";
 
-export const metadata = { title: "Pháp lý & chính sách | Quản trị" };
+export const metadata = { title: "Pháp lý và chính sách | Quản trị" };
 
 type SearchParams = { type?: string; state?: string; updated?: string };
 const stateFilters = [
@@ -49,12 +51,9 @@ export default async function LegalOverviewPage({ searchParams }: { searchParams
 
   if (documents.error || !documents.data) {
     return (
-      <main className="admin-content la-page">
-        <LegalAdminHeader title="Pháp lý & chính sách" current="overview" />
-        <div className="la-state is-error" role="alert">
-          <b>Chưa tải được tài liệu pháp lý.</b>
-          <p>Kiểm tra migration 202612010004_legal_documents.sql và 202612010005_legal_notifications_reports_drafts.sql đã được chạy.</p>
-        </div>
+      <main className="admin-content ui-page">
+        <LegalAdminHeader title="Pháp lý và chính sách" active={legalAdminBase} />
+        <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được tài liệu pháp lý. Kiểm tra migration 202612010004_legal_documents.sql và 202612010005_legal_notifications_reports_drafts.sql đã được chạy.</p>
       </main>
     );
   }
@@ -67,67 +66,55 @@ export default async function LegalOverviewPage({ searchParams }: { searchParams
   const summaryByDocument = new Map((summary.data ?? []).map((row) => [row.document_id, row]));
   const pendingUsers = (summary.data ?? []).reduce((total, row) => total + Math.max(0, row.subject_count - row.accepted_count), 0);
   const latest = all.map(lastChange).sort().at(-1);
-  const metrics = [
-    { label: "Tổng tài liệu", value: all.length, note: `${all.filter((document) => document.status === "active").length} đang dùng` },
-    { label: "Đã xuất bản", value: all.filter((document) => document.status === "active" && document.current).length, note: "có phiên bản đang hiệu lực" },
-    { label: "Bản nháp", value: all.filter((document) => document.draft).length, note: "đang soạn" },
-    { label: "Lên lịch", value: all.reduce((total, document) => total + document.scheduled.length, 0), note: "phiên bản chờ hiệu lực" },
-    { label: "Đã lưu trữ", value: all.filter((document) => document.status === "archived").length, note: "không còn hiệu lực" },
-    { label: "Chưa chấp thuận", value: summary.error ? "—" : pendingUsers, note: "lượt người dùng cần đồng ý", tone: pendingUsers > 0 ? "warning" : undefined },
-  ];
-  const filterHref = (change: Partial<SearchParams>) => {
-    const params = new URLSearchParams();
-    const next = { type: typeFilter, state: stateFilter, updated: updatedDays, ...change };
-    for (const [key, value] of Object.entries(next)) if (value) params.set(key, value);
-    const text = params.toString();
-    return text ? `${legalAdminBase}?${text}` : legalAdminBase;
-  };
+  const count = (matches: (document: AdminLegalDocument) => boolean) => all.filter(matches).length;
+  const scheduled = all.reduce((total, document) => total + document.scheduled.length, 0);
+  const filtered = Boolean(typeFilter || stateFilter || updatedDays);
 
   return (
-    <main className="admin-content la-page">
+    <main className="admin-content ui-page">
       <LegalAdminHeader
-        title="Pháp lý & chính sách"
+        title="Pháp lý và chính sách"
         description={<>Soạn, xuất bản và theo dõi chấp thuận các văn bản pháp lý của nền tảng. Cập nhật gần nhất: {legalDateTime(latest)}.</>}
-        current="overview"
+        active={legalAdminBase}
       />
 
-      <dl className="la-metrics">
-        {metrics.map((metric) => (
-          <div key={metric.label} className="la-metric" data-tone={metric.tone}>
-            <dt>{metric.label}</dt>
-            <dd>{typeof metric.value === "number" ? metric.value.toLocaleString("vi-VN") : metric.value}</dd>
-            <small>{metric.note}</small>
-          </div>
-        ))}
-      </dl>
-      {summary.error && <p className="la-state is-warning" role="status">Chưa tải được thống kê chấp thuận. Kiểm tra migration 202612010005.</p>}
+      <section className="ui-stats" aria-label="Tình trạng tài liệu">
+        <StatCard label="Tài liệu đang dùng" value={count((document) => document.status === "active")} note={`${count((document) => document.status === "archived")} đã lưu trữ`} />
+        <StatCard label="Đã xuất bản" value={count((document) => document.status === "active" && Boolean(document.current))} note="Có phiên bản đang hiệu lực" />
+        <StatCard label="Bản nháp" value={count((document) => Boolean(document.draft))} note={scheduled ? `${scheduled} phiên bản chờ hiệu lực` : "Không có phiên bản chờ hiệu lực"} />
+        <StatCard label="Lượt chưa chấp thuận" value={summary.error ? "—" : pendingUsers.toLocaleString("vi-VN")} tone={pendingUsers > 0 ? "warning" : undefined} note="Người dùng còn phải đồng ý" />
+      </section>
+      {summary.error && <p className="ui-alert ui-alert-warning" role="status">Chưa tải được thống kê chấp thuận. Kiểm tra migration 202612010005.</p>}
 
-      <section className="la-panel">
-        <header className="la-panel-header">
-          <h2>Tài liệu</h2>
-          <form className="la-filters" action={legalAdminBase}>
-            <select name="type" defaultValue={typeFilter} aria-label="Loại tài liệu">
+      <section className="ui-card" aria-label="Tài liệu">
+        <form className="al-tools al-tools-first" action={legalAdminBase}>
+          <label className="ui-field">Loại tài liệu
+            <select className="ui-select" name="type" defaultValue={typeFilter}>
               <option value="">Tất cả loại tài liệu</option>
               {legalDocumentTypes.map((type) => <option key={type} value={type}>{legalDocumentTypeLabels[type]}</option>)}
             </select>
-            <select name="state" defaultValue={stateFilter} aria-label="Trạng thái">
+          </label>
+          <label className="ui-field">Trạng thái
+            <select className="ui-select" name="state" defaultValue={stateFilter}>
               {stateFilters.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
-            <select name="updated" defaultValue={updatedDays} aria-label="Thời gian cập nhật">
+          </label>
+          <label className="ui-field">Cập nhật
+            <select className="ui-select" name="updated" defaultValue={updatedDays}>
               {updatedFilters.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
-            <button type="submit" className="la-button">Lọc</button>
-            {(typeFilter || stateFilter || updatedDays) && <Link className="la-link" href={filterHref({ type: "", state: "", updated: "" })}>Xóa bộ lọc</Link>}
-          </form>
-        </header>
+          </label>
+          <button type="submit" className="ui-btn">Lọc</button>
+          {filtered && <Link className="ui-link" href={legalAdminBase}>Xóa bộ lọc</Link>}
+        </form>
 
         {rows.length === 0 ? (
-          <div className="la-empty"><p>Không có tài liệu nào khớp bộ lọc.</p></div>
+          <div className="ui-empty"><b>Không có tài liệu nào khớp bộ lọc</b></div>
         ) : (
-          <div className="la-table-wrap">
-            <table className="la-table">
+          <div className="ui-table-wrap al-wrap">
+            <table className="ui-table">
               <thead>
-                <tr><th scope="col">Tài liệu</th><th scope="col">Trạng thái</th><th scope="col">Phiên bản hiện hành</th><th scope="col">Chấp thuận</th><th scope="col">Cập nhật</th><th scope="col"><span className="la-visually-hidden">Thao tác</span></th></tr>
+                <tr><th scope="col">Tài liệu</th><th scope="col">Trạng thái</th><th scope="col">Phiên bản hiện hành</th><th scope="col">Chấp thuận</th><th scope="col">Cập nhật</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr>
               </thead>
               <tbody>
                 {rows.map((document) => {
@@ -136,31 +123,32 @@ export default async function LegalOverviewPage({ searchParams }: { searchParams
                   return (
                     <tr key={document.id}>
                       <td>
-                        <Link className="la-row-title" href={legalAdminPath(document.document_type)}>{document.title}</Link>
-                        <small>{legalDocumentTypeLabels[document.document_type]}{document.requires_acceptance ? " · Bắt buộc chấp thuận" : ""}{hiddenTheme ? " · Ẩn ở trang công khai (Theme Studio đang tắt)" : ""}</small>
+                        <Link href={legalAdminPath(document.document_type)}><b>{document.title}</b></Link>
+                        {document.title !== legalDocumentTypeLabels[document.document_type] && <small>{legalDocumentTypeLabels[document.document_type]}</small>}
+                        {document.requires_acceptance && <small>Bắt buộc chấp thuận</small>}
+                        {hiddenTheme && <small>Ẩn ở trang công khai (Theme Studio đang tắt)</small>}
                       </td>
                       <td>
-                        <div className="la-chips">
-                          {document.status === "archived" ? <span className="la-chip is-muted">Đã lưu trữ</span>
-                            : document.current ? <span className="la-chip is-current">Đang hiệu lực</span>
-                              : <span className="la-chip is-muted">Chưa xuất bản</span>}
-                          {document.draft && <span className="la-chip is-draft">Bản nháp</span>}
-                          {document.scheduled.length > 0 && <span className="la-chip is-scheduled">Lên lịch {legalDate(document.scheduled[0].effective_at)}</span>}
+                        <div className="al-badges">
+                          {document.status === "archived" ? <span className="ui-badge">Đã lưu trữ</span>
+                            : document.current ? <span className="ui-badge ui-badge-success">Đang hiệu lực</span>
+                              : <span className="ui-badge">Chưa xuất bản</span>}
+                          {document.draft && <span className="ui-badge ui-badge-warning">Bản nháp</span>}
+                          {document.scheduled.length > 0 && <span className="ui-badge ui-badge-info">Lên lịch {legalDate(document.scheduled[0].effective_at)}</span>}
                         </div>
                       </td>
-                      <td>{document.current ? <>Phiên bản {document.current.version_number}<small>Hiệu lực từ {legalDate(document.current.effective_at)}</small></> : <span className="la-muted">—</span>}</td>
+                      <td>{document.current ? <>Phiên bản {document.current.version_number}<small>Từ {legalDate(document.current.effective_at)}</small></> : <span className="al-muted">—</span>}</td>
                       <td>
                         {accepted ? (
-                          <div className="la-progress" title={`${accepted.accepted_count}/${accepted.subject_count} người dùng đã đồng ý`}>
-                            <span style={{ width: `${accepted.subject_count ? Math.round((accepted.accepted_count / accepted.subject_count) * 100) : 100}%` }} />
-                            <small>{accepted.accepted_count}/{accepted.subject_count} đã đồng ý{accepted.declined_count ? ` · ${accepted.declined_count} từ chối` : ""}</small>
+                          <div className="la-progress">
+                            <span className="ui-bar" aria-hidden="true"><i style={{ width: `${accepted.subject_count ? Math.round((accepted.accepted_count / accepted.subject_count) * 100) : 100}%` }} /></span>
+                            <small>{accepted.accepted_count}/{accepted.subject_count} đã đồng ý{accepted.declined_count ? `, ${accepted.declined_count} từ chối` : ""}</small>
                           </div>
-                        ) : <span className="la-muted">{document.requires_acceptance ? "Chưa có phiên bản hiệu lực" : "Không yêu cầu"}</span>}
+                        ) : <span className="al-muted">{document.requires_acceptance ? "Chưa có phiên bản hiệu lực" : "Không yêu cầu"}</span>}
                       </td>
-                      <td>{legalDateTime(lastChange(document))}</td>
-                      <td className="la-row-actions">
-                        <Link className="la-button is-small" href={legalAdminPath(document.document_type)}>Mở</Link>
-                        {document.status === "active" && <Link className="la-button is-small is-primary" href={legalAdminPath(document.document_type, "/soan-thao")}>{document.draft ? "Soạn tiếp" : "Soạn thảo"}</Link>}
+                      <td className="al-nowrap">{legalDateTime(lastChange(document))}</td>
+                      <td className="al-end">
+                        {document.status === "active" && <Link className="ui-btn ui-btn-sm" href={legalAdminPath(document.document_type, "/soan-thao")} aria-label={`${document.draft ? "Soạn tiếp" : "Soạn thảo"} ${document.title}`}>{document.draft ? "Soạn tiếp" : "Soạn thảo"}</Link>}
                       </td>
                     </tr>
                   );
@@ -171,11 +159,11 @@ export default async function LegalOverviewPage({ searchParams }: { searchParams
         )}
       </section>
 
-      <section className="la-panel la-notes">
-        <h2>Thông báo và chấp thuận</h2>
-        <ul>
+      <section className="ui-card">
+        <header className="ui-card-head"><h2>Thông báo và chấp thuận</h2></header>
+        <ul className="la-notes">
           <li>Khi xuất bản, bạn chọn có gửi <b>thông báo trong trang quản lý</b> tới tất cả cửa hàng hay không. Thông báo cũng gửi được sau, từ lịch sử phiên bản (ví dụ trước ngày có hiệu lực).</li>
-          <li>Thông báo trong ứng dụng có thể bị tắt chung tại <Link className="la-link" href="/admin/settings/notifications">Cài đặt thông báo</Link>; khi tắt, việc gửi thông báo pháp lý sẽ báo lỗi.</li>
+          <li>Thông báo trong ứng dụng có thể bị tắt chung tại <Link className="ui-link" href="/admin/settings/notifications">Cài đặt thông báo</Link>; khi tắt, việc gửi thông báo pháp lý sẽ báo lỗi.</li>
           <li>Thay đổi <b>quan trọng</b> có thể yêu cầu người dùng chấp thuận lại. Thay đổi nhỏ không bao giờ yêu cầu chấp thuận lại.</li>
           <li>Gửi email hàng loạt chưa được hỗ trợ trong đợt này.</li>
         </ul>

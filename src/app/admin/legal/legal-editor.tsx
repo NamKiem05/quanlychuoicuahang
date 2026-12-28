@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import Toast from "@/components/ui/toast";
 import type { ToastVariant } from "@/lib/toast";
 import { legalSectionId, validateLegalContent, type LegalContent, type LegalDoc } from "@/lib/legal/content";
@@ -139,6 +140,8 @@ export default function LegalEditor(props: {
     setBusy("discard");
     const result = await discardLegalDraft({ documentId: props.documentId, expectedUpdatedAt: draft.updatedAt });
     setBusy(null);
+    // Closed in both cases: an open dialog hides the message, and blocks the next page.
+    setDialog(null);
     if (!result.ok) { notify(result.error, "error"); return; }
     setSaved(snapshot);
     router.push(`${props.detailPath}?message=draft-discarded`);
@@ -150,25 +153,25 @@ export default function LegalEditor(props: {
 
       <div className="la-editor-bar">
         <div className="la-editor-status" aria-live="polite">
-          <span className={`la-chip ${draft ? "is-draft" : "is-muted"}`}>{draft ? "Bản nháp" : "Chưa lưu nháp"}</span>
+          <span className={`ui-badge${draft ? " ui-badge-warning" : ""}`}>{draft ? "Bản nháp" : "Chưa lưu nháp"}</span>
           <span>{busy === "save" ? "Đang lưu…" : snapshot !== saved ? "Có thay đổi chưa lưu" : draft ? "Đã lưu" : props.basedOn}</span>
         </div>
         <div className="la-editor-actions">
-          <div className="la-segmented" role="group" aria-label="Chế độ xem">
+          <div className="ui-segmented" role="group" aria-label="Chế độ xem">
             <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>Soạn thảo</button>
             <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>Xem trước</button>
           </div>
-          {draft && <button type="button" className="la-button is-danger-quiet" disabled={Boolean(busy)} onClick={() => setDialog("discard")}>Hủy bản nháp</button>}
-          <button type="button" className="la-button" disabled={Boolean(busy) || (!dirty && Boolean(draft))} onClick={() => void save()}>Lưu nháp</button>
-          <button type="button" className="la-button is-primary" disabled={Boolean(busy)} onClick={() => void openPublish()}>Xuất bản…</button>
+          {draft && <button type="button" className="ui-btn ui-btn-danger-quiet" disabled={Boolean(busy)} onClick={() => setDialog("discard")}>Hủy bản nháp</button>}
+          <button type="button" className="ui-btn" disabled={Boolean(busy) || (!dirty && Boolean(draft))} onClick={() => void save()}>Lưu nháp</button>
+          <button type="button" className="ui-btn ui-btn-primary" disabled={Boolean(busy)} onClick={() => void openPublish()}>Xuất bản</button>
         </div>
       </div>
 
       {preview ? (
-        <article className="la-preview" aria-label="Xem trước văn bản">
-          <p className="la-preview-note">Xem trước — văn bản chưa được công bố.</p>
-          <h1>{title}</h1>
-          {intro && <div className="la-preview-intro"><LegalRichText doc={intro} /></div>}
+        <article className="ui-card la-preview" aria-label="Xem trước văn bản">
+          <p className="ui-note">Đây là bản xem trước, văn bản chưa được công bố.</p>
+          <h2 className="la-preview-title">{title}</h2>
+          {intro && <div><LegalRichText doc={intro} /></div>}
           {sections.length > 1 && (
             <nav className="la-preview-toc" aria-label="Mục lục">
               <b>Mục lục</b>
@@ -184,48 +187,47 @@ export default function LegalEditor(props: {
         </article>
       ) : (
         <div className="la-editor-form">
-          <label className="la-field">
-            <span>Tiêu đề văn bản</span>
-            <input type="text" value={title} maxLength={160} onChange={(event) => setTitle(event.target.value)} />
+          <label className="ui-field ui-card">
+            Tiêu đề văn bản
+            <input className="ui-input" type="text" value={title} maxLength={160} onChange={(event) => setTitle(event.target.value)} />
           </label>
 
-          <section className="la-editor-section la-editor-intro">
-            <header>
+          <section className="ui-card">
+            <header className="ui-card-head">
               <h2>Đoạn mở đầu</h2>
               {intro
-                ? <button type="button" className="la-button is-small" onClick={() => setIntro(null)}>Bỏ đoạn mở đầu</button>
-                : <button type="button" className="la-button is-small" onClick={() => setIntro(emptyDoc())}>Thêm đoạn mở đầu</button>}
+                ? <button type="button" className="ui-btn ui-btn-sm" onClick={() => setIntro(null)}>Bỏ đoạn mở đầu</button>
+                : <button type="button" className="ui-btn ui-btn-sm" onClick={() => setIntro(emptyDoc())}>Thêm đoạn mở đầu</button>}
             </header>
             {intro ? <RichTextField value={intro} onChange={setIntro} label="Đoạn mở đầu" internalLinks={sectionLinks} />
-              : <p className="la-muted">Không có đoạn mở đầu. Đoạn này hiện ngay dưới tiêu đề, trước mục lục.</p>}
+              : <p className="ui-note">Không có đoạn mở đầu. Đoạn này hiện ngay dưới tiêu đề, trước mục lục.</p>}
           </section>
 
           {sections.map((section, index) => (
-            <section className="la-editor-section" key={section.key} aria-label={`Mục ${index + 1}`}>
-              <header>
+            <section className="ui-card" key={section.key} aria-label={`Mục ${index + 1}`}>
+              <header className="la-section-head">
                 <span className="la-section-number">{index + 1}</span>
-                <input className="la-section-title" type="text" value={section.title} maxLength={200} placeholder="Tiêu đề mục"
+                <input className="ui-input" type="text" value={section.title} maxLength={200} placeholder="Tiêu đề mục"
                   aria-label={`Tiêu đề mục ${index + 1}`} onChange={(event) => updateSection(section.key, { title: event.target.value })} />
                 <div className="la-section-tools">
-                  <button type="button" className="la-tool" title="Chuyển lên" aria-label={`Chuyển mục ${index + 1} lên`} disabled={index === 0} onClick={() => moveSection(index, -1)}>↑</button>
-                  <button type="button" className="la-tool" title="Chuyển xuống" aria-label={`Chuyển mục ${index + 1} xuống`} disabled={index === sections.length - 1} onClick={() => moveSection(index, 1)}>↓</button>
-                  <button type="button" className="la-tool is-danger" title="Xóa mục" aria-label={`Xóa mục ${index + 1}`} onClick={() => setDialog({ removeKey: section.key })}>✕</button>
+                  <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" title="Chuyển lên" aria-label={`Chuyển mục ${index + 1} lên`} disabled={index === 0} onClick={() => moveSection(index, -1)}><SidebarIcon name="arrowUp" /></button>
+                  <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" title="Chuyển xuống" aria-label={`Chuyển mục ${index + 1} xuống`} disabled={index === sections.length - 1} onClick={() => moveSection(index, 1)}><SidebarIcon name="arrowDown" /></button>
+                  <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon ui-btn-danger-quiet" title="Xóa mục" aria-label={`Xóa mục ${index + 1}`} onClick={() => setDialog({ removeKey: section.key })}><SidebarIcon name="trash" /></button>
                 </div>
               </header>
               <label className="la-anchor">
-                <span>Mã neo</span>
-                <code>#</code>
-                <input type="text" value={section.id} maxLength={64} spellCheck={false}
-                  onChange={(event) => updateSection(section.key, { id: event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""), idLocked: true })} />
+                <span title="Dùng trong liên kết tới đúng mục này">Mã neo</span>
+                <span className="ui-group"><span aria-hidden="true">#</span><input type="text" value={section.id} maxLength={64} spellCheck={false}
+                  onChange={(event) => updateSection(section.key, { id: event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""), idLocked: true })} /></span>
               </label>
               <RichTextField value={section.body} onChange={(body) => updateSection(section.key, { body })} label={`Nội dung mục ${index + 1}`} internalLinks={sectionLinks} />
-              <button type="button" className="la-add-section" onClick={() => addSection(index)}>+ Thêm mục bên dưới</button>
+              <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm la-add" onClick={() => addSection(index)}><SidebarIcon name="plus" />Thêm mục bên dưới</button>
             </section>
           ))}
           {sections.length === 0 && (
-            <div className="la-empty">
-              <p>Văn bản chưa có mục nào.</p>
-              <button type="button" className="la-button is-primary" onClick={() => addSection(-1)}>+ Thêm mục đầu tiên</button>
+            <div className="ui-card ui-empty">
+              <b>Văn bản chưa có mục nào</b>
+              <button type="button" className="ui-btn" onClick={() => addSection(-1)}><SidebarIcon name="plus" />Thêm mục đầu tiên</button>
             </div>
           )}
         </div>
@@ -234,7 +236,7 @@ export default function LegalEditor(props: {
       <ConfirmDialog
         open={typeof dialog === "object" && dialog !== null}
         title="Xóa mục này?"
-        description={<p>Mục <b>{sections.find((section) => typeof dialog === "object" && dialog !== null && section.key === dialog.removeKey)?.title || "chưa có tiêu đề"}</b> sẽ bị xóa khỏi bản nháp. Các phiên bản đã xuất bản không bị ảnh hưởng.</p>}
+        description={<>Mục <b>{sections.find((section) => typeof dialog === "object" && dialog !== null && section.key === dialog.removeKey)?.title || "chưa có tiêu đề"}</b> sẽ bị xóa khỏi bản nháp. Các phiên bản đã xuất bản không bị ảnh hưởng.</>}
         confirmLabel="Xóa mục"
         tone="danger"
         onCancel={() => setDialog(null)}
@@ -247,7 +249,7 @@ export default function LegalEditor(props: {
       <ConfirmDialog
         open={dialog === "discard"}
         title="Hủy bản nháp?"
-        description={<p>Toàn bộ nội dung bản nháp sẽ bị xóa. Các phiên bản đã xuất bản vẫn được giữ nguyên.</p>}
+        description="Toàn bộ nội dung bản nháp sẽ bị xóa. Các phiên bản đã xuất bản vẫn được giữ nguyên."
         confirmLabel="Hủy bản nháp"
         tone="danger"
         busy={busy === "discard"}
@@ -265,15 +267,14 @@ export default function LegalEditor(props: {
           nextVersionNumber={props.nextVersionNumber}
           latestEffectiveAt={props.latestEffectiveAt}
           onClose={() => setDialog(null)}
-          onError={(message) => notify(message, "error")}
-          onPublished={(path) => { setSaved(snapshot); router.push(path); }}
+          onPublished={(path) => { setDialog(null); setSaved(snapshot); router.push(path); }}
         />
       )}
     </div>
   );
 }
 
-function PublishDialog({ documentId, documentLabel, detailPath, draft, requiresAcceptance, nextVersionNumber, latestEffectiveAt, onClose, onError, onPublished }: {
+function PublishDialog({ documentId, documentLabel, detailPath, draft, requiresAcceptance, nextVersionNumber, latestEffectiveAt, onClose, onPublished }: {
   documentId: string;
   documentLabel: string;
   detailPath: string;
@@ -282,7 +283,6 @@ function PublishDialog({ documentId, documentLabel, detailPath, draft, requiresA
   nextVersionNumber: number;
   latestEffectiveAt: string | null;
   onClose: () => void;
-  onError: (message: string) => void;
   onPublished: (path: string) => void;
 }) {
   const [level, setLevel] = useState<"minor" | "major" | null>(null);
@@ -292,6 +292,7 @@ function PublishDialog({ documentId, documentLabel, detailPath, draft, requiresA
   const [effective, setEffective] = useState(() => localInputValue(new Date(Date.now() + 24 * 3600 * 1000)));
   const [notifyStores, setNotifyStores] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [minimum] = useState(() => {
     const earliest = Math.max(Date.now(), latestEffectiveAt ? Date.parse(latestEffectiveAt) : 0);
     return localInputValue(new Date(earliest));
@@ -304,6 +305,7 @@ function PublishDialog({ documentId, documentLabel, detailPath, draft, requiresA
 
   async function publish() {
     if (!valid || !level) return;
+    setError("");
     setBusy(true);
     const result = await publishLegalDraft({
       documentId,
@@ -315,45 +317,49 @@ function PublishDialog({ documentId, documentLabel, detailPath, draft, requiresA
       notify: notifyStores,
     });
     setBusy(false);
-    if (!result.ok) { onError(result.error); return; }
+    if (!result.ok) { setError(result.error); return; }
     onPublished(`${detailPath}?message=${result.notifyError ? "published-notify-failed" : "published"}&version=${result.versionNumber}`);
   }
 
   return (
-    <ConfirmDialog open title={`Xuất bản ${documentLabel} — phiên bản ${nextVersionNumber}`} confirmLabel="Xuất bản" busy={busy} confirmDisabled={!valid}
+    <ConfirmDialog open title={`Xuất bản ${documentLabel}, phiên bản ${nextVersionNumber}`} confirmLabel="Xuất bản" busy={busy} confirmDisabled={!valid}
       onCancel={onClose} onConfirm={() => void publish()}
-      description={<p>Sau khi xuất bản, phiên bản này <b>không thể chỉnh sửa hay xóa</b>. Mọi thay đổi sau đó sẽ tạo bản nháp mới.</p>}>
+      description={<>Sau khi xuất bản, phiên bản này <b>không thể chỉnh sửa hay xóa</b>. Mọi thay đổi sau đó sẽ tạo bản nháp mới.</>}>
       <fieldset className="la-choice">
         <legend>Mức độ thay đổi</legend>
         <label><input type="radio" name="level" checked={level === "minor"} onChange={() => { setLevel("minor"); setReacceptance(false); }} />
-          <span><b>Nhỏ</b> — sửa câu chữ, chính tả, định dạng; không đổi quyền và nghĩa vụ.</span></label>
+          <span><b>Nhỏ</b>Sửa câu chữ, chính tả, định dạng; không đổi quyền và nghĩa vụ.</span></label>
         <label><input type="radio" name="level" checked={level === "major"} onChange={() => setLevel("major")} />
-          <span><b>Quan trọng</b> — thay đổi quyền, nghĩa vụ, phí, phạm vi xử lý dữ liệu.</span></label>
+          <span><b>Quan trọng</b>Thay đổi quyền, nghĩa vụ, phí, phạm vi xử lý dữ liệu.</span></label>
       </fieldset>
-      <label className="la-field">
-        <span>Ghi chú thay đổi {level === "major" ? "(bắt buộc, ít nhất 10 ký tự)" : "(không bắt buộc)"}</span>
-        <textarea value={summary} maxLength={2000} rows={3} onChange={(event) => setSummary(event.target.value)}
+      <label className="ui-field">
+        <span className={level === "major" ? "ui-required" : undefined}>Ghi chú thay đổi</span>
+        <textarea className="ui-textarea la-short" value={summary} maxLength={2000} rows={3} onChange={(event) => setSummary(event.target.value)}
           placeholder="Ví dụ: Bổ sung mục chuyển dữ liệu ra nước ngoài; làm rõ thời hạn lưu trữ." />
+        <span className="ui-hint">{level === "major" ? "Ít nhất 10 ký tự." : "Không bắt buộc."}</span>
       </label>
       {level === "major" && requiresAcceptance && (
-        <label className="la-check">
+        <label className="al-check">
           <input type="checkbox" checked={reacceptance} onChange={(event) => setReacceptance(event.target.checked)} />
           <span><b>Yêu cầu người dùng chấp thuận lại.</b> Chủ cửa hàng và nhân viên phải đọc và bấm đồng ý phiên bản này trước khi tiếp tục dùng trang quản lý.</span>
         </label>
       )}
       <fieldset className="la-choice">
         <legend>Ngày có hiệu lực</legend>
-        <label><input type="radio" name="timing" checked={timing === "now"} onChange={() => setTiming("now")} /><span>Ngay khi xuất bản</span></label>
-        <label><input type="radio" name="timing" checked={timing === "later"} onChange={() => setTiming("later")} /><span>Chọn thời điểm</span></label>
+        <div className="ui-segmented is-radio">
+          <label><input type="radio" name="timing" checked={timing === "now"} onChange={() => setTiming("now")} /><span>Ngay khi xuất bản</span></label>
+          <label><input type="radio" name="timing" checked={timing === "later"} onChange={() => setTiming("later")} /><span>Chọn thời điểm</span></label>
+        </div>
         {timing === "later" && (
-          <input type="datetime-local" value={effective} min={minimum} onChange={(event) => setEffective(event.target.value)} aria-label="Thời điểm có hiệu lực" />
+          <input className="ui-input" type="datetime-local" value={effective} min={minimum} onChange={(event) => setEffective(event.target.value)} aria-label="Thời điểm có hiệu lực" />
         )}
-        {!effectiveOk && <p className="la-field-error">Thời điểm phải sau hiện tại{latestEffectiveAt ? " và sau ngày hiệu lực của phiên bản trước" : ""}.</p>}
+        {!effectiveOk && <p className="ui-error">Thời điểm phải sau hiện tại{latestEffectiveAt ? " và sau ngày hiệu lực của phiên bản trước" : ""}.</p>}
       </fieldset>
-      <label className="la-check">
+      <label className="al-check">
         <input type="checkbox" checked={notifyStores} onChange={(event) => setNotifyStores(event.target.checked)} />
         <span>Gửi thông báo trong trang quản lý tới tất cả cửa hàng.</span>
       </label>
+      {error && <p className="ui-alert ui-alert-danger" role="alert">{error}</p>}
     </ConfirmDialog>
   );
 }

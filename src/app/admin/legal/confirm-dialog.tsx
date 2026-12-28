@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import DialogHead from "@/components/ui/dialog-head";
 
 /**
  * Modal confirmation built on <dialog>: focus stays inside, Esc and the backdrop cancel (unless busy),
- * and the confirm button can be disabled while extra fields are invalid.
+ * and the confirm button can be disabled while extra fields are invalid. With children it is a form
+ * dialog (title bar, fields, buttons in view); without, a short question.
  */
 export default function ConfirmDialog({ open, title, description, confirmLabel, tone = "primary", busy = false, confirmDisabled = false, onConfirm, onCancel, children }: {
   open: boolean;
@@ -19,6 +21,7 @@ export default function ConfirmDialog({ open, title, description, confirmLabel, 
   children?: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const pressedOutside = useRef(false);
   const titleId = useId();
 
   useEffect(() => {
@@ -31,21 +34,22 @@ export default function ConfirmDialog({ open, title, description, confirmLabel, 
   return (
     <dialog
       ref={dialog}
-      className="la-dialog"
+      className={`ui-dialog ${children ? "la-form-dialog" : "is-confirm"}`}
       aria-labelledby={titleId}
       onCancel={(event) => { event.preventDefault(); if (!busy) onCancel(); }}
-      onClick={(event) => { if (event.target === dialog.current && !busy) onCancel(); }}
+      // Selecting text in a field and letting go outside the box does not close it.
+      onMouseDown={(event) => { pressedOutside.current = event.target === dialog.current; }}
+      onClick={(event) => { if (event.target === dialog.current && pressedOutside.current && !busy) onCancel(); }}
     >
-      <div className="la-dialog-body">
-        <h2 id={titleId}>{title}</h2>
-        {description && <div className="la-dialog-description">{description}</div>}
-        {children}
-        <div className="la-dialog-actions">
-          <button type="button" className="la-button" onClick={onCancel} disabled={busy}>Hủy</button>
-          <button type="button" className={`la-button ${tone === "danger" ? "is-danger" : "is-primary"}`} onClick={onConfirm} disabled={busy || confirmDisabled}>
-            {busy ? "Đang xử lý…" : confirmLabel}
-          </button>
-        </div>
+      {children && <DialogHead id={titleId} title={title} note={description} onClose={busy ? undefined : onCancel} />}
+      <div className="ui-dialog-body">
+        {children ?? <><h2 id={titleId}>{title}</h2>{description && <p>{description}</p>}</>}
+      </div>
+      <div className="ui-dialog-actions">
+        <button type="button" className="ui-btn" onClick={onCancel} disabled={busy}>Quay lại</button>
+        <button type="button" className={`ui-btn ${tone === "danger" ? "ui-btn-danger" : "ui-btn-primary"}`} onClick={onConfirm} disabled={busy || confirmDisabled} aria-busy={busy}>
+          {busy ? "Đang xử lý…" : confirmLabel}
+        </button>
       </div>
     </dialog>
   );

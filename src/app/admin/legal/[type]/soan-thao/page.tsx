@@ -8,6 +8,7 @@ import type { LegalContent } from "@/lib/legal/content";
 import { getAdminLegalDocument, getAdminLegalVersion, legalDocumentTypeLabels } from "@/lib/legal/documents";
 import LegalAdminHeader from "../../legal-admin-header";
 import LegalEditor from "../../legal-editor";
+import "../../../admin-list.css";
 import "../../legal-admin.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ type: string }> }) {
@@ -25,21 +26,23 @@ export default async function LegalEditorPage({ params }: { params: Promise<{ ty
   const result = await getAdminLegalDocument(supabase, type);
   if (!result.data) {
     if (!result.error) notFound();
-    return <main className="admin-content la-page"><div className="la-state is-error" role="alert"><b>Chưa tải được tài liệu.</b><p>Hãy tải lại trang.</p></div></main>;
+    return <main className="admin-content ui-page">
+      <LegalAdminHeader title={`Soạn thảo: ${legalDocumentTypeLabels[type]}`} back={{ label: legalDocumentTypeLabels[type], href: legalAdminPath(type) }} />
+      <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được tài liệu. Hãy tải lại trang.</p>
+    </main>;
   }
   const { document, versions, current, draft } = result.data;
   const detailPath = legalAdminPath(type);
   const header = (
-    <LegalAdminHeader title={`Soạn thảo: ${document.title}`} current={type}
-      crumbs={[{ label: legalDocumentTypeLabels[type], href: detailPath }, { label: "Soạn thảo" }]}
+    <LegalAdminHeader title={`Soạn thảo: ${document.title}`} back={{ label: legalDocumentTypeLabels[type], href: detailPath }}
       description="Nội dung chỉ được công bố khi bạn bấm Xuất bản. Bản nháp không hiện ở trang công khai." />
   );
 
   if (document.status !== "active") {
     return (
-      <main className="admin-content la-page">
+      <main className="admin-content ui-page">
         {header}
-        <div className="la-state is-warning" role="status"><b>Tài liệu đang được lưu trữ.</b><p>Kích hoạt lại tài liệu trước khi soạn phiên bản mới. <Link className="la-link" href={detailPath}>Về trang tài liệu</Link></p></div>
+        <p className="ui-alert ui-alert-warning" role="status">Tài liệu đang được lưu trữ. Kích hoạt lại tài liệu trước khi soạn phiên bản mới. <Link href={detailPath}>Về trang tài liệu</Link></p>
       </main>
     );
   }
@@ -53,9 +56,9 @@ export default async function LegalEditorPage({ params }: { params: Promise<{ ty
     const loaded = await getAdminLegalVersion(supabase, source.id);
     if (!loaded.data || !loaded.data.content) {
       return (
-        <main className="admin-content la-page">
+        <main className="admin-content ui-page">
           {header}
-          <div className="la-state is-error" role="alert"><b>Chưa mở được nội dung.</b><p>{loaded.data?.contentError ?? "Hãy tải lại trang."}</p></div>
+          <p className="ui-alert ui-alert-danger" role="alert">Chưa mở được nội dung. {loaded.data?.contentError ?? "Hãy tải lại trang."}</p>
         </main>
       );
     }
@@ -71,7 +74,7 @@ export default async function LegalEditorPage({ params }: { params: Promise<{ ty
     : "Văn bản mới. Lưu để tạo bản nháp.";
 
   return (
-    <main className="admin-content la-page la-editor-page">
+    <main className="admin-content ui-page">
       {header}
       <LegalEditor
         documentId={document.id}

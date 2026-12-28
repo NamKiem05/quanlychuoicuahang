@@ -1,48 +1,46 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import SidebarIcon from "@/components/ui/sidebar-icon";
+import TabsNav from "@/components/ui/tabs-nav";
 import { legalAdminBase, legalAdminPath } from "@/lib/legal/admin";
-import { legalDocumentTypeLabels, legalDocumentTypes, type LegalDocumentType } from "@/lib/legal/documents";
+import { legalDocumentTypes, type LegalDocumentType } from "@/lib/legal/documents";
 
-/** Breadcrumb, title and the module's tabs, shared by every /admin/legal page. */
-export default function LegalAdminHeader({ title, description, current, crumbs = [], actions }: {
+// Short names: all the tabs fit on one line. The page title has the full name.
+const tabLabels: Record<LegalDocumentType, string> = {
+  terms_of_service: "Điều khoản",
+  privacy_policy: "Bảo mật",
+  payment_policy: "Thanh toán",
+  cookie_policy: "Cookie",
+  theme_license: "Giấy phép giao diện",
+  operating_rules: "Quy chế",
+  dispute_resolution: "Tranh chấp",
+};
+const tabs = [
+  { label: "Tổng quan", href: legalAdminBase },
+  ...legalDocumentTypes.map((type) => ({ label: tabLabels[type], href: legalAdminPath(type) })),
+  { label: "Lịch sử chấp thuận", href: `${legalAdminBase}/chap-thuan` },
+];
+
+/** Title of an /admin/legal page, with the module's tabs. A page inside a document has a way back instead of the tabs. */
+export default function LegalAdminHeader({ title, description, active, back, actions }: {
   title: string;
   description?: ReactNode;
-  current: "overview" | "acceptances" | LegalDocumentType;
-  crumbs?: { label: string; href?: string }[];
+  /** Address of the current tab. */
+  active?: string;
+  back?: { label: string; href: string };
   actions?: ReactNode;
 }) {
-  const tabs = [
-    { key: "overview", label: "Tổng quan", href: legalAdminBase },
-    ...legalDocumentTypes.map((type) => ({ key: type, label: legalDocumentTypeLabels[type], href: legalAdminPath(type) })),
-    { key: "acceptances", label: "Lịch sử chấp thuận", href: `${legalAdminBase}/chap-thuan` },
-  ];
   return (
-    <header className="la-header">
-      <nav className="la-breadcrumb" aria-label="Vị trí trang">
-        <Link href="/admin">Quản trị</Link>
-        <span aria-hidden="true">/</span>
-        <Link href={legalAdminBase}>Pháp lý & chính sách</Link>
-        {crumbs.map((crumb) => (
-          <span key={crumb.label} className="la-crumb">
-            <span aria-hidden="true">/</span>
-            {crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : <span aria-current="page">{crumb.label}</span>}
-          </span>
-        ))}
-      </nav>
-      <div className="la-header-main">
-        <span className="la-header-icon" aria-hidden="true"><SidebarIcon name="orders" /></span>
+    <>
+      {back && <Link className="ui-btn ui-btn-ghost ui-btn-sm ui-back" href={back.href}><SidebarIcon name="arrowLeft" />{back.label}</Link>}
+      <header className="ui-page-head">
         <div>
           <h1>{title}</h1>
-          {description && <p>{description}</p>}
+          {description && <p className="ui-page-meta"><span>{description}</span></p>}
         </div>
-        {actions && <div className="la-header-actions">{actions}</div>}
-      </div>
-      <nav className="la-tabs" aria-label="Tài liệu pháp lý">
-        {tabs.map((tab) => (
-          <Link key={tab.key} href={tab.href} aria-current={tab.key === current ? "page" : undefined}>{tab.label}</Link>
-        ))}
-      </nav>
-    </header>
+        {actions && <div className="ui-page-actions">{actions}</div>}
+      </header>
+      {active && <TabsNav label="Tài liệu pháp lý" tabs={tabs} active={active} />}
+    </>
   );
 }

@@ -1,17 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Toast from "@/components/ui/toast";
 import type { ToastVariant } from "@/lib/toast";
+import RowMenu from "../row-menu";
 import { notifyLegalVersion, restoreLegalVersion } from "./actions";
 import ConfirmDialog from "./confirm-dialog";
 
-/** Row actions for a published version: copy it into a new draft, or notify stores about it. */
-export default function VersionActions({ documentId, versionId, versionNumber, editorPath, canRestore, canNotify }: {
+/** Menu of a version: compare it, copy it into a new draft, or notify stores about it. */
+export default function VersionActions({ documentId, versionId, versionNumber, compareHref, editorPath, canRestore, canNotify }: {
   documentId: string;
   versionId: string;
-  versionNumber: number;
+  /** null for the draft, which can only be compared. */
+  versionNumber: number | null;
+  compareHref: string | null;
   editorPath: string;
   canRestore: boolean;
   canNotify: boolean;
@@ -34,18 +38,21 @@ export default function VersionActions({ documentId, versionId, versionNumber, e
     else { setToast({ key: Date.now(), message: "Đã gửi thông báo tới các cửa hàng.", variant: "success" }); router.refresh(); }
   }
 
-  if (!canRestore && !canNotify) return null;
+  if (!compareHref && !canRestore && !canNotify) return null;
   return (
     <>
       {toast && <Toast key={toast.key} message={toast.message} variant={toast.variant} />}
-      {canRestore && <button type="button" className="la-link-button" onClick={() => setConfirm("restore")}>Khôi phục</button>}
-      {canNotify && <button type="button" className="la-link-button" onClick={() => setConfirm("notify")}>Gửi thông báo</button>}
+      <RowMenu label={versionNumber ? `Thao tác khác với phiên bản ${versionNumber}` : "Thao tác khác với bản nháp"}>
+        {compareHref && <Link href={compareHref}>So sánh với bản hiện hành</Link>}
+        {canRestore && <button type="button" onClick={() => setConfirm("restore")}>Khôi phục thành bản nháp</button>}
+        {canNotify && <button type="button" onClick={() => setConfirm("notify")}>Gửi thông báo</button>}
+      </RowMenu>
       <ConfirmDialog
         open={confirm !== null}
         title={confirm === "restore" ? `Khôi phục phiên bản ${versionNumber}?` : `Thông báo phiên bản ${versionNumber}?`}
         description={confirm === "restore"
-          ? <p>Nội dung phiên bản {versionNumber} được chép thành <b>bản nháp mới</b> để bạn chỉnh sửa và xuất bản lại. Phiên bản gốc không thay đổi.</p>
-          : <p>Tất cả cửa hàng nhận thông báo trong trang quản lý về phiên bản này. Mỗi phiên bản chỉ gửi được một lần.</p>}
+          ? <>Nội dung phiên bản {versionNumber} được chép thành <b>bản nháp mới</b> để bạn chỉnh sửa và xuất bản lại. Phiên bản gốc không thay đổi.</>
+          : <>Tất cả cửa hàng nhận thông báo trong trang quản lý về phiên bản này. Mỗi phiên bản chỉ gửi được một lần.</>}
         confirmLabel={confirm === "restore" ? "Tạo bản nháp" : "Gửi thông báo"}
         busy={busy}
         onCancel={() => setConfirm(null)}

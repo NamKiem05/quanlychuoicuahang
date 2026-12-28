@@ -33,32 +33,33 @@ export default function DocumentSettingsForm({ documentId, title, description, r
   }
 
   return (
-    <form className="la-settings" onSubmit={(event) => { event.preventDefault(); void submit(status); }}>
+    <form className="al-form" onSubmit={(event) => { event.preventDefault(); void submit(status); }}>
       {toast && <Toast key={toast.key} message={toast.message} variant={toast.variant} />}
-      <label className="la-field">
-        <span>Tên tài liệu</span>
-        <input type="text" value={values.title} maxLength={160} required minLength={3} onChange={(event) => setValues({ ...values, title: event.target.value })} />
+      <label className="ui-field">
+        Tên tài liệu
+        <input className="ui-input" type="text" value={values.title} maxLength={160} required minLength={3} onChange={(event) => setValues({ ...values, title: event.target.value })} />
       </label>
-      <label className="la-field">
-        <span>Mô tả ngắn (hiện ở trang Pháp lý)</span>
-        <textarea rows={2} value={values.description} maxLength={500} onChange={(event) => setValues({ ...values, description: event.target.value })} />
+      <label className="ui-field">
+        Mô tả ngắn
+        <textarea className="ui-textarea la-short" rows={2} value={values.description} maxLength={500} onChange={(event) => setValues({ ...values, description: event.target.value })} />
+        <span className="ui-hint">Hiện dưới tên tài liệu ở trang Pháp lý công khai.</span>
       </label>
-      <label className="la-check">
+      <label className="al-check">
         <input type="checkbox" checked={values.requiresAcceptance} onChange={(event) => setValues({ ...values, requiresAcceptance: event.target.checked })} />
         <span><b>Bắt buộc chấp thuận.</b> Chủ cửa hàng và nhân viên phải đồng ý với phiên bản hiện hành (khi đăng ký hoặc trước khi vào trang quản lý).</span>
       </label>
-      <div className="la-settings-actions">
-        <button type="submit" className="la-button is-primary" disabled={busy || !changed}>Lưu thông tin</button>
+      <div className="al-form-actions">
+        <button type="submit" className="ui-btn ui-btn-primary" disabled={busy || !changed}>Lưu thông tin</button>
         {status === "active"
-          ? <button type="button" className="la-button is-danger-quiet" disabled={busy} onClick={() => setConfirm("archive")}>Lưu trữ tài liệu</button>
-          : <button type="button" className="la-button" disabled={busy} onClick={() => setConfirm("reactivate")}>Kích hoạt lại</button>}
+          ? <button type="button" className="ui-btn ui-btn-danger-quiet" disabled={busy} onClick={() => setConfirm("archive")}>Lưu trữ tài liệu</button>
+          : <button type="button" className="ui-btn" disabled={busy} onClick={() => setConfirm("reactivate")}>Kích hoạt lại</button>}
       </div>
       <ConfirmDialog
         open={confirm !== null}
         title={confirm === "archive" ? "Lưu trữ tài liệu?" : "Kích hoạt lại tài liệu?"}
         description={confirm === "archive"
-          ? <p>Tài liệu sẽ bị ẩn khỏi trang công khai và không còn yêu cầu chấp thuận. Lịch sử phiên bản và chấp thuận vẫn được giữ nguyên.</p>
-          : <p>Phiên bản đang hiệu lực sẽ hiện lại ở trang công khai{requiresAcceptance ? " và người dùng chưa đồng ý sẽ được yêu cầu chấp thuận" : ""}.</p>}
+          ? <>Tài liệu sẽ bị ẩn khỏi trang công khai và không còn yêu cầu chấp thuận. Lịch sử phiên bản và chấp thuận vẫn được giữ nguyên.</>
+          : <>Phiên bản đang hiệu lực sẽ hiện lại ở trang công khai{requiresAcceptance ? " và người dùng chưa đồng ý sẽ được yêu cầu chấp thuận" : ""}.</>}
         confirmLabel={confirm === "archive" ? "Lưu trữ" : "Kích hoạt lại"}
         tone={confirm === "archive" ? "danger" : "primary"}
         busy={busy}
