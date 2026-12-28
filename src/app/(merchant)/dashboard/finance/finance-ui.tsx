@@ -1,7 +1,8 @@
 import Link from "next/link";
 import LinkPending from "@/components/ui/link-pending";
 import type { ReactNode } from "react";
-import { formatVnd, periodLabel, periodPresets, periodQuery, type Period, type PeriodPreset } from "@/lib/finance";
+import { formatVnd, periodPresets, periodQuery, type Period, type PeriodPreset } from "@/lib/finance";
+import TabsNav from "@/components/ui/tabs-nav";
 import PageGuideButton from "../page-guide";
 import "./finance.css";
 
@@ -20,22 +21,15 @@ export function FinanceHeader({ title, description, active, period, actions }: {
   const query = period ? `?${periodQuery(period)}` : "";
   return (
     <>
-      <header className="fi-head">
+      <header className="ui-page-head">
         <div>
-          <div className="fi-kicker-row">
-            <span className="fi-kicker">Tài chính{period ? ` · ${periodLabel(period)}` : ""}</span>
-            <PageGuideButton page={active} />
-          </div>
           <h1>{title}</h1>
-          <p>{description}</p>
+          <p className="ui-page-meta">{description}</p>
         </div>
-        {actions && <div className="fi-head-actions">{actions}</div>}
+        <div className="ui-page-actions"><PageGuideButton page={active} />{actions}</div>
       </header>
-      <nav className="fi-tabs" aria-label="Quản lý tài chính">
-        {tabs.map((tab) => (
-          <Link key={tab.href} href={`${tab.href}${tab.keepPeriod ? query : ""}`} aria-current={tab.href === active ? "page" : undefined}>{tab.label}</Link>
-        ))}
-      </nav>
+      <TabsNav label="Quản lý tài chính" active={`${active}${tabs.find((tab) => tab.href === active)?.keepPeriod ? query : ""}`}
+        tabs={tabs.map((tab) => ({ href: `${tab.href}${tab.keepPeriod ? query : ""}`, label: tab.label }))} />
     </>
   );
 }
@@ -69,8 +63,8 @@ export function PeriodFilter({ period, action, presets, hidden }: {
 /** Staff, or a database problem: the page has nothing else to show. */
 export function FinanceNotice({ title, text }: { title: string; text: string }) {
   return (
-    <main className="admin-content fi-page">
-      <div className="fi-blocked" role="alert"><b>{title}</b><p>{text}</p><Link href="/dashboard">← Về tổng quan</Link></div>
+    <main className="admin-content ui-page fi-page">
+      <section className="ui-card"><div className="ui-empty"><b>{title}</b><p>{text}</p><Link className="ui-btn" href="/dashboard">Về tổng quan</Link></div></section>
     </main>
   );
 }

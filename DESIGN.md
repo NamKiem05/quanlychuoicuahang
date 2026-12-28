@@ -520,6 +520,7 @@ Trang mới và trang được chuyển đổi dùng các class và component n�
 - **Danh sách món**: nhãn trạng thái chỉ hiện khi khách không đặt được (đã ẩn, bản nháp, hết món); món đang bán không cần nhãn.
 - **Trạng thái đơn, tình trạng trả tiền** `components/ui/order-badge.tsx` (`OrderBadge`, `PaymentBadge`): cam chờ quán xử lý, xanh dương đang làm, xanh lá xong, đỏ đã hủy. Cách nhận món và cách trả tiền không phải trạng thái nên dùng `.ui-badge` xám.
 - **Đầu hộp thoại** `components/ui/dialog-head.tsx`. **Nút từ chối, hủy** trên thẻ là `.ui-btn-danger-quiet` (chữ đỏ, nền trắng); nền đỏ `.ui-btn-danger` để cho bước xác nhận cuối và nút Báo hết món của bếp.
+- **Khung trang** `.ui-page` (đặt trên `<main>`): một cột, khoảng cách đều, bảng và tab dài cuộn bên trong. **Giải thích dưới một khối** `.ui-note`.
 - **Tab trang con** `components/ui/tabs-nav.tsx` (`TabsNav`): tự cuộn thẻ đang mở vào khung nhìn trên màn hình hẹp.
 - **Lọc theo kỳ** `.ui-period` và **phân trang** `.ui-pager`: dùng qua `PeriodFilter`, `Pager` trong `dashboard/finance/finance-ui.tsx`.
 - **Ô nhập kèm đơn vị** `.ui-group` (đ, kg, %), **số tiền trong bảng** `.ui-money`, **liên kết trong nội dung** `.ui-link`.

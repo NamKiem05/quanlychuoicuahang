@@ -4,7 +4,7 @@ import type { createClient } from "@/lib/supabase/server";
 import type { StorePermission } from "@/lib/store-permissions";
 import { shiftGatedPages, type ShiftGatedPage } from "@/lib/cash-shift";
 import { getPlanFeatures } from "../data";
-import { Icon } from "./icons";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import "./shift-gate.css";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -45,7 +45,7 @@ export function ShiftRequiredModal({ page }: { page: ShiftGatedPage }) {
       <div className="shift-gate-backdrop" aria-hidden="true"><i /><i /><i /></div>
       <div className="shift-gate">
         <section className="shift-gate-card" role="dialog" aria-modal="true" aria-labelledby="shift-gate-title" aria-describedby="shift-gate-text">
-          <span className="shift-gate-icon" aria-hidden="true"><Icon name="clock" /></span>
+          <SidebarIcon name="clock" />
           <h1 id="shift-gate-title">Bạn cần mở ca trước</h1>
           <p id="shift-gate-text">Trang <b>{shiftGatedPages[page]}</b> chỉ mở khi bạn đang trong ca, vì tiền bạn thu được tính vào ca của bạn. Hãy bắt đầu ca, sau đó bạn sẽ quay lại trang này.</p>
           <ol>
@@ -53,7 +53,7 @@ export function ShiftRequiredModal({ page }: { page: ShiftGatedPage }) {
             <li>Xử lý đơn và thu tiền như bình thường.</li>
             <li>Cuối ca đếm tiền, chốt ca và nộp toàn bộ cho chủ quán.</li>
           </ol>
-          <Link className="shift-gate-button" href={`/dashboard/cash-shift?next=${encodeURIComponent(page)}`}>Mở ca ngay</Link>
+          <Link className="ui-btn ui-btn-primary" href={`/dashboard/cash-shift?next=${encodeURIComponent(page)}`}>Mở ca ngay</Link>
         </section>
       </div>
     </main>

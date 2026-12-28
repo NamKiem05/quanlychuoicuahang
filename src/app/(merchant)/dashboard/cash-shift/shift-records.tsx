@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cashDifference, shiftDuration } from "@/lib/cash-shift";
 import { formatPrice } from "../data";
+import DifferenceBadge from "./difference-badge";
 
 /** A row of store_cash_shifts; the later columns are missing before their migration. */
 export type Shift = {
@@ -43,39 +44,39 @@ export const closedByOwner = (shift: Shift) => Boolean(shift.closed_by && shift.
 
 export function DifferenceTag({ expected, counted }: { expected: number; counted: number }) {
   const difference = cashDifference(expected, counted);
-  return <span className="cs-diff" data-kind={difference.kind}>
+  return <DifferenceBadge kind={difference.kind}>
     {difference.kind === "match" ? "Khớp" : `${difference.kind === "over" ? "Thừa" : "Thiếu"} ${formatPrice(difference.amount)}`}
-  </span>;
+  </DifferenceBadge>;
 }
 
 /** "Đã nhận" / "Chờ nộp" of a closed shift; nothing before migration 202612060009. */
 export function ReceiptTag({ shift }: { shift: Shift }) {
   if (shift.received_at === undefined) return null;
   return shift.received_at
-    ? <span className="cs-receipt" data-received="">Chủ quán đã nhận {dateTime.format(new Date(shift.received_at))}</span>
-    : <span className="cs-receipt">Chờ nộp</span>;
+    ? <span className="ui-badge ui-badge-success">Chủ quán đã nhận {dateTime.format(new Date(shift.received_at))}</span>
+    : <span className="ui-badge ui-badge-warning">Chờ nộp</span>;
 }
 
 /** Closed shifts, newest first. `nameOf` adds the member column (owner views). */
 export function ShiftTable({ shifts, nameOf }: { shifts: Shift[]; nameOf?: (id: string | null) => string }) {
-  return <div className="cs-table-wrap"><table className="cs-table">
+  return <div className="ui-table-wrap"><table className="ui-table cs-table">
     <thead><tr>
       {nameOf && <th scope="col">Người</th>}
-      <th scope="col">Ca</th><th scope="col" className="is-num">Đầu ca</th><th scope="col" className="is-num">Tiền mặt thu</th>
-      <th scope="col" className="is-num">Chi</th><th scope="col" className="is-num">Cần có</th><th scope="col" className="is-num">Đếm được</th>
-      <th scope="col">Chênh lệch</th><th scope="col" className="is-num">Nộp chủ quán</th>
+      <th scope="col">Ca</th><th scope="col" className="ui-num">Đầu ca</th><th scope="col" className="ui-num">Tiền mặt thu</th>
+      <th scope="col" className="ui-num">Chi</th><th scope="col" className="ui-num">Cần có</th><th scope="col" className="ui-num">Đếm được</th>
+      <th scope="col">Chênh lệch</th><th scope="col" className="ui-num">Nộp chủ quán</th>
     </tr></thead>
     <tbody>{shifts.map((shift) => <tr key={shift.id}>
-      {nameOf && <td className="cs-person">{nameOf(shift.user_id)}</td>}
+      {nameOf && <td><b>{nameOf(shift.user_id)}</b></td>}
       <td><span className="cs-when">{dateTime.format(new Date(shift.opened_at))} → {clock.format(new Date(shift.closed_at!))}</span>
         <small>{shiftDuration(shift.opened_at, shift.closed_at!)}{closedByOwner(shift) ? " · chủ quán chốt hộ" : ""}{shift.note ? ` · ${shift.note}` : ""}</small></td>
-      <td className="is-num">{formatPrice(Number(shift.opening_cash_vnd))}</td>
-      <td className="is-num">{formatPrice(Number(shift.cash_collected_vnd))}<small>{shift.cash_orders} đơn</small></td>
-      <td className="is-num">{shift.cash_spent_vnd ? <>{formatPrice(Number(shift.cash_spent_vnd))}<small title={shift.spent_note}>{shift.spent_note}</small></> : "—"}</td>
-      <td className="is-num">{formatPrice(Number(shift.expected_cash_vnd))}</td>
-      <td className="is-num"><b>{formatPrice(Number(shift.counted_cash_vnd))}</b></td>
+      <td className="ui-num">{formatPrice(Number(shift.opening_cash_vnd))}</td>
+      <td className="ui-num">{formatPrice(Number(shift.cash_collected_vnd))}<small>{shift.cash_orders} đơn</small></td>
+      <td className="ui-num">{shift.cash_spent_vnd ? <>{formatPrice(Number(shift.cash_spent_vnd))}<small title={shift.spent_note}>{shift.spent_note}</small></> : "—"}</td>
+      <td className="ui-num">{formatPrice(Number(shift.expected_cash_vnd))}</td>
+      <td className="ui-num"><b>{formatPrice(Number(shift.counted_cash_vnd))}</b></td>
       <td><DifferenceTag expected={Number(shift.expected_cash_vnd)} counted={Number(shift.counted_cash_vnd)} /></td>
-      <td className="is-num">{formatPrice(handedOver(shift))}<small><ReceiptTag shift={shift} /></small></td>
+      <td className="ui-num">{formatPrice(handedOver(shift))}<div className="cs-receipt"><ReceiptTag shift={shift} /></div></td>
     </tr>)}</tbody>
   </table></div>;
 }

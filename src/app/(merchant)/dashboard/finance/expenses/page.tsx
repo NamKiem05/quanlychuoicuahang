@@ -4,7 +4,8 @@ import Toast from "@/components/ui/toast";
 import { expenseCategories, financeReceiptBucket, isExpenseCategory, readPeriod, vietnamDay } from "@/lib/finance";
 import { financeErrorText, financeFailure, requireFinancePage } from "../finance-data";
 import { FinanceHeader, FinanceNotice, Money, Pager, PeriodFilter, ownerOnlyNotice } from "../finance-ui";
-import ConfirmButton from "../confirm-button";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
+import StatCard from "@/components/ui/stat-card";
 import { deleteExpense } from "./actions";
 import AddExpenseButton, { EditExpenseButton, OpenExpenseDialog } from "./expense-dialog";
 
@@ -51,7 +52,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
     p_limit: pageSize, p_offset: (page - 1) * pageSize,
   });
   if (error || !data) {
-    return <main className="admin-content fi-page">{header}<p className="admin-error" role="alert">{financeErrorText[financeFailure(error)]}</p></main>;
+    return <main className="admin-content ui-page fi-page">{header}<p className="ui-alert ui-alert-danger" role="alert">{financeErrorText[financeFailure(error)]}</p></main>;
   }
   const list = data as ExpenseList;
   const pages = Math.max(1, Math.ceil(Number(list.total) / pageSize));
@@ -61,50 +62,47 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
   const filtered = Boolean(category || search);
 
   return (
-    <main className="admin-content fi-page">
+    <main className="admin-content ui-page fi-page">
       {header}
       {notice && <Toast message={notice.text} variant={notice.tone} />}
       <PeriodFilter period={period} action="/dashboard/finance/expenses" hidden={{ category, q: search }} />
 
-      <section className="fi-kpis is-compact" aria-label="Thống kê chi phí">
-        <article className="fi-kpi is-strong"><span>Tổng chi phí{filtered ? " (theo bộ lọc)" : ""}</span><strong><Money value={Number(list.amount)} /></strong><small>{Number(list.total).toLocaleString("vi-VN")} khoản chi</small></article>
+      <section className="ui-stats" aria-label="Thống kê chi phí">
+        <StatCard isKey label={`Tổng chi phí${filtered ? " (theo bộ lọc)" : ""}`} value={<Money value={Number(list.amount)} />} note={`${Number(list.total).toLocaleString("vi-VN")} khoản chi`} />
         {list.categories.slice(0, 3).map((row) => (
-          <article className="fi-kpi" key={row.category}>
-            <span>{isExpenseCategory(row.category) ? expenseCategories[row.category] : row.category}</span>
-            <strong><Money value={Number(row.amount)} /></strong>
-            <small>{Number(row.count)} khoản · {Number(list.amount) > 0 ? Math.round(Number(row.amount) * 100 / Number(list.amount)) : 0}%</small>
-          </article>
+          <StatCard key={row.category} label={isExpenseCategory(row.category) ? expenseCategories[row.category] : row.category} value={<Money value={Number(row.amount)} />}
+            note={`${Number(row.count)} khoản · ${Number(list.amount) > 0 ? Math.round(Number(row.amount) * 100 / Number(list.amount)) : 0}%`} />
         ))}
       </section>
 
-      <section className="fi-card" aria-label="Danh sách chi phí">
+      <section className="ui-card" aria-label="Danh sách chi phí">
         <form className="fi-tools" method="get" role="search">
           <input type="hidden" name="period" value={period.preset} />
           {period.preset === "custom" && <><input type="hidden" name="from" value={period.from} /><input type="hidden" name="to" value={period.to} /></>}
-          <label className="fi-search"><span className="fi-sr">Tìm khoản chi</span>
-            <input name="q" defaultValue={search} maxLength={100} placeholder="Tìm theo tên hoặc ghi chú" autoComplete="off" /></label>
-          <label className="fi-select"><span>Danh mục</span>
-            <select name="category" defaultValue={category}>
+          <label className="fi-search"><span className="sr-only">Tìm khoản chi</span>
+            <input className="ui-input" name="q" defaultValue={search} maxLength={100} placeholder="Tìm theo tên hoặc ghi chú" autoComplete="off" /></label>
+          <label className="ui-field"><span>Danh mục</span>
+            <select className="ui-select" name="category" defaultValue={category}>
               <option value="">Tất cả danh mục</option>
               {Object.entries(expenseCategories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select></label>
-          <button type="submit" className="fi-button is-ghost">Lọc</button>
-          {filtered && <Link className="fi-link" href={href({ category: "", q: "", page: 1 })}>Xóa bộ lọc</Link>}
+          <button type="submit" className="ui-btn">Lọc</button>
+          {filtered && <Link className="ui-link" href={href({ category: "", q: "", page: 1 })}>Xóa bộ lọc</Link>}
         </form>
 
         {list.rows.length ? (
-          <div className="fi-table-wrap"><table className="fi-table">
-            <thead><tr><th>Ngày</th><th>Khoản chi</th><th>Danh mục</th><th className="is-num">Số tiền</th><th>Hóa đơn</th><th>Người ghi</th><th><span className="fi-sr">Thao tác</span></th></tr></thead>
+          <div className="ui-table-wrap"><table className="ui-table">
+            <thead><tr><th>Ngày</th><th>Khoản chi</th><th>Danh mục</th><th className="ui-num">Số tiền</th><th>Hóa đơn</th><th>Người ghi</th><th><span className="sr-only">Thao tác</span></th></tr></thead>
             <tbody>{list.rows.map((row) => (
               <tr key={row.id}>
                 <td className="is-nowrap">{dayFormat.format(new Date(`${row.spent_on}T00:00:00Z`))}</td>
                 <td><b>{row.title}</b>{row.note && <small>{row.note}</small>}</td>
-                <td><span className="fi-tag">{isExpenseCategory(row.category) ? expenseCategories[row.category] : row.category}</span></td>
-                <td className="is-num"><Money value={Number(row.amount_vnd)} /></td>
+                <td><span className="ui-badge">{isExpenseCategory(row.category) ? expenseCategories[row.category] : row.category}</span></td>
+                <td className="ui-num"><Money value={Number(row.amount_vnd)} /></td>
                 <td>{row.receipt_path ? (receiptUrl.get(row.receipt_path)
-                  ? <a className="fi-link" href={receiptUrl.get(row.receipt_path) ?? undefined} target="_blank" rel="noreferrer">Xem</a> : <small>Không mở được</small>) : <small>—</small>}</td>
+                  ? <a className="ui-link" href={receiptUrl.get(row.receipt_path) ?? undefined} target="_blank" rel="noreferrer">Xem</a> : <small>Không mở được</small>) : <small>—</small>}</td>
                 <td><small>{row.created_by_name ?? "—"}<br />{new Date(row.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}</small></td>
-                <td className="fi-row-actions">
+                <td><div className="fi-row-actions">
                   <EditExpenseButton storeId={store.id} initial={{
                     id: row.id, title: row.title, amount: Number(row.amount_vnd), category: row.category, spentOn: row.spent_on, note: row.note,
                     receiptPath: row.receipt_path, receiptUrl: row.receipt_path ? receiptUrl.get(row.receipt_path) ?? null : null,
@@ -112,14 +110,14 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
                   <form action={deleteExpense}>
                     <input type="hidden" name="id" value={row.id} />
                     <input type="hidden" name="back" value={current} />
-                    <ConfirmButton message={`Xóa khoản chi "${row.title}"? Lợi nhuận ròng sẽ được tính lại.`}>Xóa</ConfirmButton>
+                    <ConfirmSubmit className="ui-btn ui-btn-sm ui-btn-danger-quiet" danger message={`Xóa khoản chi "${row.title}"? Lợi nhuận ròng sẽ được tính lại.`}>Xóa</ConfirmSubmit>
                   </form>
-                </td>
+                </div></td>
               </tr>
             ))}</tbody>
           </table></div>
         ) : (
-          <div className="fi-empty">
+          <div className="ui-empty">
             <b>{filtered ? "Không có khoản chi nào khớp bộ lọc" : "Chưa có khoản chi nào trong kỳ"}</b>
             <p>{filtered ? "Hãy đổi từ khóa, danh mục hoặc khoảng thời gian." : "Ghi các khoản chi của quán để biết lợi nhuận ròng thật sự."}</p>
             {!filtered && <OpenExpenseDialog />}
@@ -127,7 +125,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
         )}
         <Pager page={page} pages={pages} total={Number(list.total)} unit="khoản chi" href={(target) => href({ page: target })} />
       </section>
-      <p className="fi-footnote">Chi phí định kỳ (tiền thuê, lương) hãy ghi mỗi kỳ một lần vào ngày phát sinh. Tính năng tự lặp lại chi phí định kỳ sẽ có ở giai đoạn sau.</p>
+      <p className="ui-note">Chi phí định kỳ (tiền thuê, lương) hãy ghi mỗi kỳ một lần vào ngày phát sinh. Tính năng tự lặp lại chi phí định kỳ sẽ có ở giai đoạn sau.</p>
     </main>
   );
 }

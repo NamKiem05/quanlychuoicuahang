@@ -103,31 +103,31 @@ export default function ExpenseForm({ storeId, initial, onDone, onCancel }: {
   const busy = pending || uploading;
   const submitLabel = uploading ? "Đang tải hóa đơn…" : pending ? "Đang lưu…" : initial.id ? "Lưu thay đổi" : "Thêm khoản chi";
   return (
-    <form ref={formRef} onSubmit={onSubmit} className={inDialog ? "fi-form is-dialog" : "fi-card fi-form"}>
+    <form ref={formRef} onSubmit={onSubmit} className={inDialog ? "fi-form is-dialog" : "ui-card fi-form"}>
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
       {inDialog && <input type="hidden" name="stay" value="1" />}
       <input type="hidden" name="receipt_path" value={receipt.path ?? ""} />
       <input type="hidden" name="receipt_uploaded" value={receipt.uploaded ? "1" : ""} />
 
       <div className="fi-fields">
-        <label className="fi-field is-wide"><span>Tên khoản chi</span>
-          <input name="title" defaultValue={initial.title} autoFocus={inDialog} required minLength={2} maxLength={120} placeholder="Ví dụ: Tiền điện tháng 12" /></label>
-        <label className="fi-field"><span>Số tiền</span><MoneyInput name="amount" defaultValue={initial.amount} required /></label>
-        <label className="fi-field"><span>Danh mục</span>
-          <select name="category" value={category} onChange={(event) => setCategory(event.target.value)} required aria-describedby={category === "ingredients" ? "expense-ingredients-note" : undefined}>
+        <label className="ui-field is-wide"><span>Tên khoản chi</span>
+          <input className="ui-input" name="title" defaultValue={initial.title} required minLength={2} maxLength={120} placeholder="Ví dụ: Tiền điện tháng 12" /></label>
+        <label className="ui-field"><span>Số tiền</span><MoneyInput name="amount" defaultValue={initial.amount} required /></label>
+        <label className="ui-field"><span>Danh mục</span>
+          <select className="ui-select" name="category" value={category} onChange={(event) => setCategory(event.target.value)} required aria-describedby={category === "ingredients" ? "expense-ingredients-note" : undefined}>
             <option value="" disabled>Chọn danh mục</option>
             {Object.entries(expenseCategories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select></label>
-        <label className="fi-field"><span>Ngày phát sinh</span><input type="date" name="spent_on" defaultValue={initial.spentOn} required /></label>
+        <label className="ui-field"><span>Ngày phát sinh</span><input className="ui-input" type="date" name="spent_on" defaultValue={initial.spentOn} required /></label>
         {category === "ingredients" && (
-          <p className="fi-double-note is-wide" id="expense-ingredients-note" role="status">
-            <b>Tránh trừ hai lần.</b> Món đã có công thức thì tiền nguyên liệu đã nằm trong giá vốn. Chỉ ghi ở đây nguyên liệu chưa có trong công thức món nào.
+          <p className="ui-alert ui-alert-warning is-wide" id="expense-ingredients-note" role="status">
+            <span><b>Tránh trừ hai lần.</b> Món đã có công thức thì tiền nguyên liệu đã nằm trong giá vốn. Chỉ ghi ở đây nguyên liệu chưa có trong công thức món nào.</span>
           </p>
         )}
-        <label className="fi-field is-wide"><span>Ghi chú <small>(không bắt buộc)</small></span>
-          <textarea name="note" defaultValue={initial.note} maxLength={500} rows={3} placeholder="Nhà cung cấp, số hóa đơn, kỳ thanh toán…" /></label>
+        <label className="ui-field is-wide"><span>Ghi chú <small>(không bắt buộc)</small></span>
+          <textarea className="ui-textarea" name="note" defaultValue={initial.note} maxLength={500} rows={3} placeholder="Nhà cung cấp, số hóa đơn, kỳ thanh toán…" /></label>
 
-        <div className="fi-field is-wide">
+        <div className="ui-field is-wide">
           <span>Hình ảnh hóa đơn <small>(không bắt buộc)</small></span>
           <div className="ui-photo-row">
             <PhotoTile image={shown?.image} doc={shown && !shown.image ? { label: shown.pdf ? "PDF" : "Ảnh", name: shown.name } : null}
@@ -148,8 +148,8 @@ export default function ExpenseForm({ storeId, initial, onDone, onCancel }: {
               <span>JPG, PNG, WebP hoặc PDF. Ảnh được thu nhỏ trước khi tải lên. Chỉ chủ quán xem được.</span>
               {shown && (
                 <div className="ui-photo-actions">
-                  {shown.href && <a className="fi-link" href={shown.href} target="_blank" rel="noreferrer">Xem hóa đơn</a>}
-                  <button type="button" className="fi-text-button is-danger" onClick={clearReceipt} disabled={busy}>Bỏ ảnh</button>
+                  {shown.href && <a className="ui-link" href={shown.href} target="_blank" rel="noreferrer">Xem hóa đơn</a>}
+                  <button type="button" className="ui-link fi-remove" onClick={clearReceipt} disabled={busy}>Bỏ ảnh</button>
                 </div>
               )}
             </div>
@@ -157,13 +157,12 @@ export default function ExpenseForm({ storeId, initial, onDone, onCancel }: {
         </div>
       </div>
 
-      {(uploadError || state.error) && <p className="admin-error" role="alert">{uploadError ?? state.error}</p>}
-      <div className="fi-form-actions">
+      {(uploadError || state.error) && <p className="ui-alert ui-alert-danger" role="alert">{uploadError ?? state.error}</p>}
+      <div className="ui-form-actions fi-form-foot">
         {onCancel
-          ? <><button type="button" className="fi-button is-ghost" onClick={onCancel} disabled={busy}>Hủy</button>
-            <button type="submit" className="fi-button" disabled={busy}>{submitLabel}</button></>
-          : <><button type="submit" className="fi-button" disabled={busy}>{submitLabel}</button>
-            <Link className="fi-button is-ghost" href="/dashboard/finance/expenses">Hủy</Link></>}
+          ? <button type="button" className="ui-btn" onClick={onCancel} disabled={busy}>Hủy</button>
+          : <Link className="ui-btn" href="/dashboard/finance/expenses">Hủy</Link>}
+        <button type="submit" className="ui-btn ui-btn-primary" disabled={busy}>{submitLabel}</button>
       </div>
     </form>
   );

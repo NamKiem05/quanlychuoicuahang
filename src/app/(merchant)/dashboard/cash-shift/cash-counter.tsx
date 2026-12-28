@@ -57,8 +57,8 @@ export default function CashCounter({ name, max, onChange }: { name: string; max
         </li>;
       })}
     </ul>
-    {total === null && <small className="cs-input-error">Số tờ phải là số nguyên từ 0.</small>}
-    {total !== null && total > max && <small className="cs-input-error">Tổng vượt giới hạn {money(max)}.</small>}
+    {total === null && <small className="ui-error">Số tờ phải là số nguyên từ 0.</small>}
+    {total !== null && total > max && <small className="ui-error">Tổng vượt giới hạn {money(max)}.</small>}
     <input type="hidden" name={name} value={amount === null ? "" : String(amount)} />
   </>;
 }

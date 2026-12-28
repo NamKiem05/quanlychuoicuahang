@@ -30,16 +30,16 @@ export default function CostTable({ dishes }: { dishes: CostDish[] }) {
   return (
     <>
       <div className="fi-tools">
-        <label className="fi-search"><span className="fi-sr">Tìm món</span>
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tìm món" maxLength={100} /></label>
-        <div className="fi-chips" role="group" aria-label="Lọc món">
-          <button type="button" className="fi-chip" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>Tất cả <span>{dishes.length}</span></button>
-          <button type="button" className="fi-chip" aria-pressed={filter === "missing"} onClick={() => setFilter("missing")}>Chưa có giá vốn <span>{missing}</span></button>
+        <label className="fi-search"><span className="sr-only">Tìm món</span>
+          <input className="ui-input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tìm món" maxLength={100} /></label>
+        <div className="ui-segmented" role="group" aria-label="Lọc món">
+          <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>Tất cả <span>{dishes.length}</span></button>
+          <button type="button" aria-pressed={filter === "missing"} onClick={() => setFilter("missing")}>Chưa có giá vốn <span>{missing}</span></button>
         </div>
       </div>
       {rows.length ? (
-        <div className="fi-table-wrap"><table className="fi-table fi-cost-table">
-          <thead><tr><th>Món</th><th className="is-num">Giá bán</th><th className="is-num">Giá vốn / phần</th><th className="is-num">Lợi nhuận gộp / phần</th><th className="is-num">Biên gộp</th></tr></thead>
+        <div className="ui-table-wrap"><table className="ui-table fi-costs">
+          <thead><tr><th>Món</th><th className="ui-num">Giá bán</th><th className="ui-num">Giá vốn / phần</th><th className="ui-num">Lợi nhuận gộp / phần</th><th className="ui-num">Biên gộp</th></tr></thead>
           <tbody>
             {rows.flatMap((dish, index) => {
               const cost = dish.unit_cost_vnd === null ? null : Number(dish.unit_cost_vnd);
@@ -47,25 +47,25 @@ export default function CostTable({ dishes }: { dishes: CostDish[] }) {
               const recipeHref = `/dashboard/stock/recipes/dishes/${dish.product_id}`;
               const heading = index === 0 || rows[index - 1].category !== dish.category;
               return [
-                heading ? <tr key={`c-${dish.product_id}`} className="fi-group-row"><th colSpan={5}>{dish.category ?? "Chưa phân loại"}</th></tr> : null,
+                heading ? <tr key={`c-${dish.product_id}`} className="fi-group"><th colSpan={5}>{dish.category ?? "Chưa phân loại"}</th></tr> : null,
                 <tr key={dish.product_id}>
                   <td><b>{dish.name}</b>{dish.status !== "active" && <small>{statusLabels[dish.status] ?? dish.status}</small>}</td>
-                  <td className="is-num">{unit.selling.toLocaleString("vi-VN")} đ{unit.selling !== Number(dish.price_vnd) && <small>Giá gốc {Number(dish.price_vnd).toLocaleString("vi-VN")} đ</small>}</td>
-                  <td className="is-num">
+                  <td className="ui-num">{unit.selling.toLocaleString("vi-VN")} đ{unit.selling !== Number(dish.price_vnd) && <small>Giá gốc {Number(dish.price_vnd).toLocaleString("vi-VN")} đ</small>}</td>
+                  <td className="ui-num">
                     {cost === null ? "—" : `${cost.toLocaleString("vi-VN")} đ`}
-                    <small>{!dish.has_recipe ? <Link className="fi-link" href={`${recipeHref}?add=1`}>+ Tạo công thức</Link>
-                      : Number(dish.recipe_missing) > 0 ? <Link className="fi-link fi-cost-missing" href={recipeHref}>Công thức thiếu giá {dish.recipe_missing} dòng</Link>
-                      : <Link className="fi-link" href={recipeHref}>Xem công thức</Link>}</small>
+                    <small>{!dish.has_recipe ? <Link className="ui-link" href={`${recipeHref}?add=1`}>Tạo công thức</Link>
+                      : Number(dish.recipe_missing) > 0 ? <Link className="ui-link fi-cost-missing" href={recipeHref}>Công thức thiếu giá {dish.recipe_missing} dòng</Link>
+                      : <Link className="ui-link" href={recipeHref}>Xem công thức</Link>}</small>
                   </td>
-                  <td className="is-num">{unit.profit === null ? <small>—</small> : `${unit.profit.toLocaleString("vi-VN")} đ`}</td>
-                  <td className="is-num">{formatPercent(unit.margin)}</td>
+                  <td className="ui-num">{unit.profit === null ? <small>—</small> : `${unit.profit.toLocaleString("vi-VN")} đ`}</td>
+                  <td className="ui-num">{formatPercent(unit.margin)}</td>
                 </tr>,
               ];
             })}
           </tbody>
         </table></div>
       ) : (
-        <div className="fi-empty"><b>{filter === "missing" && !needle ? "Món nào cũng đã có giá vốn" : "Không có món nào khớp"}</b>
+        <div className="ui-empty"><b>{filter === "missing" && !needle ? "Món nào cũng đã có giá vốn" : "Không có món nào khớp"}</b>
           <p>{filter === "missing" && !needle ? "Mọi món đều có công thức đủ giá nguyên liệu." : "Thử tìm bằng tên khác."}</p></div>
       )}
     </>

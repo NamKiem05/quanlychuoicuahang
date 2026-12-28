@@ -113,6 +113,26 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 .ui-page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1) var(--ui-space-3); margin: 6px 0 0; color: var(--ui-muted); font-size: var(--ui-font-md); line-height: 1.5; }
 .ui-page-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ui-space-2); }
 
+/* A page as one column with even gaps; long rows (tabs, tables) scroll inside it instead of widening it. */
+.ui-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-4); max-width: 1440px; }
+.ui-page > .ui-page-head { margin: 0; }
+.ui-page > .ui-page-head > div:first-child { flex: 1 1 320px; min-width: 0; }
+.ui-page .ui-page-meta { max-width: 760px; }
+.ui-page .ui-alert { align-items: center; margin: 0; }
+.ui-page .ui-alert > :is(a, form) { flex: none; margin-left: auto; color: inherit; font-weight: var(--ui-weight-semibold); }
+.ui-page .ui-card-head { flex-wrap: wrap; }
+.ui-page .ui-card-head > span { color: var(--ui-muted); font-size: var(--ui-font-sm); line-height: 24px; }
+.ui-page .ui-table .ui-num { white-space: nowrap; }
+.ui-page .ui-table td small { display: block; margin-top: 2px; color: var(--ui-muted); font-size: var(--ui-font-xs); line-height: 1.5; }
+.ui-page .ui-table b { font-weight: var(--ui-weight-semibold); }
+.ui-page .ui-empty p { max-width: 560px; margin: 0; }
+.ui-page .ui-empty > :is(.ui-btn, div) { margin-top: var(--ui-space-1); }
+.ui-page .ui-empty > div { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+/* Explanation under a block. */
+.ui-note { max-width: 860px; margin: 0; color: var(--ui-muted); font-size: var(--ui-font-sm); line-height: 1.55; }
+.ui-note b { color: var(--ui-text); font-weight: var(--ui-weight-semibold); }
+@media (max-width: 760px) { .ui-page .ui-alert:has(> :is(a, form)) { flex-wrap: wrap; } .ui-page .ui-alert > :is(a, form) { margin-left: 0; } .ui-page > .ui-card { padding: var(--ui-space-4); } }
+
 /* ---- Buttons ----------------------------------------------------------- */
 .ui-btn {
   display: inline-flex;

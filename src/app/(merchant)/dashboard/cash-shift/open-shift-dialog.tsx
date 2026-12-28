@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import OpenShiftForm from "./open-shift-form";
-import { Icon } from "./icons";
+import DialogHead, { closeOnBackdrop } from "@/components/ui/dialog-head";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 
 /**
  * "Bắt đầu ca" button of the shift page header: opens a dialog with the opening cash (0 by default).
@@ -15,10 +16,9 @@ export default function OpenShiftDialog({ next, autoOpen }: { next?: string; aut
   }, [autoOpen]);
 
   return <>
-    <button type="button" className="cs-refresh cs-start" onClick={() => dialog.current?.showModal()}><Icon name="clock" /> Bắt đầu ca</button>
-    <dialog ref={dialog} className="cs-dialog" aria-labelledby="cs-open-title"
-      onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-      <button type="button" className="cs-dialog-close" aria-label="Đóng" onClick={() => dialog.current?.close()}>×</button>
+    <button type="button" className="ui-btn ui-btn-primary" onClick={() => dialog.current?.showModal()}><SidebarIcon name="clock" /> Bắt đầu ca</button>
+    <dialog ref={dialog} className="ui-dialog cs-dialog" aria-labelledby="cs-open-title" onMouseDown={closeOnBackdrop}>
+      <DialogHead id="cs-open-title" title="Bắt đầu ca" note="Tiền bạn thu từ lúc này được tính vào ca của bạn." onClose={() => dialog.current?.close()} />
       <OpenShiftForm next={next} />
     </dialog>
   </>;

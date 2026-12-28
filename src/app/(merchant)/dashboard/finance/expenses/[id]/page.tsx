@@ -17,14 +17,14 @@ export default async function EditExpensePage({ params }: { params: Promise<{ id
   const { context: { supabase }, store } = access;
   const header = <FinanceHeader title="Sửa khoản chi" active="/dashboard/finance/expenses" description="Mọi thay đổi được ghi vào Lịch sử thay đổi của quán." />;
   const { data, error } = await supabase.rpc("finance_expense", { p_store: store.id, p_id: id });
-  if (error) return <main className="admin-content fi-page">{header}<p className="admin-error" role="alert">{financeErrorText[financeFailure(error)]}</p></main>;
+  if (error) return <main className="admin-content ui-page fi-page">{header}<p className="ui-alert ui-alert-danger" role="alert">{financeErrorText[financeFailure(error)]}</p></main>;
   if (!data) notFound();
   const expense = data as Expense;
   const receiptUrl = expense.receipt_path
     ? (await supabase.storage.from(financeReceiptBucket).createSignedUrl(expense.receipt_path, 600)).data?.signedUrl ?? null
     : null;
   return (
-    <main className="admin-content fi-page">
+    <main className="admin-content ui-page fi-page">
       {header}
       <ExpenseForm storeId={store.id} initial={{
         id: expense.id, title: expense.title, amount: Number(expense.amount_vnd), category: expense.category, spentOn: expense.spent_on,

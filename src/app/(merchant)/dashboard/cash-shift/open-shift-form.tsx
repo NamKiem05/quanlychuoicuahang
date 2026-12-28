@@ -13,19 +13,20 @@ export default function OpenShiftForm({ next }: { next?: string }) {
   const [text, setText] = useState("0");
   const amount = parseMoney(text, maxOpeningCash);
   return (
-    <form action={openCashShift} className="cs-open-form">
+    <form action={openCashShift}>
       {next && <input type="hidden" name="next" value={next} />}
-      <h2 id="cs-open-title">Bắt đầu ca</h2>
-      <label className="cs-field">
+      <div className="ui-dialog-body cs-dialog-body">
+      <label className="ui-field">
         <span>Tiền đầu ca</span>
-        <input className="cs-amount" name="opening_cash" inputMode="numeric" autoComplete="off" value={text} maxLength={20} autoFocus
+        <input className="ui-input cs-amount" name="opening_cash" inputMode="numeric" autoComplete="off" value={text} maxLength={20} autoFocus
           onFocus={(event) => event.target.select()} onChange={(event) => setText(event.target.value)} aria-invalid={amount === null || undefined}
           aria-describedby="cs-open-hint" />
       </label>
-      <p id="cs-open-hint" className={amount === null ? "cs-input-error" : "cs-open-hint"}>
+      <p id="cs-open-hint" className={amount === null ? "ui-error" : "ui-hint"}>
         {amount === null ? "Nhập số tiền nguyên, ví dụ 200.000." : "Mặc định 0₫ vì ca trước đã nộp hết tiền cho chủ quán. Chỉ nhập nếu bạn nhận tiền lẻ để thối cho khách."}
       </p>
-      <button type="submit" className="cs-button" disabled={amount === null}>Bắt đầu ca{amount ? ` với ${money(amount)}` : ""}</button>
+      </div>
+      <div className="ui-dialog-actions"><button type="submit" className="ui-btn ui-btn-primary" disabled={amount === null}>Bắt đầu ca{amount ? ` với ${money(amount)}` : ""}</button></div>
     </form>
   );
 }
