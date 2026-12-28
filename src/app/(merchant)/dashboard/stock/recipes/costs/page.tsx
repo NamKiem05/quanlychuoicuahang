@@ -1,3 +1,4 @@
+import StatCard from "@/components/ui/stat-card";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { dishUnitMargin } from "@/lib/finance";
@@ -47,56 +48,56 @@ export default async function RecipeCostsPage() {
   const unpriced = ingredients.filter((item) => item.unit_cost === null && item.used_in > 0).length;
 
   return (
-    <main className="admin-content fi-page">
+    <main className="admin-content sk-page">
       {header}
       <RecipeViews active="costs" owner />
 
-      <section className="fi-kpis st-recipe-kpis" aria-label="Tóm tắt">
-        <div className="fi-kpi"><span>Món có công thức</span><strong>{rows.length}</strong><small>{priced.length} món đủ giá để tính</small></div>
-        <div className="fi-kpi"><span>Tỷ lệ giá vốn trung bình</span><strong>{average === null ? "—" : `${average.toLocaleString("vi-VN")}%`}</strong><small>Trung bình cộng các món, chưa theo số lượng bán</small></div>
-        <div className="fi-kpi"><span>Món giá vốn cao (≥ 40%)</span><strong>{high}</strong><small>Nên xem lại định lượng hoặc giá bán</small></div>
-        <div className="fi-kpi"><span>Nguyên liệu thiếu giá</span><strong>{unpriced}</strong><small>Đang dùng trong công thức nhưng chưa có giá</small></div>
+      <section className="ui-stats" aria-label="Tóm tắt">
+        <StatCard label="Món có công thức" value={rows.length} note={<>{priced.length} món đủ giá để tính</>} />
+        <StatCard label="Tỷ lệ giá vốn trung bình" value={average === null ? "—" : `${average.toLocaleString("vi-VN")}%`} note="Trung bình cộng các món, chưa theo số lượng bán" />
+        <StatCard label="Món giá vốn cao (≥ 40%)" value={high} note="Nên xem lại định lượng hoặc giá bán" />
+        <StatCard label="Nguyên liệu thiếu giá" value={unpriced} note="Đang dùng trong công thức nhưng chưa có giá" />
       </section>
 
-      <section className="fi-card" aria-labelledby="st-costs-dishes">
-        <h2 className="fi-card-title" id="st-costs-dishes">Giá vốn theo món <small>Giá vốn ÷ giá bán</small></h2>
+      <section className="ui-card" aria-labelledby="sk-costs-dishes">
+        <div className="ui-card-head"><h2 id="sk-costs-dishes">Giá vốn theo món</h2><span className="ui-hint">Giá vốn ÷ giá bán</span></div>
         {rows.length ? (
-          <div className="fi-table-wrap"><table className="fi-table">
-            <thead><tr><th>Món</th><th className="is-num">Giá bán</th><th className="is-num">Giá vốn công thức</th><th className="is-num">Lãi gộp một phần</th><th className="is-num">Tỷ lệ giá vốn</th><th>Tài chính dùng</th></tr></thead>
+          <div className="ui-table-wrap"><table className="ui-table">
+            <thead><tr><th>Món</th><th className="ui-num">Giá bán</th><th className="ui-num">Giá vốn công thức</th><th className="ui-num">Lãi gộp một phần</th><th className="ui-num">Tỷ lệ giá vốn</th><th>Tài chính dùng</th></tr></thead>
             <tbody>{rows.map(({ dish, selling, cost, percent, level }) => (
               <tr key={dish.product_id}>
-                <td><Link className="fi-link" href={`/dashboard/stock/recipes/dishes/${dish.product_id}`}>{dish.name}</Link><small>{dish.category ?? "Chưa phân loại"}</small></td>
-                <td className="is-num"><Money value={selling} /></td>
-                <td className="is-num">{cost === null ? <span className="st-diff-minus">Thiếu giá</span> : <Money value={cost} />}</td>
-                <td className="is-num">{cost === null ? "—" : <Money value={selling - cost} />}</td>
-                <td className="is-num">{percent === null ? "—" : <span className={`st-food-cost is-${level}`}>{percent.toLocaleString("vi-VN")}%<small>{level ? levelText[level] : ""}</small></span>}</td>
-                <td>{dish.method === "recipe" ? <span className="fi-tag">Theo công thức</span> : <small>Nhập tay</small>}</td>
+                <td><Link className="ui-link" href={`/dashboard/stock/recipes/dishes/${dish.product_id}`}>{dish.name}</Link><small>{dish.category ?? "Chưa phân loại"}</small></td>
+                <td className="ui-num"><Money value={selling} /></td>
+                <td className="ui-num">{cost === null ? <span className="sk-diff-minus">Thiếu giá</span> : <Money value={cost} />}</td>
+                <td className="ui-num">{cost === null ? "—" : <Money value={selling - cost} />}</td>
+                <td className="ui-num">{percent === null ? "—" : <span className={`sk-food-cost is-${level}`}>{percent.toLocaleString("vi-VN")}%<small>{level ? levelText[level] : ""}</small></span>}</td>
+                <td>{dish.method === "recipe" ? <span className="ui-badge">Theo công thức</span> : <small>Nhập tay</small>}</td>
               </tr>
             ))}</tbody>
           </table></div>
         ) : (
-          <div className="fi-empty"><b>Chưa có món nào có công thức</b><p>Ghi công thức cho món để thấy giá vốn thật theo giá nhập kho.</p>
-            <Link className="fi-button" href="/dashboard/stock/recipes?filter=missing">Chọn món để ghi công thức</Link></div>
+          <div className="ui-empty"><b>Chưa có món nào có công thức</b><p>Ghi công thức cho món để thấy giá vốn thật theo giá nhập kho.</p>
+            <Link className="ui-btn ui-btn-primary" href="/dashboard/stock/recipes?filter=missing">Chọn món để ghi công thức</Link></div>
         )}
       </section>
 
-      <section className="fi-card" aria-labelledby="st-costs-ingredients">
-        <h2 className="fi-card-title" id="st-costs-ingredients">Giá nguyên liệu đang dùng để tính <small>Theo đơn vị tồn kho</small></h2>
-        <p className="fi-note">Thứ tự ưu tiên: giá vốn bình quân khi còn tồn, rồi giá của lần nhập gần nhất, rồi giá mua tham khảo.</p>
+      <section className="ui-card" aria-labelledby="sk-costs-ingredients">
+        <div className="ui-card-head"><h2 id="sk-costs-ingredients">Giá nguyên liệu đang dùng để tính</h2><span className="ui-hint">Theo đơn vị tồn kho</span></div>
+        <p className="sk-note">Thứ tự ưu tiên: giá vốn bình quân khi còn tồn, rồi giá của lần nhập gần nhất, rồi giá mua tham khảo.</p>
         {ingredients.length ? (
-          <div className="fi-table-wrap"><table className="fi-table">
-            <thead><tr><th>Nguyên liệu</th><th>Nhóm</th><th className="is-num">Giá 1 đơn vị</th><th>Lấy từ</th><th className="is-num">Dùng trong</th></tr></thead>
+          <div className="ui-table-wrap"><table className="ui-table">
+            <thead><tr><th>Nguyên liệu</th><th>Nhóm</th><th className="ui-num">Giá 1 đơn vị</th><th>Lấy từ</th><th className="ui-num">Dùng trong</th></tr></thead>
             <tbody>{ingredients.map((item) => (
               <tr key={item.id}>
-                <td><Link className="fi-link" href={`/dashboard/stock/ingredients/${item.id}`}>{item.name}</Link><small>{item.code}{item.active ? "" : " · ngừng dùng"}</small></td>
+                <td><Link className="ui-link" href={`/dashboard/stock/ingredients/${item.id}`}>{item.name}</Link><small>{item.code}{item.active ? "" : " · ngừng dùng"}</small></td>
                 <td>{item.category || "—"}</td>
-                <td className="is-num">{item.unit_cost === null ? <span className="st-diff-minus">Chưa có giá</span> : formatUnitCost(Number(item.unit_cost), item.unit)}</td>
+                <td className="ui-num">{item.unit_cost === null ? <span className="sk-diff-minus">Chưa có giá</span> : formatUnitCost(Number(item.unit_cost), item.unit)}</td>
                 <td>{costSourceLabel(item.cost_source)}</td>
-                <td className="is-num">{item.used_in ? `${item.used_in} công thức` : "—"}</td>
+                <td className="ui-num">{item.used_in ? `${item.used_in} công thức` : "—"}</td>
               </tr>
             ))}</tbody>
           </table></div>
-        ) : <p className="fi-note">Kho chưa có nguyên liệu nào.</p>}
+        ) : <p className="sk-note">Kho chưa có nguyên liệu nào.</p>}
       </section>
     </main>
   );

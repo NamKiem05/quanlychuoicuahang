@@ -71,8 +71,8 @@ export function RecipeViews({ active, owner }: { active: "dishes" | "preps" | "c
     ...(owner ? [{ key: "costs", href: "/dashboard/stock/recipes/costs", label: "Phân tích giá vốn" }] : []),
   ];
   return (
-    <div className="fi-chips st-chips" role="group" aria-label="Công thức">
-      {views.map((view) => <Link key={view.key} className="fi-chip" href={view.href} aria-current={view.key === active ? "true" : undefined}>{view.label}</Link>)}
+    <div className="ui-segmented" role="group" aria-label="Công thức">
+      {views.map((view) => <Link key={view.key} href={view.href} aria-current={view.key === active ? "true" : undefined}>{view.label}</Link>)}
     </div>
   );
 }
@@ -82,48 +82,48 @@ export function RecipeLinesTable({ lines, canSeeCost, total, missing, totalLabel
   lines: RecipeLine[]; canSeeCost: boolean; total: number | null; missing: number; totalLabel: string;
 }) {
   return (
-    <div className="fi-table-wrap"><table className="fi-table st-recipe-table">
-      <thead><tr><th>Nguyên liệu</th><th className="is-num">Định lượng</th><th className="is-num">Hao hụt</th><th className="is-num">Tính vào giá vốn</th>
-        {canSeeCost && <><th className="is-num">Đơn giá</th><th className="is-num">Thành tiền</th></>}</tr></thead>
+    <div className="ui-table-wrap"><table className="ui-table sk-recipe-table">
+      <thead><tr><th>Nguyên liệu</th><th className="ui-num">Định lượng</th><th className="ui-num">Hao hụt</th><th className="ui-num">Tính vào giá vốn</th>
+        {canSeeCost && <><th className="ui-num">Đơn giá</th><th className="ui-num">Thành tiền</th></>}</tr></thead>
       <tbody>{lines.map((line) => (
         <tr key={line.line_no}>
-          <td>{line.prep_id ? <Link className="fi-link" href={`/dashboard/stock/recipes/preps/${line.prep_id}`}>{line.name}</Link>
-            : <Link className="fi-link" href={`/dashboard/stock/ingredients/${line.ingredient_id}`}>{line.name}</Link>}
+          <td>{line.prep_id ? <Link className="ui-link" href={`/dashboard/stock/recipes/preps/${line.prep_id}`}>{line.name}</Link>
+            : <Link className="ui-link" href={`/dashboard/stock/ingredients/${line.ingredient_id}`}>{line.name}</Link>}
             <small>{line.prep_id ? "Bán thành phẩm" : line.code}{line.inactive ? " · ngừng dùng" : ""}</small></td>
-          <td className="is-num">{formatQuantity(line.quantity)} {line.unit}</td>
-          <td className="is-num">{Number(line.waste_pct) ? `${formatQuantity(line.waste_pct)}%` : "—"}</td>
-          <td className="is-num">{formatQuantity(withWaste(Number(line.quantity), Number(line.waste_pct)))} {line.unit}</td>
+          <td className="ui-num">{formatQuantity(line.quantity)} {line.unit}</td>
+          <td className="ui-num">{Number(line.waste_pct) ? `${formatQuantity(line.waste_pct)}%` : "—"}</td>
+          <td className="ui-num">{formatQuantity(withWaste(Number(line.quantity), Number(line.waste_pct)))} {line.unit}</td>
           {canSeeCost && <>
-            <td className="is-num">{line.unit_cost === null ? <span className="st-diff-minus">Chưa có giá</span>
+            <td className="ui-num">{line.unit_cost === null ? <span className="sk-diff-minus">Chưa có giá</span>
               : <>{formatUnitCost(Number(line.unit_cost), line.unit)}<small>{costSourceLabel(line.cost_source)}</small></>}</td>
-            <td className="is-num">{line.cost === null ? "—" : <Money value={Math.round(Number(line.cost))} />}</td>
+            <td className="ui-num">{line.cost === null ? "—" : <Money value={Math.round(Number(line.cost))} />}</td>
           </>}
         </tr>
       ))}</tbody>
       {canSeeCost && <tfoot><tr><th colSpan={5}>{totalLabel}</th>
-        <td className="is-num"><b>{missing > 0 || total === null ? <span className="st-diff-minus">Thiếu giá</span> : <Money value={Math.round(total)} />}</b></td></tr></tfoot>}
+        <td className="ui-num"><b>{missing > 0 || total === null ? <span className="sk-diff-minus">Thiếu giá</span> : <Money value={Math.round(total)} />}</b></td></tr></tfoot>}
     </table></div>
   );
 }
 
 /** The saved versions, newest first; each opens to its lines. */
 export function RecipeVersions({ versions, current }: { versions: RecipeVersion[]; current: number }) {
-  if (!versions.length) return <p className="fi-note">Chưa có phiên bản nào.</p>;
+  if (!versions.length) return <p className="sk-note">Chưa có phiên bản nào.</p>;
   return (
-    <ul className="st-versions">
+    <ul className="sk-versions">
       {versions.map((version) => (
         <li key={version.version}>
           <details>
             <summary>
-              <b>Phiên bản {version.version}</b>{version.version === current && <span className="fi-tag">Đang dùng</span>}
+              <b>Phiên bản {version.version}</b>{version.version === current && <span className="ui-badge">Đang dùng</span>}
               <span>{version.created_by_name ?? "—"} · {formatTime(version.created_at)} · {version.lines.length} nguyên liệu</span>
             </summary>
-            <ul className="st-version-lines">
+            <ul className="sk-version-lines">
               {version.lines.map((line, index) => (
                 <li key={index}>{line.name}: {formatQuantity(line.quantity)} {line.unit}{Number(line.waste_pct) ? ` (hao hụt ${formatQuantity(line.waste_pct)}%)` : ""}</li>
               ))}
             </ul>
-            {version.note && <p className="fi-note">{version.note}</p>}
+            {version.note && <p className="sk-note">{version.note}</p>}
           </details>
         </li>
       ))}

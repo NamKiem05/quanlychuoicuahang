@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import Link from "next/link";
 import Toast from "@/components/ui/toast";
 import { formatQuantity, ingredientFilters, ingredientImageBucket, readIngredientFilter } from "@/lib/inventory";
@@ -43,16 +44,16 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
   // The add dialog suggests the list's categories (none when the list could not be read). Its form is
   // keyed on the number of ingredients, so it comes back empty once one is added.
   const header = (categories: string[], ingredientCount = 0) => <StockHeader title="Nguyên liệu" active="/dashboard/stock/ingredients" actions={<>
-    <StockDialog trigger="+ Thêm nguyên liệu" title="Thêm nguyên liệu" detailBase="/dashboard/stock/ingredients" openOnLoad={query.add === "1"}
+    <StockDialog wide trigger="Nhập từ Excel" triggerClassName="ui-btn" title="Nhập nguyên liệu từ Excel" detailBase="/dashboard/stock/ingredients"
+      openOnLoad={query.import === "1"} description="Thêm nhiều nguyên liệu cùng lúc từ file .xlsx hoặc .csv. Bạn xem trước từng dòng rồi mới xác nhận.">
+      <IngredientImporter storeId={store.id} />
+    </StockDialog>
+    <StockDialog trigger={<><SidebarIcon name="plus" />Thêm nguyên liệu</>} title="Thêm nguyên liệu" detailBase="/dashboard/stock/ingredients" openOnLoad={query.add === "1"}
       description="Tồn kho bắt đầu từ 0. Ghi tồn đầu kỳ bằng một phiếu kiểm kê, hoặc tạo phiếu nhập khi mua hàng.">
       <IngredientForm key={ingredientCount} storeId={store.id} canSeeCost={isOwner} categories={categories} initial={{
         id: null, code: "", name: "", category: "", baseUnit: "", purchaseUnit: "", purchaseFactor: null, referencePrice: null,
         minStock: 0, note: "", imagePath: null, imageUrl: null, lockedUnit: false,
       }} />
-    </StockDialog>
-    <StockDialog wide trigger="Nhập từ Excel" triggerClassName="fi-button is-ghost" title="Nhập nguyên liệu từ Excel" detailBase="/dashboard/stock/ingredients"
-      openOnLoad={query.import === "1"} description="Thêm nhiều nguyên liệu cùng lúc từ file .xlsx hoặc .csv. Bạn xem trước từng dòng rồi mới xác nhận.">
-      <IngredientImporter storeId={store.id} />
     </StockDialog>
   </>} description="Danh sách nguyên liệu, đơn vị quy đổi và tồn kho hiện tại. Tồn kho chỉ thay đổi qua phiếu nhập, phiếu xuất và kiểm kê." />;
   const { data, error } = await supabase.rpc("inventory_ingredients_list", {
@@ -67,68 +68,68 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
   const chipCount = (key: keyof typeof ingredientFilters) => key === "all" ? null : Number(list.counts[key] ?? 0);
 
   return (
-    <main className="admin-content fi-page">
+    <main className="admin-content sk-page">
       {header(list.categories, Number(list.counts.active ?? 0) + Number(list.counts.inactive ?? 0))}
       {notice && <Toast message={notice.text} variant={notice.tone} />}
-      <section className="fi-card" aria-label="Danh sách nguyên liệu">
-        {warehouse && <p className="fi-note st-warehouse-note">Đang xem tồn tại kho <b>{warehouse.name}</b>. Tình trạng và giá trị tồn tính theo kho này. <Link className="fi-link" href={href({ warehouse: "", page: 1 })}>Xem tất cả kho</Link></p>}
-        <div className="fi-chips st-chips" role="group" aria-label="Lọc theo tình trạng">
+      <section className="ui-card" aria-label="Danh sách nguyên liệu">
+        {warehouse && <p className="sk-note sk-warehouse-note">Đang xem tồn tại kho <b>{warehouse.name}</b>. Tình trạng và giá trị tồn tính theo kho này. <Link className="ui-link" href={href({ warehouse: "", page: 1 })}>Xem tất cả kho</Link></p>}
+        <div className="ui-segmented" role="group" aria-label="Lọc theo tình trạng">
           {(Object.keys(ingredientFilters) as (keyof typeof ingredientFilters)[]).map((key) => (
-            <Link key={key} className="fi-chip" href={href({ filter: key, page: 1 })} aria-current={filter === key ? "true" : undefined}>
+            <Link key={key} href={href({ filter: key, page: 1 })} aria-current={filter === key ? "true" : undefined}>
               {ingredientFilters[key]}{chipCount(key) !== null && <span>{chipCount(key)}</span>}
             </Link>
           ))}
         </div>
-        <form className="fi-tools" method="get" role="search">
+        <form className="sk-filters" method="get" role="search">
           {filter !== "active" && <input type="hidden" name="filter" value={filter} />}
           {warehouses.rows.length > 1 && (
-            <label className="fi-select"><span>Kho</span>
-              <select name="warehouse" defaultValue={warehouse?.id ?? ""}>
+            <label className="ui-field"><span>Kho</span>
+              <select className="ui-select" name="warehouse" defaultValue={warehouse?.id ?? ""}>
                 <option value="">Tất cả kho</option>
                 {warehouses.rows.map((row) => <option key={row.id} value={row.id}>{row.name}{row.active ? "" : " (ngừng dùng)"}</option>)}
               </select></label>
           )}
-          <label className="fi-search"><span className="fi-sr">Tìm nguyên liệu</span>
-            <input name="q" defaultValue={search} maxLength={100} placeholder="Tìm theo tên hoặc mã" autoComplete="off" /></label>
+          <label className="sk-search"><span className="sr-only">Tìm nguyên liệu</span>
+            <input className="ui-input" name="q" defaultValue={search} maxLength={100} placeholder="Tìm theo tên hoặc mã" autoComplete="off" /></label>
           {list.categories.length > 0 && (
-            <label className="fi-select"><span>Nhóm</span>
-              <select name="category" defaultValue={category}>
+            <label className="ui-field"><span>Nhóm</span>
+              <select className="ui-select" name="category" defaultValue={category}>
                 <option value="">Tất cả nhóm</option>
                 {list.categories.map((name) => <option key={name} value={name}>{name}</option>)}
               </select></label>
           )}
-          <button type="submit" className="fi-button is-ghost">Lọc</button>
-          {filtered && <Link className="fi-link" href="/dashboard/stock/ingredients">Xóa bộ lọc</Link>}
+          <button type="submit" className="ui-btn">Lọc</button>
+          {filtered && <Link className="ui-link" href="/dashboard/stock/ingredients">Xóa bộ lọc</Link>}
         </form>
 
         {list.rows.length ? (
-          <div className="fi-table-wrap"><table className="fi-table">
+          <div className="ui-table-wrap"><table className="ui-table">
             <thead><tr>
-              <th>Nguyên liệu</th><th>Nhóm</th><th className="is-num">Tồn kho</th><th className="is-num">Tối thiểu</th><th>Tình trạng</th>
-              {list.can_see_cost && <><th className="is-num">Giá mua tham khảo</th><th className="is-num">Giá trị tồn</th></>}
+              <th>Nguyên liệu</th><th>Nhóm</th><th className="ui-num">Tồn kho</th><th className="ui-num">Tối thiểu</th><th>Tình trạng</th>
+              {list.can_see_cost && <><th className="ui-num">Giá mua tham khảo</th><th className="ui-num">Giá trị tồn</th></>}
             </tr></thead>
             <tbody>{list.rows.map((row) => (
               <tr key={row.id}>
-                <td><div className="st-name"><Thumb url={images.get(row.image_path ?? "")} name={row.name} />
+                <td><div className="sk-name"><Thumb url={images.get(row.image_path ?? "")} name={row.name} />
                   <div><Link href={`/dashboard/stock/ingredients/${row.id}`}>{row.name}</Link>
-                    <span className="st-code">{row.code}{row.purchase_unit && row.purchase_factor ? ` · 1 ${row.purchase_unit} = ${formatQuantity(row.purchase_factor)} ${row.base_unit}` : ""}</span></div></div></td>
-                <td>{row.category ? <span className="fi-tag">{row.category}</span> : <small>—</small>}</td>
-                <td className="is-num"><Qty value={Number(row.qty)} unit={row.base_unit} />
+                    <span className="sk-code">{row.code}{row.purchase_unit && row.purchase_factor ? ` · 1 ${row.purchase_unit} = ${formatQuantity(row.purchase_factor)} ${row.base_unit}` : ""}</span></div></div></td>
+                <td>{row.category ? <span className="ui-badge">{row.category}</span> : <small>—</small>}</td>
+                <td className="ui-num"><Qty value={Number(row.qty)} unit={row.base_unit} />
                   {Number(row.reserved ?? 0) > 0 && <small>Giữ chỗ {formatQuantity(Number(row.reserved))} · Khả dụng {formatQuantity(Number(row.qty) - Number(row.reserved))} {row.base_unit}</small>}</td>
-                <td className="is-num">{Number(row.min_stock) > 0 ? <Qty value={Number(row.min_stock)} unit={row.base_unit} /> : <small>—</small>}</td>
-                <td>{row.active ? <LevelBadge qty={Number(row.qty)} minStock={Number(row.min_stock)} /> : <span className="st-status is-cancelled">Ngừng dùng</span>}</td>
+                <td className="ui-num">{Number(row.min_stock) > 0 ? <Qty value={Number(row.min_stock)} unit={row.base_unit} /> : <small>—</small>}</td>
+                <td>{row.active ? <LevelBadge qty={Number(row.qty)} minStock={Number(row.min_stock)} /> : <span className="ui-badge">Ngừng dùng</span>}</td>
                 {list.can_see_cost && <>
-                  <td className="is-num">{row.reference_price === null ? <small>—</small> : <><Money value={Number(row.reference_price)} /><small>/{row.purchase_unit ?? row.base_unit}</small></>}</td>
-                  <td className="is-num"><Money value={Number(row.value ?? 0)} /></td>
+                  <td className="ui-num">{row.reference_price === null ? <small>—</small> : <><Money value={Number(row.reference_price)} /><small>/{row.purchase_unit ?? row.base_unit}</small></>}</td>
+                  <td className="ui-num"><Money value={Number(row.value ?? 0)} /></td>
                 </>}
               </tr>
             ))}</tbody>
           </table></div>
         ) : (
-          <div className="fi-empty">
+          <div className="ui-empty">
             <b>{filtered ? "Không có nguyên liệu nào khớp bộ lọc" : "Chưa có nguyên liệu nào"}</b>
-            <p>{filtered ? "Hãy đổi từ khóa, nhóm hoặc tình trạng." : "Bấm \u201c+ Thêm nguyên liệu\u201d để thêm nguyên liệu quán thường mua: thịt, rau, gia vị, bao bì… hoặc nhập cả danh sách từ Excel."}</p>
-            {!filtered && <div><Link className="fi-button is-ghost" href="/dashboard/stock/ingredients?import=1">Nhập từ Excel</Link></div>}
+            <p>{filtered ? "Hãy đổi từ khóa, nhóm hoặc tình trạng." : "Bấm \u201cThêm nguyên liệu\u201d để thêm nguyên liệu quán thường mua: thịt, rau, gia vị, bao bì… hoặc nhập cả danh sách từ Excel."}</p>
+            {!filtered && <div><Link className="ui-btn" href="/dashboard/stock/ingredients?import=1">Nhập từ Excel</Link></div>}
           </div>
         )}
         <Pager page={page} pages={pages} total={Number(list.total)} unit="nguyên liệu" href={(target) => href({ page: target })} />

@@ -118,19 +118,19 @@ export default function IngredientImporter({ storeId }: { storeId: string }) {
 
   if (result) {
     return (
-      <section className="fi-card st-import" aria-live="polite">
-        <p className="fi-ok">Đã thêm {result.created} nguyên liệu mới vào danh sách.</p>
+      <section className="sk-import" aria-live="polite">
+        <p className="ui-alert ui-alert-success">Đã thêm {result.created} nguyên liệu mới vào danh sách.</p>
         {result.skipped.length > 0 && <>
-          <p className="st-import-sub">Bỏ qua {result.skipped.length} dòng</p>
-          <ul className="st-list">{result.skipped.map((item) => (
+          <p className="sk-import-sub">Bỏ qua {result.skipped.length} dòng</p>
+          <ul className="sk-list">{result.skipped.map((item) => (
             <li key={item.row}><span>Dòng {result.sent[item.row - 1]?.row ?? item.row}: {item.name}</span>
               <small>{item.reason === "exists" ? "Tên hoặc mã đã có trong kho" : "Dữ liệu không hợp lệ"}</small></li>
           ))}</ul>
         </>}
-        <p className="fi-note st-gap-top">Tồn kho của nguyên liệu mới đang là 0. Hãy tạo phiếu kiểm kê để ghi tồn đầu kỳ.</p>
-        <div className="fi-form-actions">
-          <button type="button" className="fi-button" onClick={() => dialog?.close()}>Xong</button>
-          <button type="button" className="fi-button is-ghost" onClick={restart}>Nhập file khác</button>
+        <p className="sk-note sk-gap-top">Tồn kho của nguyên liệu mới đang là 0. Hãy tạo phiếu kiểm kê để ghi tồn đầu kỳ.</p>
+        <div className="ui-form-actions sk-form-foot">
+          <button type="button" className="ui-btn ui-btn-primary" onClick={() => dialog?.close()}>Xong</button>
+          <button type="button" className="ui-btn" onClick={restart}>Nhập file khác</button>
         </div>
       </section>
     );
@@ -138,68 +138,68 @@ export default function IngredientImporter({ storeId }: { storeId: string }) {
 
   if (rows) {
     return (
-      <section className="fi-card st-import">
-        <div className="st-import-file">
-          <span className="st-import-file-icon" aria-hidden="true">{fileName.toLowerCase().endsWith(".csv") ? "CSV" : "XLSX"}</span>
+      <section className="sk-import">
+        <div className="sk-import-file">
+          <span className="sk-import-file-icon" aria-hidden="true">{fileName.toLowerCase().endsWith(".csv") ? "CSV" : "XLSX"}</span>
           <div><b>{fileName}</b><small>{rows.length} dòng đã đọc{truncated ? `, chỉ lấy ${maxImportRows} dòng đầu` : ""}</small></div>
         </div>
-        <div className="st-import-counts">
-          <span className="is-good"><b>{good.length}</b> dòng hợp lệ</span>
-          {bad > 0 && <span className="is-bad"><b>{bad}</b> dòng có lỗi, sẽ không được nhập</span>}
+        <div className="sk-import-counts">
+          <span className="ui-badge ui-badge-success"><b>{good.length}</b> dòng hợp lệ</span>
+          {bad > 0 && <span className="ui-badge ui-badge-danger"><b>{bad}</b> dòng có lỗi, sẽ không được nhập</span>}
         </div>
-        {message && <p className="admin-error" role="alert">{message}</p>}
-        <div className="fi-table-wrap"><table className="fi-table st-import-table">
-          <thead><tr><th>Dòng</th><th>Tên</th><th>Mã</th><th>Nhóm</th><th>Đơn vị</th><th>Đơn vị mua</th><th className="is-num">Giá mua</th><th className="is-num">Tối thiểu</th></tr></thead>
+        {message && <p className="ui-alert ui-alert-danger" role="alert">{message}</p>}
+        <div className="ui-table-wrap"><table className="ui-table sk-import-table">
+          <thead><tr><th>Dòng</th><th>Tên</th><th>Mã</th><th>Nhóm</th><th>Đơn vị</th><th>Đơn vị mua</th><th className="ui-num">Giá mua</th><th className="ui-num">Tối thiểu</th></tr></thead>
           <tbody>{rows.map((row) => "data" in row ? (
             <tr key={row.row}>
               <td>{row.row}</td><td><b>{row.data.name}</b></td><td>{row.data.code || <small>Tự đặt</small>}</td><td>{row.data.category || "—"}</td>
               <td>{row.data.base_unit}</td>
               <td>{row.data.purchase_unit ? `1 ${row.data.purchase_unit} = ${formatQuantity(row.data.purchase_factor)} ${row.data.base_unit}` : "—"}</td>
-              <td className="is-num">{row.data.reference_price ? `${Number(row.data.reference_price).toLocaleString("vi-VN")} đ` : "—"}</td>
-              <td className="is-num">{Number(row.data.min_stock) ? formatQuantity(row.data.min_stock) : "—"}</td>
+              <td className="ui-num">{row.data.reference_price ? `${Number(row.data.reference_price).toLocaleString("vi-VN")} đ` : "—"}</td>
+              <td className="ui-num">{Number(row.data.min_stock) ? formatQuantity(row.data.min_stock) : "—"}</td>
             </tr>
           ) : (
             <tr key={row.row} className="is-error-row"><td>{row.row}</td><td>{row.name || "—"}</td><td colSpan={6} className="is-error">{row.error}</td></tr>
           ))}</tbody>
         </table></div>
-        <div className="fi-form-actions">
-          <button type="button" className="fi-button" disabled={busy || !good.length} onClick={() => void submit()}>
+        <div className="ui-form-actions sk-form-foot">
+          <button type="button" className="ui-btn ui-btn-primary" disabled={busy || !good.length} onClick={() => void submit()}>
             {busy ? "Đang nhập…" : `Nhập ${good.length} nguyên liệu`}</button>
-          <button type="button" className="fi-button is-ghost" disabled={busy} onClick={restart}>Chọn file khác</button>
+          <button type="button" className="ui-btn" disabled={busy} onClick={restart}>Chọn file khác</button>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="fi-card st-import">
-      <label className={`st-import-drop${dragging ? " is-dragging" : ""}${busy ? " is-busy" : ""}`}
+    <section className="sk-import">
+      <label className={`sk-import-drop${dragging ? " is-dragging" : ""}${busy ? " is-busy" : ""}`}
         onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={drop}>
-        <input className="fi-sr" type="file" disabled={busy}
+        <input className="sr-only" type="file" disabled={busy}
           accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
           onChange={(event) => { void read(event.target.files); event.target.value = ""; }} />
-        <svg className="st-import-drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v3.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V14" /></svg>
+        <svg className="sk-import-drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v3.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V14" /></svg>
         <b>{busy ? "Đang đọc file…" : "Chọn file Excel hoặc kéo thả vào đây"}</b>
         <small>File .xlsx hoặc .csv, tối đa 2 MB và {maxImportRows} dòng</small>
       </label>
-      {message && <p className="admin-error" role="alert">{message}</p>}
+      {message && <p className="ui-alert ui-alert-danger" role="alert">{message}</p>}
 
-      <div className="st-import-template">
+      <div className="sk-import-template">
         <div><b>Chưa có file?</b><span>Tải file mẫu, điền theo từng cột rồi chọn file ở trên.</span></div>
-        <button type="button" className="fi-button is-ghost" onClick={downloadTemplate}>Tải file mẫu</button>
+        <button type="button" className="ui-btn" onClick={downloadTemplate}>Tải file mẫu</button>
       </div>
 
-      <div className="st-import-columns">
+      <div className="sk-import-columns">
         <div>
-          <p className="st-import-sub">Cột bắt buộc</p>
+          <p className="sk-import-sub">Cột bắt buộc</p>
           <dl>{requiredColumns.map(([name, hint]) => <div key={name}><dt>{name}</dt><dd>{hint}</dd></div>)}</dl>
         </div>
         <div>
-          <p className="st-import-sub">Cột không bắt buộc</p>
+          <p className="sk-import-sub">Cột không bắt buộc</p>
           <dl>{optionalColumns.map(([name, hint]) => <div key={name}><dt>{name}</dt><dd>{hint}</dd></div>)}</dl>
         </div>
       </div>
-      <ul className="st-import-rules">
+      <ul className="sk-import-rules">
         <li>Số lẻ dùng dấu phẩy, ví dụ 0,5.</li>
         <li>Nguyên liệu trùng tên hoặc mã đã có trong kho sẽ được bỏ qua.</li>
         <li>Tồn kho không nhập ở đây: sau khi nhập danh sách, hãy tạo phiếu kiểm kê.</li>

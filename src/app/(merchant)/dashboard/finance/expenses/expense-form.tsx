@@ -20,7 +20,7 @@ export function MoneyInput({ name, defaultValue, label, required, id, onValueCha
 }) {
   const [text, setText] = useState(formatMoneyInput(defaultValue));
   return (
-    <span className="fi-money-input">
+    <span className="ui-group" data-align="end">
       <input id={id} name={name} inputMode="numeric" autoComplete="off" required={required} aria-label={label} value={text} placeholder="0"
         onChange={(event) => {
           const digits = event.target.value.replace(/\D/g, "").slice(0, 12);

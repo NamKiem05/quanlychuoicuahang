@@ -27,45 +27,45 @@ export default async function StockSalePage({ params }: { params: Promise<{ id: 
   const sale = data as Sale;
 
   return (
-    <main className="admin-content fi-page">
+    <main className="admin-content sk-page">
       <StockHeader title={`Đơn ${sale.code}`} active="/dashboard/stock/sales" back={back}
         description={`Trừ kho ${formatTime(sale.created_at)} (ngày ${formatDay(sale.occurred_on)}) từ ${sale.warehouse}.`} />
       {sale.status === "failed" && (
-        <div className="fi-warning" role="status">
+        <div className="ui-alert ui-alert-warning" role="status">
           <span>Đơn này chưa ghi được vào kho (đã thử {sale.attempts} lần). Đơn hàng vẫn bình thường.</span>
-          <form action={retrySales}><input type="hidden" name="back" value="sales" /><button type="submit" className="fi-button is-ghost">Ghi lại vào kho</button></form>
+          <form action={retrySales}><input type="hidden" name="back" value="sales" /><button type="submit" className="ui-btn">Ghi lại vào kho</button></form>
         </div>
       )}
-      <div className="st-grid">
-        <section className="fi-card" aria-labelledby="st-sale-dishes">
-          <h2 className="fi-card-title" id="st-sale-dishes">Món trong đơn</h2>
-          <ul className="st-list">{sale.dishes.map((dish, index) => (
+      <div className="sk-grid">
+        <section className="ui-card" aria-labelledby="sk-sale-dishes">
+          <div className="ui-card-head"><h2 id="sk-sale-dishes">Món trong đơn</h2></div>
+          <ul className="sk-list">{sale.dishes.map((dish, index) => (
             <li key={index}>
               <span>{dish.quantity} × {dish.product_id && dish.has_recipe
-                ? <Link className="fi-link" href={`/dashboard/stock/recipes/dishes/${dish.product_id}`}>{dish.name}</Link> : dish.name}</span>
+                ? <Link className="ui-link" href={`/dashboard/stock/recipes/dishes/${dish.product_id}`}>{dish.name}</Link> : dish.name}</span>
               {dish.has_recipe ? <small>Theo công thức</small>
-                : <span className="st-status is-draft">{dish.product_id ? <Link href={`/dashboard/stock/recipes/dishes/${dish.product_id}`}>Chưa có công thức</Link> : "Món đã xóa"}</span>}
+                : <span className="ui-badge ui-badge-warning">{dish.product_id ? <Link href={`/dashboard/stock/recipes/dishes/${dish.product_id}`}>Chưa có công thức</Link> : "Món đã xóa"}</span>}
             </li>
           ))}</ul>
-          {Number(sale.unrecipe_items) > 0 && <p className="fi-note">Món chưa có công thức không trừ kho. Ghi công thức để những đơn sau được trừ.</p>}
+          {Number(sale.unrecipe_items) > 0 && <p className="sk-note">Món chưa có công thức không trừ kho. Ghi công thức để những đơn sau được trừ.</p>}
         </section>
-        <section className="fi-card" aria-labelledby="st-sale-lines">
-          <h2 className="fi-card-title" id="st-sale-lines">Nguyên liệu đã trừ {sale.can_see_cost && <small><Money value={Number(sale.value ?? 0)} /></small>}</h2>
+        <section className="ui-card" aria-labelledby="sk-sale-lines">
+          <div className="ui-card-head"><h2 id="sk-sale-lines">Nguyên liệu đã trừ</h2>{sale.can_see_cost && <span>Giá vốn <Money value={Number(sale.value ?? 0)} /></span>}</div>
           {sale.lines.length ? (
-            <div className="fi-table-wrap"><table className="fi-table">
-              <thead><tr><th>Nguyên liệu</th><th className="is-num">Đã trừ</th><th className="is-num">Tồn trước</th>
-                {sale.can_see_cost && <th className="is-num">Giá vốn</th>}</tr></thead>
+            <div className="ui-table-wrap"><table className="ui-table">
+              <thead><tr><th>Nguyên liệu</th><th className="ui-num">Đã trừ</th><th className="ui-num">Tồn trước</th>
+                {sale.can_see_cost && <th className="ui-num">Giá vốn</th>}</tr></thead>
               <tbody>{sale.lines.map((line) => (
                 <tr key={line.ingredient_id}>
-                  <td><Link className="fi-link" href={`/dashboard/stock/ingredients/${line.ingredient_id}`}>{line.name}</Link><small>{line.code}</small></td>
-                  <td className="is-num"><Qty value={Number(line.qty)} unit={line.unit} /></td>
-                  <td className="is-num"><Qty value={Number(line.qty_before)} unit={line.unit} />
-                    {Number(line.qty_before) < Number(line.qty) && <small className="st-diff-minus">Không đủ, kho bị âm</small>}</td>
-                  {sale.can_see_cost && <td className="is-num"><Money value={Number(line.value ?? 0)} /></td>}
+                  <td><Link className="ui-link" href={`/dashboard/stock/ingredients/${line.ingredient_id}`}>{line.name}</Link><small>{line.code}</small></td>
+                  <td className="ui-num"><Qty value={Number(line.qty)} unit={line.unit} /></td>
+                  <td className="ui-num"><Qty value={Number(line.qty_before)} unit={line.unit} />
+                    {Number(line.qty_before) < Number(line.qty) && <small className="sk-diff-minus">Không đủ, kho bị âm</small>}</td>
+                  {sale.can_see_cost && <td className="ui-num"><Money value={Number(line.value ?? 0)} /></td>}
                 </tr>
               ))}</tbody>
             </table></div>
-          ) : <p className="fi-note">{sale.status === "failed" ? "Chưa trừ nguyên liệu nào." : "Không có nguyên liệu nào được trừ (các món chưa có công thức)."}</p>}
+          ) : <p className="sk-note">{sale.status === "failed" ? "Chưa trừ nguyên liệu nào." : "Không có nguyên liệu nào được trừ (các món chưa có công thức)."}</p>}
         </section>
       </div>
     </main>

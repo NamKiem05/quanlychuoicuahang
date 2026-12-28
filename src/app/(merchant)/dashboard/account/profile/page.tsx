@@ -8,7 +8,7 @@ import { wantsOrderNotice } from "@/lib/order-notices";
 import { canOpenDashboardPath, deliversOnly, staffRoleLabels } from "@/lib/store-permissions";
 import { getMerchantContext, getPlanFeatures, getStoreMode } from "../../data";
 import { signOut, signOutEverywhere } from "../../actions";
-import ConfirmSubmit from "../../stock/confirm-submit";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
 import ProfileInfoCard, { type InfoRow } from "../profile-info-card";
 import OrderPushToggle from "../../order-push-toggle";
 import "./account-hub.css";

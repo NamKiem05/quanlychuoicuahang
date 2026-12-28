@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
 import { formatVnd } from "@/lib/finance";
 import { submitKeepingValues } from "@/lib/submit-keeping-values";
 import { MoneyInput } from "../../finance/expenses/expense-form";
@@ -33,47 +34,46 @@ export default function ReceiptForm({ initial, options, suppliers, today, wareho
   const [warehouse, setWarehouse] = useState(initial.warehouseId || (warehouses.find((item) => item.is_default) ?? warehouses[0])?.id || "");
 
   return (
-    <form onSubmit={submitKeepingValues(action)} className="fi-card fi-form st-form st-sheet">
+    <form onSubmit={submitKeepingValues(action)} className="sk-form">
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
       {initial.requestKey && <input type="hidden" name="request_key" value={initial.requestKey} />}
 
-      <fieldset className="st-form-section is-first">
+      <fieldset className="sk-section is-first">
         <legend>Thông tin phiếu</legend>
-        <div className="fi-fields st-fields-2">
-          <label className="fi-field"><span>Nhà cung cấp <small>(không bắt buộc)</small></span>
-            <select name="supplier_id" defaultValue={initial.supplierId}>
+        <div className="ui-form-grid">
+          <label className="ui-field"><span>Nhà cung cấp <small>(không bắt buộc)</small></span>
+            <select className="ui-select" name="supplier_id" defaultValue={initial.supplierId}>
               <option value="">Không ghi nhà cung cấp</option>
               {suppliers.map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}
             </select>
-            <small className="fi-hint">Chưa có trong danh sách? <Link className="fi-link" href="/dashboard/stock/suppliers?add=1">Thêm nhà cung cấp</Link></small></label>
-          <label className="fi-field"><span>Ngày nhập</span><input type="date" name="received_on" defaultValue={initial.receivedOn} max={today} required /></label>
+            <small className="ui-hint">Chưa có trong danh sách? <Link className="ui-link" href="/dashboard/stock/suppliers?add=1">Thêm nhà cung cấp</Link></small></label>
+          <label className="ui-field"><span>Ngày nhập</span><input className="ui-input" type="date" name="received_on" defaultValue={initial.receivedOn} max={today} required /></label>
           <WarehouseField label="Nhập vào kho" warehouses={warehouses} value={warehouse} onChange={setWarehouse} />
-          <label className={several ? "fi-field" : "fi-field is-wide"}><span>Ghi chú <small>(không bắt buộc)</small></span>
-            <input name="note" defaultValue={initial.note} maxLength={500} placeholder="Số hóa đơn, người giao hàng…" /></label>
+          <label className={several ? "ui-field" : "ui-field ui-span-full"}><span>Ghi chú <small>(không bắt buộc)</small></span>
+            <input className="ui-input" name="note" defaultValue={initial.note} maxLength={500} placeholder="Số hóa đơn, người giao hàng…" /></label>
         </div>
       </fieldset>
 
-      <fieldset className="st-form-section">
+      <fieldset className="sk-section">
         <legend>Nguyên liệu nhập</legend>
         <LineEditor options={options} withPrice initial={initial.lines} warehouseId={several ? warehouse : undefined} summary={({ goods }) => (
-          <dl className="st-totals">
+          <dl className="sk-totals">
             <div><dt>Tiền hàng</dt><dd>{formatVnd(goods)}</dd></div>
-            <div className="has-field"><dt><label htmlFor="st-shipping">Phí vận chuyển</label></dt>
-              <dd><MoneyInput id="st-shipping" name="shipping_fee" defaultValue={initial.shippingFee} onValueChange={setShipping} /></dd></div>
+            <div className="has-field"><dt><label htmlFor="sk-shipping">Phí vận chuyển</label></dt>
+              <dd><MoneyInput id="sk-shipping" name="shipping_fee" defaultValue={initial.shippingFee} onValueChange={setShipping} /></dd></div>
             <div className="is-total"><dt>Tổng phiếu</dt><dd>{formatVnd(goods + shipping)}</dd></div>
-            <p className="fi-hint">Phí vận chuyển được chia vào giá vốn từng dòng theo thành tiền.</p>
+            <p className="ui-hint">Phí vận chuyển được chia vào giá vốn từng dòng theo thành tiền.</p>
           </dl>
         )} />
       </fieldset>
 
-      {state.error && <p className="admin-error" role="alert">{state.error}</p>}
-      <div className="fi-form-actions st-sheet-actions">
-        <button type="submit" name="intent" value="confirm" className="fi-button" disabled={pending}
-          onClick={(event) => { if (!window.confirm("Xác nhận nhập kho? Tồn kho và giá vốn được cập nhật ngay, phiếu đã xác nhận không sửa hay xóa được.")) event.preventDefault(); }}>
-          {pending ? "Đang lưu…" : "Lưu và xác nhận nhập kho"}</button>
-        <button type="submit" name="intent" value="draft" className="fi-button is-ghost" disabled={pending}>Lưu nháp</button>
-        <button type="button" className="fi-button is-ghost" onClick={() => dialog?.close()}>Hủy</button>
-        <p className="fi-hint">Phiếu đã xác nhận không sửa được. Chưa chắc thì lưu nháp.</p>
+      {state.error && <p className="ui-alert ui-alert-danger" role="alert">{state.error}</p>}
+      <div className="ui-form-actions sk-form-foot">
+        <ConfirmSubmit name="intent" value="confirm" className="ui-btn ui-btn-primary" disabled={pending} confirmLabel="Lưu và xác nhận nhập kho"
+          message="Xác nhận nhập kho? Tồn kho và giá vốn được cập nhật ngay, phiếu đã xác nhận không sửa hay xóa được.">{pending ? "Đang lưu…" : "Lưu và xác nhận nhập kho"}</ConfirmSubmit>
+        <button type="submit" name="intent" value="draft" className="ui-btn" disabled={pending}>Lưu nháp</button>
+        <button type="button" className="ui-btn" onClick={() => dialog?.close()}>Hủy</button>
+        <p className="ui-hint">Phiếu đã xác nhận không sửa được. Chưa chắc thì lưu nháp.</p>
       </div>
     </form>
   );

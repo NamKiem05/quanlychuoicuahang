@@ -1,0 +1,16 @@
+/* "Hướng dẫn" dialog (page-guide.tsx): intro, who may use the page, numbered steps, notes. */
+.guide-dialog { width: min(640px, calc(100vw - 32px)); overscroll-behavior: contain; }
+.guide-dialog > .ui-dialog-head { position: sticky; top: 0; z-index: 1; background: var(--ui-surface); }
+.guide-body { display: grid; gap: var(--ui-space-5); padding: var(--ui-space-5); font-size: var(--ui-font-md); line-height: 1.6; }
+.guide-body p { margin: 0; }
+.guide-who { color: var(--ui-text-2); }
+.guide-body h3 { margin: 0 0 var(--ui-space-3); color: var(--ui-heading); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.guide-steps { display: grid; gap: var(--ui-space-3); margin: 0; padding: 0; list-style: none; counter-reset: guide-step; }
+.guide-steps li { position: relative; display: grid; gap: 2px; padding-left: 36px; counter-increment: guide-step; }
+.guide-steps li::before { content: counter(guide-step); position: absolute; top: 0; left: 0; display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: var(--ui-primary-soft); color: var(--ui-link); font-size: var(--ui-font-xs); font-weight: var(--ui-weight-bold); }
+.guide-steps b { font-weight: var(--ui-weight-semibold); }
+.guide-steps span { color: var(--ui-text-2); }
+.guide-notes { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: var(--ui-text-2); list-style: disc; }
+.guide-foot { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-3); padding: var(--ui-space-3) var(--ui-space-5); border-top: 1px solid var(--ui-border); background: var(--ui-surface); color: var(--ui-muted); font-size: var(--ui-font-sm); }
+.guide-foot > .ui-btn { margin-left: auto; }
+@media (max-width: 640px) { .guide-foot > .ui-btn { width: 100%; min-height: 44px; } }

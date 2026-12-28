@@ -15,8 +15,8 @@ export default function WarehouseField({ label, name = "warehouse_id", warehouse
   if (warehouses.length < 2) return null;
   const first = warehouses.find((warehouse) => warehouse.is_default) ?? warehouses[0];
   return (
-    <label className="fi-field"><span>{label}</span>
-      <select name={name} required {...(value !== undefined ? { value } : { defaultValue: defaultValue || first.id })}
+    <label className="ui-field"><span>{label}</span>
+      <select className="ui-select" name={name} required {...(value !== undefined ? { value } : { defaultValue: defaultValue || first.id })}
         onChange={(event) => onChange?.(event.target.value)}>
         {warehouses.map((warehouse) => (
           <option key={warehouse.id} value={warehouse.id} disabled={warehouse.id === exclude}>
@@ -24,7 +24,7 @@ export default function WarehouseField({ label, name = "warehouse_id", warehouse
           </option>
         ))}
       </select>
-      {hint && <small className="fi-hint">{hint}</small>}
+      {hint && <small className="ui-hint">{hint}</small>}
     </label>
   );
 }

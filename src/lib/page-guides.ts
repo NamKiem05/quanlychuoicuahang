@@ -37,7 +37,7 @@ export const pageGuides: Record<string, PageGuide> = {
     intro: "Danh sách nguyên liệu của quán, kèm tồn kho, mức tối thiểu và đơn vị tính.",
     who: stockStaff,
     steps: [
-      { title: "Thêm nguyên liệu", text: "Bấm \"+ Thêm nguyên liệu\", nhập tên, nhóm, đơn vị cơ sở (g, ml, cái…) và đơn vị mua (ví dụ 1 kg = 1.000 g). Có thể thêm ảnh và giá mua tham khảo." },
+      { title: "Thêm nguyên liệu", text: "Bấm \"Thêm nguyên liệu\", nhập tên, nhóm, đơn vị cơ sở (g, ml, cái…) và đơn vị mua (ví dụ 1 kg = 1.000 g). Có thể thêm ảnh và giá mua tham khảo." },
       { title: "Thêm nhiều cùng lúc", text: "Dùng \"Nhập từ Excel\" với file .xlsx hoặc .csv. Bạn xem trước từng dòng rồi mới xác nhận." },
       { title: "Đặt mức tối thiểu", text: "Khi tồn xuống dưới mức này, nguyên liệu được đánh dấu \"Sắp hết\" trên Tổng quan kho." },
       { title: "Ngừng dùng", text: "Nguyên liệu không còn dùng thì bấm \"Ngừng dùng\" trong trang chi tiết. Lịch sử của nó vẫn được giữ." },
@@ -52,7 +52,7 @@ export const pageGuides: Record<string, PageGuide> = {
     intro: "Ghi lại mỗi lần mua nguyên liệu về quán. Phiếu nhập cộng tồn kho và tính lại giá vốn bình quân.",
     who: stockStaff,
     steps: [
-      { title: "Tạo phiếu", text: "Bấm \"+ Tạo phiếu nhập\", chọn nhà cung cấp, ngày nhập (và kho nhận, nếu quán có nhiều kho)." },
+      { title: "Tạo phiếu", text: "Bấm \"Tạo phiếu nhập\", chọn nhà cung cấp, ngày nhập (và kho nhận, nếu quán có nhiều kho)." },
       { title: "Thêm dòng", text: "Mỗi dòng gồm nguyên liệu, số lượng, đơn vị, đơn giá và hạn sử dụng (nếu có). Phí vận chuyển của phiếu được chia vào giá nhập từng dòng theo thành tiền." },
       { title: "Lưu nháp hoặc xác nhận", text: "Lưu nháp nếu chưa nhận đủ hàng. Bấm \"Xác nhận nhập kho\" khi hàng đã về: tồn kho được cộng ngay." },
     ],
@@ -83,7 +83,7 @@ export const pageGuides: Record<string, PageGuide> = {
     intro: "Mang nguyên liệu từ kho này sang kho khác, ví dụ từ kho chính ra quầy bếp.",
     who: stockStaff,
     steps: [
-      { title: "Tạo phiếu", text: "Bấm \"+ Phiếu điều chuyển mới\", chọn kho chuyển đi và kho nhận." },
+      { title: "Tạo phiếu", text: "Bấm \"Phiếu điều chuyển mới\", chọn kho chuyển đi và kho nhận." },
       { title: "Thêm dòng", text: "Chọn nguyên liệu và số lượng. Danh sách chỉ hiện nguyên liệu đang còn hàng ở kho chuyển đi." },
       { title: "Ghi phiếu", text: "Kho đi bị trừ, kho đến được cộng cùng lúc, theo giá vốn bình quân của kho đi." },
     ],
@@ -100,7 +100,7 @@ export const pageGuides: Record<string, PageGuide> = {
     intro: "Đếm số nguyên liệu thực có trong kho và đưa tồn trên hệ thống về đúng số đếm.",
     who: stockStaff,
     steps: [
-      { title: "Tạo phiếu", text: "Bấm \"+ Tạo phiếu kiểm kê\", chọn ngày (và kho, nếu có nhiều kho). Tồn trên hệ thống được ghi sẵn để so." },
+      { title: "Tạo phiếu", text: "Bấm \"Tạo phiếu kiểm kê\", chọn ngày (và kho, nếu có nhiều kho). Tồn trên hệ thống được ghi sẵn để so." },
       { title: "Đếm và nhập số", text: "Nhập số đếm được cho từng nguyên liệu. Bạn có thể lưu dần và đếm tiếp sau." },
       { title: "Xác nhận", text: "Bấm xác nhận khi đếm xong: phần chênh lệch thừa hoặc thiếu được ghi vào sổ kho." },
     ],
@@ -149,7 +149,7 @@ export const pageGuides: Record<string, PageGuide> = {
     intro: "Danh bạ nơi quán mua nguyên liệu, kèm lịch sử nhập hàng và giá mua từng lần.",
     who: stockStaff,
     steps: [
-      { title: "Thêm nhà cung cấp", text: "Bấm \"+ Thêm nhà cung cấp\". Chỉ tên là bắt buộc; số điện thoại, địa chỉ, người liên hệ có thể bổ sung sau." },
+      { title: "Thêm nhà cung cấp", text: "Bấm \"Thêm nhà cung cấp\". Chỉ tên là bắt buộc; số điện thoại, địa chỉ, người liên hệ có thể bổ sung sau." },
       { title: "Chọn khi nhập kho", text: "Chọn nhà cung cấp trên phiếu nhập để theo dõi bạn mua gì, ở đâu, giá bao nhiêu." },
     ],
     notes: ["Trang chi tiết nhà cung cấp liệt kê nguyên liệu đã cung cấp và các phiếu nhập đã xác nhận, giúp so giá giữa các nơi.", "Nhà cung cấp không còn mua thì bấm \"Ngừng hợp tác\"; lịch sử vẫn được giữ."],
@@ -172,7 +172,7 @@ export const pageGuides: Record<string, PageGuide> = {
     intro: "Quản lý các nơi cất nguyên liệu của quán, ví dụ kho chính và quầy bếp.",
     who: "Chủ quán thêm, đổi tên, ngừng dùng kho và chọn kho trừ khi bán. Quản lý và Bếp xem danh sách.",
     steps: [
-      { title: "Thêm kho", text: "Bấm \"+ Thêm kho\" và đặt tên. Quán dùng được tối đa 5 kho cùng lúc." },
+      { title: "Thêm kho", text: "Bấm \"Thêm kho\" và đặt tên. Quán dùng được tối đa 5 kho cùng lúc." },
       { title: "Chọn kho trừ khi bán", text: "Bấm \"Trừ khi bán ở đây\" ở kho mà bếp lấy nguyên liệu để nấu. Đơn hoàn tất từ lúc đó trừ ở kho này." },
       { title: "Mang hàng giữa các kho", text: "Dùng phiếu Điều chuyển. Phiếu nhập, xuất và kiểm kê cũng có ô chọn kho." },
     ],

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import Toast from "@/components/ui/toast";
-import { documentStatuses, isDocumentStatus } from "@/lib/inventory";
 import { loadWarehouses, requireStockPage, stockErrorText, stockFailure, stockNotices, warehouseChoices } from "../stock-data";
-import { Money, Pager, StockError, StockHeader, StockNotice, formatDay, formatTime, stockMessages } from "../stock-ui";
+import { Money, Pager, StockError, StatusBadge, StockHeader, StockNotice, formatDay, formatTime, stockMessages } from "../stock-ui";
 import StockDialog from "../stock-dialog";
 import CountStartForm from "./count-start-form";
 
@@ -34,37 +34,37 @@ export default async function CountsPage({ searchParams }: { searchParams: Promi
   const pages = Math.max(1, Math.ceil(Number(list.total) / pageSize));
   const header = (
     <StockHeader title="Kiểm kê" active="/dashboard/stock/counts" description={description} actions={
-      <StockDialog trigger="+ Tạo phiếu kiểm kê" title="Phiếu kiểm kê mới" detailBase="/dashboard/stock/counts" openOnLoad={query.add === "1"}
+      <StockDialog trigger={<><SidebarIcon name="plus" />Tạo phiếu kiểm kê</>} title="Phiếu kiểm kê mới" detailBase="/dashboard/stock/counts" openOnLoad={query.add === "1"}
         description="Chọn nguyên liệu cần đếm. Tồn kho trên hệ thống được ghi sẵn để so với số đếm.">
         <CountStartForm key={Number(list.total)} requestKey={randomUUID()} categories={categories} warehouses={warehouseChoices(warehouses.active)} />
       </StockDialog>} />
   );
 
   return (
-    <main className="admin-content fi-page">
+    <main className="admin-content sk-page">
       {header}
       {notice && <Toast message={notice.text} variant={notice.tone} />}
-      <section className="fi-card" aria-label="Danh sách phiếu kiểm kê">
+      <section className="ui-card" aria-label="Danh sách phiếu kiểm kê">
         {list.rows.length ? (
-          <div className="fi-table-wrap"><table className="fi-table">
-            <thead><tr><th>Số phiếu</th><th>Ngày kiểm</th>{showWarehouse && <th>Kho</th>}<th>Phạm vi</th><th className="is-num">Đã đếm</th><th className="is-num">Chênh lệch</th>{list.can_see_cost && <th className="is-num">Giá trị chênh lệch</th>}<th>Trạng thái</th><th>Người lập</th></tr></thead>
+          <div className="ui-table-wrap"><table className="ui-table">
+            <thead><tr><th>Số phiếu</th><th>Ngày kiểm</th>{showWarehouse && <th>Kho</th>}<th>Phạm vi</th><th className="ui-num">Đã đếm</th><th className="ui-num">Chênh lệch</th>{list.can_see_cost && <th className="ui-num">Giá trị chênh lệch</th>}<th>Trạng thái</th><th>Người lập</th></tr></thead>
             <tbody>{list.rows.map((row) => (
               <tr key={row.id}>
-                <td><Link className="fi-link" href={`/dashboard/stock/counts/${row.id}`}>{row.code}</Link>{row.note && <small>{row.note}</small>}</td>
-                <td className="is-nowrap">{formatDay(row.counted_on)}</td>
+                <td><Link className="ui-link" href={`/dashboard/stock/counts/${row.id}`}>{row.code}</Link>{row.note && <small>{row.note}</small>}</td>
+                <td className="sk-nowrap">{formatDay(row.counted_on)}</td>
                 {showWarehouse && <td>{row.warehouse ?? "—"}</td>}
                 <td>{row.category ? `Nhóm ${row.category}` : "Tất cả"}</td>
-                <td className="is-num">{row.counted}/{row.lines}</td>
-                <td className="is-num">{row.status === "confirmed" ? row.differences : "—"}</td>
-                {list.can_see_cost && <td className="is-num">{row.status === "confirmed" ? <Money value={Number(row.diff_value ?? 0)} signed /> : "—"}</td>}
-                <td><span className={`st-status is-${row.status}`}>{isDocumentStatus(row.status) ? documentStatuses[row.status] : row.status}</span></td>
+                <td className="ui-num">{row.counted}/{row.lines}</td>
+                <td className="ui-num">{row.status === "confirmed" ? row.differences : "—"}</td>
+                {list.can_see_cost && <td className="ui-num">{row.status === "confirmed" ? <Money value={Number(row.diff_value ?? 0)} signed /> : "—"}</td>}
+                <td><StatusBadge status={row.status} /></td>
                 <td><small>{row.created_by_name ?? "—"}<br />{formatTime(row.created_at)}</small></td>
               </tr>
             ))}</tbody>
           </table></div>
         ) : (
-          <div className="fi-empty"><b>Chưa có phiếu kiểm kê nào</b><p>Tạo phiếu kiểm kê đầu tiên để ghi số tồn thực tế của quán.</p>
-            <Link className="fi-button" href="/dashboard/stock/counts?add=1">+ Tạo phiếu kiểm kê</Link></div>
+          <div className="ui-empty"><b>Chưa có phiếu kiểm kê nào</b><p>Tạo phiếu kiểm kê đầu tiên để ghi số tồn thực tế của quán.</p>
+            <Link className="ui-btn ui-btn-primary" href="/dashboard/stock/counts?add=1"><SidebarIcon name="plus" />Tạo phiếu kiểm kê</Link></div>
         )}
         <Pager page={page} pages={pages} total={Number(list.total)} unit="phiếu" href={(target) => `/dashboard/stock/counts${target > 1 ? `?page=${target}` : ""}`} />
       </section>

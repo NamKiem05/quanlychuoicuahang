@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import SidebarIcon from "@/components/ui/sidebar-icon";
+import DialogHead from "@/components/ui/dialog-head";
 import Toast from "@/components/ui/toast";
 
 /**
@@ -25,7 +25,7 @@ export function useStockDialog() {
  * edit closes the dialog on the refreshed page and says "Đã lưu.". Pages key an edit form on its saved
  * values, so it is mounted afresh once the refreshed values arrive (and no longer holds a picture it uploaded).
  */
-export default function StockDialog({ trigger, triggerClassName = "fi-button", title, description, detailBase, openOnLoad = false, wide = false, children }: {
+export default function StockDialog({ trigger, triggerClassName = "ui-btn ui-btn-primary", title, description, detailBase, openOnLoad = false, wide = false, children }: {
   trigger: ReactNode; triggerClassName?: string; title: string; description?: string;
   /** Room for a table of lines (receipts, issues). */
   wide?: boolean;
@@ -72,17 +72,11 @@ export default function StockDialog({ trigger, triggerClassName = "fi-button", t
 
   return <>
     <button type="button" className={triggerClassName} onClick={() => dialog.current?.showModal()}>{trigger}</button>
-    <dialog ref={dialog} className={`st-dialog${wide ? " is-wide" : ""}`} aria-labelledby={titleId} onClose={() => {
+    <dialog ref={dialog} className={`ui-dialog sk-dialog${wide ? " is-wide" : ""}`} aria-labelledby={titleId} onClose={() => {
       if (announce.current) { announce.current = false; setSavedNotice((current) => current + 1); }
       if (openOnLoad && !leaving.current) router.replace(pathname);
     }}>
-      <div className="st-dialog-head">
-        <div>
-          <h2 id={titleId}>{title}</h2>
-          {description && <p>{description}</p>}
-        </div>
-        <button type="button" className="st-dialog-close" aria-label="Đóng" onClick={controls.close}><SidebarIcon name="close" /></button>
-      </div>
+      <DialogHead id={titleId} title={title} note={description} onClose={controls.close} />
       <DialogContext.Provider value={controls}>
         {children}
       </DialogContext.Provider>

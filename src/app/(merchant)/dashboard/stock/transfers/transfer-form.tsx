@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
 import { submitKeepingValues } from "@/lib/submit-keeping-values";
 import LineEditor, { type IngredientOption } from "../line-editor";
 import { useStockDialog } from "../stock-dialog";
@@ -30,38 +31,37 @@ export default function TransferForm({ requestKey, options, today, warehouses }:
   const name = (id: string) => warehouses.find((item) => item.id === id)?.name ?? "";
 
   return (
-    <form onSubmit={submitKeepingValues(action)} className="fi-card fi-form st-form st-sheet">
+    <form onSubmit={submitKeepingValues(action)} className="sk-form">
       <input type="hidden" name="request_key" value={requestKey} />
 
-      <fieldset className="st-form-section is-first">
+      <fieldset className="sk-section is-first">
         <legend>Thông tin phiếu</legend>
-        <div className="fi-fields st-fields-2">
+        <div className="ui-form-grid">
           <WarehouseField label="Chuyển từ kho" name="from_warehouse_id" warehouses={warehouses} value={from} onChange={pickFrom} />
           <WarehouseField label="Đến kho" name="to_warehouse_id" warehouses={warehouses} value={to} onChange={setTo} exclude={from} />
-          <label className="fi-field"><span>Ngày điều chuyển</span><input type="date" name="transferred_on" defaultValue={today} max={today} required /></label>
-          <label className="fi-field"><span>Ghi chú <small>(không bắt buộc)</small></span>
-            <input name="note" maxLength={500} placeholder="Ví dụ: Chuẩn bị cho ca tối" /></label>
+          <label className="ui-field"><span>Ngày điều chuyển</span><input className="ui-input" type="date" name="transferred_on" defaultValue={today} max={today} required /></label>
+          <label className="ui-field"><span>Ghi chú <small>(không bắt buộc)</small></span>
+            <input className="ui-input" name="note" maxLength={500} placeholder="Ví dụ: Chuẩn bị cho ca tối" /></label>
         </div>
       </fieldset>
 
-      <fieldset className="st-form-section">
+      <fieldset className="sk-section">
         <legend>Nguyên liệu chuyển</legend>
         <LineEditor options={options} withPrice={false} warehouseId={from} summary={({ lines, short }) => (
-          <dl className="st-totals">
+          <dl className="sk-totals">
             <div><dt>Số nguyên liệu chuyển</dt><dd>{lines}</dd></div>
-            {short > 0 && <div><dt className="st-diff-minus">Vượt tồn kho {name(from)}</dt><dd className="st-diff-minus">{short} dòng</dd></div>}
-            <p className="fi-hint">Hàng chuyển đi mang theo giá vốn bình quân của kho chuyển đi; tổng tồn và giá trị của quán không đổi.</p>
+            {short > 0 && <div><dt className="sk-diff-minus">Vượt tồn kho {name(from)}</dt><dd className="sk-diff-minus">{short} dòng</dd></div>}
+            <p className="ui-hint">Hàng chuyển đi mang theo giá vốn bình quân của kho chuyển đi; tổng tồn và giá trị của quán không đổi.</p>
           </dl>
         )} />
       </fieldset>
 
-      {state.error && <p className="admin-error" role="alert">{state.error}</p>}
-      <div className="fi-form-actions st-sheet-actions">
-        <button type="submit" className="fi-button" disabled={pending}
-          onClick={(event) => { if (!window.confirm(`Ghi phiếu điều chuyển từ ${name(from)} sang ${name(to)}? Tồn hai kho đổi ngay, phiếu đã ghi không sửa hay xóa được.`)) event.preventDefault(); }}>
-          {pending ? "Đang ghi…" : "Ghi phiếu điều chuyển"}</button>
-        <button type="button" className="fi-button is-ghost" onClick={() => dialog?.close()}>Hủy</button>
-        <p className="fi-hint">Chuyển nhầm thì lập phiếu điều chuyển ngược lại.</p>
+      {state.error && <p className="ui-alert ui-alert-danger" role="alert">{state.error}</p>}
+      <div className="ui-form-actions sk-form-foot">
+        <ConfirmSubmit className="ui-btn ui-btn-primary" disabled={pending} confirmLabel="Ghi phiếu điều chuyển"
+          message={`Ghi phiếu điều chuyển từ ${name(from)} sang ${name(to)}? Tồn hai kho đổi ngay, phiếu đã ghi không sửa hay xóa được.`}>{pending ? "Đang ghi…" : "Ghi phiếu điều chuyển"}</ConfirmSubmit>
+        <button type="button" className="ui-btn" onClick={() => dialog?.close()}>Hủy</button>
+        <p className="ui-hint">Chuyển nhầm thì lập phiếu điều chuyển ngược lại.</p>
       </div>
     </form>
   );

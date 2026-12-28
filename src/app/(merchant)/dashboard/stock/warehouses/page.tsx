@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import Link from "next/link";
 import Toast from "@/components/ui/toast";
 import { formatQuantity } from "@/lib/inventory";
-import ConfirmButton from "../../finance/confirm-button";
+import ConfirmButton from "@/components/ui/confirm-submit";
 import { setSalesDeduct } from "../sales/actions";
 import { salesMessage } from "../sales/sales-ui";
 import { loadWarehouses, requireStockPage, stockErrorText, stockFailure, stockNotices } from "../stock-data";
@@ -36,37 +37,37 @@ export default async function WarehousesPage({ searchParams }: { searchParams: P
   const full = active.length >= limit;
 
   const addWarehouse = canManage && (full
-    ? <span className="fi-hint">Đã đủ {limit} kho đang dùng</span>
-    : <StockDialog trigger="+ Thêm kho" title="Thêm kho" detailBase="/dashboard/stock/warehouses" openOnLoad={query.add === "1"}
+    ? <span className="ui-hint">Đã đủ {limit} kho đang dùng</span>
+    : <StockDialog trigger={<><SidebarIcon name="plus" />Thêm kho</>} title="Thêm kho" detailBase="/dashboard/stock/warehouses" openOnLoad={query.add === "1"}
       description={`Mỗi quán có tối đa ${limit} kho đang dùng. Kho mới bắt đầu trống: nhập kho hoặc điều chuyển hàng vào.`}>
       <WarehouseForm key={rows.length} />
     </StockDialog>);
   const header = <StockHeader title="Danh sách kho" active="/dashboard/stock/warehouses" actions={addWarehouse || undefined} description={description} />;
 
   return (
-    <main className="admin-content fi-page">
+    <main className="admin-content sk-page">
       {header}
       {notice && <Toast message={notice.text} variant={notice.tone} />}
-      <section className="fi-card" aria-label="Các kho của quán">
+      <section className="ui-card" aria-label="Các kho của quán">
         {rows.length ? (
-          <div className="fi-table-wrap"><table className="fi-table st-warehouse-table">
-            <thead><tr><th>Kho</th><th className="is-num">Nguyên liệu còn hàng</th><th className="is-num">Âm kho</th>{canManage && <th className="is-num">Giá trị tồn</th>}
-              <th className="is-num">Phiếu nháp</th><th>Trạng thái</th><th><span className="fi-sr">Thao tác</span></th></tr></thead>
+          <div className="ui-table-wrap"><table className="ui-table sk-warehouse-table">
+            <thead><tr><th>Kho</th><th className="ui-num">Nguyên liệu còn hàng</th><th className="ui-num">Âm kho</th>{canManage && <th className="ui-num">Giá trị tồn</th>}
+              <th className="ui-num">Phiếu nháp</th><th>Trạng thái</th><th><span className="sr-only">Thao tác</span></th></tr></thead>
             <tbody>{rows.map((row) => (
               <tr key={row.id}>
                 <td><b>{row.name}</b>
                   {row.is_default && <small>Kho mặc định: phiếu không chọn kho ghi vào đây</small>}
                   {row.sales && <small>Đơn hoàn tất trừ nguyên liệu ở kho này (từ {formatTime(row.sales_since)})</small>}</td>
-                <td className="is-num">{formatQuantity(row.in_stock)}</td>
-                <td className="is-num">{Number(row.negative) > 0 ? <span className="st-diff-minus">{formatQuantity(row.negative)}</span> : "0"}</td>
-                {canManage && <td className="is-num"><Money value={Number(row.value ?? 0)} /></td>}
-                <td className="is-num">{formatQuantity(row.drafts)}</td>
-                <td><span className={`st-status ${row.active ? "is-confirmed" : "is-cancelled"}`}>{row.active ? "Đang dùng" : "Ngừng dùng"}</span></td>
+                <td className="ui-num">{formatQuantity(row.in_stock)}</td>
+                <td className="ui-num">{Number(row.negative) > 0 ? <span className="sk-diff-minus">{formatQuantity(row.negative)}</span> : "0"}</td>
+                {canManage && <td className="ui-num"><Money value={Number(row.value ?? 0)} /></td>}
+                <td className="ui-num">{formatQuantity(row.drafts)}</td>
+                <td><span className={`ui-badge${row.active ? " ui-badge-success" : ""}`}>{row.active ? "Đang dùng" : "Ngừng dùng"}</span></td>
                 <td>
-                  <div className="st-row-actions">
-                    {row.active && <Link className="fi-link" href={`/dashboard/stock/ingredients?warehouse=${row.id}`}>Xem tồn</Link>}
+                  <div className="sk-row-actions">
+                    {row.active && <Link className="ui-link" href={`/dashboard/stock/ingredients?warehouse=${row.id}`}>Xem tồn</Link>}
                     {canManage && (
-                      <StockDialog trigger="Đổi tên" triggerClassName="fi-link st-link-button" title={`Đổi tên kho ${row.name}`} detailBase="/dashboard/stock/warehouses">
+                      <StockDialog trigger="Đổi tên" triggerClassName="ui-link" title={`Đổi tên kho ${row.name}`} detailBase="/dashboard/stock/warehouses">
                         <WarehouseForm key={row.name} id={row.id} name={row.name} />
                       </StockDialog>
                     )}
@@ -76,7 +77,7 @@ export default async function WarehousesPage({ searchParams }: { searchParams: P
                         <input type="hidden" name="move" value="true" />
                         <input type="hidden" name="back" value="warehouses" />
                         <input type="hidden" name="warehouse_id" value={row.id} />
-                        <ConfirmButton className="fi-link st-link-button" message={`Trừ khi bán ở kho ${row.name}? Đơn hoàn tất từ bây giờ trừ nguyên liệu ở kho này; những gì đã trừ vẫn giữ ở kho cũ.`}>
+                        <ConfirmButton className="ui-link" message={`Trừ khi bán ở kho ${row.name}? Đơn hoàn tất từ bây giờ trừ nguyên liệu ở kho này; những gì đã trừ vẫn giữ ở kho cũ.`}>
                           Trừ khi bán ở đây</ConfirmButton>
                       </form>
                     )}
@@ -84,7 +85,7 @@ export default async function WarehousesPage({ searchParams }: { searchParams: P
                       <form action={setWarehouseActive}>
                         <input type="hidden" name="id" value={row.id} />
                         <input type="hidden" name="active" value={row.active ? "false" : "true"} />
-                        <ConfirmButton className="fi-link st-link-button" message={row.active
+                        <ConfirmButton className="ui-link" message={row.active
                           ? `Ngừng dùng kho ${row.name}? Kho phải trống và không còn phiếu nháp. Phiếu cũ của kho vẫn được giữ.`
                           : `Dùng lại kho ${row.name}?`}>{row.active ? "Ngừng dùng" : "Dùng lại"}</ConfirmButton>
                       </form>
@@ -95,12 +96,12 @@ export default async function WarehousesPage({ searchParams }: { searchParams: P
             ))}</tbody>
           </table></div>
         ) : (
-          <div className="fi-empty"><b>Quán chưa có kho nào</b>
+          <div className="ui-empty"><b>Quán chưa có kho nào</b>
             <p>Kho mặc định được tạo khi bạn thêm nguyên liệu đầu tiên.</p>
-            <Link className="fi-button" href="/dashboard/stock/ingredients?add=1">+ Thêm nguyên liệu</Link></div>
+            <Link className="ui-btn ui-btn-primary" href="/dashboard/stock/ingredients?add=1"><SidebarIcon name="plus" />Thêm nguyên liệu</Link></div>
         )}
-        <p className="fi-note st-gap-top">{canManage
-          ? <>Chỉ chủ quán thêm, đổi tên hay ngừng dùng kho. Kho chỉ ngừng dùng được khi đã trống và không còn phiếu nháp. Tồn theo kho xem ở <Link className="fi-link" href="/dashboard/stock">Tổng quan kho</Link>.</>
+        <p className="sk-note sk-gap-top">{canManage
+          ? <>Chỉ chủ quán thêm, đổi tên hay ngừng dùng kho. Kho chỉ ngừng dùng được khi đã trống và không còn phiếu nháp. Tồn theo kho xem ở <Link className="ui-link" href="/dashboard/stock">Tổng quan kho</Link>.</>
           : "Chỉ chủ quán thêm, đổi tên hay ngừng dùng kho."}</p>
       </section>
     </main>

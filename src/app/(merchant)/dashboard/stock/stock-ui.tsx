@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { formatQuantity, stockLevel, stockLevelLabels } from "@/lib/inventory";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import { documentStatuses, formatQuantity, isDocumentStatus, stockLevel, stockLevelLabels } from "@/lib/inventory";
+import TabsNav from "@/components/ui/tabs-nav";
 import PageGuideButton from "../page-guide";
-import "../finance/finance.css";
 import "./stock.css";
 
 export { Money, Pager } from "../finance/finance-ui";
@@ -28,20 +29,15 @@ export function StockHeader({ title, description, active, actions, back }: {
 }) {
   return (
     <>
-      <header className="fi-head">
+      <header className="ui-page-head">
         <div>
-          <div className="fi-kicker-row">
-            {back ? <Link className="st-back" href={back.href}>← {back.label}</Link> : <span className="fi-kicker">Kho nguyên liệu</span>}
-            <PageGuideButton page={active} />
-          </div>
+          {back && <Link className="sk-back" href={back.href}><SidebarIcon name="arrowLeft" />{back.label}</Link>}
           <h1>{title}</h1>
-          <p>{description}</p>
+          {description && <p className="ui-page-meta">{description}</p>}
         </div>
-        {actions && <div className="fi-head-actions">{actions}</div>}
+        <div className="ui-page-actions"><PageGuideButton page={active} />{actions}</div>
       </header>
-      <nav className="fi-tabs" aria-label="Kho nguyên liệu">
-        {tabs.map((tab) => <Link key={tab.href} href={tab.href} aria-current={tab.href === active ? "page" : undefined}>{tab.label}</Link>)}
-      </nav>
+      <TabsNav label="Kho nguyên liệu" tabs={tabs} active={active} />
     </>
   );
 }
@@ -49,33 +45,42 @@ export function StockHeader({ title, description, active, actions, back }: {
 /** A page that has nothing else to show (no permission, retail store, database problem). */
 export function StockNotice({ title, text }: { title: string; text: string }) {
   return (
-    <main className="admin-content fi-page">
-      <div className="fi-blocked" role="alert"><b>{title}</b><p>{text}</p><Link href="/dashboard">← Về tổng quan</Link></div>
+    <main className="admin-content sk-page">
+      <section className="ui-card"><div className="ui-empty"><b>{title}</b><p>{text}</p><Link className="ui-btn" href="/dashboard">Về tổng quan</Link></div></section>
     </main>
   );
 }
 
 /** The page shell with an error under the heading. */
 export function StockError({ header, text }: { header: ReactNode; text: string }) {
-  return <main className="admin-content fi-page">{header}<p className="admin-error" role="alert">{text}</p></main>;
+  return <main className="admin-content sk-page">{header}<p className="ui-alert ui-alert-danger" role="alert">{text}</p></main>;
 }
 
 /** "1.250,5 g" */
 export function Qty({ value, unit, signed }: { value: number; unit: string; signed?: boolean }) {
   const text = `${signed && value > 0 ? "+" : ""}${formatQuantity(value)} ${unit}`;
-  return <span className={signed && value < 0 ? "st-qty is-out" : "st-qty"}>{text}</span>;
+  return <span className={signed && value < 0 ? "sk-qty is-out" : "sk-qty"}>{text}</span>;
 }
 
-/** Stock level as a word with a mark (never colour alone). */
+const levelTones = { ok: "success", low: "warning", out: "danger", negative: "danger" } as const;
+
+/** Stock level as a word on its status colour. */
 export function LevelBadge({ qty, minStock }: { qty: number; minStock: number }) {
   const level = stockLevel(qty, minStock);
-  return <span className={`st-level is-${level}`}><span aria-hidden="true">{level === "ok" ? "●" : level === "low" ? "▲" : level === "negative" ? "▼" : "■"}</span>{stockLevelLabels[level]}</span>;
+  return <span className={`ui-badge ui-badge-${levelTones[level]}`}>{stockLevelLabels[level]}</span>;
+}
+
+const statusTones: Record<string, string> = { draft: " ui-badge-warning", confirmed: " ui-badge-success" };
+
+/** Status of a receipt or a stock-take: draft, confirmed, cancelled. */
+export function StatusBadge({ status }: { status: string }) {
+  return <span className={`ui-badge${statusTones[status] ?? ""}`}>{isDocumentStatus(status) ? documentStatuses[status] : status}</span>;
 }
 
 /** A thumbnail of the ingredient picture, or its first letter. */
 export function Thumb({ url, name }: { url: string | null | undefined; name: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- signed private-bucket links, not optimisable by next/image
-  return url ? <img className="st-thumb" src={url} alt="" loading="lazy" /> : <span className="st-thumb" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>;
+  return url ? <img className="sk-thumb" src={url} alt="" loading="lazy" /> : <span className="sk-thumb" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>;
 }
 
 export const dateFormat = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });

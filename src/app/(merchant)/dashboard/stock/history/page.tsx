@@ -1,3 +1,4 @@
+import StatCard from "@/components/ui/stat-card";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { readPeriod } from "@/lib/finance";
@@ -50,63 +51,63 @@ export default async function StockHistoryPage({ searchParams }: { searchParams:
   const pages = Math.max(1, Math.ceil(Number(list.total) / pageSize));
 
   return (
-    <main className="admin-content fi-page">
+    <main className="admin-content sk-page">
       {header}
       <PeriodFilter period={period} action="/dashboard/stock/history" hidden={{ ingredient, kind, warehouse }} />
       {list.can_see_cost && (
-        <section className="fi-kpis is-compact" aria-label="Giá trị nhập xuất trong kỳ">
-          <article className="fi-kpi"><span>Giá trị vào kho</span><strong><Money value={Number(list.value_in ?? 0)} /></strong><small>{several ? "Nhập kho, chuyển đến và kiểm kê thừa" : "Nhập kho và kiểm kê thừa"}</small></article>
-          <article className="fi-kpi"><span>Giá trị ra khỏi kho</span><strong><Money value={Number(list.value_out ?? 0)} /></strong><small>{several ? "Bán hàng, xuất kho, chuyển đi và kiểm kê thiếu" : "Bán hàng, xuất kho và kiểm kê thiếu"}</small></article>
-          <article className="fi-kpi"><span>Số lần biến động</span><strong>{Number(list.total).toLocaleString("vi-VN")}</strong><small>Theo bộ lọc</small></article>
+        <section className="ui-stats" data-count="3" aria-label="Giá trị nhập xuất trong kỳ">
+          <StatCard label="Giá trị vào kho" value={<Money value={Number(list.value_in ?? 0)} />} note={several ? "Nhập kho, chuyển đến và kiểm kê thừa" : "Nhập kho và kiểm kê thừa"} />
+          <StatCard label="Giá trị ra khỏi kho" value={<Money value={Number(list.value_out ?? 0)} />} note={several ? "Bán hàng, xuất kho, chuyển đi và kiểm kê thiếu" : "Bán hàng, xuất kho và kiểm kê thiếu"} />
+          <StatCard label="Số lần biến động" value={Number(list.total).toLocaleString("vi-VN")} note="Theo bộ lọc" />
         </section>
       )}
-      <section className="fi-card" aria-label="Sổ kho">
-        <form className="fi-tools" method="get">
+      <section className="ui-card" aria-label="Sổ kho">
+        <form className="sk-filters" method="get">
           <input type="hidden" name="period" value={period.preset} />
           {period.preset === "custom" && <><input type="hidden" name="from" value={period.from} /><input type="hidden" name="to" value={period.to} /></>}
-          <label className="fi-select"><span>Nguyên liệu</span>
-            <select name="ingredient" defaultValue={ingredient}>
+          <label className="ui-field"><span>Nguyên liệu</span>
+            <select className="ui-select" name="ingredient" defaultValue={ingredient}>
               <option value="">Tất cả nguyên liệu</option>
               {options.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
             </select></label>
-          <label className="fi-select"><span>Loại</span>
-            <select name="kind" defaultValue={kind}>
+          <label className="ui-field"><span>Loại</span>
+            <select className="ui-select" name="kind" defaultValue={kind}>
               <option value="">Tất cả</option>
               {Object.entries(movementFilters).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select></label>
           {several && (
-            <label className="fi-select"><span>Kho</span>
-              <select name="warehouse" defaultValue={warehouse}>
+            <label className="ui-field"><span>Kho</span>
+              <select className="ui-select" name="warehouse" defaultValue={warehouse}>
                 <option value="">Tất cả kho</option>
                 {warehouseList.rows.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
               </select></label>
           )}
-          <button type="submit" className="fi-button is-ghost">Lọc</button>
-          {(ingredient || kind || warehouse) && <Link className="fi-link" href={`/dashboard/stock/history?period=${period.preset}${period.preset === "custom" ? `&from=${period.from}&to=${period.to}` : ""}`}>Xóa bộ lọc</Link>}
+          <button type="submit" className="ui-btn">Lọc</button>
+          {(ingredient || kind || warehouse) && <Link className="ui-link" href={`/dashboard/stock/history?period=${period.preset}${period.preset === "custom" ? `&from=${period.from}&to=${period.to}` : ""}`}>Xóa bộ lọc</Link>}
         </form>
         {list.rows.length ? (
-          <div className="fi-table-wrap"><table className="fi-table">
-            <thead><tr><th>Ngày</th><th>Loại</th><th>Chứng từ</th><th>Nguyên liệu</th>{several && <th>Kho</th>}<th className="is-num">Thay đổi</th><th className="is-num">{several ? "Tồn kho đó sau" : "Tồn sau"}</th>
-              {list.can_see_cost && <><th className="is-num">Giá vốn / đơn vị</th><th className="is-num">Giá trị</th></>}<th>Người thực hiện</th></tr></thead>
+          <div className="ui-table-wrap"><table className="ui-table">
+            <thead><tr><th>Ngày</th><th>Loại</th><th>Chứng từ</th><th>Nguyên liệu</th>{several && <th>Kho</th>}<th className="ui-num">Thay đổi</th><th className="ui-num">{several ? "Tồn kho đó sau" : "Tồn sau"}</th>
+              {list.can_see_cost && <><th className="ui-num">Giá vốn / đơn vị</th><th className="ui-num">Giá trị</th></>}<th>Người thực hiện</th></tr></thead>
             <tbody>{list.rows.map((row) => (
               <tr key={row.id}>
-                <td className="is-nowrap">{formatDay(row.occurred_on)}</td>
-                <td><span className="fi-tag">{isMovementKind(row.kind) ? movementKinds[row.kind] : row.kind}</span>
+                <td className="sk-nowrap">{formatDay(row.occurred_on)}</td>
+                <td><span className="ui-badge">{isMovementKind(row.kind) ? movementKinds[row.kind] : row.kind}</span>
                   {row.detail && isIssueKind(row.detail) && <small>{issueKinds[row.detail]}</small>}</td>
-                <td>{row.document ? <Link className="fi-link" href={`/dashboard/stock/${documentPath[row.kind] ?? "history"}/${row.document_id}`}>{row.document}</Link> : "—"}</td>
-                <td><Link className="fi-link" href={`/dashboard/stock/ingredients/${row.ingredient_id}`}>{row.ingredient}</Link></td>
-                {several && <td>{row.warehouse ?? "—"}{row.counterpart && <small>{row.kind === "transfer_out" ? `→ ${row.counterpart}` : `← ${row.counterpart}`}</small>}</td>}
-                <td className="is-num"><Qty value={Number(row.qty_delta)} unit={row.base_unit} signed /></td>
-                <td className="is-num"><Qty value={Number(row.qty_after)} unit={row.base_unit} /></td>
+                <td>{row.document ? <Link className="ui-link" href={`/dashboard/stock/${documentPath[row.kind] ?? "history"}/${row.document_id}`}>{row.document}</Link> : "—"}</td>
+                <td><Link className="ui-link" href={`/dashboard/stock/ingredients/${row.ingredient_id}`}>{row.ingredient}</Link></td>
+                {several && <td className="sk-nowrap">{row.warehouse ?? "—"}{row.counterpart && <small>{row.kind === "transfer_out" ? `đến ${row.counterpart}` : `từ ${row.counterpart}`}</small>}</td>}
+                <td className="ui-num"><Qty value={Number(row.qty_delta)} unit={row.base_unit} signed /></td>
+                <td className="ui-num"><Qty value={Number(row.qty_after)} unit={row.base_unit} /></td>
                 {list.can_see_cost && <>
-                  <td className="is-num">{Number(row.unit_cost ?? 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} đ</td>
-                  <td className="is-num"><Money value={Number(row.value_delta ?? 0)} signed /></td>
+                  <td className="ui-num">{Number(row.unit_cost ?? 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} đ</td>
+                  <td className="ui-num"><Money value={Number(row.value_delta ?? 0)} signed /></td>
                 </>}
                 <td><small>{row.created_by_name ?? "—"}<br />{formatTime(row.created_at)}</small></td>
               </tr>
             ))}</tbody>
           </table></div>
-        ) : <div className="fi-empty"><b>Không có biến động nào trong kỳ</b><p>Hãy đổi khoảng thời gian hoặc bộ lọc.</p></div>}
+        ) : <div className="ui-empty"><b>Không có biến động nào trong kỳ</b><p>Hãy đổi khoảng thời gian hoặc bộ lọc.</p></div>}
         <Pager page={page} pages={pages} total={Number(list.total)} unit="dòng" href={href} />
       </section>
     </main>

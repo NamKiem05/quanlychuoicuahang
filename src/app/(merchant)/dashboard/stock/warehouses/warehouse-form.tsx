@@ -15,16 +15,16 @@ export default function WarehouseForm({ id, name }: { id?: string; name?: string
   }, { error: null });
 
   return (
-    <form onSubmit={submitKeepingValues(action)} className="fi-card fi-form st-form">
+    <form onSubmit={submitKeepingValues(action)} className="sk-form">
       {id && <input type="hidden" name="id" value={id} />}
-      <div className="fi-fields">
-        <label className="fi-field is-wide"><span>Tên kho</span>
-          <input name="name" defaultValue={name} required minLength={2} maxLength={80} placeholder="Ví dụ: Quầy bếp, Kho lạnh, Quầy pha chế" autoComplete="off" /></label>
+      <div className="ui-form-grid sk-fields-3">
+        <label className="ui-field ui-span-full"><span>Tên kho</span>
+          <input className="ui-input" name="name" defaultValue={name} required minLength={2} maxLength={80} placeholder="Ví dụ: Quầy bếp, Kho lạnh, Quầy pha chế" autoComplete="off" /></label>
       </div>
-      {state.error && <p className="admin-error" role="alert">{state.error}</p>}
-      <div className="fi-form-actions">
-        <button type="submit" className="fi-button" disabled={pending}>{pending ? "Đang lưu…" : id ? "Lưu tên kho" : "Thêm kho"}</button>
-        <button type="button" className="fi-button is-ghost" onClick={() => dialog?.close()}>Hủy</button>
+      {state.error && <p className="ui-alert ui-alert-danger" role="alert">{state.error}</p>}
+      <div className="ui-form-actions sk-form-foot">
+        <button type="submit" className="ui-btn ui-btn-primary" disabled={pending}>{pending ? "Đang lưu…" : id ? "Lưu tên kho" : "Thêm kho"}</button>
+        <button type="button" className="ui-btn" onClick={() => dialog?.close()}>Hủy</button>
       </div>
     </form>
   );

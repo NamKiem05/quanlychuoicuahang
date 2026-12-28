@@ -48,19 +48,19 @@ export function PeriodFilter({ period, action, presets, hidden }: {
   const extra = hidden ? Object.entries(hidden).filter(([, value]) => value) : [];
   const link = (preset: PeriodPreset) => `${action}?${new URLSearchParams([["period", preset], ...extra]).toString()}`;
   return (
-    <section className="fi-period" aria-label="Khoảng thời gian">
-      <div className="fi-chips">
+    <section className="ui-period" aria-label="Khoảng thời gian">
+      <div className="ui-segmented">
         {shown.map((preset) => (
-          <Link key={preset} href={link(preset)} className="fi-chip" aria-current={period.preset === preset ? "true" : undefined}>{periodPresets[preset]}<LinkPending /></Link>
+          <Link key={preset} href={link(preset)} aria-current={period.preset === preset ? "true" : undefined}>{periodPresets[preset]}<LinkPending /></Link>
         ))}
       </div>
       {/* key: the date boxes are uncontrolled, so a chip must give them a new form to show its dates. */}
-      <form key={`${period.from}_${period.to}`} method="get" action={action} className="fi-range">
+      <form key={`${period.from}_${period.to}`} method="get" action={action} className="ui-period-range">
         <input type="hidden" name="period" value="custom" />
         {extra.map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
-        <label><span>Từ ngày</span><input type="date" name="from" defaultValue={period.from} max={period.today} required /></label>
-        <label><span>Đến ngày</span><input type="date" name="to" defaultValue={period.to} max={period.today} required /></label>
-        <button type="submit" className="fi-button is-ghost">Xem</button>
+        <label className="ui-field"><span>Từ ngày</span><input className="ui-input" type="date" name="from" defaultValue={period.from} max={period.today} required /></label>
+        <label className="ui-field"><span>Đến ngày</span><input className="ui-input" type="date" name="to" defaultValue={period.to} max={period.today} required /></label>
+        <button type="submit" className="ui-btn">Xem</button>
       </form>
     </section>
   );
@@ -84,10 +84,10 @@ export const ownerOnlyNotice = {
 export function Pager({ page, pages, total, unit, href }: { page: number; pages: number; total: number; unit: string; href: (page: number) => string }) {
   if (pages <= 1) return null;
   return (
-    <nav className="fi-pages" aria-label="Phân trang">
-      {page > 1 ? <Link href={href(page - 1)}>← Trước</Link> : <span aria-disabled="true">← Trước</span>}
-      <span>Trang {page} / {pages} · {total.toLocaleString("vi-VN")} {unit}</span>
-      {page < pages ? <Link href={href(page + 1)}>Sau →</Link> : <span aria-disabled="true">Sau →</span>}
+    <nav className="ui-pager" aria-label="Phân trang">
+      {page > 1 ? <Link className="ui-btn ui-btn-sm" href={href(page - 1)}>Trang trước</Link> : <span className="ui-btn ui-btn-sm" aria-disabled="true">Trang trước</span>}
+      <span>Trang {page}/{pages} · {total.toLocaleString("vi-VN")} {unit}</span>
+      {page < pages ? <Link className="ui-btn ui-btn-sm" href={href(page + 1)}>Trang sau</Link> : <span className="ui-btn ui-btn-sm" aria-disabled="true">Trang sau</span>}
     </nav>
   );
 }
@@ -95,5 +95,5 @@ export function Pager({ page, pages, total, unit, href }: { page: number; pages:
 /** Money with a sign colour only for losses (text stays in the text colours otherwise). */
 export function Money({ value, signed }: { value: number; signed?: boolean }) {
   const text = `${signed && value > 0 ? "+" : ""}${formatVnd(value)}`;
-  return <span className={value < 0 ? "fi-money is-loss" : "fi-money"}>{text}</span>;
+  return <span className={value < 0 ? "ui-money is-loss" : "ui-money"}>{text}</span>;
 }

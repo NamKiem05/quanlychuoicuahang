@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
 import { issueKinds, isIssueKind, type IssueKind } from "@/lib/inventory";
 import { submitKeepingValues } from "@/lib/submit-keeping-values";
 import LineEditor, { type IngredientOption } from "../line-editor";
@@ -31,50 +32,49 @@ export default function IssueForm({ requestKey, options, today, kind, warehouses
   const [warehouse, setWarehouse] = useState((warehouses.find((item) => item.is_default) ?? warehouses[0])?.id ?? "");
 
   return (
-    <form onSubmit={submitKeepingValues(action)} className="fi-card fi-form st-form st-sheet">
+    <form onSubmit={submitKeepingValues(action)} className="sk-form">
       <input type="hidden" name="request_key" value={requestKey} />
 
-      <fieldset className="st-form-section is-first">
+      <fieldset className="sk-section is-first">
         <legend>Thông tin phiếu</legend>
-        <div className="st-kinds" role="radiogroup" aria-label="Loại xuất">
+        <div className="sk-kinds" role="radiogroup" aria-label="Loại xuất">
           {(Object.keys(issueKinds) as IssueKind[]).map((value) => (
-            <label key={value} className="st-kind">
+            <label key={value} className="sk-kind">
               <input type="radio" name="kind" value={value} checked={chosen === value} onChange={() => setChosen(value)} required />
-              <span className="st-kind-body">
+              <span className="sk-kind-body">
                 <b>{issueKinds[value]}</b>
                 <small>{kindDetails[value].note}</small>
-                {kindDetails[value].loss && <span className="st-kind-tag">Tính là hao hụt</span>}
+                {kindDetails[value].loss && <span className="ui-badge ui-badge-danger">Tính là hao hụt</span>}
               </span>
             </label>
           ))}
         </div>
-        <div className="fi-fields st-fields-2 st-gap-top">
+        <div className="ui-form-grid sk-gap-top">
           <WarehouseField label="Xuất từ kho" warehouses={warehouses} value={warehouse} onChange={setWarehouse}
             hint="Tồn kho và giá vốn lấy theo kho này." />
-          <label className="fi-field"><span>Ngày xuất</span><input type="date" name="issued_on" defaultValue={today} max={today} required /></label>
-          <label className={several ? "fi-field is-wide" : "fi-field"}><span>Lý do</span>
-            <input name="reason" required minLength={3} maxLength={250} placeholder={kindDetails[chosen].example} /></label>
+          <label className="ui-field"><span>Ngày xuất</span><input className="ui-input" type="date" name="issued_on" defaultValue={today} max={today} required /></label>
+          <label className={several ? "ui-field ui-span-full" : "ui-field"}><span>Lý do</span>
+            <input className="ui-input" name="reason" required minLength={3} maxLength={250} placeholder={kindDetails[chosen].example} /></label>
         </div>
       </fieldset>
 
-      <fieldset className="st-form-section">
+      <fieldset className="sk-section">
         <legend>Nguyên liệu xuất</legend>
         <LineEditor options={options} withPrice={false} warehouseId={several ? warehouse : undefined} summary={({ lines, short }) => (
-          <dl className="st-totals">
+          <dl className="sk-totals">
             <div><dt>Số nguyên liệu xuất</dt><dd>{lines}</dd></div>
-            {short > 0 && <div><dt className="st-diff-minus">Vượt tồn kho</dt><dd className="st-diff-minus">{short} dòng</dd></div>}
-            <p className="fi-hint">Hàng xuất được tính theo giá vốn bình quân lúc xuất, lấy lô gần hết hạn trước.</p>
+            {short > 0 && <div><dt className="sk-diff-minus">Vượt tồn kho</dt><dd className="sk-diff-minus">{short} dòng</dd></div>}
+            <p className="ui-hint">Hàng xuất được tính theo giá vốn bình quân lúc xuất, lấy lô gần hết hạn trước.</p>
           </dl>
         )} />
       </fieldset>
 
-      {state.error && <p className="admin-error" role="alert">{state.error}</p>}
-      <div className="fi-form-actions st-sheet-actions">
-        <button type="submit" className="fi-button" disabled={pending}
-          onClick={(event) => { if (!window.confirm("Ghi phiếu xuất? Tồn kho bị trừ ngay, phiếu đã ghi không sửa hay xóa được.")) event.preventDefault(); }}>
-          {pending ? "Đang ghi…" : "Ghi phiếu xuất"}</button>
-        <button type="button" className="fi-button is-ghost" onClick={() => dialog?.close()}>Hủy</button>
-        <p className="fi-hint">Phiếu đã ghi không sửa hay xóa được.</p>
+      {state.error && <p className="ui-alert ui-alert-danger" role="alert">{state.error}</p>}
+      <div className="ui-form-actions sk-form-foot">
+        <ConfirmSubmit className="ui-btn ui-btn-primary" disabled={pending} confirmLabel="Ghi phiếu xuất"
+          message="Ghi phiếu xuất? Tồn kho bị trừ ngay, phiếu đã ghi không sửa hay xóa được.">{pending ? "Đang ghi…" : "Ghi phiếu xuất"}</ConfirmSubmit>
+        <button type="button" className="ui-btn" onClick={() => dialog?.close()}>Hủy</button>
+        <p className="ui-hint">Phiếu đã ghi không sửa hay xóa được.</p>
       </div>
     </form>
   );

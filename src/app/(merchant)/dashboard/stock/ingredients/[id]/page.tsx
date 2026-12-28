@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Toast from "@/components/ui/toast";
 import { formatQuantity, formatStock, ingredientImageBucket, isMovementKind, movementKinds } from "@/lib/inventory";
-import ConfirmButton from "../../../finance/confirm-button";
+import ConfirmButton from "@/components/ui/confirm-submit";
 import { requireStockPage, signedImages, stockErrorText, stockFailure, stockNotices, uuidPattern } from "../../stock-data";
 import { LevelBadge, Money, Qty, StockError, StockHeader, StockNotice, Thumb, formatDay, formatTime, stockMessages } from "../../stock-ui";
 import StockDialog from "../../stock-dialog";
@@ -46,7 +46,7 @@ export default async function IngredientPage({ params, searchParams }: { params:
   const purchase = { unit: item.purchase_unit, factor: item.purchase_factor === null ? null : Number(item.purchase_factor) };
 
   const actions = <>
-    <StockDialog trigger="Sửa" title="Sửa nguyên liệu" detailBase="/dashboard/stock/ingredients"
+    <StockDialog trigger="Sửa" triggerClassName="ui-btn" title="Sửa nguyên liệu" detailBase="/dashboard/stock/ingredients"
       description="Mọi thay đổi được ghi vào Lịch sử thay đổi của quán. Tồn kho không sửa ở đây: hãy dùng phiếu kiểm kê.">
       <IngredientForm key={savedKey} storeId={store.id} canSeeCost={item.can_see_cost} categories={(listResult.data as { categories?: string[] } | null)?.categories ?? []} initial={{
         id: item.id, code: item.code, name: item.name, category: item.category, baseUnit: item.base_unit, purchaseUnit: item.purchase_unit ?? "",
@@ -58,26 +58,26 @@ export default async function IngredientPage({ params, searchParams }: { params:
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="active" value={item.active ? "0" : "1"} />
       {item.active
-        ? <ConfirmButton className="fi-button is-ghost" message={`Ngừng dùng "${item.name}"? Nguyên liệu không hiện khi lập phiếu mới, lịch sử vẫn được giữ.`}>Ngừng dùng</ConfirmButton>
-        : <button type="submit" className="fi-button is-ghost">Dùng lại</button>}
+        ? <ConfirmButton className="ui-btn" message={`Ngừng dùng "${item.name}"? Nguyên liệu không hiện khi lập phiếu mới, lịch sử vẫn được giữ.`}>Ngừng dùng</ConfirmButton>
+        : <button type="submit" className="ui-btn">Dùng lại</button>}
     </form>
   </>;
 
   return (
-    <main className="admin-content fi-page">
+    <main className="admin-content sk-page">
       <StockHeader title={item.name} active="/dashboard/stock/ingredients" back={back} actions={actions}
         description={`${item.code}${item.category ? ` · ${item.category}` : ""}${item.active ? "" : " · Ngừng dùng"}`} />
       {notice && <Toast message={notice.text} variant={notice.tone} />}
 
-      <section className="fi-card" aria-label="Thông tin nguyên liệu">
-        <div className="st-photo st-summary">
+      <section className="ui-card" aria-label="Thông tin nguyên liệu">
+        <div className="sk-photo sk-summary">
           <Thumb url={images.get(item.image_path ?? "")} name={item.name} />
-          <div className="fi-stack">
+          <div className="sk-stack">
             <strong><Qty value={Number(item.qty)} unit={item.base_unit} /></strong>
-            {item.active ? <LevelBadge qty={Number(item.qty)} minStock={Number(item.min_stock)} /> : <span className="st-status is-cancelled">Ngừng dùng</span>}
+            {item.active ? <LevelBadge qty={Number(item.qty)} minStock={Number(item.min_stock)} /> : <span className="ui-badge">Ngừng dùng</span>}
           </div>
         </div>
-        <dl className="st-facts">
+        <dl className="sk-facts">
           <div><dt>Tồn kho</dt><dd>{formatStock(Number(item.qty), item.base_unit, purchase)}</dd></div>
           <div><dt>Tồn tối thiểu</dt><dd>{Number(item.min_stock) > 0 ? `${formatQuantity(item.min_stock)} ${item.base_unit}` : "Chưa đặt"}</dd></div>
           <div><dt>Đơn vị mua</dt><dd>{item.purchase_unit && item.purchase_factor ? `1 ${item.purchase_unit} = ${formatQuantity(item.purchase_factor)} ${item.base_unit}` : "Như đơn vị tồn"}</dd></div>
@@ -87,81 +87,81 @@ export default async function IngredientPage({ params, searchParams }: { params:
             <div><dt>Giá mua tham khảo</dt><dd>{item.reference_price === null ? "Chưa có" : <><Money value={Number(item.reference_price)} />/{item.purchase_unit ?? item.base_unit}</>}</dd></div>
           </>}
         </dl>
-        {item.note && <p className="fi-note st-gap-top">{item.note}</p>}
+        {item.note && <p className="sk-note sk-gap-top">{item.note}</p>}
       </section>
 
       {several && (
-        <section className="fi-card" aria-labelledby="st-by-warehouse">
-          <h2 className="fi-card-title" id="st-by-warehouse">Tồn theo kho</h2>
-          <div className="fi-table-wrap"><table className="fi-table">
-            <thead><tr><th>Kho</th><th className="is-num">Tồn kho</th>{item.can_see_cost && <><th className="is-num">Giá vốn bình quân</th><th className="is-num">Giá trị tồn</th></>}</tr></thead>
+        <section className="ui-card" aria-labelledby="sk-by-warehouse">
+          <div className="ui-card-head"><h2 id="sk-by-warehouse">Tồn theo kho</h2></div>
+          <div className="ui-table-wrap"><table className="ui-table">
+            <thead><tr><th>Kho</th><th className="ui-num">Tồn kho</th>{item.can_see_cost && <><th className="ui-num">Giá vốn bình quân</th><th className="ui-num">Giá trị tồn</th></>}</tr></thead>
             <tbody>{stockByWarehouse.map((row) => (
               <tr key={row.id}>
                 <td>{row.name}</td>
-                <td className="is-num"><Qty value={Number(row.qty)} unit={item.base_unit} /></td>
+                <td className="ui-num"><Qty value={Number(row.qty)} unit={item.base_unit} /></td>
                 {item.can_see_cost && <>
-                  <td className="is-num">{row.average_cost === null ? <small>—</small> : `${Number(row.average_cost).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} đ/${item.base_unit}`}</td>
-                  <td className="is-num"><Money value={Number(row.value ?? 0)} /></td>
+                  <td className="ui-num">{row.average_cost === null ? <small>—</small> : `${Number(row.average_cost).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} đ/${item.base_unit}`}</td>
+                  <td className="ui-num"><Money value={Number(row.value ?? 0)} /></td>
                 </>}
               </tr>
             ))}</tbody>
           </table></div>
-          <p className="fi-note">Mang hàng giữa các kho bằng <Link className="fi-link" href="/dashboard/stock/transfers?add=1">phiếu điều chuyển</Link>.</p>
+          <p className="sk-note">Mang hàng giữa các kho bằng <Link className="ui-link" href="/dashboard/stock/transfers?add=1">phiếu điều chuyển</Link>.</p>
         </section>
       )}
 
-      <section className="fi-card" aria-labelledby="st-lots">
-        <h2 className="fi-card-title" id="st-lots">Lô hàng còn tồn</h2>
+      <section className="ui-card" aria-labelledby="sk-lots">
+        <div className="ui-card-head"><h2 id="sk-lots">Lô hàng còn tồn</h2></div>
         {item.lots.length ? (
-          <div className="fi-table-wrap"><table className="fi-table">
-            <thead><tr><th>Ngày nhập</th><th>Hạn sử dụng</th>{several && <th>Kho</th>}<th>Nguồn</th><th className="is-num">Đã nhập</th><th className="is-num">Còn lại</th>{item.can_see_cost && <th className="is-num">Giá vốn / {item.base_unit}</th>}</tr></thead>
+          <div className="ui-table-wrap"><table className="ui-table">
+            <thead><tr><th>Ngày nhập</th><th>Hạn sử dụng</th>{several && <th>Kho</th>}<th>Nguồn</th><th className="ui-num">Đã nhập</th><th className="ui-num">Còn lại</th>{item.can_see_cost && <th className="ui-num">Giá vốn / {item.base_unit}</th>}</tr></thead>
             <tbody>{item.lots.map((lot, index) => (
               <tr key={index}>
                 <td>{formatDay(lot.received_on)}</td><td>{lot.expiry_date ? formatDay(lot.expiry_date) : <small>Không có</small>}</td>
                 {several && <td>{lot.warehouse ?? "—"}</td>}
                 <td>{lot.source === "receipt" ? "Phiếu nhập" : lot.source === "transfer" ? "Điều chuyển" : "Kiểm kê"}</td>
-                <td className="is-num"><Qty value={Number(lot.qty_received)} unit={item.base_unit} /></td>
-                <td className="is-num"><Qty value={Number(lot.qty_remaining)} unit={item.base_unit} /></td>
-                {item.can_see_cost && <td className="is-num">{Number(lot.unit_cost ?? 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} đ</td>}
+                <td className="ui-num"><Qty value={Number(lot.qty_received)} unit={item.base_unit} /></td>
+                <td className="ui-num"><Qty value={Number(lot.qty_remaining)} unit={item.base_unit} /></td>
+                {item.can_see_cost && <td className="ui-num">{Number(lot.unit_cost ?? 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} đ</td>}
               </tr>
             ))}</tbody>
           </table></div>
-        ) : <p className="fi-note">Không còn lô nào trong kho.</p>}
-        <p className="fi-note">Khi xuất kho, lô có hạn sử dụng gần nhất được dùng trước.</p>
+        ) : <p className="sk-note">Không còn lô nào trong kho.</p>}
+        <p className="sk-note">Khi xuất kho, lô có hạn sử dụng gần nhất được dùng trước.</p>
       </section>
 
-      <section className="fi-card" aria-labelledby="st-moves">
-        <h2 className="fi-card-title" id="st-moves">Nhập xuất gần đây</h2>
+      <section className="ui-card" aria-labelledby="sk-moves">
+        <div className="ui-card-head"><h2 id="sk-moves">Nhập xuất gần đây</h2></div>
         {item.movements.length ? (
-          <div className="fi-table-wrap"><table className="fi-table">
-            <thead><tr><th>Ngày</th><th>Loại</th><th>Chứng từ</th>{several && <th>Kho</th>}<th className="is-num">Thay đổi</th><th className="is-num">{several ? "Tồn kho đó sau" : "Tồn sau"}</th>{item.can_see_cost && <th className="is-num">Giá trị</th>}</tr></thead>
+          <div className="ui-table-wrap"><table className="ui-table">
+            <thead><tr><th>Ngày</th><th>Loại</th><th>Chứng từ</th>{several && <th>Kho</th>}<th className="ui-num">Thay đổi</th><th className="ui-num">{several ? "Tồn kho đó sau" : "Tồn sau"}</th>{item.can_see_cost && <th className="ui-num">Giá trị</th>}</tr></thead>
             <tbody>{item.movements.map((row) => (
               <tr key={row.id}>
-                <td className="is-nowrap">{formatDay(row.occurred_on)}<small>{formatTime(row.created_at)}</small></td>
-                <td><span className="fi-tag">{isMovementKind(row.kind) ? movementKinds[row.kind] : row.kind}</span></td>
+                <td className="sk-nowrap">{formatDay(row.occurred_on)}<small>{formatTime(row.created_at)}</small></td>
+                <td><span className="ui-badge">{isMovementKind(row.kind) ? movementKinds[row.kind] : row.kind}</span></td>
                 <td>{row.document ?? "—"}</td>
                 {several && <td>{row.warehouse ?? "—"}</td>}
-                <td className="is-num"><Qty value={Number(row.qty_delta)} unit={item.base_unit} signed /></td>
-                <td className="is-num"><Qty value={Number(row.qty_after)} unit={item.base_unit} /></td>
-                {item.can_see_cost && <td className="is-num"><Money value={Number(row.value_delta ?? 0)} signed /></td>}
+                <td className="ui-num"><Qty value={Number(row.qty_delta)} unit={item.base_unit} signed /></td>
+                <td className="ui-num"><Qty value={Number(row.qty_after)} unit={item.base_unit} /></td>
+                {item.can_see_cost && <td className="ui-num"><Money value={Number(row.value_delta ?? 0)} signed /></td>}
               </tr>
             ))}</tbody>
           </table></div>
-        ) : <p className="fi-note">Chưa có lần nhập, xuất hay kiểm kê nào.</p>}
-        <Link className="fi-link" href={`/dashboard/stock/history?ingredient=${id}`}>Xem toàn bộ lịch sử của nguyên liệu này →</Link>
+        ) : <p className="sk-note">Chưa có lần nhập, xuất hay kiểm kê nào.</p>}
+        <Link className="ui-link" href={`/dashboard/stock/history?ingredient=${id}`}>Xem toàn bộ lịch sử của nguyên liệu này</Link>
       </section>
 
       {item.can_see_cost && item.prices && (
-        <section className="fi-card" aria-labelledby="st-prices">
-          <h2 className="fi-card-title" id="st-prices">Lịch sử giá mua tham khảo</h2>
+        <section className="ui-card" aria-labelledby="sk-prices">
+          <div className="ui-card-head"><h2 id="sk-prices">Lịch sử giá mua tham khảo</h2></div>
           {item.prices.length ? (
-            <ul className="st-list">{item.prices.map((row, index) => (
+            <ul className="sk-list">{item.prices.map((row, index) => (
               <li key={index}>
-                <span>{row.old === null ? "Đặt giá" : <><Money value={Number(row.old)} /> → </>}{row.new === null ? "Bỏ giá" : <Money value={Number(row.new)} />}</span>
+                <span>{row.old === null ? "Đặt giá" : <>Từ <Money value={Number(row.old)} /> thành </>}{row.new === null ? "Bỏ giá" : <Money value={Number(row.new)} />}</span>
                 <small>{row.source === "receipt" ? "Theo phiếu nhập" : "Sửa tay"} · {row.by ?? "—"} · {formatTime(row.at)}</small>
               </li>
             ))}</ul>
-          ) : <p className="fi-note">Chưa có thay đổi giá nào.</p>}
+          ) : <p className="sk-note">Chưa có thay đổi giá nào.</p>}
         </section>
       )}
     </main>

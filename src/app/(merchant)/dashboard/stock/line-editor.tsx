@@ -24,7 +24,7 @@ const blank = (): Row => ({ key: nextKey++, ingredient_id: "", unit: "base", qua
  * Lines of a receipt (withPrice: unit price per chosen unit, expiry date) or of an issue (stock shown,
  * a warning when a line asks for more than there is). Sent as JSON in a hidden field `lines`; the
  * server checks every line again and the database decides. `summary` draws the totals beside
- * "+ Thêm dòng". An issue also shows what each ingredient keeps once the lines are taken out.
+ * "Thêm dòng". An issue also shows what each ingredient keeps once the lines are taken out.
  * With `warehouseId` the stock shown is that warehouse's (issues and transfers take from it), else the store's.
  */
 export default function LineEditor({ options, withPrice, initial, summary, warehouseId }: {
@@ -67,17 +67,17 @@ export default function LineEditor({ options, withPrice, initial, summary, wareh
   return (
     <div>
       <input type="hidden" name="lines" value={payload} />
-      <div className="fi-table-wrap"><table className={`st-lines${withPrice ? "" : " st-issue-lines"}`}>
+      <div className="ui-table-wrap"><table className={`ui-table sk-lines${withPrice ? "" : " sk-issue-lines"}`}>
         <thead><tr>
-          <th className="st-col-ingredient">Nguyên liệu</th><th className="st-col-qty">Số lượng</th><th className="st-col-unit">Đơn vị</th>
-          {withPrice && <><th className="st-col-price">Đơn giá</th><th className="st-col-date">Hạn sử dụng</th><th className="is-num">Thành tiền</th></>}
-          {!withPrice && <th className="is-num st-col-left">Còn lại sau xuất</th>}
-          <th><span className="fi-sr">Xóa dòng</span></th>
+          <th className="sk-col-ingredient">Nguyên liệu</th><th className="sk-col-qty">Số lượng</th><th className="sk-col-unit">Đơn vị</th>
+          {withPrice && <><th className="sk-col-price">Đơn giá</th><th className="sk-col-date">Hạn sử dụng</th><th className="ui-num">Thành tiền</th></>}
+          {!withPrice && <th className="ui-num sk-col-left">Còn lại sau xuất</th>}
+          <th><span className="sr-only">Xóa dòng</span></th>
         </tr></thead>
         <tbody>{computed.map(({ row, option, baseQuantity, amount, remaining, short, badQuantity }, index) => (
           <tr key={row.key}>
             <td>
-              <select aria-label={`Nguyên liệu dòng ${index + 1}`} value={row.ingredient_id} required={rows.length === 1 || Boolean(row.quantity)}
+              <select className="ui-select" aria-label={`Nguyên liệu dòng ${index + 1}`} value={row.ingredient_id} required={rows.length === 1 || Boolean(row.quantity)}
                 onChange={(event) => {
                   const chosen = byId.get(event.target.value);
                   const unit = chosen?.purchase_unit ? (withPrice ? "purchase" : row.unit) : "base";
@@ -92,24 +92,24 @@ export default function LineEditor({ options, withPrice, initial, summary, wareh
                 ))}
               </select>
               {option && <small>Tồn: {formatQuantity(stockOf(option))} {option.base_unit}</small>}
-              {short && <small className="st-diff-minus" role="alert">Vượt quá tồn kho hiện có.</small>}
+              {short && <small className="sk-diff-minus" role="alert">Vượt quá tồn kho hiện có.</small>}
             </td>
             <td data-label="Số lượng">
-              <input aria-label={`Số lượng dòng ${index + 1}`} inputMode="decimal" value={row.quantity} placeholder="0" aria-invalid={badQuantity || undefined}
+              <input className="ui-input" aria-label={`Số lượng dòng ${index + 1}`} inputMode="decimal" value={row.quantity} placeholder="0" aria-invalid={badQuantity || undefined}
                 onChange={(event) => update(row.key, { quantity: event.target.value })} />
               {option && row.unit === "purchase" && baseQuantity > 0 && <small>= {formatQuantity(baseQuantity)} {option.base_unit}</small>}
-              {badQuantity && <small className="st-diff-minus">Số không hợp lệ</small>}
+              {badQuantity && <small className="sk-diff-minus">Số không hợp lệ</small>}
             </td>
             <td data-label="Đơn vị">
-              <select aria-label={`Đơn vị dòng ${index + 1}`} value={row.unit} disabled={!option?.purchase_unit}
+              <select className="ui-select" aria-label={`Đơn vị dòng ${index + 1}`} value={row.unit} disabled={!option?.purchase_unit}
                 onChange={(event) => update(row.key, { unit: event.target.value === "purchase" ? "purchase" : "base" })}>
                 <option value="base">{option?.base_unit ?? "—"}</option>
                 {option?.purchase_unit && <option value="purchase">{option.purchase_unit}</option>}
               </select>
             </td>
             {withPrice && <>
-              <td>
-                <span className="fi-money-input is-compact">
+              <td data-label="Đơn giá">
+                <span className="ui-group" data-align="end">
                   <input aria-label={`Đơn giá dòng ${index + 1}`} inputMode="numeric" value={row.unit_price ?? ""} placeholder="0"
                     onChange={(event) => {
                       const digits = event.target.value.replace(/\D/g, "").slice(0, 11);
@@ -119,22 +119,22 @@ export default function LineEditor({ options, withPrice, initial, summary, wareh
                 </span>
                 {option && <small>/{row.unit === "purchase" ? option.purchase_unit : option.base_unit}</small>}
               </td>
-              <td><input type="date" aria-label={`Hạn sử dụng dòng ${index + 1}`} value={row.expiry_date ?? ""} onChange={(event) => update(row.key, { expiry_date: event.target.value })} /></td>
-              <td className="is-num">{formatVnd(amount)}</td>
+              <td data-label="Hạn sử dụng"><input className="ui-input" type="date" aria-label={`Hạn sử dụng dòng ${index + 1}`} value={row.expiry_date ?? ""} onChange={(event) => update(row.key, { expiry_date: event.target.value })} /></td>
+              <td className="ui-num" data-label="Thành tiền">{formatVnd(amount)}</td>
             </>}
-            {!withPrice && <td className="is-num" data-label="Còn lại sau xuất">{remaining === null ? <small>—</small>
-              : <span className={remaining < 0 ? "st-diff-minus" : undefined}>{formatQuantity(remaining)} {option?.base_unit}</span>}</td>}
-            <td>{rows.length > 1 && <button type="button" className="st-icon-button" aria-label={`Xóa dòng ${index + 1}`} title="Xóa dòng"
+            {!withPrice && <td className="ui-num" data-label="Còn lại sau xuất">{remaining === null ? <small>—</small>
+              : <span className={remaining < 0 ? "sk-diff-minus" : undefined}>{formatQuantity(remaining)} {option?.base_unit}</span>}</td>}
+            <td>{rows.length > 1 && <button type="button" className="ui-btn ui-btn-ghost ui-btn-icon" aria-label={`Xóa dòng ${index + 1}`} title="Xóa dòng"
               onClick={() => setRows((current) => current.filter((item) => item.key !== row.key))}><SidebarIcon name="trash" /></button>}</td>
           </tr>
         ))}</tbody>
       </table></div>
-      <div className="st-line-tools">
-        <button type="button" className="st-add-line" disabled={rows.length >= 200} onClick={() => setRows((current) => [...current, blank()])}>
+      <div className="sk-line-tools">
+        <button type="button" className="ui-btn" disabled={rows.length >= 200} onClick={() => setRows((current) => [...current, blank()])}>
           <SidebarIcon name="plus" />Thêm dòng</button>
         {summary?.(totals)}
       </div>
-      {!options.length && <p className="fi-warning">Chưa có nguyên liệu đang dùng nào. Hãy thêm nguyên liệu trước.</p>}
+      {!options.length && <p className="ui-alert ui-alert-warning">Chưa có nguyên liệu đang dùng nào. Hãy thêm nguyên liệu trước.</p>}
     </div>
   );
 }
