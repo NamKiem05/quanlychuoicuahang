@@ -3,8 +3,10 @@
    Conversation list on the left, thread on the right, composer at the bottom.
    ========================================================================== */
 
-/* The chat page drops the content padding so the app fills the screen (60px header). */
-.admin-platform-shell .admin-page-content:has(> .admin-messages-page) { padding: 0; }
+/* The chat page drops the content padding so the app fills the screen (60px header).
+   :not(…): Next keeps recently visited pages in the DOM with display: none (cacheComponents), and a hidden
+   chat page must not take the padding from the page on screen. */
+.admin-platform-shell .admin-page-content:has(> .admin-messages-page:not([style*="display: none"])) { padding: 0; }
 .admin-platform-shell .admin-messages-page { width: 100%; max-width: none; height: calc(100dvh - 60px); }
 
 .msg-app {

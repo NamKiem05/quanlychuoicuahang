@@ -1,10 +1,11 @@
 /* Theme Studio visual editor (admin only, scoped by .theme-editor-blue).
    Layout: one command bar, then rail | panel | canvas | inspector. */
-/* Full-screen editor: hide the platform sidebar and header; ← and ✕ lead back to the library. */
-.admin-platform-shell:has(.theme-editor-blue) > .admin-sidebar { display:none; }
-.admin-platform-shell:has(.theme-editor-blue) > .admin-workspace { flex:1; min-width:0; }
-.admin-platform-shell:has(.theme-editor-blue) > .admin-workspace > .gd-header { display:none; }
-.admin-platform-shell:has(.theme-editor-blue) > .admin-workspace > .admin-page-content { padding:0; }
+/* Full-screen editor: hide the platform sidebar and header; ← and ✕ lead back to the library.
+   :not(…): the editor stays in the DOM with display: none after leaving it (Next cacheComponents). */
+.admin-platform-shell:has(.theme-editor-blue:not([style*="display: none"])) > .admin-sidebar { display:none; }
+.admin-platform-shell:has(.theme-editor-blue:not([style*="display: none"])) > .admin-workspace { flex:1; min-width:0; }
+.admin-platform-shell:has(.theme-editor-blue:not([style*="display: none"])) > .admin-workspace > .gd-header { display:none; }
+.admin-platform-shell:has(.theme-editor-blue:not([style*="display: none"])) > .admin-workspace > .admin-page-content { padding:0; }
 
 .themes-page.theme-editor-blue {
   --theme-ink:#142646;

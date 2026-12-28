@@ -78,7 +78,8 @@
 }
 .growdesk-loading-contained .growdesk-loading-bar { display: none; }
 
-.admin-page-content:has(> .growdesk-loading-contained) {
+/* Only a visible loading screen: Next keeps recently visited pages in the DOM with display: none. */
+.admin-page-content:has(> .growdesk-loading-contained:not([style*="display: none"])) {
   min-height: calc(100dvh - 68px);
   display: grid;
   place-items: center;
@@ -112,7 +113,7 @@
 }
 
 @media (max-width: 760px) {
-  .admin-page-content:has(> .growdesk-loading-contained) {
+  .admin-page-content:has(> .growdesk-loading-contained:not([style*="display: none"])) {
     min-height: calc(100dvh - 130px);
   }
 }
