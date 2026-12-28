@@ -1,0 +1,79 @@
+/* Admin lists and record pages (stores, accounts, orders, business categories): what the shared
+   ui-* classes do not cover. The admin area is for computers, so there is no phone layout. */
+
+/* Search and filters above a table */
+.al-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ui-space-3); margin: var(--ui-space-4) 0; }
+.al-tools > .ui-field { flex: 0 1 180px; }
+.al-tools > .al-search { flex: 1 1 260px; max-width: 520px; }
+.al-tools-many > .ui-field { flex: 1 1 125px; }
+.al-tools-many > .al-search { flex: 1.6 1 210px; }
+.al-tools > .ui-link { line-height: var(--ui-control-height); font-size: var(--ui-font-sm); }
+
+/* A row menu opens over the table, so the table does not clip it. */
+.al-wrap:has(.row-menu) { overflow: visible; }
+.al-wrap td { overflow-wrap: break-word; }
+.al-wrap td.al-end { width: 1%; text-align: right; white-space: nowrap; }
+.al-wrap td.al-end > :is(form, button) + :is(form, button) { margin-left: var(--ui-space-1); }
+.al-wrap td.al-end > form { display: inline-block; margin: 0; }
+.al-wrap .al-nowrap { white-space: nowrap; }
+.al-wrap .ui-badge { margin: 1px 0; }
+.al-muted, .ui-page .al-wrap td.al-muted { color: var(--ui-muted); }
+.al-wrap td :is(a:not([class]), .al-store) { color: var(--ui-text); text-decoration: none; }
+.al-wrap td :is(a:not([class]), .al-store):hover { color: var(--ui-link); text-decoration: underline; text-underline-offset: 2px; }
+/* Store name in a list of something else: two lines at most, the whole name on hover */
+.al-store { display: -webkit-box; min-width: 116px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.al-clip { display: block; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Picture, name and one line under it */
+.al-who { display: flex; align-items: center; gap: var(--ui-space-3); min-width: 200px; }
+.al-who > div { min-width: 0; overflow-wrap: anywhere; }
+.al-wrap td.al-dishes { min-width: 110px; }
+.al-who a { font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.al-logo { display: grid; flex: none; place-items: center; box-sizing: border-box; width: 36px; height: 36px; overflow: hidden; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-subtle); color: var(--ui-text-2); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.al-logo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Record page: who it is, then two columns */
+.al-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.al-record { display: flex; align-items: center; gap: var(--ui-space-4); }
+.al-record > div { min-width: 0; }
+.al-record > .al-logo { width: 56px; height: 56px; font-size: var(--ui-font-xl); }
+.al-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); align-items: start; gap: var(--ui-space-4); }
+.al-columns > div { display: grid; gap: var(--ui-space-4); min-width: 0; }
+.al-columns > div > .ui-card { margin: 0; }
+.al-form { display: grid; gap: var(--ui-space-4); max-width: 640px; margin: 0; }
+.al-form-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.al-narrow { max-width: 720px; }
+
+/* Label and value */
+.al-fields { margin: 0; font-size: var(--ui-font-md); }
+.al-fields > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--ui-space-3); padding: 10px 0; border-top: 1px solid var(--ui-hair); }
+.al-fields > div:first-child { padding-top: 0; border-top: 0; }
+.al-fields > div:last-child { padding-bottom: 0; }
+.al-fields dt { color: var(--ui-muted); }
+.al-fields dd { margin: 0; color: var(--ui-text); overflow-wrap: anywhere; }
+
+/* Rows of a card: text on the left, badge or buttons on the right */
+.al-rows { margin: 0; padding: 0; list-style: none; font-size: var(--ui-font-md); }
+.al-rows > li { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); padding: 10px 0; border-top: 1px solid var(--ui-hair); }
+.al-rows > li:first-child { padding-top: 0; border-top: 0; }
+.al-rows > li:last-child { padding-bottom: 0; }
+.al-rows > li > div:first-child { min-width: 0; }
+.al-rows > li > div + div { display: flex; flex: none; align-items: center; gap: var(--ui-space-2); }
+.al-rows b { font-weight: var(--ui-weight-semibold); }
+.al-rows small { display: block; margin-top: 2px; color: var(--ui-muted); font-size: var(--ui-font-sm); line-height: 1.5; }
+.al-rows form { margin: 0; }
+.al-steps { display: grid; gap: 6px; margin: 0 0 var(--ui-space-3); padding-left: 20px; color: var(--ui-text); font-size: var(--ui-font-md); line-height: 1.5; list-style: decimal; }
+.al-sub { margin: var(--ui-space-5) 0 var(--ui-space-3); color: var(--ui-heading); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.al-check { display: flex; align-items: flex-start; gap: var(--ui-space-2); color: var(--ui-text); font-size: var(--ui-font-sm); line-height: 1.5; }
+.al-check > input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--ui-primary); }
+.al-copy { align-items: center; margin-top: var(--ui-space-3); }
+.al-copy > span { font-size: var(--ui-font-sm); }
+
+/* Form of a business category (dialog) */
+.ui-dialog-body.bc-form { gap: var(--ui-space-4); }
+.al-tools-first { margin-top: 0; }
+.al-avatar > .ui-avatar { width: 56px; height: 56px; font-size: var(--ui-font-xl); }
+.bc-module { display: flex; align-items: center; gap: var(--ui-space-2); margin: 0; white-space: nowrap; }
+
+/* Small laptop: tighter cells instead of a table wider than its card */
+@media (max-width: 1320px) { .ui-page .al-wrap :is(th, td) { padding-inline: var(--ui-space-2); } }

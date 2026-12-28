@@ -32,36 +32,34 @@ export default async function StoreStaff({ storeId }: { storeId: string }) {
   const pending = (invitations.data ?? []) as Invitation[];
   const staffCount = rows.filter((row) => row.role !== "owner").length;
 
-  return <section className="store-detail-card store-staff-card" aria-labelledby="store-staff-title">
-    <div className="store-detail-card-heading">
+  return <section className="ui-card" aria-labelledby="store-staff-title">
+    <div className="ui-card-head">
       <div><h2 id="store-staff-title">Nhân viên</h2><p>Chỉ xem. Thêm, đổi vai trò hoặc gỡ nhân viên do chủ quán làm trong trang quản lý quán.</p></div>
-      <span aria-hidden="true">☷</span>
+      {rows.length > 0 && <span>{rows.length - staffCount} chủ quán, {staffCount} nhân viên</span>}
     </div>
-    {members.error ? <p className="store-detail-muted" role="alert">Không tải được danh sách thành viên.</p> : <>
-      <p className="store-staff-summary">{rows.length ? `${rows.length - staffCount} chủ quán · ${staffCount} nhân viên` : "Chưa có thành viên."}</p>
-      {rows.length > 0 && <table className="store-staff-table">
-        <thead><tr><th scope="col">Tên</th><th scope="col">Vai trò</th><th scope="col">Email</th><th scope="col">Số điện thoại</th><th scope="col">Tham gia</th><th scope="col" aria-label="Tài khoản" /></tr></thead>
+    {members.error ? <p className="ui-alert ui-alert-danger" role="alert">Không tải được danh sách thành viên.</p> : rows.length === 0 ? <p className="ui-note">Chưa có thành viên.</p>
+      : <div className="ui-table-wrap al-wrap"><table className="ui-table">
+        <thead><tr><th scope="col">Tên</th><th scope="col">Vai trò</th><th scope="col">Email</th><th scope="col">Số điện thoại</th><th scope="col">Tham gia</th><th scope="col"><span className="sr-only">Tài khoản</span></th></tr></thead>
         <tbody>{rows.map((row) => {
           const profile = profileById.get(row.user_id);
           const user = userById.get(row.user_id);
           const name = profile?.display_name || user?.email?.split("@")[0] || "Chưa đặt tên";
           return <tr key={row.user_id}>
-            <td>{name}</td>
-            <td><span className={`store-staff-role${row.role === "owner" ? " is-owner" : ""}`}>{roleLabel(row.role, row.staff_role)}</span></td>
+            <td><b>{name}</b></td>
+            <td><span className={`ui-badge${row.role === "owner" ? " ui-badge-info" : ""}`}>{roleLabel(row.role, row.staff_role)}</span></td>
             <td>{user?.email ?? "—"}</td>
             <td>{profile?.phone || user?.phone || "—"}</td>
-            <td>{day(row.created_at)}</td>
-            <td><Link href={`/admin/accounts/${row.user_id}`}>Xem tài khoản</Link></td>
+            <td className="al-nowrap">{day(row.created_at)}</td>
+            <td className="al-end"><Link className="ui-link" href={`/admin/accounts/${row.user_id}`}>Xem tài khoản</Link></td>
           </tr>;
         })}</tbody>
-      </table>}
-    </>}
-    <h3 className="store-staff-subtitle">Lời mời đang chờ</h3>
-    {invitations.error ? <p className="store-detail-muted" role="alert">Không tải được lời mời.</p> : pending.length
-      ? <ul className="store-staff-invites">{pending.map((invite) => <li key={invite.id}>
-        <span>{invite.email}</span><span className="store-staff-role">{roleLabel("staff", invite.staff_role)}</span>
-        <small>Gửi {day(invite.created_at)} · hết hạn {day(invite.expires_at)}</small>
+      </table></div>}
+    <h3 className="al-sub">Lời mời đang chờ</h3>
+    {invitations.error ? <p className="ui-alert ui-alert-danger" role="alert">Không tải được lời mời.</p> : pending.length
+      ? <ul className="al-rows">{pending.map((invite) => <li key={invite.id}>
+        <div><b>{invite.email}</b><small>Gửi {day(invite.created_at)}, hết hạn {day(invite.expires_at)}</small></div>
+        <div><span className="ui-badge">{roleLabel("staff", invite.staff_role)}</span></div>
       </li>)}</ul>
-      : <p className="store-detail-muted">Không có lời mời nào đang chờ.</p>}
+      : <p className="ui-note">Không có lời mời nào đang chờ.</p>}
   </section>;
 }

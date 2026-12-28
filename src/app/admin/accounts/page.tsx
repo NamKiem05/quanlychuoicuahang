@@ -12,9 +12,10 @@ import { createClient } from "@/lib/supabase/server";
 import { myPlatformPermissions, requirePlatformPermission } from "@/lib/platform-account";
 import { hasPermission } from "@/lib/platform-permissions";
 import AccountActions from "./account-actions";
-import { accountRoleFilters, accountSorts, accountStatusFilters, accountsHref, parseAccountFilters, type AccountFilters, type AccountRoleFilter } from "./filters";
+import { accountRoleFilters, accountSorts, accountStatusFilters, accountsHref, parseAccountFilters, type AccountRoleFilter } from "./filters";
 import { accountMessages } from "./messages";
-import "./accounts.css";
+import Pager from "@/components/ui/pager";
+import "../admin-list.css";
 
 export const metadata: Metadata = { title: "Quản lý tài khoản | Quản trị" };
 
@@ -59,7 +60,7 @@ function lastSignIn(value: string | undefined) {
 }
 
 function errorPage(text: string) {
-  return <div className="admin-content accounts-overview"><h1 className="admin-page-title">Quản lý tài khoản</h1><p className="admin-error" role="alert">{text}</p></div>;
+  return <div className="admin-content ui-page"><header className="ui-page-head"><h1>Tài khoản</h1></header><p className="ui-alert ui-alert-danger" role="alert">{text}</p></div>;
 }
 
 /** Every Supabase Auth user. Staff accounts can only be told apart by their metadata, so a full scan is needed anyway. */
@@ -175,118 +176,84 @@ export default async function AdminAccountsPage({ searchParams }: PageProps<"/ad
   }
 
   const filtered = Boolean(filters.search || filters.status || filters.role);
-  const firstItem = totalResults ? (currentPage - 1) * pageSize + 1 : 0;
-  const lastItem = Math.min(currentPage * pageSize, totalResults);
   const count = (value: number) => value.toLocaleString("vi-VN");
-  const onlyFilter = (key: keyof AccountFilters, value: string) => !filters.search && (key === "status" ? filters.status === value && !filters.role : filters.role === value && !filters.status);
-  const statCards = [
-    { label: "Tổng tài khoản", value: count(stats.total), note: stats.recent ? `+${count(stats.recent)} trong 7 ngày qua` : "Không có tài khoản mới trong 7 ngày", icon: "accounts" as const, tone: "blue", href: accountsHref({ sort: filters.sort }), current: !filtered },
-    { label: "Chủ cửa hàng", value: storeRoles ? count(stats.owner) : "—", note: "Sở hữu ít nhất một cửa hàng", icon: "store" as const, tone: "green", href: accountsHref({ role: "owner", sort: filters.sort }), current: onlyFilter("role", "owner") },
-    { label: "Nhân viên cửa hàng", value: storeRoles ? count(stats.staff) : "—", note: "Được mời vào cửa hàng", icon: "kitchen" as const, tone: "purple", href: accountsHref({ role: "staff", sort: filters.sort }), current: onlyFilter("role", "staff") },
-    { label: "Người mua", value: storeRoles ? count(stats.buyer) : "—", note: "Chưa thuộc cửa hàng nào", icon: "bag" as const, tone: "orange", href: accountsHref({ role: "buyer", sort: filters.sort }), current: onlyFilter("role", "buyer") },
-    { label: "Đã khóa", value: count(stats.suspended), note: "Không thể đăng nhập", icon: "lock" as const, tone: "red", href: accountsHref({ status: "suspended", sort: filters.sort }), current: onlyFilter("status", "suspended") },
+  const roleTabs: { role: AccountRoleFilter | ""; label: string; total: number }[] = [
+    { role: "", label: "Tất cả", total: stats.total },
+    { role: "owner", label: accountRoleFilters.owner, total: stats.owner },
+    { role: "staff", label: accountRoleFilters.staff, total: stats.staff },
+    { role: "buyer", label: accountRoleFilters.buyer, total: stats.buyer },
   ];
+  const statusTotals = { active: stats.total - stats.suspended, suspended: stats.suspended, unverified: stats.unverified };
 
   return (
-    <div className="admin-content accounts-overview">
-      <header className="accounts-page-heading">
+    <div className="admin-content ui-page">
+      <header className="ui-page-head">
         <div>
-          <div className="dashboard-kicker">QUẢN LÝ KINH DOANH / TÀI KHOẢN</div>
-          <h1 className="admin-page-title">Quản lý tài khoản</h1>
-          <p className="dashboard-intro">Theo dõi người dùng, vai trò tại cửa hàng và quyền truy cập trên nền tảng.</p>
+          <h1>Tài khoản</h1>
+          <p className="ui-page-meta">Người dùng, vai trò tại cửa hàng và quyền truy cập. {stats.recent ? `${count(stats.recent)} tài khoản mới trong 7 ngày qua.` : "Không có tài khoản mới trong 7 ngày qua."}</p>
         </div>
-        <div className="accounts-heading-actions">
-          <Link className="accounts-secondary-button" href="/admin/admins">Quản trị viên <span>{count(adminRowsResult.data?.length ?? 0)}</span></Link>
-          {canManage && <Link className="accounts-create-button" href="/admin/accounts/new"><SidebarIcon name="plus" /> Tạo tài khoản chủ cửa hàng</Link>}
+        <div className="ui-page-actions">
+          <Link className="ui-btn" href="/admin/admins">Quản trị viên <span className="ui-count">{count(adminRowsResult.data?.length ?? 0)}</span></Link>
+          <a className="ui-btn" href="/admin/accounts/export" download title="Tất cả tài khoản, không theo bộ lọc"><SidebarIcon name="download" />Xuất CSV</a>
+          {canManage && <Link className="ui-btn ui-btn-primary" href="/admin/accounts/new"><SidebarIcon name="plus" />Tạo tài khoản chủ cửa hàng</Link>}
         </div>
       </header>
       <Toast message={message?.text} variant={message?.variant} />
-      {!storeRoles && <p className="admin-error" role="alert">Không tải được vai trò tại cửa hàng, nên số liệu và bộ lọc theo vai trò tạm thời không dùng được.</p>}
-
-      <section className="accounts-stats" aria-label="Thống kê tài khoản toàn hệ thống">
-        {statCards.map((card) => <Link className={`accounts-stat is-${card.tone}`} href={card.href} key={card.label} aria-current={card.current ? "true" : undefined}>
-          <span className="accounts-stat-icon" aria-hidden="true"><SidebarIcon name={card.icon} /></span>
-          <span className="accounts-stat-copy"><small>{card.label}</small><strong>{card.value}</strong><span>{card.note}</span></span>
-        </Link>)}
-      </section>
-
-      {stats.unverified > 0 && filters.status !== "unverified" && <div className="accounts-callout" role="note">
-        <span aria-hidden="true">!</span>
+      {!storeRoles && <p className="ui-alert ui-alert-danger" role="alert">Không tải được vai trò tại cửa hàng, nên số liệu và bộ lọc theo vai trò tạm thời không dùng được.</p>}
+      {stats.unverified > 0 && filters.status !== "unverified" && <div className="ui-alert ui-alert-warning" role="note">
         <p><b>{count(stats.unverified)} tài khoản chưa xác minh email.</b> Các tài khoản này có thể chưa đăng nhập được nếu hệ thống yêu cầu xác minh email.</p>
-        <Link href={accountsHref({ status: "unverified", sort: filters.sort })}>Xem danh sách →</Link>
+        <Link href={accountsHref({ status: "unverified", sort: filters.sort })}>Xem danh sách</Link>
       </div>}
 
-      <form className="accounts-filters" method="get" role="search">
-        <label className="accounts-search"><span>Tìm tài khoản</span>
-          <span className="accounts-search-field"><SidebarIcon name="search" /><input type="search" name="q" maxLength={80} defaultValue={filters.search} placeholder="Tên, email, số điện thoại hoặc mã tài khoản" /></span>
-        </label>
-        <label><span>Trạng thái</span><select name="status" defaultValue={filters.status}>
-          <option value="">Tất cả trạng thái</option>
-          {Object.entries(accountStatusFilters).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select></label>
-        <label><span>Vai trò</span><select name="role" defaultValue={roleFilter} disabled={!storeRoles}>
-          <option value="">Tất cả vai trò</option>
-          {Object.entries(accountRoleFilters).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select></label>
-        <label><span>Sắp xếp</span><select name="sort" defaultValue={filters.sort}>
-          {Object.entries(accountSorts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select></label>
-        <div className="accounts-filter-actions">
-          <button className="accounts-filter-submit" type="submit">Lọc</button>
-          {filtered && <Link href={accountsHref({ sort: filters.sort })}>Xóa bộ lọc</Link>}
-        </div>
-      </form>
+      <section className="ui-card" aria-label="Danh sách tài khoản">
+        {storeRoles && <nav className="ui-segmented" aria-label="Lọc theo vai trò">
+          {roleTabs.map((tab) => <Link key={tab.label} href={accountsHref({ ...filters, role: tab.role })} aria-current={roleFilter === tab.role ? "page" : undefined}>{tab.label} <span className="ui-count" title="Toàn hệ thống">{count(tab.total)}</span></Link>)}
+        </nav>}
+        <form className="al-tools" method="get" role="search">
+          {roleFilter && <input type="hidden" name="role" value={roleFilter} />}
+          <label className="ui-field al-search">Tìm tài khoản<input className="ui-input" type="search" name="q" maxLength={80} defaultValue={filters.search} placeholder="Tên, email, số điện thoại hoặc mã tài khoản" /></label>
+          <label className="ui-field">Trạng thái<select className="ui-select" name="status" defaultValue={filters.status}>
+            <option value="">Tất cả trạng thái</option>
+            {(Object.keys(accountStatusFilters) as (keyof typeof accountStatusFilters)[]).map((value) => <option key={value} value={value}>{accountStatusFilters[value]} ({count(statusTotals[value])})</option>)}
+          </select></label>
+          <label className="ui-field">Sắp xếp<select className="ui-select" name="sort" defaultValue={filters.sort}>
+            {Object.entries(accountSorts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select></label>
+          <button className="ui-btn" type="submit">Lọc</button>
+          {filtered && <Link className="ui-link" href={accountsHref({ sort: filters.sort })}>Xóa bộ lọc</Link>}
+        </form>
 
-      <section className="accounts-results" aria-labelledby="accounts-results-title">
-        <div className="accounts-results-heading">
-          <div><h2 id="accounts-results-title">Danh sách tài khoản</h2><p>Tài khoản quản trị viên được quản lý riêng và không hiển thị ở đây.</p></div>
-          <span>{count(totalResults)} {filtered ? "kết quả" : "tài khoản"}</span>
-          <a className="admin-csv-link" href="/admin/accounts/export" download title="Tất cả tài khoản, không theo bộ lọc">Xuất CSV <span aria-hidden="true">↓</span></a>
-        </div>
-        {users.length ? <>
-          <div className="accounts-row accounts-row-head" aria-hidden="true"><span>Người dùng</span><span>Số điện thoại</span><span>Vai trò</span><span>Cửa hàng</span><span>Xác minh</span><span>Hoạt động</span><span>Trạng thái</span><span /></div>
-          <ul className="accounts-rows">
-            {users.map((user) => {
-              const profile = profilesById.get(user.id);
-              const name = displayName(user, profile);
-              const userMemberships = memberships.filter((membership) => membership.user_id === user.id);
-              const suspended = isSuspended(user);
-              const roles = [...new Set(userMemberships.map((membership) => membership.role))];
-              const stores = [...new Map(userMemberships.flatMap((membership) => membership.stores ? [[membership.stores.id, membership.stores.name] as const] : [])).entries()];
-              const phone = profile?.phone || user.phone;
-              const signIn = lastSignIn(user.last_sign_in_at);
-              return (
-                <li className="accounts-row" key={user.id}>
-                  <div className="accounts-person">
-                    <AccountAvatar className={`accounts-avatar${suspended ? " is-suspended" : ""}`} initial={name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"} url={accountAvatarUrl(profile?.avatar_path, user.user_metadata)} />
-                    <div><Link href={`/admin/accounts/${user.id}`}>{name}</Link><span>{user.email || "Không có email"}</span></div>
-                  </div>
-                  <div className="accounts-phone">{phone ? <a href={`tel:${phone}`}>{phone}</a> : <span className="accounts-muted">Chưa cập nhật</span>}</div>
-                  <div className="accounts-roles">{roles.length ? roles.map((role) => <span className={`accounts-role is-${role}`} key={role}>{role === "owner" ? "Chủ cửa hàng" : "Nhân viên"}</span>) : <span className="accounts-role is-buyer">Người mua</span>}</div>
-                  <div className="accounts-stores">{stores.length ? <>{stores.slice(0, 2).map(([id, storeName]) => <Link href={`/admin/stores/${id}`} key={id}>{storeName}</Link>)}{stores.length > 2 && <small>+{stores.length - 2} cửa hàng khác</small>}</> : <span className="accounts-muted">—</span>}</div>
-                  <div>{!user.email ? <span className="accounts-verify is-none">Không có email</span> : user.email_confirmed_at ? <span className="accounts-verify is-ok">✓ Đã xác minh</span> : <span className="accounts-verify is-pending">Chưa xác minh</span>}</div>
-                  <div className="accounts-activity">{signIn ? <span title={`Đăng nhập lúc ${signIn.exact}`}>{signIn.relative}</span> : <span className="accounts-muted">Chưa đăng nhập</span>}<small>Tạo {dateFormat.format(new Date(user.created_at))}</small></div>
-                  <div><span className={`accounts-status ${suspended ? "is-suspended" : "is-active"}`}>{suspended ? "Đã khóa" : "Hoạt động"}</span></div>
-                  <AccountActions userId={user.id} name={name} email={user.email ?? null} suspended={suspended} filters={filters} page={currentPage} canManage={canManage} />
-                </li>
-              );
-            })}
-          </ul>
-        </> : <div className="accounts-empty">
-          <span aria-hidden="true"><SidebarIcon name="accounts" /></span>
+        {users.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+          <thead><tr><th scope="col">Người dùng</th><th scope="col">Số điện thoại</th><th scope="col">Vai trò</th><th scope="col">Cửa hàng</th><th scope="col">Đăng nhập</th><th scope="col">Trạng thái</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr></thead>
+          <tbody>{users.map((user) => {
+            const profile = profilesById.get(user.id);
+            const name = displayName(user, profile);
+            const userMemberships = memberships.filter((membership) => membership.user_id === user.id);
+            const suspended = isSuspended(user);
+            const roles = [...new Set(userMemberships.map((membership) => membership.role))];
+            const stores = [...new Map(userMemberships.flatMap((membership) => membership.stores ? [[membership.stores.id, membership.stores.name] as const] : [])).entries()];
+            const phone = profile?.phone || user.phone;
+            const signIn = lastSignIn(user.last_sign_in_at);
+            return <tr key={user.id}>
+              <td><div className="al-who">
+                <AccountAvatar className="ui-avatar" initial={name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"} url={accountAvatarUrl(profile?.avatar_path, user.user_metadata)} />
+                <div><Link href={`/admin/accounts/${user.id}`}>{name}</Link><small>{user.email || "Không có email"}</small></div>
+              </div></td>
+              <td className="al-nowrap">{phone ? <a href={`tel:${phone}`}>{phone}</a> : <span className="al-muted">Chưa cập nhật</span>}</td>
+              <td><div className="al-badges">{roles.length ? roles.map((role) => <span className={`ui-badge${role === "owner" ? " ui-badge-info" : ""}`} key={role}>{role === "owner" ? "Chủ cửa hàng" : "Nhân viên"}</span>) : <span className="ui-badge">Người mua</span>}</div></td>
+              <td>{stores.length ? <>{stores.slice(0, 2).map(([id, storeName]) => <Link className="al-store" key={id} href={`/admin/stores/${id}`} title={storeName}>{storeName}</Link>)}{stores.length > 2 && <small>và {stores.length - 2} cửa hàng khác</small>}</> : <span className="al-muted">—</span>}</td>
+              <td className="al-nowrap">{signIn ? <span title={`Đăng nhập lúc ${signIn.exact}`}>{signIn.relative}</span> : <span className="al-muted">Chưa đăng nhập</span>}<small>Tạo {dateFormat.format(new Date(user.created_at))}</small></td>
+              <td><div className="al-badges"><span className={`ui-badge ${suspended ? "ui-badge-danger" : "ui-badge-success"}`}>{suspended ? "Đã khóa" : "Hoạt động"}</span>{isUnverified(user) && <span className="ui-badge ui-badge-warning" title="Chưa xác minh email">Chưa xác minh</span>}</div></td>
+              <td className="al-end"><AccountActions userId={user.id} name={name} email={user.email ?? null} suspended={suspended} filters={filters} page={currentPage} canManage={canManage} /></td>
+            </tr>;
+          })}</tbody>
+        </table></div> : <div className="ui-empty">
           <b>{filtered ? "Không tìm thấy tài khoản phù hợp" : "Chưa có tài khoản nào"}</b>
           <p>{filtered ? "Thử từ khóa khác hoặc xóa bộ lọc." : "Tài khoản mới sẽ xuất hiện tại đây sau khi người dùng đăng ký."}</p>
-          {filtered && <Link href={accountsHref({ sort: filters.sort })}>Xóa bộ lọc</Link>}
         </div>}
-        {totalPages > 1 && <nav className="accounts-pagination" aria-label="Phân trang tài khoản">
-          <p>Hiển thị {count(firstItem)}–{count(lastItem)} trong {count(totalResults)} tài khoản</p>
-          <div>
-            {currentPage > 1 ? <Link href={accountsHref(filters, { page: currentPage - 1 })} rel="prev">← Trước</Link> : <span aria-disabled="true">← Trước</span>}
-            <span className="is-current" aria-current="page">{currentPage} / {totalPages}</span>
-            {currentPage < totalPages ? <Link href={accountsHref(filters, { page: currentPage + 1 })} rel="next">Tiếp →</Link> : <span aria-disabled="true">Tiếp →</span>}
-          </div>
-        </nav>}
+        <Pager page={currentPage} pages={totalPages} total={totalResults} unit="tài khoản" href={(page) => accountsHref(filters, { page })} />
       </section>
+      <p className="ui-note">{filtered && `${count(totalResults)} tài khoản khớp bộ lọc. `}Tài khoản quản trị viên được quản lý riêng và không hiển thị ở đây.</p>
     </div>
   );
 }

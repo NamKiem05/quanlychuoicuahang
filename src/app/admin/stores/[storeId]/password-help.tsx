@@ -30,19 +30,19 @@ export default function PasswordHelp({ email }: { email: string | null }) {
     window.setTimeout(() => setCopied(null), 2500);
   }
 
-  return <section className="store-detail-card store-password-help" id="dat-lai-mat-khau" aria-labelledby="password-help-title">
-    <div className="store-detail-card-heading"><div><h2 id="password-help-title">Đặt lại mật khẩu</h2><p>Hướng dẫn chủ quán tự lấy lại mật khẩu</p></div><span aria-hidden="true">⚿</span></div>
-    <ol>
+  return <section className="ui-card" id="dat-lai-mat-khau" aria-labelledby="password-help-title">
+    <div className="ui-card-head"><div><h2 id="password-help-title">Đặt lại mật khẩu</h2><p>Hướng dẫn chủ quán tự lấy lại mật khẩu</p></div></div>
+    <ol className="al-steps">
       <li>Chủ quán mở trang <b>Quên mật khẩu</b> trên máy của họ.</li>
       <li>Nhập email {email ? <b>{email}</b> : "đăng nhập"} và bấm gửi mã.</li>
       <li>Nhập mã {CODE_LENGTH} số trong email (hiệu lực {CODE_VALID_MINUTES} phút), rồi đặt mật khẩu mới.</li>
     </ol>
-    <p className="store-detail-muted">Admin không gửi mã hộ được: mã chỉ dùng được trên trình duyệt đã bấm gửi.</p>
-    <div className="store-password-help-actions">
-      <button type="button" onClick={() => void copy(() => steps(link()), "Đã sao chép hướng dẫn ✓")}>Sao chép hướng dẫn</button>
-      <button type="button" onClick={() => void copy(link, "Đã sao chép link ✓")}>Sao chép link</button>
-      {email && <button type="button" onClick={() => void copy(() => email, "Đã sao chép email ✓")}>Sao chép email</button>}
+    <p className="ui-note">Admin không gửi mã hộ được: mã chỉ dùng được trên trình duyệt đã bấm gửi.</p>
+    <div className="al-form-actions al-copy">
+      <button className="ui-btn ui-btn-sm" type="button" onClick={() => void copy(() => steps(link()), "Đã sao chép hướng dẫn")}>Sao chép hướng dẫn</button>
+      <button className="ui-btn ui-btn-sm" type="button" onClick={() => void copy(link, "Đã sao chép link")}>Sao chép link</button>
+      {email && <button className="ui-btn ui-btn-sm" type="button" onClick={() => void copy(() => email, "Đã sao chép email")}>Sao chép email</button>}
+      <span className="al-muted" role="status">{copied}</span>
     </div>
-    <p className="store-password-help-status" role="status">{copied}</p>
   </section>;
 }

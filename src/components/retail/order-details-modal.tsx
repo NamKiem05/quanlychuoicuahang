@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import "./order-details-modal.css";
 
 export default function OrderDetailsModal({
   orderCode,

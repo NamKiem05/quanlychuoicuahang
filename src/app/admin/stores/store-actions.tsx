@@ -1,53 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { useMenuPlacement } from "@/components/ui/use-menu-placement";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
+import RowMenu from "../row-menu";
 import { updateStoreStatus } from "../actions";
-import "./store-actions.css";
 
 /** canManage: stores.manage (edit, approve, pause, lock); canDelete: full admins only. */
 export default function StoreActions({ storeId, storeName, status, search, filterStatus, canManage, canDelete }: { storeId: string; storeName: string; status: string; search: string; filterStatus: string; canManage: boolean; canDelete: boolean }) {
-  const [open, setOpen] = useState(false);
-  const container = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  useMenuPlacement(open, trigger, menu);
+  // The store and where the server action returns to (this list, same filters).
+  const fields = <>
+    <input type="hidden" name="store_id" value={storeId} />
+    <input type="hidden" name="filter_q" value={search} />
+    <input type="hidden" name="filter_status" value={filterStatus} />
+  </>;
+  const [next, nextLabel] = status === "active" ? ["paused", "Tạm dừng"]
+    : ["active", status === "draft" ? "Duyệt cửa hàng" : status === "suspended" ? "Mở khóa" : "Kích hoạt"];
 
-  useEffect(() => {
-    if (!open) return;
-    function dismiss(event: PointerEvent) {
-      if (!container.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") { setOpen(false); trigger.current?.focus(); }
-    }
-    document.addEventListener("pointerdown", dismiss);
-    document.addEventListener("keydown", onKeyDown);
-    return () => { document.removeEventListener("pointerdown", dismiss); document.removeEventListener("keydown", onKeyDown); };
-  }, [open]);
-
-  function action(value: string, label: string, danger = false) {
-    return <form action={updateStoreStatus} key={value}>
-      <input type="hidden" name="store_id" value={storeId} />
-      <input type="hidden" name="filter_q" value={search} />
-      <input type="hidden" name="filter_status" value={filterStatus} />
-      <button type="submit" name="status" value={value} className={danger ? "store-action-danger" : undefined}>{label}</button>
-    </form>;
-  }
-
-  return <div className="store-actions" ref={container}>
-    <button ref={trigger} className="store-actions-trigger" type="button" aria-label={`Thao tác với ${storeName}`} aria-expanded={open} aria-controls={`store-actions-${storeId}`} onClick={() => setOpen((current) => !current)}>⋯</button>
-    {open && <div ref={menu} className="store-actions-menu" id={`store-actions-${storeId}`}>
-      <Link href={`/admin/stores/${storeId}`} onClick={() => setOpen(false)}>Xem chi tiết</Link>
-      {canManage && <>
-        <Link href={`/admin/stores/${storeId}/edit`} onClick={() => setOpen(false)}>Chỉnh sửa</Link>
-        {status !== "active" ? action("active", status === "draft" ? "Duyệt cửa hàng" : status === "suspended" ? "Mở khóa" : "Kích hoạt") : action("paused", "Tạm dừng")}
-        {status !== "suspended" && action("suspended", "Tạm khóa", true)}
-      </>}
-      {canDelete && <Link className="store-action-danger" href={`/admin/stores/${storeId}/delete`} onClick={() => setOpen(false)}>Xóa cửa hàng</Link>}
-      <Link href={`/admin/stores/${storeId}#dat-lai-mat-khau`} onClick={() => setOpen(false)}>Hướng dẫn đặt lại mật khẩu</Link>
-      <span className="store-action-unavailable" title="Chưa thiết lập quyền hỗ trợ và nhật ký truy cập">Đăng nhập hỗ trợ · Sắp có</span>
-    </div>}
-  </div>;
+  return <RowMenu label={`Thao tác với ${storeName}`}>
+    <Link href={`/admin/stores/${storeId}`}>Xem chi tiết</Link>
+    {canManage && <Link href={`/admin/stores/${storeId}/edit`}>Chỉnh sửa</Link>}
+    <Link href={`/admin/stores/${storeId}#dat-lai-mat-khau`}>Hướng dẫn đặt lại mật khẩu</Link>
+    {(canManage || canDelete) && <hr />}
+    {canManage && <form action={updateStoreStatus}>{fields}<button type="submit" name="status" value={next}>{nextLabel}</button></form>}
+    {canManage && status !== "suspended" && <form action={updateStoreStatus}>{fields}
+      <ConfirmSubmit name="status" value="suspended" className="is-danger" confirmLabel="Khóa cửa hàng" danger
+        message={`Tạm khóa cửa hàng "${storeName}"? Khách không xem được trang bán hàng cho đến khi cửa hàng được mở khóa.`}>Tạm khóa</ConfirmSubmit>
+    </form>}
+    {canDelete && <Link className="is-danger" href={`/admin/stores/${storeId}/delete`}>Xóa cửa hàng</Link>}
+  </RowMenu>;
 }

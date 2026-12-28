@@ -5,7 +5,8 @@ import { requirePlatformPermission } from "@/lib/platform-account";
 import { updateAdminStoreProfile } from "../../../actions";
 import { assignStoreCategory } from "../../category-actions";
 import { featureEnabled } from "@/lib/mvp-features";
-import "../store-detail.css";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import "../../../admin-list.css";
 
 export default async function EditStore({ params, searchParams }: { params: Promise<{ storeId: string }>; searchParams: Promise<{ message?: string }> }) {
   const { storeId } = await params;
@@ -13,21 +14,38 @@ export default async function EditStore({ params, searchParams }: { params: Prom
   const supabase = await createClient();
   await requirePlatformPermission(supabase, "stores.manage");
   const [{ data: store, error }, categories, query] = await Promise.all([supabase.from("stores").select("id, name, slug, phone, address, description, business_category_id").eq("id", storeId).maybeSingle(), (featureEnabled("retail") ? supabase.from("business_categories").select("id,name") : supabase.from("business_categories").select("id,name").eq("merchandise_mode", "food")).order("name"), searchParams]);
-  if (error) return <main className="admin-content"><p className="admin-error">Không tải được cửa hàng.</p><Link href="/admin/stores">← Danh sách cửa hàng</Link></main>;
+  if (error) return <main className="admin-content ui-page"><p className="ui-alert ui-alert-danger" role="alert">Không tải được cửa hàng.</p><Link className="ui-link" href="/admin/stores">Về danh sách cửa hàng</Link></main>;
   if (!store) notFound();
-  return <main className="admin-content store-detail"><Link className="store-detail-back" href={`/admin/stores/${store.id}`}>← Chi tiết cửa hàng</Link>
-    <section className="store-detail-card store-manage-card"><div className="store-detail-card-heading"><div><h1>Chỉnh sửa cửa hàng</h1><p>Cập nhật thông tin hiển thị cho khách hàng.</p></div></div>
-      {query.message && <p className={query.message === "category-updated" ? "store-category-success" : "admin-error"} role={query.message === "category-updated" ? "status" : "alert"}>{query.message === "category-updated" ? "Đã cập nhật ngành hàng." : query.message === "category-invalid" ? "Hãy chọn ngành hàng hợp lệ." : query.message === "category-failed" ? "Chưa cập nhật được ngành hàng. Kiểm tra migration 202611180041." : query.message === "invalid" ? "Thông tin chưa hợp lệ. Hãy kiểm tra các trường." : "Chưa lưu được thông tin cửa hàng."}</p>}
-      <form className="dashboard-form store-manage-form" action={updateAdminStoreProfile}>
+  const messages: Record<string, string> = {
+    "category-updated": "Đã cập nhật ngành hàng.",
+    "category-invalid": "Hãy chọn ngành hàng hợp lệ.",
+    "category-failed": "Chưa cập nhật được ngành hàng. Kiểm tra migration 202611180041.",
+    invalid: "Thông tin chưa hợp lệ. Hãy kiểm tra các trường.",
+  };
+  const saved = query.message === "category-updated";
+  return <main className="admin-content ui-page">
+    <Link className="ui-btn ui-btn-ghost ui-btn-sm ui-back" href={`/admin/stores/${store.id}`}><SidebarIcon name="arrowLeft" />{store.name}</Link>
+    <header className="ui-page-head"><div><h1>Chỉnh sửa cửa hàng</h1><p className="ui-page-meta">Cập nhật thông tin hiển thị cho khách hàng.</p></div></header>
+    {query.message && <p className={`ui-alert ${saved ? "ui-alert-success" : "ui-alert-danger"}`} role={saved ? "status" : "alert"}>{messages[query.message] ?? "Chưa lưu được thông tin cửa hàng."}</p>}
+    <section className="ui-card"><div className="ui-card-head"><div><h2>Thông tin cửa hàng</h2></div></div>
+      <form className="al-form" action={updateAdminStoreProfile}>
         <input type="hidden" name="store_id" value={store.id} />
-        <label>Tên cửa hàng<input name="name" defaultValue={store.name} required minLength={2} maxLength={120} /></label>
-        <label>Đường dẫn cửa hàng<input value={`/${store.slug}`} readOnly /><span className="dashboard-help">Đường dẫn không được thay đổi tại đây.</span></label>
-        <label>Số điện thoại<input type="tel" name="phone" defaultValue={store.phone ?? ""} maxLength={30} /></label>
-        <label>Địa chỉ<input name="address" defaultValue={store.address ?? ""} maxLength={255} /></label>
-        <label>Giới thiệu<textarea name="description" defaultValue={store.description ?? ""} maxLength={2000} rows={4} /></label>
-        <div className="store-manage-buttons"><button className="secondary-submit" type="submit">Lưu thay đổi</button><Link href={`/admin/stores/${store.id}`}>Hủy</Link></div>
+        <div className="ui-form-grid">
+          <label className="ui-field"><span className="ui-required">Tên cửa hàng</span><input className="ui-input" name="name" defaultValue={store.name} required minLength={2} maxLength={120} /></label>
+          <label className="ui-field">Số điện thoại<input className="ui-input" type="tel" name="phone" defaultValue={store.phone ?? ""} maxLength={30} /></label>
+          <label className="ui-field ui-span-full">Địa chỉ<input className="ui-input" name="address" defaultValue={store.address ?? ""} maxLength={255} /></label>
+          <label className="ui-field ui-span-full">Giới thiệu<textarea className="ui-textarea" name="description" defaultValue={store.description ?? ""} maxLength={2000} rows={4} /></label>
+        </div>
+        <p className="ui-note">Đường dẫn <b>/{store.slug}</b> không thay đổi được tại đây.</p>
+        <div className="al-form-actions"><button className="ui-btn ui-btn-primary" type="submit">Lưu thay đổi</button><Link className="ui-btn" href={`/admin/stores/${store.id}`}>Hủy</Link></div>
       </form>
     </section>
-    <section className="store-detail-card store-manage-card store-category-card"><div className="store-detail-card-heading"><div><h2>Ngành hàng</h2><p>Chọn ngành để cửa hàng hiển thị giao diện phù hợp. Các cấu hình module riêng vẫn được giữ.</p></div></div>{categories.error ? <p role="alert">Chưa tải được danh mục ngành hàng.</p> : <form className="dashboard-form store-manage-form" action={assignStoreCategory}><input type="hidden" name="store_id" value={store.id} /><label>Ngành hàng<select name="category_id" required defaultValue={store.business_category_id ?? ""}><option value="" disabled>Chọn ngành hàng</option>{categories.data?.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label><button className="secondary-submit" type="submit" disabled={!categories.data?.length}>Lưu ngành hàng</button></form>}</section>
+    <section className="ui-card"><div className="ui-card-head"><div><h2>Ngành hàng</h2><p>Chọn ngành để cửa hàng hiển thị giao diện phù hợp. Các cấu hình module riêng vẫn được giữ.</p></div></div>
+      {categories.error ? <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được danh mục ngành hàng.</p> : <form className="al-form" action={assignStoreCategory}>
+        <input type="hidden" name="store_id" value={store.id} />
+        <label className="ui-field"><span className="ui-required">Ngành hàng</span><select className="ui-select" name="category_id" required defaultValue={store.business_category_id ?? ""}><option value="" disabled>Chọn ngành hàng</option>{categories.data?.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+        <div className="al-form-actions"><button className="ui-btn" type="submit" disabled={!categories.data?.length}>Lưu ngành hàng</button></div>
+      </form>}
+    </section>
   </main>;
 }

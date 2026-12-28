@@ -1,0 +1,14 @@
+/* Row actions of the admin lists (row-menu.tsx). */
+.row-menu { position: relative; display: inline-block; }
+.row-menu > .ui-btn svg { width: 20px; height: 20px; stroke-width: 3; }
+.row-menu > .ui-btn[aria-expanded="true"] { background: var(--ui-segment); color: var(--ui-text); }
+.row-menu-list { position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; width: max-content; min-width: 200px; padding: 4px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card); background: var(--ui-surface); box-shadow: var(--ui-shadow-overlay); text-align: left; }
+.row-menu-list[hidden] { display: none; }
+.row-menu-list.is-up { top: auto; bottom: calc(100% + 4px); }
+.row-menu-list form { margin: 0; }
+.row-menu-list > :is(a, button), .row-menu-list > form > button { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 36px; padding: 0 var(--ui-space-3); border: 0; border-radius: var(--ui-radius-control); background: none; color: var(--ui-text); font: inherit; font-size: var(--ui-font-sm); font-weight: var(--ui-weight-medium); text-align: left; text-decoration: none; cursor: pointer; }
+.row-menu-list > :is(a, button):hover, .row-menu-list > form > button:hover { background: var(--ui-surface-2); }
+.row-menu-list :is(a, button):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: -2px; }
+.row-menu-list > .is-danger, .row-menu-list > form > .is-danger { color: var(--ui-danger); }
+.row-menu-list > .is-danger:hover, .row-menu-list > form > .is-danger:hover { background: var(--ui-danger-soft); }
+.row-menu-list > hr { margin: 4px 0; border: 0; border-top: 1px solid var(--ui-hair); }

@@ -2,11 +2,13 @@ import Link from "next/link";
 import { themeFamilies } from "@/lib/theme-studio";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
-import { saveBusinessCategory, deleteBusinessCategory } from "./actions";
+import { deleteBusinessCategory } from "./actions";
+import CategoryFormButton from "./category-form";
 import { setCategoryModule } from "./module-actions";
-import "./business-categories.css";
 import { merchandiseModeLabels, type MerchandiseMode } from "@/lib/merchandise-mode";
-import SidebarIcon from "@/components/ui/sidebar-icon";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
+import Pager from "@/components/ui/pager";
+import "../admin-list.css";
 import Toast from "@/components/ui/toast";
 
 export const metadata = { title: "Danh mục ngành hàng | Quản trị" };
@@ -23,17 +25,6 @@ const messages: Record<string, string> = {
   "module-failed": "Không cập nhật được module theo ngành hàng.",
 };
 
-function CategoryForm({ category }: { category?: Category }) {
-  return <form className="business-category-form" action={saveBusinessCategory}>
-    {category && <input type="hidden" name="id" value={category.id} />}
-    <label>Tên ngành hàng<input name="name" required minLength={2} maxLength={100} defaultValue={category?.name} placeholder="Ví dụ: Quán cà phê" /></label>
-    <label>Loại nghiệp vụ<select name="merchandise_mode" defaultValue={category?.merchandise_mode ?? "general"}><option value="general">Dùng chung</option><option value="food">Đồ ăn và thức uống (F&B)</option><option value="retail">Bán lẻ</option></select></label><label>Nhóm giao diện<select name="theme_family" defaultValue={category?.theme_family ?? "general"}>{Object.entries(themeFamilies).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label><p>Quyết định cách hiển thị biểu mẫu sản phẩm cho cửa hàng thuộc ngành này.</p>
-    <label>Mô tả<textarea name="description" rows={2} maxLength={500} defaultValue={category?.description ?? ""} placeholder="Mô tả ngắn về ngành hàng" /></label>
-    <p>Mã ngành hàng được tạo tự động từ tên và có thể thay đổi khi sửa tên.</p>
-    <button type="submit" className="business-primary">{category ? "Lưu thay đổi" : "Thêm ngành hàng"}</button>
-  </form>;
-}
-
 export default async function BusinessCategoriesPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; message?: string }> }) {
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
   await requirePlatformPermission(supabase, "content.manage");
@@ -47,24 +38,45 @@ export default async function BusinessCategoriesPage({ searchParams }: { searchP
   const [moduleResult, categoryModuleResult] = await Promise.all([supabase.from("platform_modules").select("code,name,default_enabled").order("name"), supabase.from("business_category_module_settings").select("category_id,module_code,enabled")]);
   const message = query.message ? messages[query.message] : undefined;
   function pageHref(next: number) { const params = new URLSearchParams({ page: String(next) }); if (search) params.set("q", search); return `/admin/business-categories?${params}`; }
-  return <main className="admin-content business-categories-page">
-    <header className="business-heading"><span className="business-heading-icon"><SidebarIcon name="overview" /></span><div><h1 className="admin-page-title">Danh mục ngành hàng</h1><p>Cấu hình loại nghiệp vụ và module mặc định cho các ngành hàng của GrowDesk.</p></div><a className="business-primary" href="#add-category">+ Thêm ngành hàng</a></header>
+  const moduleFailed = Boolean(moduleResult.error || categoryModuleResult.error);
+  return <main className="admin-content ui-page">
+    <header className="ui-page-head">
+      <div><h1>Danh mục ngành hàng</h1><p className="ui-page-meta">Loại nghiệp vụ và module mặc định cho các ngành hàng của GrowDesk.</p></div>
+      <div className="ui-page-actions"><CategoryFormButton families={themeFamilies} className="ui-btn ui-btn-primary" /></div>
+    </header>
     {message && <Toast message={message} variant={["created", "updated", "deleted", "module-updated"].includes(query.message ?? "") ? "success" : "error"} />}
-    {result.error && <p className="admin-error" role="alert">Không tải được danh mục. Cần chạy migration 202611180008_business_categories.sql và kiểm tra quyền quản trị.</p>}
-    <div className="business-workspace">
-    <section className="business-list" aria-labelledby="business-list-title">
-      <div className="business-list-heading"><h2 id="business-list-title">Danh sách ngành hàng</h2>{!result.error && <span>{(result.count ?? 0).toLocaleString("vi-VN")} {search ? "kết quả" : "ngành hàng"}</span>}</div>
-      <form className="business-search" method="get"><label><span className="sr-only">Tìm ngành hàng</span><SidebarIcon name="search" /><input type="search" name="q" maxLength={80} defaultValue={search} placeholder="Tên hoặc mã ngành hàng…" /></label><button type="submit">Tìm kiếm</button>{search && <Link href="/admin/business-categories">Xóa lọc</Link>}</form>
-      {result.error ? null : rows.length ? rows.map((category) => <article className="business-row" key={category.id}>
-        <div className="business-row-icon"><SidebarIcon name={category.merchandise_mode === "food" ? "menu" : category.merchandise_mode === "retail" ? "store" : "overview"} /></div><div className="business-row-content"><div className="business-row-title"><h3>{category.name}</h3><span className="business-mode" data-mode={category.merchandise_mode}>{merchandiseModeLabels[category.merchandise_mode] ?? "Dùng chung"}</span></div><div className="business-row-meta"><code>{category.slug}</code><time dateTime={category.created_at}>Ngày tạo {dateFormat.format(new Date(category.created_at))}</time></div>{category.description && <p>{category.description}</p>}
-          <details className="business-edit"><summary>Module theo ngành hàng</summary>{moduleResult.error || categoryModuleResult.error ? <p role="alert">Chưa tải được cấu hình module. Cần chạy migration 202611180037_category_modules.sql.</p> : moduleResult.data?.map((module) => { const selected = categoryModuleResult.data?.find((item) => item.category_id === category.id && item.module_code === module.code); const enabled = selected?.enabled ?? module.default_enabled; return <form className="category-module-form" action={setCategoryModule} key={module.code}><input type="hidden" name="category_id" value={category.id} /><input type="hidden" name="module" value={module.code} /><input type="hidden" name="enabled" value={String(!enabled)} /><span>{module.name} · {enabled ? "Đang bật" : "Đã tắt"}</span><button type="submit">{enabled ? "Tắt" : "Bật"}</button></form>; })}<p>Áp dụng cho các cửa hàng thuộc ngành này, trừ cửa hàng có cấu hình riêng.</p></details>
-          <details className="business-edit"><summary>Chỉnh sửa</summary><CategoryForm category={category} /></details>
-          <details className="business-delete"><summary>Xóa ngành hàng</summary><form action={deleteBusinessCategory}><input type="hidden" name="id" value={category.id} /><label><input type="checkbox" name="confirm_delete" value="yes" required /> Xác nhận xóa {category.name}</label><button type="submit">Xác nhận xóa</button></form></details>
-        </div>
-      </article>) : <div className="business-empty"><SidebarIcon name={search ? "search" : "overview"} /><b>{search ? "Không tìm thấy ngành hàng phù hợp" : "Chưa có ngành hàng"}</b>{search ? <Link href="/admin/business-categories">Xóa tìm kiếm</Link> : <a href="#add-category">Thêm ngành hàng đầu tiên</a>}</div>}
-      {!result.error && (page > 1 || start + pageSize < (result.count ?? 0)) && <nav className="business-pagination" aria-label="Phân trang ngành hàng">{page > 1 && <Link href={pageHref(page - 1)}>← Trang trước</Link>}<span>Trang {page}</span>{start + pageSize < (result.count ?? 0) && <Link href={pageHref(page + 1)}>Trang sau →</Link>}</nav>}
-    </section>
-    <section className="business-create" id="add-category" aria-labelledby="business-create-title"><h2 id="business-create-title">Thêm ngành hàng</h2><p>Chủ cửa hàng chọn ngành hàng này khi tạo cửa hàng.</p><CategoryForm /></section>
-    </div>
+    {result.error && <p className="ui-alert ui-alert-danger" role="alert">Không tải được danh mục. Cần chạy migration 202611180008_business_categories.sql và kiểm tra quyền quản trị.</p>}
+    {moduleFailed && <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được cấu hình module. Cần chạy migration 202611180037_category_modules.sql.</p>}
+    {!result.error && <section className="ui-card" aria-label="Danh sách ngành hàng">
+      <form className="al-tools al-tools-first" method="get" role="search">
+        <label className="ui-field al-search">Tìm ngành hàng<input className="ui-input" type="search" name="q" maxLength={80} defaultValue={search} placeholder="Tên hoặc mã ngành hàng" /></label>
+        <button className="ui-btn" type="submit">Tìm</button>
+        {search && <Link className="ui-link" href="/admin/business-categories">Xóa tìm kiếm</Link>}
+      </form>
+      {rows.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+        <thead><tr><th scope="col">Ngành hàng</th><th scope="col">Loại nghiệp vụ</th><th scope="col">Nhóm giao diện</th>{!moduleFailed && <th scope="col">Module mặc định</th>}<th scope="col">Ngày tạo</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr></thead>
+        <tbody>{rows.map((category) => <tr key={category.id}>
+          <td><b>{category.name}</b><small>{category.slug}</small>{category.description && <small>{category.description}</small>}</td>
+          <td>{merchandiseModeLabels[category.merchandise_mode] ?? "Dùng chung"}</td>
+          <td>{themeFamilies[category.theme_family] ?? "—"}</td>
+          {!moduleFailed && <td>{moduleResult.data?.map((module) => {
+            const enabled = categoryModuleResult.data?.find((item) => item.category_id === category.id && item.module_code === module.code)?.enabled ?? module.default_enabled;
+            return <form className="bc-module" action={setCategoryModule} key={module.code}>
+              <input type="hidden" name="category_id" value={category.id} /><input type="hidden" name="module" value={module.code} /><input type="hidden" name="enabled" value={String(!enabled)} />
+              <span>{module.name}</span><span className={`ui-badge${enabled ? " ui-badge-success" : ""}`}>{enabled ? "Đang bật" : "Đã tắt"}</span>
+              <button className="ui-link" type="submit" aria-label={`${enabled ? "Tắt" : "Bật"} ${module.name} cho ${category.name}`}>{enabled ? "Tắt" : "Bật"}</button>
+            </form>;
+          })}</td>}
+          <td className="al-nowrap">{dateFormat.format(new Date(category.created_at))}</td>
+          <td className="al-end">
+            <CategoryFormButton category={category} families={themeFamilies} className="ui-btn ui-btn-sm" />
+            <form action={deleteBusinessCategory}><input type="hidden" name="id" value={category.id} /><input type="hidden" name="confirm_delete" value="yes" />
+              <ConfirmSubmit className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-danger-quiet" danger label={`Xóa ${category.name}`} confirmLabel="Xóa ngành hàng" message={`Xóa ngành hàng "${category.name}"? Ngành đang được cửa hàng sử dụng sẽ không xóa được.`}>Xóa</ConfirmSubmit></form>
+          </td>
+        </tr>)}</tbody>
+      </table></div> : <div className="ui-empty"><b>{search ? "Không tìm thấy ngành hàng phù hợp" : "Chưa có ngành hàng"}</b><p>{search ? "Thử từ khóa khác hoặc xóa tìm kiếm." : "Thêm ngành hàng đầu tiên để chủ cửa hàng chọn khi tạo cửa hàng."}</p></div>}
+      <Pager page={page} pages={Math.max(page, Math.ceil((result.count ?? 0) / pageSize))} total={result.count ?? 0} unit="ngành hàng" href={pageHref} />
+    </section>}
+    <p className="ui-note">Module mặc định áp dụng cho các cửa hàng thuộc ngành này, trừ cửa hàng có cấu hình riêng.</p>
   </main>;
 }

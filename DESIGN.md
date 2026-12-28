@@ -203,7 +203,7 @@ Khu quản trị cửa hàng được dùng trên điện thoại nhiều hơn m
 - **Điện thoại:** thanh menu thành thanh nổi dưới đáy (Dashboard, Online, Món ăn, Tại bàn, Tài khoản) kèm ngăn kéo ☰; trang thành một cột, vùng bấm lớn.
 - **Máy tính:** ẩn được thanh menu bằng nút ☰; trang dùng hết chiều ngang vùng làm việc.
 
-Khu quản trị nền tảng chỉ dùng trên máy tính, trải hết chiều ngang. Khu này dùng chung phông Inter, menu, thanh trên và các lớp `.ui-*` với khu cửa hàng.
+Khu quản trị nền tảng chỉ dùng trên máy tính, trải hết chiều ngang. Khu này dùng chung phông Inter, menu, thanh trên và các lớp `.ui-*` với khu cửa hàng. Trang danh sách và trang hồ sơ dùng thêm `admin/admin-list.css` (tiền tố `al-`); thao tác của một dòng nằm trong `admin/row-menu.tsx`.
 
 **Creative North Star cho website cửa hàng: "The Shop's Own Menu" (Thực đơn của chính quán)**
 

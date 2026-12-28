@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
-import OrderPagination from "@/components/retail/order-pagination";
+import OrderBadge, { PaymentBadge } from "@/components/ui/order-badge";
+import Pager from "@/components/ui/pager";
 import OrderDetailsModal from "@/components/retail/order-details-modal";
+import "../admin-list.css";
 
 export const metadata: Metadata = { title: "Đơn hàng toàn nền tảng | Quản trị" };
 
@@ -37,6 +39,7 @@ const paymentStatusLabels: Record<string, string> = {
   paid: "Đã xác nhận thanh toán",
 };
 
+const timeFormat = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
 const formatPrice = (value: number) => `${Number(value).toLocaleString("vi-VN")}₫`;
 
 export default async function AdminOrdersPage({ searchParams }: PageProps<"/admin/orders">) {
@@ -98,123 +101,101 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
     : { data: [] };
   const storeById = new Map(storeRows.map((store) => [store.id, store]));
 
+  const filters = { q: search, store_id: validStoreId, status, payment_status: paymentStatus, fulfillment };
+  const filtered = Object.values(filters).some(Boolean);
+  const pageHref = (page: number) => `/admin/orders?${new URLSearchParams({ ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)), page: String(page) })}`;
+  const options = (labels: Record<string, string>) => Object.entries(labels).map(([key, label]) => <option value={key} key={key}>{label}</option>);
+
   return (
-    <main className="admin-content">
-      <div className="dashboard-kicker">GIÁM SÁT TOÀN NỀN TẢNG</div>
-      <h1 className="admin-page-title">Đơn hàng</h1>
-      <p className="dashboard-intro">Theo dõi đơn hàng và thanh toán của tất cả cửa hàng. Cửa hàng là nơi xử lý đơn.</p>
-      {(storesError || ordersError) && <p className="admin-error" role="alert">Chưa tải được dữ liệu đơn hàng. Hãy kiểm tra migration và quyền admin rồi tải lại trang.</p>}
+    <main className="admin-content ui-page">
+      <header className="ui-page-head"><div>
+        <h1>Đơn hàng</h1>
+        <p className="ui-page-meta">Theo dõi đơn hàng và thanh toán của tất cả cửa hàng. Cửa hàng là nơi xử lý đơn.</p>
+      </div></header>
+      {(storesError || ordersError) && <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được dữ liệu đơn hàng. Hãy kiểm tra migration và quyền admin rồi tải lại trang.</p>}
 
-      <form className="dashboard-form merchant-order-filters admin-order-filters" method="get">
-        <label>Tìm đơn<input type="search" name="q" maxLength={60} defaultValue={search} placeholder="Mã đơn, tên hoặc số điện thoại" /></label>
-        <label>Cửa hàng<select name="store_id" defaultValue={validStoreId}>
-          <option value="">Tất cả cửa hàng</option>
-          {storeRows.map((store) => <option key={store.id} value={store.id}>{store.name}</option>)}
-        </select></label>
-        <label>Trạng thái đơn<select name="status" defaultValue={status}>
-          <option value="">Tất cả</option>
-          {Object.entries(orderStatusLabels).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
-        </select></label>
-        <label>Thanh toán<select name="payment_status" defaultValue={paymentStatus}>
-          <option value="">Tất cả</option>
-          {Object.entries(paymentStatusLabels).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
-        </select></label>
-        <label>Hình thức nhận<select name="fulfillment" defaultValue={fulfillment}>
-          <option value="">Tất cả</option>
-          {Object.entries(fulfillmentLabels).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
-        </select></label>
-        <div className="merchant-order-filter-actions">
-          <button className="secondary-submit" type="submit">Lọc đơn</button>
-          {(search || validStoreId || status || paymentStatus || fulfillment) && <Link href="/admin/orders">Xóa bộ lọc</Link>}
-        </div>
-      </form>
+      <section className="ui-card" aria-label="Danh sách đơn hàng">
+        <form className="al-tools al-tools-first al-tools-many" method="get" role="search">
+          <label className="ui-field al-search">Tìm đơn<input className="ui-input" type="search" name="q" maxLength={60} defaultValue={search} placeholder="Mã đơn, tên hoặc số điện thoại" /></label>
+          <label className="ui-field">Cửa hàng<select className="ui-select" name="store_id" defaultValue={validStoreId}>
+            <option value="">Tất cả cửa hàng</option>
+            {storeRows.map((store) => <option key={store.id} value={store.id}>{store.name}</option>)}
+          </select></label>
+          <label className="ui-field">Trạng thái đơn<select className="ui-select" name="status" defaultValue={status}><option value="">Tất cả</option>{options(orderStatusLabels)}</select></label>
+          <label className="ui-field">Thanh toán<select className="ui-select" name="payment_status" defaultValue={paymentStatus}><option value="">Tất cả</option>{options(paymentStatusLabels)}</select></label>
+          <label className="ui-field">Hình thức nhận<select className="ui-select" name="fulfillment" defaultValue={fulfillment}><option value="">Tất cả</option>{options(fulfillmentLabels)}</select></label>
+          <button className="ui-btn" type="submit">Lọc đơn</button>
+          {filtered && <Link className="ui-link" href="/admin/orders">Xóa bộ lọc</Link>}
+        </form>
 
-      <section className="admin-store-list admin-order-results">
-        <div className="admin-list-heading">
-          <div><h2>Danh sách đơn hàng</h2><p>Theo dõi đơn và thanh toán của các cửa hàng</p></div>
-          <span>{totalOrders} đơn{totalOrders > pageSize ? " · sắp xếp mới nhất" : ""}</span>
-        </div>
-        <div className="admin-table-scroll">
-          <table className="admin-data-table">
-            <thead><tr><th>Mã đơn</th><th>Cửa hàng</th><th>Khách hàng</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thanh toán</th><th>Thời gian đặt</th><th>Chi tiết</th></tr></thead>
-            <tbody>
-              {orders?.map((order) => {
-                const store = storeById.get(order.store_id);
-                const orderItems = items?.filter((item) => item.order_id === order.id) ?? [];
-                const itemPreview = orderItems.slice(0, 2).map((item) => item.product_name_snapshot).join(", ");
-                const extraItemCount = Math.max(0, orderItems.length - 2);
-                const distanceLabel = order.delivery_distance_m == null
-                  ? ""
-                  : `${(Number(order.delivery_distance_m) / 1000).toFixed(1)} km`;
-                const cancellationPending = order.cancellation_request_status === "pending";
-                const createdAt = new Date(order.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
-                return (
-                  <tr key={order.id}>
-                    <td><b className="admin-order-code">{order.public_code}</b><small>#{order.id.slice(0, 8)}</small></td>
-                    <td><div className="admin-table-store"><b>{store?.name ?? "Cửa hàng không xác định"}</b>{store?.slug && <Link href={`/${store.slug}`} target="_blank">/{store.slug} ↗</Link>}</div></td>
-                    <td><div className="admin-table-customer"><b>{order.customer_name}</b>{order.customer_phone ? <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a> : order.fulfillment === "dine_in" && <small>Khách tại bàn</small>}</div></td>
-                    <td><div className="admin-table-products"><span>{itemPreview || "Không có thông tin món"}</span>{extraItemCount > 0 && <small>và {extraItemCount} món khác</small>}</div></td>
-                    <td><b className="admin-order-total">{formatPrice(Number(order.total_vnd))}</b></td>
-                    <td><span className={`status-badge status-${order.status}`}>{order.status === "ready" && order.fulfillment === "delivery" ? "Sẵn sàng giao" : orderStatusLabels[order.status] ?? order.status}</span>{cancellationPending && <small className="order-cancellation-flag">Khách yêu cầu hủy</small>}</td>
-                    <td><div className="admin-table-payment"><span>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</span><small className={order.payment_status === "paid" ? "is-paid" : "is-unpaid"}>{paymentStatusLabels[order.payment_status] ?? order.payment_status}</small></div></td>
-                    <td><time className="admin-order-time">{new Date(order.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time></td>
-                    <td>
-                      <OrderDetailsModal orderCode={order.public_code} subtitle={`${store?.name ?? "Cửa hàng không xác định"} · ${createdAt}`} variant="admin" openOnLoad={query.open_order === order.id}>
-                        <div className="order-modal-overview">
-                          <div><small>Cửa hàng</small><b>{store?.name ?? "Cửa hàng không xác định"}</b>{store?.slug && <Link href={`/${store.slug}`} target="_blank">/{store.slug} ↗</Link>}</div>
-                          <div><small>Khách hàng</small><b>{order.customer_name}</b>{order.customer_phone ? <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a> : order.fulfillment === "dine_in" && <span>Khách tại bàn</span>}</div>
-                          <div><small>Trạng thái đơn</small><span className={`status-badge status-${order.status}`}>{order.status === "ready" && order.fulfillment === "delivery" ? "Sẵn sàng giao" : orderStatusLabels[order.status] ?? order.status}</span></div>
-                          <div><small>Tổng tiền</small><b>{formatPrice(Number(order.total_vnd))}</b></div>
-                          <div><small>Thanh toán</small><b>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</b><span>{paymentStatusLabels[order.payment_status] ?? order.payment_status}</span></div>
-                          <div><small>Thời gian đặt</small><b>{createdAt}</b></div>
-                        </div>
-                        <section className="order-modal-section">
-                          <h3>Các món trong đơn</h3>
-                          <ul className="order-modal-item-list">{orderItems.map((item) => <li key={item.id}><span>{item.product_name_snapshot} × {item.quantity}</span><b>{formatPrice(Number(item.unit_price_snapshot_vnd) * item.quantity)}</b></li>)}</ul>
-                          <div className="order-modal-total"><span>Tổng thanh toán</span><b>{formatPrice(Number(order.total_vnd))}</b></div>
-                        </section>
-                        <section className="order-modal-section">
-                          <h3>Giao nhận và ghi chú</h3>
-                          <div className="order-modal-facts">
-                            <div><small>Hình thức nhận</small><b>{order.fulfillment === "delivery" ? "Giao tận nơi" : order.fulfillment === "dine_in" ? "Ăn tại bàn" : "Nhận tại cửa hàng"}</b></div>
-                            {order.fulfillment === "delivery" && <>
-                              <div><small>Địa chỉ giao hàng</small><b>{order.delivery_address || "Chưa có địa chỉ"}</b></div>
-                              <div><small>Khoảng cách · phí giao</small><b>{distanceLabel || "—"} · {formatPrice(Number(order.delivery_fee_vnd))}</b></div>
-                              {order.delivery_latitude != null && order.delivery_longitude != null && <a className="delivery-map-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${order.delivery_latitude},${order.delivery_longitude}`)}`} target="_blank" rel="noreferrer">Mở vị trí giao trên bản đồ ↗</a>}
-                            </>}
-                            {order.payment_reference && <div><small>Nội dung chuyển khoản</small><b>{order.payment_reference}</b></div>}
-                            {order.customer_note && <div><small>Ghi chú khách hàng</small><b>{order.customer_note}</b></div>}
-                            {Number(order.discount_vnd) > 0 && <div><small>Khuyến mãi</small><b>{order.promotion_code} · giảm {formatPrice(Number(order.discount_vnd))}</b></div>}
-                          </div>
-                        </section>
-                        <section className="order-modal-section">
-                          <h3>Theo dõi và ghi chú</h3>
-                          {cancellationPending ? <div className="order-modal-cancellation">
-                            <small>Khách yêu cầu hủy{order.cancellation_requested_at ? ` · ${new Date(order.cancellation_requested_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}` : ""}</small>
-                            <b>{order.cancellation_request_reason || "Khách không ghi lý do."}</b>
-                            {order.payment_method === "bank_transfer" && <p>Yêu cầu hủy đang chờ cửa hàng xem xét. Admin chỉ theo dõi; cửa hàng xử lý hủy và hoàn tiền nếu cần.</p>}
-                            {order.payment_method !== "bank_transfer" && <p>Yêu cầu hủy đang chờ cửa hàng xem xét. Admin chỉ theo dõi trạng thái đơn.</p>}
-                          </div> : order.cancellation_request_status === "declined"
-                            ? <div className="order-modal-note">Yêu cầu hủy gần nhất đã bị cửa hàng từ chối.</div>
-                            : <p className="order-modal-note">Chế độ chỉ xem: cửa hàng cập nhật trạng thái đơn và xác nhận thanh toán.</p>}
-                        </section>
-                      </OrderDetailsModal>
-                    </td>
-                  </tr>
-                );
-              })}
-              {!orders?.length && <tr><td className="admin-table-empty" colSpan={9}>Không có đơn hàng khớp với bộ lọc.</td></tr>}
-            </tbody>
-          </table>
-        </div>
+        {orders?.length ? <div className="ui-table-wrap al-wrap"><table className="ui-table">
+          <thead><tr><th scope="col">Mã đơn</th><th scope="col">Cửa hàng</th><th scope="col">Khách hàng</th><th scope="col">Món</th><th scope="col" className="ui-num">Tổng tiền</th><th scope="col">Trạng thái</th><th scope="col">Thanh toán</th><th scope="col"><span className="sr-only">Chi tiết</span></th></tr></thead>
+          <tbody>{orders.map((order) => {
+            const store = storeById.get(order.store_id);
+            const storeName = store?.name ?? "Cửa hàng không xác định";
+            const orderItems = items?.filter((item) => item.order_id === order.id) ?? [];
+            const itemPreview = orderItems.slice(0, 2).map((item) => item.product_name_snapshot).join(", ");
+            const extraItemCount = Math.max(0, orderItems.length - 2);
+            const distanceLabel = order.delivery_distance_m == null ? "" : `${(Number(order.delivery_distance_m) / 1000).toFixed(1)} km`;
+            const cancellationPending = order.cancellation_request_status === "pending";
+            const createdAt = timeFormat.format(new Date(order.created_at));
+            const statusBadge = <OrderBadge status={order.status}>{order.status === "ready" && order.fulfillment === "delivery" ? "Sẵn sàng giao" : orderStatusLabels[order.status] ?? order.status}</OrderBadge>;
+            const paymentMethod = paymentMethodLabels[order.payment_method] ?? order.payment_method;
+            const customerContact = order.customer_phone ? <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a> : order.fulfillment === "dine_in" ? "Khách tại bàn" : null;
+            return <tr key={order.id}>
+              <td className="al-nowrap"><b>{order.public_code}</b><small><time dateTime={order.created_at}>{createdAt}</time></small></td>
+              <td><Link className="al-store" href={`/admin/stores/${order.store_id}`} title={storeName}>{storeName}</Link>{store?.slug && <small>/{store.slug}</small>}</td>
+              <td><b>{order.customer_name}</b>{customerContact && <small>{customerContact}</small>}</td>
+              <td className="al-dishes">{itemPreview || "Không có thông tin món"}{extraItemCount > 0 && <small>và {extraItemCount} món khác</small>}</td>
+              <td className="ui-num"><b>{formatPrice(Number(order.total_vnd))}</b></td>
+              <td>{statusBadge}{cancellationPending && <small>Khách yêu cầu hủy</small>}</td>
+              <td><PaymentBadge status={order.payment_status} /><small>{paymentMethod}</small></td>
+              <td className="al-end">
+                <OrderDetailsModal orderCode={order.public_code} subtitle={`${storeName}, ${createdAt}`} variant="admin" triggerClassName="ui-btn ui-btn-sm" triggerLabel="Chi tiết" openOnLoad={query.open_order === order.id}>
+                  <div className="order-modal-overview">
+                    <div><small>Cửa hàng</small><b>{storeName}</b>{store?.slug && <Link href={`/${store.slug}`} target="_blank">Xem trang cửa hàng</Link>}</div>
+                    <div><small>Khách hàng</small><b>{order.customer_name}</b>{order.customer_phone ? customerContact : customerContact && <span>{customerContact}</span>}</div>
+                    <div><small>Trạng thái đơn</small>{statusBadge}</div>
+                    <div><small>Tổng tiền</small><b>{formatPrice(Number(order.total_vnd))}</b></div>
+                    <div><small>Thanh toán</small><b>{paymentMethod}</b><span>{paymentStatusLabels[order.payment_status] ?? order.payment_status}</span></div>
+                    <div><small>Thời gian đặt</small><b>{createdAt}</b></div>
+                  </div>
+                  <section className="order-modal-section">
+                    <h3>Các món trong đơn</h3>
+                    <ul className="order-modal-item-list">{orderItems.map((item) => <li key={item.id}><span>{item.product_name_snapshot} × {item.quantity}</span><b>{formatPrice(Number(item.unit_price_snapshot_vnd) * item.quantity)}</b></li>)}</ul>
+                    <div className="order-modal-total"><span>Tổng thanh toán</span><b>{formatPrice(Number(order.total_vnd))}</b></div>
+                  </section>
+                  <section className="order-modal-section">
+                    <h3>Giao nhận và ghi chú</h3>
+                    <div className="order-modal-facts">
+                      <div><small>Hình thức nhận</small><b>{fulfillmentLabels[order.fulfillment] ?? order.fulfillment}</b></div>
+                      {order.fulfillment === "delivery" && <>
+                        <div><small>Địa chỉ giao hàng</small><b>{order.delivery_address || "Chưa có địa chỉ"}</b></div>
+                        <div><small>Khoảng cách</small><b>{distanceLabel || "—"}</b></div>
+                        <div><small>Phí giao</small><b>{formatPrice(Number(order.delivery_fee_vnd))}</b></div>
+                        {order.delivery_latitude != null && order.delivery_longitude != null && <a className="delivery-map-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${order.delivery_latitude},${order.delivery_longitude}`)}`} target="_blank" rel="noreferrer">Mở vị trí giao trên bản đồ</a>}
+                      </>}
+                      {order.payment_reference && <div><small>Nội dung chuyển khoản</small><b>{order.payment_reference}</b></div>}
+                      {order.customer_note && <div><small>Ghi chú khách hàng</small><b>{order.customer_note}</b></div>}
+                      {Number(order.discount_vnd) > 0 && <div><small>Khuyến mãi</small><b>{order.promotion_code}, giảm {formatPrice(Number(order.discount_vnd))}</b></div>}
+                    </div>
+                  </section>
+                  <section className="order-modal-section">
+                    {cancellationPending ? <div className="ui-alert ui-alert-warning"><div>
+                      <b>Khách yêu cầu hủy{order.cancellation_requested_at ? ` lúc ${timeFormat.format(new Date(order.cancellation_requested_at))}` : ""}</b>
+                      <div>Lý do: {order.cancellation_request_reason || "khách không ghi."}</div>
+                      <div>{order.payment_method === "bank_transfer" ? "Yêu cầu hủy đang chờ cửa hàng xem xét. Admin chỉ theo dõi; cửa hàng xử lý hủy và hoàn tiền nếu cần." : "Yêu cầu hủy đang chờ cửa hàng xem xét. Admin chỉ theo dõi trạng thái đơn."}</div>
+                    </div></div> : order.cancellation_request_status === "declined"
+                      ? <p className="order-modal-note">Yêu cầu hủy gần nhất đã bị cửa hàng từ chối.</p>
+                      : <p className="order-modal-note">Chế độ chỉ xem: cửa hàng cập nhật trạng thái đơn và xác nhận thanh toán.</p>}
+                  </section>
+                </OrderDetailsModal>
+              </td>
+            </tr>;
+          })}</tbody>
+        </table></div> : !ordersError && <div className="ui-empty"><b>{filtered ? "Không có đơn hàng khớp với bộ lọc" : "Chưa có đơn hàng nào"}</b><p>{filtered ? "Thử điều kiện khác hoặc xóa bộ lọc." : "Đơn của mọi cửa hàng sẽ hiện ở đây."}</p></div>}
+        <Pager page={currentPage} pages={totalPages} total={totalOrders} unit="đơn" href={pageHref} />
       </section>
-      <OrderPagination
-        basePath="/admin/orders"
-        currentPage={currentPage}
-        pageSize={pageSize}
-        totalItems={totalOrders}
-        query={{ q: search, store_id: validStoreId, status, payment_status: paymentStatus, fulfillment }}
-      />
     </main>
   );
 }

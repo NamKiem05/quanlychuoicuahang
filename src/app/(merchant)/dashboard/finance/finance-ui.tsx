@@ -3,6 +3,7 @@ import LinkPending from "@/components/ui/link-pending";
 import type { ReactNode } from "react";
 import { formatVnd, periodPresets, periodQuery, type Period, type PeriodPreset } from "@/lib/finance";
 import TabsNav from "@/components/ui/tabs-nav";
+export { default as Pager } from "@/components/ui/pager";
 import PageGuideButton from "../page-guide";
 import "./finance.css";
 
@@ -74,17 +75,6 @@ export const ownerOnlyNotice = {
   text: "Doanh thu, giá vốn, chi phí và lợi nhuận là thông tin riêng của chủ quán. Hãy liên hệ chủ quán nếu bạn cần số liệu.",
 };
 
-/** Previous / next page links. */
-export function Pager({ page, pages, total, unit, href }: { page: number; pages: number; total: number; unit: string; href: (page: number) => string }) {
-  if (pages <= 1) return null;
-  return (
-    <nav className="ui-pager" aria-label="Phân trang">
-      {page > 1 ? <Link className="ui-btn ui-btn-sm" href={href(page - 1)}>Trang trước</Link> : <span className="ui-btn ui-btn-sm" aria-disabled="true">Trang trước</span>}
-      <span>Trang {page}/{pages} · {total.toLocaleString("vi-VN")} {unit}</span>
-      {page < pages ? <Link className="ui-btn ui-btn-sm" href={href(page + 1)}>Trang sau</Link> : <span className="ui-btn ui-btn-sm" aria-disabled="true">Trang sau</span>}
-    </nav>
-  );
-}
 
 /** Money with a sign colour only for losses (text stays in the text colours otherwise). */
 export function Money({ value, signed }: { value: number; signed?: boolean }) {
