@@ -40,6 +40,7 @@ export const periodPresets = {
   this_month: "Tháng này",
   last_month: "Tháng trước",
   this_year: "Năm nay",
+  "12m": "12 tháng qua",
   custom: "Tùy chỉnh",
 } as const;
 export type PeriodPreset = keyof typeof periodPresets;
@@ -92,6 +93,12 @@ export function readPeriod(query: { period?: unknown; from?: unknown; to?: unkno
     case "last_month": {
       to = addDays(`${month}-01`, -1);
       from = `${to.slice(0, 7)}-01`;
+      break;
+    }
+    case "12m": { // This month and the 11 before it, so every month but the current one is whole.
+      const start = new Date(`${month}-01T00:00:00Z`);
+      start.setUTCMonth(start.getUTCMonth() - 11);
+      from = start.toISOString().slice(0, 10);
       break;
     }
     case "this_year": from = `${today.slice(0, 4)}-01-01`; break;

@@ -1,6 +1,6 @@
 .overview-revenue-card {
   /* Chart roles; both sets pass the dataviz palette check: the admin's two columns (CVD dE 28.6)
-     and the store's three lines, all pairs (CVD dE 10.0, normal dE 27.9). */
+     and the store's three, all pairs (CVD dE 10.0, normal dE 27.9). */
   --rev-series-1: #216cdb; --rev-series-2: #f47230; --rev-cost: #1fa866; --rev-expenses: #c42b36; --rev-surface: #fff; --rev-grid: #edf1f6; --rev-baseline: #c9d4e2; --rev-text-2: #52637b;
   margin: 16px 0;
   padding: clamp(14px, 2vw, 24px);
@@ -47,9 +47,8 @@
 .overview-revenue-summary strong { font-size: clamp(20px, 2.5vw, 30px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .overview-revenue-chartTitle { margin: 0 0 10px; font-size: 14px; font-weight: 650; }
 .overview-revenue-chartTitle span { color: #52637b; font-weight: 400; }
-/* Revenue chart: area (store, one series) or stacked columns (admin: new/renewals + upgrades).
-   Marks: 2px line, 10px markers with a 2px surface ring, 4px rounded column ends, 2px gap between
-   stacked segments, recessive grid. Hover/focus: a full-height column shows the guide and tooltip. */
+/* Columns: grouped (store: revenue, cost, expenses) or stacked (admin: new/renewals + upgrades). 4px rounded
+   ends, 2px gap inside a group, recessive grid. Hover/focus on a full-height column shows its tooltip. */
 .overview-revenue-chart {
   display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; }
 .overview-revenue-scroll { overflow-x: auto; padding-top: 30px; }
@@ -59,33 +58,23 @@
 .overview-revenue-line { display: block; width: 100%; height: 100%; overflow: visible; }
 .overview-revenue-line line { stroke: var(--rev-grid); stroke-width: 1; }
 .overview-revenue-line line[data-baseline] { stroke: var(--rev-baseline); }
-.overview-revenue-line polyline { fill: none; stroke: var(--rev-series-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.overview-revenue-line polyline[data-series="cost"] { stroke: var(--rev-cost); }
-.overview-revenue-line polyline[data-series="expenses"] { stroke: var(--rev-expenses); }
-.overview-revenue-marker[data-series="cost"], :is(.overview-revenue-swatch, .overview-revenue-tooltip-row i)[data-series="cost"] { background: var(--rev-cost); }
-.overview-revenue-marker[data-series="expenses"], :is(.overview-revenue-swatch, .overview-revenue-tooltip-row i)[data-series="expenses"] { background: var(--rev-expenses); }
+.overview-revenue-group { position: absolute; bottom: 8%; left: 50%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; width: 74%; height: 84%; transform: translateX(-50%); }
+.overview-revenue-group > span { flex: 1 1 0; min-width: 0; max-width: 28px; border-radius: 4px 4px 0 0; transform-origin: bottom; transition: opacity .15s; }
+.overview-revenue-group > [data-series="base"] { background: var(--rev-series-1); }
+:is(.overview-revenue-group > span, .overview-revenue-swatch, .overview-revenue-tooltip-row i)[data-series="cost"] { background: var(--rev-cost); }
+:is(.overview-revenue-group > span, .overview-revenue-swatch, .overview-revenue-tooltip-row i)[data-series="expenses"] { background: var(--rev-expenses); }
 
 .overview-revenue-column { position: absolute; top: 0; bottom: 0; z-index: 1; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.overview-revenue-column:is(:hover, :focus-visible) { z-index: 2; } /* its tooltip stays above the next columns */
 .overview-revenue-column:focus-visible { outline: 2px solid var(--rev-series-1); outline-offset: -2px; border-radius: 6px; }
-.overview-revenue-guide { position: absolute; top: 4%; bottom: 8%; left: 50%; width: 0; border-left: 1px dashed #9fb3cc; opacity: 0; transition: opacity .12s; }
-.overview-revenue-chart[data-kind="area"] .overview-revenue-column:is(:hover, :focus-visible) .overview-revenue-guide { opacity: 1; }
-.overview-revenue-marker { position: absolute; top: var(--point-y); left: 50%; width: 10px; height: 10px; border-radius: 50%; background: var(--rev-series-1);
-  box-shadow: 0 0 0 2px var(--rev-surface); transform: translate(-50%, -50%); transition: transform .12s; }
-.overview-revenue-chart[data-dense] .overview-revenue-marker { opacity: 0; }
-.overview-revenue-column:is(:hover, :focus-visible) .overview-revenue-marker { opacity: 1; transform: translate(-50%, -50%) scale(1.35); }
 
 .overview-revenue-bar { position: absolute; bottom: 8%; left: 50%; display: flex; flex-direction: column; gap: 2px; width: min(58%, 40px);
   overflow: hidden; border-radius: 4px 4px 0 0; transform: translateX(-50%); transform-origin: bottom; transition: opacity .15s; }
 .overview-revenue-bar > span { min-height: 2px; }
 .overview-revenue-bar > [data-series="base"], .overview-revenue-swatch[data-series="base"], .overview-revenue-tooltip-row i[data-series="base"] { background: var(--rev-series-1); }
 .overview-revenue-bar > [data-series="upgrade"], .overview-revenue-swatch[data-series="upgrade"], .overview-revenue-tooltip-row i[data-series="upgrade"] { background: var(--rev-series-2); }
-.overview-revenue-plot:has(.overview-revenue-column:is(:hover, :focus-visible)) .overview-revenue-column:not(:hover, :focus-visible) .overview-revenue-bar { opacity: .45; }
+.overview-revenue-plot:has(.overview-revenue-column:is(:hover, :focus-visible)) .overview-revenue-column:not(:hover, :focus-visible) :is(.overview-revenue-bar, .overview-revenue-group > span) { opacity: .45; }
 
-.overview-revenue-peak { position: absolute; z-index: 0; padding: 2px 7px; border-radius: 6px; background: var(--rev-surface); color: #17243a; font-size: 11.5px; font-weight: 700;
-  font-variant-numeric: tabular-nums; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); pointer-events: none; box-shadow: var(--ui-shadow-sm); }
-.overview-revenue-plot:has(.overview-revenue-column:is(:hover, :focus-visible)) .overview-revenue-peak { opacity: 0; }
-.overview-revenue-peak[data-edge="start"] { transform: translate(-12px, calc(-100% - 10px)); }
-.overview-revenue-peak[data-edge="end"] { transform: translate(calc(-100% + 12px), calc(-100% - 10px)); }
 
 .overview-revenue-tooltip { position: absolute; top: var(--point-y); left: 50%; z-index: 3; display: none; gap: 4px; min-width: 150px; padding: 8px 11px;
   border-radius: 6px; background: #17243a; color: #fff; font-size: 12px; text-align: left; white-space: nowrap; box-shadow: var(--ui-shadow-overlay);
@@ -100,6 +89,17 @@
 .overview-revenue-column[data-edge="start"] .overview-revenue-tooltip { left: 0; transform: translate(0, calc(-100% - 14px)); }
 .overview-revenue-column[data-edge="end"] .overview-revenue-tooltip { right: 0; left: auto; transform: translate(0, calc(-100% - 14px)); }
 .overview-revenue-column[data-edge][data-tooltip-below="true"] .overview-revenue-tooltip { transform: translate(0, 14px); }
+
+/* Store columns: on wide screens the tooltip opens beside the group, so it never covers the hovered columns. */
+@media (min-width: 1181px) {
+  .overview-revenue-chart[data-grouped] .overview-revenue-column .overview-revenue-tooltip { right: auto; left: calc(100% - 4px); transform: translateY(-100%); }
+  .overview-revenue-chart[data-grouped] .overview-revenue-column[data-side="left"] .overview-revenue-tooltip { right: calc(100% - 4px); left: auto; }
+  .overview-revenue-chart[data-grouped] .overview-revenue-column[data-tooltip-below="true"] .overview-revenue-tooltip { transform: none; }
+}
+/* A chart wider than the screen starts at its latest columns: a right-to-left scroller opens at its right end. */
+.overview-revenue-scroll:has(> [data-grouped]) { direction: rtl; }
+.overview-revenue-scroll > [data-grouped] { direction: ltr; }
+[data-grouped] > .overview-revenue-axis { position: sticky; left: 0; z-index: 2; background: var(--rev-surface); }
 
 .overview-revenue-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 4px; padding: 0; color: #2c3d55; font-size: 12.5px; list-style: none; }
 .overview-revenue-legend li { display: inline-flex; align-items: center; gap: 6px; }
@@ -128,17 +128,26 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .overview-revenue-line polyline { animation: overview-revenue-draw 900ms ease-out both; }
-  .overview-revenue-area { animation: overview-revenue-fade 900ms ease-out both; }
-  .overview-revenue-marker, .overview-revenue-peak { animation: overview-revenue-fade 300ms 500ms ease-out both; }
+  .overview-revenue-group > span { animation: overview-revenue-rise 600ms cubic-bezier(.2, .7, .2, 1) both; }
   .overview-revenue-column .overview-revenue-bar { animation: overview-revenue-grow 600ms cubic-bezier(.2, .7, .2, 1) both; animation-delay: inherit; }
   .overview-revenue-column { animation: none; }
 }
-@keyframes overview-revenue-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes overview-revenue-fade { from { opacity: 0; } }
+@keyframes overview-revenue-rise { from { transform: scaleY(0); } }
 @keyframes overview-revenue-grow { from { transform: translateX(-50%) scaleY(0); } }
 .overview-revenue-periods { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
 .overview-revenue-periods a { padding: 7px 12px; border: 1px solid #dce5f1; border-radius: 7px; color: #526782; font-size: 12px; }
 .overview-revenue-periods a[aria-current] { border-color: #216cdb; background: #eaf2ff; color: #1859bd; font-weight: 700; }
 
 .overview-revenue-periods a { position: relative; }
+
+.overview-revenue-none { display: grid; place-items: center; flex: 1; min-height: 220px; margin: 0; padding: 16px; border: 1px dashed var(--rev-baseline); border-radius: 8px; color: var(--rev-text-2); font-size: 14px; text-align: center; }
+
+/* "Tùy chỉnh": the page's from-to form, opened under the period chips. */
+.overview-revenue-periods { position: relative; }
+.overview-revenue-custom > summary { padding: 7px 12px; border: 1px solid #dce5f1; border-radius: 7px; color: #526782; font-size: 12px; cursor: pointer; list-style: none; }
+.overview-revenue-custom > summary::-webkit-details-marker { display: none; }
+.overview-revenue-custom > summary::after { content: "▾"; margin-left: 5px; }
+.overview-revenue-custom > summary[data-current] { border-color: #216cdb; background: #eaf2ff; color: #1859bd; font-weight: 700; }
+.overview-revenue-custom > summary:focus-visible { outline: 2px solid var(--rev-series-1); outline-offset: 2px; }
+.overview-revenue-custom > div { position: absolute; top: calc(100% + 6px); left: 0; z-index: 5; max-width: 100%; padding: 12px; border: 1px solid var(--rev-baseline); border-radius: 8px; background: var(--rev-surface); box-shadow: var(--ui-shadow-overlay); }
+.overview-revenue-custom .mo-range { flex-wrap: wrap; }

@@ -68,7 +68,7 @@ function ExpenseDialog({ triggerId, trigger, triggerClassName, title, descriptio
 export default function AddExpenseButton({ storeId, today, openAtStart }: { storeId: string; today: string; openAtStart?: boolean }) {
   return <ExpenseDialog triggerId={addTriggerId} trigger="+ Thêm khoản chi" triggerClassName="fi-button" title="Thêm khoản chi"
     description="Khoản chi được trừ vào lợi nhuận ròng của ngày phát sinh." done="Đã thêm khoản chi." storeId={storeId} openAtStart={openAtStart}
-    initial={{ id: null, title: "", amount: null, category: "ingredients", spentOn: today, note: "", receiptPath: null, receiptUrl: null }} />;
+    initial={{ id: null, title: "", amount: null, category: "", spentOn: today, note: "", receiptPath: null, receiptUrl: null }} />;
 }
 
 /** "Sửa" on a row of the list. */

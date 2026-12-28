@@ -42,6 +42,7 @@ export default function ExpenseForm({ storeId, initial, onDone, onCancel }: {
   storeId: string; initial: ExpenseInitial; onDone?: () => void; onCancel?: () => void;
 }) {
   const inDialog = Boolean(onDone);
+  const [category, setCategory] = useState(initial.category);
   const [receipt, setReceipt] = useState({ path: initial.receiptPath, url: initial.receiptUrl, uploaded: false });
   // A failed save removes the file uploaded for it (server side): the saved receipt is shown again and
   // the chosen file is uploaded anew on the next try.
@@ -113,10 +114,16 @@ export default function ExpenseForm({ storeId, initial, onDone, onCancel }: {
           <input name="title" defaultValue={initial.title} autoFocus={inDialog} required minLength={2} maxLength={120} placeholder="Ví dụ: Tiền điện tháng 12" /></label>
         <label className="fi-field"><span>Số tiền</span><MoneyInput name="amount" defaultValue={initial.amount} required /></label>
         <label className="fi-field"><span>Danh mục</span>
-          <select name="category" defaultValue={initial.category} required>
+          <select name="category" value={category} onChange={(event) => setCategory(event.target.value)} required aria-describedby={category === "ingredients" ? "expense-ingredients-note" : undefined}>
+            <option value="" disabled>Chọn danh mục</option>
             {Object.entries(expenseCategories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select></label>
         <label className="fi-field"><span>Ngày phát sinh</span><input type="date" name="spent_on" defaultValue={initial.spentOn} required /></label>
+        {category === "ingredients" && (
+          <p className="fi-double-note is-wide" id="expense-ingredients-note" role="status">
+            <b>Tránh trừ hai lần.</b> Món đã có công thức thì tiền nguyên liệu đã nằm trong giá vốn. Chỉ ghi ở đây nguyên liệu chưa có trong công thức món nào.
+          </p>
+        )}
         <label className="fi-field is-wide"><span>Ghi chú <small>(không bắt buộc)</small></span>
           <textarea name="note" defaultValue={initial.note} maxLength={500} rows={3} placeholder="Nhà cung cấp, số hóa đơn, kỳ thanh toán…" /></label>
 

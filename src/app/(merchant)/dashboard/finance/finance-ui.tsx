@@ -44,7 +44,7 @@ export function FinanceHeader({ title, description, active, period, actions }: {
 export function PeriodFilter({ period, action, presets, hidden }: {
   period: Period; action: string; presets?: readonly PeriodPreset[]; hidden?: Record<string, string>;
 }) {
-  const shown = (presets ?? (Object.keys(periodPresets) as PeriodPreset[])).filter((preset) => preset !== "custom");
+  const shown = (presets ?? (Object.keys(periodPresets) as PeriodPreset[])).filter((preset) => preset !== "custom" && (presets || preset !== "12m")); // 12m: the overview only
   const extra = hidden ? Object.entries(hidden).filter(([, value]) => value) : [];
   const link = (preset: PeriodPreset) => `${action}?${new URLSearchParams([["period", preset], ...extra]).toString()}`;
   return (

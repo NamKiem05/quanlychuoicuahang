@@ -195,7 +195,7 @@ html[data-theme="dark"] .admin-platform-shell :is(
 /* Primary text */
 html[data-theme="dark"] .admin-platform-shell :is(
   .admin-primary-stat-grid b, .admin-stat-grid .merchant-stat-card b, .admin-list-heading h2, .admin-overview-store-row b, .admin-store-status-row b, .admin-overview-extra h2,
-  .admin-action-strip h2, .admin-orders-watch, .admin-orders-watch h2, .admin-orders-watch-group h3, .overview-revenue-card, .overview-revenue-peak,
+  .admin-action-strip h2, .admin-orders-watch, .admin-orders-watch h2, .admin-orders-watch-group h3, .overview-revenue-card,
   .merchant-overview-metrics strong, .merchant-overview-panel-heading h2, .merchant-order-distribution, .merchant-insight-tiles strong, .merchant-insight-card h3,
   .merchant-insight-card > header b, .merchant-insight-reasons b, .merchant-insight-mix li b, .merchant-insight-promo dd, .merchant-overview-ranking b, .merchant-section-heading h2,
   .plan-usage h2, .plan-usage li b, .ready-checklist h2, .ready-checklist li b, .merchant-shortcuts > a .merchant-shortcut-copy > b, .copy-store-link, .dashboard-card-heading h2
@@ -233,8 +233,8 @@ html[data-theme="dark"] .admin-platform-shell .admin-orders-watch-group li small
 /* Revenue chart (shared by both overviews): its own tokens. */
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-card { --rev-series-1: #4d9bff; --rev-series-2: #ff8a4c; --rev-cost: #35b87f; --rev-expenses: #d93a44; --rev-surface: #111a2b; --rev-grid: #1f2b40; --rev-baseline: #3a4a66; --rev-text-2: #9fb0c7; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-filter input { border-color: var(--dk-line-strong) !important; background: var(--dk-surface-2) !important; color: var(--dk-ink) !important; color-scheme: dark; }
-html[data-theme="dark"] .admin-platform-shell .overview-revenue-periods a { border-color: var(--dk-line) !important; color: var(--dk-ink-2) !important; }
-html[data-theme="dark"] .admin-platform-shell .overview-revenue-periods a[aria-current] { border-color: var(--dk-accent) !important; background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.overview-revenue-periods a, .overview-revenue-custom > summary) { border-color: var(--dk-line) !important; color: var(--dk-ink-2) !important; }
+html[data-theme="dark"] .admin-platform-shell :is(.overview-revenue-periods a[aria-current], .overview-revenue-custom > summary[data-current]) { border-color: var(--dk-accent) !important; background: var(--dk-accent-bg) !important; color: var(--dk-accent) !important; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-tooltip { background: #e6edf7; color: #0b1220; }
 html[data-theme="dark"] .admin-platform-shell .overview-revenue-tooltip > span:first-child { color: #52637b; }
 

@@ -17,7 +17,7 @@ import StoreOnboarding from "./store-onboarding";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { dashboardMessages, formatPrice, orderStatusLabels, requireDashboardPage } from "./data";
 import Toast from "@/components/ui/toast";
-import { changeRatio, formatPercent, periodLabel, periodQuery, readPeriod } from "@/lib/finance";
+import { changeRatio, formatPercent, periodLabel, readPeriod } from "@/lib/finance";
 import PeriodRangeForm from "./period-range-form";
 import { orderUnit } from "./overview-period";
 import DailyOrdersChart from "./daily-orders-chart";
@@ -89,6 +89,10 @@ function MoneyKpi({ tone, label, value, previous, good, note, strong }: { tone: 
   );
 }
 
+/** Quick periods above the finance chart; they set the period of the whole page. */
+const chartPresets = [["today", "Hôm nay"], ["7d", "7 ngày qua"], ["30d", "30 ngày qua"], ["this_month", "Tháng này"], ["last_month", "Tháng trước"], ["12m", "12 tháng qua"]] as const;
+const chartUnits = { "ngày": "day", "tuần": "week", "tháng": "month" } as const;
+
 export const metadata: Metadata = { title: "Tổng quan cửa hàng | GrowDesk" };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<RevenueSearchParams & { message?: string; period?: string; from?: string; to?: string }> }) {
@@ -111,7 +115,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const period = readPeriod(query, new Date(), "7d");
   const label = periodLabel(period);
   const rangeArgs = { p_store_id: store.id, p_from: period.from, p_to: period.to };
-  const pageQuery = periodQuery(period);
   const owner = membership?.role === "owner";
 
   // Started first, so the revenue block (which runs its own queries) loads alongside the page's queries
@@ -124,7 +127,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const revenueBlock = OverviewRevenue({
     supabase, storeId: store.id, query, path: "/dashboard",
     range: {
-      from: period.from, to: period.to, label, query: pageQuery, costs: loadCostSeries,
+      from: period.from, to: period.to, label, unit: chartUnits[orderUnit(period.days)], costs: loadCostSeries,
+      presets: chartPresets.map(([preset, text]) => ({ label: text, href: `/dashboard?period=${preset}`, current: period.preset === preset })),
+      custom: { current: period.preset === "custom", form: <PeriodRangeForm from={period.from} to={period.to} today={period.today} /> },
       statuses: periodRequest.then((result) => result.error ? null : (result.data as PeriodOverview | null)?.statuses ?? null),
     },
     children: Promise.all([paymentSplitRequest, planUsageRequest]).then(([split, plan]) => (

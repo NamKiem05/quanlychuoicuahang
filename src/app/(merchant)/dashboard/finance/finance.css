@@ -171,6 +171,7 @@
 .fi-field.is-wide { grid-column: 1 / -1; }
 .fi-field :is(input, select, textarea) { width: 100%; }
 .fi-hint { color: var(--fi-muted); font-size: 12px; font-weight: 500; }
+.fi-double-note { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border: 1px solid #f1dcb4; border-radius: 6px; background: #fffaf0; color: #6f4a0f; font-size: 13px; line-height: 1.5; }
 .fi-form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .fi-refund-form .fi-form-actions { margin: 0; }
 .fi-form .admin-error { margin: 16px 0 0; }
