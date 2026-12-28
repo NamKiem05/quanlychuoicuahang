@@ -5,6 +5,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { updatePromotionActive, updatePromotionPublic } from "../actions";
 import { dashboardMessages, formatPrice, requireDashboardPage } from "../data";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import StatCard from "@/components/ui/stat-card";
+import TabsNav from "@/components/ui/tabs-nav";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import { requireMerchantFeature } from "@/lib/merchant-billing";
@@ -14,6 +17,11 @@ import "./promotions.css";
 export const metadata: Metadata = { title: "Mã giảm giá | Quản lý cửa hàng" };
 
 type StatusGroup = "active" | "soon" | "ended";
+const groupBadges: Record<StatusGroup, string> = { active: " ui-badge-success", soon: " ui-badge-info", ended: "" };
+const promotionTabs = [
+  { href: "/dashboard/promotions", label: "Mã giảm giá" },
+  { href: "/dashboard/promotions?tab=loyalty", label: "Tích điểm khách quen" },
+];
 const statusFilters: { key: "all" | StatusGroup; label: string }[] = [
   { key: "all", label: "Tất cả" },
   { key: "active", label: "Đang hoạt động" },
@@ -49,33 +57,20 @@ export default async function MerchantPromotionsPage({ searchParams }: { searchP
   const today = vietnamToday();
 
   return (
-    <main className="admin-content promotions-page">
-      <header className="promo-header">
+    <main className="admin-content ui-page promotions-page">
+      <header className="ui-page-head">
         <div>
-          <div className="dashboard-kicker">ƯU ĐÃI CHO KHÁCH HÀNG</div>
-          <h1 className="admin-page-title">Mã giảm giá</h1>
-          <p>Tạo mã cho khách nhập lúc thanh toán{isOwner ? " và thưởng điểm cho khách quen" : ""}.</p>
+          <h1>Mã giảm giá</h1>
+          <p className="ui-page-meta">Tạo mã cho khách nhập lúc thanh toán{isOwner ? " và thưởng điểm cho khách quen" : ""}.</p>
         </div>
-        <div className="promo-header-actions">
-          {isOwner && (
-            <Link href="/dashboard/promotions/flash-sale" className="promo-flash">
-              <span className="promo-flash-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
-              </span>
-              <span className="promo-flash-text"><b>Flash Sale GrowDesk</b><small>Đăng ký món giá sốc trên app</small></span>
-            </Link>
-          )}
+        <div className="ui-page-actions">
+          {isOwner && <Link href="/dashboard/promotions/flash-sale" className="ui-btn"><SidebarIcon name="bolt" />Flash Sale GrowDesk</Link>}
           {tab === "codes" && <CreatePromotionDialog today={today} />}
         </div>
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
-      {isOwner && (
-        <nav className="promo-tabs" aria-label="Loại ưu đãi">
-          <Link href="/dashboard/promotions" aria-current={tab === "codes" ? "page" : undefined}>Mã giảm giá</Link>
-          <Link href="/dashboard/promotions?tab=loyalty" aria-current={tab === "loyalty" ? "page" : undefined}>Tích điểm khách quen</Link>
-        </nav>
-      )}
+      {isOwner && <TabsNav label="Loại ưu đãi" tabs={promotionTabs} active={promotionTabs[tab === "loyalty" ? 1 : 0].href} />}
 
       {tab === "loyalty"
         ? <Loyalty shop={store.id} result={query.loyalty} />
@@ -90,7 +85,7 @@ async function PromotionCodes({ supabase, storeId, today, status }: { supabase: 
     .select("id, code, discount_type, discount_value, minimum_subtotal_vnd, starts_on, ends_on, usage_limit, usage_count, is_active, is_public, created_at")
     .eq("store_id", storeId)
     .order("created_at", { ascending: false });
-  if (error) return <p className="promo-load-error" role="alert">Không tải được danh sách mã giảm giá. Hãy tải lại trang.</p>;
+  if (error) return <p className="ui-alert ui-alert-danger" role="alert">Không tải được danh sách mã giảm giá. Hãy tải lại trang.</p>;
 
   const rows = (promotions ?? []).map((promotion) => {
     const exhausted = promotion.usage_limit !== null && promotion.usage_count >= promotion.usage_limit;
@@ -110,22 +105,22 @@ async function PromotionCodes({ supabase, storeId, today, status }: { supabase: 
   const shown = filter === "all" ? rows : rows.filter((row) => row.group === filter);
 
   return <>
-    <dl className="promo-stats">
-      <div><dt>Đang hoạt động</dt><dd>{count("active")}</dd></div>
-      <div><dt>Sắp bắt đầu</dt><dd>{count("soon")}</dd></div>
-      <div><dt>Đã kết thúc</dt><dd>{count("ended")}</dd></div>
-      <div><dt>Tổng lượt dùng</dt><dd>{totalUses.toLocaleString("vi-VN")}</dd></div>
-    </dl>
+    <section className="ui-stats" aria-label="Tổng quan mã giảm giá">
+      <StatCard label="Đang hoạt động" value={count("active")} />
+      <StatCard label="Sắp bắt đầu" value={count("soon")} />
+      <StatCard label="Đã kết thúc" value={count("ended")} />
+      <StatCard label="Tổng lượt dùng" value={totalUses.toLocaleString("vi-VN")} />
+    </section>
 
-    <section className="promo-panel" aria-labelledby="promo-list-title">
-      <div className="promo-panel-head">
+    <section className="ui-card promo-list" aria-labelledby="promo-list-title">
+      <div className="ui-card-head">
         <h2 id="promo-list-title">Mã của cửa hàng</h2>
         {rows.length > 0 && (
-          <nav className="promo-filter" aria-label="Lọc theo trạng thái">
+          <nav className="ui-segmented" aria-label="Lọc theo trạng thái">
             {statusFilters.map((item) => (
               <Link key={item.key} href={item.key === "all" ? "/dashboard/promotions" : `/dashboard/promotions?status=${item.key}`}
                 aria-current={filter === item.key ? "page" : undefined}>
-                {item.label}<span>{item.key === "all" ? rows.length : count(item.key)}</span>
+                {item.label}<span className="ui-count">{item.key === "all" ? rows.length : count(item.key)}</span>
               </Link>
             ))}
           </nav>
@@ -133,24 +128,23 @@ async function PromotionCodes({ supabase, storeId, today, status }: { supabase: 
       </div>
 
       {rows.length === 0 ? (
-        <div className="promo-empty">
+        <div className="ui-empty">
           <b>Chưa có mã giảm giá nào</b>
-          <p>Tạo mã đầu tiên bằng nút “Tạo mã giảm giá” ở đầu trang để thu hút khách đặt món.</p>
+          <p>Bấm “Tạo mã giảm giá” ở đầu trang để tạo mã đầu tiên và thu hút khách đặt món.</p>
         </div>
       ) : shown.length === 0 ? (
-        <div className="promo-empty"><b>Không có mã nào ở trạng thái này</b><p><Link href="/dashboard/promotions">Xem tất cả mã</Link></p></div>
+        <div className="ui-empty"><b>Không có mã nào ở trạng thái này</b><Link className="ui-btn ui-btn-sm" href="/dashboard/promotions">Xem tất cả mã</Link></div>
       ) : (
-        <div className="promo-table-wrap">
-          <table className="promo-table">
+        <div className="ui-table-wrap">
+          <table className="ui-table">
             <thead>
               <tr>
                 <th scope="col">Mã</th>
                 <th scope="col">Mức giảm</th>
-                <th scope="col">Đơn tối thiểu</th>
                 <th scope="col">Thời gian</th>
                 <th scope="col">Đã dùng</th>
                 <th scope="col">Trạng thái</th>
-                <th scope="col"><span className="promo-sr">Thao tác</span></th>
+                <th scope="col"><span className="sr-only">Thao tác</span></th>
               </tr>
             </thead>
             <tbody>
@@ -160,32 +154,33 @@ async function PromotionCodes({ supabase, storeId, today, status }: { supabase: 
                 const ends = formatDate(promotion.ends_on);
                 return (
                   <tr key={promotion.id} data-group={promotion.group}>
-                    <th scope="row" data-label="Mã">
+                    <td>
                       <b className="promo-code">{promotion.code}</b>
-                      <small className="promo-visibility" data-public={promotion.is_public}>{promotion.is_public ? "Hiện trên app" : "Chỉ ai biết mã"}</small>
-                    </th>
-                    <td data-label="Mức giảm" className="promo-amount">
-                      {promotion.discount_type === "percent" ? `${promotion.discount_value}%` : formatPrice(Number(promotion.discount_value))}
+                      <small>{promotion.is_public ? "Hiện trên app" : "Chỉ ai biết mã"}</small>
                     </td>
-                    <td data-label="Đơn tối thiểu">{minimum > 0 ? formatPrice(minimum) : "Mọi đơn"}</td>
-                    <td data-label="Thời gian">
-                      {formatDate(promotion.starts_on)} – {ends ?? "Không hết hạn"}
+                    <td data-label="Mức giảm">
+                      <b className="promo-amount">{promotion.discount_type === "percent" ? `${promotion.discount_value}%` : formatPrice(Number(promotion.discount_value))}</b>
+                      <small>{minimum > 0 ? `Đơn từ ${formatPrice(minimum)}` : "Mọi đơn"}</small>
+                    </td>
+                    <td data-label="Thời gian" className="promo-dates">
+                      Từ {formatDate(promotion.starts_on)}
+                      <small>{ends ? `Đến ${ends}` : "Không hết hạn"}</small>
                     </td>
                     <td data-label="Đã dùng">
-                      <span className="promo-usage">{promotion.usage_count.toLocaleString("vi-VN")}<small> / {promotion.usage_limit?.toLocaleString("vi-VN") ?? "không giới hạn"}</small></span>
-                      {used !== null && <span className="promo-bar" aria-hidden="true"><i style={{ width: `${used}%` }} /></span>}
+                      <span className="promo-usage">{promotion.usage_count.toLocaleString("vi-VN")}{promotion.usage_limit ? ` / ${promotion.usage_limit.toLocaleString("vi-VN")} lượt` : " lượt"}</span>
+                      {used === null ? <small>Không giới hạn</small> : <span className="ui-bar" aria-hidden="true"><i style={{ width: `${used}%` }} /></span>}
                     </td>
-                    <td data-label="Trạng thái"><span className="promo-status" data-group={promotion.group}>{promotion.label}</span></td>
+                    <td data-label="Trạng thái"><span className={`ui-badge${groupBadges[promotion.group]}`}>{promotion.label}</span></td>
                     <td className="promo-row-actions">
                       <form action={updatePromotionPublic}>
                         <input type="hidden" name="promotion_id" value={promotion.id} />
                         <input type="hidden" name="next_public" value={String(!promotion.is_public)} />
-                        <button className="promo-button" type="submit" aria-label={`${promotion.is_public ? "Ẩn khỏi app" : "Hiện trên app"}: mã ${promotion.code}`}>{promotion.is_public ? "Ẩn khỏi app" : "Hiện trên app"}</button>
+                        <button className="ui-btn ui-btn-sm" type="submit" aria-label={`${promotion.is_public ? "Ẩn khỏi app" : "Hiện trên app"}: mã ${promotion.code}`}>{promotion.is_public ? "Ẩn khỏi app" : "Hiện trên app"}</button>
                       </form>
                       <form action={updatePromotionActive}>
                         <input type="hidden" name="promotion_id" value={promotion.id} />
                         <input type="hidden" name="next_active" value={String(!promotion.is_active)} />
-                        <button className="promo-button" data-variant={promotion.is_active ? "danger" : "primary"} type="submit" aria-label={`${promotion.is_active ? "Tắt" : "Bật lại"} mã ${promotion.code}`}>{promotion.is_active ? "Tắt mã" : "Bật lại"}</button>
+                        <button className={`ui-btn ui-btn-sm${promotion.is_active ? " ui-btn-danger-quiet" : ""}`} type="submit" aria-label={`${promotion.is_active ? "Tắt" : "Bật lại"} mã ${promotion.code}`}>{promotion.is_active ? "Tắt mã" : "Bật lại"}</button>
                       </form>
                     </td>
                   </tr>

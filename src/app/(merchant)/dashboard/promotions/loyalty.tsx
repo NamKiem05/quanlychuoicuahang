@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import StatCard from "@/components/ui/stat-card";
 import Toast from "@/components/ui/toast";
 import { requireMerchantFeature } from "@/lib/merchant-billing";
 import { requireDashboardPage, formatPrice } from "../data";
-import "./loyalty.css";
 
 type Reward = { id: string; cost: number; amount: number; active: boolean };
 async function save(shop: string, action: string, form: FormData) {
@@ -42,18 +43,18 @@ export default async function Loyalty({
   });
   if (error)
     return error.code === "PGRST202" ? null : (
-      <p className="promo-load-error" role="alert">Không tải được cài đặt tích điểm.</p>
+      <p className="ui-alert ui-alert-danger" role="alert">Không tải được cài đặt tích điểm.</p>
     );
   if (data.issued == null)
     return (
-      <p className="promo-load-error" role="status">
+      <p className="ui-alert ui-alert-warning" role="status">
         Cấu hình tích điểm riêng cho quán đang chờ cập nhật cơ sở dữ liệu.
       </p>
     );
   const rewards: Reward[] = data.rewards;
   const activeRewards = rewards.filter((r) => r.active).length;
   return (
-    <div className="shop-loyalty" id="loyalty">
+    <div className="loyalty" id="loyalty">
       {result && (
         <Toast
           message={
@@ -66,35 +67,16 @@ export default async function Loyalty({
           variant={result === "ok" ? "success" : "error"}
         />
       )}
-      <dl className="promo-stats">
-        <div>
-          <dt>Trạng thái</dt>
-          <dd>
-            <span className="promo-status" data-group={data.enabled ? "active" : "ended"}>
-              {data.enabled ? "Đang bật" : "Chưa bật"}
-            </span>
-          </dd>
-        </div>
-        <div>
-          <dt>Điểm đã cấp</dt>
-          <dd>{Number(data.earned).toLocaleString("vi-VN")}</dd>
-        </div>
-        <div>
-          <dt>Điểm khách đã đổi</dt>
-          <dd>{Number(data.spent).toLocaleString("vi-VN")}</dd>
-        </div>
-        <div>
-          <dt>Voucher đã dùng</dt>
-          <dd>
-            {Number(data.used).toLocaleString("vi-VN")}
-            <small> / {Number(data.issued).toLocaleString("vi-VN")}</small>
-          </dd>
-        </div>
-      </dl>
+      <section className="ui-stats" aria-label="Tổng quan tích điểm">
+        <StatCard label="Tích điểm" value={data.enabled ? "Đang bật" : "Chưa bật"} />
+        <StatCard label="Điểm đã cấp" value={Number(data.earned).toLocaleString("vi-VN")} />
+        <StatCard label="Điểm khách đã đổi" value={Number(data.spent).toLocaleString("vi-VN")} />
+        <StatCard label="Voucher đã dùng" value={Number(data.used).toLocaleString("vi-VN")} note={`trên ${Number(data.issued).toLocaleString("vi-VN")} voucher đã đổi`} />
+      </section>
 
       <div className="loyalty-grid">
-        <section className="promo-panel" aria-labelledby="loyalty-rules-title">
-          <div className="promo-panel-head">
+        <section className="ui-card" aria-labelledby="loyalty-rules-title">
+          <div className="ui-card-head">
             <div>
               <h2 id="loyalty-rules-title">Quy tắc tích điểm</h2>
               <p>
@@ -103,11 +85,11 @@ export default async function Loyalty({
               </p>
             </div>
           </div>
-          <form action={save.bind(null, shop, "rules")} className="promo-form loyalty-rules">
-            <div className="promo-fields">
-              <label className="promo-field">
+          <form action={save.bind(null, shop, "rules")} className="promo-form">
+            <div className="ui-form-grid">
+              <label className="ui-field">
                 Tiền món cho 1 điểm
-                <span className="promo-affix">
+                <span className="ui-group">
                   <input
                     type="number"
                     inputMode="numeric"
@@ -118,12 +100,12 @@ export default async function Loyalty({
                     step="1000"
                     defaultValue={data.rules.unit_vnd}
                   />
-                  <i>₫</i>
+                  <span>₫</span>
                 </span>
               </label>
-              <label className="promo-field">
+              <label className="ui-field">
                 Điểm có hạn trong
-                <span className="promo-affix">
+                <span className="ui-group">
                   <input
                     type="number"
                     inputMode="numeric"
@@ -133,35 +115,35 @@ export default async function Loyalty({
                     max="3650"
                     defaultValue={data.rules.days}
                   />
-                  <i>ngày</i>
+                  <span>ngày</span>
                 </span>
               </label>
             </div>
-            <p className="promo-form-note">
+            <p className="ui-note">
               Tính trên tiền món sau giảm, không gồm phí giao hàng. Ví dụ 10.000 ₫
               cho 1 điểm thì đơn 85.000 ₫ được 8 điểm. Quy tắc mới chỉ áp dụng cho
               điểm cấp từ lần lưu này.
             </p>
-            <label className="promo-switch">
+            <label className="ui-switch">
               <input type="checkbox" name="enabled" defaultChecked={data.enabled} />
-              <span className="promo-switch-track" aria-hidden="true" />
-              <span className="promo-switch-text">
-                <b>Bật tích điểm</b>
+              <i aria-hidden="true" />
+              <span>
+                Bật tích điểm
                 <small>
                   Tắt chỉ dừng cộng điểm mới. Khách vẫn đổi được điểm còn hạn.
                 </small>
               </span>
             </label>
-            <div className="promo-form-foot">
-              <button className="promo-primary" type="submit">
+            <div className="ui-form-actions">
+              <button className="ui-btn ui-btn-primary" type="submit">
                 Lưu quy tắc
               </button>
             </div>
           </form>
         </section>
 
-        <section className="promo-panel" aria-labelledby="loyalty-rewards-title">
-          <div className="promo-panel-head">
+        <section className="ui-card" aria-labelledby="loyalty-rewards-title">
+          <div className="ui-card-head">
             <div>
               <h2 id="loyalty-rewards-title">Phần thưởng đổi điểm</h2>
               <p>
@@ -177,15 +159,12 @@ export default async function Loyalty({
               {rewards.map((r) => (
                 <li key={r.id} data-off={r.active ? undefined : ""}>
                   <span className="loyalty-cost">
-                    {r.cost.toLocaleString("vi-VN")} <small>điểm</small>
+                    {r.cost.toLocaleString("vi-VN")} điểm
                   </span>
-                  <span className="loyalty-arrow" aria-hidden="true">
-                    →
-                  </span>
+                  <SidebarIcon name="arrowRight" />
                   <strong>Giảm {formatPrice(r.amount)}</strong>
                   <span
-                    className="promo-status"
-                    data-group={r.active ? "active" : "ended"}
+                    className={"ui-badge" + (r.active ? " ui-badge-success" : "")}
                   >
                     {r.active ? "Đang bật" : "Đã tắt"}
                   </span>
@@ -196,7 +175,7 @@ export default async function Loyalty({
                       name="active"
                       value={String(!r.active)}
                     />
-                    <button className="promo-button" type="submit">
+                    <button className="ui-btn ui-btn-sm" type="submit">
                       {r.active ? "Tắt" : "Bật lại"}
                     </button>
                   </form>
@@ -204,17 +183,18 @@ export default async function Loyalty({
               ))}
             </ul>
           ) : (
-            <p className="loyalty-empty">
-              Chưa có phần thưởng. Thêm ít nhất một mức để khách đổi được điểm.
-            </p>
+            <div className="ui-empty">
+              <b>Chưa có phần thưởng</b>
+              <p>Thêm ít nhất một mức để khách đổi được điểm.</p>
+            </div>
           )}
           <form
             action={save.bind(null, shop, "add")}
-            className="promo-form loyalty-add"
+            className="loyalty-add"
           >
-            <label className="promo-field">
+            <label className="ui-field">
               Điểm cần đổi
-              <span className="promo-affix">
+              <span className="ui-group">
                 <input
                   name="cost"
                   required
@@ -224,12 +204,12 @@ export default async function Loyalty({
                   max="1000000"
                   placeholder="VD: 50"
                 />
-                <i>điểm</i>
+                <span>điểm</span>
               </span>
             </label>
-            <label className="promo-field">
+            <label className="ui-field">
               Giá trị voucher
-              <span className="promo-affix">
+              <span className="ui-group">
                 <input
                   name="amount"
                   required
@@ -240,14 +220,14 @@ export default async function Loyalty({
                   step="1000"
                   placeholder="VD: 10000"
                 />
-                <i>₫</i>
+                <span>₫</span>
               </span>
             </label>
-            <button className="promo-primary" type="submit">
+            <button className="ui-btn" type="submit">
               Thêm phần thưởng
             </button>
           </form>
-          <p className="promo-form-note">
+          <p className="ui-note">
             Tắt một mức chỉ dừng lượt đổi mới. Voucher khách đã đổi vẫn dùng được
             tại quán.
           </p>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { dashboardMessages, requireDashboardPage, reviewReportReasons } from "../data";
+import InitialAvatar from "@/components/ui/initial-avatar";
 import Toast from "@/components/ui/toast";
 import { toastVariantForMessage } from "@/lib/toast";
 import ReviewActions from "./review-actions";
@@ -46,14 +47,21 @@ const formatScore = (value: number) => value.toLocaleString("vi-VN", { minimumFr
 
 /** What the store sees about its report on a review. */
 function reportNote(review: ReviewRow) {
-  if (review.status === "hidden") return { tone: "is-hidden", text: "GrowDesk đã ẩn đánh giá này vì vi phạm quy định. Số sao không còn được tính." };
-  if (review.report_status === "pending") return { tone: "is-pending", text: `Đã báo cáo: ${reviewReportReasons[review.report_reason ?? ""] ?? "vi phạm"}. GrowDesk đang xem xét.` };
-  if (review.report_status === "dismissed") return { tone: "is-kept", text: "GrowDesk đã xem báo cáo và giữ nguyên đánh giá này." };
+  if (review.status === "hidden") return { tone: "danger", text: "GrowDesk đã ẩn đánh giá này vì vi phạm quy định. Số sao không còn được tính." };
+  if (review.report_status === "pending") return { tone: "warning", text: `Đã báo cáo: ${reviewReportReasons[review.report_reason ?? ""] ?? "vi phạm"}. GrowDesk đang xem xét.` };
+  if (review.report_status === "dismissed") return { tone: "info", text: "GrowDesk đã xem báo cáo và giữ nguyên đánh giá này." };
   return null;
 }
 
-function Stars({ rating, className }: { rating: number; className: string }) {
-  return <span className={className} role="img" aria-label={`${rating} trên 5 sao`}>{"★".repeat(rating)}<span aria-hidden="true">{"★".repeat(5 - rating)}</span></span>;
+/** Filled star; its size and colour come from the text around it. */
+function Star() {
+  return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7-4.9-4.6 6.6-.8z" /></svg>;
+}
+
+function Stars({ rating, large = false }: { rating: number; large?: boolean }) {
+  return <span className={`mrv-stars${large ? " is-large" : ""}`} role="img" aria-label={`${rating} trên 5 sao`}>
+    {[1, 2, 3, 4, 5].map((value) => <span key={value} data-off={value > rating || undefined}><Star /></span>)}
+  </span>;
 }
 
 export default async function MerchantReviewsPage({ searchParams }: { searchParams: Promise<{ message?: string; view?: string; star?: string }> }) {
@@ -80,29 +88,30 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
   const message = query.message ? dashboardMessages[query.message] : undefined;
 
   return (
-    <main className="admin-content merchant-reviews">
-      <header className="mrv-header">
-        <div className="dashboard-kicker">PHẢN HỒI KHÁCH HÀNG</div>
-        <h1 className="admin-page-title">Đánh giá</h1>
-        <p>Khách chấm sao sau khi đơn hoàn tất. Trả lời công khai để khách khác thấy quán lắng nghe.</p>
+    <main className="admin-content ui-page merchant-reviews">
+      <header className="ui-page-head">
+        <div>
+          <h1>Đánh giá</h1>
+          <p className="ui-page-meta">Khách chấm sao sau khi đơn hoàn tất. Trả lời công khai để khách khác thấy quán lắng nghe.</p>
+        </div>
       </header>
       <Toast message={message} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
 
       <div className="mrv-layout">
         <aside className="mrv-side">
-          <section className="mrv-summary" aria-label="Tổng quan đánh giá">
+          <section className="ui-card mrv-summary" aria-label="Tổng quan đánh giá">
             <div className="mrv-score">
               <b>{published.length ? formatScore(average) : "—"}</b>
               <div>
-                <Stars rating={Math.round(average)} className="mrv-stars is-large" />
+                <Stars rating={Math.round(average)} large />
                 <span>{published.length.toLocaleString("vi-VN")} đánh giá đang hiển thị</span>
               </div>
             </div>
             <dl className="mrv-facts">
               <div><dt>Đã trả lời</dt><dd>{answeredShare === null ? "—" : `${answeredShare}%`}</dd></div>
-              <div className={viewCounts.unanswered ? "is-todo" : undefined}>
+              <div>
                 <dt>Chờ trả lời</dt>
-                <dd>{viewCounts.unanswered ? <Link href="/dashboard/reviews?view=unanswered">{viewCounts.unanswered.toLocaleString("vi-VN")} đánh giá</Link> : "Không có"}</dd>
+                <dd>{viewCounts.unanswered ? <Link className="ui-link" href="/dashboard/reviews?view=unanswered">{viewCounts.unanswered.toLocaleString("vi-VN")} đánh giá</Link> : "Không có"}</dd>
               </div>
             </dl>
             <ul className="mrv-bars">
@@ -111,58 +120,58 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
                 const active = star === value;
                 return (
                   <li key={value}>
-                    <Link href={active ? "/dashboard/reviews" : `/dashboard/reviews?star=${value}`} className={active ? "is-active" : undefined}
+                    <Link href={active ? "/dashboard/reviews" : `/dashboard/reviews?star=${value}`}
                       aria-current={active ? "true" : undefined}>
-                      <span>{value} <span aria-hidden="true">★</span><span className="mrv-visually-hidden">sao:</span></span>
-                      <span className="mrv-bar" aria-hidden="true"><span style={{ width: `${share}%` }} /></span>
-                      <span className="mrv-bar-count">{count}<span className="mrv-visually-hidden"> đánh giá{active ? ", đang lọc" : ""}</span></span>
+                      <span className="mrv-bar-label">{value} <Star /><span className="sr-only">sao:</span></span>
+                      <span className="ui-bar" aria-hidden="true"><i style={{ width: `${share}%` }} /></span>
+                      <span className="mrv-bar-count">{count}<span className="sr-only"> đánh giá{active ? ", đang lọc" : ""}</span></span>
                     </Link>
                   </li>
                 );
               })}
             </ul>
-            <p className="mrv-summary-note">Đánh giá được đăng ngay và luôn tính vào điểm. Quán trả lời công khai, hoặc báo cáo đánh giá vi phạm để GrowDesk xem xét.</p>
+            <p className="ui-note">Đánh giá được đăng ngay và luôn tính vào điểm. Quán trả lời công khai, hoặc báo cáo đánh giá vi phạm để GrowDesk xem xét.</p>
           </section>
         </aside>
 
         <section className="mrv-main" aria-labelledby="mrv-list-title">
-          <h2 id="mrv-list-title" className="mrv-visually-hidden">Danh sách đánh giá</h2>
-          <nav className="mrv-tabs" aria-label="Lọc đánh giá">
+          <h2 id="mrv-list-title" className="sr-only">Danh sách đánh giá</h2>
+          <nav className="ui-segmented" aria-label="Lọc đánh giá">
             {views.map((item) => {
               const active = view === item.id && star === null;
               return (
                 <Link key={item.id} href={item.id === "all" ? "/dashboard/reviews" : `/dashboard/reviews?view=${item.id}`}
-                  className={active ? "is-active" : undefined} aria-current={active ? "page" : undefined}>
+                  aria-current={active ? "page" : undefined}>
                   {item.label}
-                  {viewCounts[item.id] > 0 && <span className={item.id === "unanswered" ? "is-todo" : undefined}>{viewCounts[item.id]}</span>}
+                  {viewCounts[item.id] > 0 && <span className="ui-count">{viewCounts[item.id]}</span>}
                 </Link>
               );
             })}
           </nav>
           {star !== null && (
-            <p className="mrv-filter-chip">Đang xem đánh giá {star} sao <Link href="/dashboard/reviews">Bỏ lọc</Link></p>
+            <p className="mrv-filter">Đang xem đánh giá {star} sao <Link className="ui-link" href="/dashboard/reviews">Bỏ lọc</Link></p>
           )}
-          {error && <p className="mrv-error" role="alert">Chưa đọc được đánh giá. Hãy tải lại trang.</p>}
+          {error && <p className="ui-alert ui-alert-danger" role="alert">Chưa đọc được đánh giá. Hãy tải lại trang.</p>}
 
           <div className="mrv-list">
             {shown.map((review) => {
               const note = reportNote(review);
               return (
-                <article className={`mrv-item${review.status === "hidden" ? " is-hidden" : ""}${isUnanswered(review) ? " is-todo" : ""}`} id={`review-${review.id}`} key={review.id}>
+                <article className={`ui-card mrv-item${review.status === "hidden" ? " is-hidden" : ""}`} id={`review-${review.id}`} key={review.id}>
                   <header>
-                    <span className="mrv-avatar" aria-hidden="true">{review.display_name.trim().charAt(0).toLocaleUpperCase("vi-VN") || "?"}</span>
+                    <InitialAvatar name={review.display_name} />
                     <p className="mrv-who">
                       <b>{review.display_name}</b>
                       <span>{review.orders ? `Đơn ${review.orders.public_code}` : "Đơn hàng"} · <time dateTime={review.created_at}>{formatDate(review.created_at)}</time></span>
                     </p>
                     <div className="mrv-rating">
-                      <Stars rating={review.rating} className="mrv-stars" />
-                      {isUnanswered(review) && <span className="mrv-tag">Chưa trả lời</span>}
-                      {review.status === "hidden" && <span className="mrv-tag is-muted">Đã ẩn</span>}
+                      <Stars rating={review.rating} />
+                      {isUnanswered(review) && <span className="ui-badge ui-badge-warning">Chưa trả lời</span>}
+                      {review.status === "hidden" && <span className="ui-badge">Đã ẩn</span>}
                     </div>
                   </header>
                   {review.body ? <p className="mrv-body">{review.body}</p> : <p className="mrv-body is-empty">Khách chỉ chấm sao, không viết nhận xét.</p>}
-                  {note && <p className={`mrv-note ${note.tone}`}>{note.text}</p>}
+                  {note && <p className={`ui-alert ui-alert-${note.tone}`}>{note.text}</p>}
                   {review.owner_reply && (
                     <div className="mrv-reply">
                       <span><b>Quán trả lời</b> · {formatDate(review.owner_replied_at ?? review.created_at)}</span>
@@ -177,7 +186,7 @@ export default async function MerchantReviewsPage({ searchParams }: { searchPara
               );
             })}
             {!shown.length && !error && (
-              <div className="mrv-empty">
+              <div className="ui-card ui-empty">
                 {reviews.length ? (
                   <><b>Không có đánh giá nào ở mục này</b><p>{view === "unanswered" ? "Bạn đã trả lời hết đánh giá của khách." : "Thử chọn mục khác ở phía trên."}</p></>
                 ) : (

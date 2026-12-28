@@ -265,6 +265,36 @@ body:has(.merchant-dashboard-shell) .apv { font-family: system-ui, "Segoe UI", "
 .ui-segmented > :is(a, button):focus-visible, .ui-segmented > details > summary:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 1px; }
 @media (max-width: 760px) { .ui-segmented > :is(a, button), .ui-segmented > details > summary { min-height: 40px; } }
 
+/* Two or three choices of a form (radio buttons), full width. */
+.ui-segmented.is-radio { flex-wrap: nowrap; box-sizing: border-box; width: 100%; min-height: var(--ui-control-height); }
+.ui-segmented.is-radio > label { position: relative; flex: 1; display: flex; cursor: pointer; }
+.ui-segmented.is-radio input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ui-segmented.is-radio span { flex: 1; display: grid; place-items: center; padding: 0 var(--ui-space-2); border-radius: var(--ui-radius-badge); color: var(--ui-text-2); font-size: var(--ui-font-sm); font-weight: var(--ui-weight-medium); }
+.ui-segmented.is-radio input:checked + span { background: var(--ui-segment-on); color: var(--ui-link); font-weight: var(--ui-weight-semibold); box-shadow: var(--ui-shadow-sm); }
+.ui-segmented.is-radio input:focus-visible + span { outline: 2px solid var(--ui-focus-color); outline-offset: 1px; }
+/* How many rows a filter or a tab holds. */
+.ui-count { color: var(--ui-muted); font-weight: var(--ui-weight-medium); font-variant-numeric: tabular-nums; }
+[aria-current] > .ui-count { color: inherit; }
+
+/* On/off setting of a form: the whole row is the checkbox's label. */
+.ui-switch { position: relative; display: flex; align-items: flex-start; gap: var(--ui-space-3); cursor: pointer; }
+.ui-switch > input { position: absolute; width: 40px; height: 22px; margin: 0; opacity: 0; cursor: pointer; }
+.ui-switch > i { position: relative; flex: none; width: 40px; height: 22px; border-radius: 11px; background: var(--ui-faint); pointer-events: none; transition: background-color .15s; }
+.ui-switch > i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.ui-switch > input:checked + i { background: var(--ui-primary); }
+.ui-switch > input:checked + i::after { transform: translateX(18px); }
+.ui-switch > input:focus-visible + i { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
+.ui-switch > span { display: grid; gap: 2px; min-width: 0; color: var(--ui-text); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); line-height: 22px; }
+.ui-switch small { color: var(--ui-muted); font-size: var(--ui-font-sm); font-weight: var(--ui-weight-regular); line-height: 1.5; }
+
+/* First letter of a person's name (components/ui/initial-avatar.tsx). */
+.ui-avatar { display: grid; flex: none; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: var(--ui-font-md); font-weight: var(--ui-weight-semibold); }
+.ui-avatar[data-size="large"] { width: 56px; height: 56px; font-size: var(--ui-font-xl); }
+
+/* Share of a whole as a thin bar; the number is written beside it. */
+.ui-bar { display: block; height: 6px; overflow: hidden; border-radius: 3px; background: var(--ui-segment); }
+.ui-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--ui-primary); }
+
 /* Period of a page: presets, then a range of days (PeriodFilter). While a preset loads, what is below dims. */
 .ui-period { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ui-space-3); }
 .ui-period-range { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ui-space-2); }

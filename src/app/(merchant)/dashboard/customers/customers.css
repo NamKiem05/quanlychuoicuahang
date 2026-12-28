@@ -1,194 +1,87 @@
-/*
- * Customers (/dashboard/customers and /dashboard/customers/[key]).
- * Built only from the --ui-* tokens of ui-foundation.css
- * apart from the link colours at the end.
- */
-.cu-page { display: grid; gap: 16px; }
-.cu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Customers (/dashboard/customers and /dashboard/customers/[key]): layout only, on top of the ui-* classes. */
 
-/* Header */
-.cu-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
-.cu-head .admin-page-title { margin: 4px 0 0; }
-.cu-head p { max-width: 640px; margin: 6px 0 0; color: var(--ui-muted); font-size: 14px; line-height: 1.5; }
-
-.cu-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--ui-control-height); padding: 0 16px; border: 1px solid var(--ui-primary); border-radius: var(--ui-radius-control); background: var(--ui-primary); color: var(--ui-primary-ink); font: inherit; font-size: 14px; font-weight: 650; text-decoration: none; white-space: nowrap; cursor: pointer; }
-.cu-button:hover { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
-.cu-button.is-ghost { border-color: var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-ink); }
-.cu-button.is-ghost:hover { border-color: var(--ui-primary); color: var(--ui-primary); }
-.cu-button svg { width: 18px; height: 18px; }
-
-/* Figures */
-.cu-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
-.cu-stats > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
-.cu-stats dt { color: var(--ui-muted); font-size: 13px; font-weight: 600; }
-.cu-stats dd { margin: 0; color: var(--ui-ink); font-size: 24px; font-weight: 750; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.cu-stats dd.cu-stat-note { color: var(--ui-muted); font-size: 12.5px; font-weight: 400; line-height: 1.4; }
-
-/* Panels */
-.cu-card { min-width: 0; padding: 18px 20px 20px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-card); background: var(--ui-surface); }
-.cu-card-title { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; color: var(--ui-ink); font-size: var(--ui-h2); font-weight: 700; }
-.cu-card-title svg { width: 18px; height: 18px; color: var(--ui-muted); }
-.cu-card-title small { margin-left: auto; color: var(--ui-muted); font-size: 12.5px; font-weight: 500; }
-
-/* Groups: one segmented control, the count of each group beside its name. */
-.cu-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.cu-segments { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); background: var(--ui-subtle); }
-.cu-segment { display: inline-flex; align-items: center; gap: 6px; min-height: var(--ui-control-height-sm); padding: 0 12px; border-radius: 4px; color: var(--ui-text-2); font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.cu-segment span { color: var(--ui-muted); font-variant-numeric: tabular-nums; }
-.cu-segment:hover { color: var(--ui-ink); }
-.cu-segment[aria-current="page"] { background: var(--ui-surface); color: var(--ui-primary); box-shadow: var(--ui-shadow-sm); }
-.cu-segment[aria-current="page"] span { color: inherit; }
+/* The lists measure their card, not the window: the sidebar takes 250px. */
+.cu-panel { container: cu-panel / inline-size; }
 
 /* Search and sort */
-.cu-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.cu-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); margin: var(--ui-space-4) 0; }
+.cu-tools > .ui-link { font-size: var(--ui-font-sm); }
 .cu-search { position: relative; flex: 1 1 280px; }
-.cu-search svg { position: absolute; top: 50%; left: 12px; width: 17px; height: 17px; color: var(--ui-muted); transform: translateY(-50%); pointer-events: none; }
-.cu-page .cu-search input, .cu-page .cu-sort select { width: 100%; height: var(--ui-control-height); border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-ink); font: inherit; font-size: 14px; }
-.cu-page .cu-search input { padding: 0 12px 0 38px; }
-.cu-page .cu-search input::placeholder { color: var(--ui-placeholder); }
-.cu-sort { display: flex; align-items: center; gap: 8px; color: var(--ui-muted); font-size: 13px; }
-.cu-page .cu-sort select { width: auto; min-width: 190px; padding: 0 10px; }
-.cu-page :is(.cu-search input, .cu-sort select):focus { border-color: var(--ui-focus-color); outline: 0; box-shadow: var(--ui-focus); }
-.cu-clear { color: var(--ui-link); font-size: 13px; font-weight: 600; }
+.cu-search > .ui-input { padding-left: 38px; }
+.merchant-dashboard-shell.admin-platform-shell .cu-search .admin-sidebar-icon { position: absolute; top: 50%; left: 12px; color: var(--ui-muted); transform: translateY(-50%); pointer-events: none; }
+.cu-sort { display: flex; align-items: center; gap: var(--ui-space-2); color: var(--ui-text-2); font-size: var(--ui-font-sm); white-space: nowrap; }
+.cu-sort > .ui-select { width: auto; min-width: 190px; }
 
-/* Tables */
-.cu-table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-control); } /* relative: the hidden .cu-sr text stays inside the scroll box. */
-.cu-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.cu-table th { padding: 10px 14px; border-bottom: 1px solid var(--ui-line); background: var(--ui-subtle); color: var(--ui-muted); font-size: 12.5px; font-weight: 650; text-align: left; white-space: nowrap; }
-.cu-table td { padding: 12px 14px; border-bottom: 1px solid var(--ui-line); color: var(--ui-ink); vertical-align: middle; }
-.cu-table tbody tr:last-child td { border-bottom: 0; }
-.cu-table tbody tr:hover { background: var(--ui-subtle); }
-.cu-table .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cu-table td small { display: block; margin-top: 2px; color: var(--ui-muted); font-size: 12px; }
+/* Customer list */
 .cu-list th:first-child { width: 40%; }
-.cu-list .cu-go { width: 1%; padding-left: 4px; }
-
-.cu-who { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; }
-.cu-who > span { display: grid; gap: 4px; min-width: 0; }
-.cu-who b { font-size: 14.5px; font-weight: 650; }
-.cu-who:hover b { color: var(--ui-primary); text-decoration: underline; text-underline-offset: 2px; }
+.cu-who { display: flex; align-items: center; gap: var(--ui-space-3); min-width: 0; color: var(--ui-text); text-decoration: none; }
+.cu-who > span:last-child { display: grid; gap: 4px; min-width: 0; }
+.cu-who b { font-size: var(--ui-font-md); overflow-wrap: anywhere; }
+.cu-who:hover b { color: var(--ui-link); text-decoration: underline; text-underline-offset: 2px; }
 .cu-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.cu-tags:empty { display: none; }
-.cu-tag { padding: 1px 7px; border-radius: var(--ui-radius-badge); background: var(--ui-subtle); color: var(--ui-text-2); font-size: 11.5px; font-weight: 600; }
-.cu-tag[data-kind="new"] { background: var(--ui-primary-soft); color: var(--ui-primary); }
-.cu-tag[data-kind="loyal"] { background: var(--ui-success-soft); color: var(--ui-success); }
-.cu-tag[data-kind="lapsed"] { background: var(--ui-warning-soft); color: var(--ui-warning); }
-.cu-phone a { color: var(--ui-text-2); text-decoration: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cu-phone a:hover { color: var(--ui-primary); }
-.cu-spent b { font-weight: 700; }
-.cu-when { color: var(--ui-muted); white-space: nowrap; }
-.cu-go a { display: grid; width: 32px; height: 32px; place-items: center; border-radius: var(--ui-radius-control); color: var(--ui-muted); font-size: 20px; text-decoration: none; }
-.cu-go a:hover { background: var(--ui-primary-soft); color: var(--ui-primary); }
+.cu-tags:empty, .cu-m-only { display: none; }
+.cu-phone a { color: inherit; font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap; }
+.cu-phone a:hover { color: var(--ui-link); }
+.ui-page .ui-table :is(.cu-last, .cu-when) { color: var(--ui-muted); white-space: nowrap; }
 
-.cu-avatar { display: grid; flex: none; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 15px; font-weight: 750; }
-.cu-avatar.is-large { width: 60px; height: 60px; font-size: 24px; }
-
-.cu-pages { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; color: var(--ui-muted); font-size: 13.5px; }
-.cu-pages a, .cu-pages [aria-disabled] { display: inline-flex; align-items: center; min-height: var(--ui-control-height-sm); padding: 0 12px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-control); color: var(--ui-ink); font-weight: 600; text-decoration: none; }
-.cu-pages a:hover { border-color: var(--ui-primary); color: var(--ui-primary); }
-.cu-pages [aria-disabled] { color: var(--ui-placeholder); border-color: var(--ui-line); }
-.cu-empty { margin: 0; padding: 32px 12px; color: var(--ui-muted); font-size: 14px; text-align: center; }
-.cu-footnote { margin: -4px 0 0; color: var(--ui-muted); font-size: 12.5px; line-height: 1.5; }
-
-/* Customer page */
-.cu-back { display: inline-flex; align-items: center; gap: 4px; width: fit-content; color: var(--ui-muted); font-size: 14px; font-weight: 600; text-decoration: none; }
-.cu-back svg { width: 18px; height: 18px; }
-.cu-back:hover { color: var(--ui-primary); }
-.cu-profile { display: flex; align-items: center; gap: 18px; }
-.cu-profile-main { display: grid; gap: 8px; min-width: 0; }
-.cu-profile h1 { margin: 0; color: var(--ui-heading); font-size: var(--ui-h1); font-weight: 750; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.cu-contact { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; list-style: none; color: var(--ui-ink); font-size: 14px; }
-.cu-contact li { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.cu-contact svg { flex: none; width: 17px; height: 17px; color: var(--ui-muted); }
+/* One customer */
+.cu-back { justify-self: start; margin-left: calc(-1 * var(--ui-space-3)); }
+.cu-profile { display: flex; align-items: center; gap: var(--ui-space-4); }
+.cu-profile-main { display: grid; gap: 6px; min-width: 0; }
+.cu-profile h1 { margin: 0; color: var(--ui-heading); font-size: var(--ui-h1); font-weight: var(--ui-weight-bold); letter-spacing: -.02em; line-height: 1.3; overflow-wrap: anywhere; }
+.cu-contact { display: flex; flex-wrap: wrap; gap: 6px var(--ui-space-5); margin: 0; padding: 0; list-style: none; color: var(--ui-text); font-size: var(--ui-font-md); }
+.cu-contact li { display: flex; align-items: center; gap: 7px; min-width: 0; overflow-wrap: anywhere; }
+.merchant-dashboard-shell.admin-platform-shell .cu-contact .admin-sidebar-icon { flex: none; color: var(--ui-muted); }
 .cu-contact a { color: inherit; text-decoration: none; }
-.cu-contact a:hover { color: var(--ui-primary); }
-.cu-since { margin: 0; color: var(--ui-muted); font-size: 13px; }
-.cu-detail-grid { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); align-items: start; gap: 16px; }
+.cu-contact a:hover { color: var(--ui-link); text-decoration: underline; }
+.cu-since { margin: 0; color: var(--ui-muted); font-size: var(--ui-font-sm); }
+.cu-detail-grid { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); align-items: start; gap: var(--ui-space-4); }
 .cu-dishes { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: dish; }
 .cu-dishes li { display: grid; gap: 6px; counter-increment: dish; }
 .cu-dishes li div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.cu-dishes b { min-width: 0; color: var(--ui-ink); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-.cu-dishes b::before { content: counter(dish) ". "; color: var(--ui-muted); font-weight: 500; }
-.cu-dishes small { flex: none; color: var(--ui-muted); font-size: 12.5px; }
-.cu-bar { display: block; height: 6px; overflow: hidden; border-radius: 3px; background: var(--ui-subtle); }
-.cu-bar i { display: block; height: 100%; border-radius: inherit; background: var(--ui-primary); }
-.cu-code { color: var(--ui-link); font-weight: 700; text-decoration: none; white-space: nowrap; }
-.cu-code:hover { text-decoration: underline; }
-.cu-status { display: inline-block; padding: 2px 8px; border-radius: var(--ui-radius-badge); background: var(--ui-subtle); color: var(--ui-text-2); font-size: 12px; font-weight: 650; white-space: nowrap; }
-.cu-status[data-status="completed"] { background: var(--ui-success-soft); color: var(--ui-success); }
-.cu-status:is([data-status="cancelled"], [data-status="rejected"]) { background: var(--ui-danger-soft); color: var(--ui-danger); }
+.cu-dishes b { min-width: 0; color: var(--ui-text); font-size: var(--ui-font-md); font-weight: var(--ui-weight-medium); overflow-wrap: anywhere; }
+.cu-dishes b::before { content: counter(dish) ". "; color: var(--ui-muted); }
+.cu-dishes small { flex: none; color: var(--ui-muted); font-size: var(--ui-font-sm); }
 
-/* These links keep their own colour. */
-.admin-platform-shell .admin-page-content > .admin-content.cu-page .cu-segment { color: var(--ui-text-2); }
-.admin-platform-shell .admin-page-content > .admin-content.cu-page .cu-segment:hover { color: var(--ui-ink); }
-.admin-platform-shell .admin-page-content > .admin-content.cu-page .cu-segment[aria-current="page"] { color: var(--ui-primary); }
-.admin-platform-shell .admin-page-content > .admin-content.cu-page :is(.cu-who, .cu-contact a) { color: var(--ui-ink); }
-.admin-platform-shell .admin-page-content > .admin-content.cu-page .cu-phone a { color: var(--ui-text-2); }
-.admin-platform-shell .admin-page-content > .admin-content.cu-page :is(.cu-go a, .cu-back) { color: var(--ui-muted); }
-.admin-platform-shell .admin-page-content > .admin-content.cu-page :is(.cu-go a, .cu-back, .cu-phone a, .cu-contact a):hover { color: var(--ui-primary); }
-.admin-platform-shell .admin-page-content > .admin-content.cu-page .cu-pages a { color: var(--ui-ink); }
-.admin-platform-shell .admin-page-content > .admin-content.cu-page .cu-pages a:hover { color: var(--ui-primary); }
+@media (max-width: 1100px) { .cu-detail-grid { grid-template-columns: minmax(0, 1fr); } }
 
-@media (max-width: 1100px) {
-  .cu-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cu-detail-grid { grid-template-columns: 1fr; }
-}
-
-.cu-m-only { display: none; }
-
-@media (max-width: 640px) {
-  .cu-page { gap: 14px; }
-  .cu-stats { gap: 10px; }
-  .cu-stats > div { padding: 12px 14px; }
-  .cu-stats dd { font-size: 19px; }
-  .cu-card { padding: 14px; }
+@media (max-width: 760px) {
   .cu-profile { align-items: flex-start; }
-  .cu-head > a { width: 100%; }
-
-  /* Groups scroll sideways on one line. */
-  .cu-panel-head { margin-bottom: 12px; }
-  .cu-segments { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .cu-segments::-webkit-scrollbar { display: none; }
-  .cu-segment { flex: none; }
-
+  .cu-contact a { padding: 4px 0; }
+  .cu-tools > .ui-btn { min-height: 44px; }
   /* Search on its own line; sort and the button share the next. */
-  .cu-search { flex: 1 1 100%; }
+  .cu-search { flex-basis: 100%; }
   .cu-sort { flex: 1 1 0; min-width: 0; }
   .cu-sort > span { display: none; }
-  .cu-page .cu-sort select { flex: 1; width: 100%; min-width: 0; }
+  .cu-sort > .ui-select { flex: 1; min-width: 0; }
+}
 
-  /* Tables become one card per row, without the outer frame. */
-  .cu-table-wrap { border: 0; border-radius: 0; }
+@container cu-panel (max-width: 640px) {
+  /* Tables become rows of text: no header, no sideways scrolling. */
+  .ui-page .ui-table:is(.cu-list, .cu-history), :is(.cu-list, .cu-history) tbody { display: block; }
+  :is(.cu-list, .cu-history) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(.cu-list, .cu-history) tr { display: grid; gap: 4px var(--ui-space-3); padding: 12px 0; border-bottom: 1px solid var(--ui-line); }
+  :is(.cu-list, .cu-history) tr:last-child { padding-bottom: 0; border-bottom: 0; }
+  .ui-page .ui-table:is(.cu-list, .cu-history) td { padding: 0; border: 0; }
+  .ui-page .ui-table:is(.cu-list, .cu-history) tbody tr:hover td { background: none; }
 
-  /* Customer list. Line 1: avatar, name, tags, ›. Line 2: phone · orders · last order, total on the right. */
-  .cu-list, .cu-list tbody { display: block; }
-  .cu-list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .cu-list tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 2px; border-bottom: 1px solid var(--ui-line); }
-  .cu-list tr:last-child { border-bottom: 0; }
-  .cu-list tbody tr:hover { background: transparent; }
-  .cu-list td { padding: 0; border: 0; }
-  .cu-list td:first-child { flex: 1 1 calc(100% - 50px); min-width: 0; order: 1; }
-  .cu-list .cu-go { order: 2; width: auto; }
-  .cu-list .cu-phone { order: 3; padding-left: 50px; font-size: 13px; }
-  .cu-list .cu-orders { order: 4; color: var(--ui-muted); font-size: 13px; }
-  .cu-list .cu-last { order: 5; font-size: 13px; }
-  .cu-list .cu-spent { order: 6; margin-left: auto; }
-  .cu-list :is(.cu-orders, .cu-last)::before { content: "·"; margin-right: 10px; color: var(--ui-muted); }
+  /* Name and total; then phone · orders · last order, under the name. */
+  .cu-list tr { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "who who who spent" "phone orders last last"; align-items: center; column-gap: 8px; }
+  .cu-list td:first-child { grid-area: who; }
+  .cu-list .cu-spent { grid-area: spent; align-self: start; padding-top: 2px; }
+  .ui-page .ui-table.cu-list .cu-phone { grid-area: phone; padding-left: 48px; color: var(--ui-text-2); }
+  .cu-list .cu-orders { grid-area: orders; color: var(--ui-muted); }
+  .cu-list .cu-last { grid-area: last; }
+  .cu-list :is(.cu-orders, .cu-last)::before { content: "·"; margin-right: 8px; color: var(--ui-muted); }
   .cu-list .cu-m-only { display: inline; }
 
-  /* Order history on the customer page. Code + status, then time and how it was received/paid, total on the right. */
-  .cu-history, .cu-history tbody { display: block; }
-  .cu-history thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .cu-history tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "code status" "when total" "how total"; gap: 3px 12px; padding: 12px 2px; border-bottom: 1px solid var(--ui-line); }
-  .cu-history tr:last-child { border-bottom: 0; }
-  .cu-history tbody tr:hover { background: transparent; }
-  .cu-history td { padding: 0; border: 0; }
+  /* Code and status; time and total; how it was received and paid. */
+  .cu-history tr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "code status" "when total" "how total"; }
   .cu-history .cu-o-code { grid-area: code; }
   .cu-history .cu-o-status { grid-area: status; justify-self: end; }
-  .cu-history .cu-when { grid-area: when; font-size: 13px; }
-  .cu-history .cu-o-how { grid-area: how; color: var(--ui-muted); font-size: 13px; }
-  .cu-history .cu-o-how small { display: inline; margin: 0; font-size: inherit; }
+  .cu-history .cu-when { grid-area: when; }
+  .cu-history .cu-o-how { grid-area: how; color: var(--ui-muted); }
+  .ui-page .cu-history .cu-o-how small { display: inline; margin: 0; font-size: inherit; }
   .cu-history .cu-o-how small::before { content: " · "; }
-  .cu-history .cu-o-total { grid-area: total; align-self: end; }
-  .cu-who b { overflow-wrap: anywhere; }
+  .cu-history .cu-o-total { grid-area: total; }
 }

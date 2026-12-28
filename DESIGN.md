@@ -527,7 +527,10 @@ Trang mới và trang được chuyển đổi dùng các class và component n�
 - **Hướng dẫn của trang** `dashboard/page-guide.tsx`: nút chữ "Hướng dẫn" ở đầu trang, mở `.ui-dialog`.
 - **Hộp thoại** `.ui-dialog`, **nhãn trạng thái** `.ui-badge`, **trạng thái trống hoặc lỗi** `.ui-empty`.
 - **Màu nhãn:** cam là đang chờ quán, xanh dương là đang xử lý, xanh lá là xong, đỏ là hủy hoặc lỗi. Cách nhận món và cách trả tiền không phải trạng thái nên dùng nhãn xám.
-- **Công tắc** bật dùng màu chính.
+- **Công tắc** bật dùng màu chính. Trong form dùng `.ui-switch`: cả dòng là nhãn của ô chọn, câu giải thích nằm trong `<small>`.
+- **Chọn một trong hai, ba cách trong form** `.ui-segmented.is-radio` (nút radio thật). **Số dòng của bộ lọc** `.ui-count`.
+- **Ảnh chữ cái của người** `components/ui/initial-avatar.tsx` (chữ đầu của tên gọi). **Thanh tỉ lệ** `.ui-bar`, luôn có con số bên cạnh.
+- **Bảng trên màn hình hẹp**: bảng danh sách chính đổi thành từng khối chữ, đo theo bề rộng thẻ (`@container`) vì thanh bên chiếm 250px.
 
 ## Do's and Don'ts
 

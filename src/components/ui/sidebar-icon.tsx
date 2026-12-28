@@ -73,6 +73,10 @@ const paths = {
   // Storefront info row
   shield: "M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z M8.5 12l2.5 2.5 4.5-5",
   gift: "M3 8h18v4H3z M5 12h14v9H5z M12 8v13 M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8z M12 8h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z",
+  // Contact details, Flash Sale
+  phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",
+  pin: "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  bolt: "M13 2 4 14h7l-1 8 9-12h-7l1-8z",
 };
 
 export type SidebarIconName = keyof typeof paths;

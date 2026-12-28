@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
 import { replyToReview, reportReview } from "../actions";
 
 function SubmitButton({ label, pendingLabel, className }: { label: string; pendingLabel: string; className: string }) {
   const { pending } = useFormStatus();
-  return <button type="submit" className={className} disabled={pending}>{pending ? pendingLabel : label}</button>;
+  return <button type="submit" className={className} disabled={pending} aria-busy={pending}>{pending ? pendingLabel : label}</button>;
 }
 
 /**
@@ -30,17 +31,17 @@ export default function ReviewActions({ reviewId, reply, view, canReply, canRepo
         <div className="mrv-action-row">
           {canReply && (reply ? (
             <>
-              <button type="button" className="mrv-text-button" onClick={() => setPanel("reply")}>Sửa trả lời</button>
+              <button type="button" className="ui-btn ui-btn-sm" onClick={() => setPanel("reply")}>Sửa trả lời</button>
               <form action={replyToReview}>
                 <input type="hidden" name="review_id" value={reviewId} />
                 <input type="hidden" name="view" value={view} />
-                <SubmitButton className="mrv-text-button is-danger" label="Xóa trả lời" pendingLabel="Đang xóa…" />
+                <ConfirmSubmit className="ui-btn ui-btn-sm ui-btn-danger-quiet" message="Xóa câu trả lời này? Khách sẽ không còn thấy câu trả lời của quán dưới đánh giá." confirmLabel="Xóa trả lời" pendingLabel="Đang xóa…" danger>Xóa trả lời</ConfirmSubmit>
               </form>
             </>
           ) : (
-            <button type="button" className="mrv-outline" onClick={() => setPanel("reply")}>Trả lời khách</button>
+            <button type="button" className="ui-btn ui-btn-sm ui-btn-outline" onClick={() => setPanel("reply")}>Trả lời khách</button>
           ))}
-          {canReport && <button type="button" className="mrv-text-button mrv-report-toggle" onClick={() => setPanel("report")}>Báo cáo vi phạm</button>}
+          {canReport && <button type="button" className="ui-btn ui-btn-sm ui-btn-ghost mrv-report-toggle" onClick={() => setPanel("report")}>Báo cáo vi phạm</button>}
         </div>
       )}
 
@@ -48,14 +49,14 @@ export default function ReviewActions({ reviewId, reply, view, canReply, canRepo
         <form action={replyToReview} className="mrv-panel">
           <input type="hidden" name="review_id" value={reviewId} />
           <input type="hidden" name="view" value={view} />
-          <label className="mrv-field">
+          <label className="ui-field">
             <span>{reply ? "Sửa câu trả lời" : "Trả lời công khai"}</span>
-            <textarea name="reply" rows={3} maxLength={1000} required defaultValue={reply ?? ""} autoFocus
+            <textarea className="ui-textarea" name="reply" rows={3} maxLength={1000} required defaultValue={reply ?? ""} autoFocus
               placeholder="Cảm ơn khách, hoặc giải thích và hướng khắc phục. Khách khác cũng đọc được câu trả lời này." />
           </label>
           <div className="mrv-panel-buttons">
-            <SubmitButton className="mrv-primary" label={reply ? "Lưu câu trả lời" : "Đăng trả lời"} pendingLabel="Đang lưu…" />
-            <button type="button" className="mrv-text-button" onClick={() => setPanel(null)}>Hủy</button>
+            <SubmitButton className="ui-btn ui-btn-primary" label={reply ? "Lưu câu trả lời" : "Đăng trả lời"} pendingLabel="Đang lưu…" />
+            <button type="button" className="ui-btn" onClick={() => setPanel(null)}>Hủy</button>
           </div>
         </form>
       )}
@@ -70,14 +71,14 @@ export default function ReviewActions({ reviewId, reply, view, canReply, canRepo
               <label key={value}><input type="radio" name="reason" value={value} required /> {label}</label>
             ))}
           </fieldset>
-          <label className="mrv-field">
-            <span>Ghi chú cho GrowDesk <small>(bắt buộc khi chọn Lý do khác)</small></span>
-            <textarea name="note" rows={2} maxLength={500} />
+          <label className="ui-field">
+            <span>Ghi chú cho GrowDesk <small className="ui-hint">(bắt buộc khi chọn Lý do khác)</small></span>
+            <textarea className="ui-textarea" name="note" rows={2} maxLength={500} />
           </label>
-          <p className="mrv-panel-hint">Chê món hoặc chấm ít sao không phải là vi phạm. GrowDesk chỉ ẩn đánh giá xúc phạm, spam, lộ thông tin cá nhân hoặc không phải của khách thật.</p>
+          <p className="ui-note">Chê món hoặc chấm ít sao không phải là vi phạm. GrowDesk chỉ ẩn đánh giá xúc phạm, spam, lộ thông tin cá nhân hoặc không phải của khách thật.</p>
           <div className="mrv-panel-buttons">
-            <SubmitButton className="mrv-outline" label="Gửi báo cáo" pendingLabel="Đang gửi…" />
-            <button type="button" className="mrv-text-button" onClick={() => setPanel(null)}>Hủy</button>
+            <SubmitButton className="ui-btn ui-btn-primary" label="Gửi báo cáo" pendingLabel="Đang gửi…" />
+            <button type="button" className="ui-btn" onClick={() => setPanel(null)}>Hủy</button>
           </div>
         </form>
       )}

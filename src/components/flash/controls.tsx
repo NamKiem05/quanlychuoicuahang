@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 
 export function Slots() {
   const [ids, setIds] = useState([0]);
@@ -9,23 +10,23 @@ export function Slots() {
       {ids.map((id, index) => (
         <div key={id} className="fs-slot-row">
           <span className="fs-slot-no">{index + 1}</span>
-          <label>
+          <label className="ui-field">
             Bắt đầu
-            <input required type="datetime-local" name="start" />
+            <input className="ui-input" required type="datetime-local" name="start" />
           </label>
-          <label>
+          <label className="ui-field">
             Kết thúc
-            <input required type="datetime-local" name="end" />
+            <input className="ui-input" required type="datetime-local" name="end" />
           </label>
           {ids.length > 1 && (
             <button
               type="button"
-              className="fs-remove"
+              className="ui-btn ui-btn-icon ui-btn-danger-quiet"
               aria-label={"Bỏ khung giờ " + (index + 1)}
               title="Bỏ khung giờ"
               onClick={() => setIds(ids.filter((v) => v !== id))}
             >
-              ×
+              <SidebarIcon name="close" />
             </button>
           )}
         </div>
@@ -33,10 +34,11 @@ export function Slots() {
       {ids.length < 30 && (
         <button
           type="button"
-          className="fs-add"
+          className="ui-btn ui-btn-sm fs-add"
           onClick={() => setIds([...ids, Math.max(...ids) + 1])}
         >
-          + Thêm khung giờ
+          <SidebarIcon name="plus" />
+          Thêm khung giờ
         </button>
       )}
     </>
@@ -53,7 +55,8 @@ export function Submit({
   return (
     <button
       disabled={pending}
-      className={secondary ? "fs-button" : "fs-button fs-primary"}
+      aria-busy={pending}
+      className={secondary ? "ui-btn" : "ui-btn ui-btn-primary"}
     >
       {pending ? "Đang lưu…" : label}
     </button>

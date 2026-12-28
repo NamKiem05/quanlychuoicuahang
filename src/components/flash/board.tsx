@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
+import ConfirmSubmit from "@/components/ui/confirm-submit";
+import SidebarIcon from "@/components/ui/sidebar-icon";
+import StatCard from "@/components/ui/stat-card";
 import Toast from "@/components/ui/toast";
 import { redirect } from "next/navigation";
 import { bannerImageProblem, imageInfo } from "@/lib/image-info";
@@ -14,6 +17,15 @@ const states = {
   approved: "Đã duyệt",
   rejected: "Từ chối",
   withdrawn: "Đã rút",
+};
+/** Badge colour of a slot (live, soon …) or of a registered dish. */
+const tones: Record<string, string> = {
+  live: " ui-badge-success",
+  approved: " ui-badge-success",
+  soon: " ui-badge-info",
+  paused: " ui-badge-warning",
+  pending: " ui-badge-warning",
+  rejected: " ui-badge-danger",
 };
 type Slot = {
   id: string;
@@ -160,37 +172,21 @@ export default async function FlashBoard({
     0,
   );
   return (
-    <main className="admin-content fs-board">
-      <header className="fs-hero">
-        <span className="fs-hero-icon" aria-hidden="true">
-          <svg
-            viewBox="0 0 24 24"
-            width="26"
-            height="26"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" />
-          </svg>
-        </span>
+    <main className="admin-content ui-page fs-board">
+      <Link className="ui-btn ui-btn-ghost ui-btn-sm fs-back" href={back}>
+        <SidebarIcon name="arrowLeft" />
+        {shop ? "Mã giảm giá" : "Trang chủ app"}
+      </Link>
+      <header className="ui-page-head">
         <div>
-          <div className="fs-kicker">
-            {shop ? "Khuyến mãi" : "Quản lý nội dung"}
-          </div>
-          <h1 className="admin-page-title">Flash Sale</h1>
-          <p>
+          <h1>Flash Sale</h1>
+          <p className="ui-page-meta">
             {shop
               ? "Quán chịu phần giảm giá. Mỗi khung giờ có số suất riêng. Chỉ đăng ký được món không có biến thể."
               : "Tạo chiến dịch theo khung giờ và duyệt món các quán đăng ký."}{" "}
             Giờ Việt Nam (GMT+7).
           </p>
         </div>
-        <Link className="fs-button" href={back}>
-          ← {shop ? "Mã giảm giá" : "Trang chủ app"}
-        </Link>
       </header>
       {result && (
         <Toast
@@ -207,31 +203,22 @@ export default async function FlashBoard({
         />
       )}
       {error || products?.error ? (
-        <p role="alert" className="fs-notice fs-notice-error">
+        <p role="alert" className="ui-alert ui-alert-danger">
           Không tải được dữ liệu Flash Sale. Vui lòng thử lại sau.
         </p>
       ) : (
         <>
-          <dl className="fs-stats">
-            <div>
-              <dt>Đang diễn ra</dt>
-              <dd>{live}</dd>
-            </div>
-            <div>
-              <dt>Sắp diễn ra</dt>
-              <dd>{soon}</dd>
-            </div>
-            <div>
-              <dt>{shop ? "Món chờ duyệt" : "Món cần duyệt"}</dt>
-              <dd>{pending}</dd>
-            </div>
-            <div>
-              <dt>Suất đã đặt</dt>
-              <dd>{booked}</dd>
-            </div>
-          </dl>
+          <section className="ui-stats" aria-label="Tổng quan Flash Sale">
+            <StatCard label="Đang diễn ra" value={live} />
+            <StatCard label="Sắp diễn ra" value={soon} />
+            <StatCard
+              label={shop ? "Món chờ duyệt" : "Món cần duyệt"}
+              value={pending}
+            />
+            <StatCard label="Suất đã đặt" value={booked} />
+          </section>
           {!shop && (
-            <details className="fs-card fs-create" open={!slots.length}>
+            <details className="ui-card fs-create" open={!slots.length}>
               <summary>
                 <span>
                   <strong>Tạo chiến dịch mới</strong>
@@ -244,18 +231,19 @@ export default async function FlashBoard({
                 <fieldset>
                   <legend>Thông tin chiến dịch</legend>
                   <div className="fs-fields">
-                    <label className="fs-wide">
+                    <label className="ui-field fs-wide">
                       Tên chiến dịch
                       <input
+                        className="ui-input"
                         required
                         name="title"
                         maxLength={100}
                         placeholder="Ví dụ: Flash Sale trưa nay"
                       />
                     </label>
-                    <label>
+                    <label className="ui-field">
                       Khu vực quán
-                      <select name="province">
+                      <select className="ui-select" name="province">
                         <option value="">Toàn quốc</option>
                         {vietnamProvinces.map((p) => (
                           <option key={p.code} value={p.code}>
@@ -279,9 +267,9 @@ export default async function FlashBoard({
                 <fieldset>
                   <legend>Điều kiện tham gia</legend>
                   <div className="fs-fields fs-three">
-                    <label>
+                    <label className="ui-field">
                       Giảm tối thiểu
-                      <span className="fs-affix">
+                      <span className="ui-group">
                         <input
                           name="discount"
                           required
@@ -290,13 +278,13 @@ export default async function FlashBoard({
                           max="99"
                           defaultValue="20"
                         />
-                        <i>%</i>
+                        <span>%</span>
                       </span>
-                      <small>So với giá gốc của món</small>
+                      <small className="ui-hint">So với giá gốc của món</small>
                     </label>
-                    <label>
+                    <label className="ui-field">
                       Số món mỗi quán
-                      <span className="fs-affix">
+                      <span className="ui-group">
                         <input
                           name="max"
                           required
@@ -305,13 +293,13 @@ export default async function FlashBoard({
                           max="100"
                           defaultValue="3"
                         />
-                        <i>món</i>
+                        <span>món</span>
                       </span>
-                      <small>Tối đa trong cả chiến dịch</small>
+                      <small className="ui-hint">Tối đa trong cả chiến dịch</small>
                     </label>
-                    <label>
+                    <label className="ui-field">
                       Giới hạn mỗi khách
-                      <span className="fs-affix">
+                      <span className="ui-group">
                         <input
                           name="limit"
                           required
@@ -320,9 +308,9 @@ export default async function FlashBoard({
                           max="20"
                           defaultValue="2"
                         />
-                        <i>suất</i>
+                        <span>suất</span>
                       </span>
-                      <small>Cho mỗi món, mỗi khung giờ</small>
+                      <small className="ui-hint">Cho mỗi món, mỗi khung giờ</small>
                     </label>
                   </div>
                 </fieldset>
@@ -330,11 +318,11 @@ export default async function FlashBoard({
                   <legend>Khung giờ</legend>
                   <Slots />
                 </fieldset>
-                <div className="fs-form-foot">
-                  <label className="fs-switch">
+                <div className="ui-form-actions fs-form-foot">
+                  <label className="ui-switch">
                     <input type="checkbox" name="auto" />
-                    <span aria-hidden="true" />
-                    Tự động duyệt món đủ điều kiện
+                    <i aria-hidden="true" />
+                    <span>Tự động duyệt món đủ điều kiện</span>
                   </label>
                   <Submit label="Tạo chiến dịch" />
                 </div>
@@ -343,11 +331,11 @@ export default async function FlashBoard({
           )}
           <div className="fs-section-head">
             <h2>Khung giờ</h2>
-            <span>{slots.length}</span>
+            <span className="ui-count">{slots.length}</span>
           </div>
           {!slots.length && (
-            <div className="fs-empty">
-              <strong>Chưa có khung giờ nào</strong>
+            <div className="ui-card ui-empty">
+              <b>Chưa có khung giờ nào</b>
               <p>
                 {shop
                   ? "Khi GrowDesk mở chiến dịch Flash Sale, khung giờ sẽ hiện ở đây để quán đăng ký món."
@@ -365,14 +353,14 @@ export default async function FlashBoard({
               .reduce((n, i) => n + i.quota, 0);
             return (
               <section
-                className={"fs-card fs-slot fs-" + state.key}
+                className="ui-card fs-slot"
                 key={s.slot}
               >
                 <div className="fs-slot-head">
                   <div>
                     <div className="fs-slot-title">
                       <strong>{s.title}</strong>
-                      <span className={"fs-pill fs-pill-" + state.key}>
+                      <span className={"ui-badge" + (tones[state.key] ?? "")}>
                         {state.label}
                       </span>
                     </div>
@@ -391,14 +379,14 @@ export default async function FlashBoard({
                     )}
                 </div>
                 <ul className="fs-chips">
-                  <li>
+                  <li className="ui-badge">
                     {vietnamProvinces.find((p) => p.code === s.province)
                       ?.name ?? "Toàn quốc"}
                   </li>
-                  <li>Giảm từ {s.min_discount}%</li>
-                  <li>Tối đa {s.max_products} món/quán</li>
-                  <li>{s.per_customer} suất/khách/món</li>
-                  <li>{s.auto_approve ? "Tự duyệt" : "Admin duyệt"}</li>
+                  <li className="ui-badge">Giảm từ {s.min_discount}%</li>
+                  <li className="ui-badge">Tối đa {s.max_products} món/quán</li>
+                  <li className="ui-badge">{s.per_customer} suất/khách/món</li>
+                  <li className="ui-badge">{s.auto_approve ? "Tự duyệt" : "Admin duyệt"}</li>
                 </ul>
                 <div className="fs-progress">
                   <div>
@@ -411,7 +399,7 @@ export default async function FlashBoard({
                       <small>chưa gồm tuỳ chọn</small>
                     </span>
                   </div>
-                  <span className="fs-bar" aria-hidden="true">
+                  <span className="ui-bar" aria-hidden="true">
                     <i
                       style={{
                         width:
@@ -433,7 +421,7 @@ export default async function FlashBoard({
                             đặt {i.sold}/{i.quota}
                           </p>
                         </div>
-                        <span className={"fs-pill fs-pill-" + i.state}>
+                        <span className={"ui-badge" + (tones[i.state] ?? "")}>
                           {states[i.state]}
                         </span>
                         <div className="fs-actions">
@@ -446,7 +434,18 @@ export default async function FlashBoard({
                           {shop &&
                             !ended &&
                             ["approved", "pending"].includes(i.state) &&
-                            control("withdraw", i.id, "Rút món", true)}
+                            (
+                              <form action={save.bind(null, "withdraw", i.id)}>
+                                <ConfirmSubmit
+                                  className="ui-btn ui-btn-sm ui-btn-danger-quiet"
+                                  message={`Rút món “${i.name}” khỏi khung giờ này? Món sẽ không còn bán với giá Flash Sale.`}
+                                  confirmLabel="Rút món"
+                                  danger
+                                >
+                                  Rút món
+                                </ConfirmSubmit>
+                              </form>
+                            )}
                         </div>
                       </li>
                     ))}
@@ -459,9 +458,9 @@ export default async function FlashBoard({
                   >
                     <strong>Đăng ký món</strong>
                     <div className="fs-fields fs-register-fields">
-                      <label className="fs-wide">
+                      <label className="ui-field fs-wide">
                         Món và giá hiện tại
-                        <select required name="product">
+                        <select className="ui-select" required name="product">
                           <option value="">Chọn món</option>
                           {products?.data?.map((p) => (
                             <option key={p.id} value={p.id}>
@@ -471,16 +470,16 @@ export default async function FlashBoard({
                           ))}
                         </select>
                       </label>
-                      <label>
+                      <label className="ui-field">
                         Giá Flash Sale
-                        <span className="fs-affix">
+                        <span className="ui-group">
                           <input name="price" required type="number" min="1" />
-                          <i>₫</i>
+                          <span>₫</span>
                         </span>
                       </label>
-                      <label>
+                      <label className="ui-field">
                         Số suất
-                        <span className="fs-affix">
+                        <span className="ui-group">
                           <input
                             name="quota"
                             required
@@ -488,12 +487,12 @@ export default async function FlashBoard({
                             min="1"
                             max="100000"
                           />
-                          <i>suất</i>
+                          <span>suất</span>
                         </span>
                       </label>
                       <Submit label="Đăng ký món" />
                     </div>
-                    <small>
+                    <small className="ui-hint">
                       Giá Flash phải thấp hơn giá gốc ít nhất {s.min_discount}%.
                     </small>
                   </form>
