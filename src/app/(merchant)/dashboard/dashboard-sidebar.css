@@ -8,9 +8,6 @@
 @media (min-width: 761px) {
   .merchant-dashboard-shell > .admin-sidebar .dashboard-sidebar-nav { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #60718a transparent; }
   .merchant-dashboard-shell .sidebar-desktop-links { flex-direction: column; gap: 12px; }
-  .merchant-sidebar-group + .merchant-sidebar-group { border-top: 1px solid #ffffff1c; padding-top: 12px; }
-  .merchant-sidebar-group h2 { margin: 0; padding: 3px 10px 7px; color: #91a2ba; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-  .merchant-dashboard-shell .merchant-sidebar-group .admin-sidebar-link { min-height: 36px; padding: 8px 10px; }
 }
 .merchant-dashboard-shell .merchant-sidebar-unavailable { opacity: .55; cursor: default; }
 .merchant-dashboard-shell .merchant-sidebar-unavailable:hover { background: transparent; }
@@ -37,14 +34,15 @@
     color: var(--sb-text);
   }
 
-  /* Text wordmark: the platform name in white. */
+  /* The product: mark and name. */
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-brand {
-    display: flex; align-items: center;
-    height: 52px; margin: 0 2px 14px; padding: 0 10px;
+    display: flex; align-items: center; gap: 10px;
+    height: 42px; margin: 0 0 14px; padding: 0 10px;
   }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-brand > img { box-sizing: border-box; width: 28px; height: 28px; flex: none; padding: 0; border: 0; border-radius: 6px; background: none; box-shadow: none; object-fit: contain; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-wordmark {
     overflow: hidden; color: #fff;
-    font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2;
+    font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2;
     text-overflow: ellipsis; white-space: nowrap;
   }
 
@@ -52,12 +50,6 @@
     gap: 0; margin-inline: -4px; padding-inline: 4px; scrollbar-color: #334155 transparent;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-desktop-links { gap: 18px; }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-group { display: grid; gap: 2px; }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-group + .merchant-sidebar-group { border-top: 0; padding-top: 0; }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-group h2 {
-    padding: 0 10px 6px; color: var(--sb-muted);
-    font-size: 11px; font-weight: 600; letter-spacing: .06em;
-  }
 
   /* Menu items */
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-link {
@@ -85,19 +77,16 @@
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-lock { color: var(--sb-muted); }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-lock .admin-sidebar-icon { width: 14px; height: 14px; color: inherit; }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-order-badge { width: 22px; height: 22px; border-color: #334155; background: #1e293b; font-size: 10.5px; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-order-badge { min-width: 20px; width: auto; height: 20px; padding: 0 5px; border-radius: var(--ui-radius-badge); border-color: #334155; background: #1e293b; font-size: 12px; font-weight: 600; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-sidebar-order-badge[data-has-orders="true"] { border: 0; background: #e11d48; box-shadow: none; }
 
-  /* Footer: current store and quick link */
+  /* Footer: link to the public site */
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-bottom {
     gap: 8px; margin-top: 12px; padding: 12px 10px 2px; border-top: 1px solid var(--sb-edge);
   }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-store-pill {
-    gap: 8px; color: var(--sb-text); font-size: 12px; font-weight: 600; letter-spacing: .02em;
-  }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-store-pill > span { background: #44c27a; box-shadow: 0 0 0 3px rgb(68 194 122 / 18%); }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-bottom > a { color: var(--sb-icon); font-size: 12.5px; text-decoration: none; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-bottom > a { display: flex; align-items: center; gap: 10px; color: var(--sb-icon); font-size: 13px; text-decoration: none; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-bottom > a:hover { color: #fff; }
+  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .admin-sidebar-bottom > a > svg { width: 16px; height: 16px; flex: none; }
 }
 @media (max-width: 760px) {
   .sidebar-mobile-main .merchant-sidebar-lock { position: absolute; top: 3px; left: calc(50% + 8px); margin: 0; }
@@ -163,9 +152,8 @@
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .merchant-sidebar-order-badge[data-has-orders="false"] { display: none; }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .sidebar-mobile-main .merchant-sidebar-locked { opacity: .5; }
 
-  /* Room below the page content for the dock and the round "Trợ giúp" button above it
-     (button bottom edge 86px + 52px tall + 12px gap), so the last row is never left under it. */
-  .merchant-dashboard-shell.admin-platform-shell > .admin-workspace > .admin-page-content { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  /* Room below the page content for the dock, so the last row is never left under it. */
+  .merchant-dashboard-shell.admin-platform-shell > .admin-workspace > .admin-page-content { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 
   /* Full menu: a vertical drawer from the left, opened by the header's menu button.
      While open the dock is lifted above the chat widget (z-index 9999), so nothing floats over it;
@@ -187,19 +175,15 @@
     padding: calc(12px + env(safe-area-inset-top)) 14px 12px 18px; border-bottom: 1px solid #eef2f7;
   }
   .merchant-dashboard-shell .merchant-mobile-drawer-head b {
-    overflow: hidden; color: #0f172a; font-size: 16px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap;
+    flex: 1; min-width: 0; overflow: hidden; color: #0f172a; font-size: 17px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap;
   }
   .merchant-dashboard-shell .merchant-mobile-drawer-head button {
-    display: grid; width: 38px; height: 38px; flex: none; place-items: center; padding: 0 0 2px; border: 0; border-radius: 50%;
-    background: #f1f5f9; color: #475569; font-size: 22px; line-height: 1; cursor: pointer;
+    display: grid; width: 44px; height: 44px; flex: none; place-items: center; margin-right: -8px; padding: 0; border: 0; border-radius: var(--ui-radius-control);
+    background: transparent; color: #475569; cursor: pointer;
   }
   .merchant-dashboard-shell .merchant-mobile-drawer > nav {
     display: grid; flex: 1; align-content: start; gap: 14px; min-height: 0;
     overflow-y: auto; overscroll-behavior: contain; padding: 12px 10px 20px;
-  }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-sidebar-group { display: grid; gap: 2px; }
-  .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .merchant-sidebar-group h2 {
-    margin: 0; padding: 2px 10px 6px; color: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
   }
   .merchant-dashboard-shell.admin-platform-shell > .admin-sidebar .merchant-mobile-drawer .admin-sidebar-link {
     position: relative; min-height: 44px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 12px;

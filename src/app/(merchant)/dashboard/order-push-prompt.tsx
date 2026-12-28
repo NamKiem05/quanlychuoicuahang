@@ -98,8 +98,8 @@ export default function OrderPushPrompt({ storeId }: { storeId: string }) {
         </div>
       )}
       <div className="order-push-prompt-actions">
-        {asking && <button type="button" className="is-primary" disabled={busy} onClick={() => void enable()}>{busy ? "Đang bật…" : view === "turned-off" ? "Bật lại" : "Bật ngay"}</button>}
-        <button type="button" onClick={later}>Để sau</button>
+        {asking && <button type="button" className="ui-btn ui-btn-sm ui-btn-primary" disabled={busy} onClick={() => void enable()}>{busy ? "Đang bật…" : view === "turned-off" ? "Bật lại" : "Bật ngay"}</button>}
+        <button type="button" className="ui-btn ui-btn-sm ui-btn-ghost" onClick={later}>Để sau</button>
       </div>
     </aside>
   );

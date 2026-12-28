@@ -8,7 +8,6 @@ import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-set
 import DashboardAccountMenu from "./account-menu";
 import DashboardSidebar from "./dashboard-sidebar";
 import MenuToggleButton from "./menu-toggle-button";
-import PageTitle from "./page-title";
 import OrderNotificationBell from "./order-notification-bell";
 import { getMerchantContext, getPlanFeatures, getStoreMode, getStoreModuleEnabled } from "./data";
 import StoreAdminChat from "@/components/chat/store-admin-chat";
@@ -86,17 +85,18 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <div className="admin-app-shell admin-platform-shell merchant-dashboard-shell">
       {/* Keys are prefixed: these siblings remount on store switch but must not share one key. */}
       {store && <ActiveStoreFormGuard key={`guard:${store.id}`} storeId={store.id} />}
-      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={brandsModule.enabled} platformName={branding.platform_name} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} initialOpenTables={openTables} initialDueRefunds={dueRefunds} planFeatures={planFeatures} permissions={permissions} />
+      <DashboardSidebar themePermissions={themePermissions} mode={mode} brandsEnabled={brandsModule.enabled} platformName={branding.platform_name} platformIcon={branding.favicon_url || "/default-favicon.ico"} key={`sidebar:${store?.id ?? "none"}`} storeName={store?.name ?? null} storeId={store?.id ?? null} initialPendingOrders={pendingOrderCount} initialOpenTables={openTables} initialDueRefunds={dueRefunds} planFeatures={planFeatures} permissions={permissions} />
       <div className="admin-workspace">
         <header className="admin-topbar merchant-topbar">
-          {/* The menu button (hides the sidebar on computers, opens the menu on phones), then the name of
-              the page being viewed. */}
+          {/* The menu button (hides the sidebar on computers, opens the menu on phones), then the store
+              being managed. The name of the page is its own <h1>. */}
           <div className="merchant-topbar-store">
             <MenuToggleButton />
-            <PageTitle mode={mode} />
+            <span className="merchant-topbar-store-name" title={store.name}>{store.name}</span>
           </div>
           <div className="merchant-topbar-actions">
             <Suspense fallback={null}><PlanBadge supabase={supabase} storeId={store.id} owner={membership?.role === "owner"} /></Suspense>
+            <StoreAdminChat key={`chat:${store.id}`} mode="merchant" theme="admin" storeId={store.id} storeName={store.name} />
             {store && <OrderNotificationBell storeId={store.id} storeName={store.name} permissions={permissions} userId={userId} />}
             <ThemeToggle className="merchant-theme-toggle" />
             <DashboardAccountMenu storeName={store?.name ?? null} email={email} role={membership?.role ?? null} staffRole={staffRole} avatarUrl={avatarUrl} displayName={displayName} />
@@ -109,7 +109,6 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           <Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>
       </div>
       <PwaSetup />
-      {store && <StoreAdminChat mode="merchant" theme="admin" storeId={store.id} storeName={store.name} />}
     </div>
   );
 }

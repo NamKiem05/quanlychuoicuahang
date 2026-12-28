@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
-import notificationStyles from "./chat-notifications.module.css";
 import { ChatAttachment, ChatFileUpload } from "./chat-attachment";
 import { chatClock, chatDayLabel, chatLayout } from "./chat-format";
 import { armChatSound, playChatSound } from "@/lib/chat-sound";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import "./store-admin-chat.css";
 
 type ChatStore = { id: string; name: string };
-const greetingSessionKey = "growdesk-help-greeting-shown";
 type ChatMessage = {
   id: string;
   store_id: string;
@@ -72,7 +71,6 @@ export default function StoreAdminChat({
   const [unreadCount, setUnreadCount] = useState(0);
   const [incomingNotice, setIncomingNotice] = useState<ChatMessage | null>(null);
   const visibleMessages = messages.filter((message) => message.store_id === selectedStoreId);
-  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const messageListRef = useRef<HTMLDivElement | null>(null);
   const messageEndRef = useRef<HTMLDivElement | null>(null);
   const isOpenRef = useRef(isOpen);
@@ -91,34 +89,8 @@ export default function StoreAdminChat({
     setPortalTarget(document.body);
   }, []);
 
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 760px)");
-    const updateViewport = () => setIsMobileViewport(query.matches);
-    updateViewport();
-    query.addEventListener("change", updateViewport);
-    return () => query.removeEventListener("change", updateViewport);
-  }, []);
-
   // Unlock the message sound on the first click or key press anywhere on the page.
   useEffect(() => armChatSound(), []);
-
-  // Store side: greet once per browser tab session, shortly after the dashboard opens, then hide after 10 s.
-  const [showGreeting, setShowGreeting] = useState(false);
-  useEffect(() => {
-    if (mode !== "merchant") return;
-    try {
-      if (window.sessionStorage.getItem(greetingSessionKey)) return;
-    } catch {
-      return; // Storage blocked: skip the greeting rather than show it on every page.
-    }
-    // The flag is written when the greeting appears, so an effect cleaned up before then (Strict Mode) does not use it up.
-    const showId = window.setTimeout(() => {
-      try { window.sessionStorage.setItem(greetingSessionKey, "1"); } catch { return; }
-      setShowGreeting(true);
-    }, 1500);
-    const hideId = window.setTimeout(() => setShowGreeting(false), 11500);
-    return () => { window.clearTimeout(showId); window.clearTimeout(hideId); };
-  }, [mode]);
 
   useEffect(() => {
     if (mode !== "merchant" || !storeId) return;
@@ -302,69 +274,34 @@ export default function StoreAdminChat({
       if (next) {
         setUnreadCount(0);
         setIncomingNotice(null);
-        setShowGreeting(false);
       }
       return next;
     });
   }
 
-  const notificationToastStyle: CSSProperties = {
-    position: "fixed",
-    zIndex: 10001,
-    right: isMobileViewport ? 12 : 22,
-    bottom: isMobileViewport ? "calc(144px + env(safe-area-inset-bottom))" : 82,
-    width: "min(390px, calc(100vw - 24px))",
-    display: "grid",
-    gridTemplateColumns: "36px minmax(0, 1fr) auto 26px",
-    alignItems: "center",
-    gap: 9,
-    padding: 12,
-    border: "1px solid #dce5ef",
-    borderRadius: 13,
-    background: "#fff",
-    color: "#26364f",
-    boxShadow: "0 14px 38px #15263d2b",
-  };
-  const notificationCopyStyle: CSSProperties = { minWidth: 0, display: "flex", flexDirection: "column", gap: 4 };
-  const notificationBodyStyle: CSSProperties = { display: "block", overflow: "hidden", color: "#748197", fontSize: 10, lineHeight: 1.4, overflowWrap: "anywhere" };
-  const launcherBadgeStyle: CSSProperties = {
-    position: "absolute",
-    top: -7,
-    right: -7,
-    width: 22,
-    minWidth: 22,
-    height: 22,
-    display: "grid",
-    placeItems: "center",
-    padding: 0,
-    border: "2px solid #fff",
-    borderRadius: "50%",
-    background: "#ed3348",
-    color: "#fff",
-    boxShadow: "0 2px 8px #182c1f55",
-    fontSize: 10,
-    fontWeight: 800,
-    lineHeight: 1,
-  };
-
-  return createPortal((
+  const launcherLabel = isOpen ? "Đóng chat hỗ trợ" : unreadCount ? `${unreadCount} tin nhắn mới, mở chat hỗ trợ` : "Mở chat hỗ trợ";
+  const unreadBadge = !isOpen && unreadCount > 0 && <span className="chat-unread-badge">{unreadCount > 9 ? "9+" : unreadCount}</span>;
+  const panel = portalTarget && createPortal((
     <div
-      className={`store-admin-chat is-${theme ?? mode}`}
-      style={{ position: "fixed", right: 22, bottom: 22, zIndex: 9999 }}
+      className={`store-admin-chat is-${theme ?? mode}${mode === "merchant" ? " is-docked" : ""}`}
+      style={{ zIndex: 9999 }}
     >
-      {incomingNotice && !isOpen && <div className={notificationStyles.toast} style={notificationToastStyle} role="status" aria-live="polite">
-        <span className={notificationStyles.toastIcon} style={{ width: 36, height: 36, display: "grid", placeItems: "center", borderRadius: "50%", background: "#e8f5ec", color: "#087647", fontSize: 16 }} aria-hidden="true">✉</span>
-        <span className={notificationStyles.toastCopy} style={notificationCopyStyle}>
-          <b style={{ color: "#26364f", fontSize: 11, lineHeight: 1.35 }}>Tin nhắn mới từ quản trị viên</b>
-          <small style={notificationBodyStyle}>{incomingNotice.body}</small>
+      {incomingNotice && !isOpen && <div className="chat-notice" role="status" aria-live="polite">
+        <span className="chat-notice-icon" aria-hidden="true"><SidebarIcon name="headset" /></span>
+        <span className="chat-notice-copy">
+          <b>Tin nhắn mới từ {mode === "admin" ? "cửa hàng" : "quản trị viên"}</b>
+          <small>{incomingNotice.body}</small>
         </span>
-        <button className={notificationStyles.toastLink} style={{ minHeight: 30, padding: "0 10px", border: "1px solid #d5eadd", borderRadius: 8, background: "#eff8f1", color: "#087647", fontSize: 10, fontWeight: 700, cursor: "pointer" }} type="button" onClick={() => { setIsOpen(true); setUnreadCount(0); setIncomingNotice(null); }}>Xem</button>
-        <button className={notificationStyles.toastClose} style={{ width: 26, height: 26, border: 0, borderRadius: "50%", background: "#f3f6f4", color: "#718078", fontSize: 18, cursor: "pointer" }} type="button" aria-label="Đóng thông báo tin nhắn" onClick={() => setIncomingNotice(null)}>×</button>
+        <button className="chat-notice-open" type="button" onClick={() => { setIsOpen(true); setUnreadCount(0); setIncomingNotice(null); }}>Xem</button>
+        <button className="chat-notice-close" type="button" aria-label="Đóng thông báo tin nhắn" onClick={() => setIncomingNotice(null)}><SidebarIcon name="close" /></button>
       </div>}
       {isOpen && <section className="store-admin-chat-panel chat-widget" role="dialog" aria-label={mode === "admin" ? "Tin nhắn với cửa hàng" : "Nhắn tin với quản trị viên"}>
         <header className="chat-widget-head">
           <span className="chat-widget-avatar" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3 M4 13h3v6H4z M17 13h3v6h-3z M20 19q0 2-4 2h-3" /></svg>
+            {mode === "merchant"
+              // eslint-disable-next-line @next/next/no-img-element -- 14 KB static photo, already sized.
+              ? <img src="/support/admin-chat.webp" alt="" width={192} height={192} />
+              : <svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3 M4 13h3v6H4z M17 13h3v6h-3z M20 19q0 2-4 2h-3" /></svg>}
             <i className={`chat-widget-dot is-${connection}`} />
           </span>
           <div className="chat-widget-title">
@@ -431,20 +368,24 @@ export default function StoreAdminChat({
         </div>
       </section>}
 
-      {showGreeting && !isOpen && !incomingNotice && <div className="help-greeting" role="status">
-        <button type="button" className="help-greeting-text" onClick={toggleChat}>Bạn đang gặp vấn đề gì?</button>
-        <button type="button" className="help-greeting-close" aria-label="Ẩn lời chào" onClick={() => setShowGreeting(false)}>×</button>
-      </div>}
-      <button className={`store-admin-chat-launcher ${mode === "merchant" ? "is-photo " : ""}${notificationStyles.launcher}`} style={{ position: "relative" }} type="button" onClick={toggleChat} aria-expanded={isOpen} aria-label={isOpen ? "Đóng chat hỗ trợ" : unreadCount ? `${unreadCount} tin nhắn mới, mở chat hỗ trợ` : "Mở chat hỗ trợ"}>
-        {mode === "merchant" ? <>
-          {/* eslint-disable-next-line @next/next/no-img-element -- 14 KB static photo, already sized for the button. */}
-          <img src="/support/admin-chat.webp" alt="" width={192} height={192} />
-        </> : <>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.75h15a1.75 1.75 0 0 1 1.75 1.75v9a1.75 1.75 0 0 1-1.75 1.75h-8.7l-4.8 2.7v-2.7H4.5a1.75 1.75 0 0 1-1.75-1.75v-9A1.75 1.75 0 0 1 4.5 5.75Z"/><path d="M7 10h10M7 13.5h7"/></svg>
-          <span>{isOpen ? "Đóng" : "Tin nhắn"}</span>
-        </>}
-        {!isOpen && unreadCount > 0 && <span className={notificationStyles.badge} style={launcherBadgeStyle}>{unreadCount > 9 ? "9+" : unreadCount}</span>}
-      </button>
+      {mode === "admin" && <button className="store-admin-chat-launcher" style={{ position: "relative" }} type="button" onClick={toggleChat} aria-expanded={isOpen} aria-label={launcherLabel}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.75h15a1.75 1.75 0 0 1 1.75 1.75v9a1.75 1.75 0 0 1-1.75 1.75h-8.7l-4.8 2.7v-2.7H4.5a1.75 1.75 0 0 1-1.75-1.75v-9A1.75 1.75 0 0 1 4.5 5.75Z"/><path d="M7 10h10M7 13.5h7"/></svg>
+        <span>{isOpen ? "Đóng" : "Tin nhắn"}</span>
+        {unreadBadge}
+      </button>}
     </div>
   ), portalTarget);
+
+  if (mode === "admin") return panel;
+  // Store side: the button sits in the header, so it never covers the page; the panel opens under it.
+  return (
+    <>
+      <button className="merchant-topbar-support" type="button" onClick={toggleChat} aria-expanded={isOpen} aria-label={launcherLabel} title="Chat với đội hỗ trợ GrowDesk">
+        <SidebarIcon name="headset" />
+        <span className="merchant-topbar-support-label">Hỗ trợ</span>
+        {unreadBadge}
+      </button>
+      {panel}
+    </>
+  );
 }

@@ -4,22 +4,21 @@
    they outrank the older merchant rules in globals.css.
    ========================================================================== */
 .merchant-dashboard-shell.admin-platform-shell .admin-topbar.merchant-topbar {
-  height: 60px; gap: 10px; padding: 0 clamp(14px, 2vw, 28px);
+  height: 56px; gap: 10px; padding: 0 clamp(14px, 2vw, 28px);
   border-bottom: 1px solid #e2e8f0; background: #fff; box-shadow: none; backdrop-filter: none;
 }
 
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-actions { gap: 8px; margin-left: auto; }
 /* margin-left: auto keeps the actions on the right (the header has no search). */
 
-/* Header icon buttons (menu, notification bell, theme switch): the icon alone, no border or
-   background; hover and an open bell only darken the icon. The theme switch is styled with them in
-   app/dashboard-theme.css. */
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(.merchant-topbar-menu, .order-notification-bell) {
+/* Header icon buttons (menu, support, notification bell): the icon alone, no border or
+   background; hover and an open bell only darken the icon. */
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(.merchant-topbar-menu, .merchant-topbar-support, .order-notification-bell) {
   display: grid; width: 40px; height: 40px; flex: none; place-items: center; padding: 0;
   border: 0; border-radius: 6px; background: transparent; color: #475569; cursor: pointer;
   -webkit-tap-highlight-color: transparent; transition: color .15s;
 }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(.merchant-topbar-menu, .order-notification-bell):hover,
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(.merchant-topbar-menu, .merchant-topbar-support, .order-notification-bell):hover,
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-bell[aria-expanded="true"] { background: transparent; color: #0f172a; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-bell svg { width: 24px; height: 24px; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-menu svg { width: 24px; height: 24px; }
@@ -28,9 +27,9 @@
 }
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-count { top: 1px; right: 0; }
 
-/* Left of the header: the menu button, then the name of the page being viewed (page-title.tsx). */
+/* Left of the header: the menu button, then the store being managed. */
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: -8px; }
-.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-title { overflow: hidden; color: #0f172a; font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store-name { overflow: hidden; color: var(--ui-text); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(a, button, input):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
 
 @media (max-width: 760px) {
@@ -38,6 +37,16 @@
 }
 
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .order-notification-wrap { display: flex; align-items: center; }
+
+/* Support chat (store-admin-chat.tsx): icon and word on wide screens, the icon alone below 1100px. */
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-support { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-width: 40px; padding: 0 8px; color: var(--ui-text-2); font: inherit; font-size: 14px; font-weight: 500; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-support:is(:hover, [aria-expanded="true"]) { color: var(--ui-text); }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-support > svg { width: 22px; height: 22px; flex: none; color: inherit; opacity: 1; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-support > .merchant-topbar-support-label { color: inherit; }
+.merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-support > span:not(.merchant-topbar-support-label) { top: 0; right: -4px; }
+@media (max-width: 1100px) { .merchant-topbar-support-label { display: none; } }
+/* Next to the word the count sits in the row, so it never covers a letter. */
+@media (min-width: 1101px) { .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-support > .chat-unread-badge { position: static; border: 0; } }
 
 /* Order notification popover: dashboard palette, readable sizes, one card per notice. */
 .merchant-topbar .order-notification-popover {
@@ -118,7 +127,6 @@
   /* The menu button (opens the vertical menu) in place of a logo, then the store name. */
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store { flex: 1; gap: 4px; margin-left: -6px; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-store .merchant-topbar-menu { color: #0f172a; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-title { font-size: 18px; }
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-topbar-actions { flex: none; gap: 4px; }
   /* No avatar menu on phones: everything in it is on the "Tài khoản" tab of the bottom dock. */
   .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .dashboard-account { display: none; }
@@ -194,10 +202,7 @@
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar a.merchant-plan-badge.is-trial:hover { border-color: #f6c26b; background: #fff3dc; }
 .merchant-dashboard-shell.admin-platform-shell .merchant-topbar a.merchant-plan-badge.is-none:hover { border-color: #fda4af; background: #ffe4e8; }
 @media (max-width: 760px) {
-  /* Phones: icon + short name only; the trial tag folds into the chip colour. */
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge { height: 30px; max-width: 128px; margin-right: 0; padding: 0 9px; font-size: 12px; }
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge-tag { display: none; }
-}
-@media (max-width: 380px) {
-  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge-name { display: none; }
+  /* Phones: the icon alone (the name is in its label), so the store's name has room. */
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar .merchant-plan-badge { width: 32px; justify-content: center; margin-right: 0; padding: 0; }
+  .merchant-dashboard-shell.admin-platform-shell .merchant-topbar :is(.merchant-plan-badge-tag, .merchant-plan-badge-name) { display: none; }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {storeThemeMenu,hasThemePermission} from '@/lib/store-theme-menu';
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import type { MerchandiseMode } from "@/lib/merchandise-mode";
@@ -24,7 +25,7 @@ const stock = (href: string, label: string): MenuItem => ({ href, label, icon: "
 // Profit management (202612230001): owner only.
 const finance = (href: string, label: string): MenuItem => ({ href, label, icon: "pulse", ownerOnly: true, planFeature: "finance" });
 const groups: MenuSection[] = [
-  { label: "Tổng quan", icon: "overview", href: "/dashboard", items: [{ href: "/dashboard", label: "Dashboard", icon: "overview" }] },
+  { label: "Tổng quan", icon: "overview", href: "/dashboard", items: [{ href: "/dashboard", label: "Tổng quan", icon: "overview" }] },
   { label: "Bán hàng", icon: "bag", items: [
     { href: "/dashboard/online-orders", label: "Đơn hàng Online", icon: "bag" },
     { href: "/dashboard/take-order", label: "Gọi món", icon: "plus", foodOnly: true },
@@ -109,36 +110,15 @@ const items = groups.flatMap((group) => group.items);
 /** Phone dock, last item: the member's account (profile, with the password change one tap further). */
 const mobileAccountItem: MenuItem = { href: "/dashboard/account/profile", label: "Tài khoản", icon: "accounts" };
 
-/** Pages reached from elsewhere (the account menu), not from the sidebar. */
-const otherPageTitles: Record<string, string> = {
-  "/dashboard/account": "Tài khoản",
-};
-
-/**
- * Title of the dashboard page at pathname, for the header (page-title.tsx): the label of the menu
- * item it belongs to (the longest matching link, so /dashboard/menu/order is "Quản lý thực đơn"),
- * "Tổng quan" for the overview, null for a page outside the menu.
- */
-export function dashboardPageTitle(pathname: string, mode: MerchandiseMode): string | null {
-  if (pathname === "/dashboard") return "Tổng quan";
-  let best: { href: string; label: string } | null = null;
-  const links = [...items.flatMap((item) => item.href && !item.href.includes("#") ? [{ href: item.href, label: item.label }] : []),
-    ...Object.entries(otherPageTitles).map(([href, label]) => ({ href, label }))];
-  for (const link of links) {
-    if (link.href === "/dashboard" || !(pathname === link.href || pathname.startsWith(`${link.href}/`))) continue;
-    if (!best || link.href.length > best.href.length) best = link;
-  }
-  if (!best) return null;
-  return mode === "food" && best.href === "/dashboard/menu" ? "Quản lý thực đơn" : best.label;
-}
-
-export default function DashboardSidebar({ themePermissions,storeName, storeId, initialPendingOrders, initialOpenTables, initialDueRefunds, planFeatures, platformName, brandsEnabled, mode, permissions }: {
+export default function DashboardSidebar({ themePermissions,storeName, storeId, initialPendingOrders, initialOpenTables, initialDueRefunds, planFeatures, platformName, platformIcon, brandsEnabled, mode, permissions }: {
   themePermissions:string[]|null;
   /** Store permissions of the member (staff roles); pages they cannot open are not listed. */
   permissions: StorePermission[];
   mode: MerchandiseMode;
   brandsEnabled: boolean;
   platformName: string;
+  /** Platform favicon (admin settings), the brand mark. */
+  platformIcon: string;
   storeName: string | null;
   storeId: string | null;
   /** Open work on the online board / tables with an open bill (src/lib/order-badges.ts). */
@@ -323,9 +303,10 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
 
   return (
     <aside id="dashboard-sidebar" className={`admin-sidebar${menuOpen ? " is-menu-open" : ""}`}>
-      {/* Wordmark is the active store's name; before a store is chosen, fall back to the platform name. */}
-      <Link className="brand admin-sidebar-brand" href={storeName ? "/dashboard" : "/"} aria-label={storeName ? `${storeName} - tổng quan cửa hàng` : `${platformName} - trang giới thiệu`} title={storeName ?? platformName}>
-        <span className="admin-sidebar-wordmark">{storeName ?? platformName}</span>
+      {/* The product; the store being managed is named in the header (layout.tsx). */}
+      <Link className="brand admin-sidebar-brand" href={storeName ? "/dashboard" : "/"} aria-label={`${platformName} - ${storeName ? "tổng quan cửa hàng" : "trang giới thiệu"}`}>
+        <Image src={platformIcon} width={28} height={28} alt="" unoptimized />
+        <span className="admin-sidebar-wordmark">{platformName}</span>
       </Link>
       <nav className="admin-sidebar-nav dashboard-sidebar-nav" aria-label="Menu cửa hàng">
         <div className="sidebar-desktop-links">{menuGroups.map((group) => renderSection(group, "sidebar"))}</div>
@@ -336,8 +317,9 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
         <button className="merchant-mobile-drawer-backdrop" type="button" aria-label="Đóng menu" tabIndex={-1} onClick={() => setMenuOpen(false)} />
         <div className="merchant-mobile-drawer" id="dashboard-mobile-menu" role="dialog" aria-modal="true" aria-label="Menu cửa hàng">
           <div className="merchant-mobile-drawer-head">
-            <b>{storeName ?? platformName}</b>
-            <button ref={menuClose} type="button" aria-label="Đóng menu" onClick={() => setMenuOpen(false)}>×</button>
+            <Image src={platformIcon} width={28} height={28} alt="" unoptimized />
+            <b>{platformName}</b>
+            <button ref={menuClose} type="button" aria-label="Đóng menu" onClick={() => setMenuOpen(false)}><SidebarIcon name="close" /></button>
           </div>
           <nav aria-label="Tất cả chức năng">
             {menuGroups.map((group) => renderSection(group, "drawer"))}
@@ -345,8 +327,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
         </div>
       </>}
       <div className="admin-sidebar-bottom">
-        {storeName && <span className="merchant-store-pill"><span /> {storeName}</span>}
-        <Link href="/">← Về trang chủ</Link>
+        <Link href="/"><SidebarIcon name="arrowLeft" /> Về trang chủ {platformName}</Link>
       </div>
     </aside>
   );

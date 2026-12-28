@@ -27,7 +27,7 @@ export default async function StaffInviteNotice({ supabase }: { supabase: Supaba
         <p>Chấp nhận để làm việc ở cửa hàng đó; bạn đổi qua lại giữa các cửa hàng ở mục Chuyển cửa hàng. Lời mời hết hạn sau 7 ngày.</p>
       </div>
       <div className="order-push-prompt-actions">
-        <Link className="is-primary" href="/staff-invitations">Xem lời mời</Link>
+        <Link className="ui-btn ui-btn-sm ui-btn-primary" href="/staff-invitations">Xem lời mời</Link>
       </div>
     </aside>
   );

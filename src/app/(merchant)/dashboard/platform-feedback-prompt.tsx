@@ -63,7 +63,6 @@ export default function PlatformFeedbackPrompt({ storeId }: { storeId: string })
       </span>
       <div className="platform-feedback-body">
         <b id="platform-feedback-title">Bạn thấy GrowDesk thế nào?</b>
-        <p>Chấm điểm phần mềm giúp chúng tôi biết cần cải thiện gì cho quán của bạn.</p>
         <div className="platform-feedback-stars" role="radiogroup" aria-label="Số sao">
           {[1, 2, 3, 4, 5].map((value) => (
             <button key={value} type="button" role="radio" aria-checked={rating === value} aria-label={`${value} sao: ${starWords[value]}`}
@@ -83,8 +82,8 @@ export default function PlatformFeedbackPrompt({ storeId }: { storeId: string })
         {error && <p className="platform-feedback-error" role="alert">{error}</p>}
       </div>
       <div className="platform-feedback-actions">
-        {rating > 0 && <button type="submit" className="is-primary" disabled={busy}>{busy ? "Đang gửi…" : "Gửi đánh giá"}</button>}
-        <button type="button" disabled={busy} onClick={() => void later()}>Để sau</button>
+        {rating > 0 && <button type="submit" className="ui-btn ui-btn-sm ui-btn-primary" disabled={busy}>{busy ? "Đang gửi…" : "Gửi đánh giá"}</button>}
+        <button type="button" className="ui-btn ui-btn-sm ui-btn-ghost" disabled={busy} onClick={() => void later()}>Để sau</button>
       </div>
     </form>
   );
