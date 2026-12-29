@@ -42,6 +42,7 @@
 .al-columns > div > .ui-card { margin: 0; }
 .al-form { display: grid; gap: var(--ui-space-4); max-width: 640px; margin: 0; }
 .al-form-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.al-fields + .al-form-actions { margin-top: var(--ui-space-4); }
 .al-narrow { max-width: 720px; }
 
 /* Label and value */

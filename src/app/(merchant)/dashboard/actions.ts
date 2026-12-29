@@ -515,6 +515,7 @@ export async function setStoreChannel(expectedStoreId: string, channel: StoreCha
     failed = Boolean(error) || !data;
   } else {
     const { error } = await supabase.rpc(channel === "dineIn" ? "store_set_dine_in_enabled" : "store_set_show_in_app", { p_store_id: storeId, p_enabled: enabled });
+    if (error?.message === "store_hidden_by_platform") return { ok: false, message: "GrowDesk đang ẩn quán khỏi app nên chưa bật lại được. Hãy gửi yêu cầu hỗ trợ." };
     failed = Boolean(error);
   }
   if (failed) return { ok: false, message: "Chưa lưu được thay đổi. Hãy tải lại trang rồi thử lại." };

@@ -140,6 +140,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     insightsResult,
     profit,
     periodResult,
+    appBlockResult,
   ] = await Promise.all([
     // Whether the plan lets the store take orders; run with the rest instead of before it.
     supabase.rpc("merchant_plan_allows_orders", { target_store: store.id }),
@@ -162,6 +163,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     // figures are shown instead.
     loadPeriodProfit(period),
     periodRequest,
+    // Present only while GrowDesk hides the store from the app; the owner is the only member who can read it.
+    supabase.from("store_app_blocks").select("reason").eq("store_id", store.id).maybeSingle(),
   ]);
   const accessUntil = ownerPlan?.status?.access_until ?? null;
   const planMsLeft = planEndsWithin(accessUntil);
@@ -235,7 +238,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {showChecklist && <ReadyChecklist state={checklist} />}
 
       {orderHoursRow
-        ? <StoreChannels storeId={store.id} owner={membership?.role === "owner"} needsPlan={planAllowsOrders === false} state={{ online: store.accepts_orders, dineIn: orderHoursRow.dine_in_enabled, app: orderHoursRow.show_in_app }} />
+        ? <StoreChannels storeId={store.id} owner={membership?.role === "owner"} needsPlan={planAllowsOrders === false} appHiddenReason={appBlockResult.data?.reason ?? null} state={{ online: store.accepts_orders, dineIn: orderHoursRow.dine_in_enabled, app: orderHoursRow.show_in_app }} />
         : <p className="dashboard-help approval-note" role="alert">Chưa tải được trạng thái nhận đơn. Vui lòng tải lại trang.</p>}
 
       {profit == null ? (

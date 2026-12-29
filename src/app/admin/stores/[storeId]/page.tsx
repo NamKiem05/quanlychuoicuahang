@@ -14,12 +14,26 @@ import StoreStaff from "./store-staff";
 import StatCard from "@/components/ui/stat-card";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import StoreBadge from "../store-badge";
+import FormDialog from "../../form-dialog";
+import { setStoreAppHidden } from "../../actions";
+import { AppVisibilityBadge, HideFromAppForm, hideFromAppNote } from "../app-visibility";
+import { appVisibility } from "@/lib/store-app-visibility";
+import { toastVariantForMessage } from "@/lib/toast";
 import "../../admin-list.css";
 
 export const metadata = { title: "Chi tiết cửa hàng | Quản trị" };
 const domainStatuses: Record<string, string> = { verified: "Đã xác minh", pending: "Chờ xác minh", failed: "Cần cấu hình lại" };
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "long", timeZone: "Asia/Ho_Chi_Minh" });
 const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
+const messages: Record<string, string> = {
+  updated: "Đã cập nhật thông tin cửa hàng.",
+  "module-updated": "Đã cập nhật module cửa hàng.",
+  "module-failed": "Chưa cập nhật được module.",
+  "app-hidden": "Đã ẩn cửa hàng khỏi app.",
+  "app-released": "Đã bỏ ẩn. Cửa hàng trở về lựa chọn của chủ quán.",
+  "app-reason-invalid": "Lý do cần từ 5 đến 300 ký tự.",
+  "app-visibility-failed": "Chưa đổi được hiển thị trên app. Hãy thử lại.",
+};
 function date(value: string | null | undefined) { return value ? dateFormat.format(new Date(value)) : "Chưa có dữ liệu"; }
 function count(value: number | null) { return value === null ? "—" : value.toLocaleString("vi-VN"); }
 function isPlanActive(validUntil: string | null | undefined) { return Boolean(validUntil && Date.parse(validUntil) > Date.now()); }
@@ -33,20 +47,21 @@ export default async function AdminStoreDetail({ params, searchParams }: { param
   // Plan names and prices come from the catalog (service_plans); unknown codes show as-is.
   const { plans } = await loadServicePlans(supabase);
   const planLabel = (code: string) => planByCode(plans, code)?.name ?? code;
-  const storeResult = await createAdminClient().from("stores").select("id, name, slug, description, phone, address, logo_url, status, created_at, created_by, billing_owner_id").eq("id", storeId).maybeSingle();
+  const storeResult = await createAdminClient().from("stores").select("id, name, slug, description, phone, address, logo_url, status, created_at, created_by, billing_owner_id, show_in_app").eq("id", storeId).maybeSingle();
   if (storeResult.error) return <main className="admin-content ui-page"><p className="ui-alert ui-alert-danger" role="alert">Không tải được thông tin cửa hàng. Vui lòng thử lại.</p><Link className="ui-link" href="/admin/stores">Về danh sách cửa hàng</Link></main>;
   const store = storeResult.data;
   if (!store) notFound();
 
   const [modules, moduleSettings] = await Promise.all([supabase.from("platform_modules").select("code,name,description,default_enabled").order("name"), supabase.from("store_module_settings").select("module_code,enabled").eq("store_id", store.id)]);
   const moduleStates = await Promise.all((modules.data ?? []).map(async (module) => ({ code: module.code, result: await supabase.rpc("store_module_enabled", { target_store: store.id, target_module: module.code }) })));
-  const [domains, members, products, orders, revenue, rating] = await Promise.all([
+  const [domains, members, products, orders, revenue, rating, appBlock] = await Promise.all([
     supabase.from("store_domains").select("id, hostname, verification_status").eq("store_id", store.id).order("created_at"),
     supabase.from("store_members").select("user_id, role, created_at").eq("store_id", store.id).eq("role", "owner").order("created_at"),
     supabase.from("products").select("id", { count: "exact", head: true }).eq("store_id", store.id),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("store_id", store.id),
     supabase.rpc("get_admin_store_sales_revenue", { requested_store_id: store.id }),
     supabase.rpc("store_review_summaries", { p_store_ids: [store.id] }),
+    supabase.from("store_app_blocks").select("reason, owner_show_in_app, hidden_at").eq("store_id", store.id).maybeSingle(),
   ]);
   const ratingRow = ((rating.data ?? []) as { review_count: number; average_rating: number | string | null }[])[0];
   const ratingCount = Number(ratingRow?.review_count ?? 0);
@@ -76,10 +91,12 @@ export default async function AdminStoreDetail({ params, searchParams }: { param
     { label: "Email liên hệ", value: emailUnavailable ? "Không tải được email tài khoản chủ sở hữu" : email || "Chưa cập nhật email" },
     { label: "Mã cửa hàng", value: store.id },
   ];
+  const block = appBlock.data;
+  const appTarget = <><input type="hidden" name="store_id" value={store.id} /><input type="hidden" name="return_to" value="detail" /></>;
   const modulesFailed = Boolean(modules.error || moduleSettings.error || moduleStates.some((state) => state.result.error));
 
   return <main className="admin-content ui-page">
-    <Toast message={query.message === "updated" ? "Đã cập nhật thông tin cửa hàng." : query.message === "module-updated" ? "Đã cập nhật module cửa hàng." : query.message === "module-failed" ? "Chưa cập nhật được module." : undefined} variant={query.message === "module-failed" ? "error" : "success"} />
+    <Toast message={query.message ? messages[query.message] : undefined} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
     <Link className="ui-btn ui-btn-ghost ui-btn-sm ui-back" href="/admin/stores"><SidebarIcon name="arrowLeft" />Cửa hàng</Link>
     <header className="ui-page-head">
       <div className="al-record">
@@ -130,6 +147,21 @@ export default async function AdminStoreDetail({ params, searchParams }: { param
             <div><dt>Thanh toán gần nhất</dt><dd>{date(planRow?.paid_at)}</dd></div>
             <div><dt>Ngày hết hạn</dt><dd>{date(planRow?.valid_until)}</dd></div>
           </dl>}
+        </section>
+        <section className="ui-card"><div className="ui-card-head"><div><h2>Hiển thị trên app</h2><p>Khách có tìm thấy quán trong app hay không</p></div>
+          {!appBlock.error && <div><AppVisibilityBadge value={appVisibility({ status: store.status, showInApp: store.show_in_app, blocked: Boolean(block) })} /></div>}</div>
+          {appBlock.error ? <p className="ui-note">Không tải được trạng thái trên app.</p> : <>
+            <dl className="al-fields">
+              <div><dt>Chủ quán chọn</dt><dd>{(block ? block.owner_show_in_app : store.show_in_app) ? "Hiện trên app" : "Không hiện trên app"}</dd></div>
+              {block && <><div><dt>GrowDesk ẩn từ</dt><dd>{date(block.hidden_at)}</dd></div><div><dt>Lý do</dt><dd>{block.reason}</dd></div></>}
+            </dl>
+            {canManage && <div className="al-form-actions">
+              <FormDialog trigger={block ? "Sửa lý do" : "Ẩn khỏi app"} triggerClassName="ui-btn ui-btn-sm" title={block ? "Sửa lý do ẩn" : `Ẩn ${store.name} khỏi app`} note={hideFromAppNote}>
+                <HideFromAppForm reason={block?.reason}>{appTarget}</HideFromAppForm>
+              </FormDialog>
+              {block && <form action={setStoreAppHidden}>{appTarget}<button className="ui-btn ui-btn-sm" type="submit" name="hidden" value="false">Bỏ ẩn</button></form>}
+            </div>}
+          </>}
         </section>
         <PasswordHelp email={emailUnavailable ? null : email} />
         {featureEnabled("customDomains") && <section className="ui-card"><div className="ui-card-head"><div><h2>Tên miền</h2><p>Tên miền đã đăng ký cho cửa hàng</p></div><Link href="/admin/domains">Quản lý tên miền</Link></div>

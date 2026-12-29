@@ -24,6 +24,8 @@ export type ActivityGroup = keyof typeof activityGroups;
 const actionLabels: Record<string, string> = {
   "store.status": "Đổi trạng thái cửa hàng",
   "store.update": "Sửa thông tin cửa hàng",
+  "store.app_hide": "Ẩn cửa hàng khỏi app",
+  "store.app_release": "Bỏ ẩn cửa hàng trên app",
   "store.delete": "Xóa cửa hàng",
   "store.category": "Đổi ngành hàng của cửa hàng",
   "store.module": "Bật/tắt module cửa hàng",
@@ -127,7 +129,7 @@ export function actionLabel(action: string) {
 }
 
 export function actionTone(action: string) {
-  if (/\.(delete|lock|revoke_admin|remove_two_factor|cancel|hide|end_session|invite_revoke|refund)$/.test(action)) return "is-critical";
+  if (/\.(delete|lock|revoke_admin|remove_two_factor|cancel|hide|app_hide|end_session|invite_revoke|refund)$/.test(action)) return "is-critical";
   if (/\.(change_email|grant_admin|role|status|payment|email|security|grant_time|activate|publish)$/.test(action)) return "is-warning";
   return "is-current";
 }

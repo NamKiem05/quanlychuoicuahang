@@ -8,7 +8,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { resolveCname, resolveTxt } from "node:dns/promises";
 import { recordAdminActivity } from "@/lib/admin/activity-log";
-import { refreshAllStorefronts } from "@/lib/storefront-cache";
+import { refreshAllStorefronts, refreshStorefront } from "@/lib/storefront-cache";
+import { appVisibilities, cleanAppHideReason } from "@/lib/store-app-visibility";
 
 function storeListRedirect(formData: FormData, message: string) {
   const params = new URLSearchParams({ message });
@@ -16,6 +17,8 @@ function storeListRedirect(formData: FormData, message: string) {
   const status = String(formData.get("filter_status") ?? "").trim();
   if (search) params.set("q", search);
   if (["draft", "active", "paused", "suspended"].includes(status)) params.set("status", status);
+  const app = String(formData.get("filter_app") ?? "");
+  if (appVisibilities.some((value) => value === app)) params.set("app", app);
   return "/admin/stores?" + params.toString();
 }
 
@@ -41,6 +44,27 @@ export async function updateStoreStatus(formData: FormData) {
   revalidatePath("/admin/stores");
   revalidatePath("/");
   redirect(storeListRedirect(formData, "status-updated"));
+}
+
+/** Hides a store from the customer app, or gives the choice back to its owner. Used by the list and the store's page. */
+export async function setStoreAppHidden(formData: FormData) {
+  const supabase = await createClient();
+  await requirePlatformPermission(supabase, "stores.manage");
+  const id = String(formData.get("store_id") ?? "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) redirect("/admin/stores");
+  const back = (message: string) => formData.get("return_to") === "detail" ? `/admin/stores/${id}?message=${message}` : storeListRedirect(formData, message);
+  const hidden = formData.get("hidden") === "true";
+  const reason = hidden ? cleanAppHideReason(formData.get("reason")) : null;
+  if (hidden && !reason) redirect(back("app-reason-invalid"));
+
+  const { error } = await supabase.rpc("admin_set_store_app_hidden", { p_store_id: id, p_hidden: hidden, p_reason: reason });
+  if (error) redirect(back("app-visibility-failed"));
+  if (hidden) await recordAdminActivity(supabase, "store.app_hide", { type: "store", id, storeId: id }, { reason });
+  else await recordAdminActivity(supabase, "store.app_release", { type: "store", id, storeId: id });
+  refreshStorefront(id);
+  revalidatePath("/admin/stores");
+  revalidatePath(`/admin/stores/${id}`);
+  redirect(back(hidden ? "app-hidden" : "app-released"));
 }
 
 export async function updateAdminStoreProfile(formData: FormData) {

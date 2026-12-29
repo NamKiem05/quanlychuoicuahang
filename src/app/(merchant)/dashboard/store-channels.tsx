@@ -17,9 +17,10 @@ const channels: { key: StoreChannel; title: string; on: string; off: string }[] 
 /**
  * The three switches at the top of the dashboard home; only the owner can change them. needsPlan: the store
  * has no running service plan, so the database refuses every order. The two order switches then show off and
- * locked; the saved choice stays and counts again once there is a plan.
+ * locked; the saved choice stays and counts again once there is a plan. appHiddenReason: GrowDesk hides the
+ * store from the app, so that switch is locked until GrowDesk releases it (202612290002).
  */
-export default function StoreChannels({ storeId, state, owner, needsPlan }: { storeId: string; state: StoreChannelState; owner: boolean; needsPlan: boolean }) {
+export default function StoreChannels({ storeId, state, owner, needsPlan, appHiddenReason }: { storeId: string; state: StoreChannelState; owner: boolean; needsPlan: boolean; appHiddenReason: string | null }) {
   const [shown, setShown] = useOptimistic(state);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
@@ -41,14 +42,17 @@ export default function StoreChannels({ storeId, state, owner, needsPlan }: { st
   return (
     <section className="ui-card mo-channels" id="order-channels" aria-label="Kênh nhận đơn" aria-busy={pending}>
       {channels.map(({ key, title, on, off }) => {
-        const locked = needsPlan && channelNeedsPlan(key);
+        const hiddenByPlatform = key === "app" && appHiddenReason !== null;
+        const lacksPlan = needsPlan && channelNeedsPlan(key);
+        const locked = lacksPlan || hiddenByPlatform;
         const active = shown[key] && !locked;
         return (
           <div key={key} className="mo-channel" data-on={active}>
             <div>
               <h2 id={`channel-${key}`}>{title}</h2>
-              <p id={`channel-${key}-note`}>{locked ? "Cần gói dịch vụ để nhận đơn." : active ? on : off}</p>
-              {locked && owner && <Link className="ui-link" href="/merchant-plan" aria-label={`Chọn gói để bật ${title.toLowerCase()}`}>Chọn gói</Link>}
+              <p id={`channel-${key}-note`}>{lacksPlan ? "Cần gói dịch vụ để nhận đơn." : hiddenByPlatform ? `GrowDesk đang ẩn quán khỏi app. Lý do: ${appHiddenReason}` : active ? on : off}</p>
+              {hiddenByPlatform && owner && <Link className="ui-link" href="/dashboard/tickets">Gửi yêu cầu hỗ trợ</Link>}
+              {lacksPlan && owner && <Link className="ui-link" href="/merchant-plan" aria-label={`Chọn gói để bật ${title.toLowerCase()}`}>Chọn gói</Link>}
             </div>
             {owner ? (
               <button type="button" role="switch" className="merchant-order-acceptance-switch" aria-checked={active} disabled={pending || locked} data-locked={locked || undefined}
