@@ -5,6 +5,7 @@ import { recoveryHeaders } from "@/lib/auth/recovery-headers";
 import { twoFactorPath } from "@/lib/auth/two-factor";
 import { anonymousClient, readPlatformOperations } from "@/lib/platform-operations-state";
 import { storeSlugCache } from "@/lib/storefront-cache";
+import { isStoreSlug, storeSlugInPath } from "@/lib/seo/store-path";
 import { limitByRequest, limitSignedInWrite } from "@/lib/security/request-guard";
 
 export function getRequestHostname(request: NextRequest) {
@@ -64,6 +65,19 @@ async function loadActiveSlug(slug: string) {
     .maybeSingle();
   if (error) throw error;
   return data ? slug : null;
+}
+
+/**
+ * An address no active store answers to (/khong-co-trang-nay). Store pages start streaming before they know
+ * that, so without this check they answer 200 and search engines keep the address.
+ */
+async function isMissingStorePath(request: NextRequest) {
+  if (!["GET", "HEAD"].includes(request.method)) return false;
+  const slug = storeSlugInPath(request.nextUrl.pathname);
+  if (!slug) return false;
+  if (!isStoreSlug(slug)) return true;
+  // Without an answer from the database the page decides, and offers to try again.
+  return (await storeSlugCache().read(slug, () => loadActiveSlug(slug)).catch(() => slug)) === null;
 }
 
 export async function resolveStoreSlug(request: NextRequest, supabase: Awaited<ReturnType<typeof createServerClient>>) {
@@ -201,6 +215,12 @@ export async function updateSession(request: NextRequest) {
       home.protocol = "https:"; home.host = getPlatformDomain(); home.port = ""; home.pathname = "/"; home.search = "";
       return carrySessionCookies(NextResponse.redirect(home, { status: 307, headers: { "Cache-Control": "no-store" } }));
     }
+  }
+  // An address no route matches gets app/not-found.tsx with status 404 (a status set on a rewrite is ignored).
+  if (await isMissingStorePath(request)) {
+    const missing = request.nextUrl.clone();
+    missing.pathname = "/_khong-tim-thay/trang/nay";
+    return carrySessionCookies(NextResponse.rewrite(missing, { request, headers: { "Cache-Control": "private, no-store" } }));
   }
   return response;
 }

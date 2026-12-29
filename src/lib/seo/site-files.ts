@@ -61,12 +61,14 @@ export function sitemapXml(entries: SitemapEntry[]) {
 
 export type LegalSitemapDocument = { slug: string; effective_at: string };
 
-/** Landing page, the legal index and each legal document in effect (dated by when that version took effect). */
+/** Landing page, the feature and price pages, the legal index and each legal document in effect (dated by when that version took effect). */
 export function platformSitemapEntries(origin: string, legal: LegalSitemapDocument[]): SitemapEntry[] {
   const valid = legal.filter((doc) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(doc.slug));
   const newest = valid.map((doc) => doc.effective_at).filter((value) => Number.isFinite(Date.parse(value))).sort().at(-1);
   return [
     { url: `${origin}/` },
+    { url: `${origin}/tinh-nang` },
+    { url: `${origin}/bang-gia` },
     { url: `${origin}/phap-ly`, lastModified: newest ?? null },
     ...valid.map((doc) => ({ url: `${origin}/phap-ly/${doc.slug}`, lastModified: doc.effective_at })),
   ];

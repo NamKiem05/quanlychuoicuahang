@@ -5,20 +5,19 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { createClient } from "@/lib/supabase/server";
-import { formatPlanAmount, loadServicePlans, monthlyPrice, planLines, planPeriodLabel } from "@/lib/merchant-plans";
+import { loadServicePlans } from "@/lib/merchant-plans";
 import { LandingNavigation, LandingTheme, ProductShowcase } from "@/components/platform/landing-interactions";
 import LandingAnnouncement from "@/components/platform/landing-announcement";
 import { faqs as standardFaqs, features, signupHref } from "@/components/platform/landing-content";
 import { DashboardPreview, Icon, type IconName } from "@/components/platform/landing-preview";
 import { announcementColumns, homepageFaqs, type PlatformAnnouncement } from "@/lib/platform-content";
 import { getAppOrigin } from "@/lib/app-origin";
-import { legalPublicSlugs } from "@/lib/legal/documents";
-
-const referencePlans = [
-  { name: "Cơ bản", amount: 99_000, lines: ["Quản lý đơn hàng", "Quản lý sản phẩm và thực đơn", "Theo dõi hoạt động cơ bản"], featured: false },
-  { name: "Nâng cao", amount: 199_000, lines: ["Tất cả tính năng gói Cơ bản", "Đầy đủ chức năng quản lý", "Công cụ hỗ trợ vận hành nâng cao"], featured: true },
-  { name: "Marketplace", amount: 299_000, lines: ["Tất cả tính năng gói Nâng cao", "Đăng ký tham gia Marketplace GrowDesk theo chính sách nền tảng"], featured: false },
-];
+import { platformPageMetadata } from "@/lib/seo/platform-page";
+import {
+  faqData, jsonLdText, landingDescription, landingTitle, organizationData, softwareData, websiteData,
+} from "@/lib/seo/structured-data";
+import LandingPlans, { planCards } from "@/components/platform/landing-plans";
+import LandingFooter, { Brand, platformSupportHref } from "@/components/platform/landing-footer";
 
 const benefits: [IconName, string][] = [
   ["store", "Quản lý tập trung"], ["devices", "Dùng trên nhiều thiết bị"], ["sync", "Dữ liệu đồng bộ"],
@@ -47,63 +46,9 @@ const testimonials = [
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
-  const [{ settings }, origin] = await Promise.all([getPlatformSettings(), getAppOrigin()]);
-  const current = settings ?? defaultPlatformSettings;
-  const title = `${current.platform_name} | Quản lý cửa hàng và tạo website bán hàng`;
-  const description = current.description || defaultPlatformSettings.description;
-  const canonical = origin ? `${origin}/` : undefined;
-  return { title, description, alternates: { canonical }, openGraph: { title, description, url: canonical, type: "website", locale: "vi_VN" } };
-}
-
-function Brand({ name, logo }: { name: string; logo: string | null }) {
-  return <Link className="gd-brand" href="/" aria-label={name}>
-    {logo
-      ? <Image src={logo} width={160} height={52} alt={name} unoptimized />
-      : <><span><Icon name="grow" size={22} /></span>{name}</>}
-  </Link>;
-}
-
-const socialGlyphs = {
-  facebook: "M14 8.5V6.8c0-.8.5-1.3 1.4-1.3H17V2.2A21 21 0 0 0 14.6 2C12.1 2 10.5 3.5 10.5 6.3v2.2H8v3.4h2.5V22H14V11.9h2.7l.4-3.4H14z",
-  tiktok: "M16.6 2h-3.3v13.2a2.8 2.8 0 1 1-2-2.7V9.1a6.1 6.1 0 1 0 5.3 6.1V8.6a7.4 7.4 0 0 0 4.3 1.4V6.7a4.3 4.3 0 0 1-4.3-4.3V2z",
-};
-
-/** Zalo opens a chat by phone number: zalo.me/0xxxxxxxxx. Only Vietnamese numbers have a Zalo link. */
-function zaloHref(phone: string) {
-  const digits = phone.replace(/\D/g, "");
-  const local = digits.startsWith("84") && digits.length === 11 ? `0${digits.slice(2)}` : digits;
-  return /^0\d{9}$/.test(local) ? `https://zalo.me/${local}` : null;
-}
-
-/** GrowDesk social accounts set in /admin/settings; nothing renders until one is filled in. */
-function FooterSocial({ facebook, tiktok, phone, name }: { facebook: string | null; tiktok: string | null; phone: string; name: string }) {
-  const zalo = zaloHref(phone);
-  const links = [
-    zalo && { key: "zalo" as const, href: zalo, label: `Nhắn Zalo cho ${name}` },
-    facebook && { key: "facebook" as const, href: facebook, label: `${name} trên Facebook` },
-    tiktok && { key: "tiktok" as const, href: tiktok, label: `${name} trên TikTok` },
-  ].filter((link) => !!link);
-  if (!links.length) return null;
-  return (
-    <div className="gd-footer-social">
-      {links.map((link) => (
-        <a key={link.key} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label} title={link.label}>
-          {link.key === "zalo"
-            ? <span className="gd-footer-zalo" aria-hidden="true">Zalo</span>
-            : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={socialGlyphs[link.key]} /></svg>}
-        </a>
-      ))}
-    </div>
-  );
-}
-
-function FooterLinks({ title, links }: { title: string; links: { label: string; href: string; icon: IconName }[] }) {
-  return <nav aria-label={title}>
-    <h3>{title}</h3>
-    <ul>{links.map(({ label, href, icon }) => <li key={label}>
-      <Link className="gd-footer-link" href={href} prefetch={false}><Icon name={icon} size={19} />{label}</Link>
-    </li>)}</ul>
-  </nav>;
+  const { settings } = await getPlatformSettings();
+  // The description set in /admin/settings wins; this one is for the empty field.
+  return platformPageMetadata("/", landingTitle, settings?.description || landingDescription);
 }
 
 function DeviceShowcase() {
@@ -131,8 +76,9 @@ function DeviceShowcase() {
 export default async function HomePage() {
   await connection();
   const supabase = await createClient();
-  const [{ settings }, catalog, faqResult, announcementResult] = await Promise.all([
+  const [{ settings }, origin, catalog, faqResult, announcementResult] = await Promise.all([
     getPlatformSettings(),
+    getAppOrigin(),
     loadServicePlans(supabase, { onSale: true }),
     supabase.from("platform_faqs").select("question, answer").eq("is_published", true).order("sort_order").order("created_at").order("id"),
     supabase.from("platform_announcement").select(announcementColumns).eq("is_enabled", true).maybeSingle(),
@@ -140,26 +86,10 @@ export default async function HomePage() {
   const announcement = announcementResult.data as PlatformAnnouncement | null;
   const current = settings ?? defaultPlatformSettings;
   const plans = catalog.plans;
-  const featuredCode = plans.find((plan) => plan.code === "plus")?.code ?? (plans.length > 1
-    ? [...plans].sort((a, b) => b.features.length - a.features.length || monthlyPrice(b) - monthlyPrice(a))[0].code
-    : undefined);
   const trialDays = Math.max(0, ...plans.map((plan) => plan.trial_days));
   const signupLabel = trialDays > 0 ? "Đăng ký dùng thử" : "Đăng ký ngay";
-  const marketplace = plans.find((plan) => plan.code === "marketplace");
-  const pricing = plans.length ? plans.map((plan) => ({
-    name: plan.name,
-    amount: plan.price_vnd,
-    period: plan.billing_months,
-    lines: planLines(plan),
-    description: plan.description,
-    trial: plan.trial_days,
-    featured: plan.code === featuredCode,
-    href: `${signupHref}&plan=${encodeURIComponent(plan.code)}`,
-    marketplace: plan === marketplace,
-  })) : catalog.error ? referencePlans.map((plan) => ({
-    ...plan, period: 1, description: null, trial: 0, href: signupHref, marketplace: plan.name === "Marketplace",
-  })) : [];
-  const supportHref = current.contact_email ? `mailto:${current.contact_email}` : current.support_phone ? `tel:${current.support_phone}` : "/dashboard/tickets";
+  const pricing = planCards(plans, Boolean(catalog.error));
+  const supportHref = platformSupportHref(current);
   const publishedFaqs = homepageFaqs(faqResult.data ?? [], trialDays);
   const normalizeQuestion = (question: string) => question.trim().toLocaleLowerCase("vi").replace(/[?!.]+$/, "");
   const publishedQuestions = new Set(publishedFaqs.map(({ question }) => normalizeQuestion(question)));
@@ -167,9 +97,19 @@ export default async function HomePage() {
     question: "Tôi có thể liên hệ hỗ trợ bằng cách nào?",
     answer: "Chọn Liên hệ hỗ trợ ở cuối trang để mở kênh hỗ trợ GrowDesk.",
   }].filter(({ question }, index) => index < publishedFaqs.length || !publishedQuestions.has(normalizeQuestion(question)));
+  const structuredData = jsonLdText([
+    organizationData({
+      name: current.platform_name, origin, logo: current.logo_url, email: current.contact_email, phone: current.support_phone,
+      profiles: [current.facebook_url, current.tiktok_url],
+    }),
+    websiteData(current.platform_name, origin),
+    softwareData(current.platform_name, origin, plans),
+    faqData(faqs),
+  ]);
 
   return (
     <LandingTheme>
+      {origin && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />}
       <a className="gd-skip" href="#noi-dung">Đến nội dung chính</a>
       {announcement && <LandingAnnouncement message={announcement.message} tone={announcement.tone}
         linkUrl={announcement.link_url} linkLabel={announcement.link_label} version={announcement.updated_at} />}
@@ -242,6 +182,7 @@ export default async function HomePage() {
                 </div>
               </article>)}
             </div>
+            <p className="gd-section-more"><Link href="/tinh-nang">Xem tất cả tính năng<Icon name="arrow" size={17} /></Link></p>
           </div>
         </section>
 
@@ -283,25 +224,8 @@ export default async function HomePage() {
               <h2 id="gd-pricing-title">Chọn gói phù hợp với cửa hàng</h2>
               <p>{catalog.error ? "Mức giá tham khảo. Xem giá và quyền lợi hiện hành ở bước chọn gói." : "So sánh giá và quyền lợi của các gói đang mở đăng ký."}</p>
             </div>
-            {pricing.length ? <div className="gd-pricing-stage">
-              <div className="gd-pricing-ornament gd-pricing-ornament--store" aria-hidden="true"><span><Icon name="store" size={48} /></span></div>
-              <div className="gd-pricing-ornament gd-pricing-ornament--chart" aria-hidden="true"><span><Icon name="chart" size={48} /></span></div>
-              <div className="gd-pricing" data-count={pricing.length}>
-                {pricing.map((plan) => (
-                  <article className="gd-plan" id={plan.marketplace ? "marketplace" : undefined} data-featured={plan.featured} data-landing-reveal key={plan.href === signupHref ? plan.name : plan.href}>
-                    {plan.featured && <span className="gd-plan-tag"><Icon name="crown" size={16} />Gói nổi bật</span>}
-                    <div className="gd-plan-head">
-                      <span className="gd-plan-icon"><Icon name={plan.featured ? "crown" : plan.marketplace ? "web" : "store"} size={29} /></span>
-                      <div><h3>{plan.name}</h3>{plan.description && <p>{plan.description}</p>}</div>
-                    </div>
-                    <p className="gd-price"><strong>{formatPlanAmount(plan.amount)}</strong> <span>{planPeriodLabel(plan.period)}</span></p>
-                    {plan.trial > 0 && <p className="gd-trial">Dùng thử miễn phí {plan.trial} ngày</p>}
-                    {plan.lines.length > 0 && <ul>{plan.lines.map((line, index) => <li key={`${index}-${line}`}><Icon name="check" size={19} />{line}</li>)}</ul>}
-                    <Link className={`gd-button gd-button--${plan.featured ? "primary" : "outline"}`} href={plan.href}>Đăng ký ngay<Icon name="arrow" size={19} /></Link>
-                  </article>
-                ))}
-              </div>
-            </div> : <p className="gd-empty">Bảng giá đang được cập nhật. Bạn có thể <Link href={signupHref}>tạo tài khoản</Link> và chọn gói sau.</p>}
+            {pricing.length ? <LandingPlans cards={pricing} /> : <p className="gd-empty">Bảng giá đang được cập nhật. Bạn có thể <Link href={signupHref}>tạo tài khoản</Link> và chọn gói sau.</p>}
+            <p className="gd-section-more"><Link href="/bang-gia">So sánh chi tiết các gói<Icon name="arrow" size={17} /></Link></p>
           </div>
         </section>
 
@@ -358,54 +282,7 @@ export default async function HomePage() {
         </div>
       </main>
 
-      <footer id="chan-trang" className="gd-footer">
-        <div className="landing-container gd-footer-grid">
-          <div className="gd-footer-brand">
-            <Brand name={current.platform_name} logo={current.logo_url} />
-            <p>{current.description || defaultPlatformSettings.description}</p>
-          </div>
-          <FooterLinks title="Sản phẩm" links={[
-            { label: "Tổng quan", href: "#san-pham", icon: "web" },
-            { label: "Tính năng", href: "#tinh-nang", icon: "overview" },
-            { label: "Bảng giá", href: "#bang-gia", icon: "payment" },
-            ...(pricing.some((plan) => plan.marketplace) ? [{ label: "Marketplace", href: "#marketplace", icon: "store" as const }] : []),
-          ]} />
-          <FooterLinks title="Hỗ trợ" links={[
-            { label: "Hướng dẫn bắt đầu", href: "#cach-hoat-dong", icon: "menu" },
-            { label: "Câu hỏi thường gặp", href: "#cau-hoi", icon: "help" },
-            { label: "Liên hệ hỗ trợ", href: supportHref, icon: "headset" },
-            { label: "Tra cứu đơn hàng", href: "/track-order", icon: "orders" },
-          ]} />
-          <FooterLinks title="Về chúng tôi" links={[
-            { label: "Giới thiệu GrowDesk", href: "#giai-phap", icon: "store" },
-            { label: "Chính sách bảo mật", href: `/phap-ly/${legalPublicSlugs.privacy_policy}`, icon: "shield" },
-            { label: "Điều khoản sử dụng", href: `/phap-ly/${legalPublicSlugs.terms_of_service}`, icon: "menu" },
-            { label: "Chính sách thanh toán", href: `/phap-ly/${legalPublicSlugs.payment_policy}`, icon: "payment" },
-            { label: "Tất cả văn bản pháp lý", href: "/phap-ly", icon: "orders" },
-          ]} />
-          <nav className="gd-footer-contact" aria-label="Liên hệ">
-            <h3>Liên hệ</h3>
-            <ul>
-              {current.contact_email && <li><a className="gd-footer-link" href={`mailto:${current.contact_email}`}><Icon name="mail" size={19} />{current.contact_email}</a></li>}
-              {current.support_phone && <li><a className="gd-footer-link" href={`tel:${current.support_phone}`}><Icon name="headset" size={19} />{current.support_phone}</a></li>}
-              {!current.contact_email && !current.support_phone && <li><Link className="gd-footer-link" href={supportHref} prefetch={false}><Icon name="headset" size={19} />Liên hệ hỗ trợ</Link></li>}
-            </ul>
-            <FooterSocial facebook={current.facebook_url} tiktok={current.tiktok_url} phone={current.support_phone} name={current.platform_name} />
-          </nav>
-          <div className="gd-footer-start">
-            <h3>Bắt đầu với GrowDesk</h3>
-            <p>Tạo tài khoản để thiết lập cửa hàng và đăng thực đơn.</p>
-            <Link className="gd-button gd-button--primary" href={signupHref}><Icon name="account" size={19} />{signupLabel}<Icon name="arrow" size={17} /></Link>
-            <nav aria-label="Tài khoản">
-              <Link href="/login">Đăng nhập</Link><Link href="/dashboard">Quản lý cửa hàng</Link><Link href="/forgot-password">Quên mật khẩu</Link>
-            </nav>
-          </div>
-        </div>
-        <div className="landing-container gd-footer-bottom">
-          <small>© {new Date().getFullYear()} {current.platform_name}. Tất cả quyền được bảo lưu.</small>
-          <div><span><Icon name="web" size={17} />Tiếng Việt</span><a href="#platform-home"><Icon name="up" size={17} />Lên đầu trang</a></div>
-        </div>
-      </footer>
+      <LandingFooter settings={current} signupLabel={signupLabel} hasMarketplace={pricing.some((plan) => plan.marketplace)} />
     </LandingTheme>
   );
 }

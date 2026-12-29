@@ -5,6 +5,9 @@ export const navigation = [
   ["Bảng giá", "#bang-gia"], ["Khách hàng", "#khach-hang"], ["Tài nguyên", "#cau-hoi"], ["Liên hệ", "#lien-he"],
 ];
 
+/** Homepage sections that also have a page of their own. */
+export const landingPages: Record<string, string> = { "#tinh-nang": "/tinh-nang", "#bang-gia": "/bang-gia" };
+
 export const features = [
   { icon: "store", href: "/dashboard/store", title: "Quản lý cửa hàng", description: "Cập nhật thông tin cửa hàng, thêm nhân viên và phân quyền theo vai trò.", sample: ["Nhân viên", "Quản lý", "Thu ngân", "Bếp"] },
   { icon: "menu", href: "/dashboard/menu", title: "Sản phẩm và thực đơn", description: "Thêm, sửa, xóa món và cập nhật danh mục, hình ảnh, giá bán.", sample: ["Thực đơn", "Phở bò · 55.000đ", "Cơm gà · 49.000đ", "Bún thịt nướng · 48.000đ"] },

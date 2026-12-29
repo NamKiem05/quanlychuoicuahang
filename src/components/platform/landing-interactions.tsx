@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { navigation, signupHref } from "./landing-content";
+import { landingPages, navigation, signupHref } from "./landing-content";
 import { DashboardPreview, Icon, views } from "./landing-preview";
 
 export function LandingTheme({ children }: { children: ReactNode }) {
@@ -66,10 +66,11 @@ export function LandingTheme({ children }: { children: ReactNode }) {
   return <div ref={root} id="platform-home">{children}</div>;
 }
 
-export function LandingNavigation({ children, signupLabel }: { children: ReactNode; signupLabel: string }) {
+/** `page`: the path of a page of its own (/tinh-nang); its menu leads back to the sections of the homepage. */
+export function LandingNavigation({ children, signupLabel, page }: { children: ReactNode; signupLabel: string; page?: string }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [current, setCurrent] = useState(navigation[0][1]);
+  const [current, setCurrent] = useState(page ? "" : navigation[0][1]);
   const toggle = useRef<HTMLButtonElement>(null);
 
   // Once the page moves, the bar lifts off the content with a shadow.
@@ -82,7 +83,7 @@ export function LandingNavigation({ children, signupLabel }: { children: ReactNo
 
   // The menu marks the section crossing the middle of the screen ("Trang chủ" is the hero).
   useEffect(() => {
-    if (!("IntersectionObserver" in window)) return;
+    if (page || !("IntersectionObserver" in window)) return;
     const sections = navigation.flatMap(([, href]) => {
       const element = document.querySelector(href === "#platform-home" ? ".gd-hero" : href);
       return element ? [{ href, element }] : [];
@@ -96,7 +97,7 @@ export function LandingNavigation({ children, signupLabel }: { children: ReactNo
     }, { rootMargin: "-45% 0px -50% 0px" });
     sections.forEach(({ element }) => observer.observe(element));
     return () => observer.disconnect();
-  }, []);
+  }, [page]);
 
   return <header className="gd-header" data-scrolled={scrolled} data-menu-open={open} onKeyDown={(event) => {
     if (event.key === "Escape" && open) {
@@ -107,7 +108,10 @@ export function LandingNavigation({ children, signupLabel }: { children: ReactNo
     <div className="landing-container gd-header-inner">
       {children}
       <nav id="gd-navigation" aria-label="Điều hướng chính" data-open={open}>
-        {navigation.map(([label, href]) => <a href={href} key={href} aria-current={current === href ? "location" : undefined}
+        {page ? navigation.map(([label, href]) => {
+          const target = landingPages[href] ?? (href === "#platform-home" ? "/" : `/${href}`);
+          return <Link href={target} key={href} aria-current={target === page ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>;
+        }) : navigation.map(([label, href]) => <a href={href} key={href} aria-current={current === href ? "location" : undefined}
           onClick={() => { setOpen(false); setCurrent(href); }}>{label}</a>)}
         <div className="gd-mobile-actions">
           <Link className="gd-button gd-button--outline" href="/login">Đăng nhập</Link>

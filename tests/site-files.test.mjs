@@ -50,11 +50,11 @@ test("platform sitemap: landing, legal index dated by the newest document, each 
     { slug: "../admin", effective_at: "2026-12-06T00:00:00Z" },
   ]);
   assert.deepEqual(entries.map((entry) => entry.url), [
-    "https://growdesk.vn/", "https://growdesk.vn/phap-ly",
+    "https://growdesk.vn/", "https://growdesk.vn/tinh-nang", "https://growdesk.vn/bang-gia", "https://growdesk.vn/phap-ly",
     "https://growdesk.vn/phap-ly/dieu-khoan-su-dung", "https://growdesk.vn/phap-ly/chinh-sach-bao-mat",
   ]);
   assert.equal(entries[0].lastModified, undefined, "landing page has no real timestamp");
-  assert.equal(entries[1].lastModified, "2026-12-05T00:00:00Z");
+  assert.equal(entries[3].lastModified, "2026-12-05T00:00:00Z");
 });
 
 test("store sitemap keeps only indexable published pages, home as /", () => {
