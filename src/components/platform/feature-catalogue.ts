@@ -1,5 +1,5 @@
 import type { PlanFeature } from "@/lib/merchant-plans";
-import type { IconName } from "./landing-preview";
+import type { IconName } from "./landing-icons";
 
 /**
  * What /tinh-nang lists. Only features stores can use today. `plan` names the paid feature the database

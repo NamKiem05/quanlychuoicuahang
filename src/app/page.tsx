@@ -1,15 +1,24 @@
 import "../components/platform/platform-home.css";
+import "../components/platform/landing/mock.css";
+import "../components/platform/landing/landing.css";
 import type { Metadata } from "next";
-import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { createClient } from "@/lib/supabase/server";
-import { loadServicePlans } from "@/lib/merchant-plans";
-import { LandingNavigation, LandingTheme, ProductShowcase } from "@/components/platform/landing-interactions";
+import { loadServicePlans, planNoteFor, type PlanFeature } from "@/lib/merchant-plans";
+import { LandingNavigation, LandingTheme } from "@/components/platform/landing-interactions";
 import LandingAnnouncement from "@/components/platform/landing-announcement";
-import { faqs as standardFaqs, features, signupHref } from "@/components/platform/landing-content";
-import { DashboardPreview, Icon, type IconName } from "@/components/platform/landing-preview";
+import { faqs as standardFaqs, signupHref, signupLabelFor } from "@/components/platform/landing-content";
+import { Icon } from "@/components/platform/landing-icons";
+import { Closing, Questions, Steps } from "@/components/platform/landing/closing";
+import Features, { DayNumbers } from "@/components/platform/landing/features";
+import LandingHero from "@/components/platform/landing/hero";
+import CosmicSky from "@/components/platform/landing/cosmic-sky";
+import OrderStory from "@/components/platform/landing/order-story";
+import ProductDemo from "@/components/platform/landing/product-demo";
+import ShopVideos from "@/components/platform/landing/shop-videos";
+import Solution from "@/components/platform/landing/solution";
 import { announcementColumns, homepageFaqs, type PlatformAnnouncement } from "@/lib/platform-content";
 import { getAppOrigin } from "@/lib/app-origin";
 import { platformPageMetadata } from "@/lib/seo/platform-page";
@@ -19,58 +28,11 @@ import {
 import LandingPlans, { planCards } from "@/components/platform/landing-plans";
 import LandingFooter, { Brand, platformSupportHref } from "@/components/platform/landing-footer";
 
-const benefits: [IconName, string][] = [
-  ["store", "Quản lý tập trung"], ["devices", "Dùng trên nhiều thiết bị"], ["sync", "Dữ liệu đồng bộ"],
-  ["check", "Dễ làm quen"], ["grow", "Linh hoạt khi mở rộng"],
-];
-
-const challenges = [
-  ["Nhập và kiểm tra đơn hàng thủ công", "Tiếp nhận và xử lý đơn trong một hệ thống"],
-  ["Khó tổng hợp doanh thu cuối ngày", "Theo dõi doanh thu và tình hình bán hàng"],
-  ["Thực đơn và giá dễ lệch giữa các kênh", "Cập nhật món, danh mục và giá bán tập trung"],
-  ["Khó xây dựng thương hiệu trực tuyến", "Tạo website bán hàng mang thương hiệu riêng"],
-  ["Dữ liệu nằm rải rác ở nhiều nơi", "Xem hoạt động của cửa hàng trong một bảng điều khiển"],
-];
-
-const steps = [
-  { title: "Đăng ký tài khoản", description: "Tạo tài khoản GrowDesk với vài thông tin cơ bản.", icon: "account" },
-  { title: "Tạo cửa hàng", description: "Thiết lập thông tin cửa hàng, logo và hình ảnh thương hiệu.", icon: "store" },
-  { title: "Đăng sản phẩm", description: "Thêm món, đặt giá, viết mô tả và tải ảnh sản phẩm.", icon: "box" },
-  { title: "Bắt đầu nhận đơn", description: "Chia sẻ website để khách có thể đặt đơn hàng đầu tiên.", icon: "orders" },
-] as const;
-
-const testimonials = [
-  { name: "Minh An", avatar: "/landing/avatar-minh-an.webp", role: "Chủ quán ăn", quote: "Tôi muốn xem đơn mới và tình trạng từng đơn ngay trong ca bán. Có một chỗ riêng cho việc đó giúp tôi hình dung cách cả quán cùng theo dõi đơn." },
-  { name: "Thu Hà", avatar: "/landing/avatar-thu-ha.webp", role: "Chủ quán cà phê", quote: "Tôi có thể gửi đường dẫn thực đơn cho khách. Khi quán đổi giá hoặc thêm món, tôi cập nhật thực đơn ở chỗ khách vẫn thường xem." },
-];
-
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
   const { settings } = await getPlatformSettings();
   // The description set in /admin/settings wins; this one is for the empty field.
   return platformPageMetadata("/", landingTitle, settings?.description || landingDescription);
-}
-
-function DeviceShowcase() {
-  const alt = "Bảng điều khiển GrowDesk trên laptop, máy tính bảng và điện thoại đặt trên bàn làm việc";
-  const { props: desktop } = getImageProps({
-    src: "/landing/device-scene.webp", alt, width: 1827, height: 861, sizes: "100vw",
-  });
-  const { props: mobile } = getImageProps({
-    src: "/landing/device-scene-mobile.webp", alt, width: 1000, height: 520, sizes: "100vw",
-  });
-
-  return <section id="da-thiet-bi" className="gd-device-section" aria-labelledby="gd-device-title">
-    <div className="gd-device-copy" data-landing-reveal data-reveal-from="left">
-      <h2 id="gd-device-title">Quản lý kinh doanh mọi lúc, mọi nơi.</h2>
-      <p>Xem đơn mới trên điện thoại, cập nhật thực đơn bằng máy tính bảng hoặc xem báo cáo trên máy tính.</p>
-      <ul className="gd-device-labels">{["Máy tính", "Máy tính bảng", "Điện thoại"].map((label) => <li key={label}><Icon name="check" size={16} />{label}</li>)}</ul>
-    </div>
-    <picture className="gd-devices">
-      <source media="(min-width: 1051px)" srcSet={desktop.srcSet} sizes={desktop.sizes} width={1827} height={861} />
-      <img {...mobile} alt={alt} />
-    </picture>
-  </section>;
 }
 
 export default async function HomePage() {
@@ -87,7 +49,8 @@ export default async function HomePage() {
   const current = settings ?? defaultPlatformSettings;
   const plans = catalog.plans;
   const trialDays = Math.max(0, ...plans.map((plan) => plan.trial_days));
-  const signupLabel = trialDays > 0 ? "Đăng ký dùng thử" : "Đăng ký ngay";
+  const signupLabel = signupLabelFor(plans);
+  const planNote = (feature: PlanFeature) => planNoteFor(plans, feature);
   const pricing = planCards(plans, Boolean(catalog.error));
   const supportHref = platformSupportHref(current);
   const publishedFaqs = homepageFaqs(faqResult.data ?? [], trialDays);
@@ -108,178 +71,44 @@ export default async function HomePage() {
   ]);
 
   return (
-    <LandingTheme>
+    <LandingTheme motion>
       {origin && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />}
       <a className="gd-skip" href="#noi-dung">Đến nội dung chính</a>
       {announcement && <LandingAnnouncement message={announcement.message} tone={announcement.tone}
         linkUrl={announcement.link_url} linkLabel={announcement.link_label} version={announcement.updated_at} />}
-      <LandingNavigation signupLabel={signupLabel}><Brand name={current.platform_name} logo={current.logo_url} /></LandingNavigation>
+      <LandingNavigation><Brand name={current.platform_name} logo={current.logo_url} /></LandingNavigation>
+      <CosmicSky />
       <main id="noi-dung">
-        <section className="gd-hero">
-          <div className="landing-container gd-hero-inner">
-            <div className="gd-hero-copy">
-              <p className="gd-badge"><Icon name="spark" size={15} />Nền tảng quản lý kinh doanh thông minh</p>
-              <h1>Quản lý cửa hàng dễ dàng. <span>Phát triển kinh doanh không giới hạn.</span></h1>
-              <p className="gd-hero-lead">GrowDesk giúp bạn quản lý cửa hàng, thực đơn, đơn hàng và xây dựng website bán hàng chuyên nghiệp trên một nền tảng duy nhất.</p>
-              <div className="gd-actions">
-                <Link id="bat-dau" className="gd-button gd-button--primary" href={signupHref}>{signupLabel}<Icon name="arrow" size={17} /></Link>
-                <a className="gd-button gd-button--outline" href="#san-pham"><Icon name="play" size={17} />Xem bản demo</a>
-              </div>
-              <ul className="gd-hero-perks">{["Dễ sử dụng", "Quản lý tập trung", "Phát triển linh hoạt"].map((label) => <li key={label}><Icon name="check" size={15} />{label}</li>)}</ul>
-            </div>
-            <figure className="gd-hero-art" aria-label="Bảng điều khiển GrowDesk với dữ liệu demo">
-              <div className="gd-hero-pedestal" aria-hidden="true" />
-              <div className="gd-hero-screen"><DashboardPreview variant="hero" /></div>
-              <div className="gd-hero-tiles" aria-hidden="true">
-                <span><Icon name="store" size={32} /></span>
-                <span><Icon name="chart" size={32} /></span>
-                <span><Icon name="cart" size={33} /></span>
-              </div>
-              <figcaption className="gd-float"><span><Icon name="orders" size={19} /></span><div><strong>Đơn hàng mới</strong><small>#2048 · Phở bò</small></div></figcaption>
-            </figure>
-          </div>
-        </section>
-        <section id="giai-phap" className="gd-solutions" aria-labelledby="gd-solutions-title">
+        <LandingHero signupLabel={signupLabel} />
+        <OrderStory />
+        <ShopVideos />
+        <Solution />
+        <Features planNote={planNote} />
+        <DayNumbers planNote={planNote} />
+
+        <section id="san-pham" className="ld-product" aria-labelledby="ld-product-title">
           <div className="landing-container">
-            <ul className="gd-trust" aria-label="Lợi ích của GrowDesk">
-              {benefits.map(([icon, label]) => <li key={label}><Icon name={icon} size={24} />{label}</li>)}
-            </ul>
-            <div className="gd-solutions-intro" data-landing-reveal>
-              <span className="gd-solutions-tile gd-solutions-tile--orders" aria-hidden="true"><Icon name="orders" size={62} /></span>
-              <h2 id="gd-solutions-title">Đừng để việc quản lý cản trở sự <span>phát triển của bạn.</span></h2>
-              <p>Từ cập nhật thực đơn đến nhận đơn và xem doanh thu, mọi việc đều có chỗ trong <strong>GrowDesk</strong>.</p>
-              <span className="gd-solutions-tile gd-solutions-tile--chart" aria-hidden="true"><Icon name="chart" size={62} /></span>
-            </div>
-            <div className="gd-comparison">
-              <article data-landing-reveal data-reveal-from="left">
-                <h3><span className="gd-comparison-icon"><Icon name="clock" size={26} /></span>Những việc dễ tốn thời gian</h3>
-                <ul>{challenges.map(([problem]) => <li key={problem}><span><Icon name="close" size={17} /></span>{problem}</li>)}</ul>
-              </article>
-              <article data-landing-reveal data-reveal-from="right">
-                <h3><span className="gd-comparison-icon"><Icon name="bolt" size={26} /></span><span>Giải pháp <strong>GrowDesk</strong></span></h3>
-                <ul>{challenges.map(([, solution]) => <li key={solution}><span><Icon name="check" size={17} /></span>{solution}</li>)}</ul>
-              </article>
-            </div>
+            <h2 id="ld-product-title" data-lines>Thử làm chủ quán một phút.</h2>
+            <p className="ld-product-lead" data-reveal>Bấm vào menu, xác nhận đơn, xem kho. Đây là bản mô phỏng, không lưu gì cả.</p>
+            <div className="ld-metal ld-metal--wide" data-rise><ProductDemo /></div>
           </div>
         </section>
 
-        <section id="tinh-nang" className="gd-feature-section" aria-labelledby="gd-features-title">
-          <div className="landing-container gd-section">
-            <div className="gd-heading gd-feature-heading" data-landing-reveal>
-              <h2 id="gd-features-title">Mọi công cụ cần thiết <br className="gd-feature-heading-break" />để <span>vận hành cửa hàng</span></h2>
-              <p>Quản lý đơn, đưa thực đơn lên mạng và bán hàng trên website của bạn.</p>
-            </div>
-            <div className="gd-features">
-              {features.map(({ title, description, icon, sample, href }) => <article key={title} className={`gd-feature gd-feature--${icon}`} data-landing-reveal>
-                <div className="gd-feature-top">
-                  <span className="gd-feature-icon"><Icon name={icon === "menu" ? "cloche" : icon} size={34} /></span>
-                  <Link className="gd-feature-link" href={href} prefetch={false} aria-label={`Mở tính năng ${title} trong trang quản trị`}><Icon name="arrow" size={21} /></Link>
-                </div>
-                <h3>{title}</h3><p>{description}</p>
-                <div className="gd-feature-sample" aria-hidden="true">
-                  <div><Icon name={icon} size={18} /><strong>{sample[0]}</strong></div>
-                  {sample.slice(1).map((row) => <span key={row}>{row}</span>)}
-                </div>
-              </article>)}
-            </div>
-            <p className="gd-section-more"><Link href="/tinh-nang">Xem tất cả tính năng<Icon name="arrow" size={17} /></Link></p>
-          </div>
-        </section>
+        <Steps />
 
-        <section id="san-pham" className="gd-showcase" aria-labelledby="gd-showcase-title">
-          <div className="landing-container gd-section">
-            <div className="gd-heading gd-showcase-heading" data-landing-reveal>
-              <h2 id="gd-showcase-title">Xem cửa hàng của bạn <br className="gd-showcase-break" />trên <span>GrowDesk</span></h2>
-              <p>Khám phá từng khu vực trong bảng điều khiển với dữ liệu minh họa.</p>
-            </div>
-            <ProductShowcase />
-          </div>
-        </section>
-
-        <DeviceShowcase />
-
-        <section id="cach-hoat-dong" className="gd-workflow" aria-labelledby="gd-workflow-title">
-          <div className="landing-container gd-section">
-            <div className="gd-heading gd-workflow-heading" data-landing-reveal>
-              <h2 id="gd-workflow-title">Từ đăng ký đến <span>đơn hàng đầu tiên</span></h2>
-              <p>Bắt đầu bán hàng trên GrowDesk chỉ với <strong>4 bước đơn giản.</strong></p>
-            </div>
-            <ol className="gd-steps" role="list">
-              {steps.map(({ title, description, icon }, index) => <li className="gd-step" key={title} data-landing-reveal>
-                <span className="gd-step-number" aria-hidden="true">{index + 1}</span>
-                <div className="gd-step-art" aria-hidden="true">
-                  <span className="gd-step-illustration"><Icon name={icon} size={56} /></span>
-                  {icon !== "store" && <span className="gd-step-mark"><Icon name={icon === "orders" ? "check" : "plus"} size={21} /></span>}
-                </div>
-                <h3>{title}</h3><p>{description}</p>
-                {index < steps.length - 1 && <span className="gd-step-next" aria-hidden="true"><Icon name="chevron" size={19} /></span>}
-              </li>)}
-            </ol>
-          </div>
-        </section>
-
-        <section id="bang-gia" className="gd-pricing-section" aria-labelledby="gd-pricing-title">
-          <div className="landing-container gd-section">
-            <div className="gd-heading gd-pricing-heading" data-landing-reveal>
-              <h2 id="gd-pricing-title">Chọn gói phù hợp với cửa hàng</h2>
-              <p>{catalog.error ? "Mức giá tham khảo. Xem giá và quyền lợi hiện hành ở bước chọn gói." : "So sánh giá và quyền lợi của các gói đang mở đăng ký."}</p>
+        <section id="bang-gia" className="ld-pricing" aria-labelledby="ld-pricing-title">
+          <div className="landing-container">
+            <div className="ld-pricing-head">
+              <h2 id="ld-pricing-title" data-lines>Chọn gói phù hợp với quán.</h2>
+              <p data-reveal>{catalog.error ? "Mức giá tham khảo. Xem giá và quyền lợi hiện hành ở bước chọn gói." : "Giá và quyền lợi của các gói đang mở đăng ký."}</p>
             </div>
             {pricing.length ? <LandingPlans cards={pricing} /> : <p className="gd-empty">Bảng giá đang được cập nhật. Bạn có thể <Link href={signupHref}>tạo tài khoản</Link> và chọn gói sau.</p>}
             <p className="gd-section-more"><Link href="/bang-gia">So sánh chi tiết các gói<Icon name="arrow" size={17} /></Link></p>
           </div>
         </section>
 
-        <section id="khach-hang" className="gd-testimonial-section" aria-labelledby="gd-testimonial-title">
-          <div className="landing-container gd-section">
-            <div className="gd-heading gd-testimonial-heading" data-landing-reveal>
-              <span className="gd-testimonial-ornament gd-testimonial-ornament--store" aria-hidden="true"><span><Icon name="store" size={55} /></span></span>
-              <h2 id="gd-testimonial-title">GrowDesk trong <br className="gd-testimonial-break" />một <span>ca bán hàng</span></h2>
-              <p>Tình huống minh họa với nhân vật và lời nhận xét giả định.</p>
-              <span className="gd-testimonial-ornament gd-testimonial-ornament--orders" aria-hidden="true"><span><Icon name="orders" size={55} /></span></span>
-            </div>
-            <div className="gd-testimonials">{testimonials.map(({ name, avatar, role, quote }) => <figure key={name} data-landing-reveal>
-              <span className="gd-demo-tag"><Icon name="play" size={17} />Nội dung demo</span>
-              <blockquote><span aria-hidden="true">“</span>{quote}<span aria-hidden="true">”</span></blockquote>
-              <figcaption>
-                <Image src={avatar} width={112} height={112} sizes="(max-width: 640px) 48px, 72px" alt="" />
-                <div><strong>{name}</strong><small>{role}</small></div>
-                <span className="gd-demo-stars" role="img" aria-label="Đánh giá minh họa 5 sao">{Array.from({ length: 5 }, (_, index) => <Icon key={index} name="star" size={18} />)}</span>
-              </figcaption>
-            </figure>)}</div>
-          </div>
-        </section>
-
-        <div className="gd-support-area">
-          <section id="cau-hoi" className="landing-container gd-section gd-faq" aria-labelledby="gd-faq-title">
-            <div className="gd-faq-intro" data-landing-reveal>
-              <h2 id="gd-faq-title">Câu hỏi <span>thường gặp</span></h2>
-              <p>Thông tin dành cho chủ cửa hàng trước khi bắt đầu sử dụng GrowDesk.</p>
-              <Image className="gd-faq-art" src="/landing/support-illustration.webp" width={356} height={358}
-                sizes="(max-width: 760px) 155px, 320px" alt="" />
-            </div>
-            <div className="gd-questions" data-landing-reveal>
-              {faqs.map(({ question, answer }, index) => <details key={`${index}-${question}`} name="growdesk-faq">
-                <summary><span className="gd-question-icon"><Icon name="help" size={19} /></span><span>{question}</span><span className="gd-question-toggle" aria-hidden="true" /></summary>
-                <p>{answer}</p>
-              </details>)}
-            </div>
-          </section>
-
-          <section id="lien-he" className="landing-container gd-contact" aria-labelledby="gd-contact-title">
-            <div className="gd-contact-inner" data-landing-reveal data-reveal-from="scale">
-              <Image className="gd-contact-art" src="/landing/signup-illustration.webp" width={410} height={321}
-                sizes="(max-width: 760px) 255px, 370px" alt="" />
-              <div className="gd-contact-copy">
-                <h2 id="gd-contact-title">Bắt đầu phát triển kinh doanh cùng <span>GrowDesk</span> ngay hôm nay.</h2>
-                <p>Một nền tảng, nhiều giải pháp. Đơn giản hóa quản lý và mở rộng cơ hội kinh doanh của bạn.</p>
-                <div className="gd-actions">
-                  <Link className="gd-button gd-button--primary" href={signupHref}>{signupLabel}<Icon name="arrow" size={17} /></Link>
-                  <a className="gd-button gd-button--outline" href={supportHref}><Icon name="headset" size={19} />Liên hệ tư vấn</a>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
+        <Questions faqs={faqs} />
+        <Closing signupLabel={signupLabel} supportHref={supportHref} />
       </main>
 
       <LandingFooter settings={current} signupLabel={signupLabel} hasMarketplace={pricing.some((plan) => plan.marketplace)} />

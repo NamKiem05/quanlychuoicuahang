@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { featureGroups } from "@/components/platform/feature-catalogue";
-import { signupHref } from "@/components/platform/landing-content";
-import LandingPageFrame, { signupLabelFor } from "@/components/platform/landing-page-frame";
-import { DashboardPreview, Icon } from "@/components/platform/landing-preview";
+import { signupHref, signupLabelFor } from "@/components/platform/landing-content";
+import LandingPageFrame from "@/components/platform/landing-page-frame";
+import { Icon } from "@/components/platform/landing-icons";
+import { AppFrame, OverviewScreen } from "@/components/platform/landing/mock-screens";
 import { getAppOrigin } from "@/lib/app-origin";
-import { loadServicePlans, type PlanFeature } from "@/lib/merchant-plans";
+import { loadServicePlans, planNoteFor } from "@/lib/merchant-plans";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import { platformPageMetadata } from "@/lib/seo/platform-page";
 import { breadcrumbData, organizationData, softwareData } from "@/lib/seo/structured-data";
@@ -28,12 +29,6 @@ export default async function FeaturesPage() {
   ]);
   const current = settings ?? defaultPlatformSettings;
   const signupLabel = signupLabelFor(plans);
-  /** "Gói Nâng cao" when only some of the plans on sale include the feature. */
-  const planNote = (feature: PlanFeature | undefined) => {
-    if (!feature) return null;
-    const included = plans.filter((plan) => plan.features.includes(feature));
-    return included.length && included.length < plans.length ? included.map((plan) => plan.name).join(", ") : null;
-  };
 
   return (
     <LandingPageFrame page={path} settings={current} signupLabel={signupLabel} closing="Đưa thực đơn của quán lên mạng hôm nay."
@@ -52,7 +47,7 @@ export default async function FeaturesPage() {
               <Link className="gd-button gd-button--outline" href="/bang-gia">Xem bảng giá</Link>
             </div>
           </div>
-          <figure aria-label="Bảng điều khiển GrowDesk với dữ liệu demo"><DashboardPreview variant="hero" /></figure>
+          <figure className="gd-page-screen" aria-label="Bảng điều khiển GrowDesk với dữ liệu minh họa"><div className="mk-fit" aria-hidden="true"><AppFrame view={0}><OverviewScreen /></AppFrame></div></figure>
         </div>
       </section>
       <div className="landing-container gd-catalogue">
@@ -65,7 +60,7 @@ export default async function FeaturesPage() {
             </div>
             <dl>
               {features.map(({ name, description, plan }) => {
-                const note = planNote(plan);
+                const note = planNoteFor(plans, plan);
                 return <div key={name}>
                   <dt>{name}{note && <span className="gd-plan-note">{note}</span>}</dt>
                   <dd>{description}</dd>

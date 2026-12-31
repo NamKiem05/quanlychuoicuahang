@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatPlanAmount, monthlyPrice, planLines, planPeriodLabel, type ServicePlan } from "@/lib/merchant-plans";
 import { signupHref } from "./landing-content";
-import { Icon } from "./landing-preview";
+import { Icon } from "./landing-icons";
 
 /** Shown only when the catalogue cannot be read, labelled as reference prices. */
 const referencePlans = [
@@ -33,24 +33,18 @@ export function planCards(plans: ServicePlan[], failed: boolean) {
 
 export default function LandingPlans({ cards: pricing }: { cards: ReturnType<typeof planCards> }) {
   return (
-<div className="gd-pricing-stage">
-      <div className="gd-pricing-ornament gd-pricing-ornament--store" aria-hidden="true"><span><Icon name="store" size={48} /></span></div>
-      <div className="gd-pricing-ornament gd-pricing-ornament--chart" aria-hidden="true"><span><Icon name="chart" size={48} /></span></div>
-      <div className="gd-pricing" data-count={pricing.length}>
+    <div className="gd-pricing" data-count={pricing.length}>
         {pricing.map((plan) => (
-          <article className="gd-plan" id={plan.marketplace ? "marketplace" : undefined} data-featured={plan.featured} data-landing-reveal key={plan.href === signupHref ? plan.name : plan.href}>
-            {plan.featured && <span className="gd-plan-tag"><Icon name="crown" size={16} />Gói nổi bật</span>}
-            <div className="gd-plan-head">
-              <span className="gd-plan-icon"><Icon name={plan.featured ? "crown" : plan.marketplace ? "web" : "store"} size={29} /></span>
-              <div><h3>{plan.name}</h3>{plan.description && <p>{plan.description}</p>}</div>
-            </div>
+          <article className="gd-plan" id={plan.marketplace ? "marketplace" : undefined} data-featured={plan.featured} data-reveal key={plan.href === signupHref ? plan.name : plan.href}>
+            {plan.featured && <span className="gd-plan-tag">Gói nổi bật</span>}
+            <h3>{plan.name}</h3>
+            {plan.description && <p className="gd-plan-text">{plan.description}</p>}
             <p className="gd-price"><strong>{formatPlanAmount(plan.amount)}</strong> <span>{planPeriodLabel(plan.period)}</span></p>
             {plan.trial > 0 && <p className="gd-trial">Dùng thử miễn phí {plan.trial} ngày</p>}
             {plan.lines.length > 0 && <ul>{plan.lines.map((line, index) => <li key={`${index}-${line}`}><Icon name="check" size={19} />{line}</li>)}</ul>}
             <Link className={`gd-button gd-button--${plan.featured ? "primary" : "outline"}`} href={plan.href}>Đăng ký ngay<Icon name="arrow" size={19} /></Link>
           </article>
         ))}
-      </div>
     </div>
   );
 }

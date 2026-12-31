@@ -1,4 +1,5 @@
 import "./platform-home.css";
+import "./landing/mock.css";
 import "./platform-pages.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -7,11 +8,7 @@ import type { PlatformSettings } from "@/lib/platform-settings";
 import { signupHref } from "./landing-content";
 import LandingFooter, { Brand, platformSupportHref } from "./landing-footer";
 import { LandingNavigation, LandingTheme } from "./landing-interactions";
-import { Icon } from "./landing-preview";
-
-export function signupLabelFor(plans: { trial_days: number }[]) {
-  return plans.some((plan) => plan.trial_days > 0) ? "Đăng ký dùng thử" : "Đăng ký ngay";
-}
+import { Icon } from "./landing-icons";
 
 /** Header, closing invitation and footer of the public GrowDesk pages beside the homepage. */
 export default function LandingPageFrame({ page, settings, signupLabel, structuredData, closing, children }: {
@@ -21,7 +18,7 @@ export default function LandingPageFrame({ page, settings, signupLabel, structur
     <LandingTheme>
       {structuredData.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(structuredData) }} />}
       <a className="gd-skip" href="#noi-dung">Đến nội dung chính</a>
-      <LandingNavigation signupLabel={signupLabel} page={page}><Brand name={settings.platform_name} logo={settings.logo_url} /></LandingNavigation>
+      <LandingNavigation page={page}><Brand name={settings.platform_name} logo={settings.logo_url} /></LandingNavigation>
       <main id="noi-dung" className="gd-page">
         {children}
         <section className="gd-page-closing">

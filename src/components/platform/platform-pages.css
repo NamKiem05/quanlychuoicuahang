@@ -1,56 +1,54 @@
 /* /tinh-nang and /bang-gia: pages of the public site beside the homepage. Tokens, header, buttons, plan
    cards and footer come from platform-home.css. */
-#platform-home > .gd-page { background: #fff; }
-#platform-home .gd-page h1 { font-size: clamp(2.3rem, calc(4.4 * var(--gd-layout-unit, 1cqw)), 3.6rem); color: #0c254b; }
-#platform-home .gd-page :is(dl, dd) { margin: 0; }
+#platform-home .gd-page h1 { font-size: clamp(2.3rem, calc(4.4 * var(--u)), 3.6rem); }
 
-#platform-home .gd-page-hero { background: #eaf3ff; max-width: none; }
+#platform-home .gd-page-hero { margin-top: calc(-1 * var(--gd-header-height)); padding-top: var(--gd-header-height); background: radial-gradient(60% 90% at 82% 40%, #15418f, transparent 70%), linear-gradient(180deg, #060c1b, #0a1734); }
 #platform-home .gd-page-hero-inner {
   display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); align-items: center;
-  gap: clamp(28px, calc(5 * var(--gd-layout-unit, 1cqw)), 76px); padding-block: clamp(44px, calc(5.4 * var(--gd-layout-unit, 1cqw)), 84px);
+  gap: clamp(28px, calc(5 * var(--u)), 76px); padding-block: clamp(44px, calc(5.4 * var(--u)), 84px);
 }
-#platform-home .gd-page-hero p { margin: 18px 0 26px; max-width: 52ch; color: #354c70; font-size: 1.1rem; }
-#platform-home .gd-page-hero .gd-dashboard { box-shadow: 0 18px 40px #174c8c2b; }
+#platform-home .gd-page-hero p:not(.mk-fit p) { margin: 18px 0 26px; max-width: 52ch; color: var(--gd-text); font-size: 1.1rem; }
+#platform-home .gd-page-screen .mk-app { box-shadow: 0 30px 80px #02060f99; }
 
-#platform-home .gd-catalogue { padding-block: clamp(20px, calc(3 * var(--gd-layout-unit, 1cqw)), 48px) clamp(48px, calc(6 * var(--gd-layout-unit, 1cqw)), 88px); }
+#platform-home .gd-catalogue { padding-block: clamp(20px, calc(3 * var(--u)), 48px) clamp(48px, calc(6 * var(--u)), 88px); }
 #platform-home .gd-catalogue > section {
-  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 2fr); gap: 24px clamp(28px, calc(5 * var(--gd-layout-unit, 1cqw)), 76px);
-  padding-block: clamp(36px, calc(4.4 * var(--gd-layout-unit, 1cqw)), 64px);
+  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 2fr); gap: 24px clamp(28px, calc(5 * var(--u)), 76px);
+  padding-block: clamp(36px, calc(4.4 * var(--u)), 64px);
 }
-#platform-home .gd-catalogue > section + section { border-top: 1px solid #d5e2f2; }
+#platform-home .gd-catalogue > section + section { border-top: 1px solid var(--gd-line); }
 #platform-home .gd-catalogue-head { align-self: start; position: sticky; top: calc(var(--gd-header-height) + 28px); }
-#platform-home .gd-catalogue-head > svg { color: var(--gd-action); }
-#platform-home .gd-catalogue-head h2 { margin-top: 12px; font-size: clamp(1.55rem, calc(2.5 * var(--gd-layout-unit, 1cqw)), 2.1rem); line-height: 1.2; letter-spacing: -.028em; }
+#platform-home .gd-catalogue-head > svg { color: #78adff; }
+#platform-home .gd-catalogue-head h2 { margin-top: 12px; font-size: clamp(1.55rem, calc(2.5 * var(--u)), 2.1rem); line-height: 1.2; letter-spacing: -.028em; }
 #platform-home .gd-catalogue-head p { margin-top: 10px; max-width: 34ch; color: var(--gd-muted); }
-#platform-home .gd-catalogue dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px clamp(24px, calc(3 * var(--gd-layout-unit, 1cqw)), 48px); }
+#platform-home .gd-catalogue dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px clamp(24px, calc(3 * var(--u)), 48px); }
 #platform-home .gd-catalogue dt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 1.08rem; font-weight: 700; line-height: 1.35; }
-#platform-home .gd-catalogue dd { margin-top: 6px; max-width: 52ch; color: #3d5270; }
+#platform-home .gd-catalogue dd { margin-top: 6px; max-width: 52ch; color: var(--gd-text); }
 #platform-home .gd-plan-note { padding: 2px 8px; border-radius: 6px; background: var(--gd-accent-soft); color: var(--gd-accent); font-size: .78rem; font-weight: 650; }
 
-#platform-home .gd-page-pricing { mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent); padding-block: clamp(44px, calc(5 * var(--gd-layout-unit, 1cqw)), 76px) 64px; }
+#platform-home .gd-page-pricing { margin-top: calc(-1 * var(--gd-header-height)); background: radial-gradient(70% 80% at 50% 30%, #12377c, transparent 72%), linear-gradient(180deg, #060c1b, #0a1734); padding-block: calc(var(--gd-header-height) + clamp(44px, calc(5 * var(--u)), 76px)) 64px; }
 #platform-home .gd-page-pricing .gd-pricing-heading p { margin-top: 14px; }
 
-#platform-home .gd-compare { padding-block: clamp(28px, calc(3.4 * var(--gd-layout-unit, 1cqw)), 52px) clamp(44px, calc(5 * var(--gd-layout-unit, 1cqw)), 76px); }
-#platform-home :is(.gd-compare, .gd-page-questions) h2 { font-size: clamp(1.7rem, calc(3 * var(--gd-layout-unit, 1cqw)), 2.4rem); }
+#platform-home .gd-compare { padding-block: clamp(28px, calc(3.4 * var(--u)), 52px) clamp(44px, calc(5 * var(--u)), 76px); }
+#platform-home :is(.gd-compare, .gd-page-questions) h2 { font-size: clamp(1.7rem, calc(3 * var(--u)), 2.4rem); }
 #platform-home .gd-compare-scroll { margin-top: 24px; overflow-x: auto; }
 #platform-home .gd-compare table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-#platform-home .gd-compare :is(th, td) { padding: 13px 16px; border-bottom: 1px solid #dde7f3; text-align: left; vertical-align: top; }
-#platform-home .gd-compare thead th { padding-block: 0 14px; border-bottom: 2px solid #b9d0ec; font-size: 1.08rem; vertical-align: bottom; }
+#platform-home .gd-compare :is(th, td) { padding: 13px 16px; border-bottom: 1px solid var(--gd-line); text-align: left; vertical-align: top; }
+#platform-home .gd-compare thead th { padding-block: 0 14px; border-bottom: 2px solid #3d5a8f; font-size: 1.08rem; vertical-align: bottom; }
 #platform-home .gd-compare thead small { display: block; margin-top: 2px; color: var(--gd-muted); font-size: .88rem; font-weight: 500; }
 #platform-home .gd-compare tbody th { font-weight: 550; }
 #platform-home .gd-compare :is(th, td):first-child { padding-inline-start: 0; }
 #platform-home .gd-compare tbody tr:hover { background: var(--gd-accent-wash); }
 #platform-home .gd-compare-yes { display: inline-flex; align-items: center; gap: 6px; color: var(--gd-accent); font-weight: 600; }
-#platform-home .gd-compare-no { color: #5d6c80; }
+#platform-home .gd-compare-no { color: var(--gd-muted); }
 
-#platform-home .gd-page-questions { padding-bottom: clamp(48px, calc(6 * var(--gd-layout-unit, 1cqw)), 88px); }
-#platform-home .gd-page-questions dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(28px, calc(5 * var(--gd-layout-unit, 1cqw)), 76px); margin-top: 26px; }
+#platform-home .gd-page-questions { padding-bottom: clamp(48px, calc(6 * var(--u)), 88px); }
+#platform-home .gd-page-questions dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(28px, calc(5 * var(--u)), 76px); margin-top: 26px; }
 #platform-home .gd-page-questions dt { font-size: 1.08rem; font-weight: 700; line-height: 1.35; }
-#platform-home .gd-page-questions dd { margin-top: 7px; max-width: 62ch; color: #3d5270; }
+#platform-home .gd-page-questions dd { margin-top: 7px; max-width: 62ch; color: var(--gd-text); }
 
-#platform-home .gd-page-closing { background: #eaf3ff; max-width: none; }
-#platform-home .gd-page-closing > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px 40px; padding-block: clamp(38px, calc(4.4 * var(--gd-layout-unit, 1cqw)), 64px); }
-#platform-home .gd-page-closing h2 { max-width: 20ch; font-size: clamp(1.7rem, calc(3 * var(--gd-layout-unit, 1cqw)), 2.4rem); color: #0c254b; }
+#platform-home .gd-page-closing { background: linear-gradient(100deg, #0c1a37, #123a80); }
+#platform-home .gd-page-closing > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px 40px; padding-block: clamp(38px, calc(4.4 * var(--u)), 64px); }
+#platform-home .gd-page-closing h2 { max-width: 20ch; font-size: clamp(1.7rem, calc(3 * var(--u)), 2.4rem); }
 
 @media (max-width: 900px) {
   #platform-home .gd-page-hero-inner { grid-template-columns: minmax(0, 1fr); }

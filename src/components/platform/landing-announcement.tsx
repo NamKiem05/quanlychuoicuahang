@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import type { AnnouncementTone } from "@/lib/platform-content";
+import { Icon } from "./landing-icons";
 
 const storageKey = "growdesk-announcement-dismissed";
 const listeners = new Set<() => void>();
@@ -41,10 +42,10 @@ export default function LandingAnnouncement({ message, tone, linkUrl, linkLabel,
       <p>
         {message}
         {linkUrl && linkLabel && (external
-          ? <a href={linkUrl} target="_blank" rel="noopener noreferrer">{linkLabel} →</a>
-          : <Link href={linkUrl}>{linkLabel} →</Link>)}
+          ? <a href={linkUrl} target="_blank" rel="noopener noreferrer">{linkLabel}</a>
+          : <Link href={linkUrl}>{linkLabel}</Link>)}
       </p>
-      <button type="button" onClick={close} aria-label="Ẩn thông báo">×</button>
+      <button type="button" onClick={close} aria-label="Ẩn thông báo"><Icon name="close" size={18} /></button>
     </div>
   </div>;
 }
