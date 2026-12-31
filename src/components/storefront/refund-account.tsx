@@ -4,6 +4,7 @@ import "./refund-account.css";
 import { banks } from "@viet-qr/core";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { isOrderLookupBlocked, orderLookupBlockedMessage } from "@/lib/order-lookup";
 import {
   bankShortName, cleanAccountNumber, maskedAccount, normalizeHolderName, refundAccountError, refundAccountMessages, type RefundAccountInput,
 } from "@/lib/refund-account";
@@ -84,7 +85,8 @@ export default function RefundAccountBox({ code, phone, refunded }: { code: stri
         requested_public_code: code, requested_customer_phone: phone,
         requested_holder_name: read.value.holder, requested_account_number: read.value.account, requested_bank_code: read.value.bank,
       });
-      if (saveError) { setError(refundAccountFailure(saveError.message)); return; }
+      if (saveError) { setError(isOrderLookupBlocked(saveError) ? orderLookupBlockedMessage : refundAccountFailure(saveError.message)); return; }
+      if (data?.error) { setError(refundAccountFailure(data.error)); return; }
       setSaved(data as SavedRefundAccount);
     } catch {
       setError("Chưa gửi được thông tin. Hãy kiểm tra kết nối rồi thử lại.");

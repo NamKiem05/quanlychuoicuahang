@@ -9,6 +9,7 @@ import type { RefundAccountInput } from "@/lib/refund-account";
 import BankTransferQr, { type BankTransferDetails } from "@/components/retail/bank-transfer-qr";
 import StoreOrderReviews from "@/components/storefront/store-order-reviews";
 import { featureEnabled } from "@/lib/mvp-features";
+import { isOrderLookupBlocked, orderLookupBlockedMessage } from "@/lib/order-lookup";
 import {
   formatOrderPrice, isClosedOrder, orderRefundStatus, orderStatusLabel, paymentStatusLabel, type TrackedOrder,
 } from "@/app/(storefront)/track-order/tracked-order-card";
@@ -184,7 +185,7 @@ export default function StoreOrderDetail({ order, phone, store, onBack, onChange
       const response = data as { status?: string; cancelled_at?: string | null } | null;
       if (error || response?.status !== "cancelled") {
         const detail = error?.message ?? "";
-        setCancelError(detail.includes("cancellation unavailable")
+        setCancelError(isOrderLookupBlocked(error) ? orderLookupBlockedMessage : detail.includes("cancellation unavailable")
           ? `Cửa hàng vừa nhận đơn nên bạn không thể tự hủy nữa.${store.phone ? ` Hãy gọi quán ${store.phone} nếu cần hủy.` : ""}`
           : detail.includes("refund account") ? refundAccountFailure(detail) : "Chưa hủy được đơn. Hãy thử lại.");
         return;
