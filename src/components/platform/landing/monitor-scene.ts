@@ -12,7 +12,8 @@ import { runWhileVisible } from "./device-support";
  * Every HTML part gets the matrix of its place in the scene (`pin`), so type stays sharp and selectable parts stay real.
  */
 const monitor = { width: 3.2, height: 2, edge: 0.07 };
-const handset = { width: 0.84, height: 1.764, edge: 0.036 };
+/** In the proportions of a real 6.3 inch phone: screen, black border, metal edge, thickness. */
+const handset = { width: 0.84, height: 1.826, edge: 0.036, rim: 0.013, depth: 0.1, radius: 0.15 };
 const { lerp, clamp, smootherstep } = MathUtils;
 const settle = (value: number) => 1 - Math.pow(1 - clamp(value, 0, 1), 4);
 
@@ -23,6 +24,17 @@ function roundedRect<T extends Path>(path: T, width: number, height: number, rad
   path.lineTo(x, y - radius); path.quadraticCurveTo(x, y, x - radius, y);
   path.lineTo(-x + radius, y); path.quadraticCurveTo(-x, y, -x, y - radius);
   path.lineTo(-x, -y + radius); path.quadraticCurveTo(-x, -y, -x + radius, -y);
+  return path;
+}
+
+/** Rounded corners that start turning early and gently, as on a phone; `radius` is that of the circle they come closest to. */
+function phoneOutline<T extends Path>(path: T, width: number, height: number, radius: number) {
+  const x = width / 2, y = height / 2, reach = radius * 1.35, pull = reach * 0.245;
+  path.moveTo(-x + reach, -y);
+  path.lineTo(x - reach, -y); path.bezierCurveTo(x - pull, -y, x, -y + pull, x, -y + reach);
+  path.lineTo(x, y - reach); path.bezierCurveTo(x, y - pull, x - pull, y, x - reach, y);
+  path.lineTo(-x + reach, y); path.bezierCurveTo(-x + pull, y, -x, y - pull, -x, y - reach);
+  path.lineTo(-x, -y + reach); path.bezierCurveTo(-x, -y + pull, -x + pull, -y, -x + reach, -y);
   return path;
 }
 
@@ -128,12 +140,39 @@ export function startMonitorScene(hero: HTMLElement, fail: () => void) {
     return { group, pane };
   };
 
+  /** The phone: one solid metal body with rounded edges, keys and antenna lines, black glass up to the edge, the open screen. */
+  const telephone = () => {
+    const group = new Group();
+    const { width: w, height: h, edge, rim: metal, depth, radius } = handset;
+    const outer = { width: w + edge * 2, height: h + edge * 2 };
+    const bevel = 0.02;
+    const body = new MeshStandardMaterial({ color: 0x9c9a96, metalness: 1, roughness: 0.34, envMapIntensity: 0.9 });
+    const seam = new MeshStandardMaterial({ color: 0x4b4c50, metalness: 0.3, roughness: 0.7 });
+    add(group, new ExtrudeGeometry(phoneOutline(new Shape(), outer.width - bevel * 2, outer.height - bevel * 2, radius - bevel), {
+      depth: depth - bevel * 2, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 8, curveSegments: 28,
+    }), body, 0, 0, bevel - depth);
+    const face = phoneOutline(new Shape(), outer.width - metal * 2, outer.height - metal * 2, radius - metal);
+    face.holes.push(phoneOutline(new Path(), w, h, radius - edge));
+    add(group, new ShapeGeometry(face, 28), black, 0, 0, 0.002);
+    const side = outer.width / 2;
+    const keyAt = (x: number, y: number, length: number) => add(group, new RoundedBoxGeometry(0.016, length, 0.036, 4, 0.007), body, x, y, -depth / 2);
+    keyAt(-side, 0.53, 0.07); keyAt(-side, 0.36, 0.13); keyAt(-side, 0.19, 0.13); keyAt(side, 0.31, 0.21);
+    for (const y of [-1, 1]) add(group, new RoundedBoxGeometry(outer.width + 0.0016, 0.011, depth - bevel * 2, 1, 0.0005), seam, 0, y * (outer.height / 2 - 0.2), -depth / 2);
+    const pane = glass();
+    add(group, new ShapeGeometry(phoneOutline(new Shape(), w, h, radius - edge), 28), pane, 0, 0, 0.004);
+    return { group, pane };
+  };
+
   const rig = new Group();
   scene.add(rig);
   const desk = device(monitor, 0.08, 0.09);
   rig.add(desk.group);
-  const phone = device(handset, 0.07, 0.135);
+  const phone = telephone();
   rig.add(phone.group);
+  // The shadow of the phone on the monitor behind it.
+  const shade = add(rig, new PlaneGeometry(1.5, 2.5), new MeshBasicMaterial({
+    map: glowTexture([[0, "#000000cc"], [0.55, "#00000080"], [1, "#00000000"]]), transparent: true, depthWrite: false,
+  }), 0, 0, 0.012);
 
   // Stand: a bent plate of metal on a dark disc with a thin line of light.
   const stand = new Group();
@@ -229,6 +268,9 @@ export function startMonitorScene(hero: HTMLElement, fail: () => void) {
     const second = settle((seconds - 0.55) / 1.7);
     phone.group.position.set(lerp(1.36, 1.8, p), lerp(-0.56, -0.32, p) + lerp(-1.4, 0, second) + Math.sin(seconds * 0.9 + 1) * 0.025, lerp(0.72, 0.5, p) + lerp(3, 0, second));
     phone.group.rotation.set(-0.05, lerp(-0.06, -0.3, p) + lerp(1.6, 0, second) + Math.sin(seconds * 0.5) * 0.05, -0.03);
+
+    shade.position.set(phone.group.position.x - 0.1, phone.group.position.y - 0.06, 0.012);
+    (shade.material as MeshBasicMaterial).opacity = second * 0.42;
 
     desk.pane.uniforms.turn.value = rig.rotation.y + Math.sin(seconds * 0.2) * 0.08;
     desk.pane.uniforms.power.value = 1 - p * 0.72;
