@@ -539,7 +539,7 @@
   #platform-home .ld-questions details[open]::details-content { block-size: auto; }
 }
 
-#platform-home .ld-pad-status { display: none; }
+#platform-home :is(.ld-pad-status, .ld-pad-status > span, .ld-chapter-body span) { display: none; }
 /* The tablet of the features. Its body and every screen are the same box (62em wide) with the same turn, one over the other.
    Beside the words on computers, under them on narrow pages, where the title scrolls past before the tablet is held. */
 @media (min-width: 350px) and (min-height: 600px) and (scripting: enabled) {
@@ -604,6 +604,43 @@
   #platform-home .ld-turner .ld-profit { grid-template-rows: auto minmax(0, 1fr) auto; padding-block: 3em 1.5em; }
   #platform-home .ld-turner .ld-lines { grid-template-rows: auto minmax(0, 1fr); }
   #platform-home .ld-turner .ld-plot { height: auto; }
+}
+/* On computers the same screens stand in a laptop. It turns around the middle of its base; the lid stands at the far edge
+   and leans back a little, the base lies towards the reader. */
+@media (min-width: 961px) and (min-height: 600px) and (scripting: enabled) {
+  #platform-home .ld-chapters { --deep: 40em; --spin: rotateX(-7deg) rotateY(calc(var(--turn) * 360deg - 10deg)) translateZ(calc(var(--deep) / -2)); }
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { padding-bottom: 7.5%; perspective: 3000px; }
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { width: min(100%, calc((100svh - var(--gd-header-height) - 36px) * 1.4)); }
+  #platform-home .ld-turner { width: 62em; height: 39.6em; margin-inline: auto; font-size: calc(100cqw / 67); transform: var(--spin); transform-origin: 50% 100%; }
+  #platform-home .ld-chapter-body .ld-turner > * { transform-origin: 50% 100%; border-radius: 1.6em 1.6em .5em .5em; }
+  #platform-home .ld-chapter-body :is(b, i:nth-of-type(n+4)) { display: none; }
+  #platform-home .ld-chapter-body i { transform: rotateX(9deg) translateZ(calc(var(--z) * .17em + .2em)); }
+  #platform-home .ld-chapter-body i:nth-of-type(1) { box-shadow: none; }
+  #platform-home .ld-chapter-body [data-keys]::before, #platform-home .ld-chapter-body [data-keys]::after { content: none; }
+  #platform-home .ld-chapter-body .ld-turner > div { transform: rotateX(9deg) rotateY(180deg) translateZ(.3em); }
+  #platform-home .ld-chapter-body .ld-turner > div::before { content: none; }
+  /* The base: layers lying one on the other, the upper one with the dark keyboard field and the trackpad. */
+  #platform-home .ld-chapter-body .ld-turner > span { inset: 100% 0 auto; display: block; height: var(--deep); border-radius: .5em .5em 2em 2em; background: #8d8a86; transform-origin: 50% 0; transform: translateY(calc((2.5 - var(--z)) * .2em)) rotateX(90deg); }
+  #platform-home .ld-chapter-body span:nth-of-type(1) { background: #5f5d5b; box-shadow: 0 0 5em 1em #01040dcc; }
+  #platform-home .ld-chapter-body span:nth-of-type(5) { background: #b9b6b1; }
+  #platform-home .ld-chapter-body span:nth-of-type(6) { background: linear-gradient(#c9c6c1, #e6e3de); }
+  #platform-home .ld-chapter-body span:nth-of-type(6)::before { content: ""; position: absolute; left: 6em; right: 6em; top: 3.4em; height: 17.5em; border-radius: .8em; background: #12151c; }
+  #platform-home .ld-chapter-body span:nth-of-type(6)::after { content: ""; position: absolute; left: 50%; bottom: 2em; width: 23em; height: 14em; border: .12em solid #aaa7a2; border-radius: .8em; background: #d9d6d1; translate: -50% 0; }
+  #platform-home .ld-chapter-screen > .ld-turner { padding: 1.3em .75em .75em; border-width: .18em; border-radius: 1.6em 1.6em .5em .5em; transform: var(--spin) rotateX(9deg) translateZ(.36em); }
+  #platform-home .ld-chapter-screen > .ld-turner::before { top: .42em; width: .45em; height: .45em; }
+  #platform-home .ld-chapter-screen > .ld-turner::after { content: none; }
+  /* The window of a browser instead of the clock. */
+  #platform-home .ld-turner > .ld-pad-status { inset: 1.3em .75em auto; height: 2.2em; padding: 0 1em; border-radius: .9em .9em 0 0; background: #dfe5ee; }
+  #platform-home .ld-pad-status > :not(span) { display: none; }
+  #platform-home .ld-pad-status > span { position: relative; display: flex; gap: .5em; width: 100%; }
+  #platform-home .ld-pad-status i { width: .75em; height: .75em; border-radius: 50%; background: #9aa8bc; }
+  #platform-home .ld-pad-status em { position: absolute; left: 50%; top: 50%; width: 22em; padding: .3em; border-radius: .5em; background: #fff; color: #41526a; font-size: .9em; font-style: normal; text-align: center; translate: -50% -50%; }
+  #platform-home .ld-turner :is(.ld-pad, .ld-pad > .mk-pane, .mk-history-frame > .mk-app) { border-radius: .9em .9em .3em .3em; }
+  #platform-home .ld-turner .ld-guest-case { right: -2.4em; bottom: -6em; }
+  #platform-home .ld-turner .mk-history-frame .mk-body { padding-block: 1em; }
+  #platform-home .ld-turner .mk-history .mk-tr { height: 3.2em; }
+  #platform-home .ld-chapters .ld-turner .mk-topbar { padding-top: 3.5em; }
+  #platform-home .ld-chapters .ld-turner .mk-side { padding-top: 4em; }
 }
 /* Another container name: the phone layout of the order list (mock.css) is not for a tablet lying down. */
 @media (min-width: 641px) and (min-height: 600px) and (scripting: enabled) {
