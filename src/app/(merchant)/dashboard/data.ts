@@ -7,6 +7,7 @@ import { isMerchandiseMode, type MerchandiseMode } from "@/lib/merchandise-mode"
 import { getStorePlanFeatures } from "@/lib/merchant-billing";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveMembership } from "@/lib/active-store";
+import { loadFailure } from "@/lib/load-failure";
 import { accountAvatarUrl } from "@/lib/avatar/url";
 import { socialProfileName } from "@/lib/auth/social-name";
 import { allStorePermissions, canOpenDashboardPath, dashboardHomeFor, isStaffRole, parseStorePermissions, type StorePermission } from "@/lib/store-permissions";
@@ -38,7 +39,7 @@ export const getMerchantContext = cache(async function getMerchantContext() {
           .maybeSingle(),
         getStoreAccess(supabase, member.store_id),
       ]);
-      if (storeResult.error || !storeResult.data) throw new Error("Không tải được cửa hàng đã chọn.");
+      if (storeResult.error || !storeResult.data) throw loadFailure("store", "Không tải được cửa hàng đã chọn.", storeResult.error, storeResult.status);
       return { store: storeResult.data, access };
     })
     .then((value) => ({ value }), (reason: unknown) => ({ reason }));
@@ -94,9 +95,9 @@ export const getPlanFeatures = cache(async function getPlanFeatures(storeId: str
  * migration the function does not exist and every member keeps the former full access.
  */
 async function getStoreAccess(supabase: Awaited<ReturnType<typeof createClient>>, storeId: string) {
-  const { data, error } = await supabase.rpc("my_store_access", { target_store: storeId });
+  const { data, error, status } = await supabase.rpc("my_store_access", { target_store: storeId });
   if (error?.code === "PGRST202") return { staffRole: null, permissions: allStorePermissions };
-  if (error) throw new Error("Không xác minh được quyền trong cửa hàng.");
+  if (error) throw loadFailure("store_access", "Không xác minh được quyền trong cửa hàng.", error, status);
   const access = (data ?? {}) as { staff_role?: unknown; permissions?: unknown };
   return { staffRole: isStaffRole(access.staff_role) ? access.staff_role : null, permissions: parseStorePermissions(access.permissions) };
 }

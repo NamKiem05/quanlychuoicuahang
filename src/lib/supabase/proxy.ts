@@ -2,7 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { authCookieOptions, getSupabaseEnv, hasSupabaseEnv, sessionCookieSettings } from "./env";
 import { recoveryHeaders } from "@/lib/auth/recovery-headers";
+import { sessionUnavailableResponse } from "@/lib/auth/session-unavailable";
 import { twoFactorPath } from "@/lib/auth/two-factor";
+import { logLoadFailure } from "@/lib/load-failure";
 import { anonymousClient, readPlatformOperations } from "@/lib/platform-operations-state";
 import { storeSlugCache } from "@/lib/storefront-cache";
 import { isStoreSlug, storeSlugInPath } from "@/lib/seo/store-path";
@@ -175,7 +177,7 @@ export async function updateSession(request: NextRequest) {
     .some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
   const authFlow = path === "/login" || path === "/auth" || path.startsWith("/auth/");
   if (auth?.claims?.sub && !authFlow) {
-    const { data: session, error } = await supabase.rpc("growdesk_session_status", { record_activity: false });
+    const { data: session, error, status } = await supabase.rpc("growdesk_session_status", { record_activity: false });
     if (error?.code === "PT401" || session?.status === "expired") {
       await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
       const headers = { "Cache-Control": "no-store" };
@@ -193,9 +195,9 @@ export async function updateSession(request: NextRequest) {
       return carrySessionCookies(pending);
     }
     if (protectedPath && (error || session?.status !== "active")) {
-      return carrySessionCookies(new NextResponse("Chưa thể xác minh phiên làm việc. Vui lòng thử lại.", {
-        status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "5" },
-      }));
+      logLoadFailure("session_proxy", error, status);
+      const { body, init } = sessionUnavailableResponse(request);
+      return carrySessionCookies(new NextResponse(body, init));
     }
   }
   if (path === "/login" || protectedPath || auth?.claims?.sub) response.headers.set("Cache-Control", "private, no-store");

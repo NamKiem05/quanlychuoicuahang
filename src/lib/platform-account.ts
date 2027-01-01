@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { createClient } from "@/lib/supabase/server";
 import { fullAccess, hasPermission, homeFor, type PlatformPermission } from "@/lib/platform-permissions";
 import { twoFactorPagePath } from "./auth/two-factor.ts";
+import { loadFailure } from "./load-failure.ts";
 
 type PlatformClient = Awaited<ReturnType<typeof createClient>>;
 type AccessCheck = (
@@ -27,11 +28,11 @@ async function requireLiveSession(client: PlatformClient, observe?: AccessCheck)
     redirect("/login");
   }
   let rpcFailure: { error: unknown; status: number } | undefined;
-  const status = await liveSessionStatus(client, observe ? (error, status) => { rpcFailure = { error, status }; } : undefined);
+  const status = await liveSessionStatus(client, (error, status) => { rpcFailure = { error, status }; });
   if (status !== "active") observe?.("session_check", "failed", rpcFailure?.error, rpcFailure?.status);
   if (status === "expired") redirect("/login?message=session-expired");
   if (status === "mfa_required") redirect(twoFactorPagePath);
-  if (status !== "active") throw new Error("Chưa thể xác minh phiên làm việc.");
+  if (status !== "active") throw loadFailure("session", "Chưa thể xác minh phiên làm việc.", rpcFailure?.error as { code?: unknown } | undefined, rpcFailure?.status);
   observe?.("session_check", "passed");
   return auth.claims.sub;
 }
@@ -96,8 +97,8 @@ export async function requireSupportTicketAccess(client: PlatformClient) {
 export async function requireMerchantAccount(client: PlatformClient) {
   // Both checks at once: the session check still decides first (its redirect wins), the account
   // type is only read once the session is live.
-  const [, { data, error }] = await Promise.all([requireLiveSession(client), client.rpc("platform_account_access")]);
-  if (error) throw new Error("Không xác minh được loại tài khoản.");
+  const [, { data, error, status }] = await Promise.all([requireLiveSession(client), client.rpc("platform_account_access")]);
+  if (error) throw loadFailure("account_type", "Không xác minh được loại tài khoản.", error, status);
   if (data === "admin" || data === "admin_inactive") redirect("/admin");
   if (data === "merchant") return;
   throw new Error("Không xác minh được loại tài khoản.");
