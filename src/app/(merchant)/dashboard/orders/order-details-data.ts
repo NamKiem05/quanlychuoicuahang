@@ -1,6 +1,6 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
-import { isRefundableOrder } from "@/lib/order-refunds";
+import { isRefundableOrder, orderPaymentState } from "@/lib/order-refunds";
 import { formatPrice, orderStatusLabels } from "../data";
 
 /*
@@ -53,6 +53,12 @@ export const paymentStatusLabels: Record<string, string> = {
   awaiting_payment: "Chờ cửa hàng xác nhận",
   paid: "Đã xác nhận thanh toán",
 };
+
+/** The payment of an order in words; a closed order without money is not "waiting" for it. */
+export function paymentLabelOf(order: OrderRow, refund?: OrderRefund) {
+  const state = orderPaymentState({ ...order, refunded_at: refund?.refunded_at });
+  return { refund_due: "Chờ hoàn tiền", refunded: "Đã hoàn tiền", not_collected: "Chưa nhận tiền" }[state as string] ?? paymentStatusLabels[state] ?? state;
+}
 
 export function describeEvent(event: OrderEvent) {
   const value = event.new_value ?? "";

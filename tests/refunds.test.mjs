@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readRefundFilters, refundsCsv, vietnamToday } from "../src/lib/refunds.ts";
+import { orderPaymentState } from "../src/lib/order-refunds.ts";
 import { canOpenDashboardPath } from "../src/lib/store-permissions.ts";
 
 // 2026-12-26 03:00 UTC = 10:00 in Vietnam; 2026-12-31 20:00 UTC is already 2027-01-01 there.
@@ -53,4 +54,16 @@ test("only the owner and managers open the refund page", () => {
   assert.equal(canOpenDashboardPath(cashier, "/dashboard/refunds"), false);
   assert.equal(canOpenDashboardPath(cashier, "/dashboard/refunds/export"), false);
   assert.equal(canOpenDashboardPath(["orders.deliver"], "/dashboard/refunds"), false);
+});
+
+test("a cancelled order never waits for its payment", () => {
+  const order = { status: "pending", payment_method: "bank_transfer", payment_status: "awaiting_payment", total_vnd: 30000 };
+  assert.equal(orderPaymentState(order), "awaiting_payment");
+  for (const status of ["cancelled", "rejected"]) {
+    assert.equal(orderPaymentState({ ...order, status }), "not_collected");
+    assert.equal(orderPaymentState({ ...order, status, payment_status: "unpaid", payment_method: "cash_on_delivery" }), "not_collected");
+    assert.equal(orderPaymentState({ ...order, status, payment_status: "paid" }), "refund_due");
+    assert.equal(orderPaymentState({ ...order, status, payment_status: "paid", refunded_at: "2026-12-26T03:00:00Z" }), "refunded");
+  }
+  assert.equal(orderPaymentState({ ...order, status: "completed", payment_status: "paid" }), "paid");
 });

@@ -13,7 +13,7 @@ import "./order-list.css";
 import { foodTabs, filterParams, ordersQuery, readOrderFilters, type OrderParams } from "./order-filters";
 import PrintOrdersButton from "./print-orders-button";
 import { splitItemOptions } from "@/lib/kitchen-ticket";
-import { loadOrderDetails, orderStatusLabel, paymentMethodLabels, paymentStatusLabels, type OrderRow } from "./order-details-data";
+import { loadOrderDetails, orderStatusLabel, paymentMethodLabels, paymentLabelOf, type OrderRow } from "./order-details-data";
 import OrderDetailBody from "./order-detail-body";
 
 export const metadata: Metadata = { title: "Lịch sử đơn hàng | Quản lý cửa hàng" };
@@ -69,9 +69,7 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
             const cancellationPending = order.cancellation_request_status === "pending";
             const items = details.itemsByOrder.get(order.id) ?? [];
             const refund = details.refundsByOrder.get(order.id);
-            const paymentLabel = refund
-              ? refund.refunded_at ? "Đã hoàn tiền" : "Chờ hoàn tiền"
-              : paymentStatusLabels[order.payment_status] ?? order.payment_status;
+            const paymentLabel = paymentLabelOf(order, refund);
             const paymentIsSettled = refund ? Boolean(refund.refunded_at) : order.payment_status === "paid";
             const itemPreview = items.slice(0, 2).map((item) => item.product_name_snapshot).join(", ");
             const extraItemCount = Math.max(0, items.length - 2);
