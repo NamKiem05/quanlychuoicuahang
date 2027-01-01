@@ -608,27 +608,30 @@
 /* On computers the same screens stand in a laptop. It turns around the middle of its base; the lid stands at the far edge
    and leans back a little, the base lies towards the reader. */
 @media (min-width: 961px) and (min-height: 600px) and (scripting: enabled) {
-  #platform-home .ld-chapters { --deep: 40em; --spin: rotateX(-7deg) rotateY(calc(var(--turn) * 360deg)) translateZ(calc(var(--deep) / -2)); }
-  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { padding-bottom: 7.5%; perspective: 3000px; }
-  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { width: min(100%, calc((100svh - var(--gd-header-height) - 36px) * 1.4)); }
-  #platform-home .ld-turner { width: 62em; height: 39.6em; margin-inline: auto; font-size: calc(100cqw / 67); transform: var(--spin); transform-origin: 50% 100%; }
+  #platform-home .ld-chapters { --deep: 40em; --spin: rotateX(-15deg) rotateY(calc(var(--turn) * 360deg - 19deg)) translateZ(calc(var(--deep) / -2)); }
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { padding-bottom: 6%; perspective: 3000px; }
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { width: min(100%, calc((100svh - var(--gd-header-height) - 36px) * 1.24)); }
+  #platform-home .ld-turner { width: 62em; height: 39.6em; margin-inline: auto; font-size: calc(100cqw / 73); transform: var(--spin); transform-origin: 50% 100%; }
   #platform-home .ld-chapter-body .ld-turner > * { transform-origin: 50% 100%; border-radius: 1.6em 1.6em .5em .5em; }
   #platform-home .ld-chapter-body :is(b, i:nth-of-type(n+4)) { display: none; }
   #platform-home .ld-chapter-body i { transform: rotateX(9deg) translateZ(calc(var(--z) * .17em + .2em)); }
   #platform-home .ld-chapter-body i:nth-of-type(1) { box-shadow: none; }
   #platform-home .ld-chapter-body [data-keys]::before, #platform-home .ld-chapter-body [data-keys]::after { content: none; }
-  #platform-home .ld-chapter-body .ld-turner > div { transform: rotateX(9deg) rotateY(180deg) translateZ(.3em); }
+  #platform-home .ld-chapter-body .ld-turner > div { background: linear-gradient(120deg, #c9ccd3, #8b9099); color: #5d636e; transform: rotateX(9deg) rotateY(180deg) translateZ(.3em); }
   #platform-home .ld-chapter-body .ld-turner > div::before { content: none; }
+  /* The metal is a cool silver, lit from the right; the lid is hinged in a dark gap of the base. */
+  #platform-home .ld-chapter-body i:nth-of-type(-n+3) { background: linear-gradient(90deg, #7d828b, #c3c7ce); }
   /* The base: layers lying one on the other, the upper one with the keys (one dashed line for each row) and the trackpad. */
-  #platform-home .ld-chapter-body .ld-turner > span { inset: 100% 0 auto; display: block; height: var(--deep); border-radius: .5em .5em 2em 2em; background: #8d8a86; transform-origin: 50% 0; transform: translateY(calc((2.5 - var(--z)) * .2em)) rotateX(90deg); }
-  #platform-home .ld-chapter-body span:nth-of-type(1) { background: #5f5d5b; box-shadow: 0 0 5em 1em #01040dcc; }
-  #platform-home .ld-chapter-body span:nth-of-type(5) { background: #b9b6b1; }
-  #platform-home .ld-chapter-body span:nth-of-type(6) { background: linear-gradient(#c9c6c1, #e6e3de); }
+  #platform-home .ld-chapter-body .ld-turner > span { inset: 100% 0 auto; display: block; height: var(--deep); border-radius: .5em .5em 2em 2em; background: linear-gradient(90deg, #6d727b, #9297a0); transform-origin: 50% 0; transform: translateY(calc((2.5 - var(--z)) * .2em)) rotateX(90deg); }
+  #platform-home .ld-chapter-body span:nth-of-type(1) { background: #3d414a; box-shadow: 0 0 5em 1em #01040dcc; }
+  #platform-home .ld-chapter-body span:nth-of-type(5) { background: linear-gradient(90deg, #a9aeb7, #d9dce1); }
+  #platform-home .ld-chapter-body span:nth-of-type(6) { box-shadow: 0 0 0 .1em #e9ebef inset; background: linear-gradient(#14171d, #14171d) 50% 0 / 51em .9em no-repeat, linear-gradient(#8a8f98, #8a8f98) 50% 100% / 9em .45em no-repeat, linear-gradient(#fff6, #fff0 45%), linear-gradient(100deg, #9da2ab, #cfd2d8); }
   #platform-home .ld-chapter-body span:nth-of-type(6)::before { content: ""; position: absolute; left: 6em; right: 6em; top: 3.4em; height: 17.5em; border-radius: .8em; background: #0b0d12 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 175' stroke='%23353b48'%3E%3Cpath d='M8 15h484' stroke-width='14' stroke-dasharray='29.929 5 29.929 5 29.929 5 29.929 5 29.929 5 29.929 5 29.929 5 29.929 5 29.929 5 29.929 5 29.929 5 29.929 5 29.929 5 29.929 5'/%3E%3Cpath d='M8 39h484' stroke-width='24' stroke-dasharray='28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 48.5 5'/%3E%3Cpath d='M8 68h484' stroke-width='24' stroke-dasharray='48.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5'/%3E%3Cpath d='M8 97h484' stroke-width='24' stroke-dasharray='57 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 53.5 5'/%3E%3Cpath d='M8 126h484' stroke-width='24' stroke-dasharray='74 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 28.5 5 70 5'/%3E%3Cpath d='M8 155h484' stroke-width='24' stroke-dasharray='28.5 5 28.5 5 28.5 5 38 5 163.5 5 38 5 28.5 5 28.5 5 28.5 5 28.5 5'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
-  #platform-home .ld-chapter-body span:nth-of-type(6)::after { content: ""; position: absolute; left: 50%; bottom: 2em; width: 23em; height: 14em; border-radius: .8em; background: #cbc8c2; translate: -50% 0; }
+  #platform-home .ld-chapter-body span:nth-of-type(6)::after { content: ""; position: absolute; left: 50%; bottom: 2em; width: 23em; height: 14em; border-radius: .8em; background: #1b243326; translate: -50% 0; }
   #platform-home .ld-chapter-screen > .ld-turner { padding: 1.3em .75em .75em; border-width: .18em; border-radius: 1.6em 1.6em .5em .5em; transform: var(--spin) rotateX(9deg) translateZ(.36em); }
   #platform-home .ld-chapter-screen > .ld-turner::before { top: .42em; width: .45em; height: .45em; }
-  #platform-home .ld-chapter-screen > .ld-turner::after { content: none; }
+  #platform-home .ld-chapter-screen > .ld-turner::after { inset: .5em; z-index: 3; width: auto; height: auto; border-radius: 1.2em 1.2em .3em .3em; background: linear-gradient(118deg, #0b172a1f, #0b172a00 42%); translate: none; }
+  /* Light on the glass: a little darker on the side away from it. */
   /* The window of a browser instead of the clock. */
   #platform-home .ld-turner > .ld-pad-status { inset: 1.3em .75em auto; height: 2.2em; padding: 0 1em; border-radius: .9em .9em 0 0; background: #dfe5ee; }
   #platform-home .ld-pad-status > :not(span) { display: none; }
