@@ -15,26 +15,26 @@
 
 /* A spark that the scroll flies around the screen, from heading to heading. scroll-comet.ts moves and shows it. It flies
    over everything but the header, and lets every click through. */
-#platform-home .ld-comet { --spark: 11px; position: absolute; z-index: 5; width: 0; height: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .8s ease; }
+#platform-home .ld-comet { --spark: 16px; position: absolute; z-index: 5; width: 0; height: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .8s ease; }
 #platform-home .ld-comet[data-on] { opacity: 1; visibility: visible; }
 #platform-home .ld-comet :is(b, i) { position: absolute; left: 0; top: 0; will-change: transform; }
 #platform-home .ld-comet b { width: 0; height: 0; }
-#platform-home .ld-comet b::before { content: ""; position: absolute; inset: calc(var(--spark) / -2); border-radius: 50%; background: #f2fcff; box-shadow: 0 0 5px 1px #7fe0ff, 0 0 16px 4px #2f9bffa6, 0 0 42px 12px #2f7bff4d; }
-#platform-home .ld-comet i { top: -1.5px; width: 1px; height: 3px; background: #6fcbff; box-shadow: 0 0 6px #2f9bff80; transform: scaleX(0); transform-origin: 0 50%; }
-#platform-home .ld-comet i:nth-of-type(2) { opacity: .91; }
-#platform-home .ld-comet i:nth-of-type(3) { opacity: .82; }
-#platform-home .ld-comet i:nth-of-type(4) { opacity: .73; }
-#platform-home .ld-comet i:nth-of-type(5) { opacity: .65; }
-#platform-home .ld-comet i:nth-of-type(6) { opacity: .56; }
-#platform-home .ld-comet i:nth-of-type(7) { opacity: .48; }
-#platform-home .ld-comet i:nth-of-type(8) { opacity: .41; }
-#platform-home .ld-comet i:nth-of-type(9) { opacity: .33; }
-#platform-home .ld-comet i:nth-of-type(10) { opacity: .26; }
-#platform-home .ld-comet i:nth-of-type(11) { opacity: .20; }
-#platform-home .ld-comet i:nth-of-type(12) { opacity: .13; }
-#platform-home .ld-comet i:nth-of-type(13) { opacity: .08; }
-#platform-home .ld-comet i:nth-of-type(14) { opacity: .03; }
-@media (max-width: 700px) { #platform-home .ld-comet { --spark: 7px; } #platform-home .ld-comet b::before { box-shadow: 0 0 4px 1px #7fe0ff, 0 0 12px 3px #2f9bff99, 0 0 26px 7px #2f7bff40; } }
+#platform-home .ld-comet b::before { content: ""; position: absolute; inset: calc(var(--spark) / -2); border-radius: 50%; background: #fff; box-shadow: 0 0 6px 3px #7fe6ff, 0 0 24px 9px #2f9bffd9, 0 0 80px 26px #2f7bff73; }
+#platform-home .ld-comet i { top: -3px; width: 1px; height: 6px; background: #8fe0ff; box-shadow: 0 0 12px 1px #2f8fffb3; transform: scaleX(0); transform-origin: 0 50%; }
+#platform-home .ld-comet i:nth-of-type(2) { top: -2.8px; height: 5.6px; opacity: .93; }
+#platform-home .ld-comet i:nth-of-type(3) { top: -2.6px; height: 5.2px; opacity: .85; }
+#platform-home .ld-comet i:nth-of-type(4) { top: -2.4px; height: 4.8px; opacity: .78; }
+#platform-home .ld-comet i:nth-of-type(5) { top: -2.2px; height: 4.4px; opacity: .70; }
+#platform-home .ld-comet i:nth-of-type(6) { top: -2px; height: 4px; opacity: .63; }
+#platform-home .ld-comet i:nth-of-type(7) { top: -1.8px; height: 3.6px; opacity: .56; }
+#platform-home .ld-comet i:nth-of-type(8) { top: -1.6px; height: 3.2px; opacity: .48; }
+#platform-home .ld-comet i:nth-of-type(9) { top: -1.4px; height: 2.8px; opacity: .41; }
+#platform-home .ld-comet i:nth-of-type(10) { top: -1.2px; height: 2.4px; opacity: .34; }
+#platform-home .ld-comet i:nth-of-type(11) { top: -1px; height: 2px; opacity: .27; }
+#platform-home .ld-comet i:nth-of-type(12) { top: -0.8px; height: 1.6px; opacity: .20; }
+#platform-home .ld-comet i:nth-of-type(13) { top: -0.6px; height: 1.2px; opacity: .13; }
+#platform-home .ld-comet i:nth-of-type(14) { top: -0.4px; height: 0.8px; opacity: .06; }
+@media (max-width: 700px) { #platform-home .ld-comet { --spark: 11px; } #platform-home .ld-comet b::before { box-shadow: 0 0 5px 2px #7fe6ff, 0 0 16px 6px #2f9bffd9, 0 0 44px 14px #2f7bff66; } }
 
 /* Machined edge around a screen: light runs along the metal, a black frame sits inside it. */
 /* At most three colours: longer gradients cost a graphics card several frames the first time they scroll in. */
