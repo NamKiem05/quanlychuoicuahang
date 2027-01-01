@@ -55,11 +55,11 @@
 #platform-home .ld-hero[data-webgl] { height: 250svh; }
 #platform-home .ld-hero[data-webgl] .ld-stage { position: sticky; top: 0; height: 100svh; min-height: 0; padding-block: var(--gd-header-height) 0; }
 #platform-home .ld-hero[data-webgl="on"] :is(.ld-rig, .ld-monitor, .ld-handset) { position: static; padding: 0; border-radius: 0; background: none; box-shadow: none; transform: none; perspective: none; }
-#platform-home .ld-hero[data-webgl="on"] .ld-monitor:is(::before, ::after) { content: none; }
+#platform-home .ld-hero[data-webgl="on"] .ld-monitor::before, #platform-home .ld-hero[data-webgl="on"] .ld-monitor::after { content: none; }
 #platform-home .ld-hero[data-webgl="on"] :is(.ld-monitor-screen, .ld-handset-screen, .ld-float) { position: absolute; inset: 0 auto auto 0; margin: 0; transform-origin: 0 0; will-change: transform; animation: none; }
 #platform-home .ld-hero[data-webgl="on"] .ld-monitor-screen { aspect-ratio: auto; border-radius: 0; }
 #platform-home .ld-hero[data-webgl="on"] .ld-handset-screen :is(.mk-case, .mk-phone) { width: 100%; height: 100%; padding: 0; border-radius: 3em; background-image: none; box-shadow: none; }
-#platform-home .ld-hero[data-webgl="on"] .ld-handset-screen .mk-case:is(::before, ::after) { content: none; }
+#platform-home .ld-hero[data-webgl="on"] .ld-handset-screen .mk-case::before, #platform-home .ld-hero[data-webgl="on"] .ld-handset-screen .mk-case::after { content: none; }
 #platform-home .ld-hero[data-webgl="on"] .ld-stage-canvas { position: absolute; z-index: 2; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; animation: ld-fade .7s ease both; }
 #platform-home .ld-hero[data-webgl="on"] .ld-float { z-index: 3; display: flex; }
 #platform-home .ld-hero[data-webgl="on"] .ld-float--chart { display: block; }
@@ -304,9 +304,11 @@
 #platform-home .ld-costs [aria-checked="false"] > b { color: #56647a; font-weight: 500; }
 #platform-home .ld-costs p { display: flex; align-items: center; border-top: 1px solid #dde5ef; color: #56647a; }
 
-/* Sold out: the shop's own list in the dashboard, and the guest's phone standing in front of its edge. */
-#platform-home .ld-menu-demo { display: grid; grid-template-columns: minmax(0, 1fr) 19.4em; align-items: center; font-size: clamp(12.5px, min(calc(1.06 * var(--u)), 1.95svh), 16.5px); }
-#platform-home .ld-switches { gap: 0; padding: 1.7em 4.4em 1.1em 1.8em; border-radius: 1.2em; }
+/* Sold out: the shop's own list on the tablet at the counter, and the guest's phone standing in front of its edge. They turn to each other. */
+#platform-home .ld-menu-demo { display: grid; grid-template-columns: minmax(0, 1fr) 21em; align-items: center; perspective: 1700px; font-size: clamp(12.5px, min(calc(1.06 * var(--u)), 1.95svh), 16.5px); }
+#platform-home .ld-pad { position: relative; margin-left: .6em; padding: 1.15em; border-radius: 2em; background: #050608; box-shadow: 0 0 0 .18em #c9c7c3, -.1em .18em 0 .18em #8f8d8a, -.2em .36em 0 .18em #6b6a68, -.3em .54em 0 .18em #454547, 0 3.4em 4.4em #01040dcc; transform: rotateX(5deg) rotateY(13deg); }
+#platform-home .ld-pad::before { content: ""; position: absolute; left: 50%; top: .34em; width: .48em; height: .48em; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #6f8fd0 0 12%, #18233f 34%, #0b0e17 70%); translate: -50% 0; }
+#platform-home .ld-switches.mk-pane { gap: 0; padding: 1.5em 4.6em 1em 1.7em; border-radius: .95em; box-shadow: none; }
 #platform-home .ld-switches > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1em; padding-bottom: 1em; }
 #platform-home .ld-switches > header b { font-size: 1.35em; letter-spacing: -.02em; }
 #platform-home .ld-switches > header span { color: #41526a; }
@@ -322,10 +324,18 @@
 #platform-home .ld-switches [aria-checked="true"] > i { background: #1f9d5b; }
 #platform-home .ld-switches [aria-checked="true"] > i::after { transform: translateX(22px); }
 #platform-home .ld-switches [data-hint] > i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px #1f9d5b; opacity: 0; }
-#platform-home .ld-guest { --shop: #b8400f; position: relative; z-index: 1; margin-left: -2.6em; height: 40.5em; overflow: hidden; border: .55em solid #04070e; border-radius: 3em; background: #fff8f3; color: #2a1a12; line-height: 1.35; box-shadow: 0 0 0 1.5px #a9bfe4, 0 0 0 3px #3b5078, 0 2.4em 4em #01040dcc; }
-#platform-home .ld-guest-head { padding: .7em 1.2em 1.1em; background: var(--shop); color: #fff; }
-#platform-home .ld-guest-head > span { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: .8em; font-size: .86em; }
-#platform-home .ld-guest-head > span i { width: 6em; height: 1.7em; border-radius: 1em; background: #04070e; }
+/* The same phone as in the hero (.mk-case), in the size of this demo. */
+#platform-home .ld-guest-case { position: relative; z-index: 1; margin-left: -2.6em; padding: .86em; border-radius: 3.5em; background: linear-gradient(115deg, #e9e7e3, #6f6e6c 48%, #b9b7b3); box-shadow: 0 0 .1em .04em #2b2b2d inset, .1em .16em 0 #6b6a68, .2em .32em 0 #454547, 0 2.6em 4em #01040dcc; transform: rotateX(3deg) rotateY(-11deg); }
+#platform-home .ld-guest-case::before, #platform-home .ld-guest-case::after { content: ""; position: absolute; z-index: -1; width: .3em; border-radius: .12em; }
+#platform-home .ld-guest-case::before { left: -.18em; top: 8em; height: 10.8em; background: linear-gradient(#a3a19d, #a3a19d) 0 0 / 100% 1.6em no-repeat, linear-gradient(#a3a19d, #a3a19d) 0 3.6em / 100% 3em no-repeat, linear-gradient(#a3a19d, #a3a19d) 0 100% / 100% 3em no-repeat; }
+#platform-home .ld-guest-case::after { right: -.18em; top: 12em; height: 4.9em; background: #8c8a87; }
+#platform-home .ld-guest { --shop: #b8400f; position: relative; height: 41.5em; overflow: hidden; border-radius: 2.64em; box-shadow: 0 0 0 .58em #050608; background: #fff8f3; color: #2a1a12; line-height: 1.35; }
+#platform-home .ld-guest::after { content: ""; position: absolute; left: 50%; bottom: .45em; width: 6.8em; height: .26em; border-radius: 1em; background: #0b0d12; translate: -50% 0; }
+#platform-home .ld-guest-head { padding: .62em 1.2em 1.1em; background: var(--shop); color: #fff; }
+#platform-home .ld-guest-head > span { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 .5em .8em .7em; font-size: .86em; }
+#platform-home .ld-guest-head > span i { position: relative; width: 6.6em; height: 1.9em; border-radius: 1em; background: #000; }
+#platform-home .ld-guest-head > span i::after { content: ""; position: absolute; right: .48em; top: .48em; width: .94em; height: .94em; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #6f8fd0 0 9%, #16213f 24%, #0a0d16 62%); }
+#platform-home .ld-guest-head > span svg { justify-self: end; width: 3.9em; height: auto; }
 #platform-home .ld-guest-head > b { display: block; font-size: 1.4em; letter-spacing: -.02em; line-height: 1.2; }
 #platform-home .ld-guest-head > small { font-size: .92em; }
 #platform-home .ld-guest-head > p { display: flex; align-items: center; gap: .5em; margin-top: .7em; padding: .5em .9em; border-radius: .7em; background: #fff; color: #6d5a50; }
@@ -537,7 +547,9 @@
   #platform-home .ld-chapters > article { margin-top: 44px; }
   /* What the guest sees sits right above the switches, so a tap shows its effect without scrolling. */
   #platform-home .ld-menu-demo { grid-template-columns: minmax(0, 1fr); gap: 26px; font-size: 14px; }
-  #platform-home .ld-guest { order: -1; height: auto; margin: 0 3px; border-width: 6px; border-radius: 26px; box-shadow: 0 0 0 1.5px #a9bfe4, 0 0 0 3px #3b5078; }
+  #platform-home .ld-guest-case { order: -1; margin: 0 3px; padding: 6px; border-radius: 26px; background: #050608; box-shadow: 0 0 0 1px #2b2b2d, 0 0 0 3px #a3a19d; transform: none; }
+  #platform-home .ld-guest-case::before, #platform-home .ld-guest-case::after, #platform-home .ld-guest::after { content: none; }
+  #platform-home .ld-guest { height: auto; border-radius: 20px; box-shadow: none; }
   #platform-home .ld-guest-head { display: flex; align-items: baseline; justify-content: space-between; padding: .7em 1em; }
   #platform-home .ld-guest-head > :is(span, p), #platform-home .ld-guest-groups { display: none; }
   #platform-home .ld-guest-head > b { font-size: 1.2em; }
@@ -546,7 +558,9 @@
   #platform-home .ld-guest li em { padding: .1em; font-size: 11.5px; }
   #platform-home .ld-guest li > b { margin: 5px 5px 0; font-size: 12.5px; line-height: 1.25; white-space: normal; }
   #platform-home .ld-guest li > span { display: none; }
-  #platform-home .ld-switches { margin-inline: 9px; padding: 1em 1em .4em; }
+  #platform-home .ld-pad { margin-inline: 9px; padding: 8px; border-radius: 22px; transform: none; }
+  #platform-home .ld-pad::before { content: none; }
+  #platform-home .ld-switches.mk-pane { padding: 1em 1em .4em; border-radius: 15px; }
   #platform-home .ld-switches em { display: none; }
   #platform-home .ld-switches > header { padding-bottom: .7em; }
   #platform-home .ld-switches > header b { font-size: 1.2em; }

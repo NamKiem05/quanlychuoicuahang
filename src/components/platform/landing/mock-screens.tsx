@@ -229,12 +229,17 @@ export function ProfitScreen() {
 /** The shop's own website on a guest's phone, in the shop's colour. */
 const phoneTabs: [string, IconName][] = [["Tổng quan", "home"], ["Đơn hàng", "orders"], ["Thực đơn", "menu"], ["Tài chính", "chart"], ["Thêm", "more"]];
 
+/** Signal, wireless and battery in the status bar of a phone. */
+export function PhoneSignals() {
+  return <svg viewBox="0 0 66 14" fill="currentColor"><path d="M0 9h3v4H0zM5 7h3v6H5zM10 4h3v9h-3zM15 1h3v12h-3z" /><path d="M24 5a10 10 0 0 1 14 0M27 8.2a6 6 0 0 1 8 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="31" cy="11.5" r="1.5" /><rect x="44.5" y="1.5" width="18" height="11" rx="3" fill="none" stroke="currentColor" /><rect x="46.5" y="3.5" width="14" height="7" rx="1.5" /><path d="M64 5h1.500v4H64z" /></svg>;
+}
+
 /** The same dashboard on the phone of the owner. */
 export function OwnerPhone() {
   const { orders, waiting, clock } = useShop();
   return <div className="mk-case"><div className="mk-phone mk-phone--owner">
     <div className="mk-phone-status"><b>{clock}</b><i />
-      <svg viewBox="0 0 66 14" fill="currentColor"><path d="M0 9h3v4H0zM5 7h3v6H5zM10 4h3v9h-3zM15 1h3v12h-3z" /><path d="M24 5a10 10 0 0 1 14 0M27 8.2a6 6 0 0 1 8 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="31" cy="11.5" r="1.5" /><rect x="44.5" y="1.5" width="18" height="11" rx="3" fill="none" stroke="currentColor" /><rect x="46.5" y="3.5" width="14" height="7" rx="1.5" /><path d="M64 5h1.500v4H64z" /></svg>
+      <PhoneSignals />
     </div>
     <div className="mk-phone-bar"><i><Icon name="grow" /></i><span><b>Quán Mẫu</b><small>Dữ liệu minh họa</small></span><Icon name="bell" /><em>M</em></div>
     <div className="mk-phone-body">
