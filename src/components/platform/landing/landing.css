@@ -611,11 +611,12 @@
   /* The title stands above, in the middle. Every other feature has its words on the right; the steps go with them. */
   #platform-home .ld-chapters article:nth-of-type(even) .ld-chapter-copy { grid-column: 3; }
   #platform-home .ld-chapters-pin { grid-template-rows: auto 1fr auto auto 1fr; }
-  #platform-home .ld-chapters-pin > h2 { grid-area: 1 / 1 / auto / -1; max-width: none; margin-top: clamp(14px, 3.4svh, 40px); font-size: clamp(1.9rem, calc(2.7 * var(--u)), 3.1rem); text-align: center; }
+  #platform-home .ld-chapters-pin > h2 { grid-area: 1 / 1 / auto / -1; max-width: none; margin-top: clamp(14px, 3.4svh, 40px); font-size: clamp(2.2rem, calc(3.3 * var(--u)), 3.8rem); text-align: center; }
   #platform-home .ld-chapter-copy { margin-top: 0; }
-  #platform-home .ld-chapter-copy h3 { font-size: clamp(1.6rem, calc(2.5 * var(--u)), 2.5rem); }
+  #platform-home .ld-chapter-copy h3 { font-size: clamp(1.8rem, calc(3 * var(--u)), 3rem); }
+  #platform-home .ld-chapter-copy p { font-size: clamp(1.14rem, calc(1.45 * var(--u)), 1.4rem); }
   #platform-home [data-side="left"] .ld-chapters-pin > .ld-relay-steps { translate: calc(182.35% + 2 * var(--gap)); }
-  #platform-home .ld-turner { width: 62em; height: 39.6em; margin-inline: auto; font-size: calc(min(100cqw, (100svh - var(--gd-header-height) - 116px) * 1.25) / 73); transform: var(--spin); transform-origin: 50% 100%; }
+  #platform-home .ld-turner { width: 62em; height: 39.6em; margin-inline: auto; font-size: calc(min(100cqw, (100svh - var(--gd-header-height) - 128px) * 1.25) / 73); transform: var(--spin); transform-origin: 50% 100%; }
   #platform-home .ld-chapter-body .ld-turner > * { transform-origin: 50% 100%; border-radius: 1.6em 1.6em .5em .5em; }
   #platform-home .ld-chapter-body :is(b, i:nth-of-type(n+4)) { display: none; }
   #platform-home .ld-chapter-body i { transform: rotateX(9deg) translateZ(calc(var(--z) * .17em + .2em)); }
