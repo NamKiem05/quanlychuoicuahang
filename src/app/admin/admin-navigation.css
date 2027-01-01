@@ -7,18 +7,17 @@
   }
   .admin-platform-shell .sidebar-desktop-links { display: flex; flex-direction: column; gap: 12px; }
   .admin-platform-shell .admin-sidebar-group + .admin-sidebar-group { border-top: 1px solid #ffffff1c; padding-top: 12px; }
-  .admin-platform-shell .admin-sidebar-group h2 { margin: 0; padding: 3px 10px 7px; color: #91a2ba; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .admin-platform-shell .admin-sidebar-group .admin-sidebar-link { min-height: 36px; padding: 8px 10px; }
 }
 .admin-platform-shell .admin-sidebar-unavailable { opacity: .55; cursor: default; }
 .admin-platform-shell .admin-sidebar-unavailable:hover { background: transparent; color: #c5d0df; }
 .admin-platform-shell .admin-sidebar-unavailable small { margin-left: auto; font-size: 11px; white-space: nowrap; }
-.admin-platform-shell .admin-sidebar-submenu > summary { list-style: none; cursor: pointer; user-select: none; }
-.admin-platform-shell .admin-sidebar-submenu > summary::-webkit-details-marker { display: none; }
-.admin-platform-shell .admin-sidebar-submenu > summary:focus-visible { outline: 2px solid #88b9ff; outline-offset: -2px; }
+.admin-platform-shell .admin-sidebar-submenu > button { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.admin-platform-shell .admin-sidebar-submenu > button:focus-visible { outline: 2px solid #88b9ff; outline-offset: -2px; }
 .admin-platform-shell .admin-sidebar-submenu-arrow { margin-left: auto; color: #93a8c3; font-size: 15px; transition: transform .15s; }
-.admin-platform-shell .admin-sidebar-submenu[open] .admin-sidebar-submenu-arrow { transform: rotate(180deg); }
+.admin-platform-shell .admin-sidebar-submenu > button[aria-expanded="true"] .admin-sidebar-submenu-arrow { transform: rotate(180deg); }
 .admin-platform-shell .admin-sidebar-submenu-items { display: grid; gap: 2px; margin: 2px 0 5px 18px; padding-left: 11px; border-left: 1px solid #ffffff30; }
+.admin-platform-shell .admin-sidebar-submenu-items[hidden] { display: none; }
 .admin-platform-shell .admin-sidebar-submenu-link { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 8px 6px; border-radius: 6px; color: #c5d0df; font-size: 11px; line-height: 1.4; }
 .admin-platform-shell .admin-sidebar-submenu-link.is-unavailable { color: #92a3ba; }
 .admin-platform-shell .admin-sidebar-submenu-link small { flex: none; color: #8192aa; font-size: 11px; }
@@ -28,15 +27,13 @@
   .admin-platform-shell .sidebar-mobile-settings-menu { max-height: min(70vh, 550px); overflow-y: auto; }
   .admin-platform-shell .sidebar-mobile-settings-menu .admin-sidebar-unavailable { color: #53647c; }
   .admin-platform-shell .sidebar-mobile-settings-menu .admin-sidebar-unavailable:hover { color: #53647c; }
-  .admin-platform-shell .sidebar-mobile-settings-menu .admin-sidebar-submenu > summary { min-height: 42px; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 9px 11px; color: #53647c; font-size: 11px; }
-  .admin-platform-shell .sidebar-mobile-settings-menu .admin-sidebar-submenu > summary .admin-sidebar-icon { color: #53647c; }
+  .admin-platform-shell .sidebar-mobile-settings-menu .admin-sidebar-submenu > button { min-height: 42px; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 9px 11px; color: #53647c; font-size: 11px; }
+  .admin-platform-shell .sidebar-mobile-settings-menu .admin-sidebar-submenu > button .admin-sidebar-icon { color: #53647c; }
   .admin-platform-shell .sidebar-mobile-settings-menu .admin-sidebar-submenu-items { border-left-color: #dce5ef; }
   .admin-platform-shell .sidebar-mobile-settings-menu a.admin-sidebar-submenu-link { color: #53647c; }
   .admin-platform-shell .sidebar-mobile-settings-menu a.admin-sidebar-submenu-link.active { background: #e8f0ff; color: #175fce; }
   .admin-platform-shell .sidebar-mobile-settings-menu .admin-sidebar-submenu-link.is-unavailable { color: #8b99aa; }
 }
-.admin-theme-sublink { display:flex; align-items:center; gap:7px; }
-.admin-theme-sublink svg { width:14px; height:14px; flex:none; }
 
 /* ==========================================================================
    Platform admin sidebar v2: refined dark (desktop only).
@@ -76,13 +73,9 @@
     margin-inline: -4px; padding-inline: 4px;
     scrollbar-color: #334155 transparent;
   }
-  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .sidebar-desktop-links { gap: 18px; }
-  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-group + .admin-sidebar-group { border-top: 0; padding-top: 0; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .sidebar-desktop-links { gap: 10px; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-group + .admin-sidebar-group { border-top: 1px solid var(--sb-edge); padding-top: 10px; }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-group { display: grid; gap: 2px; }
-  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-group h2 {
-    padding: 0 10px 6px; color: var(--sb-muted);
-    font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none;
-  }
 
   /* Menu items */
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link {
@@ -101,14 +94,15 @@
     box-shadow: none;
   }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar a.admin-sidebar-link.active .admin-sidebar-icon { color: var(--sb-active-text); }
-  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar summary.admin-sidebar-link.active .admin-sidebar-icon { color: #60a5fa; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar button.admin-sidebar-link.active .admin-sidebar-icon { color: #60a5fa; }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-link:focus-visible,
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu-link:focus-visible {
     outline: 2px solid #60a5fa; outline-offset: -2px;
   }
 
-  /* Expandable groups */
-  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu > summary.active {
+  /* Parents and their pages */
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu > button { color: var(--sb-text); font-weight: 600; }
+  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu > button.active {
     background: transparent; box-shadow: none; color: #fff;
   }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-sidebar-submenu-arrow {
@@ -124,7 +118,6 @@
   }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar a.admin-sidebar-submenu-link:hover { background: var(--sb-hover); color: #f8fafc; }
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar a.admin-sidebar-submenu-link.active { background: var(--sb-active); color: var(--sb-active-text); font-weight: 600; }
-  .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar .admin-theme-sublink svg { width: 15px; height: 15px; }
 
   /* "Sắp có" badges */
   .admin-platform-shell:not(.merchant-dashboard-shell) > .admin-sidebar :is(.admin-sidebar-unavailable, .admin-sidebar-submenu-link) small {
