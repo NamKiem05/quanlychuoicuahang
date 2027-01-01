@@ -52,6 +52,17 @@ export function startLandingMotion(root: HTMLElement) {
     for (const stage of all("[data-rise]")) {
       gsap.fromTo(stage, { y: 80, scale: 0.95 }, { y: 0, scale: 1, ease: "none", scrollTrigger: { trigger: stage, start: "top bottom", end: "top 40%", scrub: 0.5 } });
     }
+    // The light beside the features reaches as far down as the middle of the screen; each lamp comes on as it passes.
+    const thread = root.querySelector(".ld-thread");
+    if (thread) {
+      gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: thread, start: "top center", end: "bottom center", scrub: 0.3 } })
+        .fromTo(".ld-thread i", { scaleY: 0 }, { scaleY: 1 }, 0)
+        .fromTo(".ld-thread span", { yPercent: 0 }, { yPercent: 100 }, 0);
+      for (const copy of all(".ld-chapter-copy")) {
+        copy.dataset.lit = "false";
+        ScrollTrigger.create({ trigger: copy, start: wide ? "center center" : "top center", end: "max", onToggle: ({ isActive }) => { copy.dataset.lit = String(isActive); } });
+      }
+    }
     // Light runs along the four steps as they are read.
     gsap.fromTo(".ld-steps ol", { "--lit": 0 }, { "--lit": 1, ease: "none", scrollTrigger: { trigger: ".ld-steps ol", start: "top 82%", end: wide ? "top 50%" : "bottom 70%", scrub: 0.6 } });
     const phone = root.querySelector(".ld-closing-phone");
