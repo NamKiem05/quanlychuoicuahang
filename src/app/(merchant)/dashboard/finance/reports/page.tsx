@@ -6,7 +6,7 @@ import { changeRatio, formatPercent, formatVnd, marginPercent, periodLabel, peri
 import { financeErrorText, financeFailure, loadSummary, requireFinancePage } from "../finance-data";
 import { FinanceHeader, FinanceNotice, Money, PeriodFilter, ownerOnlyNotice } from "../finance-ui";
 import ConfirmSubmit from "@/components/ui/confirm-submit";
-import { MoneyInput } from "../expenses/expense-form";
+import MoneyInput from "@/components/finance/money-input";
 import { recordRefund, repairLedger } from "./actions";
 import RefundDialog from "./refund-dialog";
 import type { ReportKind } from "./report-data";

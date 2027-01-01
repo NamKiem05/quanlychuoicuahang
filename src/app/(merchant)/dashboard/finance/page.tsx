@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { expenseCategories, formatPercent, isExpenseCategory, periodQuery, profitFigures, readPeriod, seriesWithProfit } from "@/lib/finance";
 import StatCard from "@/components/ui/stat-card";
-import FinanceChart from "./finance-chart";
+import FinanceChart from "@/components/finance/finance-chart";
 import { financeErrorText, loadSummary, requireFinancePage } from "./finance-data";
 import { FinanceHeader, FinanceNotice, Money, PeriodFilter, ownerOnlyNotice } from "./finance-ui";
 

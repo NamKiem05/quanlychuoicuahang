@@ -1,4 +1,4 @@
-/* Store dashboard › finance (/dashboard/finance/*).
+/* Finance pages of a store (/dashboard/finance/*) and of the platform (/admin/finance/*).
    Buttons, fields, cards, stats, tables, badges and dialogs come from ui-foundation.css; here is layout,
    the chart and the income statement only. */
 .fi-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: var(--ui-space-4); align-items: start; }

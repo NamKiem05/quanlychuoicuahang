@@ -40,6 +40,12 @@ const allGroups: { label: string; hideLabel?: boolean; items: MenuItem[] }[] = [
     { href: "/admin/plans", label: "Gói dịch vụ", icon: "layers" },
     { href: "/admin/invoices", label: "Hóa đơn", icon: "orders", feature: "serviceInvoices" },
   ] },
+  // GrowDesk's own money, not the stores' sales.
+  { label: "Tài chính", items: [
+    { href: "/admin/finance", label: "Tổng quan tài chính", icon: "chart" },
+    { href: "/admin/finance/expenses", label: "Chi phí vận hành", icon: "orders" },
+    { href: "/admin/finance/reports", label: "Báo cáo thu chi", icon: "pages" },
+  ] },
   { label: "Chăm sóc khách hàng", items: [
     { href: "/admin/messages", label: "Tin nhắn", icon: "support" },
     { href: "/admin/tickets", label: "Hỗ trợ khách hàng", icon: "headset" },
@@ -126,7 +132,7 @@ export default function AdminNavigation({ permissions, platformName, securityAle
   );
 
   function isActive(href: string) {
-    return href === "/admin" || href === "/admin/themes" || href === "/admin/monitoring" || href === "/admin/shipping" || href === "/admin/legal" || href === "/admin/security" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+    return href === "/admin" || href === "/admin/finance" || href === "/admin/themes" || href === "/admin/monitoring" || href === "/admin/shipping" || href === "/admin/legal" || href === "/admin/security" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
   }
 
   function renderLink(item: MenuItem) {

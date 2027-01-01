@@ -1,0 +1,16 @@
+/* Admin › finance: what ui-foundation.css, admin-list.css and components/finance/finance.css do not cover.
+   For computers only, like the rest of the admin area. */
+.af-due { display: grid; margin: 0; padding: 0; list-style: none; }
+.af-due li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--ui-space-4); padding: 12px 0; border-top: 1px solid var(--ui-hair); }
+.af-due li:first-child { padding-top: 0; border-top: 0; }
+.af-due li:last-child { padding-bottom: 0; }
+.af-due li > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.af-due b { color: var(--ui-text); font-weight: var(--ui-weight-semibold); overflow-wrap: anywhere; }
+.af-due small { color: var(--ui-muted); font-size: var(--ui-font-sm); }
+.af-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--ui-space-2); }
+.af-actions form { margin: 0; }
+.af-check { display: flex; align-items: flex-start; gap: var(--ui-space-2); color: var(--ui-text); font-size: var(--ui-font-md); }
+.af-check input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ui-primary); }
+.af-check small { display: block; color: var(--ui-muted); font-size: var(--ui-font-sm); }
+/* The dialog sits in a table cell: undo the cell's text rules. */
+.af-actions .ui-dialog { text-align: left; white-space: normal; }

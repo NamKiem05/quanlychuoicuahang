@@ -5,7 +5,7 @@ import { useActionState, useState } from "react";
 import ConfirmSubmit from "@/components/ui/confirm-submit";
 import { formatVnd } from "@/lib/finance";
 import { submitKeepingValues } from "@/lib/submit-keeping-values";
-import { MoneyInput } from "../../finance/expenses/expense-form";
+import MoneyInput from "@/components/finance/money-input";
 import LineEditor, { type EditorLine, type IngredientOption } from "../line-editor";
 import { useStockDialog } from "../stock-dialog";
 import WarehouseField, { type WarehouseChoice } from "../warehouse-field";
