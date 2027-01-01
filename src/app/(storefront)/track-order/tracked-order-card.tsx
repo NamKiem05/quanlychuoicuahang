@@ -9,6 +9,7 @@ import RefundAccountBox, { RefundAccountFields, readRefundAccount, refundAccount
 import RefundReceipts from "@/components/storefront/refund-receipts";
 import BankTransferQr, { type BankTransferDetails } from "@/components/retail/bank-transfer-qr";
 import { featureEnabled } from "@/lib/mvp-features";
+import { isOrderLookupBlocked, orderLookupBlockedMessage } from "@/lib/order-lookup";
 import StoreOrderReviews from "@/components/storefront/store-order-reviews";
 
 // Completed orders show a review form (one per order) while reviews are enabled (src/lib/mvp-features.ts).
@@ -160,7 +161,7 @@ export default function TrackedOrderCard({ order, phone, onChange, autoRefresh, 
       const response = data as { status?: string; cancelled_at?: string | null } | null;
 
       if (error || response?.status !== "cancelled") {
-        setCancellationError(error?.message.includes("cancellation unavailable")
+        setCancellationError(isOrderLookupBlocked(error) ? orderLookupBlockedMessage : error?.message.includes("cancellation unavailable")
           ? "Cửa hàng đã nhận đơn nên bạn không thể tự hủy. Hãy liên hệ cửa hàng nếu cần hủy."
           : error?.message.includes("refund account") ? refundAccountFailure(error.message) : "Chưa hủy được đơn. Hãy tải lại đơn rồi thử lại.");
         return;

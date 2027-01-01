@@ -1,5 +1,5 @@
 import { monitorRoute } from '@/lib/monitoring/collector';
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { applicationMailer } from "@/lib/email/smtp";
 
 type ConfirmationDetails = {
@@ -60,7 +60,9 @@ async function handle(request: Request) {
   }
 
   try {
-    const supabase = await createClient();
+    // As the server: its calls all come from the hosting provider's addresses, so the per-network limit on
+    // wrong pairs (202612290004) must not count them. The proxy limits this route by the visitor's address.
+    const supabase = createAdminClient();
     // At most 3 emails per order, within an hour of placing it (migration 202612180001).
     const { data, error } = await supabase.rpc("claim_order_confirmation_email", {
       requested_public_code: publicCode,

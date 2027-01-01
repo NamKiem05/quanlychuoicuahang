@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { isOrderLookupBlocked, orderLookupBlockedMessage } from "@/lib/order-lookup";
 import { lookupPhone } from "@/lib/phone";
 import TrackedOrderCard, { isOrderLive, orderChanged, type TrackedOrder } from "./tracked-order-card";
 
@@ -63,7 +64,7 @@ export default function TrackOrderForm() {
       });
 
       if (error || !data) {
-        setErrorMessage("Không tìm thấy đơn với mã đơn và số điện thoại này.");
+        setErrorMessage(isOrderLookupBlocked(error) ? orderLookupBlockedMessage : "Không tìm thấy đơn với mã đơn và số điện thoại này.");
         return;
       }
       setTrackedPhone(lookupPhone(String(formData.get("customerPhone") ?? "")));

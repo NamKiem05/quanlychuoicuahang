@@ -4,6 +4,7 @@ import "./store-order-reviews.css";
 
 import { useMemo, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { isOrderLookupBlocked, orderLookupBlockedMessage } from "@/lib/order-lookup";
 import type { OrderReview, TrackedOrder } from "@/app/(storefront)/track-order/tracked-order-card";
 
 const ratingWords = ["", "Không hài lòng", "Chưa hài lòng", "Bình thường", "Hài lòng", "Rất hài lòng"];
@@ -53,15 +54,15 @@ export default function StoreOrderReviews({ order, phone, onChange, className }:
     setSending(true);
     const body = String(new FormData(event.currentTarget).get("body") ?? "").trim();
     try {
-      const { error: rpcError } = await supabase.rpc("create_guest_review", {
+      const { data, error: rpcError } = await supabase.rpc("create_guest_review", {
         requested_public_code: order.public_code,
         requested_customer_phone: phone,
         requested_rating: rating,
         requested_body: body,
       });
       // 23505: this order was already reviewed (another tab or device); the next refresh shows it.
-      if (rpcError && rpcError.code !== "23505") {
-        setError("Chưa gửi được đánh giá. Hãy thử lại sau ít phút.");
+      if ((rpcError && rpcError.code !== "23505") || data?.error) {
+        setError(isOrderLookupBlocked(rpcError) ? orderLookupBlockedMessage : "Chưa gửi được đánh giá. Hãy thử lại sau ít phút.");
         return;
       }
       onChange((current) => ({

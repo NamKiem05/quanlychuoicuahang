@@ -91,9 +91,9 @@ begin
   if not refused or msg <> 'cancellation unavailable' then raise exception '2: confirmed %', msg; end if;
 
   -- 3. The store rejected r1: the guest gives the account with the right phone only, once (202612280001).
-  refused := false;
-  begin perform public.guest_submit_refund_account('RA-R1', '0909999999', 'TRAN THI D', '9876543210', 'MB'); exception when sqlstate 'P0002' then refused := true; end;
-  if not refused then raise exception '3: wrong phone accepted'; end if;
+  -- A wrong phone is answered, not raised (202612290004).
+  if public.guest_submit_refund_account('RA-R1', '0909999999', 'TRAN THI D', '9876543210', 'MB') ->> 'error' is distinct from 'order not found' then
+    raise exception '3: wrong phone accepted'; end if;
   result := public.guest_submit_refund_account('ra-r1', '0901000004', 'TRAN THI D', '9876543210', 'MB');
   if result ->> 'account_last4' <> '3210' or result ? 'account_number' then raise exception '3: result %', result; end if;
   refused := false;

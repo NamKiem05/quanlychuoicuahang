@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { lookupPhone } from "@/lib/phone";
+import { isOrderLookupBlocked, orderLookupBlockedMessage } from "@/lib/order-lookup";
 import {
   readOrderHistorySession, readRememberedOrders, rememberOrder, rememberedOrdersEvent, saveOrderHistorySession,
   type OrderHistorySession,
@@ -103,6 +104,7 @@ export default function StoreOrders({ storeId, storeSlug, storeName, storePhone,
 
   const fetchOrder = useCallback(async (code: string, phone: string) => {
     const { data, error } = await supabase.rpc("track_guest_order", { requested_public_code: code, requested_customer_phone: phone });
+    if (isOrderLookupBlocked(error)) throw new Error(orderLookupBlockedMessage);
     // Only this store's orders belong on its page: matched by slug (unique), never by the store name.
     return error || !data || (data as TrackedOrder).store_slug !== storeSlug ? null : data as TrackedOrder;
   }, [storeSlug, supabase]);
@@ -273,8 +275,8 @@ export default function StoreOrders({ storeId, storeSlug, storeName, storePhone,
       merge([{ order, phone }]);
       openOrder(order.public_code);
       form.reset();
-    } catch {
-      setLookupError("Chưa tra cứu được. Hãy thử lại.");
+    } catch (error) {
+      setLookupError(error instanceof Error && error.message === orderLookupBlockedMessage ? error.message : "Chưa tra cứu được. Hãy thử lại.");
     } finally {
       setIsLookingUp(false);
     }
