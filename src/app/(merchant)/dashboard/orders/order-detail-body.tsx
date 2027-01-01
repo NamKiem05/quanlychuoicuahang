@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import OrderBadge from "@/components/ui/order-badge";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { formatPrice } from "../data";
-import { describeEvent, orderStatusLabel, paymentMethodLabels, paymentStatusLabels, type OrderDetails, type OrderRow } from "./order-details-data";
+import { describeEvent, orderStatusLabel, paymentMethodLabels, paymentLabelOf, paymentStatusLabels, type OrderDetails, type OrderRow } from "./order-details-data";
 
 const vnTime = (value: string) => new Date(value).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
 
@@ -18,7 +18,7 @@ export default function OrderDetailBody({ order, details, food, actions, history
   const cancellationPending = order.cancellation_request_status === "pending";
   const createdAt = vnTime(order.created_at);
   const statusLabel = orderStatusLabel(order, food);
-  const paymentLabel = refund ? refund.refunded_at ? "Đã hoàn tiền" : "Chờ hoàn tiền" : paymentStatusLabels[order.payment_status] ?? order.payment_status;
+  const paymentLabel = paymentLabelOf(order, refund);
   const distanceLabel = order.delivery_distance_m == null ? "" : `${(Number(order.delivery_distance_m) / 1000).toFixed(1)} km`;
   const cancelReason = details.cancelReasonByOrder.get(order.id);
 
@@ -28,7 +28,7 @@ export default function OrderDetailBody({ order, details, food, actions, history
       <div><small>Trạng thái đơn</small><OrderBadge status={order.status}>{statusLabel}</OrderBadge></div>
       <div><small>Tổng tiền</small><b>{formatPrice(Number(order.total_vnd))}</b></div>
       <div><small>Phương thức thanh toán</small><b>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</b></div>
-      <div><small>Trạng thái thanh toán</small><b>{paymentStatusLabels[order.payment_status] ?? order.payment_status}</b>{refund && <span>{paymentLabel}</span>}</div>
+      <div><small>Trạng thái thanh toán</small><b>{refund ? paymentStatusLabels[order.payment_status] : paymentLabel}</b>{refund && <span>{paymentLabel}</span>}</div>
       <div><small>Thời gian đặt</small><b>{createdAt}</b></div>
     </div>
     <section className="order-modal-section">

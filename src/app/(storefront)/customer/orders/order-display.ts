@@ -3,4 +3,4 @@ export type CustomerOrderDetail = CustomerOrder & { customer_name: string; custo
 export const money = (value: number) => `${Number(value).toLocaleString("vi-VN")}₫`;
 export const date = (value: string) => new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 export const orderStatus = (value: string) => ({ pending: "Chờ xác nhận", confirmed: "Đã xác nhận", preparing: "Đang chuẩn bị", ready: "Sẵn sàng", out_for_delivery: "Đang giao", completed: "Hoàn thành", cancelled: "Đã hủy", rejected: "Đã từ chối" }[value] ?? value);
-export const paymentStatus = (value: string) => ({ unpaid: "Chưa thanh toán", awaiting_payment: "Chờ thanh toán", paid: "Đã thanh toán" }[value] ?? value);
+export const paymentStatus = ({ status, payment_status: value }: Pick<CustomerOrder, "status" | "payment_status">) => value !== "paid" && ["cancelled", "rejected"].includes(status) ? "Đơn đã đóng" : ({ unpaid: "Chưa thanh toán", awaiting_payment: "Chờ thanh toán", paid: "Đã thanh toán" }[value] ?? value);

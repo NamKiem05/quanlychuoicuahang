@@ -75,7 +75,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ key: 
               <td className="cu-when">{dateTime.format(new Date(order.created_at))}</td>
               <td className="cu-o-how">{fulfillmentLabels[order.fulfillment] ?? order.fulfillment}<small>{paymentMethodLabels[order.payment_method] ?? order.payment_method}</small></td>
               <td className="cu-o-status"><OrderBadge status={order.status}>{orderStatusLabels[order.status] ?? order.status}</OrderBadge></td>
-              <td className="ui-num cu-o-total"><b>{formatPrice(Number(order.total_vnd))}</b><small>{order.payment_status === "paid" ? "Đã thanh toán" : "Chưa thanh toán"}</small></td>
+              <td className="ui-num cu-o-total"><b>{formatPrice(Number(order.total_vnd))}</b><small>{order.payment_status === "paid" ? "Đã thanh toán" : ["cancelled", "rejected"].includes(order.status) ? "Chưa nhận tiền" : "Chưa thanh toán"}</small></td>
             </tr>)}</tbody>
           </table></div>
         </section>

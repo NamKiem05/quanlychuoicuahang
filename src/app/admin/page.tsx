@@ -89,7 +89,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
     supabase.from("stores").select("id, name, slug, status, logo_url, created_at").order("created_at", { ascending: false }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("orders").select("id", { count: "exact", head: true }).eq("payment_status", "awaiting_payment"),
+    supabase.from("orders").select("id", { count: "exact", head: true }).eq("payment_status", "awaiting_payment").not("status", "in", "(cancelled,rejected)"),
     reviewsOn ? supabase.from("reviews").select("id", { count: "exact", head: true }).eq("report_status", "pending") : skipped,
     domainsOn ? supabase.from("store_domains").select("id", { count: "exact", head: true }).eq("verification_status", "pending") : skipped,
     supabase.from("support_tickets").select("id", { count: "exact", head: true }).in("status", ["open", "in_progress"]),

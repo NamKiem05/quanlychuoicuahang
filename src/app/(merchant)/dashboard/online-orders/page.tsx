@@ -16,6 +16,7 @@ import { loadOrderDetails, orderColumns, orderStatusLabel, paymentMethodLabels, 
 import TableOrdersLive, { PendingSubmit } from "../table-orders/table-orders-live";
 import ConfirmSubmit from "@/components/ui/confirm-submit";
 import OrderBadge, { PaymentBadge } from "@/components/ui/order-badge";
+import { orderPaymentState } from "@/lib/order-refunds";
 import StatCard from "@/components/ui/stat-card";
 import { accountAvatarUrl } from "@/lib/avatar/url";
 import AccountAvatar from "@/components/ui/account-avatar";
@@ -192,7 +193,7 @@ export default async function OnlineOrdersPage({ searchParams }: { searchParams:
       </div>}
       {/* The total on its own row (label left, amount right), then every action on one row below. */}
       <p className="oo-total"><span>Tổng</span>
-        <PaymentBadge status={order.payment_status} />
+        <PaymentBadge status={orderPaymentState(order)} />
         <b>{formatPrice(Number(order.total_vnd))}</b></p>
       <div className="to-round-foot oo-actions">
         {kitchen && <a className="ui-btn ui-btn-sm ui-btn-icon" href={`/dashboard/orders/${order.id}/document?type=kitchen&autoprint=1`} target="_blank" rel="noopener" title="In phiếu bếp" aria-label={`In phiếu bếp ${order.public_code}`}><Icon name="print" /></a>}

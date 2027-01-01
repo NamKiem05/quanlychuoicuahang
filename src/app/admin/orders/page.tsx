@@ -5,6 +5,7 @@ import { requirePlatformPermission } from "@/lib/platform-account";
 import OrderBadge, { PaymentBadge } from "@/components/ui/order-badge";
 import Pager from "@/components/ui/pager";
 import OrderDetailsModal from "@/components/retail/order-details-modal";
+import { closedOrderStatuses, orderPaymentState } from "@/lib/order-refunds";
 import "../admin-list.css";
 
 export const metadata: Metadata = { title: "Đơn hàng toàn nền tảng | Quản trị" };
@@ -37,7 +38,11 @@ const paymentStatusLabels: Record<string, string> = {
   unpaid: "Chưa thanh toán",
   awaiting_payment: "Chờ cửa hàng xác nhận",
   paid: "Đã xác nhận thanh toán",
+  not_collected: "Chưa nhận tiền (đơn đã hủy)",
 };
+/** Closed orders whose money is a refund matter; not choices of the filter. */
+const refundLabels: Record<string, string> = { refund_due: "Chờ hoàn tiền", refunded: "Đã hoàn tiền" };
+const closedStatuses = `(${closedOrderStatuses.join(",")})`;
 
 const timeFormat = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
 const formatPrice = (value: number) => `${Number(value).toLocaleString("vi-VN")}₫`;
@@ -71,7 +76,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
   async function fetchOrders(page: number) {
     let ordersQuery = supabase
       .from("orders")
-      .select("id, store_id, public_code, customer_name, customer_phone, customer_note, status, fulfillment, delivery_address, delivery_latitude, delivery_longitude, delivery_distance_m, delivery_fee_vnd, payment_method, payment_status, payment_reference, promotion_code, discount_vnd, cancellation_request_status, cancellation_request_reason, cancellation_requested_at, total_vnd, created_at", { count: "exact" })
+      .select("id, store_id, public_code, customer_name, customer_phone, customer_note, status, fulfillment, delivery_address, delivery_latitude, delivery_longitude, delivery_distance_m, delivery_fee_vnd, payment_method, payment_status, payment_reference, promotion_code, discount_vnd, cancellation_request_status, cancellation_request_reason, cancellation_requested_at, refunded_at, total_vnd, created_at", { count: "exact" })
       .order("created_at", { ascending: false });
     if (search) {
       ordersQuery = ordersQuery.or(
@@ -79,7 +84,10 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
       );
     }
     if (status) ordersQuery = ordersQuery.eq("status", status);
-    if (paymentStatus) ordersQuery = ordersQuery.eq("payment_status", paymentStatus);
+    // Cancelling keeps payment_status, so a closed order is never listed as still waiting for money.
+    if (paymentStatus === "not_collected") ordersQuery = ordersQuery.neq("payment_status", "paid").in("status", closedOrderStatuses);
+    else if (paymentStatus) ordersQuery = ordersQuery.eq("payment_status", paymentStatus);
+    if (paymentStatus === "unpaid" || paymentStatus === "awaiting_payment") ordersQuery = ordersQuery.not("status", "in", closedStatuses);
     if (fulfillment) ordersQuery = ordersQuery.eq("fulfillment", fulfillment);
     if (validStoreId) ordersQuery = ordersQuery.eq("store_id", validStoreId);
     return ordersQuery.range((page - 1) * pageSize, page * pageSize - 1);
@@ -138,6 +146,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
             const extraItemCount = Math.max(0, orderItems.length - 2);
             const distanceLabel = order.delivery_distance_m == null ? "" : `${(Number(order.delivery_distance_m) / 1000).toFixed(1)} km`;
             const cancellationPending = order.cancellation_request_status === "pending";
+            const payment = orderPaymentState(order);
             const createdAt = timeFormat.format(new Date(order.created_at));
             const statusBadge = <OrderBadge status={order.status}>{order.status === "ready" && order.fulfillment === "delivery" ? "Sẵn sàng giao" : orderStatusLabels[order.status] ?? order.status}</OrderBadge>;
             const paymentMethod = paymentMethodLabels[order.payment_method] ?? order.payment_method;
@@ -149,7 +158,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
               <td className="al-dishes">{itemPreview || "Không có thông tin món"}{extraItemCount > 0 && <small>và {extraItemCount} món khác</small>}</td>
               <td className="ui-num"><b>{formatPrice(Number(order.total_vnd))}</b></td>
               <td>{statusBadge}{cancellationPending && <small>Khách yêu cầu hủy</small>}</td>
-              <td><PaymentBadge status={order.payment_status} /><small>{paymentMethod}</small></td>
+              <td><PaymentBadge status={payment} /><small>{paymentMethod}</small></td>
               <td className="al-end">
                 <OrderDetailsModal orderCode={order.public_code} subtitle={`${storeName}, ${createdAt}`} variant="admin" triggerClassName="ui-btn ui-btn-sm" triggerLabel="Chi tiết" openOnLoad={query.open_order === order.id}>
                   <div className="order-modal-overview">
@@ -157,7 +166,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                     <div><small>Khách hàng</small><b>{order.customer_name}</b>{order.customer_phone ? customerContact : customerContact && <span>{customerContact}</span>}</div>
                     <div><small>Trạng thái đơn</small>{statusBadge}</div>
                     <div><small>Tổng tiền</small><b>{formatPrice(Number(order.total_vnd))}</b></div>
-                    <div><small>Thanh toán</small><b>{paymentMethod}</b><span>{paymentStatusLabels[order.payment_status] ?? order.payment_status}</span></div>
+                    <div><small>Thanh toán</small><b>{paymentMethod}</b><span>{paymentStatusLabels[payment] ?? refundLabels[payment]}</span></div>
                     <div><small>Thời gian đặt</small><b>{createdAt}</b></div>
                   </div>
                   <section className="order-modal-section">
