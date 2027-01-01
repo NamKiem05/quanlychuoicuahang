@@ -34,7 +34,9 @@ html:has(#platform-home) { scroll-behavior: smooth; scroll-padding-top: 76px; ba
 #platform-home button { font: inherit; }
 #platform-home :focus-visible { outline: 3px solid #7fb4ff; outline-offset: 3px; }
 #platform-home ::selection { background: #2f7bff; color: #fff; }
-#platform-home [id] { scroll-margin-top: 88px; }
+#platform-home [id] { scroll-margin-top: 12px; }
+/* Sections bring their own space above the title, so they may start right under the header. */
+#platform-home main > section[id] { scroll-margin-top: -4px; }
 #platform-home svg { flex: none; vertical-align: middle; }
 #platform-home :is(h1, h2) { font-weight: 780; font-stretch: 112%; letter-spacing: -.034em; line-height: 1.1; text-wrap: balance; }
 /* The key words of a heading, from ice blue to the blue of the logo. The padding keeps Vietnamese marks inside the coloured area. */

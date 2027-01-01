@@ -6,6 +6,41 @@ import { landingPages, navigation, signupHref } from "./landing-content";
 import { landingFont } from "./landing-font";
 import { Icon } from "./landing-icons";
 
+/** Whether this page was reached by reload, Back or Forward: the browser then returns to where the reader was. */
+let firstPage = true;
+let lastTraversal = -Infinity;
+if (typeof window !== "undefined") window.addEventListener("popstate", () => { lastTraversal = performance.now(); });
+function returning() {
+  if (!firstPage) return performance.now() - lastTraversal < 3000;
+  const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  return entry !== undefined && entry.type !== "navigate";
+}
+
+/**
+ * Opens the page at the section named in its address (/#bang-gia). The browser starts to scroll there by itself, but
+ * the page is still growing and the motion measures it again, which ends that scroll half way. So the section is held
+ * in place until the page is still, or until the reader does anything.
+ */
+function holdLinkedSection(root: HTMLElement) {
+  let id = window.location.hash.slice(1);
+  try { id = decodeURIComponent(id); } catch { /* not an encoded address: use it as it is */ }
+  const target = id ? document.getElementById(id) : null;
+  if (!target || !root.contains(target)) return;
+  const place = () => target.scrollIntoView({ behavior: "instant", block: "start" });
+  const signs = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+  const growth = new ResizeObserver(place);
+  const release = () => {
+    growth.disconnect();
+    window.clearTimeout(timer);
+    for (const sign of signs) window.removeEventListener(sign, release);
+  };
+  const timer = window.setTimeout(release, 3000);
+  for (const sign of signs) window.addEventListener(sign, release, { passive: true });
+  place();
+  growth.observe(root);
+  return release;
+}
+
 /** `motion`: load the scroll motion of the homepage (GSAP) once the page is on screen. */
 export function LandingTheme({ children, motion = false }: { children: ReactNode; motion?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
@@ -36,6 +71,11 @@ export function LandingTheme({ children, motion = false }: { children: ReactNode
       window.removeEventListener("resize", syncLayoutBounds);
       desktop.removeEventListener("change", syncLayoutBounds);
     };
+  }, []);
+  useEffect(() => {
+    const back = returning();
+    firstPage = false;
+    if (root.current && !back) return holdLinkedSection(root.current);
   }, []);
   useEffect(() => {
     const element = root.current;
