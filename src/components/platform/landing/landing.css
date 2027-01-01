@@ -532,18 +532,18 @@
   #platform-home .ld-features { padding-block: 0; }
   #platform-home .ld-chapters { height: 430svh; }
   #platform-home .ld-chapters > .ld-turn-marks { grid-template-rows: 30.8% 19.2% 19.2% 1fr; }
-  #platform-home .ld-chapters-pin { position: sticky; top: var(--gd-header-height); display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, .85fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(40px, calc(4.6 * var(--u)), 84px); height: calc(100svh - var(--gd-header-height)); }
+  #platform-home .ld-chapters-pin { position: sticky; top: var(--gd-header-height); display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.55fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(40px, calc(4.6 * var(--u)), 84px); height: calc(100svh - var(--gd-header-height)); }
   #platform-home .ld-chapters article { display: contents; }
-  #platform-home .ld-chapters-pin > h2 { grid-area: 2 / 2; font-size: clamp(2rem, calc(2.9 * var(--u)), 3.1rem); }
-  #platform-home .ld-chapter-copy { grid-area: 3 / 2; margin: clamp(22px, 4.6svh, 46px) 0 0; }
+  #platform-home .ld-chapters-pin > h2 { grid-area: 2 / 1; font-size: clamp(2rem, calc(2.9 * var(--u)), 3.1rem); }
+  #platform-home .ld-chapter-copy { grid-area: 3 / 1; margin: clamp(22px, 4.6svh, 46px) 0 0; }
   #platform-home .ld-chapter-copy h3 { font-size: clamp(1.5rem, calc(2.1 * var(--u)), 2rem); }
   #platform-home .ld-chapter-copy p { margin-top: 10px; }
   #platform-home .ld-chapter-copy[data-at="false"] { opacity: 0; }
-  #platform-home .ld-chapters .ld-relay-steps { grid-area: 4 / 2; display: flex; }
-  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-area: 1 / 1 / -1 / 1; display: block; place-self: center; width: min(100%, calc((100svh - var(--gd-header-height) - 64px) * 1.45)); container-type: inline-size; perspective: 1900px; }
+  #platform-home .ld-chapters .ld-relay-steps { grid-area: 4 / 1; display: flex; }
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-area: 1 / 2 / -1 / 2; display: block; place-self: center; width: min(100%, calc((100svh - var(--gd-header-height) - 64px) * 1.45)); container-type: inline-size; perspective: 1900px; }
   #platform-home .ld-chapter-screen { visibility: hidden; }
   #platform-home .ld-chapter-screen[data-active="true"] { visibility: visible; }
-  #platform-home .ld-turner { position: relative; height: calc(100cqw / 1.45); font-size: calc(100cqw / 62); transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg + 9deg)); }
+  #platform-home .ld-turner { position: relative; height: calc(100cqw / 1.45); font-size: calc(100cqw / 62); transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg - 9deg)); }
   #platform-home .ld-chapter-body > .ld-turner { transform-style: preserve-3d; }
   #platform-home .ld-chapter-body > .ld-turner > * { position: absolute; inset: 0; border-radius: 2.2em; background: #b9b7b3; }
   #platform-home .ld-chapter-body i:nth-of-type(1) { background: #8f8d8a; transform: translateZ(-.5em); }
@@ -553,7 +553,7 @@
   #platform-home .ld-chapter-body .ld-turner > div { display: grid; place-items: center; background: linear-gradient(140deg, #3c4a66, #1b263c 55%, #141d30); box-shadow: 0 0 0 .2em #8f8d8a inset; color: #a9bbdb; transform: rotateY(180deg) translateZ(.58em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
   #platform-home .ld-chapter-body svg { width: 6em; height: 6em; }
   #platform-home .ld-chapter-body .ld-turner > div::before { content: ""; position: absolute; left: 2em; top: 2em; width: 5em; height: 5em; border-radius: 1.5em; background: radial-gradient(circle at 50% 50%, #05070c 1.5em, #0000 1.55em), #33415e; }
-  #platform-home .ld-chapter-screen > .ld-turner { padding: 1.25em; border-radius: 2.2em; background: #050608; box-shadow: 0 0 0 .2em #c9c7c3 inset; transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg + 9deg)) translateZ(.56em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  #platform-home .ld-chapter-screen > .ld-turner { padding: 1.25em; border-radius: 2.2em; background: #050608; box-shadow: 0 0 0 .2em #c9c7c3 inset; transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg - 9deg)) translateZ(.56em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
   /* Every screen fills the glass; what framed it on its own page goes. */
   #platform-home .ld-turner > * { height: 100%; }
   #platform-home .ld-turner :is(.ld-stock, .ld-books, .ld-menu-demo) { display: block; padding: 0; font-size: 1em; perspective: none; }

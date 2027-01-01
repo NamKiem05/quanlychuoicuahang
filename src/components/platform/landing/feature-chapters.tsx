@@ -7,7 +7,7 @@ import { useTurns } from "./use-turns";
 export type Chapter = { id: string; title: string; text: string; note: string | null; screen: ReactNode };
 
 /**
- * On computers one tablet stands beside the words and turns once around to the screen of the next feature, like the
+ * On computers one tablet stands to the right of the words and turns once around to the screen of the next feature, like the
  * phone in solution.tsx. All screens lie on the same spot and turn together with the body of the tablet, so each keeps
  * its state and can be used. Narrow or low pages show every screen under its text.
  */
