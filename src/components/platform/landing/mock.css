@@ -269,6 +269,8 @@
 
 /* Charts draw once when they reach the screen: landing-motion.ts sets data-draw to wait, then play. */
 #platform-home [data-draw="wait"] :is(.mk-bar i, .mk-flow i, .ld-day-bar i) { transform: scaleX(0); }
+#platform-home [data-draw="wait"] .ld-hours i { transform: scaleY(0); }
+#platform-home [data-draw="play"] .ld-hours i { animation: ld-hour .9s var(--gd-ease) both; }
 #platform-home [data-draw="wait"] .mk-plot li i { transform: scaleY(0); }
 #platform-home [data-draw="play"] :is(.mk-bar i, .mk-flow i, .ld-day-bar i) { animation: mk-grow .9s var(--gd-ease) both; }
 #platform-home [data-draw="play"] .mk-plot li i { animation: mk-rise .9s var(--gd-ease) both; }

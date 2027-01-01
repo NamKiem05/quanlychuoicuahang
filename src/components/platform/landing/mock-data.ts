@@ -43,6 +43,9 @@ export const weekRevenue = demoWeek.reduce((sum, [, amount]) => sum + amount, 0)
 export const todayRevenue = demoWeek[6][1];
 export const todayOrders = 46;
 export const todayPayments = { transfer: 2_610_000, cash: 1_670_000 };
+/** Money taken in each hour of the day, from 9:00; together they are todayRevenue. */
+export const firstHour = 9;
+export const todayHours = [90_000, 160_000, 620_000, 780_000, 310_000, 120_000, 110_000, 150_000, 380_000, 640_000, 560_000, 270_000, 90_000];
 
 export const weekFoodCost = 9_170_000;
 export const demoExpenses = [["Lương nhân viên", 4_200_000], ["Mặt bằng", 2_500_000], ["Điện, nước", 850_000], ["Khác", 600_000]] as const;
@@ -62,4 +65,6 @@ export const demoCustomers = [
   { name: "Anh Tú", phone: "0987 ••• 402", orders: 8, spent: 765_000, last: "Hôm nay" },
   { name: "Cô Lan", phone: "0912 ••• 755", orders: 5, spent: 430_000, last: "Hôm nay" },
   { name: "Anh Khoa", phone: "0938 ••• 264", orders: 4, spent: 388_000, last: "3 ngày trước" },
+  { name: "Chị Thu", phone: "0942 ••• 889", orders: 4, spent: 352_000, last: "Hôm nay" },
+  { name: "Anh Minh", phone: "0976 ••• 551", orders: 3, spent: 294_000, last: "Hôm nay" },
 ];
