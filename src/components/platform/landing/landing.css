@@ -187,31 +187,42 @@
 #platform-home .ld-relay-steps { display: none; gap: 8px; margin-top: 30px; }
 #platform-home .ld-relay-steps i { width: 54px; height: 4px; border-radius: 2px; background: #2a4270; transition: background-color .5s ease; }
 #platform-home .ld-relay-steps i[data-on="true"] { background: #6fadff; }
-/* The phone: a front, a back, and slabs of metal between them, so it keeps its thickness while it turns. */
-#platform-home .ld-relay-stage { --gd-ink: #10213a; --gd-text: #3b4f6b; --gd-accent: #1458bd; --gd-action: #1b66d3; justify-self: center; font-size: clamp(8.6px, calc((100svh - var(--gd-header-height) - 72px) / 53), 13.4px); perspective: 130em; }
-#platform-home .ld-relay-phone { position: relative; width: 26.5em; height: var(--tall, 53em); transform-style: preserve-3d; transform: rotateX(4deg) rotateY(calc(var(--turn) * 360deg + 15deg)); }
-#platform-home .ld-relay-phone > * { position: absolute; inset: 0; border-radius: 4.2em; }
-#platform-home .ld-relay-phone > i { background: #8f8d8a; }
-#platform-home .ld-relay-phone > i:nth-of-type(1) { transform: translateZ(-.66em); }
-#platform-home .ld-relay-phone > i:nth-of-type(2) { background: #b9b7b3; transform: translateZ(-.24em); }
-#platform-home .ld-relay-phone > i:nth-of-type(3) { background: #b9b7b3; transform: translateZ(.18em); }
-#platform-home .ld-relay-phone > i:nth-of-type(4) { transform: translateZ(.6em); }
+/* The phone, in the proportions of a real one: a front, a back, slabs of metal close together between them for the rounded
+   corners, and two flat sides, so it stays one solid body while it turns. */
+#platform-home .ld-relay-stage { --gd-ink: #10213a; --gd-text: #3b4f6b; --gd-accent: #1458bd; --gd-action: #1b66d3; justify-self: center; font-size: clamp(8.6px, calc((100svh - var(--gd-header-height) - 72px) / 54.5), 13.4px); perspective: 130em; }
+#platform-home .ld-relay-phone { position: relative; width: 26.5em; height: 54.5em; transform-style: preserve-3d; transform: rotateX(4deg) rotateY(calc(var(--turn) * 360deg + 15deg)); }
+#platform-home .ld-relay-phone > * { position: absolute; inset: 0; border-radius: 4.3em; }
+#platform-home .ld-relay-phone > i { background: #a5a29d; transform: translateZ(calc(var(--z) * .27em)); }
+#platform-home .ld-relay-phone > i:nth-of-type(1) { background: #6b6967; box-shadow: 0 3em 5em #01040dcc; }
+#platform-home .ld-relay-phone > i:nth-of-type(2) { background: #858380; }
+#platform-home .ld-relay-phone > i:nth-of-type(8) { background: #dedbd6; }
+/* Action and volume keys on the left, the power key on the right. */
+#platform-home .ld-relay-phone > [data-keys]::before, #platform-home .ld-relay-phone > [data-keys]::after { content: ""; position: absolute; width: .24em; border-radius: .12em; }
+#platform-home .ld-relay-phone > [data-keys]::before { left: -.2em; top: 9.4em; height: 13.4em; background: linear-gradient(#bbb8b3, #bbb8b3) 0 0 / 100% 2.2em no-repeat, linear-gradient(#bbb8b3, #bbb8b3) 0 4.3em / 100% 4em no-repeat, linear-gradient(#bbb8b3, #bbb8b3) 0 100% / 100% 4em no-repeat; }
+#platform-home .ld-relay-phone > [data-keys]::after { right: -.2em; top: 14.4em; height: 6.6em; background: #a5a29d; }
+#platform-home .ld-relay-phone > b { inset: 4.3em auto 4.3em -.95em; width: 1.9em; border-radius: 0; background: linear-gradient(90deg, #6b6967, #a5a29d 45%, #dedbd6); transform: rotateY(-90deg); }
+#platform-home .ld-relay-phone > b + b { inset-inline: auto -.95em; transform: rotateY(90deg) scaleX(-1); }
 #platform-home :is(.ld-relay-front, .ld-relay-back) { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-#platform-home .ld-relay-front { display: grid; padding: .95em; background: #050608; box-shadow: 0 0 0 .2em #c9c7c3 inset; transform: translateZ(.72em); }
-#platform-home .ld-relay-back { display: grid; place-items: center; background: linear-gradient(140deg, #3c4a66, #1b263c 55%, #141d30); box-shadow: 0 0 0 .2em #8f8d8a inset; color: #a9bbdb; transform: rotateY(180deg) translateZ(.78em); }
+#platform-home .ld-relay-front { display: grid; padding: .84em; background: linear-gradient(115deg, #f3f1ed, #8d8a86 50%, #cfccc7); transform: translateZ(.96em); }
+/* The black border of the glass, inside the thin metal edge. */
+#platform-home .ld-relay-front::before { content: ""; position: absolute; inset: .24em; border-radius: 4.08em; background: #050608; }
+#platform-home .ld-relay-back { display: grid; place-items: center; background: linear-gradient(140deg, #3c4a66, #1b263c 55%, #141d30); box-shadow: 0 0 0 .2em #8f8d8a inset; color: #a9bbdb; transform: rotateY(180deg) translateZ(.96em); }
 #platform-home .ld-relay-back svg { width: 6em; height: 6em; }
 /* Two lenses and a light in the raised corner. */
 #platform-home .ld-relay-back::before { content: ""; position: absolute; left: 1.7em; top: 1.7em; width: 10em; height: 10em; border-radius: 2.8em; background: radial-gradient(circle at 30% 30%, #05070c 1.75em, #0000 1.8em), radial-gradient(circle at 70% 70%, #05070c 1.75em, #0000 1.8em), #33415e; box-shadow: 0 .1em .5em #0008; }
-#platform-home .ld-relay-front .mk-pane { position: relative; display: grid; align-content: stretch; gap: .8em; min-height: 0; padding: .9em 1.1em 2.1em; border-radius: 3.3em; }
+#platform-home .ld-relay-front .mk-pane { position: relative; display: grid; align-content: stretch; gap: .8em; min-height: 0; padding: .7em 1.1em 2.1em; border-radius: 3.5em; }
 #platform-home .ld-relay-front .mk-pane::after { content: ""; position: absolute; left: 50%; bottom: .7em; width: 8em; height: .3em; border-radius: 1em; background: #0b0d12; translate: -50% 0; }
-#platform-home .ld-relay .mk-phone-status { padding: 0 1.4em; background: none; font-size: .72em; }
+#platform-home .ld-relay .mk-phone-status { padding: 0 1.5em 0 1.9em; background: none; font-size: .8em; }
 #platform-home .ld-relay .mk-phone-status svg:not(.mk-art) { width: 5.4em; height: auto; }
 #platform-home .ld-relay .mk-pane > header { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
 #platform-home .ld-relay .mk-pane > header > b { font-size: 1.35em; letter-spacing: -.02em; }
 #platform-home .ld-relay .mk-pane > header > span { padding: .2em .8em; border-radius: .5em; background: #dbe8fb; color: #114a9f; font-weight: 650; }
 #platform-home .ld-relay .mk-pane[data-role="0"] { grid-template-rows: auto auto minmax(0, 1fr); }
 #platform-home .ld-relay .mk-pane[data-role="1"] { grid-template-rows: auto auto auto minmax(0, 1fr); }
-#platform-home .ld-relay .mk-pane[data-role="2"] { grid-template-rows: auto auto auto auto minmax(0, 1fr); }
+#platform-home .ld-relay .mk-pane[data-role="2"] { grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; padding-bottom: 0; }
+#platform-home .ld-relay .mk-phone-tabs { margin-inline: -1.1em; padding-bottom: 2em; white-space: nowrap; }
+#platform-home .ld-relay .mk-phone-tabs span { font-size: .82em; }
+#platform-home .ld-relay .mk-phone-tabs::after { content: none; }
 #platform-home .ld-counter { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: .8em; min-height: 0; }
 #platform-home .ld-counter > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: .7em; min-height: 0; }
 #platform-home .ld-counter li .mk-art { flex: 1 1 0; width: 100%; height: auto; min-height: 0; margin-bottom: .4em; border-radius: .6em .6em 0 0; }
@@ -769,8 +780,7 @@
   #platform-home .ld-relay-pin h2 { position: absolute; inset: auto var(--gd-gutter) calc(100% + 16px); }
   #platform-home .ld-roles { margin-top: 0; }
   #platform-home .ld-relay { gap: 18px; }
-  #platform-home .ld-relay-stage { --tall: 46em; font-size: clamp(8.8px, calc((100svh - var(--gd-header-height) - 176px) / 46), 15px); }
-  #platform-home .ld-owner-orders li:nth-child(5) { display: none; }
+  #platform-home .ld-relay-stage { font-size: clamp(7.4px, calc((100svh - var(--gd-header-height) - 158px) / 54.5), 15px); }
 }
 /* Very narrow phones have no room for the tablet: there the features stay one under the other. */
 @media (min-width: 350px) and (max-width: 960px) and (min-height: 600px) and (scripting: enabled) {

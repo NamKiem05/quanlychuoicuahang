@@ -5,7 +5,7 @@ import { Icon } from "../landing-icons";
 import DishArt from "./dish-art";
 import { useBeat } from "./live-shop";
 import { demoDishes, demoOrders, todayOrders, todayRevenue, vnd } from "./mock-data";
-import { Money, PhoneSignals, Status } from "./mock-screens";
+import { Money, PhoneSignals, PhoneTabs, Status } from "./mock-screens";
 import { useTurns } from "./use-turns";
 
 type Items = [name: string, count: number][];
@@ -67,6 +67,7 @@ function Owner({ phase }: { phase: Phase }) {
     <b>Đơn gần đây</b>
     <ul className="ld-owner-orders">{rows.slice(0, 5).map(({ name, note, total, status, shared }) => <li key={name} data-shared={shared || undefined}>
       <b>{name}</b><b>{vnd(total)}</b><small>{note}</small>{status ? <Status value={status} /> : <small>Đang mở</small>}</li>)}</ul>
+    <PhoneTabs />
   </>;
 }
 
@@ -76,6 +77,8 @@ const roles: { name: string; text: string; beats: Phase[]; screen: (phase: Phase
   { name: "Bếp", text: "Món hiện ngay trên màn hình, không cần chạy phiếu.", beats: [1, 2], screen: (phase) => <Kitchen phase={phase} /> },
   { name: "Chủ quán", text: "Ở đâu cũng thấy đơn và doanh thu.", beats: [2, 3], screen: (phase) => <Owner phase={phase} /> },
 ];
+/** The layers of metal between the front and the back, from the back; the middle ones carry the side keys. */
+const slabs = [-3.5, -2.5, -1.5, -.5, .5, 1.5, 2.5, 3.5];
 /**
  * One phone, three people. The section holds still while the page scrolls: at each third the phone turns once around
  * and comes back with the screen of the next person, and the words beside it change. The screen is swapped while the
@@ -94,7 +97,8 @@ export default function Solution() {
     <div className="ld-turn-marks" aria-hidden="true">{roles.map(({ name }) => <i key={name} />)}</div>
     <div className="ld-relay-pin"><div className="landing-container ld-relay">
       <div className="ld-relay-stage" aria-hidden="true" data-reveal><div className="ld-relay-phone" style={{ "--turn": step } as CSSProperties}>
-        <i /><i /><i /><i />
+        {slabs.map((z) => <i key={z} data-keys={Math.abs(z) < 2 || undefined} style={{ "--z": z } as CSSProperties} />)}
+        <b /><b />
         <div className="ld-relay-back"><Icon name="grow" /></div>
         <div className="ld-relay-front"><div className="mk-pane" key={shown} data-role={shown}>
           <div className="mk-phone-status"><b>11:46</b><i /><PhoneSignals /></div>

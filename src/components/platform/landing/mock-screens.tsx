@@ -228,6 +228,10 @@ export function ProfitScreen() {
 
 /** The shop's own website on a guest's phone, in the shop's colour. */
 const phoneTabs: [string, IconName][] = [["Tổng quan", "home"], ["Đơn hàng", "orders"], ["Thực đơn", "menu"], ["Tài chính", "chart"], ["Thêm", "more"]];
+/** The bar at the foot of the owner's app. */
+export function PhoneTabs() {
+  return <div className="mk-phone-tabs">{phoneTabs.map(([title, icon], index) => <span key={title} data-active={index === 0}><Icon name={icon} />{title}</span>)}</div>;
+}
 
 /** Signal, wireless and battery in the status bar of a phone. */
 export function PhoneSignals() {
@@ -252,6 +256,6 @@ export function OwnerPhone() {
         {orders.slice(0, 3).map((order) => <div key={order.code} data-live={!demoOrders.includes(order) || undefined}><b>{order.code}</b><span>{order.customer}<small>{order.items.map(([name, number]) => `${number} x ${name}`).join(", ")}</small></span><b className="mk-num">{vnd(order.total)}</b><Status value={orderStatus(order)} /></div>)}
       </div>
     </div>
-    <div className="mk-phone-tabs">{phoneTabs.map(([title, icon], index) => <span key={title} data-active={index === 0}><Icon name={icon} />{title}</span>)}</div>
+    <PhoneTabs />
   </div></div>;
 }
