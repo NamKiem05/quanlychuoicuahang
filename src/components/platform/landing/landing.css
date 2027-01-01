@@ -174,7 +174,7 @@
 #platform-home .ld-shops li p { max-width: 30ch; margin-top: 4px; color: #d5e1f6; font-size: 1.06rem; }
 
 /* One phone for three people. The section holds still while the page scrolls and the phone turns at each third. */
-#platform-home .ld-solution { position: relative; background: radial-gradient(58% 76% at 24% 50%, #1a56bb, transparent 74%), linear-gradient(180deg, #060d1c, #0b1f47 45%, #071128); }
+#platform-home .ld-solution { position: relative; background: linear-gradient(180deg, #060d1c, #07112852 12%, #07112852 88%, #071128); }
 #platform-home .ld-solution h2 { max-width: 15ch; font-size: clamp(2rem, calc(3.9 * var(--u)), 3.7rem); }
 #platform-home .ld-relay-pin { padding-block: var(--gd-space); overflow: clip; }
 #platform-home .ld-relay { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, calc(5 * var(--u)), 90px); }
