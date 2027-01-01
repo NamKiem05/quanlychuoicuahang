@@ -483,7 +483,7 @@
 #platform-home .ld-demo-screen :focus-visible { outline-color: #1b66d3; }
 
 /* Four steps on one line of light. */
-#platform-home .ld-steps { background: linear-gradient(180deg, #060d1c, #060d1c80 40%, #060d1c80 70%, #071128); }
+#platform-home .ld-steps { background: linear-gradient(180deg, #060d1c, #060d1c80 40%, #07112852); }
 #platform-home .ld-steps h2 { max-width: 14ch; }
 #platform-home .ld-steps ol { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, calc(3 * var(--u)), 52px); margin-top: clamp(40px, calc(5 * var(--u)), 80px); padding-top: 46px; }
 /* A tube of light, filled as far as --lit (landing-motion.ts; full without motion), with a lamp at each step. */
@@ -497,12 +497,12 @@
 #platform-home .ld-steps h3 { margin-top: 20px; font-size: clamp(1.3rem, calc(1.7 * var(--u)), 1.6rem); }
 #platform-home .ld-steps p { max-width: 30ch; margin-top: 8px; color: var(--gd-text); font-size: 1.06rem; }
 
-#platform-home .ld-pricing { background: linear-gradient(180deg, #071128, #0c1f45 60%, #071128); }
+#platform-home .ld-pricing { background: #07112852; }
 #platform-home .ld-pricing-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; margin-bottom: clamp(36px, calc(4 * var(--u)), 60px); }
 #platform-home .ld-pricing-head p { max-width: 34ch; color: #c9d9f0; font-size: 1.1rem; }
 #platform-home .ld-pricing :is(.gd-pricing, .gd-pricing[data-count]) { width: 100%; }
 
-#platform-home .ld-questions-band { background: #071128; }
+#platform-home .ld-questions-band { background: #07112852; }
 #platform-home .ld-questions { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 32px clamp(28px, calc(6 * var(--u)), 100px); align-items: start; }
 #platform-home .ld-questions > div > p { margin-top: 14px; color: var(--gd-text); font-size: 1.1rem; }
 #platform-home .ld-questions details { border-bottom: 1px solid var(--gd-line); }
@@ -514,8 +514,10 @@
 #platform-home .ld-questions details p { max-width: 66ch; padding-bottom: 20px; color: var(--gd-text); white-space: pre-line; overflow-wrap: anywhere; }
 
 /* The page ends on a horizon: light behind the edge of something very large. */
-#platform-home .ld-closing { position: relative; isolation: isolate; overflow: clip; background: linear-gradient(180deg, #071128, #050a16 60%); }
-#platform-home .ld-horizon { position: absolute; z-index: -1; left: 50%; top: calc(100% - clamp(80px, calc(8 * var(--u)), 126px)); width: max(1500px, 170%); aspect-ratio: 2.6; translate: -50% 0; border-radius: 50%; background: linear-gradient(180deg, #0d2350, #040812 60%); box-shadow: 0 2px 1px #b9d6ff inset, 0 10px 60px #2f7bff66 inset, 0 -30px 140px #1b66d3b3, 0 -4px 26px #6fadff80; }
+#platform-home .ld-closing { position: relative; isolation: isolate; overflow: clip; background: #07112852; }
+#platform-home .ld-horizon { position: absolute; z-index: -1; left: 50%; top: calc(100% - clamp(80px, calc(8 * var(--u)), 126px)); width: max(1500px, 170%); aspect-ratio: 2.6; translate: -50% 0; border-radius: 50%; background: linear-gradient(180deg, #0d2350d9, #0d235000 120px); box-shadow: 0 2px 1px #b9d6ff inset, 0 10px 60px #2f7bff66 inset, 0 -30px 140px #1b66d3b3, 0 -4px 26px #6fadff80; }
+/* The sky goes on to the last line; the footer only dims it. The other pages have no sky and keep their own ground. */
+#platform-home .ld-sky ~ .gd-footer { border-top: 1px solid #ffffff1f; background: #040812a6; }
 #platform-home .ld-closing-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 40px; }
 #platform-home .ld-closing-grid > :first-child { padding-block: var(--gd-space); }
 #platform-home .ld-closing h2 { max-width: 14ch; font-size: clamp(2.3rem, calc(5.6 * var(--u)), 5.4rem); line-height: 1.08; }
