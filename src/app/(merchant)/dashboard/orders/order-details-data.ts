@@ -93,7 +93,19 @@ export async function loadOrderDetails(supabase: Supabase, storeId: string, orde
     return { itemsByOrder: new Map<string, OrderItem[]>(), itemsError: false, refundsByOrder: new Map<string, OrderRefund>(), refundsError: false, eventsByOrder: new Map<string, OrderEvent[]>(), historyError: false, cancelReasonByOrder: new Map<string, string>() };
   }
 
-  const [itemsResult, refundsResult, cancelReasonsResult] = await Promise.all([
+  async function loadEvents() {
+    const events: OrderEvent[] = [];
+    for (let offset = 0; ; offset += 1000) {
+      const result = await supabase.from("store_order_events").select("id, order_id, event_type, old_value, new_value, created_at")
+        .eq("store_id", storeId).in("order_id", orderIds).order("created_at").order("id").range(offset, offset + 999);
+      if (result.error) return { events, historyError: true };
+      events.push(...result.data as OrderEvent[]);
+      if (result.data.length < 1000) return { events, historyError: false };
+    }
+  }
+
+  const [{ events, historyError }, itemsResult, refundsResult, cancelReasonsResult] = await Promise.all([
+    loadEvents(),
     supabase.from("order_items").select("id, order_id, product_name_snapshot, unit_price_snapshot_vnd, quantity, products(image_url)")
       .eq("store_id", storeId).in("order_id", orderIds).order("created_at").overrideTypes<OrderItem[], { merge: false }>(),
     refundableIds.length
@@ -104,16 +116,6 @@ export async function loadOrderDetails(supabase: Supabase, storeId: string, orde
       ? supabase.from("orders").select("id, store_cancel_reason").eq("store_id", storeId).in("id", cancelledIds).not("store_cancel_reason", "is", null)
       : { data: [] as { id: string; store_cancel_reason: string }[], error: null },
   ]);
-
-  const events: OrderEvent[] = [];
-  let historyError = false;
-  for (let offset = 0; ; offset += 1000) {
-    const result = await supabase.from("store_order_events").select("id, order_id, event_type, old_value, new_value, created_at")
-      .eq("store_id", storeId).in("order_id", orderIds).order("created_at").order("id").range(offset, offset + 999);
-    if (result.error) { historyError = true; break; }
-    events.push(...result.data as OrderEvent[]);
-    if (result.data.length < 1000) break;
-  }
 
   const group = <T extends { order_id: string }>(rows: T[]) => rows.reduce((map, row) => map.set(row.order_id, [...(map.get(row.order_id) ?? []), row]), new Map<string, T[]>());
   return {

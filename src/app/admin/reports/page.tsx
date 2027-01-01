@@ -24,18 +24,19 @@ export default async function BusinessReports({ searchParams }: { searchParams: 
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
   await requirePlatformPermission(supabase, "reports.view");
   // Plan prices come from the catalog (service_plans).
-  const { plans } = await loadServicePlans(supabase);
+  const plansRequest = loadServicePlans(supabase);
   const current = currentMonth();
   const valid = typeof query.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(query.month) && query.month >= "2010-01" && query.month <= current;
   const month = valid ? query.month! : current;
-  const result = await supabase.rpc("get_admin_business_report", { report_month: `${month}-01` });
-  const data = result.data as Report | null;
   // Any number of catalog plans: current accounts and revenue per plan are computed from payments.
-  const [recurring, monthRevenue, lifecycleResult] = await Promise.all([
-    loadCurrentPlanMetrics(supabase, plans),
-    loadMonthPlanRevenue(supabase, plans, month),
+  const [result, recurring, monthRevenue, lifecycleResult] = await Promise.all([
+    supabase.rpc("get_admin_business_report", { report_month: `${month}-01` }),
+    plansRequest.then(({ plans }) => loadCurrentPlanMetrics(supabase, plans)),
+    plansRequest.then(({ plans }) => loadMonthPlanRevenue(supabase, plans, month)),
     supabase.rpc("get_admin_plan_lifecycle", { report_month: `${month}-01` }),
   ]);
+  const { plans } = await plansRequest;
+  const data = result.data as Report | null;
   const lifecycle = lifecycleResult.error ? null : lifecycleResult.data as PlanLifecycle | null;
   const estimatedMrr = recurring.totalMrr;
   const activeRatio = data && Number(data.total_stores) > 0 ? Number(data.active_stores) / Number(data.total_stores) : null;

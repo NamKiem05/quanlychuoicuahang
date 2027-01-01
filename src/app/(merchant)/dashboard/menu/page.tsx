@@ -26,15 +26,22 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
   const [{ supabase, store }, query] = await Promise.all([requireDashboardPage("/dashboard/menu"), searchParams]);
   if (!store) redirect("/dashboard");
 
-  const [mode, brandsModule] = await Promise.all([getStoreMode(store.id), getStoreModuleEnabled(store.id, "brands")]);
-  // One round: brands, categories, dishes and today's sold-out marks do not depend on each other.
-  const [brands, categoryResult, productResult, soldOutTodayIds, importSetup] = await Promise.all([
-    brandsModule.enabled ? supabase.from("store_brands").select("id,name").eq("store_id", store.id).order("name") : { data: [] },
+  // One round: categories, dishes and option groups wait for nothing; brands, today's sold-out marks and
+  // the import setup only for the store's mode and modules.
+  const modeRequest = getStoreMode(store.id);
+  const brandsRequest = getStoreModuleEnabled(store.id, "brands");
+  const [mode, brandsModule, optionGroupResult, brands, categoryResult, productResult, soldOutTodayIds, importSetup] = await Promise.all([
+    modeRequest,
+    brandsRequest,
+    supabase.from("product_option_groups")
+      .select("id, product_id, name, selection_mode, min_selections, max_selections, sort_order, product_options(id, name, price_adjustment_vnd, sort_order)")
+      .eq("store_id", store.id).order("sort_order").order("sort_order", { referencedTable: "product_options" }),
+    brandsRequest.then(async ({ enabled }) => ({ data: enabled ? (await supabase.from("store_brands").select("id,name").eq("store_id", store.id).order("name")).data : [] })),
     supabase.from("categories").select(`${categoryFields}, image_url`).eq("store_id", store.id).order("sort_order"),
     supabase.from("products").select(`${productFields}, sale_price_vnd, low_stock_threshold, shipping_dimensions, variants_enabled, product_variant_drafts(id)`).limit(1, { referencedTable: "product_variant_drafts" }).eq("store_id", store.id).order("created_at", { ascending: false }),
     // Dishes the kitchen marked sold out for today (empty before migration 202612060004).
-    mode === "food" ? loadSoldOutDishIds(supabase, [store.id]) : new Set<string>(),
-    mode === "food" ? loadMenuImportSetup(supabase, store.id) : null,
+    modeRequest.then((mode) => mode === "food" ? loadSoldOutDishIds(supabase, [store.id]) : new Set<string>()),
+    modeRequest.then((mode) => mode === "food" ? loadMenuImportSetup(supabase, store.id) : null),
   ]);
   const categoryImagesUnavailable = categoryResult.error?.code === "42703" || categoryResult.error?.code === "PGRST204";
   const { data: categories } = categoryImagesUnavailable
@@ -44,20 +51,7 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
   const { data: products, error: productsError } = thresholdUnavailable
     ? await supabase.from("products").select(productFields).eq("store_id", store.id).order("created_at", { ascending: false })
     : productResult;
-  const productIds = (products ?? []).map((product) => product.id);
-  const { data: optionGroupRows } = productIds.length
-    ? await supabase.from("product_option_groups").select("id, product_id, name, selection_mode, min_selections, max_selections, sort_order").in("product_id", productIds).order("sort_order")
-    : { data: [] };
-  const optionGroupIds = (optionGroupRows ?? []).map((group) => group.id);
-  const { data: optionRows } = optionGroupIds.length
-    ? await supabase.from("product_options").select("id, group_id, name, price_adjustment_vnd, sort_order").in("group_id", optionGroupIds).order("sort_order")
-    : { data: [] };
-  const optionsByGroupId = new Map<string, { id: string; name: string; price_adjustment_vnd: number }[]>();
-  for (const option of optionRows ?? []) {
-    const groupOptions = optionsByGroupId.get(option.group_id) ?? [];
-    groupOptions.push({ id: option.id, name: option.name, price_adjustment_vnd: Number(option.price_adjustment_vnd) });
-    optionsByGroupId.set(option.group_id, groupOptions);
-  }
+  const optionGroupRows = optionGroupResult.data;
   const optionGroupsByProductId = new Map<string, {
     id: string;
     name: string;
@@ -74,7 +68,7 @@ export default async function MerchantMenuPage({ searchParams }: { searchParams:
       selection_mode: group.selection_mode === "multiple" ? "multiple" : "single",
       min_selections: group.min_selections,
       max_selections: group.max_selections,
-      options: optionsByGroupId.get(group.id) ?? [],
+      options: group.product_options.map((option) => ({ id: option.id, name: option.name, price_adjustment_vnd: Number(option.price_adjustment_vnd) })),
     });
     optionGroupsByProductId.set(group.product_id, productGroups);
   }

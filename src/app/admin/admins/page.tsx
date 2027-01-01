@@ -38,6 +38,18 @@ const messages: Record<string, string> = {
 type Profile = { id: string; display_name: string; phone: string | null; avatar_path: string | null };
 function isSuspended(value: string | null | undefined) { return Boolean(value && Date.parse(value) > Date.now()); }
 
+/** Every Supabase Auth user, and when they were read (to tell expired invitations). */
+async function listUsers(adminClient: ReturnType<typeof createAdminClient>) {
+  const users: AuthUser[] = [];
+  for (let authPage = 1; ;) {
+    const result = await adminClient.auth.admin.listUsers({ page: authPage, perPage: 1000 });
+    if (result.error) return { users, failed: true, readAt: Date.now() };
+    users.push(...result.data.users);
+    if (!result.data.nextPage || result.data.nextPage <= authPage) return { users, failed: false, readAt: Date.now() };
+    authPage = result.data.nextPage;
+  }
+}
+
 export default async function AdminManagementPage({ searchParams }: PageProps<"/admin/admins">) {
   await connection();
   const sessionClient = await createClient();
@@ -54,28 +66,20 @@ export default async function AdminManagementPage({ searchParams }: PageProps<"/
     return <div className="admin-content ui-page"><header className="ui-page-head"><h1>Quản lý nhân viên</h1></header><p className="ui-alert ui-alert-danger" role="alert">Chưa cấu hình quyền truy cập quản trị Supabase ở phía máy chủ.</p></div>;
   }
 
-  const { data: adminRows, error } = await adminClient
-    .from("platform_admins")
-    .select("user_id, created_at")
-    .order("created_at", { ascending: true });
+  const [{ data: adminRows, error }, scopedResult, invitations, twoFactor, authUsers] = await Promise.all([
+    adminClient.from("platform_admins").select("user_id, created_at").order("created_at", { ascending: true }),
+    // platform_staff_roles is not readable with the service role; RLS lets platform admins read it.
+    sessionClient.from("platform_staff_roles").select("user_id, role_code, granted_at"),
+    sessionClient.from("platform_staff_invitations").select("id, email, status, created_at, expires_at, staff_role_label").order("created_at", { ascending: false }).limit(50),
+    // Two-factor state of every staff account (202612140006); unknown before that migration.
+    sessionClient.rpc("admin_staff_two_factor"),
+    listUsers(adminClient),
+  ]);
   const adminRoles = new Map((adminRows ?? []).map((row) => [row.user_id as string, row.created_at as string]));
-  // platform_staff_roles is not readable with the service role; RLS lets platform admins read it.
-  const scopedResult = await sessionClient.from("platform_staff_roles").select("user_id, role_code, granted_at");
-  const invitations = await sessionClient.from("platform_staff_invitations").select("id, email, status, created_at, expires_at, staff_role_label").order("created_at", { ascending: false }).limit(50);
-  // Two-factor state of every staff account (202612140006); unknown before that migration.
-  const twoFactor = await sessionClient.rpc("admin_staff_two_factor");
   const hasTwoFactor = new Map(((twoFactor.data ?? []) as { user_id: string; has_factor: boolean }[]).map((row) => [row.user_id, row.has_factor]));
   const scopedRoles = new Map((scopedResult.data ?? []).map((row) => [row.user_id as string, { code: row.role_code as string, grantedAt: row.granted_at as string }]));
-  const staff: AuthUser[] = [];
-  let usersUnavailable = false;
-  let authPage = 1;
-  for (;;) {
-    const result = await adminClient.auth.admin.listUsers({ page: authPage, perPage: 1000 });
-    if (result.error) { usersUnavailable = true; break; }
-    staff.push(...result.data.users.filter((user) => user.app_metadata?.account_kind === "platform_admin" || adminRoles.has(user.id)));
-    if (!result.data.nextPage || result.data.nextPage <= authPage) break;
-    authPage = result.data.nextPage;
-  }
+  const staff = authUsers.users.filter((user) => user.app_metadata?.account_kind === "platform_admin" || adminRoles.has(user.id));
+  let usersUnavailable = authUsers.failed;
   const userIds = staff.map((user) => user.id);
   const profilesById = new Map<string, Profile>();
   for (let offset = 0; offset < userIds.length; offset += 250) {
@@ -96,7 +100,7 @@ export default async function AdminManagementPage({ searchParams }: PageProps<"/
 
   const dateVN = (value: string) => new Date(value).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
   const invitationRows = invitations.data ?? [];
-  const pendingInvites = invitationRows.filter((row) => row.status === "pending" && Date.parse(row.expires_at) > Date.now()).length;
+  const pendingInvites = invitationRows.filter((row) => row.status === "pending" && Date.parse(row.expires_at) > authUsers.readAt).length;
   const filterLinks = [["", "Tất cả"], ["active", "Đã cấp quyền"], ["pending", "Chưa cấp quyền"], ["suspended", "Đã khóa"]] as const;
   const filterHref = (value: string) => {
     const params = new URLSearchParams({ ...(search ? { q: search } : {}), ...(value ? { status: value } : {}) });
@@ -175,7 +179,7 @@ export default async function AdminManagementPage({ searchParams }: PageProps<"/
         {invitations.error ? <p className="ui-alert ui-alert-danger" role="alert">Chưa tải được lời mời. Hãy chạy các migration 202611180030 và 202611180031.</p>
           : invitationRows.length === 0 ? <div className="ui-empty"><b>Chưa có lời mời nào</b><p>Lời mời bạn gửi sẽ hiện ở đây.</p></div>
           : <ul className="al-rows">{invitationRows.map((invitation) => {
-            const expired = invitation.status === "pending" && Date.parse(invitation.expires_at) <= Date.now();
+            const expired = invitation.status === "pending" && Date.parse(invitation.expires_at) <= authUsers.readAt;
             const state = expired ? "expired" : invitation.status;
             const label = ({ expired: "Đã hết hạn", pending: "Chờ chấp nhận", processing: "Đang xử lý", accepted: "Đã chấp nhận", revoked: "Đã hủy" } as Record<string, string>)[state] ?? invitation.status;
             const tone = ({ pending: " ui-badge-info", processing: " ui-badge-info", accepted: " ui-badge-success" } as Record<string, string>)[state] ?? "";

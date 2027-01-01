@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import {storeThemeMenu,hasThemePermission} from '@/lib/store-theme-menu';
+import MenuLinkPending from "@/components/ui/menu-link-pending";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import type { MerchandiseMode } from "@/lib/merchandise-mode";
 import { featureEnabled, type MvpFeature } from "@/lib/mvp-features";
@@ -297,6 +298,7 @@ export default function DashboardSidebar({ themePermissions,storeName, storeId, 
             {dueRefunds! > 9 ? "9+" : dueRefunds}
           </span>
         )}
+        <MenuLinkPending />
       </Link>
     );
   }

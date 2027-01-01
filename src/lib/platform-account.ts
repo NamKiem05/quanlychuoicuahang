@@ -38,9 +38,9 @@ async function requireLiveSession(client: PlatformClient, observe?: AccessCheck)
 }
 
 export async function requirePlatformAdminAccess(client: PlatformClient, observe?: AccessCheck) {
-  const userId = await requireLiveSession(client, observe);
+  // Both questions at once (one round trip less); the session decides first, as its redirect wins.
+  const [userId, { data, error, status }] = await Promise.all([requireLiveSession(client, observe), client.rpc("is_platform_admin")]);
   observe?.("admin_check", "started");
-  const { data, error, status } = await client.rpc("is_platform_admin");
   if (data !== true) {
     observe?.("admin_check", "failed", error, status);
     // Staff with a role land on their first page; others on /admin (access denied).
@@ -56,7 +56,15 @@ export async function requirePlatformAdminAccess(client: PlatformClient, observe
  * [] for anyone else. Before migration 202612040004 the RPC does not exist: fall back to the former
  * rules (full admin, or support tickets only).
  */
-export async function myPlatformPermissions(client: PlatformClient): Promise<string[]> {
+export function myPlatformPermissions(client: PlatformClient): Promise<string[]> {
+  // A client lives for one request of one caller, so a page that asks twice shares the first answer.
+  let request = permissionRequests.get(client);
+  if (!request) permissionRequests.set(client, request = readPlatformPermissions(client));
+  return request;
+}
+const permissionRequests = new WeakMap<PlatformClient, Promise<string[]>>();
+
+async function readPlatformPermissions(client: PlatformClient): Promise<string[]> {
   const { data, error } = await client.rpc("my_platform_permissions");
   if (!error) return Array.isArray(data) ? (data as string[]) : [];
   if (error.code !== "PGRST202") return [];
@@ -72,9 +80,9 @@ export async function myPlatformPermissions(client: PlatformClient): Promise<str
  * pages that hide manage actions also read myPlatformPermissions().
  */
 export async function requirePlatformPermission(client: PlatformClient, permission: PlatformPermission, observe?: AccessCheck) {
-  const userId = await requireLiveSession(client, observe);
+  // Both questions at once (one round trip less); the session decides first, as its redirect wins.
+  const [userId, permissions] = await Promise.all([requireLiveSession(client, observe), myPlatformPermissions(client)]);
   observe?.("admin_check", "started");
-  const permissions = await myPlatformPermissions(client);
   if (!hasPermission(permissions, permission)) {
     observe?.("admin_check", "failed");
     redirect(homeFor(permissions) ?? "/admin");

@@ -31,7 +31,7 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
   const storeId = store.id;
   const pageSize = 20;
   const rawPage = Number(query.page ?? 1);
-  let currentPage = Number.isSafeInteger(rawPage) && rawPage > 0 && rawPage <= 100_000 ? rawPage : 1;
+  const requestedPage = Number.isSafeInteger(rawPage) && rawPage > 0 && rawPage <= 100_000 ? rawPage : 1;
   const filters = readOrderFilters(query);
   const search = filters.q;
   const filterStatus = filters.filter_status;
@@ -40,26 +40,32 @@ export default async function MerchantOrderHistoryPage({ searchParams }: { searc
     const orderQuery = ordersQuery(supabase, storeId, filters);
     return (filters.error ? orderQuery.eq("id", "00000000-0000-0000-0000-000000000000") : orderQuery).range((page - 1) * pageSize, page * pageSize - 1);
   }
-  const [initialPage, mode, statsResult] = await Promise.all([
-    fetchOrders(currentPage),
-    getStoreMode(storeId),
+  // The list with its details, and the store mode with the tab counts, do not wait for each other.
+  async function loadPage() {
+    const initialPage = await fetchOrders(requestedPage);
+    let orders = initialPage.data as OrderRow[] | null;
+    const totalPages = Math.max(1, Math.ceil((initialPage.count ?? 0) / pageSize));
+    const currentPage = Math.min(requestedPage, totalPages);
+    if (currentPage !== requestedPage) orders = (await fetchOrders(currentPage)).data as OrderRow[] | null;
+    return { initialPage, orders, currentPage, totalPages, details: await loadOrderDetails(supabase, storeId, orders ?? []) };
+  }
+  async function loadMode() {
+    const mode = await getStoreMode(storeId);
+    const tabCounts = mode === "food" ? await Promise.all(foodTabs.map(tab =>
+      ordersQuery(supabase,storeId,{...filters,filter_status:tab.key},true).then(result=>result.count)
+    )) : [];
+    return { mode, tabCounts };
+  }
+  const [{ initialPage, orders, currentPage, totalPages, details }, { mode, tabCounts }, statsResult] = await Promise.all([
+    loadPage(),
+    loadMode(),
     supabase.rpc("get_merchant_order_stats", { target_store: storeId }),
   ]);
   const orderStats = statsResult.data as { total_orders: number; revenue_vnd: number; completed_orders: number; cancelled_orders: number } | null;
   const food = mode === "food";
   const labels = food ? { ...orderStatusLabels, confirmed: "Chờ làm món", preparing: "Đang làm món", ready: "Món đã sẵn sàng" } : orderStatusLabels;
-  const tabCounts = food ? await Promise.all(foodTabs.map(tab =>
-    ordersQuery(supabase,storeId,{...filters,filter_status:tab.key},true).then(result=>result.count)
-  )) : [];
   const orderLoadError = initialPage.error;
-  let orders = initialPage.data as OrderRow[] | null;
   const totalOrders = initialPage.count ?? 0;
-  const totalPages = Math.max(1, Math.ceil(totalOrders / pageSize));
-  if (currentPage > totalPages) {
-    currentPage = totalPages;
-    orders = (await fetchOrders(currentPage)).data as OrderRow[] | null;
-  }
-  const details = await loadOrderDetails(supabase, storeId, orders ?? []);
   const message = query.message ? dashboardMessages[query.message] : undefined;
 
   const emptyMessage = filters.error ? "Hãy sửa bộ lọc để xem danh sách đơn." : Object.values(filterParams(filters)).some((value) => value && value !== "newest") ? "Không tìm thấy đơn phù hợp. Thử đổi hoặc xóa bộ lọc." : "Chưa có đơn hàng. Đơn khách gửi sẽ xuất hiện tại đây.";

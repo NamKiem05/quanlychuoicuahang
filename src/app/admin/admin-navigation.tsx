@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { monitoringMenu } from '@/lib/monitoring/menu';
+import MenuLinkPending from "@/components/ui/menu-link-pending";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -182,7 +183,7 @@ export default function AdminNavigation({ permissions, platformName, securityAle
           <span className="admin-sidebar-submenu-arrow" aria-hidden="true"><SidebarIcon name="chevronDown" /></span>
         </button>
         <div className="admin-sidebar-submenu-items" id={childId} hidden={!open}>{item.children.map((page) => page.href
-          ? <Link key={page.label} href={page.href} className={`admin-sidebar-submenu-link${page.href === current ? " active" : ""}`} aria-current={page.href === current ? "page" : undefined} onClick={() => setSettingsOpen(false)}>{page.label}{pageBadge(page)}</Link>
+          ? <Link key={page.label} href={page.href} className={`admin-sidebar-submenu-link${page.href === current ? " active" : ""}`} aria-current={page.href === current ? "page" : undefined} onClick={() => setSettingsOpen(false)}>{page.label}{pageBadge(page)}<MenuLinkPending /></Link>
           : <span key={page.label} className="admin-sidebar-submenu-link is-unavailable" aria-disabled="true" title="Chức năng chưa được triển khai">{page.label}<small>Sắp có</small></span>)}</div>
       </div>;
     }
@@ -193,6 +194,7 @@ export default function AdminNavigation({ permissions, platformName, securityAle
         <SidebarIcon name={item.icon} />
         {item.label}
         {pageBadge(item)}
+        <MenuLinkPending />
       </Link>
     );
   }

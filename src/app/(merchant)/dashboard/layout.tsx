@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { connection } from "next/server";
 import LoadingScreen from "@/components/ui/loading-screen";
+import RouteSkeleton from "@/components/ui/route-skeleton";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
 import DashboardAccountMenu from "./account-menu";
 import DashboardSidebar from "./dashboard-sidebar";
@@ -102,7 +103,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           <Suspense fallback={null}><StaffInviteNotice supabase={supabase} /></Suspense>
           {wantsOrderNotice(permissions, "new_order", null) && <OrderPushPrompt key={`push:${store.id}`} storeId={store.id} />}
           {membership?.role === "owner" && <PlatformFeedbackPrompt key={`feedback:${store.id}`} storeId={store.id} />}
-          <Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>
+          <Suspense fallback={<RouteSkeleton />}>{children}</Suspense></div>
       </div>
       <PwaSetup />
     </div>

@@ -41,7 +41,14 @@ export default async function AdminPlanPayments({ searchParams }: { searchParams
   await requirePlatformPermission(supabase, "billing.view");
   const canManage = hasPermission(await myPlatformPermissions(supabase), "billing.manage");
   // Plan names and prices come from the catalog (service_plans); unknown codes show as-is.
-  const { plans } = await loadServicePlans(supabase);
+  const plansRequest = loadServicePlans(supabase);
+  // Reconciliation: open items and the latest decisions (admin RLS on plan_payment_reviews).
+  const reconciliationRequest = Promise.all([
+    supabase.rpc("admin_plan_review_queue"),
+    supabase.from("plan_payment_reviews").select("id, payment_id, sepay_transaction_id, vnpay_transaction_no, action, refunded_amount_vnd, note, resolved_by, resolved_at")
+      .order("resolved_at", { ascending: false }).limit(15),
+  ]);
+  const { plans } = await plansRequest;
   const planName = (code: string) => planByCode(plans, code)?.name ?? code;
 
   const search = typeof query.q === "string" ? query.q.trim().replace(/[^a-z0-9-]/gi, "").slice(0, 120) : "";
@@ -81,12 +88,7 @@ export default async function AdminPlanPayments({ searchParams }: { searchParams
     : { data: [] };
   const names = new Map(profiles?.map((profile) => [profile.id, profile.display_name]));
 
-  // Reconciliation: open items and the latest decisions (admin RLS on plan_payment_reviews).
-  const [queueResult, decisionsResult] = await Promise.all([
-    supabase.rpc("admin_plan_review_queue"),
-    supabase.from("plan_payment_reviews").select("id, payment_id, sepay_transaction_id, vnpay_transaction_no, action, refunded_amount_vnd, note, resolved_by, resolved_at")
-      .order("resolved_at", { ascending: false }).limit(15),
-  ]);
+  const [queueResult, decisionsResult] = await reconciliationRequest;
   const reviewItems = (queueResult.data ?? []) as ReviewItem[];
   const decisionRows = (decisionsResult.data ?? []) as { id: string; payment_id: string | null; sepay_transaction_id: string | null; vnpay_transaction_no: string | null; action: ReviewDecision["action"]; refunded_amount_vnd: number | null; note: string; resolved_by: string; resolved_at: string }[];
   const decisionPaymentIds = decisionRows.flatMap((row) => row.payment_id ? [row.payment_id] : []);

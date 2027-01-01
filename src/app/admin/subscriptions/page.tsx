@@ -20,8 +20,7 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
   const [supabase, query] = await Promise.all([createClient(), searchParams]);
   await requirePlatformPermission(supabase, "billing.view");
   // Plan names and prices come from the catalog (service_plans); unknown codes show as-is.
-  const { plans } = await loadServicePlans(supabase);
-  const planName = (code: string) => planByCode(plans, code)?.name ?? code;
+  const plansRequest = loadServicePlans(supabase);
   const search = typeof query.q === "string" ? query.q.trim().replace(/[^\p{L}\p{N}\s.-]/gu, "").slice(0, 60) : "";
   const page = typeof query.page === "string" && /^[1-9]\d{0,5}$/.test(query.page) ? Number(query.page) : 1;
   const start = (page - 1) * pageSize;
@@ -32,6 +31,8 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
   // No owner matches → an id that cannot exist, so the list is empty instead of unfiltered.
   if (expiring) request = request.in("billing_owner_id", expiringOwners?.size ? [...expiringOwners] : ["00000000-0000-0000-0000-000000000000"]);
   const stores = expiring && expiringOwners === null ? { data: null, error: new Error("expiring"), count: null } : await request;
+  const { plans } = await plansRequest;
+  const planName = (code: string) => planByCode(plans, code)?.name ?? code;
   // One query for every owner on this page (not one per store); the first row per owner is the latest plan.
   const ownerIds = [...new Set((stores.data ?? []).flatMap((store) => store.billing_owner_id ? [store.billing_owner_id] : []))];
   const payments = ownerIds.length ? await supabase.from("merchant_plan_payments").select("user_id, plan, paid_at, valid_until").in("user_id", ownerIds).eq("status", "approved").order("valid_until", { ascending: false }).order("plan", { ascending: false }).order("id") : null;

@@ -7,7 +7,8 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import AdminHeader from "./admin-header";
 import AdminNavigation from "./admin-navigation";
-import LoadingScreen from "@/components/ui/loading-screen";
+import RouteSkeleton from "@/components/ui/route-skeleton";
+import MonitoringReaderShell from "./monitoring/reader-shell";
 import AdminChatNotificationsProvider from "./admin-chat-notifications";
 import "./admin-navigation.css";
 import { defaultPlatformSettings, getPlatformSettings } from "@/lib/platform-settings";
@@ -31,12 +32,14 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const branding = settings ?? defaultPlatformSettings;
   const isAdmin = permissions.includes(fullAccess);
   if (!permissions.length) {
-    const { data: access } = await supabase.rpc("platform_account_access");
+    // An account with only a monitoring read grant opens the monitoring pages in a small frame of their own.
+    const [{ data: access }, { data: monitoringReader }] = await Promise.all([supabase.rpc("platform_account_access"), supabase.rpc("monitor_can_read")]);
     const inactive = access === "admin_inactive";
     const supportHref = branding.contact_email ? `mailto:${branding.contact_email}`
       : branding.support_phone ? `tel:${branding.support_phone}` : inactive ? undefined : "/dashboard/tickets";
-    return <AccessDenied brand={branding.platform_name} account={authData.claims.email || "Tài khoản"}
+    const denied = <AccessDenied brand={branding.platform_name} account={authData.claims.email || "Tài khoản"}
       inactive={inactive} supportHref={supportHref} />;
+    return monitoringReader === true ? <MonitoringReaderShell denied={denied}>{children}</MonitoringReaderShell> : denied;
   }
 
   const canSecurity = isAdmin || permissions.includes("system.manage");
@@ -59,7 +62,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <AdminNavigation permissions={permissions} platformName={branding.platform_name} securityAlerts={newAlerts} />
         <div className="admin-workspace">
           <AdminHeader storeError={Boolean(storeResult.error)} permissions={permissions} roleName={roleName} userId={authData.claims.sub} name={displayName || email || "Tài khoản"} avatarUrl={accountAvatarUrl(profile?.avatar_path, userMetadata)} hasUploadedAvatar={!!profile?.avatar_path} stores={storeResult.data ?? []} />
-          <div className="admin-page-content"><SessionTimeout /><Suspense fallback={<LoadingScreen contained />}>{children}</Suspense></div>
+          <div className="admin-page-content"><SessionTimeout /><Suspense fallback={<RouteSkeleton />}>{children}</Suspense></div>
         </div>
       </div>
     </AdminChatNotificationsProvider>

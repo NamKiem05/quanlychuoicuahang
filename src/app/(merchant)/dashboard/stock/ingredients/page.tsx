@@ -30,7 +30,12 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
   const page = Math.max(1, Math.min(10_000, Number.parseInt(String(query.page ?? "1"), 10) || 1));
   const notice = stockMessages[query.message ?? ""];
   // Stock of one warehouse (?warehouse=), only among the store's own; the database checks it again.
-  const warehouses = await loadWarehouses(supabase, store.id);
+  const loadList = (warehouseId: string | null) => supabase.rpc("inventory_ingredients_list", {
+    p_store: store.id, p_search: search, p_category: category, p_filter: filter, p_limit: pageSize, p_offset: (page - 1) * pageSize,
+    p_warehouse: warehouseId,
+  });
+  // Without a warehouse in the address the list does not wait for the warehouses.
+  const [warehouses, wholeStore] = await Promise.all([loadWarehouses(supabase, store.id), query.warehouse ? null : loadList(null)]);
   const warehouse = warehouses.rows.find((row) => row.id === query.warehouse) ?? null;
   const href = (changes: Record<string, string | number>) => {
     const values = { q: search, category, filter, warehouse: warehouse?.id ?? "", page, ...changes };
@@ -56,10 +61,7 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
       }} />
     </StockDialog>
   </>} description="Danh sách nguyên liệu, đơn vị quy đổi và tồn kho hiện tại. Tồn kho chỉ thay đổi qua phiếu nhập, phiếu xuất và kiểm kê." />;
-  const { data, error } = await supabase.rpc("inventory_ingredients_list", {
-    p_store: store.id, p_search: search, p_category: category, p_filter: filter, p_limit: pageSize, p_offset: (page - 1) * pageSize,
-    p_warehouse: warehouse?.id ?? null,
-  });
+  const { data, error } = wholeStore ?? await loadList(warehouse?.id ?? null);
   if (error || !data) return <StockError header={header([])} text={stockErrorText[stockFailure(error)]} />;
   const list = data as List;
   const images = await signedImages(supabase, ingredientImageBucket, list.rows.map((row) => row.image_path));

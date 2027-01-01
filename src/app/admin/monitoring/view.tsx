@@ -25,10 +25,11 @@ const periods = [1, 6, 24, 168, 720];
 export async function MonitorPage({ section, filters }: { section: Section; filters: Filters }) {
   await connection();
   const client = await createClient();
+  const overviewAdmin = section === 'overview' ? client.rpc('is_platform_admin').then(({ data }) => data === true) : null;
   await monitoringReader(client);
   // Business data, audit logs and alert settings: full platform admins only.
   if (['security', 'platform', 'alerts'].includes(section)) await requirePlatformAdminAccess(client);
-  if (section === 'overview' && (await client.rpc('is_platform_admin')).data !== true) redirect('/admin/monitoring/api');
+  if (overviewAdmin && !await overviewAdmin) redirect('/admin/monitoring/api');
 
   const hours = periods.includes(Number(filters.hours)) ? Number(filters.hours) : 24;
   const q = typeof filters.q === 'string' ? filters.q.trim().slice(0, 100) : '';

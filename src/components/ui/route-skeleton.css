@@ -1,0 +1,30 @@
+/* Loading frame of a management page (route-skeleton.tsx). The title shows at once; the grey bars fade in
+   a moment later, so a page that is ready quickly does not flash. */
+.rs .rs-title { margin: 0; color: var(--ui-heading); font-size: var(--ui-h1); font-weight: var(--ui-weight-bold); letter-spacing: -.02em; line-height: 1.3; }
+.rs-bar { display: block; height: 14px; border-radius: 4px; background: #e6ebf2; opacity: 0; animation: rs-appear .2s ease .12s forwards, rs-breathe 1.6s ease-in-out .4s infinite; }
+.rs .rs-title-bar { width: min(260px, 70%); height: 28px; margin: 4px 0; }
+.rs .rs-meta { width: min(420px, 90%); margin-top: 10px; }
+.rs .rs-short { width: 45%; }
+.rs .rs-figure { width: 60%; height: 26px; }
+.rs .rs-input { height: 40px; margin-top: 8px; }
+.rs .rs-photo { height: 120px; margin-bottom: 12px; }
+.rs-tabs { display: flex; gap: var(--ui-space-5); height: 40px; align-items: center; border-bottom: 1px solid var(--ui-border); }
+.rs-tabs .rs-bar { width: 96px; }
+.rs-rows { display: grid; gap: 26px; align-content: start; }
+.rs-rows .rs-bar:first-child { width: 30%; }
+.rs-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-5); }
+.rs-grid { display: grid; gap: var(--ui-space-4); }
+.rs-grid[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rs-grid[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rs-dishes { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.rs-dishes .ui-card { display: grid; gap: 8px; }
+/* The order panel of "Gọi món" takes the right edge (take-order.css): keep its place free. */
+@media (min-width: 1081px) { .rs[data-skeleton="menu"] { max-width: calc(100% - clamp(340px, 27vw, 460px)); } }
+@media (max-width: 760px) { .rs-form, .rs-grid[data-columns] { grid-template-columns: minmax(0, 1fr); } }
+@keyframes rs-appear { to { opacity: 1; } }
+@keyframes rs-breathe { 50% { background: #f0f3f8; } }
+@media (prefers-reduced-motion: reduce) { .rs-bar { opacity: 1; animation: none; } }
+
+/* A menu link whose page has not answered yet (menu-link-pending.tsx): a small spinner at the end of the row. */
+.link-pending { flex: none; width: 14px; height: 14px; margin-left: auto; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; opacity: 0; animation: rs-appear .1s linear .1s forwards, link-pending-turn .7s linear infinite; }
+@keyframes link-pending-turn { to { transform: rotate(360deg); } }

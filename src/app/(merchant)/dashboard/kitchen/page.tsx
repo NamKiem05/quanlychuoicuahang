@@ -39,10 +39,8 @@ const time = (value: string) => new Date(value).toLocaleTimeString("vi-VN", { ti
 export default async function KitchenPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
   const [{ supabase, store, permissions }, query] = await Promise.all([requireDashboardPage("/dashboard/kitchen"), searchParams]);
   if (!store) redirect("/dashboard");
-  const mode = await getStoreMode(store.id);
-  if (mode !== "food") redirectToDashboardHome(permissions, "/dashboard/kitchen");
-
-  const [ticketsResult, upcomingResult, dishesResult, categoriesResult] = await Promise.all([
+  const [mode, ticketsResult, upcomingResult, dishesResult, categoriesResult] = await Promise.all([
+    getStoreMode(store.id),
     supabase.from("orders")
       .select("id, public_code, status, fulfillment, customer_name, customer_note, created_at, table_name_snapshot, estimated_ready_at, cancellation_request_status")
       .eq("store_id", store.id).in("status", ["confirmed", "preparing"])
@@ -53,6 +51,7 @@ export default async function KitchenPage({ searchParams }: { searchParams: Prom
     supabase.from("products").select("id, name, category_id, image_url, price_vnd, sold_out_until").eq("store_id", store.id).eq("status", "active").order("name").limit(500),
     supabase.from("categories").select("id, name").eq("store_id", store.id),
   ]);
+  if (mode !== "food") redirectToDashboardHome(permissions, "/dashboard/kitchen");
   const tickets = (ticketsResult.data ?? []) as Ticket[];
   const itemsResult = tickets.length
     ? await supabase.from("order_items").select("id, order_id, product_name_snapshot, quantity")
