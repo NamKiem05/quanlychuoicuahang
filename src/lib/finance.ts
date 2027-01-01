@@ -56,13 +56,13 @@ export function vietnamDay(at: Date) {
   return new Date(at.getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
 }
 
-function addDays(day: string, days: number) {
+export function addDays(day: string, days: number) {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
 
-function isRealDay(value: unknown): value is string {
+export function isRealDay(value: unknown): value is string {
   if (typeof value !== "string" || !dayPattern.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;

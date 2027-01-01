@@ -8,6 +8,7 @@ export const changeGroups = {
   staff: "Nhân viên",
   promotions: "Mã khuyến mãi",
   plans: "Gói dịch vụ",
+  finance: "Chi phí nền tảng",
   platform: "Cấu hình hệ thống",
 } as const;
 export type ChangeGroup = keyof typeof changeGroups;
@@ -23,6 +24,8 @@ export const tableLabels: Record<string, string> = {
   store_promotions: "Mã khuyến mãi",
   service_plans: "Gói dịch vụ",
   merchant_plan_payments: "Thanh toán gói",
+  platform_expenses: "Khoản chi nền tảng",
+  platform_recurring_expenses: "Khoản chi hằng tháng",
   platform_general_settings: "Cấu hình chung",
   platform_email_settings: "Cấu hình email",
   platform_payment_settings: "Cấu hình thanh toán",
@@ -66,6 +69,9 @@ const columnLabels: Record<string, string> = {
   sales_since: "Tự trừ kho theo đơn từ",
   // Warehouses and transfers (202612240003).
   transferred_on: "Ngày điều chuyển",
+  // Platform expenses (202701010004).
+  receipt_path: "Hóa đơn", voided_at: "Hủy lúc", voided_by: "Người hủy", void_reason: "Lý do hủy", recurring_id: "Khoản lặp", recurring_month: "Ghi cho tháng",
+  day_of_month: "Ngày trong tháng", first_month: "Lặp từ tháng", stopped_at: "Ngừng lặp lúc",
 };
 export const columnLabel = (column: string) => columnLabels[column] ?? column;
 

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import MoneyInput from "@/components/finance/money-input";
 import PhotoTile from "@/components/ui/photo-tile";
 import { createClient } from "@/lib/supabase/client";
-import { expenseCategories, financeReceiptBucket, formatMoneyInput, receiptTypes } from "@/lib/finance";
+import { expenseCategories, financeReceiptBucket, receiptTypes } from "@/lib/finance";
 import { formatBytes, maxInputBytes, maxUploadBytes, prepareImageUpload } from "@/lib/image-compress";
 import { submitKeepingValues } from "@/lib/submit-keeping-values";
 import { saveExpense, type ExpenseFormState } from "./actions";
@@ -13,24 +14,6 @@ export type ExpenseInitial = {
   id: string | null; title: string; amount: number | null; category: string; spentOn: string; note: string;
   receiptPath: string | null; receiptUrl: string | null;
 };
-
-/** Money field: shows "1.250.000" while typing, sends the digits. onValueChange reports the amount as it is typed. */
-export function MoneyInput({ name, defaultValue, label, required, id, onValueChange }: {
-  name: string; defaultValue: number | null; label?: string; required?: boolean; id?: string; onValueChange?: (value: number) => void;
-}) {
-  const [text, setText] = useState(formatMoneyInput(defaultValue));
-  return (
-    <span className="ui-group" data-align="end">
-      <input id={id} name={name} inputMode="numeric" autoComplete="off" required={required} aria-label={label} value={text} placeholder="0"
-        onChange={(event) => {
-          const digits = event.target.value.replace(/\D/g, "").slice(0, 12);
-          setText(digits ? Number(digits).toLocaleString("vi-VN") : "");
-          onValueChange?.(digits ? Number(digits) : 0);
-        }} />
-      <span aria-hidden="true">đ</span>
-    </span>
-  );
-}
 
 const isPdf = (path: string | null | undefined) => Boolean(path && /\.pdf$/i.test(path));
 

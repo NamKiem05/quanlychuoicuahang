@@ -6,7 +6,7 @@ import { commonUnits, formatQuantity, ingredientImageBucket, ingredientImageType
 import { maxInputBytes, prepareImageUpload } from "@/lib/image-compress";
 import PhotoTile from "@/components/ui/photo-tile";
 import { submitKeepingValues } from "@/lib/submit-keeping-values";
-import { MoneyInput } from "../../finance/expenses/expense-form";
+import MoneyInput from "@/components/finance/money-input";
 import { useStockDialog } from "../stock-dialog";
 import { saveIngredient, type IngredientFormState } from "./actions";
 

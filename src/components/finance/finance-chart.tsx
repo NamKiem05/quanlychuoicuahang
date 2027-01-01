@@ -119,7 +119,7 @@ export default function FinanceChart({ points, bucket }: { points: ChartPoint[];
               <text x={margin.left - 8} y={y(tick)} dy="0.32em" textAnchor="end">{compact(tick)}</text>
             </g>
           ))}
-          {points.map((point, index) => index % labelEvery === 0 || index === points.length - 1 ? (
+          {points.map((point, index) => index === points.length - 1 || (index % labelEvery === 0 && points.length - 1 - index >= labelEvery) ? (
             <text key={point.date} className="fi-axis-x" x={x(index)} y={height - 8} textAnchor="middle">{dateLabel(point.date, bucket)}</text>
           ) : null)}
           {shown && active !== null && <line className="fi-crosshair" x1={x(active)} x2={x(active)} y1={margin.top} y2={margin.top + plotHeight} />}

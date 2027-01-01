@@ -7,7 +7,7 @@ import { clientIp } from "@/lib/security/events";
 type SessionClient = Awaited<ReturnType<typeof createClient>>;
 
 export type AdminActivityTarget = {
-  type: "store" | "account" | "plan" | "payment" | "review" | "invoice" | "content" | "setting" | "theme" | "domain" | "shipping" | "category" | "legal" | "backup" | "session" | "alert" | "monitoring" | "notification" | "staff";
+  type: "store" | "account" | "plan" | "payment" | "review" | "invoice" | "content" | "setting" | "theme" | "domain" | "shipping" | "category" | "legal" | "backup" | "session" | "alert" | "monitoring" | "notification" | "staff" | "expense";
   id?: string | null;
   label?: string | null;
   storeId?: string | null;
