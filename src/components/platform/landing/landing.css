@@ -539,11 +539,12 @@
   #platform-home .ld-questions details[open]::details-content { block-size: auto; }
 }
 
+#platform-home .ld-pad-status { display: none; }
 /* The tablet of the features. Its body and every screen are the same box (62em wide) with the same turn, one over the other.
    Beside the words on computers, under them on narrow pages, where the title scrolls past before the tablet is held. */
 @media (min-width: 350px) and (min-height: 600px) and (scripting: enabled) {
   #platform-home .ld-features { padding-block: 0; }
-  #platform-home .ld-chapters { --lead: 0px; --lean: -9deg; height: calc(430svh + var(--lead)); padding-top: var(--lead); }
+  #platform-home .ld-chapters { --round: 2.7em; --lead: 0px; --lean: -9deg; height: calc(430svh + var(--lead)); padding-top: var(--lead); }
   #platform-home .ld-chapters > .ld-turn-marks { top: var(--lead); grid-template-rows: 30.8% 19.2% 19.2% 1fr; }
   #platform-home .ld-chapters-pin { position: sticky; top: var(--gd-header-height); display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.55fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(40px, calc(4.6 * var(--u)), 84px); height: calc(100svh - var(--gd-header-height)); }
   #platform-home .ld-chapters article { display: contents; }
@@ -553,22 +554,35 @@
   #platform-home .ld-chapter-copy p { margin-top: 10px; }
   #platform-home .ld-chapter-copy[data-at="false"] { opacity: 0; }
   #platform-home .ld-chapters .ld-relay-steps { grid-area: 4 / 1; display: flex; }
-  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-area: 1 / 2 / -1 / 2; display: block; place-self: center; width: min(100%, calc((100svh - var(--gd-header-height) - 64px) * 1.45)); container-type: inline-size; perspective: 1900px; }
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-area: 1 / 2 / -1 / 2; display: block; place-self: center; width: min(100%, calc((100svh - var(--gd-header-height) - 64px) * 1.41)); container-type: inline-size; perspective: 1900px; }
   #platform-home .ld-chapter-screen { visibility: hidden; }
   #platform-home .ld-chapter-screen[data-active="true"] { visibility: visible; }
-  #platform-home .ld-turner { position: relative; height: calc(100cqw / 1.45); font-size: calc(100cqw / 62); transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg + var(--lean))); }
+  #platform-home .ld-turner { position: relative; height: calc(100cqw / 1.41); font-size: calc(100cqw / 62); transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg + var(--lean))); }
   #platform-home .ld-chapter-body > .ld-turner { transform-style: preserve-3d; }
-  #platform-home .ld-chapter-body > .ld-turner > * { position: absolute; inset: 0; border-radius: 2.2em; background: #b9b7b3; }
-  #platform-home .ld-chapter-body i:nth-of-type(1) { background: #8f8d8a; transform: translateZ(-.5em); }
-  #platform-home .ld-chapter-body i:nth-of-type(2) { transform: translateZ(-.18em); }
-  #platform-home .ld-chapter-body i:nth-of-type(3) { transform: translateZ(.14em); }
-  #platform-home .ld-chapter-body i:nth-of-type(4) { background: #8f8d8a; transform: translateZ(.46em); }
-  #platform-home .ld-chapter-body .ld-turner > div { display: grid; place-items: center; background: linear-gradient(140deg, #3c4a66, #1b263c 55%, #141d30); box-shadow: 0 0 0 .2em #8f8d8a inset; color: #a9bbdb; transform: rotateY(180deg) translateZ(.58em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  #platform-home .ld-chapter-body > .ld-turner > * { position: absolute; inset: 0; border-radius: var(--round); }
+  #platform-home .ld-chapter-body i { background: #a5a29d; transform: translateZ(calc(var(--z) * .24em)); }
+  #platform-home .ld-chapter-body i:nth-of-type(1) { background: #6b6967; box-shadow: 0 2.6em 4.6em #01040dcc; }
+  #platform-home .ld-chapter-body i:nth-of-type(6) { background: #dedbd6; }
+  /* Volume keys on the upper edge, the power key on the side. */
+  #platform-home .ld-chapter-body [data-keys]::before,   #platform-home .ld-chapter-body [data-keys]::after { content: ""; position: absolute; border-radius: .1em; }
+  #platform-home .ld-chapter-body [data-keys]::before { left: 5em; top: -.2em; width: 8.4em; height: .24em; background: linear-gradient(#bbb8b3, #bbb8b3) 0 0 / 3.9em 100% no-repeat, linear-gradient(#bbb8b3, #bbb8b3) 100% 0 / 3.9em 100% no-repeat; }
+  #platform-home .ld-chapter-body [data-keys]::after { left: -.2em; top: 4.6em; width: .24em; height: 4.2em; background: #bbb8b3; }
+  #platform-home .ld-chapter-body b { border-radius: 0; background: linear-gradient(90deg, #6b6967, #a5a29d 45%, #dedbd6); }
+  #platform-home .ld-chapter-body b:nth-of-type(1) { inset: var(--round) auto var(--round) -.65em; width: 1.3em; height: auto; transform: rotateY(-90deg); }
+  #platform-home .ld-chapter-body b:nth-of-type(2) { inset: var(--round) -.65em var(--round) auto; width: 1.3em; height: auto; transform: rotateY(90deg) scaleX(-1); }
+  #platform-home .ld-chapter-body b:nth-of-type(n+3) { inset: -.65em var(--round) auto; height: 1.3em; background: linear-gradient(#6b6967, #a5a29d 45%, #dedbd6); transform: rotateX(90deg); }
+  #platform-home .ld-chapter-body b:nth-of-type(4) { inset: auto var(--round) -.65em; transform: rotateX(-90deg) scaleY(-1); }
+  #platform-home .ld-chapter-body .ld-turner > div { display: grid; place-items: center; background: linear-gradient(140deg, #3c4a66, #1b263c 55%, #141d30); box-shadow: 0 0 0 .2em #8f8d8a inset; color: #a9bbdb; transform: rotateY(180deg) translateZ(.66em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
   #platform-home .ld-chapter-body svg { width: 6em; height: 6em; }
   #platform-home .ld-chapter-body .ld-turner > div::before { content: ""; position: absolute; left: 2em; top: 2em; width: 5em; height: 5em; border-radius: 1.5em; background: radial-gradient(circle at 50% 50%, #05070c 1.5em, #0000 1.55em), #33415e; }
-  #platform-home .ld-chapter-screen > .ld-turner { padding: 1.25em; border-radius: 2.2em; background: #050608; box-shadow: 0 0 0 .2em #c9c7c3 inset; transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg + var(--lean))) translateZ(.56em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  #platform-home .ld-chapter-screen > .ld-turner { padding: 1.65em; border: .22em solid #0000; border-radius: var(--round); background: linear-gradient(#050608, #050608) padding-box, linear-gradient(115deg, #f3f1ed, #8d8a86 50%, #cfccc7) border-box; transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg + var(--lean))) translateZ(.66em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  /* The camera in the middle of the upper border, and the line to swipe at the foot of the glass. */
+  #platform-home .ld-chapter-screen > .ld-turner::before { content: ""; position: absolute; left: 50%; top: .55em; width: .62em; height: .62em; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #6f8fd0 0 10%, #18233f 32%, #0c111d 70%); translate: -50% 0; }
+  #platform-home .ld-chapter-screen > .ld-turner::after { content: ""; position: absolute; z-index: 2; left: 50%; bottom: 2.15em; width: 15em; height: .3em; border-radius: 1em; background: #0b0d12; translate: -50% 0; pointer-events: none; }
   /* Every screen fills the glass; what framed it on its own page goes. */
   #platform-home .ld-turner > * { height: 100%; }
+  #platform-home .ld-turner > .ld-pad-status { position: absolute; z-index: 2; inset: 1.65em 1.65em auto; display: flex; align-items: center; justify-content: space-between; height: 2.1em; padding: .3em 1.5em 0; color: #10213a; font-size: 1em; line-height: 1; pointer-events: none; }
+  #platform-home .ld-pad-status svg { width: 4.4em; height: auto; }
   #platform-home .ld-turner :is(.ld-stock, .ld-books, .ld-menu-demo) { display: block; padding: 0; font-size: 1em; perspective: none; }
   #platform-home .ld-turner .ld-pad { height: 100%; margin: 0; padding: 0; border-radius: 1.1em; background: none; box-shadow: none; transform: none; }
   #platform-home .ld-turner .ld-pad::before { content: none; }
@@ -577,22 +591,29 @@
   #platform-home .ld-turner .mk-history-set { height: 100%; transform: none; }
   #platform-home .ld-turner .mk-history-frame { height: 100%; margin: 0; padding: 0; background: none; box-shadow: none; }
   #platform-home .ld-turner .mk-history-frame::after, #platform-home .ld-turner .mk-stand { display: none; }
-  #platform-home .ld-turner .mk-history-frame > .mk-app { height: 100%; border-radius: 1.5em; }
-  #platform-home .ld-turner .mk-table--history .mk-tr { height: 3.65em; }
+  #platform-home .ld-turner .mk-history-frame > .mk-app { height: 100%; border-radius: 1.3em; }
+  #platform-home .ld-turner .mk-table--history .mk-tr { height: 3.55em; }
   /* The guest's phone stands in front of the tablet once it has turned. */
-  #platform-home .ld-turner .ld-switches.mk-pane { grid-template-rows: auto repeat(4, minmax(0, 1fr)); padding: 1.7em 23.5em 1em 2em; }
+  #platform-home .ld-turner .ld-switches.mk-pane { grid-template-rows: auto repeat(4, minmax(0, 1fr)); padding: 3em 23.5em 1.5em 2em; }
   #platform-home .ld-turner .ld-guest-case { position: absolute; right: -1.6em; bottom: -1.9em; width: 21em; margin: 0; }
   #platform-home .ld-chapters:not([data-step="1"]) .ld-guest-case { opacity: 0; }
-  #platform-home .ld-turner .ld-shelf { grid-template-rows: auto minmax(0, 1fr); padding: 1.7em 1.8em 7em; }
+  #platform-home .ld-turner .ld-shelf { grid-template-rows: auto minmax(0, 1fr); padding: 3em 1.8em 7.4em; }
   #platform-home .ld-turner .ld-shelf li { display: flex; flex-direction: column; }
   #platform-home .ld-turner .ld-shelf li > .mk-art { flex: 1 1 0; height: auto; min-height: 0; }
-  #platform-home .ld-turner .ld-stock-news { bottom: .9em; }
-  #platform-home .ld-turner .ld-profit { grid-template-rows: auto minmax(0, 1fr) auto; }
+  #platform-home .ld-turner .ld-stock-news { bottom: 2.1em; }
+  #platform-home .ld-turner .ld-profit { grid-template-rows: auto minmax(0, 1fr) auto; padding-block: 3em 1.5em; }
   #platform-home .ld-turner .ld-lines { grid-template-rows: auto minmax(0, 1fr); }
   #platform-home .ld-turner .ld-plot { height: auto; }
 }
 /* Another container name: the phone layout of the order list (mock.css) is not for a tablet lying down. */
-@media (min-width: 641px) and (min-height: 600px) and (scripting: enabled) { #platform-home .ld-turner .mk-history { container-name: tablet; } }
+@media (min-width: 641px) and (min-height: 600px) and (scripting: enabled) {
+  #platform-home .ld-turner .mk-history { container-name: tablet; }
+  #platform-home .ld-turner .mk-history-frame > .mk-app { font-size: calc(100cqw / 85); }
+  /* The bar with the clock lies on the colours of the app, as on a real tablet. */
+  #platform-home .ld-chapter-screen:has(.mk-history) .ld-pad-status b { color: #fff; }
+  #platform-home .ld-turner .mk-side { padding-top: 3.7em; }
+  #platform-home .ld-turner .mk-topbar { padding-block: 2.9em .6em; }
+}
 @media (min-width: 350px) and (min-height: 600px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   #platform-home .ld-turner { transition: transform var(--turning); }
   #platform-home .ld-chapter-copy { transition: opacity .6s ease .45s, translate .9s var(--gd-ease) .45s; }
@@ -791,14 +812,16 @@
   #platform-home .ld-chapter-copy h3 { font-size: 1.35rem; }
   #platform-home .ld-chapter-copy p { max-width: 62ch; margin-top: 4px; font-size: 1rem; line-height: 1.5; }
   #platform-home .ld-chapters .ld-relay-steps { grid-area: 2 / 1; margin-block: 10px 16px; }
-  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-area: 3 / 1; place-self: center; width: min(100%, calc((100svh - var(--gd-header-height) - 210px) * 1.45)); }
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-area: 3 / 1; place-self: center; width: min(100%, calc((100svh - var(--gd-header-height) - 210px) * 1.41)); }
 }
 /* On a phone the tablet stands upright in all the room there is, and its screens are laid out for a thumb. */
 @media (min-width: 350px) and (max-width: 640px) and (min-height: 600px) and (scripting: enabled) {
   #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { place-self: stretch; width: auto; perspective: 1400px; }
+  #platform-home .ld-chapters { --round: 26px; }
   #platform-home .ld-turner { height: 100%; font-size: 13px; }
-  #platform-home .ld-chapter-body > .ld-turner > *, #platform-home .ld-chapter-screen > .ld-turner { border-radius: 26px; }
-  #platform-home .ld-chapter-screen > .ld-turner { padding: 9px; }
+  #platform-home .ld-chapter-screen > .ld-turner { padding: 9px; border-width: 2px; }
+  #platform-home .ld-chapter-screen > .ld-turner::before { top: 2px; width: 5px; height: 5px; }
+  #platform-home .ld-chapter-screen > .ld-turner::after, #platform-home .ld-turner > .ld-pad-status { display: none; }
   #platform-home .ld-turner .ld-pad, #platform-home .ld-turner .ld-pad > .mk-pane, #platform-home .ld-turner .mk-history-frame > .mk-app { border-radius: 18px; }
   #platform-home .ld-turner .mk-history-frame { width: 100%; max-width: none; }
   #platform-home .ld-turner .mk-history-frame > .mk-app { font-size: min(calc(100cqw / 27.5), 14px); }
