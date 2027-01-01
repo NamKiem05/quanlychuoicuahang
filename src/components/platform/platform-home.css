@@ -37,6 +37,10 @@ html:has(#platform-home) { scroll-behavior: smooth; scroll-padding-top: 76px; ba
 #platform-home [id] { scroll-margin-top: 88px; }
 #platform-home svg { flex: none; vertical-align: middle; }
 #platform-home :is(h1, h2) { font-weight: 780; font-stretch: 112%; letter-spacing: -.034em; line-height: 1.1; text-wrap: balance; }
+/* The key words of a heading, from ice blue to the blue of the logo. The padding keeps Vietnamese marks inside the coloured area. */
+#platform-home .ld-accent { padding-block: .16em; color: #6fc0ff; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@supports (background-clip: text) { #platform-home .ld-accent { background: linear-gradient(100deg, #c3e9ff, #3f9dff) text; color: transparent; } }
+@media (forced-colors: active) { #platform-home .ld-accent { background: none; color: CanvasText; } }
 #platform-home h2 { font-size: clamp(2rem, calc(4.1 * var(--u)), 4rem); }
 #platform-home p { text-wrap: pretty; }
 #platform-home h3 { font-size: 1.25rem; font-weight: 700; line-height: 1.3; letter-spacing: -.015em; }

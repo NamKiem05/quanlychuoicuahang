@@ -14,7 +14,7 @@ export default function LandingHero({ signupLabel }: { signupLabel: string }) {
     <div className="ld-stage">
       <div className="landing-container ld-hero-grid">
         <div className="ld-hero-copy">
-          <h1 id="ld-hero-title">Cả quán của bạn, gọn trong một màn hình.</h1>
+          <h1 id="ld-hero-title">Cả quán của bạn, gọn trong <span className="ld-accent">một màn hình.</span></h1>
           <p>Nhận đơn, báo bếp, giữ kho và tính lãi cho quán ăn, quán cà phê.</p>
           <div className="gd-actions">
             <Link id="bat-dau" className="gd-button gd-button--primary" href={signupHref}>{signupLabel}<Icon name="arrow" size={18} /></Link>

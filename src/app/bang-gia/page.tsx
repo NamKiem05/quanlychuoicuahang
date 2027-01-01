@@ -62,7 +62,7 @@ export default async function PricingPage() {
       <section className="gd-pricing-section gd-page-pricing">
         <div className="landing-container">
           <div className="gd-heading gd-pricing-heading">
-            <h1>Bảng giá GrowDesk</h1>
+            <h1>Bảng giá <span className="ld-accent">GrowDesk</span></h1>
             <p>{error ? "Mức giá tham khảo. Xem giá và quyền lợi hiện hành ở bước chọn gói." : "Trả theo kỳ, đổi gói khi quán cần."}</p>
           </div>
           {cards.length ? <LandingPlans cards={cards} />

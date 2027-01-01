@@ -87,7 +87,7 @@ export default function Solution() {
   const at = [0, 1, 1, 2][phase];
   return <section id="giai-phap" className="ld-solution" ref={root} aria-labelledby="ld-solution-title">
     <div className="landing-container">
-      <h2 id="ld-solution-title" data-lines>Mỗi người một màn hình, chung một đơn.</h2>
+      <h2 id="ld-solution-title" data-lines>Mỗi người một màn hình, <span className="ld-accent">chung một đơn.</span></h2>
       <ol className="ld-roles">{roles.map(({ name, text, screen }, index) => <li key={name} data-reveal data-at={index === at} data-passed={index <= at}>
         <div className="ld-role-screen ld-metal" aria-hidden="true"><div><div className="mk-pane">{screen(phase)}</div></div></div>
         <div className="ld-role"><h3>{name}</h3><p>{text}</p></div>

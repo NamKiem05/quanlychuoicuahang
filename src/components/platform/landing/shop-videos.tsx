@@ -55,7 +55,7 @@ export default function ShopVideos() {
   return <section className="ld-shops" ref={root} aria-labelledby="ld-shops-title">
     <div className="landing-container">
       <div className="ld-shops-head">
-        <h2 id="ld-shops-title" data-lines>Bếp cứ nấu, đơn đã có chỗ lo.</h2>
+        <h2 id="ld-shops-title" data-lines>Bếp cứ nấu, đơn đã <span className="ld-accent">có chỗ lo.</span></h2>
         <button type="button" onClick={() => setChoice(!still)}><Icon name={still ? "play" : "pause"} size={18} />{still ? "Phát hình động" : "Dừng hình động"}</button>
       </div>
       <ul>{shops.map(({ clip, name, text }) => <li key={clip} data-reveal>

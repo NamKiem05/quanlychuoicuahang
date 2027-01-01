@@ -40,7 +40,7 @@ export default async function FeaturesPage() {
       <section className="gd-page-hero">
         <div className="landing-container gd-page-hero-inner">
           <div>
-            <h1>Tính năng của GrowDesk</h1>
+            <h1>Tính năng của <span className="ld-accent">GrowDesk</span></h1>
             <p>Những việc một quán ăn làm mỗi ngày, từ nhận đơn, báo bếp, thu tiền đến xem lãi lỗ, làm trong một trang quản lý.</p>
             <div className="gd-actions">
               <Link className="gd-button gd-button--primary" href={signupHref}>{signupLabel}<Icon name="arrow" size={17} /></Link>

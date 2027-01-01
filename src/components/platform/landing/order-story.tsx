@@ -48,11 +48,11 @@ export default function OrderStory() {
       <div className="landing-container ld-story-grid">
         <div className="ld-story-copy">
           <div className="ld-story-before">
-            <h2 id="ld-story-title">Khách nhắn khắp nơi, quán chép tay từng đơn.</h2>
+            <h2 id="ld-story-title">Khách nhắn khắp nơi, quán chép tay <span className="ld-accent">từng đơn.</span></h2>
             <Points items={problems} />
           </div>
           <div className="ld-story-after">
-            <h2>Khách tự đặt, đơn tự vào đúng chỗ.</h2>
+            <h2>Khách tự đặt, đơn tự vào <span className="ld-accent">đúng chỗ.</span></h2>
             <Points items={answers} />
           </div>
         </div>

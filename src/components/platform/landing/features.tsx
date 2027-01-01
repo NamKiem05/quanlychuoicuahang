@@ -14,7 +14,7 @@ type Props = { planNote: (feature: PlanFeature) => string | null };
 export default function Features({ planNote }: Props) {
   return <section id="tinh-nang" className="ld-features" aria-labelledby="ld-features-title">
     <div className="landing-container">
-      <h2 id="ld-features-title" data-lines>Từ lúc khách đặt đến lúc bạn biết mình lãi.</h2>
+      <h2 id="ld-features-title" data-lines>Từ lúc khách đặt đến lúc bạn <span className="ld-accent">biết mình lãi.</span></h2>
       <FeatureChapters chapters={[
         { id: "orders", title: "Không sót đơn nào", text: "Đơn online, đơn tại bàn và đơn mang về đều có mã, giờ đặt và trạng thái. Cần tìm lại chỉ mất vài giây.", note: null,
           screen: <div aria-hidden="true"><HistoryScreen /></div> },
@@ -34,7 +34,7 @@ export function DayNumbers({ planNote }: Props) {
   return <section id="doanh-thu" className="ld-day" aria-labelledby="ld-day-title">
     <div className="landing-container ld-day-grid">
       <div className="ld-day-revenue mk-draw">
-        <h2 id="ld-day-title">Đóng cửa là biết hôm nay bán được</h2>
+        <h2 id="ld-day-title">Đóng cửa là biết <span className="ld-accent">hôm nay bán được</span></h2>
         <strong><Money amount={todayRevenue} /></strong>
         <div className="ld-day-bar" aria-hidden="true"><i style={{ width: `${(todayPayments.transfer / todayRevenue) * 100}%` }} /></div>
         <dl>

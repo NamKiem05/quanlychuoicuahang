@@ -88,7 +88,7 @@ export default async function HomePage() {
 
         <section id="san-pham" className="ld-product" aria-labelledby="ld-product-title">
           <div className="landing-container">
-            <h2 id="ld-product-title" data-lines>Thử làm chủ quán một phút.</h2>
+            <h2 id="ld-product-title" data-lines>Thử làm chủ quán <span className="ld-accent">một phút.</span></h2>
             <p className="ld-product-lead" data-reveal>Bấm vào menu, xác nhận đơn, xem kho. Đây là bản mô phỏng, không lưu gì cả.</p>
             <div className="ld-metal ld-metal--wide" data-rise><ProductDemo /></div>
           </div>
@@ -99,7 +99,7 @@ export default async function HomePage() {
         <section id="bang-gia" className="ld-pricing" aria-labelledby="ld-pricing-title">
           <div className="landing-container">
             <div className="ld-pricing-head">
-              <h2 id="ld-pricing-title" data-lines>Chọn gói phù hợp với quán.</h2>
+              <h2 id="ld-pricing-title" data-lines>Chọn gói <span className="ld-accent">phù hợp với quán.</span></h2>
               <p data-reveal>{catalog.error ? "Mức giá tham khảo. Xem giá và quyền lợi hiện hành ở bước chọn gói." : "Giá và quyền lợi của các gói đang mở đăng ký."}</p>
             </div>
             {pricing.length ? <LandingPlans cards={pricing} /> : <p className="gd-empty">Bảng giá đang được cập nhật. Bạn có thể <Link href={signupHref}>tạo tài khoản</Link> và chọn gói sau.</p>}
