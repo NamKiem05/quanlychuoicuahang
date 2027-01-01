@@ -126,16 +126,19 @@
 #platform-home .mk-kitchen .mk-btn { padding-block: .7em; }
 
 #platform-home .mk-phone { width: 19em; padding: 1.3em 1.1em; border: .55em solid #0b1424; border-radius: 2.4em; background: #fff; }
-/* The order list on a desktop monitor with its stand, seen from the front so the small type stays readable. It has its own container, so the menu stays however wide the column is; phones get the short list below. */
-#platform-home .mk-history { container: history / inline-size; }
+/* The order list on a desktop monitor with its stand, thin and turned a little towards the text; the list keeps few columns so its type stays readable. It has its own container, so the menu stays however wide the column is; phones get the short list below. */
+#platform-home .mk-history { container: history / inline-size; perspective: 1700px; }
+#platform-home .mk-history-set { transform: rotateX(2deg) rotateY(10deg); }
 /* On low windows the whole monitor with its stand stays clear of the heading above. */
-@media (min-width: 901px) { #platform-home .mk-history { width: min(100%, calc((100svh - var(--gd-header-height)) * 1.35)); margin-inline: auto; } }
-#platform-home .mk-history-frame { position: relative; z-index: 1; margin: .5cqw; padding: 1.15cqw; border-radius: 1.7cqw; background: #050608; box-shadow: 0 0 0 .14cqw #2b2b2d, 0 0 0 .42cqw #c9c7c3, 0 .2cqw 0 .46cqw #77767a, 0 1.6cqw 4cqw #01040d99; }
-/* Neck, with the shadow the screen throws on it, then the foot: its top side and its front edge. */
-#platform-home .mk-stand { position: relative; height: 9.4cqw; }
-#platform-home .mk-stand::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 0; width: 15cqw; height: 7.6cqw; background: linear-gradient(180deg, #000000d9, #0000 55%), linear-gradient(90deg, #77767a, #d8d6d2 50%, #77767a); clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); translate: -50% 0; }
-#platform-home .mk-stand::after { content: ""; position: absolute; left: 50%; top: 5.9cqw; width: 31cqw; height: 2.9cqw; border-radius: 1.4cqw / 1.2cqw; background: linear-gradient(180deg, #8e8d8f, #d4d2ce); box-shadow: 0 .34cqw 0 #5f5e62, 0 1.3cqw 2.4cqw .4cqw #01040d; translate: -50% 0; }
-#platform-home .mk-history-frame > .mk-app { grid-template-columns: 13em minmax(0, 1fr); border-radius: .7cqw; font-size: calc(100cqw / 101); }
+@media (min-width: 901px) { #platform-home .mk-history { width: min(100%, calc((100svh - var(--gd-header-height)) * 1.3)); margin-inline: auto; } }
+#platform-home .mk-history-frame { position: relative; z-index: 1; margin: .5cqw .5cqw 0 1cqw; padding: .8cqw; border-radius: 1.25cqw; background: #050608; box-shadow: 0 0 0 .16cqw #d9d7d3, -.22cqw .1cqw 0 .16cqw #9a9896, -.46cqw .2cqw 0 .14cqw #5c5b5d, -.66cqw .3cqw 0 .1cqw #323236, 0 0 10cqw #2f7bff4d, 0 2.4cqw 4cqw #01040dcc; }
+/* Light of the room on the glass. */
+#platform-home .mk-history-frame::after { content: ""; position: absolute; inset: .8cqw; border-radius: .5cqw; background: linear-gradient(112deg, #ffffff1c, #fff0 34%); pointer-events: none; }
+/* A slim neck in the shadow of the screen on a thin round foot. */
+#platform-home .mk-stand { position: relative; height: 8.6cqw; }
+#platform-home .mk-stand::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 0; width: 6.4cqw; height: 6.7cqw; border-radius: 0 0 50% 50% / 0 0 .7cqw .7cqw; background: linear-gradient(180deg, #000000e6, #0000 62%), linear-gradient(90deg, #5d5c60, #dedcd8 34%, #a9a7a5 70%, #55545a); translate: -50% 0; }
+#platform-home .mk-stand::after { content: ""; position: absolute; left: 50%; top: 4.9cqw; width: 25cqw; height: 3cqw; border-radius: 50%; background: radial-gradient(ellipse at 50% 42%, #55545a 0 14%, #b9b7b4 34%, #e4e2de 74%); box-shadow: 0 .28cqw 0 #77767a, 0 .42cqw 0 #3b3a40, 0 1.3cqw 2.2cqw .5cqw #01040d; translate: -50% 0; }
+#platform-home .mk-history-frame > .mk-app { grid-template-columns: 13em minmax(0, 1fr); border-radius: .5cqw; font-size: calc(100cqw / 88); }
 #platform-home .mk-history-frame .mk-body { padding: 1.4em; }
 #platform-home .mk-head .mk-btn { gap: .45em; }
 #platform-home .mk-search { display: flex; align-items: center; gap: .6em; width: 19em; padding: .5em .9em; border: 1px solid #c9d5e4; border-radius: .5em; background: #fff; color: #51627a; line-height: 1.4; white-space: nowrap; }
@@ -148,8 +151,8 @@
 #platform-home .mk-counts b { display: block; font-size: 1.55em; letter-spacing: -.03em; line-height: 1.3; }
 #platform-home .mk-counts b span { color: inherit; }
 #platform-home .mk-counts [data-tone="wait"] b { color: #8a4b00; }
-#platform-home .mk-table--history .mk-tr { grid-template-columns: 4.1em 2.8em 6.3em 7.2em minmax(0, 1fr) 8.6em 5.6em 7.8em 7.6em; gap: .75em; height: 3.1em; padding-block: 0; }
-#platform-home .mk-table--history .mk-tr > :nth-child(7) { text-align: right; }
+#platform-home .mk-table--history .mk-tr { grid-template-columns: 4.1em 2.8em 6.3em minmax(0, 1fr) 8.6em 5.6em 7.8em 7.6em; gap: .9em; height: 3.15em; padding-block: 0; }
+#platform-home .mk-table--history .mk-tr > :nth-child(6) { text-align: right; }
 #platform-home .mk-table--history .mk-tr > :last-child { text-align: right; }
 #platform-home .mk-table--history .mk-tr > :last-child svg { margin-left: auto; }
 #platform-home .mk-table--history .mk-btn { padding: .3em .7em; font-style: normal; font-weight: 600; }
@@ -159,7 +162,9 @@
 #platform-home .mk-pages [data-on="true"] { border-color: var(--gd-action); background: var(--gd-action); color: #fff; }
 @container history (max-width: 560px) {
   /* On phones the window becomes the phone in the reader's hand. */
-  #platform-home .mk-history-frame { width: calc(100% - 6px); max-width: 440px; margin-block: 3px; padding: 7px; border-radius: 31px; background: #050608; box-shadow: 0 0 0 1px #2b2b2d, 0 0 0 3.5px #a3a19d, 0 24px 50px #01040dcc; }
+  #platform-home .mk-history-set { transform: none; }
+  #platform-home .mk-history-frame::after { content: none; }
+  #platform-home .mk-history-frame { width: calc(100% - 6px); max-width: 440px; margin: 3px; padding: 7px; border-radius: 31px; background: #050608; box-shadow: 0 0 0 1px #2b2b2d, 0 0 0 3.5px #a3a19d, 0 24px 50px #01040dcc; }
   #platform-home .mk-stand { display: none; }
   #platform-home .mk-history-frame > .mk-app { grid-template-columns: minmax(0, 1fr); border-radius: 24px; font-size: min(calc(100cqw / 29), 14.6px); }
   #platform-home .mk-history-frame :is(.mk-side, .mk-search, .mk-counts > :nth-child(3), .mk-counts > :nth-child(4), .mk-pages i:nth-of-type(n+4)) { display: none; }
@@ -171,7 +176,7 @@
   #platform-home .mk-counts .mk-card > span { display: block; overflow: hidden; font-size: .86em; text-overflow: ellipsis; white-space: nowrap; }
   #platform-home .mk-counts b { font-size: 1.2em; }
   #platform-home .mk-table--history .mk-tr { grid-template-columns: 4.1em minmax(0, 1fr) 7.6em; gap: .5em; }
-  #platform-home .mk-table--history .mk-tr > :is(:nth-child(2), :nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(9)) { display: none; }
+  #platform-home .mk-table--history .mk-tr > :is(:nth-child(2), :nth-child(3), :nth-child(5), :nth-child(6), :nth-child(8)) { display: none; }
 }
 /* The dashboard on the owner's phone: 33em wide, the content runs under the tab bar as on a real one. */
 #platform-home .mk-phone--owner { position: relative; display: flex; flex-direction: column; width: 33em; height: 71.7em; padding: 0; background: #f3f6fb; }

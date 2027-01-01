@@ -405,7 +405,7 @@
 #platform-home .ld-product h2 { font-size: clamp(2.1rem, calc(5 * var(--u)), 4.8rem); }
 #platform-home .ld-product-lead { margin: 14px auto clamp(28px, calc(3 * var(--u)), 48px); color: #d3e1f8; font-size: 1.15rem; text-wrap: balance; }
 #platform-home .ld-desk { container: desk / inline-size; }
-#platform-home .ld-desk-screen { position: relative; z-index: 1; margin: .4cqw; padding: .95cqw; border-radius: 1.3cqw; background: #050608; box-shadow: 0 0 0 .12cqw #2b2b2d, 0 0 0 .34cqw #c9c7c3, 0 .18cqw 0 .38cqw #77767a, 0 1.6cqw 4cqw #01040d99; }
+#platform-home .ld-desk-screen { position: relative; z-index: 1; margin: .4cqw .4cqw 0; padding: .75cqw; border-radius: 1.1cqw; background: #050608; box-shadow: 0 0 0 .14cqw #d9d7d3, 0 .14cqw 0 .18cqw #77767a, 0 1.6cqw 4cqw #01040d99; }
 #platform-home .ld-desk-screen > .mk-phone-status { display: none; }
 #platform-home .ld-desk-screen .mk-app { border-radius: .5cqw; }
 #platform-home .ld-demo .mk-app { min-height: 58.4em; }

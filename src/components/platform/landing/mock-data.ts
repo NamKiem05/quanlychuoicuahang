@@ -34,10 +34,6 @@ export const demoHistory = [
   ...demoOrders.map((order) => ({ ...order, done: false })),
   { code: "#2042", customer: "Anh Khoa", receive: "Khách tự đến lấy", items: [["Trà chanh", 2]], total: 50_000, paid: true, time: "11:10", stage: 2, done: true } satisfies DemoOrder & { done: boolean },
 ];
-export const demoPhones: Record<string, string> = {
-  "Chị Hà": "0903 ••• 118", "Anh Tú": "0987 ••• 402", "Anh Nam": "0904 ••• 112", "Cô Lan": "0912 ••• 755",
-  "Anh Minh": "0976 ••• 551", "Chị Thu": "0942 ••• 889", "Anh Khoa": "0938 ••• 264",
-};
 
 /** Revenue of each day, Monday to Sunday; the week is their sum. Sunday is "today". */
 export const demoWeek = [

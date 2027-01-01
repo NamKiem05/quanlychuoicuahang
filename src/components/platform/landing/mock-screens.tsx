@@ -5,7 +5,7 @@ import { Icon, type IconName } from "../landing-icons";
 import DishArt from "./dish-art";
 import { orderStatus, useShop } from "./live-shop";
 import {
-  demoDishes, demoExpenses, demoHistory, demoOrders, demoPhones, demoStock, demoWeek, todayOrders, todayRevenue, vnd,
+  demoDishes, demoExpenses, demoHistory, demoOrders, demoStock, demoWeek, todayOrders, todayRevenue, vnd,
   weekExpenses, weekFoodCost, weekProfit, weekRevenue,
 } from "./mock-data";
 
@@ -144,7 +144,7 @@ export function HistoryScreen() {
   const total = todayOrders + open;
   const status = (order: (typeof demoHistory)[number]) => order.done ? "Hoàn thành" : orderStatus(order);
   return <div className="mk-history">
-    <div className="mk-history-frame"><AppFrame view={1}>
+    <div className="mk-history-set"><div className="mk-history-frame"><AppFrame view={1}>
       <div className="mk-head"><b>Danh sách đơn hàng</b>
         <span className="mk-search"><Icon name="search" />Tìm mã đơn, khách hàng</span>
         <span className="mk-btn"><Icon name="filter" />Bộ lọc</span>
@@ -159,9 +159,9 @@ export function HistoryScreen() {
         <div className="mk-card"><span>Doanh thu</span><b><Money amount={todayRevenue} /></b></div>
       </div>
       <div className="mk-card mk-table mk-table--history">
-        <div className="mk-tr mk-th"><span>Mã đơn</span><span>Giờ</span><span>Khách hàng</span><span>Số điện thoại</span><span>Món</span><span>Hình thức</span><span>Tổng tiền</span><span>Trạng thái</span><span>Thao tác</span></div>
+        <div className="mk-tr mk-th"><span>Mã đơn</span><span>Giờ</span><span>Khách hàng</span><span>Món</span><span>Hình thức</span><span>Tổng tiền</span><span>Trạng thái</span><span>Thao tác</span></div>
         {demoHistory.map((order) => <div className="mk-tr" key={order.code}>
-          <b>{order.code}</b><span>{order.time}</span><span>{order.customer}</span><span>{demoPhones[order.customer]}</span>
+          <b>{order.code}</b><span>{order.time}</span><span>{order.customer}</span>
           <span>{order.items.map(([name, number]) => `${number} x ${name}`).join(", ")}</span><span>{order.receive}</span>
           <b className="mk-num">{vnd(order.total)}</b><span><Status value={status(order)} /></span>
           <span>{order.done || order.stage === 2 ? <Icon name="more" /> : <i className="mk-btn">{order.stage === 0 ? "Xác nhận" : "Xem chi tiết"}</i>}</span>
@@ -169,7 +169,7 @@ export function HistoryScreen() {
         <div className="mk-pages"><span>Hiển thị 1 - {demoHistory.length} trong {total} đơn hàng</span>{["1", "2", "3", "4", "Sau"].map((page, index) => <i key={page} data-on={index === 0}>{page}</i>)}</div>
       </div>
     </AppFrame></div>
-    <div className="mk-stand" />
+    <div className="mk-stand" /></div>
   </div>;
 }
 
