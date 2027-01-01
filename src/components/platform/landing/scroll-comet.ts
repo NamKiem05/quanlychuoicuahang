@@ -17,7 +17,7 @@ function topOf(element: HTMLElement, until: Element | null) {
  * that heading is being read. It is placed on the page, not on the screen, so at rest it scrolls with its heading
  * without trailing. Frames are drawn only while it moves.
  */
-export function startScrollComet(comet: HTMLElement, root: HTMLElement, headings: HTMLElement[]) {
+export function startScrollComet(comet: HTMLElement, headings: HTMLElement[]) {
   const head = comet.querySelector<HTMLElement>("b");
   const tail = [...comet.querySelectorAll<HTMLElement>("i")];
   if (!head) return () => {};
@@ -34,20 +34,27 @@ export function startScrollComet(comet: HTMLElement, root: HTMLElement, headings
     const origin = comet.getBoundingClientRect();
     originX = origin.left + window.scrollX;
     originY = origin.top + window.scrollY;
-    const story = root.querySelector<HTMLElement>(".ld-story");
-    const pin = root.querySelector<HTMLElement>(".ld-story-pin");
-    const pinTop = pin && getComputedStyle(pin).position === "sticky" ? parseFloat(getComputedStyle(pin).top) : null;
     const text = document.createRange();
 
     const all = headings.map((heading, index): Stop => {
       text.selectNodeContents(heading);
       const left = (text.getClientRects()[0] ?? heading.getBoundingClientRect()).left;
       const place = { x: left - Math.min(30, left / 2), y: parseFloat(getComputedStyle(heading).lineHeight) / 2 };
-      if (story && pin && pinTop !== null && pin.contains(heading)) {
-        // The two headings of the story change places while it is pinned: see its timeline in landing-motion.ts.
-        const start = topOf(story, null), range = story.offsetHeight - height * 0.4, at = (part: number) => start - height * 0.6 + range * part;
+      const pin = heading.closest<HTMLElement>(".ld-story-pin, .ld-relay-pin"), section = pin?.parentElement;
+      if (pin && section && getComputedStyle(pin).position === "sticky") {
+        // Held still on the screen: its time is a part of the scroll through the section.
+        const pinTop = parseFloat(getComputedStyle(pin).top), start = topOf(section, null), end = start + section.offsetHeight - height;
         const held = { x: place.x, y: place.y + pinTop + topOf(heading, pin), pinned: true };
-        return heading.closest(".ld-story-after") ? { ...held, from: at(0.66), to: start + story.offsetHeight - height } : { ...held, from: start - pinTop, to: at(0.42) };
+        if (pin.matches(".ld-relay-pin")) {
+          // The three people change as the middle of the screen passes 38.2% and 61.8% of the section (landing.css).
+          const change = (part: number) => start + section.offsetHeight * part - height / 2;
+          const person = [...pin.querySelectorAll("h3")].indexOf(heading as HTMLHeadingElement);
+          if (person < 0) return { ...held, from: start - pinTop, to: change(0.382) - 20 };
+          return person === 1 ? { ...held, from: change(0.382) + height * 0.22, to: change(0.618) - 20 } : { ...held, from: change(0.618) + height * 0.22, to: end };
+        }
+        // The two headings of the story change places: see its timeline in landing-motion.ts.
+        const at = (part: number) => start - height * 0.6 + (section.offsetHeight - height * 0.4) * part;
+        return heading.closest(".ld-story-after") ? { ...held, from: at(0.66), to: end } : { ...held, from: start - pinTop, to: at(0.42) };
       }
       const top = place.y + topOf(heading, null);
       const isLast = index === headings.length - 1;

@@ -1,7 +1,7 @@
 /* Pictures of the dashboard (mock-screens.tsx), after the real screens. Everything is in em; .mk-fit sets the em from
    its own width, so a picture keeps readable type at any size and drops parts instead of shrinking. */
 /* The product itself is light: its pictures keep the day colours of the dashboard. */
-#platform-home :is(.mk-fit > *, .ld-role-screen, .ld-switches, .ld-shelf, .ld-profit, .mk-history, .mk-phone, .ld-float) { --gd-ink: #10213a; --gd-text: #3b4f6b; --gd-accent: #1458bd; --gd-action: #1b66d3; }
+#platform-home :is(.mk-fit > *, .ld-switches, .ld-shelf, .ld-profit, .mk-history, .mk-phone, .ld-float) { --gd-ink: #10213a; --gd-text: #3b4f6b; --gd-accent: #1458bd; --gd-action: #1b66d3; }
 #platform-home .mk-fit { container: mk / inline-size; }
 #platform-home .mk-fit > * { font-size: min(calc(100cqw / 92), 16px); }
 #platform-home :is(.mk-app, .mk-pane, .mk-phone) { overflow: hidden; background: #f3f6fb; color: #13233b; line-height: 1.45; text-align: left; }
