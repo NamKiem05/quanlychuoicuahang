@@ -126,10 +126,16 @@
 #platform-home .mk-kitchen .mk-btn { padding-block: .7em; }
 
 #platform-home .mk-phone { width: 19em; padding: 1.3em 1.1em; border: .55em solid #0b1424; border-radius: 2.4em; background: #fff; }
-/* The order list in its screen. It has its own container, so the menu stays however wide the column is; phones get the short list below. */
+/* The order list on a desktop monitor with its stand, seen from the front so the small type stays readable. It has its own container, so the menu stays however wide the column is; phones get the short list below. */
 #platform-home .mk-history { container: history / inline-size; }
-#platform-home .mk-history-frame { padding: 1.1cqw; border-radius: 2.2cqw; background: #04070e; box-shadow: 0 0 0 1.5px #a9bfe4, 0 0 0 3px #3b5078, 0 30px 70px #01040dcc; margin: 3px; }
-#platform-home .mk-history-frame > .mk-app { grid-template-columns: 13em minmax(0, 1fr); border-radius: 1.3cqw; font-size: calc(100cqw / 101); }
+/* On low windows the whole monitor with its stand stays clear of the heading above. */
+@media (min-width: 901px) { #platform-home .mk-history { width: min(100%, calc((100svh - var(--gd-header-height)) * 1.35)); margin-inline: auto; } }
+#platform-home .mk-history-frame { position: relative; z-index: 1; margin: .5cqw; padding: 1.15cqw; border-radius: 1.7cqw; background: #050608; box-shadow: 0 0 0 .14cqw #2b2b2d, 0 0 0 .42cqw #c9c7c3, 0 .2cqw 0 .46cqw #77767a, 0 1.6cqw 4cqw #01040d99; }
+/* Neck, with the shadow the screen throws on it, then the foot: its top side and its front edge. */
+#platform-home .mk-stand { position: relative; height: 9.4cqw; }
+#platform-home .mk-stand::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 0; width: 15cqw; height: 7.6cqw; background: linear-gradient(180deg, #000000d9, #0000 55%), linear-gradient(90deg, #77767a, #d8d6d2 50%, #77767a); clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); translate: -50% 0; }
+#platform-home .mk-stand::after { content: ""; position: absolute; left: 50%; top: 5.9cqw; width: 31cqw; height: 2.9cqw; border-radius: 1.4cqw / 1.2cqw; background: linear-gradient(180deg, #8e8d8f, #d4d2ce); box-shadow: 0 .34cqw 0 #5f5e62, 0 1.3cqw 2.4cqw .4cqw #01040d; translate: -50% 0; }
+#platform-home .mk-history-frame > .mk-app { grid-template-columns: 13em minmax(0, 1fr); border-radius: .7cqw; font-size: calc(100cqw / 101); }
 #platform-home .mk-history-frame .mk-body { padding: 1.4em; }
 #platform-home .mk-head .mk-btn { gap: .45em; }
 #platform-home .mk-search { display: flex; align-items: center; gap: .6em; width: 19em; padding: .5em .9em; border: 1px solid #c9d5e4; border-radius: .5em; background: #fff; color: #51627a; line-height: 1.4; white-space: nowrap; }
@@ -153,7 +159,8 @@
 #platform-home .mk-pages [data-on="true"] { border-color: var(--gd-action); background: var(--gd-action); color: #fff; }
 @container history (max-width: 560px) {
   /* On phones the window becomes the phone in the reader's hand. */
-  #platform-home .mk-history-frame { width: calc(100% - 6px); max-width: 440px; margin-block: 3px; padding: 7px; border-radius: 31px; background: #04070e; box-shadow: 0 0 0 1.5px #a9bfe4, 0 0 0 3px #3b5078, 0 24px 50px #01040dcc; }
+  #platform-home .mk-history-frame { width: calc(100% - 6px); max-width: 440px; margin-block: 3px; padding: 7px; border-radius: 31px; background: #050608; box-shadow: 0 0 0 1px #2b2b2d, 0 0 0 3.5px #a3a19d, 0 24px 50px #01040dcc; }
+  #platform-home .mk-stand { display: none; }
   #platform-home .mk-history-frame > .mk-app { grid-template-columns: minmax(0, 1fr); border-radius: 24px; font-size: min(calc(100cqw / 29), 14.6px); }
   #platform-home .mk-history-frame :is(.mk-side, .mk-search, .mk-counts > :nth-child(3), .mk-counts > :nth-child(4), .mk-pages i:nth-of-type(n+4)) { display: none; }
   #platform-home .mk-history-frame .mk-body { padding: 1em; }

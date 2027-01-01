@@ -169,6 +169,7 @@ export function HistoryScreen() {
         <div className="mk-pages"><span>Hiển thị 1 - {demoHistory.length} trong {total} đơn hàng</span>{["1", "2", "3", "4", "Sau"].map((page, index) => <i key={page} data-on={index === 0}>{page}</i>)}</div>
       </div>
     </AppFrame></div>
+    <div className="mk-stand" />
   </div>;
 }
 
