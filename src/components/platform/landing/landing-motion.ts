@@ -43,6 +43,7 @@ export function startLandingMotion(root: HTMLElement) {
         .fromTo(".ld-notebook", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" }, 0)
         .to(".ld-notebook", { opacity: 0, y: 110, rotation: -12, duration: 0.14, ease: "power2.in" }, 0.34)
         .fromTo(".ld-board-frame", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.2 }, 0.42)
+        .fromTo(".ld-tablet", { rotationX: 0, rotationY: 0, rotation: 0 }, { rotationX: wide ? 15 : 9, rotationY: wide ? -17 : -9, rotation: wide ? 3.5 : 2, duration: 0.34 }, 0.46)
         .to(".ld-story-before", { autoAlpha: 0, y: -36, duration: 0.1 }, 0.4)
         .fromTo(".ld-story-after", { autoAlpha: 0, y: 36 }, { autoAlpha: 1, y: 0, duration: 0.12 }, 0.45)
         .to({}, { duration: 0.12 });

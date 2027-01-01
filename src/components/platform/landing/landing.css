@@ -73,11 +73,16 @@
 #platform-home .ld-story-copy li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; text-wrap: balance; }
 #platform-home .ld-story-copy li svg { color: #f0a48f; }
 #platform-home .ld-story-after li svg { color: #7fb4ff; }
-#platform-home .ld-board { container-type: inline-size; position: relative; }
-#platform-home .ld-board > * { font-size: clamp(10.5px, min(calc(100cqw / 50), calc((100svh - var(--gd-header-height) - 56px) / 34)), 17px); }
-#platform-home .ld-board > :is(ul, .ld-board-frame) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8em; padding-inline: .9em; }
-/* The window of /dashboard/online-orders: bar, three columns, and the tickets laid over it by the list. */
-#platform-home .ld-board-frame { position: absolute; inset: 0; grid-template-rows: 3.2em minmax(0, 1fr); padding-bottom: .9em; border-radius: 1em; background: #f3f6fb; color: #10213a; box-shadow: 0 0 0 .4em #04070e, 0 0 0 .54em #8ea3ca, 0 0 0 .64em #1c2844, 0 2.6em 5em #01040dcc; }
+#platform-home .ld-board { container-type: inline-size; position: relative; perspective: 1700px; }
+/* The tablet on the counter: it lies back and turns a little; landing-motion.ts starts it flat, under the messages. */
+#platform-home .ld-tablet { position: relative; margin-inline: .8em 3em; transform: rotateX(15deg) rotateY(-17deg) rotateZ(3.5deg); }
+#platform-home .ld-board > * { font-size: clamp(10.5px, min(calc(100cqw / 54), calc((100svh - var(--gd-header-height) - 56px) / 35)), 17px); }
+#platform-home .ld-tablet > :is(ul, .ld-board-frame) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8em; padding-inline: .9em; }
+/* /dashboard/online-orders on the tablet: bar, three columns, and the tickets laid over it by the list. The shadows are
+   its body, from the screen outwards: black border, metal edge, the thickness seen below and on the right, the shade. */
+#platform-home .ld-board-frame { position: absolute; inset: 0; grid-template-rows: 3.2em minmax(0, 1fr); padding-bottom: .9em; border-radius: 1em; background: #f3f6fb; color: #10213a; box-shadow: 0 0 0 1.15em #050608, 0 0 0 1.33em #c9c7c3, .16em .2em 0 1.33em #8f8d8a, .32em .4em 0 1.33em #6b6a68, .48em .6em 0 1.33em #454547, 2em 4em 5em 1em #01040dd9; }
+/* Its camera, in the middle of the long side. */
+#platform-home .ld-board-frame::before { content: ""; position: absolute; left: 50%; top: -.82em; width: .5em; height: .5em; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #6f8fd0 0 12%, #18233f 34%, #0b0e17 70%); translate: -50% 0; }
 #platform-home .ld-board-frame > header { grid-column: 1 / -1; display: flex; align-items: center; gap: .8em; margin-inline: -.9em; padding-inline: 1.3em; border-bottom: 1px solid #dfe7f1; border-radius: 1em 1em 0 0; background: #fff; }
 #platform-home .ld-board-frame > header b { font-size: 1.15em; }
 #platform-home .ld-board-frame > header span { color: #1458bd; font-weight: 650; }
@@ -86,7 +91,7 @@
 #platform-home .ld-board-frame > div[data-stage="0"] { background: #fbeed3; }
 #platform-home .ld-board-frame > div[data-stage="2"] { background: #dcf1e4; }
 #platform-home .ld-board-frame i { color: #41526a; font-style: normal; }
-#platform-home .ld-board > ul { position: relative; grid-template-rows: 5.6em 12.2em 12.2em .1em; }
+#platform-home .ld-tablet > ul { position: relative; grid-template-rows: 5.6em 12.2em 12.2em .1em; }
 #platform-home .ld-board li { position: relative; grid-column: var(--column); grid-row: var(--row); min-width: 0; margin-inline: .6em; }
 #platform-home .ld-ticket { display: flex; flex-direction: column; height: 100%; padding: .8em .9em; border-radius: .7em; background: #fff; color: #10213a; line-height: 1.4; box-shadow: 0 1px 2px #10213a24, 0 6px 14px #10213a14; }
 #platform-home .ld-ticket > :is(header, p) { display: flex; align-items: center; justify-content: space-between; gap: .5em; }
@@ -496,9 +501,10 @@
   /* The board keeps the two columns the text is about, large enough to read. */
   #platform-home .ld-story-grid { gap: 22px; }
   #platform-home .ld-board { --message: 13.4em; }
-  #platform-home .ld-board > * { font-size: clamp(10px, calc(100cqw / 28), 16px); }
-  #platform-home .ld-board > :is(ul, .ld-board-frame) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6em; padding-inline: .6em; }
-  #platform-home .ld-board > ul { grid-template-rows: 5.3em 11.4em 11.4em .1em; }
+  #platform-home .ld-board > * { font-size: clamp(10px, calc(100cqw / 32), 16px); }
+  #platform-home .ld-tablet { margin-inline: 1.3em 2em; transform: rotateX(9deg) rotateY(-9deg) rotateZ(2deg); }
+  #platform-home .ld-tablet > :is(ul, .ld-board-frame) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6em; padding-inline: .6em; }
+  #platform-home .ld-tablet > ul { grid-template-rows: 5.3em 11.4em 11.4em .1em; }
   #platform-home .ld-board-frame { padding-bottom: .6em; }
   #platform-home .ld-board-frame > header { margin-inline: -.6em; padding-inline: .9em; }
   #platform-home .ld-board-frame > [data-stage="2"], #platform-home .ld-board li:nth-child(n+5) { display: none; }
@@ -572,7 +578,7 @@
 /* Low windows (small phones): the pinned story keeps its board whole. */
 @media (max-width: 640px) and (max-height: 740px) {
   #platform-home:not([data-motion="off"]) .ld-story-before ul { display: none; }
-  #platform-home .ld-board > ul { grid-template-rows: 5.3em 10em 10em .1em; }
+  #platform-home .ld-tablet > ul { grid-template-rows: 5.3em 10em 10em .1em; }
   #platform-home .ld-ticket > small { display: none; }
 }
 /* The demo on phones is an app in the hand: its menu is the tab bar at the bottom and the frame keeps one height. */

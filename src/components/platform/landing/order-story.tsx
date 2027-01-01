@@ -58,28 +58,30 @@ export default function OrderStory() {
         </div>
         <figure className="ld-board" aria-label="Tin nhắn và sổ tay được thay bằng bảng đơn hàng, dữ liệu minh họa">
           <div className="ld-notebook" aria-hidden="true"><b>Đơn trưa nay</b>{notes.map(({ text, mark }) => <span key={text} data-mark={mark}>{text}</span>)}</div>
-          <div className="ld-board-frame" aria-hidden="true">
-            <header><b>Đơn online</b><span>{demoOrders.length} đơn đang mở</span><small>Dữ liệu minh họa</small></header>
-            {demoStages.map(({ title }, stage) => <div key={title} data-stage={stage}><b>{title}</b><i>{demoOrders.filter((order) => order.stage === stage).length}</i></div>)}
+          <div className="ld-tablet" aria-hidden="true">
+            <div className="ld-board-frame">
+              <header><b>Đơn online</b><span>{demoOrders.length} đơn đang mở</span><small>Dữ liệu minh họa</small></header>
+              {demoStages.map(({ title }, stage) => <div key={title} data-stage={stage}><b>{title}</b><i>{demoOrders.filter((order) => order.stage === stage).length}</i></div>)}
+            </div>
+            <ul>
+              {messages.map(({ via, text, unread, at, near, turn }, index) => {
+                const order = demoOrders[index];
+                return <li key={order.code} style={{ "--column": order.stage + 1, "--row": (index % 2) + 2 } as CSSProperties} data-at={at.join()} data-near={near.join()} data-turn={turn}>
+                  <div className="ld-ticket" data-stage={order.stage}>
+                    <header><b>{order.code}</b><span>{order.time}</span></header>
+                    <strong>{order.customer}</strong><small>{order.receive}</small>
+                    <div>{order.items.map(([name, count]) => <span key={name}><DishArt name={demoDishes.find((dish) => dish.name === name)!.art} />{name}<b>x {count}</b></span>)}</div>
+                    <p><b>{vnd(order.total)}</b><i>{demoStages[order.stage].action}</i></p>
+                  </div>
+                  <div className="ld-message" data-via={via}>
+                    <i>{via === "Điện thoại" ? <Icon name="call" /> : order.customer.split(" ").at(-1)![0]}</i>
+                    <div><b>{order.customer}</b><small>{via}<span>, {order.time}</span></small><p>{text}</p></div>
+                    <em>{unread}</em>
+                  </div>
+                </li>;
+              })}
+            </ul>
           </div>
-          <ul aria-hidden="true">
-            {messages.map(({ via, text, unread, at, near, turn }, index) => {
-              const order = demoOrders[index];
-              return <li key={order.code} style={{ "--column": order.stage + 1, "--row": (index % 2) + 2 } as CSSProperties} data-at={at.join()} data-near={near.join()} data-turn={turn}>
-                <div className="ld-ticket" data-stage={order.stage}>
-                  <header><b>{order.code}</b><span>{order.time}</span></header>
-                  <strong>{order.customer}</strong><small>{order.receive}</small>
-                  <div>{order.items.map(([name, count]) => <span key={name}><DishArt name={demoDishes.find((dish) => dish.name === name)!.art} />{name}<b>x {count}</b></span>)}</div>
-                  <p><b>{vnd(order.total)}</b><i>{demoStages[order.stage].action}</i></p>
-                </div>
-                <div className="ld-message" data-via={via}>
-                  <i>{via === "Điện thoại" ? <Icon name="call" /> : order.customer.split(" ").at(-1)![0]}</i>
-                  <div><b>{order.customer}</b><small>{via}<span>, {order.time}</span></small><p>{text}</p></div>
-                  <em>{unread}</em>
-                </div>
-              </li>;
-            })}
-          </ul>
         </figure>
       </div>
     </div>
