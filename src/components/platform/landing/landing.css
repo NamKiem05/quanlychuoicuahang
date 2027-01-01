@@ -411,7 +411,7 @@
 }
 
 /* Revenue as the largest type on the page, guests as a plain ledger set lower beside it. */
-#platform-home .ld-day { position: relative; overflow: clip; background: radial-gradient(46% 62% at 84% 78%, #1c58bd, transparent 74%), linear-gradient(180deg, #060d1c, #091736 60%, #060d1c); }
+#platform-home .ld-day { position: relative; overflow: clip; background: linear-gradient(180deg, #060d1c, #07112852 12%, #07112852 88%, #060d1c); }
 #platform-home .ld-day-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(36px, calc(6 * var(--u)), 110px); }
 #platform-home .ld-day h2 { max-width: 16ch; }
 #platform-home .ld-day-revenue > strong { display: block; margin-top: clamp(14px, calc(1.8 * var(--u)), 30px); color: #fff; font-size: clamp(3.2rem, calc(7.4 * var(--u)), 7.4rem); font-weight: 800; font-stretch: 112%; letter-spacing: -.055em; line-height: 1; }
@@ -456,7 +456,7 @@
 #platform-home .ld-day-phone li small { display: block; color: #51627a; }
 
 /* The product to try, as wide as the page, lit from behind. */
-#platform-home .ld-product { overflow: clip; background: radial-gradient(56% 46% at 50% 44%, #1d5cc6, transparent 76%), linear-gradient(180deg, #060d1c, #0a1c42 50%, #060d1c); }
+#platform-home .ld-product { overflow: clip; background: linear-gradient(180deg, #060d1c, #07112852 12%, #07112852 88%, #060d1c); }
 #platform-home .ld-product > .landing-container { width: calc(100% - 2 * clamp(12px, calc(3 * var(--u)), 64px)); max-width: 1500px; }
 #platform-home .ld-product :is(h2, .ld-product-lead) { text-align: center; }
 #platform-home .ld-product h2 { font-size: clamp(2.1rem, calc(5 * var(--u)), 4.8rem); }
