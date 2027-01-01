@@ -41,7 +41,7 @@ export default function ProfitLines() {
     const near = Math.min(sales.length - 1, Math.max(0, Math.round(((clientX - from) / width) * (sales.length - 1))));
     setDay(pointerType !== "mouse" && near === day ? null : near);
   };
-  return <div className="mk-pane ld-profit" ref={root} data-done={done}>
+  return <div className="ld-books"><div className="ld-pad"><div className="mk-pane ld-profit" ref={root} data-done={done}>
     <header>
       <p><span>{done ? "Lãi thật của bạn" : taken.length ? "Còn lại sau khi trừ" : "Chưa trừ khoản nào"}</span><strong><Money amount={left} down /></strong></p>
       <p><span>Tiền bán 7 ngày</span><b>{vnd(weekRevenue)}</b></p>
@@ -74,5 +74,5 @@ export default function ProfitLines() {
       })}
       <p>Bấm từng khoản để trừ hoặc cộng lại.</p>
     </div>
-  </div>;
+  </div></div></div>;
 }

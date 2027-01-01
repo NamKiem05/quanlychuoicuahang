@@ -48,7 +48,7 @@ export default function StockShelf() {
   useBeat(root, 2800, () => setShelf(advance));
   const low = demoStock.filter((item) => shelf.left[item.name] < item.low);
   return <div className="ld-stock" ref={root}>
-    <div className="mk-pane ld-shelf">
+    <div className="ld-pad"><div className="mk-pane ld-shelf">
       <header><b>Kho nguyên liệu</b><span data-low={low.length > 0}><Icon name={low.length ? "bell" : "check"} />{low.length ? `${low.length} nguyên liệu sắp hết` : "Kho đang đủ hàng"}</span></header>
       <ul>{demoStock.map(({ name, photo, low: least, full }) => {
         const left = shelf.left[name];
@@ -62,7 +62,7 @@ export default function StockShelf() {
           </div>
         </li>;
       })}</ul>
-    </div>
+    </div></div>
     <p className="ld-stock-news" key={shelf.news.title + shelf.turn}>{shelf.news.art ? <DishArt name={shelf.news.art} /> : <i aria-hidden="true"><Icon name="box" /></i>}<span><b>{shelf.news.title}</b><small>{shelf.news.text}</small></span></p>
   </div>;
 }

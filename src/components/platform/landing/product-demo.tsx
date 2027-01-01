@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { Icon } from "../landing-icons";
-import { AppFrame, demoViews, MenuScreen, OrdersScreen, OverviewScreen, ProfitScreen, StockScreen } from "./mock-screens";
+import { AppFrame, demoViews, MenuScreen, OrdersScreen, OverviewScreen, PhoneSignals, ProfitScreen, StockScreen } from "./mock-screens";
 import OrderBoard from "./order-board";
 
 const screens = [<OverviewScreen key="0" />, <OrdersScreen key="1"><OrderBoard live /></OrdersScreen>, <MenuScreen key="2" />, <StockScreen key="3" />, <ProfitScreen key="4" />];
@@ -38,9 +38,11 @@ export default function ProductDemo() {
       {title === "Kho nguyên liệu" ? <span>Kho<span className="ld-tab-rest"> nguyên liệu</span></span> : title}</button>)}
   </div>;
 
-  return <div className="ld-demo mk-fit">
-    <AppFrame view={active} menu={menu}>
+  // A monitor on its stand; on phones the same frame is the phone in the reader's hand.
+  return <><div className="ld-desk-screen">
+    <div className="mk-phone-status" aria-hidden="true"><b>11:46</b><i /><PhoneSignals /></div>
+    <div className="ld-demo mk-fit"><AppFrame view={active} menu={menu}>
       <div className="ld-demo-screen" key={active} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${active}`} tabIndex={0}>{screens[active]}</div>
-    </AppFrame>
-  </div>;
+    </AppFrame></div>
+  </div><div className="mk-stand" aria-hidden="true" /></>;
 }

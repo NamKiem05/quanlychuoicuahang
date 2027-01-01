@@ -15,9 +15,6 @@
 
 /* Machined edge around a screen: light runs along the metal, a black frame sits inside it. */
 /* At most three colours: longer gradients cost a graphics card several frames the first time they scroll in. */
-#platform-home .ld-metal { padding: 3px; border-radius: 20px; background: linear-gradient(135deg, #dbe7fb, #1a2742 42%, #8ea6cf); box-shadow: 0 1px 0 #ffffff47 inset, 0 40px 90px #01040dcc, 0 18px 60px #0f3f9440; }
-#platform-home .ld-metal > * { padding: 9px; border-radius: 17px; background: #04070e; }
-#platform-home .ld-metal :is(.mk-app, .mk-pane) { border-radius: 9px; }
 #platform-home .mk-phone { border: 0; border-radius: 2.1em; box-shadow: 0 0 0 .42em #04070e, 0 0 0 .56em #a3a19d, 0 0 0 .66em #3a3a3c, 0 2.6em 4em #01040dcc; }
 
 /* Hero */
@@ -158,17 +155,31 @@
 #platform-home .ld-solution h2 { font-size: clamp(2rem, calc(3.9 * var(--u)), 3.7rem); }
 #platform-home .ld-roles { --gap: clamp(18px, calc(2 * var(--u)), 32px); display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.42fr) minmax(0, .78fr); grid-template-rows: 1fr auto; column-gap: var(--gap); margin-top: clamp(34px, calc(3.6 * var(--u)), 56px); }
 #platform-home .ld-roles > li { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
-#platform-home .ld-role-screen { display: grid; box-shadow: 0 1px 0 #ffffff47 inset, 0 14px 22px -10px #01040dcc; font-size: clamp(9.3px, min(calc(.88 * var(--u)), 1.6svh), 13.6px); }
-#platform-home .ld-role-screen > div { display: grid; padding: 7px; }
+#platform-home .ld-role-screen { display: grid; position: relative; font-size: clamp(9.3px, min(calc(.88 * var(--u)), 1.6svh), 13.6px); }
+/* Each role has its own machine, all standing on the line below: a till tablet, a kitchen display, a phone. */
+#platform-home .ld-role-screen > div { position: relative; z-index: 1; display: grid; padding: .8em; border-radius: 1.5em; background: #050608; box-shadow: 0 0 0 1px #2b2b2d, 0 0 0 .22em #c9c7c3, 0 .2em 0 .22em #77767a, 0 1.4em 2.4em #01040dcc; }
+#platform-home .ld-role-screen:not([data-device="phone"]) { padding-bottom: 4.6em; }
+#platform-home .ld-role-screen:not([data-device="phone"])::before { content: ""; position: absolute; left: 50%; bottom: .7em; width: 8.5em; height: 4.6em; background: linear-gradient(180deg, #000000d9, #0000 65%), linear-gradient(90deg, #77767a, #d8d6d2 50%, #77767a); clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%); translate: -50% 0; }
+#platform-home .ld-role-screen:not([data-device="phone"])::after { content: ""; position: absolute; left: 50%; bottom: .3em; width: 17em; height: 1.3em; border-radius: .65em; background: linear-gradient(180deg, #8e8d8f, #d4d2ce); box-shadow: 0 .2em 0 #5f5e62, 0 .7em 1.3em .2em #01040d; translate: -50% 0; }
+#platform-home .ld-role-screen[data-device="tablet"] > div { padding: 1.15em; border-radius: 2em; }
+#platform-home .ld-role-screen[data-device="tablet"] > div::before { content: ""; position: absolute; left: 50%; top: .36em; width: .46em; height: .46em; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #6f8fd0 0 12%, #18233f 34%, #0b0e17 70%); translate: -50% 0; }
+#platform-home .ld-role-screen[data-device="display"] > div { padding: .75em .75em 1.5em; border-radius: .8em; }
+#platform-home .ld-role-screen[data-device="phone"] > div { padding: .85em; border-radius: 3.3em; background: linear-gradient(115deg, #e9e7e3, #6f6e6c 48%, #b9b7b3); box-shadow: 0 0 .1em .04em #2b2b2d inset, .1em .16em 0 #6b6a68, 0 1.4em 2.4em #01040dcc; }
+#platform-home .ld-role-screen[data-device="phone"] > div::before, #platform-home .ld-role-screen[data-device="phone"] > div::after { content: ""; position: absolute; z-index: -1; width: .3em; border-radius: .12em; }
+#platform-home .ld-role-screen[data-device="phone"] > div::before { left: -.2em; top: 7em; height: 8em; background: linear-gradient(#a3a19d, #a3a19d) 0 0 / 100% 3.5em no-repeat, linear-gradient(#a3a19d, #a3a19d) 0 100% / 100% 3.5em no-repeat; }
+#platform-home .ld-role-screen[data-device="phone"] > div::after { right: -.2em; top: 9em; height: 4.8em; background: #8c8a87; }
 #platform-home .ld-role-screen .mk-pane { align-content: stretch; grid-template-rows: auto; grid-auto-rows: auto; gap: 1.1em; padding: 1.4em; border-radius: 10px; }
+#platform-home .ld-role-screen[data-device="tablet"] .mk-pane { border-radius: 1em; }
+#platform-home .ld-role-screen[data-device="display"] .mk-pane { border-radius: .25em; }
+#platform-home .ld-role-screen[data-device="phone"] .mk-pane { position: relative; padding: .9em 1.1em 2em; border-radius: 2.5em; box-shadow: 0 0 0 .6em #050608; }
+#platform-home .ld-role-screen[data-device="phone"] .mk-pane::after { content: ""; position: absolute; left: 50%; bottom: .65em; width: 7em; height: .28em; border-radius: 1em; background: #0b0d12; translate: -50% 0; }
+#platform-home .ld-role-screen .mk-phone-status { padding: 0 1.2em; background: none; font-size: .66em; }
+#platform-home .ld-role-screen .mk-phone-status svg:not(.mk-art) { width: 5.4em; height: auto; }
 #platform-home .ld-role-screen .mk-pane > header { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
 #platform-home .ld-role-screen .mk-pane > header > b { font-size: 1.3em; letter-spacing: -.02em; }
 #platform-home .ld-role-screen .mk-pane > header > span { padding: .2em .8em; border-radius: .5em; background: #dbe8fb; color: #114a9f; font-weight: 650; }
-#platform-home .ld-roles > li:last-child .ld-metal { border-radius: 30px; }
-#platform-home .ld-roles > li:last-child .ld-metal > div { border-radius: 27px; }
-#platform-home .ld-roles > li:last-child .mk-pane { border-radius: 21px; }
 /* The line: one piece under each screen, reaching over the gap to the next. */
-#platform-home .ld-role { position: relative; margin-top: 26px; padding-top: 18px; }
+#platform-home .ld-role { position: relative; margin-top: 10px; padding-top: 18px; }
 #platform-home .ld-role::before, #platform-home .ld-role::after { content: ""; position: absolute; top: 0; left: 0; width: calc(100% + var(--gap)); height: 3px; background: #2a4270; }
 #platform-home .ld-roles > li:last-child .ld-role::before, #platform-home .ld-roles > li:last-child .ld-role::after { width: 100%; }
 #platform-home .ld-role::after { background: #6fadff; transform: scaleX(0); transform-origin: 0 50%; }
@@ -177,7 +188,7 @@
 #platform-home .ld-role p { max-width: 36ch; margin-top: 4px; color: #cddbf2; font-size: 1.06rem; }
 #platform-home .ld-roles > li:first-child .mk-pane { grid-template-rows: auto minmax(0, 1fr); }
 #platform-home .ld-roles > li:nth-child(2) .mk-pane { grid-template-rows: auto auto minmax(0, 1fr); }
-#platform-home .ld-roles > li:last-child .mk-pane { grid-template-rows: auto auto auto minmax(0, 1fr); }
+#platform-home .ld-roles > li:last-child .mk-pane { grid-template-rows: auto auto auto auto minmax(0, 1fr); }
 #platform-home .ld-counter { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1em; }
 #platform-home .ld-counter > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7em; }
 #platform-home .ld-counter li { position: relative; display: flex; flex-direction: column; padding-bottom: .6em; border: 1px solid #dfe7f1; border-radius: .7em; background: #fff; line-height: 1.35; }
@@ -191,7 +202,7 @@
 #platform-home .ld-bill p:last-of-type b { font-size: 1.08em; }
 #platform-home .ld-bill .mk-btn { gap: .4em; padding: .7em .4em; }
 #platform-home .ld-bill .mk-btn[data-tone="sent"] { border-color: #dbe8fb; background: #dbe8fb; color: #114a9f; }
-#platform-home .ld-roles .mk-kitchen { gap: 1em; min-height: 25.5em; }
+#platform-home .ld-roles .mk-kitchen { gap: 1em; min-height: 25.4em; }
 #platform-home .ld-roles .mk-kitchen header { font-size: 1.2em; }
 #platform-home .ld-roles .mk-kitchen article { padding: .9em 1em; border-width: 1px; }
 #platform-home .ld-roles .mk-kitchen ul { margin-block: .4em .7em; font-size: 1.05em; }
@@ -226,9 +237,8 @@
 #platform-home .ld-chapter-screen > * { opacity: 0; visibility: hidden; transform: translateY(64px) rotateX(-12deg) scale(.95); transition: opacity .4s ease, transform .8s var(--gd-ease), visibility 0s .4s; }
 #platform-home .ld-chapter-screen[data-active="true"] { pointer-events: auto; }
 #platform-home .ld-chapter-screen[data-active="true"] > * { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-#platform-home .ld-chapter-screen .mk-pane { box-shadow: 0 0 0 7px #04070e, 0 0 0 8.5px #7d91b8, 0 50px 90px #01040dcc; }
 /* The stock room: a photo, what is left and the minimum for each ingredient, the last sale on the lower edge. */
-#platform-home .ld-stock { position: relative; padding-bottom: 2.4em; font-size: clamp(12px, min(calc(1.02 * var(--u)), 1.9svh), 16px); }
+#platform-home .ld-stock { position: relative; padding-bottom: 2.4em; perspective: 1500px; font-size: clamp(12px, min(calc(1.02 * var(--u)), 1.9svh), 16px); }
 #platform-home .ld-shelf { gap: 1.3em; padding: 1.6em 1.7em 4em; border-radius: .9em; }
 #platform-home .ld-shelf > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4em 1em; }
 #platform-home .ld-shelf > header > b { font-size: 1.35em; letter-spacing: -.02em; }
@@ -261,7 +271,10 @@
 }
 
 /* The profit: sales and what is left of them over a week; the grey between the two lines is the cost. */
-#platform-home .ld-profit { gap: 1.4em; padding: 1.8em 2.2em 1.1em; border-radius: .9em; font-size: clamp(12px, min(calc(1.02 * var(--u)), 1.9svh), 16px); }
+#platform-home .ld-books { perspective: 1700px; font-size: clamp(12px, min(calc(1.02 * var(--u)), 1.9svh), 16px); }
+/* Turned only a little: the chart is read and touched. The thickness shows on the other side than the tablets before it. */
+#platform-home .ld-books .ld-pad { margin: 0 .6em 0 0; box-shadow: 0 0 0 .18em #c9c7c3, .1em .18em 0 .18em #8f8d8a, .2em .36em 0 .18em #6b6a68, .3em .54em 0 .18em #454547, 0 3.4em 4.4em #01040dcc; transform: rotateX(3deg) rotateY(-7deg); }
+#platform-home .ld-profit { gap: 1.4em; padding: 1.8em 2.2em 1.1em; border-radius: .9em; }
 #platform-home .ld-profit > header { display: flex; align-items: flex-end; justify-content: space-between; gap: 1em; }
 #platform-home .ld-profit > header p { display: grid; gap: .2em; line-height: 1.3; }
 #platform-home .ld-profit > header p + p { padding-bottom: .4em; text-align: right; }
@@ -391,7 +404,11 @@
 #platform-home .ld-product :is(h2, .ld-product-lead) { text-align: center; }
 #platform-home .ld-product h2 { font-size: clamp(2.1rem, calc(5 * var(--u)), 4.8rem); }
 #platform-home .ld-product-lead { margin: 14px auto clamp(28px, calc(3 * var(--u)), 48px); color: #d3e1f8; font-size: 1.15rem; text-wrap: balance; }
-#platform-home .ld-demo .mk-app { min-height: 58em; }
+#platform-home .ld-desk { container: desk / inline-size; }
+#platform-home .ld-desk-screen { position: relative; z-index: 1; margin: .4cqw; padding: .95cqw; border-radius: 1.3cqw; background: #050608; box-shadow: 0 0 0 .12cqw #2b2b2d, 0 0 0 .34cqw #c9c7c3, 0 .18cqw 0 .38cqw #77767a, 0 1.6cqw 4cqw #01040d99; }
+#platform-home .ld-desk-screen > .mk-phone-status { display: none; }
+#platform-home .ld-desk-screen .mk-app { border-radius: .5cqw; }
+#platform-home .ld-demo .mk-app { min-height: 58.4em; }
 #platform-home .ld-tabs { display: grid; gap: .2em; }
 #platform-home .ld-tabs .mk-menu { min-height: 44px; cursor: pointer; transition: background-color .2s ease; }
 #platform-home .ld-tabs .mk-menu:not([aria-selected="true"]):hover { background: #22324d; }
@@ -466,11 +483,12 @@
   #platform-home .ld-role { margin: 0; padding: 12px 0 0; }
   #platform-home .ld-role::before, #platform-home .ld-role::after { width: 100%; }
   #platform-home .ld-role-screen { font-size: clamp(11px, 1.9cqw, 15px); }
-  #platform-home .ld-roles .mk-kitchen { min-height: 24em; }
+  #platform-home .ld-role-screen[data-device="phone"] { width: min(100%, 27em); margin-inline: auto; }
+  #platform-home .ld-roles .mk-kitchen { min-height: 24.6em; }
   /* Chapters become text with its screen underneath. */
   #platform-home .ld-chapters { display: block; margin-block: 0; }
   #platform-home .ld-chapters > article { display: block; margin-top: 52px; }
-  #platform-home .ld-chapters > article .ld-chapter-copy { display: block; min-height: 0; margin-bottom: 24px; }
+  #platform-home .ld-chapters > article .ld-chapter-copy { display: block; min-height: 0; margin-bottom: clamp(24px, 5vw, 44px); }
   #platform-home .ld-chapter-screen { position: static; display: block; height: auto; pointer-events: auto; }
   #platform-home .ld-chapter-screen > * { opacity: 1; visibility: visible; transform: none; }
   #platform-home .ld-day-guests { padding-top: 0; }
@@ -492,10 +510,13 @@
   #platform-home :is(.ld-hero, .ld-closing) .gd-actions { flex-wrap: nowrap; gap: 10px; }
   #platform-home :is(.ld-hero, .ld-closing) .gd-button { flex: 1 1 auto; padding-inline: 7px; font-size: min(15.2px, 3.7cqw); white-space: nowrap; }
   #platform-home :is(.ld-hero, .ld-closing) .gd-button--primary svg { display: none; }
-  #platform-home .ld-metal > * { padding: 5px; }
-  #platform-home .ld-metal--wide { max-width: 440px; margin-inline: auto; border-radius: 34px; }
-  #platform-home .ld-metal--wide > * { padding: 7px; border-radius: 31px; }
-  #platform-home .ld-metal--wide .mk-app { border-radius: 24px; }
+  #platform-home .ld-desk { max-width: 440px; margin-inline: auto; padding-inline: 3px; }
+  #platform-home .ld-desk-screen { margin: 0; padding: 7px; border-radius: 34px; background: #050608; box-shadow: 0 0 0 1px #2b2b2d, 0 0 0 3.5px #a3a19d, 0 24px 50px #01040dcc; }
+  #platform-home .ld-desk-screen > .mk-phone-status { display: grid; border-radius: 27px 27px 0 0; font-size: 9px; color: #10213a; }
+  #platform-home .ld-desk-screen .mk-app { border-radius: 0 0 27px 27px; }
+  #platform-home .ld-desk .mk-stand { display: none; }
+  #platform-home .ld-desk .ld-demo .mk-side { position: relative; padding-bottom: 20px; }
+  #platform-home .ld-desk .ld-demo .mk-side::after { content: ""; position: absolute; left: 50%; bottom: 8px; width: 110px; height: 4px; border-radius: 2px; background: #0b0d12; translate: -50% 0; }
   /* The device in the hero is the one in the reader's hand. */
   #platform-home .ld-stage { padding-block: calc(var(--gd-header-height) + 26px) 44px; }
   #platform-home .ld-hero-grid { gap: 76px; }
@@ -535,7 +556,12 @@
   #platform-home .ld-shops ul { height: 400px; margin-inline: calc(-1 * var(--gd-gutter)); padding-inline: var(--gd-gutter); gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gd-gutter); scrollbar-width: none; }
   #platform-home .ld-shops :is(li, li:first-child, li:last-child) { flex: none; width: 78cqw; border-radius: 16px; scroll-snap-align: start; }
   #platform-home .ld-role-screen { font-size: clamp(10.5px, 3.2cqw, 13.5px); }
-  #platform-home .ld-role-screen > div { padding: 5px; }
+  #platform-home .ld-role-screen[data-device] > div { padding: 7px; border-radius: 20px; background: #050608; box-shadow: 0 0 0 1px #2b2b2d, 0 0 0 3px #a3a19d, 0 14px 26px #01040dcc; }
+  #platform-home .ld-role-screen[data-device] { margin-inline: 3px; }
+  #platform-home .ld-role-screen:not([data-device="phone"]) { padding-bottom: 0; }
+  #platform-home .ld-role-screen[data-device]::before, #platform-home .ld-role-screen[data-device]::after, #platform-home .ld-role-screen[data-device] > div::before, #platform-home .ld-role-screen[data-device] > div::after { content: none; }
+  #platform-home .ld-role-screen[data-device="phone"] > div { border-radius: 34px; }
+  #platform-home .ld-role-screen[data-device="phone"] .mk-pane { border-radius: 27px; box-shadow: none; }
   #platform-home .ld-role-screen .mk-pane { padding: 1.1em; }
   #platform-home .ld-counter { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: .7em; }
   #platform-home .ld-counter > ul { gap: .5em; }
@@ -558,7 +584,7 @@
   #platform-home .ld-guest li em { padding: .1em; font-size: 11.5px; }
   #platform-home .ld-guest li > b { margin: 5px 5px 0; font-size: 12.5px; line-height: 1.25; white-space: normal; }
   #platform-home .ld-guest li > span { display: none; }
-  #platform-home .ld-pad { margin-inline: 9px; padding: 8px; border-radius: 22px; transform: none; }
+  #platform-home .ld-pad, #platform-home .ld-books .ld-pad { margin-inline: 9px; padding: 8px; border-radius: 22px; box-shadow: 0 0 0 1px #2b2b2d, 0 0 0 3px #a3a19d, 0 24px 40px #01040dcc; transform: none; }
   #platform-home .ld-pad::before { content: none; }
   #platform-home .ld-switches.mk-pane { padding: 1em 1em .4em; border-radius: 15px; }
   #platform-home .ld-switches em { display: none; }
@@ -567,7 +593,7 @@
   #platform-home .ld-switches button { min-height: 62px; padding-block: 7px; }
   #platform-home .ld-switches .mk-art { width: 46px; height: 46px; }
   /* Two by two on a phone. */
-  #platform-home .ld-stock { margin-inline: 9px; padding-bottom: 34px; font-size: 13.5px; }
+  #platform-home .ld-stock { padding-bottom: 34px; font-size: 13.5px; }
   #platform-home .ld-shelf { gap: 14px; padding: 16px 14px 58px; }
   #platform-home .ld-shelf > header { flex-direction: column; align-items: flex-start; }
   #platform-home .ld-shelf ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -575,7 +601,8 @@
   #platform-home .ld-shelf li > div { padding: 10px 11px 11px; }
   #platform-home .ld-shelf li > div > :is(em, button) { min-height: 44px; }
   #platform-home .ld-stock-news { min-width: 0; width: calc(100% - 20px); max-width: none; }
-  #platform-home .ld-profit { gap: 18px; margin-inline: 9px; padding: 18px 16px 8px; font-size: 13.5px; }
+  #platform-home .ld-books { font-size: 13.5px; }
+  #platform-home .ld-profit { gap: 18px; padding: 18px 16px 8px; }
   #platform-home .ld-profit > header { flex-direction: column; align-items: flex-start; gap: 6px; }
   #platform-home .ld-profit > header p + p { display: flex; gap: 8px; align-items: baseline; padding: 0; text-align: left; }
   #platform-home .ld-profit > header b { font-size: 1em; }

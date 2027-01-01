@@ -90,7 +90,7 @@ export default async function HomePage() {
           <div className="landing-container">
             <h2 id="ld-product-title" data-lines>Thử làm chủ quán <span className="ld-accent">một phút.</span></h2>
             <p className="ld-product-lead" data-reveal>Bấm vào menu, xác nhận đơn, xem kho. Đây là bản mô phỏng, không lưu gì cả.</p>
-            <div className="ld-metal ld-metal--wide" data-rise><ProductDemo /></div>
+            <div className="ld-desk" data-rise><ProductDemo /></div>
           </div>
         </section>
 

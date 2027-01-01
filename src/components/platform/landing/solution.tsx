@@ -5,7 +5,7 @@ import { Icon } from "../landing-icons";
 import DishArt from "./dish-art";
 import { useBeat } from "./live-shop";
 import { demoDishes, demoOrders, todayOrders, todayRevenue, vnd } from "./mock-data";
-import { Money, Status } from "./mock-screens";
+import { Money, PhoneSignals, Status } from "./mock-screens";
 
 type Items = [name: string, count: number][];
 /** The one order all three screens share. */
@@ -65,6 +65,7 @@ function Owner({ phase }: { phase: Phase }) {
   const rows = demoOrders.slice(0, 3).map(({ code, customer, total }) => ({ name: code, note: customer, total, status: "", shared: false }));
   if (phase > 0) rows.splice(0, 0, { name: table.place, note: "4 phần", total: table.total, status: paid ? "Hoàn thành" : "Đang chuẩn bị", shared: true });
   return <>
+    <div className="mk-phone-status"><b>11:46</b><i /><PhoneSignals /></div>
     <header><b>Quán Mẫu</b><Icon name="bell" /></header>
     <div className="ld-owner-today"><span>Doanh thu hôm nay</span><strong><Money amount={todayRevenue + (paid ? table.total : 0)} /></strong><small>{todayOrders + (paid ? 1 : 0)} đơn hoàn tất</small></div>
     <b>Đơn gần đây</b>
@@ -73,10 +74,10 @@ function Owner({ phase }: { phase: Phase }) {
   </>;
 }
 
-const roles: { name: string; text: string; screen: (phase: Phase) => ReactNode }[] = [
-  { name: "Quầy", text: "Chọn bàn, chọn món, gửi đi. Khách ăn xong thì thu tiền.", screen: (phase) => <Counter phase={phase} /> },
-  { name: "Bếp", text: "Món hiện ngay trên màn hình, không cần chạy phiếu.", screen: (phase) => <Kitchen phase={phase} /> },
-  { name: "Chủ quán", text: "Ở đâu cũng thấy đơn và doanh thu.", screen: (phase) => <Owner phase={phase} /> },
+const roles: { name: string; device: "tablet" | "display" | "phone"; text: string; screen: (phase: Phase) => ReactNode }[] = [
+  { name: "Quầy", device: "tablet", text: "Chọn bàn, chọn món, gửi đi. Khách ăn xong thì thu tiền.", screen: (phase) => <Counter phase={phase} /> },
+  { name: "Bếp", device: "display", text: "Món hiện ngay trên màn hình, không cần chạy phiếu.", screen: (phase) => <Kitchen phase={phase} /> },
+  { name: "Chủ quán", device: "phone", text: "Ở đâu cũng thấy đơn và doanh thu.", screen: (phase) => <Owner phase={phase} /> },
 ];
 
 /** One order walks through the three screens of the shop: taken at the counter, cooked, then counted for the owner. */
@@ -88,8 +89,8 @@ export default function Solution() {
   return <section id="giai-phap" className="ld-solution" ref={root} aria-labelledby="ld-solution-title">
     <div className="landing-container">
       <h2 id="ld-solution-title" data-lines>Mỗi người một màn hình, <span className="ld-accent">chung một đơn.</span></h2>
-      <ol className="ld-roles">{roles.map(({ name, text, screen }, index) => <li key={name} data-reveal data-at={index === at} data-passed={index <= at}>
-        <div className="ld-role-screen ld-metal" aria-hidden="true"><div><div className="mk-pane">{screen(phase)}</div></div></div>
+      <ol className="ld-roles">{roles.map(({ name, device, text, screen }, index) => <li key={name} data-reveal data-at={index === at} data-passed={index <= at}>
+        <div className="ld-role-screen" data-device={device} aria-hidden="true"><div><div className="mk-pane">{screen(phase)}</div></div></div>
         <div className="ld-role"><h3>{name}</h3><p>{text}</p></div>
       </li>)}</ol>
     </div>
