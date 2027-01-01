@@ -98,3 +98,10 @@ export function planPeriodLabel(months: number) {
 export function monthlyPrice(plan: Pick<ServicePlan, "price_vnd" | "billing_months">) {
   return plan.price_vnd / plan.billing_months;
 }
+
+/** Names of the plans on sale that include the feature ("Gói Nâng cao"); null when every plan or none has it. */
+export function planNoteFor(plans: ServicePlan[], feature: PlanFeature | undefined) {
+  if (!feature) return null;
+  const included = plans.filter((plan) => plan.features.includes(feature));
+  return included.length && included.length < plans.length ? included.map((plan) => plan.name).join(", ") : null;
+}

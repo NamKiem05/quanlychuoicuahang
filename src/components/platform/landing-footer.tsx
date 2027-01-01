@@ -3,12 +3,12 @@ import Link from "next/link";
 import { legalPublicSlugs } from "@/lib/legal/documents";
 import { defaultPlatformSettings, type PlatformSettings } from "@/lib/platform-settings";
 import { signupHref } from "./landing-content";
-import { Icon, type IconName } from "./landing-preview";
+import { Icon, type IconName } from "./landing-icons";
 
 export function Brand({ name, logo }: { name: string; logo: string | null }) {
   return <Link className="gd-brand" href="/" aria-label={name}>
     {logo
-      ? <Image src={logo} width={160} height={52} alt={name} unoptimized />
+      ? <Image src={logo} width={160} height={52} alt={name} loading="eager" unoptimized />
       : <><span><Icon name="grow" size={22} /></span>{name}</>}
   </Link>;
 }
