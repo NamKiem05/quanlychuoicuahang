@@ -18,7 +18,7 @@ const slabs = [-2.5, -1.5, -.5, .5, 1.5, 2.5];
 export default function FeatureChapters({ heading, chapters }: { heading: ReactNode; chapters: Chapter[] }) {
   const root = useRef<HTMLDivElement>(null);
   const { step, shown } = useTurns(root);
-  // The title stands still until the first change of sides.
+  // The steps stand still until the first change of sides.
   const [moved, setMoved] = useState(false);
   if (step > 0 && !moved) setMoved(true);
   return <div className="ld-chapters" ref={root} data-step={step} data-moved={moved || undefined} data-side={step % 2 ? "left" : "right"} style={{ "--side": step % 2 ? -1 : 1 } as CSSProperties}>

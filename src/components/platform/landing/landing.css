@@ -607,12 +607,15 @@
 @media (min-width: 961px) and (min-height: 600px) and (scripting: enabled) {
   #platform-home .ld-chapters { --deep: 40em; --spin: rotateX(-15deg) rotateY(calc(var(--side) * -19deg)) translateZ(calc(var(--deep) / -2)); }
   #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { padding-bottom: 6%; perspective: 3000px; }
-  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { place-self: center stretch; translate: calc((var(--side) - 1) * (27.42% + .2258 * var(--gap))); }
-  /* Every other feature has its words on the right; the title and the steps go with them. */
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-row: 2 / -1; place-self: center stretch; translate: calc((var(--side) - 1) * (27.42% + .2258 * var(--gap))); }
+  /* The title stands above, in the middle. Every other feature has its words on the right; the steps go with them. */
   #platform-home .ld-chapters article:nth-of-type(even) .ld-chapter-copy { grid-column: 3; }
-  #platform-home .ld-chapters-pin > h2 { max-width: none; padding-right: max(0px, calc(100% - 17ch)); }
-  #platform-home [data-side="left"] .ld-chapters-pin > :is(h2, .ld-relay-steps) { translate: calc(182.35% + 2 * var(--gap)); }
-  #platform-home .ld-turner { width: 62em; height: 39.6em; margin-inline: auto; font-size: calc(min(100cqw, (100svh - var(--gd-header-height) - 36px) * 1.24) / 73); transform: var(--spin); transform-origin: 50% 100%; }
+  #platform-home .ld-chapters-pin { grid-template-rows: auto 1fr auto auto 1fr; }
+  #platform-home .ld-chapters-pin > h2 { grid-area: 1 / 1 / auto / -1; max-width: none; margin-top: clamp(14px, 3.4svh, 40px); font-size: clamp(1.9rem, calc(2.7 * var(--u)), 3.1rem); text-align: center; }
+  #platform-home .ld-chapter-copy { margin-top: 0; }
+  #platform-home .ld-chapter-copy h3 { font-size: clamp(1.6rem, calc(2.5 * var(--u)), 2.5rem); }
+  #platform-home [data-side="left"] .ld-chapters-pin > .ld-relay-steps { translate: calc(182.35% + 2 * var(--gap)); }
+  #platform-home .ld-turner { width: 62em; height: 39.6em; margin-inline: auto; font-size: calc(min(100cqw, (100svh - var(--gd-header-height) - 116px) * 1.25) / 73); transform: var(--spin); transform-origin: 50% 100%; }
   #platform-home .ld-chapter-body .ld-turner > * { transform-origin: 50% 100%; border-radius: 1.6em 1.6em .5em .5em; }
   #platform-home .ld-chapter-body :is(b, i:nth-of-type(n+4)) { display: none; }
   #platform-home .ld-chapter-body i { transform: rotateX(9deg) translateZ(calc(var(--z) * .17em + .2em)); }
@@ -664,11 +667,11 @@
   #platform-home .ld-turner .ld-guest-case { transition: opacity .5s ease .95s, translate .9s var(--gd-ease) .95s; }
   #platform-home .ld-chapters:not([data-step="1"]) .ld-guest-case { translate: 0 3em; transition: opacity .15s ease, translate 0s .2s; }
 }
-/* The title does not cross the laptop: it fades out on one side and in on the other. Two names, so each change starts it again. */
+/* The steps do not cross the laptop: they fade out on one side and in on the other. Two names, so each change starts it again. */
 @media (min-width: 961px) and (min-height: 600px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  #platform-home .ld-chapters-pin > :is(h2, .ld-relay-steps) { --there: calc(182.35% + 2 * var(--gap)); }
-  #platform-home [data-side="left"] .ld-chapters-pin > :is(h2, .ld-relay-steps) { animation: ld-to-right 1.2s both; }
-  #platform-home [data-side="right"][data-moved] .ld-chapters-pin > :is(h2, .ld-relay-steps) { animation: ld-to-left 1.2s both; }
+  #platform-home .ld-chapters-pin > .ld-relay-steps { --there: calc(182.35% + 2 * var(--gap)); }
+  #platform-home [data-side="left"] .ld-chapters-pin > .ld-relay-steps { animation: ld-to-right 1.2s both; }
+  #platform-home [data-side="right"][data-moved] .ld-chapters-pin > .ld-relay-steps { animation: ld-to-left 1.2s both; }
   @keyframes ld-to-right { 0% { opacity: 1; translate: 0; } 25% { opacity: 0; translate: 0; } 25.1%, 50% { opacity: 0; translate: var(--there); } to { opacity: 1; translate: var(--there); } }
   @keyframes ld-to-left { 0% { opacity: 1; translate: var(--there); } 25% { opacity: 0; translate: var(--there); } 25.1%, 50% { opacity: 0; translate: 0; } to { opacity: 1; translate: 0; } }
 }
