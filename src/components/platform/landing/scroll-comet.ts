@@ -36,29 +36,30 @@ export function startScrollComet(comet: HTMLElement, headings: HTMLElement[]) {
     originY = origin.top + window.scrollY;
     const text = document.createRange();
 
-    const all = headings.map((heading, index): Stop => {
+    const all = headings.flatMap((heading, index): Stop[] => {
       text.selectNodeContents(heading);
       const left = (text.getClientRects()[0] ?? heading.getBoundingClientRect()).left;
       const place = { x: left - Math.min(30, left / 2), y: parseFloat(getComputedStyle(heading).lineHeight) / 2 };
-      const pin = heading.closest<HTMLElement>(".ld-story-pin, .ld-relay-pin"), section = pin?.parentElement;
+      const pin = heading.closest<HTMLElement>(".ld-story-pin, .ld-relay-pin, .ld-chapters-pin"), section = pin?.parentElement;
       if (pin && section && getComputedStyle(pin).position === "sticky") {
         // Held still on the screen: its time is a part of the scroll through the section.
         const pinTop = parseFloat(getComputedStyle(pin).top), start = topOf(section, null), end = start + section.offsetHeight - height;
         const held = { x: place.x, y: place.y + pinTop + topOf(heading, pin), pinned: true };
-        if (pin.matches(".ld-relay-pin")) {
-          // The three people change as the middle of the screen passes 38.2% and 61.8% of the section (landing.css).
-          const change = (part: number) => start + section.offsetHeight * part - height / 2;
-          const person = [...pin.querySelectorAll("h3")].indexOf(heading as HTMLHeadingElement);
-          if (person < 0) return { ...held, from: start - pinTop, to: change(0.382) - 20 };
-          return person === 1 ? { ...held, from: change(0.382) + height * 0.22, to: change(0.618) - 20 } : { ...held, from: change(0.618) + height * 0.22, to: end };
+        const marks = section.querySelectorAll<HTMLElement>(".ld-turn-marks > i");
+        if (marks.length) {
+          // The step changes as a mark passes the middle of the screen (use-turns.ts). The first step has the title itself.
+          const change = (mark: number) => start + marks[mark].offsetTop - height / 2;
+          const step = [...pin.querySelectorAll("h3")].indexOf(heading as HTMLHeadingElement);
+          if (step === 0) return [];
+          return [{ ...held, from: step < 0 ? start - pinTop : change(step) + height * 0.22, to: step === marks.length - 1 ? end : change(Math.max(0, step) + 1) - 20 }];
         }
         // The two headings of the story change places: see its timeline in landing-motion.ts.
         const at = (part: number) => start - height * 0.6 + (section.offsetHeight - height * 0.4) * part;
-        return heading.closest(".ld-story-after") ? { ...held, from: at(0.66), to: end } : { ...held, from: start - pinTop, to: at(0.42) };
+        return [heading.closest(".ld-story-after") ? { ...held, from: at(0.66), to: end } : { ...held, from: start - pinTop, to: at(0.42) }];
       }
       const top = place.y + topOf(heading, null);
       const isLast = index === headings.length - 1;
-      return { x: place.x, y: top, pinned: false, from: index ? Math.min(top - height * 0.56, isLast ? end - 30 : end) : 0, to: isLast ? end : Math.max(40, top - height * 0.38) };
+      return [{ x: place.x, y: top, pinned: false, from: index ? Math.min(top - height * 0.56, isLast ? end - 30 : end) : 0, to: isLast ? end : Math.max(40, top - height * 0.38) }];
     });
     // Of two headings read together (a title and the first line under it, or two in one row) only the first is a stop.
     stops = [];

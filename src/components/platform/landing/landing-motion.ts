@@ -59,7 +59,7 @@ export function startLandingMotion(root: HTMLElement) {
     if (phone) gsap.fromTo(phone, { rotationY: -38, rotationX: 14 }, { rotationY: -14, rotationX: 4, ease: "none", scrollTrigger: { trigger: ".ld-closing", start: "top bottom", end: "bottom bottom", scrub: 0.8 } });
     const comet = root.querySelector<HTMLElement>(".ld-comet");
     if (!comet) return;
-    return startScrollComet(comet, all("h1, main h2, .ld-role:not(:first-child) h3, .ld-chapter-copy h3, .ld-day-guests h3, .gd-footer-start h3"));
+    return startScrollComet(comet, all("h1, main h2, .ld-role h3, .ld-chapter-copy h3, .ld-day-guests h3, .gd-footer-start h3"));
   });
 
   // Entrances play once, and only for what is still below the screen when this file arrives. They watch the

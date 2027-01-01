@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "../landing-icons";
 import DishArt from "./dish-art";
 import { useBeat } from "./live-shop";
 import { demoDishes, demoOrders, todayOrders, todayRevenue, vnd } from "./mock-data";
 import { Money, PhoneSignals, Status } from "./mock-screens";
+import { useTurns } from "./use-turns";
 
 type Items = [name: string, count: number][];
 /** The one order all three screens share. */
@@ -75,9 +76,6 @@ const roles: { name: string; text: string; beats: Phase[]; screen: (phase: Phase
   { name: "Bếp", text: "Món hiện ngay trên màn hình, không cần chạy phiếu.", beats: [1, 2], screen: (phase) => <Kitchen phase={phase} /> },
   { name: "Chủ quán", text: "Ở đâu cũng thấy đơn và doanh thu.", beats: [2, 3], screen: (phase) => <Owner phase={phase} /> },
 ];
-/** One turn of the phone in milliseconds; the same time is in landing.css. */
-const turn = 1200;
-
 /**
  * One phone, three people. The section holds still while the page scrolls: at each third the phone turns once around
  * and comes back with the screen of the next person, and the words beside it change. The screen is swapped while the
@@ -85,35 +83,22 @@ const turn = 1200;
  */
 export default function Solution() {
   const root = useRef<HTMLElement>(null);
-  const [step, setStep] = useState(0);
-  const [{ shown, beat }, setScreen] = useState({ shown: 0, beat: 0 });
-  useBeat(root, 2200, () => setScreen((now) => ({ ...now, beat: now.beat + 1 })));
-
-  useEffect(() => {
-    const marks = [...(root.current?.querySelectorAll(".ld-relay-marks > i") ?? [])];
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) if (isIntersecting) setStep(marks.indexOf(target));
-    }, { rootMargin: "-50% 0px" });
-    for (const mark of marks) observer.observe(mark);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = window.setTimeout(() => setScreen((now) => (now.shown === step ? now : { shown: step, beat: 0 })), still ? 0 : turn / 2);
-    return () => window.clearTimeout(timer);
-  }, [step]);
+  const { step, shown } = useTurns(root);
+  // The beats start over with every new screen.
+  const [beat, setBeat] = useState({ of: 0, count: 0 });
+  useBeat(root, 2200, () => setBeat((now) => ({ of: shown, count: now.of === shown ? now.count + 1 : 1 })));
+  const count = beat.of === shown ? beat.count : 0;
 
   const { beats, screen } = roles[shown];
   return <section id="giai-phap" className="ld-solution" ref={root} aria-labelledby="ld-solution-title">
-    <div className="ld-relay-marks" aria-hidden="true">{roles.map(({ name }) => <i key={name} />)}</div>
+    <div className="ld-turn-marks" aria-hidden="true">{roles.map(({ name }) => <i key={name} />)}</div>
     <div className="ld-relay-pin"><div className="landing-container ld-relay">
       <div className="ld-relay-stage" aria-hidden="true" data-reveal><div className="ld-relay-phone" style={{ "--turn": step } as CSSProperties}>
         <i /><i /><i /><i />
         <div className="ld-relay-back"><Icon name="grow" /></div>
         <div className="ld-relay-front"><div className="mk-pane" key={shown} data-role={shown}>
           <div className="mk-phone-status"><b>11:46</b><i /><PhoneSignals /></div>
-          {screen(beats[beat % beats.length])}
+          {screen(beats[count % beats.length])}
         </div></div>
       </div></div>
       <div className="ld-relay-copy">

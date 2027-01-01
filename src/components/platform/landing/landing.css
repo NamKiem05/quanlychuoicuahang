@@ -174,11 +174,13 @@
 #platform-home .ld-shops li p { max-width: 30ch; margin-top: 4px; color: #d5e1f6; font-size: 1.06rem; }
 
 /* One phone for three people. The section holds still while the page scrolls and the phone turns at each third. */
+#platform-home { --turning: 1.2s cubic-bezier(.62, .02, .32, 1); }
 #platform-home .ld-solution { position: relative; background: linear-gradient(180deg, #060d1c, #07112852 12%, #07112852 88%, #071128); }
 #platform-home .ld-solution h2 { max-width: 15ch; font-size: clamp(2rem, calc(3.9 * var(--u)), 3.7rem); }
 #platform-home .ld-relay-pin { padding-block: var(--gd-space); overflow: clip; }
 #platform-home .ld-relay { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, calc(5 * var(--u)), 90px); }
-#platform-home .ld-relay-marks { position: absolute; inset: 0; display: grid; grid-template-rows: 38.2% 23.6% 1fr; visibility: hidden; pointer-events: none; }
+/* The marks that turn a device (use-turns.ts). */
+#platform-home .ld-turn-marks { position: absolute; inset: 0; display: grid; grid-template-rows: 38.2% 23.6% 1fr; visibility: hidden; pointer-events: none; }
 #platform-home .ld-roles { display: grid; gap: 22px; margin-top: clamp(26px, 5svh, 52px); }
 #platform-home .ld-role h3 { font-size: clamp(1.5rem, calc(2.3 * var(--u)), 2.1rem); }
 #platform-home .ld-role p { max-width: 34ch; margin-top: 6px; color: #cddbf2; font-size: 1.2rem; }
@@ -245,10 +247,10 @@
   #platform-home .ld-relay-pin { position: sticky; top: var(--gd-header-height); display: grid; align-items: center; height: calc(100svh - var(--gd-header-height)); padding-block: 0; }
   #platform-home .ld-roles > li { grid-area: 1 / 1; }
   #platform-home .ld-roles > li[data-at="false"] { opacity: 0; }
-  #platform-home .ld-relay-steps { display: flex; }
+  #platform-home .ld-relay .ld-relay-steps { display: flex; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #platform-home .ld-relay-phone { transition: transform 1.2s cubic-bezier(.62, .02, .32, 1); }
+  #platform-home .ld-relay-phone { transition: transform var(--turning); }
   #platform-home .ld-role { transition: opacity .3s ease, translate .3s ease; }
   #platform-home .ld-role[data-at="true"] { transition: opacity .6s ease .45s, translate .9s var(--gd-ease) .45s; }
   #platform-home .ld-role[data-at="false"] { translate: 0 22px; }
@@ -256,21 +258,16 @@
   @keyframes ld-shared-in { from { opacity: 0; translate: 0 .9em; } }
 }
 
-/* Chapters: every screen shares one sticky grid cell, the text scrolls beside it. No script is needed to stick. */
+/* Features. Here each screen stands under its text; on computers one tablet turns from screen to screen (further down). */
 #platform-home .ld-features { background: linear-gradient(180deg, #071128, #07112852 16%, #07112852 84%, #060d1c); }
 #platform-home .ld-features h2 { max-width: 17ch; }
-#platform-home .ld-chapters { display: grid; grid-template-columns: minmax(0, .58fr) minmax(0, 1.42fr); column-gap: clamp(28px, calc(4.5 * var(--u)), 80px); margin-block: -5svh -8svh; }
-#platform-home .ld-chapters > article { display: contents; }
-#platform-home .ld-chapter-copy { grid-column: 1; grid-row: var(--row); display: flex; flex-direction: column; justify-content: center; min-height: 86svh; }
-/* The first and last text are as tall as the screen beside them, so both start and leave together. */
-#platform-home .ld-chapters > :where(:first-child, :last-child) .ld-chapter-copy { min-height: calc(100svh - var(--gd-header-height)); }
+#platform-home .ld-chapters { position: relative; }
+#platform-home .ld-chapters article { margin-top: 52px; }
+#platform-home .ld-chapter-copy { margin-bottom: clamp(24px, 5vw, 44px); }
 #platform-home .ld-chapter-copy h3 { font-size: clamp(1.7rem, calc(2.7 * var(--u)), 2.5rem); font-stretch: 112%; line-height: 1.16; letter-spacing: -.028em; text-wrap: balance; }
 #platform-home .ld-chapter-copy p { max-width: 38ch; margin-top: 14px; color: var(--gd-text); font-size: 1.14rem; }
 #platform-home .ld-chapter-copy .ld-plan-note { color: var(--gd-accent); }
-#platform-home .ld-chapter-screen { grid-column: 2; grid-row: 1 / span 4; position: sticky; top: var(--gd-header-height); display: grid; align-items: center; align-self: start; height: calc(100svh - var(--gd-header-height)); perspective: 1600px; pointer-events: none; }
-#platform-home .ld-chapter-screen > * { opacity: 0; visibility: hidden; transform: translateY(64px) rotateX(-12deg) scale(.95); transition: opacity .4s ease, transform .8s var(--gd-ease), visibility 0s .4s; }
-#platform-home .ld-chapter-screen[data-active="true"] { pointer-events: auto; }
-#platform-home .ld-chapter-screen[data-active="true"] > * { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+#platform-home .ld-chapter-body { display: none; }
 /* The stock room: a photo, what is left and the minimum for each ingredient, the last sale on the lower edge. */
 #platform-home .ld-stock { position: relative; padding-bottom: 2.4em; perspective: 1500px; font-size: clamp(12px, min(calc(1.02 * var(--u)), 1.9svh), 16px); }
 #platform-home .ld-shelf { gap: 1.3em; padding: 1.6em 1.7em 4em; border-radius: .9em; }
@@ -530,6 +527,66 @@
   #platform-home .ld-questions details[open]::details-content { block-size: auto; }
 }
 
+/* The tablet of the features. Its body and every screen are the same box (62em wide) with the same turn, one over the other. */
+@media (min-width: 961px) and (min-height: 600px) and (scripting: enabled) {
+  #platform-home .ld-features { padding-block: 0; }
+  #platform-home .ld-chapters { height: 430svh; }
+  #platform-home .ld-chapters > .ld-turn-marks { grid-template-rows: 30.8% 19.2% 19.2% 1fr; }
+  #platform-home .ld-chapters-pin { position: sticky; top: var(--gd-header-height); display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, .85fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(40px, calc(4.6 * var(--u)), 84px); height: calc(100svh - var(--gd-header-height)); }
+  #platform-home .ld-chapters article { display: contents; }
+  #platform-home .ld-chapters-pin > h2 { grid-area: 2 / 2; font-size: clamp(2rem, calc(2.9 * var(--u)), 3.1rem); }
+  #platform-home .ld-chapter-copy { grid-area: 3 / 2; margin: clamp(22px, 4.6svh, 46px) 0 0; }
+  #platform-home .ld-chapter-copy h3 { font-size: clamp(1.5rem, calc(2.1 * var(--u)), 2rem); }
+  #platform-home .ld-chapter-copy p { margin-top: 10px; }
+  #platform-home .ld-chapter-copy[data-at="false"] { opacity: 0; }
+  #platform-home .ld-chapters .ld-relay-steps { grid-area: 4 / 2; display: flex; }
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-area: 1 / 1 / -1 / 1; display: block; place-self: center; width: min(100%, calc((100svh - var(--gd-header-height) - 64px) * 1.45)); container-type: inline-size; perspective: 1900px; }
+  #platform-home .ld-chapter-screen { visibility: hidden; }
+  #platform-home .ld-chapter-screen[data-active="true"] { visibility: visible; }
+  #platform-home .ld-turner { position: relative; height: calc(100cqw / 1.45); font-size: calc(100cqw / 62); transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg + 9deg)); }
+  #platform-home .ld-chapter-body > .ld-turner { transform-style: preserve-3d; }
+  #platform-home .ld-chapter-body > .ld-turner > * { position: absolute; inset: 0; border-radius: 2.2em; background: #b9b7b3; }
+  #platform-home .ld-chapter-body i:nth-of-type(1) { background: #8f8d8a; transform: translateZ(-.5em); }
+  #platform-home .ld-chapter-body i:nth-of-type(2) { transform: translateZ(-.18em); }
+  #platform-home .ld-chapter-body i:nth-of-type(3) { transform: translateZ(.14em); }
+  #platform-home .ld-chapter-body i:nth-of-type(4) { background: #8f8d8a; transform: translateZ(.46em); }
+  #platform-home .ld-chapter-body .ld-turner > div { display: grid; place-items: center; background: linear-gradient(140deg, #3c4a66, #1b263c 55%, #141d30); box-shadow: 0 0 0 .2em #8f8d8a inset; color: #a9bbdb; transform: rotateY(180deg) translateZ(.58em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  #platform-home .ld-chapter-body svg { width: 6em; height: 6em; }
+  #platform-home .ld-chapter-body .ld-turner > div::before { content: ""; position: absolute; left: 2em; top: 2em; width: 5em; height: 5em; border-radius: 1.5em; background: radial-gradient(circle at 50% 50%, #05070c 1.5em, #0000 1.55em), #33415e; }
+  #platform-home .ld-chapter-screen > .ld-turner { padding: 1.25em; border-radius: 2.2em; background: #050608; box-shadow: 0 0 0 .2em #c9c7c3 inset; transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg + 9deg)) translateZ(.56em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  /* Every screen fills the glass; what framed it on its own page goes. */
+  #platform-home .ld-turner > * { height: 100%; }
+  #platform-home .ld-turner :is(.ld-stock, .ld-books, .ld-menu-demo) { display: block; padding: 0; font-size: 1em; perspective: none; }
+  #platform-home .ld-turner .ld-pad { height: 100%; margin: 0; padding: 0; border-radius: 1.1em; background: none; box-shadow: none; transform: none; }
+  #platform-home .ld-turner .ld-pad::before { content: none; }
+  #platform-home .ld-turner .ld-pad > .mk-pane { height: 100%; border-radius: 1.1em; }
+  /* Another container name: the phone layout of the list (mock.css) is not for this tablet. */
+  #platform-home .ld-turner .mk-history { container-name: tablet; width: 100%; height: 100%; margin: 0; perspective: none; }
+  #platform-home .ld-turner .mk-history-set { height: 100%; transform: none; }
+  #platform-home .ld-turner .mk-history-frame { height: 100%; margin: 0; padding: 0; background: none; box-shadow: none; }
+  #platform-home .ld-turner .mk-history-frame::after, #platform-home .ld-turner .mk-stand { display: none; }
+  #platform-home .ld-turner .mk-history-frame > .mk-app { height: 100%; border-radius: 1.5em; }
+  #platform-home .ld-turner .mk-table--history .mk-tr { height: 3.65em; }
+  /* The guest's phone stands in front of the tablet once it has turned. */
+  #platform-home .ld-turner .ld-switches.mk-pane { grid-template-rows: auto repeat(4, minmax(0, 1fr)); padding: 1.7em 23.5em 1em 2em; }
+  #platform-home .ld-turner .ld-guest-case { position: absolute; right: -1.6em; bottom: -1.9em; width: 21em; margin: 0; }
+  #platform-home .ld-chapters:not([data-step="1"]) .ld-guest-case { opacity: 0; }
+  #platform-home .ld-turner .ld-shelf { grid-template-rows: auto minmax(0, 1fr); padding: 1.7em 1.8em 7em; }
+  #platform-home .ld-turner .ld-shelf li { display: flex; flex-direction: column; }
+  #platform-home .ld-turner .ld-shelf li > .mk-art { flex: 1 1 0; height: auto; min-height: 0; }
+  #platform-home .ld-turner .ld-stock-news { bottom: .9em; }
+  #platform-home .ld-turner .ld-profit { grid-template-rows: auto minmax(0, 1fr) auto; }
+  #platform-home .ld-turner .ld-lines { grid-template-rows: auto minmax(0, 1fr); }
+  #platform-home .ld-turner .ld-plot { height: auto; }
+}
+@media (min-width: 961px) and (min-height: 600px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  #platform-home .ld-turner { transition: transform var(--turning); }
+  #platform-home .ld-chapter-copy { transition: opacity .6s ease .45s, translate .9s var(--gd-ease) .45s; }
+  #platform-home .ld-chapter-copy[data-at="false"] { translate: 0 22px; transition: opacity .3s ease, translate .3s ease; }
+  #platform-home .ld-turner .ld-guest-case { transition: opacity .5s ease .95s, translate .9s var(--gd-ease) .95s; }
+  #platform-home .ld-chapters:not([data-step="1"]) .ld-guest-case { translate: 0 3em; transition: opacity .15s ease, translate 0s .2s; }
+}
+
 @media (max-width: 960px) {
   #platform-home :is(.ld-hero-grid, .ld-day-grid, .ld-questions, .ld-closing-grid, .ld-story-grid) { grid-template-columns: minmax(0, 1fr); }
   #platform-home .ld-stage { min-height: 0; padding-block: calc(var(--gd-header-height) + 28px) 150px; }
@@ -539,7 +596,6 @@
   #platform-home .ld-horizon { top: calc(100% - 300px); }
   #platform-home .ld-story-grid { gap: 26px; align-content: center; }
   #platform-home .ld-story-copy ul { gap: 8px; margin-top: 16px; font-size: 1rem; }
-  /* Stacked: each person above their screen, the line runs down beside them. */
   /* The words above, the phone under them; where the screen is low the foot of the phone runs out of the picture. */
   #platform-home .ld-relay { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   #platform-home .ld-relay-copy { order: -1; }
@@ -550,12 +606,6 @@
   #platform-home .ld-relay-steps { margin-top: 12px; }
   #platform-home .ld-relay-pin { align-items: start; padding-top: 18px; }
   #platform-home .ld-relay-stage { font-size: clamp(8.8px, calc((100svh - var(--gd-header-height) - 270px) / 53), 14px); }
-  /* Chapters become text with its screen underneath. */
-  #platform-home .ld-chapters { display: block; margin-block: 0; }
-  #platform-home .ld-chapters > article { display: block; margin-top: 52px; }
-  #platform-home .ld-chapters > article .ld-chapter-copy { display: block; min-height: 0; margin-bottom: clamp(24px, 5vw, 44px); }
-  #platform-home .ld-chapter-screen { position: static; display: block; height: auto; pointer-events: auto; }
-  #platform-home .ld-chapter-screen > * { opacity: 1; visibility: visible; transform: none; }
   #platform-home .ld-day-phone { min-height: 60em; }
   #platform-home .ld-steps ol { grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 0 0 0 40px; margin-left: 9px; }
   #platform-home .ld-steps ol::before, #platform-home .ld-steps-light { inset: 0 auto 0 0; width: 5px; height: auto; }
@@ -625,7 +675,7 @@
   #platform-home .ld-shops-head { margin-bottom: 22px; }
   #platform-home .ld-shops ul { height: 400px; margin-inline: calc(-1 * var(--gd-gutter)); padding-inline: var(--gd-gutter); gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gd-gutter); scrollbar-width: none; }
   #platform-home .ld-shops :is(li, li:first-child, li:last-child) { flex: none; width: 78cqw; border-radius: 16px; scroll-snap-align: start; }
-  #platform-home .ld-chapters > article { margin-top: 44px; }
+  #platform-home .ld-chapters article { margin-top: 44px; }
   /* What the guest sees sits right above the switches, so a tap shows its effect without scrolling. */
   #platform-home .ld-menu-demo { grid-template-columns: minmax(0, 1fr); gap: 26px; font-size: 14px; }
   #platform-home .ld-guest-case { order: -1; margin: 0 3px; padding: 6px; border-radius: 26px; background: #050608; box-shadow: 0 0 0 1px #2b2b2d, 0 0 0 3px #a3a19d; transform: none; }

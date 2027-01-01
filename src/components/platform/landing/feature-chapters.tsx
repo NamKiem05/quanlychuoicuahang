@@ -1,30 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
+import { Icon } from "../landing-icons";
+import { useTurns } from "./use-turns";
 
 export type Chapter = { id: string; title: string; text: string; note: string | null; screen: ReactNode };
 
 /**
- * Text scrolls on the left while the screen beside it changes. The screens all sit in one sticky grid cell
- * (landing.css); this only marks which chapter is being read. Narrow pages show each screen under its text.
+ * On computers one tablet stands beside the words and turns once around to the screen of the next feature, like the
+ * phone in solution.tsx. All screens lie on the same spot and turn together with the body of the tablet, so each keeps
+ * its state and can be used. Narrow or low pages show every screen under its text.
  */
-export default function FeatureChapters({ chapters }: { chapters: Chapter[] }) {
+export default function FeatureChapters({ heading, chapters }: { heading: ReactNode; chapters: Chapter[] }) {
   const root = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
-  useEffect(() => {
-    if (!root.current) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.index));
-    }, { rootMargin: "-50% 0px -50% 0px" });
-    root.current.querySelectorAll("[data-index]").forEach((copy) => observer.observe(copy));
-    return () => observer.disconnect();
-  }, []);
-  return <div className="ld-chapters" ref={root} data-chapter={active}>
-    {chapters.map(({ id, title, text, note, screen }, index) => <article key={id} style={{ "--row": index + 1 } as React.CSSProperties}>
-      <div className="ld-chapter-copy" data-index={index}>
-        <h3>{title}</h3><p>{text}</p>{note && <p className="ld-plan-note">Có trong {note}</p>}
-      </div>
-      <div className="ld-chapter-screen" data-active={index === active}>{screen}</div>
-    </article>)}
+  const { step, shown } = useTurns(root);
+  return <div className="ld-chapters" ref={root} data-step={step} style={{ "--turn": step } as CSSProperties}>
+    <div className="ld-turn-marks" aria-hidden="true">{chapters.map(({ id }) => <i key={id} />)}</div>
+    <div className="ld-chapters-pin">
+      {heading}
+      <div className="ld-chapter-body" aria-hidden="true"><div className="ld-turner"><i /><i /><i /><i /><div><Icon name="grow" /></div></div></div>
+      {chapters.map(({ id, title, text, note, screen }, index) => <article key={id}>
+        <div className="ld-chapter-copy" data-at={index === step}>
+          <h3>{title}</h3><p>{text}</p>{note && <p className="ld-plan-note">Có trong {note}</p>}
+        </div>
+        <div className="ld-chapter-screen" data-active={index === shown}><div className="ld-turner">{screen}</div></div>
+      </article>)}
+      <div className="ld-relay-steps" aria-hidden="true">{chapters.map(({ id }, index) => <i key={id} data-on={index <= step} />)}</div>
+    </div>
   </div>;
 }

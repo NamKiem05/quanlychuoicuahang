@@ -14,8 +14,7 @@ type Props = { planNote: (feature: PlanFeature) => string | null };
 export default function Features({ planNote }: Props) {
   return <section id="tinh-nang" className="ld-features" aria-labelledby="ld-features-title">
     <div className="landing-container">
-      <h2 id="ld-features-title" data-lines>Từ lúc khách đặt đến lúc bạn <span className="ld-accent">biết mình lãi.</span></h2>
-      <FeatureChapters chapters={[
+      <FeatureChapters heading={<h2 id="ld-features-title" data-lines>Từ lúc khách đặt đến lúc bạn <span className="ld-accent">biết mình lãi.</span></h2>} chapters={[
         { id: "orders", title: "Không sót đơn nào", text: "Đơn online, đơn tại bàn và đơn mang về đều có mã, giờ đặt và trạng thái. Cần tìm lại chỉ mất vài giây.", note: null,
           screen: <div aria-hidden="true"><HistoryScreen /></div> },
         { id: "menu", title: "Hết món, bấm một cái", text: "Tắt món ở quầy, website và mã QR trên bàn đổi theo. Bạn thử tắt một món xem.", note: null, screen: <MenuSwitch /> },
