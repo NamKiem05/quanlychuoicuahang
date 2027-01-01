@@ -20,32 +20,79 @@
 }
 .dine-in-page.take-order-page :is(button, a, input, textarea):focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }
 
-/* Sent confirmation */
-.take-order-sent { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); margin-bottom: var(--ui-space-4); padding: var(--ui-space-3) var(--ui-space-4); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card); background: var(--ui-success-soft); }
-.take-order-sent > svg { flex: none; width: 22px; height: 22px; color: var(--ui-success); }
-.take-order-sent p { flex: 1; min-width: 180px; margin: 0; }
-.take-order-sent :is(b, small) { display: block; }
-.take-order-sent small { margin-top: 2px; color: var(--ui-text-2); font-size: var(--ui-font-sm); }
-.take-order-sent div { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
-
-/* Table / takeaway picker */
-.take-order-target { margin-bottom: 18px; padding: 16px; border: 1px solid var(--di-line); border-radius: 8px; background: #fff; }
-.take-order-target h2 { margin: 0 0 10px; color: var(--ui-heading); font-size: var(--ui-font-md); font-weight: 600; }
-.take-order-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
-.take-order-targets button {
-  display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 58px; padding: 8px 12px;
-  border: 1px solid var(--di-line); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--di-ink);
-  font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease;
+/* Menu on the left, the order and its payment on the right. */
+.take-order-menu { min-width: 0; }
+.take-order-menu .dine-in-toolbar { padding-top: 0; }
+.take-order-menu .dine-in-categories { margin-inline: 0; padding-inline: 0; }
+/* The order fills the right edge of the screen, from the top bar to the bottom. */
+.take-panel {
+  position: fixed; top: 56px; right: 0; bottom: 0; display: flex; flex-direction: column; overflow: hidden;
+  width: clamp(340px, 27vw, 460px); border-left: 1px solid var(--ui-border); background: var(--ui-surface);
 }
-.take-order-targets button:hover { border-color: var(--ui-text-3); }
-.take-order-targets button b { font-size: var(--ui-font-md); font-weight: 600; }
-.take-order-targets button small { overflow: hidden; color: var(--di-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.take-order-targets button[aria-checked="true"] { border-color: var(--di-accent); background: var(--ui-primary-soft); box-shadow: inset 0 0 0 1px var(--di-accent); }
-.take-order-targets button[aria-checked="true"] small { color: var(--ui-primary); }
+/* Everything else on the page (banners included) keeps clear of it. A page the router keeps hidden does not count. */
+@media (min-width: 1081px) {
+  .admin-page-content:has(.take-order-page:not([style*="display: none"])) { padding-right: calc(clamp(340px, 27vw, 460px) + var(--ui-space-5)); }
+}
+.take-panel-target { display: grid; gap: var(--ui-space-2); padding: var(--ui-space-3) var(--ui-space-4); border-bottom: 1px solid var(--ui-border); }
+.take-panel-target .ui-segmented { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+.take-panel-target .ui-segmented > button { justify-content: center; font: inherit; font-size: var(--ui-font-md); cursor: pointer; }
+.take-panel-target .ui-segmented > button[aria-pressed="true"] { font-weight: 600; }
+.take-panel-target .ui-segmented > button:disabled { opacity: .5; cursor: default; }
+.take-panel-lines { display: grid; flex: 1; align-content: start; gap: var(--ui-space-4); min-height: 0; padding: var(--ui-space-4); overflow-y: auto; scrollbar-width: thin; }
+.take-panel-lines h2 { display: flex; align-items: center; gap: var(--ui-space-2); min-height: 32px; margin: 0; color: var(--ui-heading); font-size: var(--ui-font-md); font-weight: 600; }
+.take-panel-lines h2 small { color: var(--ui-muted); font-size: var(--ui-font-sm); font-weight: 400; }
+.take-panel-lines h2 button { margin-left: auto; }
+.take-panel-foot { display: grid; gap: var(--ui-space-3); padding: var(--ui-space-4); border-top: 1px solid var(--ui-border); background: var(--ui-surface); }
+.take-panel-foot .ui-alert, .take-panel-foot .take-order-hint { margin: 0; }
+.take-panel-total, .take-panel-sent, .take-cash-due, .take-cash-change { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-3); margin: 0; color: var(--ui-text-2); font-size: var(--ui-font-md); }
+.take-panel-total b { color: var(--ui-heading); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.take-panel-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ui-space-2); }
+.take-panel-actions[data-single] { grid-template-columns: 1fr; }
+.take-panel-actions .ui-btn { min-height: 46px; }
+.take-panel-ordered { display: grid; gap: 6px; margin: var(--ui-space-1, 4px) 0 var(--ui-space-2); padding: 0; list-style: none; color: var(--ui-text-2); font-size: var(--ui-font-sm); }
+.take-panel-ordered li { display: flex; justify-content: space-between; gap: var(--ui-space-3); }
+.take-panel-sent b, .take-panel-ordered b { color: var(--ui-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.take-panel-notice { display: grid; gap: 2px; padding: var(--ui-space-3); border-radius: var(--ui-radius-control); background: var(--ui-success-soft); font-size: var(--ui-font-sm); }
+.take-panel-notice b { color: var(--ui-heading); font-size: var(--ui-font-md); }
+.take-panel-notice span { color: var(--ui-text-2); }
+.take-panel-notice a { justify-self: start; margin-top: 4px; }
+.take-panel-empty { display: grid; gap: 4px; padding: 56px var(--ui-space-4); text-align: center; }
+.take-panel-empty b { color: var(--ui-heading); font-size: var(--ui-font-md); font-weight: 600; }
+.take-panel-empty span { color: var(--ui-muted); font-size: var(--ui-font-sm); }
+.take-panel-more { padding-top: var(--ui-space-3); }
+.take-panel-more > summary { color: var(--ui-link); font-size: var(--ui-font-sm); font-weight: 600; cursor: pointer; }
+.take-panel-more .ui-field { margin-top: var(--ui-space-3); }
+.take-panel-sheet { display: grid; margin-inline: -18px; }
+.take-panel-sheet .take-panel-lines { overflow: visible; }
+.take-panel-sheet .take-panel-foot { position: sticky; bottom: 0; }
+.take-order-page .dine-in-cart-lines > li { border-color: var(--ui-border); }
+.take-order-page .dine-in-cart-lines small { color: var(--ui-muted); }
+
+/* Cash: what the guest hands over and the change. */
+.take-cash { width: min(420px, calc(100vw - 32px)); }
+.take-cash .ui-dialog-body { display: grid; gap: var(--ui-space-4); }
+.take-cash .ui-input { min-height: 46px; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.take-cash-due b { color: var(--ui-heading); font-size: 22px; font-variant-numeric: tabular-nums; }
+.take-cash-notes { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.take-cash-notes button[aria-pressed="true"] { border-color: var(--ui-primary); background: var(--ui-primary-soft); color: var(--ui-primary); }
+.take-cash-change { padding: var(--ui-space-3); border-radius: var(--ui-radius-control); background: var(--ui-surface-2); }
+.take-cash-change b { color: var(--ui-heading); font-size: 20px; font-variant-numeric: tabular-nums; }
+.take-cash-change[data-short] b { color: var(--ui-danger); }
 .take-order-hint { margin: 10px 0 0; color: var(--di-muted); font-size: 13px; }
 .take-order-hint a { color: var(--di-accent); }
 
-/* The cart bar sits above the dashboard's floating bottom bar on phones. */
+/* Wide screens show the order beside the menu; narrower ones open it from the bar at the bottom. */
+@media (min-width: 1081px) {
+  .take-order-dock.dine-in-dock { display: none; }
+  .dine-in-page.take-order-page { padding-bottom: 24px; }
+  /* Every group stays in sight: the row wraps instead of scrolling under the order. */
+  .take-order-page .take-order-menu .dine-in-categories { flex-wrap: wrap; overflow: visible; }
+  .take-order-page .take-order-menu .dine-in-categories button { min-width: 0; grid-template-columns: 46px auto; column-gap: 10px; padding-right: 14px; }
+}
+@media (max-width: 1080px) {
+  .take-panel { display: none; }
+}
+/* The bar sits above the dashboard's floating bottom bar on phones. */
 @media (max-width: 760px) {
   .take-order-dock.dine-in-dock { bottom: calc(76px + env(safe-area-inset-bottom)); padding-bottom: 8px; }
   .dine-in-page.take-order-page { padding-bottom: 180px; }
@@ -78,7 +125,11 @@
 
 /* Thẻ món dạng dọc: ảnh phía trên, tên + giá + nút phía dưới. Chỉ trong màn Gọi món của nhân viên;
  * menu QR của khách (dine-in.css) vẫn giữ thẻ ngang. */
-.take-order-page .dine-in-section ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.take-order-page .dine-in-section ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr)); gap: 12px; }
+/* The whole card adds the dish, not only its button. */
+.take-order-page .dine-in-dish { position: relative; }
+.take-order-page .dine-in-add::after { position: absolute; inset: 0; content: ""; }
+.take-order-page .dine-in-dish:has(.dine-in-add:not(:disabled)) { cursor: pointer; }
 .take-order-page .dine-in-dish { flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
 .take-order-page .dine-in-dish-image { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; background: var(--ui-segment); font-size: 40px; }
 .take-order-page .dine-in-sale { top: 8px; left: 8px; border-radius: var(--ui-radius-badge); }
