@@ -78,6 +78,7 @@ export default async function HomePage() {
         linkUrl={announcement.link_url} linkLabel={announcement.link_label} version={announcement.updated_at} />}
       <LandingNavigation><Brand name={current.platform_name} logo={current.logo_url} /></LandingNavigation>
       <CosmicSky />
+      <div className="ld-comet" aria-hidden="true"><div><i /><b /></div></div>
       <main id="noi-dung">
         <LandingHero signupLabel={signupLabel} />
         <OrderStory />

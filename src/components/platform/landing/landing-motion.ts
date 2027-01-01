@@ -64,6 +64,18 @@ export function startLandingMotion(root: HTMLElement) {
         ScrollTrigger.create({ trigger: copy, start: wide ? "center center" : "top center", end: "max", onToggle: ({ isActive }) => { copy.dataset.lit = String(isActive); } });
       }
     }
+    // The spark crosses the screen once over the whole page. Its tail grows with speed and points back the way it came.
+    const comet = root.querySelector(".ld-comet");
+    if (comet) {
+      const tail = gsap.quickTo(".ld-comet i", "scaleY", { duration: 0.35, ease: "power2.out" });
+      let way = 1;
+      gsap.to(comet, { autoAlpha: 1, duration: 0.8 });
+      gsap.fromTo(".ld-comet > div", { yPercent: 0 }, { yPercent: 100, ease: "none", scrollTrigger: {
+        start: 0, end: "max", scrub: 0.25,
+        onUpdate: (self) => { way = self.direction; tail(way * gsap.utils.clamp(0.3, 1, Math.abs(self.getVelocity()) / 2600)); },
+        onScrubComplete: () => { tail(way * 0.22); },
+      } });
+    }
     // Light runs along the four steps as they are read.
     gsap.fromTo(".ld-steps ol", { "--lit": 0 }, { "--lit": 1, ease: "none", scrollTrigger: { trigger: ".ld-steps ol", start: "top 82%", end: wide ? "top 50%" : "bottom 70%", scrub: 0.6 } });
     const phone = root.querySelector(".ld-closing-phone");

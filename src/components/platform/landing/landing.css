@@ -13,6 +13,14 @@
 #platform-home .ld-sky canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; }
 #platform-home .ld-sky canvas[data-ready] { opacity: 1; }
 
+/* A spark that travels down the right margin with the scroll. Sticky and without height: it holds to the screen like a
+   fixed element, also in browsers where this container would catch a fixed one. Shown and moved by landing-motion.ts. */
+#platform-home .ld-comet { --spark: 9px; position: sticky; top: var(--gd-header-height); z-index: 5; height: 0; visibility: hidden; opacity: 0; pointer-events: none; }
+#platform-home .ld-comet > div { position: absolute; right: calc(var(--gd-gutter) / 2); top: 26px; width: 0; height: calc(100svh - var(--gd-header-height) - 56px); }
+#platform-home .ld-comet i { position: absolute; left: -1px; bottom: 100%; width: 2px; height: clamp(120px, 26svh, 230px); border-radius: 1px; background: linear-gradient(0deg, #8fe3ff, #2f7bff00); transform: scaleY(0); transform-origin: 50% 100%; }
+#platform-home .ld-comet b { position: absolute; left: calc(var(--spark) / -2); top: calc(var(--spark) / -2); width: var(--spark); height: var(--spark); border-radius: 50%; background: #f2fcff; box-shadow: 0 0 5px 1px #7fe0ff, 0 0 16px 4px #2f9bffa6, 0 0 42px 12px #2f7bff4d; }
+@media (max-width: 700px) { #platform-home .ld-comet { --spark: 7px; } #platform-home .ld-comet b { box-shadow: 0 0 4px 1px #7fe0ff, 0 0 12px 3px #2f9bff99, 0 0 26px 7px #2f7bff40; } }
+
 /* Machined edge around a screen: light runs along the metal, a black frame sits inside it. */
 /* At most three colours: longer gradients cost a graphics card several frames the first time they scroll in. */
 #platform-home .mk-phone { border: 0; border-radius: 2.1em; box-shadow: 0 0 0 .42em #04070e, 0 0 0 .56em #a3a19d, 0 0 0 .66em #3a3a3c, 0 2.6em 4em #01040dcc; }
