@@ -43,14 +43,21 @@ export function startScrollComet(comet: HTMLElement, headings: HTMLElement[]) {
       const pin = heading.closest<HTMLElement>(".ld-story-pin, .ld-relay-pin, .ld-chapters-pin"), section = pin?.parentElement;
       if (pin && section && getComputedStyle(pin).position === "sticky") {
         // Held still on the screen: its time is a part of the scroll through the section.
-        const pinTop = parseFloat(getComputedStyle(pin).top), start = topOf(section, null), end = start + section.offsetHeight - height;
+        const lead = parseFloat(getComputedStyle(section).paddingTop), pinTop = parseFloat(getComputedStyle(pin).top);
+        const start = topOf(section, null) + lead, end = start - lead + section.offsetHeight - height;
         const held = { x: place.x, y: place.y + pinTop + topOf(heading, pin), pinned: true };
         const marks = section.querySelectorAll<HTMLElement>(".ld-turn-marks > i");
         if (marks.length) {
           // The step changes as a mark passes the middle of the screen (use-turns.ts). The first step has the title itself.
-          const change = (mark: number) => start + marks[mark].offsetTop - height / 2;
+          const change = (mark: number) => topOf(marks[mark], null) - height / 2;
           const step = [...pin.querySelectorAll("h3")].indexOf(heading as HTMLHeadingElement);
-          if (step === 0) return [];
+          // On narrow pages the title is above the held part and scrolls past; the first step is then a stop too.
+          const title = pin.querySelector("h2"), passing = title !== null && getComputedStyle(title).position === "absolute";
+          if (step < 0 && passing) {
+            const y = start + topOf(heading, pin) + place.y;
+            return [{ x: place.x, y, pinned: false, from: y - height * 0.56, to: y - height * 0.38 }];
+          }
+          if (step === 0) return passing ? [{ ...held, from: start - pinTop, to: change(1) - 20 }] : [];
           return [{ ...held, from: step < 0 ? start - pinTop : change(step) + height * 0.22, to: step === marks.length - 1 ? end : change(Math.max(0, step) + 1) - 20 }];
         }
         // The two headings of the story change places: see its timeline in landing-motion.ts.

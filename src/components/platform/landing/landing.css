@@ -189,7 +189,7 @@
 #platform-home .ld-relay-steps i[data-on="true"] { background: #6fadff; }
 /* The phone: a front, a back, and slabs of metal between them, so it keeps its thickness while it turns. */
 #platform-home .ld-relay-stage { --gd-ink: #10213a; --gd-text: #3b4f6b; --gd-accent: #1458bd; --gd-action: #1b66d3; justify-self: center; font-size: clamp(8.6px, calc((100svh - var(--gd-header-height) - 72px) / 53), 13.4px); perspective: 130em; }
-#platform-home .ld-relay-phone { position: relative; width: 26.5em; height: 53em; transform-style: preserve-3d; transform: rotateX(4deg) rotateY(calc(var(--turn) * 360deg + 15deg)); }
+#platform-home .ld-relay-phone { position: relative; width: 26.5em; height: var(--tall, 53em); transform-style: preserve-3d; transform: rotateX(4deg) rotateY(calc(var(--turn) * 360deg + 15deg)); }
 #platform-home .ld-relay-phone > * { position: absolute; inset: 0; border-radius: 4.2em; }
 #platform-home .ld-relay-phone > i { background: #8f8d8a; }
 #platform-home .ld-relay-phone > i:nth-of-type(1) { transform: translateZ(-.66em); }
@@ -243,7 +243,8 @@
 #platform-home .ld-relay .ld-owner-today small { color: #cfe0fb; }
 #platform-home .ld-relay .ld-owner-orders { grid-auto-rows: auto; align-content: start; }
 @media (min-height: 600px) and (scripting: enabled) {
-  #platform-home .ld-solution { height: 340svh; }
+  #platform-home .ld-solution { --lead: 0px; height: calc(340svh + var(--lead)); padding-top: var(--lead); }
+  #platform-home .ld-solution > .ld-turn-marks { top: var(--lead); }
   #platform-home .ld-relay-pin { position: sticky; top: var(--gd-header-height); display: grid; align-items: center; height: calc(100svh - var(--gd-header-height)); padding-block: 0; }
   #platform-home .ld-roles > li { grid-area: 1 / 1; }
   #platform-home .ld-roles > li[data-at="false"] { opacity: 0; }
@@ -527,11 +528,12 @@
   #platform-home .ld-questions details[open]::details-content { block-size: auto; }
 }
 
-/* The tablet of the features. Its body and every screen are the same box (62em wide) with the same turn, one over the other. */
-@media (min-width: 961px) and (min-height: 600px) and (scripting: enabled) {
+/* The tablet of the features. Its body and every screen are the same box (62em wide) with the same turn, one over the other.
+   Beside the words on computers, under them on narrow pages, where the title scrolls past before the tablet is held. */
+@media (min-width: 350px) and (min-height: 600px) and (scripting: enabled) {
   #platform-home .ld-features { padding-block: 0; }
-  #platform-home .ld-chapters { height: 430svh; }
-  #platform-home .ld-chapters > .ld-turn-marks { grid-template-rows: 30.8% 19.2% 19.2% 1fr; }
+  #platform-home .ld-chapters { --lead: 0px; --lean: -9deg; height: calc(430svh + var(--lead)); padding-top: var(--lead); }
+  #platform-home .ld-chapters > .ld-turn-marks { top: var(--lead); grid-template-rows: 30.8% 19.2% 19.2% 1fr; }
   #platform-home .ld-chapters-pin { position: sticky; top: var(--gd-header-height); display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.55fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(40px, calc(4.6 * var(--u)), 84px); height: calc(100svh - var(--gd-header-height)); }
   #platform-home .ld-chapters article { display: contents; }
   #platform-home .ld-chapters-pin > h2 { grid-area: 2 / 1; font-size: clamp(2rem, calc(2.9 * var(--u)), 3.1rem); }
@@ -543,7 +545,7 @@
   #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-area: 1 / 2 / -1 / 2; display: block; place-self: center; width: min(100%, calc((100svh - var(--gd-header-height) - 64px) * 1.45)); container-type: inline-size; perspective: 1900px; }
   #platform-home .ld-chapter-screen { visibility: hidden; }
   #platform-home .ld-chapter-screen[data-active="true"] { visibility: visible; }
-  #platform-home .ld-turner { position: relative; height: calc(100cqw / 1.45); font-size: calc(100cqw / 62); transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg - 9deg)); }
+  #platform-home .ld-turner { position: relative; height: calc(100cqw / 1.45); font-size: calc(100cqw / 62); transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg + var(--lean))); }
   #platform-home .ld-chapter-body > .ld-turner { transform-style: preserve-3d; }
   #platform-home .ld-chapter-body > .ld-turner > * { position: absolute; inset: 0; border-radius: 2.2em; background: #b9b7b3; }
   #platform-home .ld-chapter-body i:nth-of-type(1) { background: #8f8d8a; transform: translateZ(-.5em); }
@@ -553,15 +555,14 @@
   #platform-home .ld-chapter-body .ld-turner > div { display: grid; place-items: center; background: linear-gradient(140deg, #3c4a66, #1b263c 55%, #141d30); box-shadow: 0 0 0 .2em #8f8d8a inset; color: #a9bbdb; transform: rotateY(180deg) translateZ(.58em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
   #platform-home .ld-chapter-body svg { width: 6em; height: 6em; }
   #platform-home .ld-chapter-body .ld-turner > div::before { content: ""; position: absolute; left: 2em; top: 2em; width: 5em; height: 5em; border-radius: 1.5em; background: radial-gradient(circle at 50% 50%, #05070c 1.5em, #0000 1.55em), #33415e; }
-  #platform-home .ld-chapter-screen > .ld-turner { padding: 1.25em; border-radius: 2.2em; background: #050608; box-shadow: 0 0 0 .2em #c9c7c3 inset; transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg - 9deg)) translateZ(.56em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  #platform-home .ld-chapter-screen > .ld-turner { padding: 1.25em; border-radius: 2.2em; background: #050608; box-shadow: 0 0 0 .2em #c9c7c3 inset; transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg + var(--lean))) translateZ(.56em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
   /* Every screen fills the glass; what framed it on its own page goes. */
   #platform-home .ld-turner > * { height: 100%; }
   #platform-home .ld-turner :is(.ld-stock, .ld-books, .ld-menu-demo) { display: block; padding: 0; font-size: 1em; perspective: none; }
   #platform-home .ld-turner .ld-pad { height: 100%; margin: 0; padding: 0; border-radius: 1.1em; background: none; box-shadow: none; transform: none; }
   #platform-home .ld-turner .ld-pad::before { content: none; }
   #platform-home .ld-turner .ld-pad > .mk-pane { height: 100%; border-radius: 1.1em; }
-  /* Another container name: the phone layout of the list (mock.css) is not for this tablet. */
-  #platform-home .ld-turner .mk-history { container-name: tablet; width: 100%; height: 100%; margin: 0; perspective: none; }
+  #platform-home .ld-turner .mk-history { width: 100%; height: 100%; margin: 0; perspective: none; }
   #platform-home .ld-turner .mk-history-set { height: 100%; transform: none; }
   #platform-home .ld-turner .mk-history-frame { height: 100%; margin: 0; padding: 0; background: none; box-shadow: none; }
   #platform-home .ld-turner .mk-history-frame::after, #platform-home .ld-turner .mk-stand { display: none; }
@@ -579,7 +580,9 @@
   #platform-home .ld-turner .ld-lines { grid-template-rows: auto minmax(0, 1fr); }
   #platform-home .ld-turner .ld-plot { height: auto; }
 }
-@media (min-width: 961px) and (min-height: 600px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+/* Another container name: the phone layout of the order list (mock.css) is not for a tablet lying down. */
+@media (min-width: 641px) and (min-height: 600px) and (scripting: enabled) { #platform-home .ld-turner .mk-history { container-name: tablet; } }
+@media (min-width: 350px) and (min-height: 600px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   #platform-home .ld-turner { transition: transform var(--turning); }
   #platform-home .ld-chapter-copy { transition: opacity .6s ease .45s, translate .9s var(--gd-ease) .45s; }
   #platform-home .ld-chapter-copy[data-at="false"] { translate: 0 22px; transition: opacity .3s ease, translate .3s ease; }
@@ -596,7 +599,7 @@
   #platform-home .ld-horizon { top: calc(100% - 300px); }
   #platform-home .ld-story-grid { gap: 26px; align-content: center; }
   #platform-home .ld-story-copy ul { gap: 8px; margin-top: 16px; font-size: 1rem; }
-  /* The words above, the phone under them; where the screen is low the foot of the phone runs out of the picture. */
+  /* The words above, the phone under them. */
   #platform-home .ld-relay { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   #platform-home .ld-relay-copy { order: -1; }
   #platform-home .ld-solution h2 { max-width: none; }
@@ -604,8 +607,6 @@
   #platform-home .ld-role h3 { font-size: 1.35rem; }
   #platform-home .ld-role p { margin-top: 2px; font-size: 1.05rem; }
   #platform-home .ld-relay-steps { margin-top: 12px; }
-  #platform-home .ld-relay-pin { align-items: start; padding-top: 18px; }
-  #platform-home .ld-relay-stage { font-size: clamp(8.8px, calc((100svh - var(--gd-header-height) - 270px) / 53), 14px); }
   #platform-home .ld-day-phone { min-height: 60em; }
   #platform-home .ld-steps ol { grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 0 0 0 40px; margin-left: 9px; }
   #platform-home .ld-steps ol::before, #platform-home .ld-steps-light { inset: 0 auto 0 0; width: 5px; height: auto; }
@@ -759,4 +760,84 @@
   #platform-home .ld-float--order > :is(i, span:not(.mk-status)) { animation: ld-order-card .6s var(--gd-ease); }
   @keyframes ld-order-in { from { opacity: 0; background: #bcd8ff; } 40% { opacity: 1; background: #dbe9ff; } }
   @keyframes ld-order-card { from { opacity: 0; translate: 0 .8em; } }
+}
+
+/* Narrow pages: the title scrolls past, then only the words of one step and its screen are held, as large as they fit. */
+@media (max-width: 960px) and (min-height: 600px) and (scripting: enabled) {
+  #platform-home .ld-solution { --lead: calc(var(--gd-space) + 7rem); overflow-x: clip; }
+  #platform-home .ld-relay-pin { align-items: start; padding-top: 16px; overflow: visible; }
+  #platform-home .ld-relay-pin h2 { position: absolute; inset: auto var(--gd-gutter) calc(100% + 16px); }
+  #platform-home .ld-roles { margin-top: 0; }
+  #platform-home .ld-relay { gap: 18px; }
+  #platform-home .ld-relay-stage { --tall: 46em; font-size: clamp(8.8px, calc((100svh - var(--gd-header-height) - 176px) / 46), 15px); }
+  #platform-home .ld-owner-orders li:nth-child(5) { display: none; }
+}
+/* Very narrow phones have no room for the tablet: there the features stay one under the other. */
+@media (min-width: 350px) and (max-width: 960px) and (min-height: 600px) and (scripting: enabled) {
+  #platform-home .ld-chapters { --lead: calc(var(--gd-space) + 7rem); --lean: -4deg; height: calc(380svh + var(--lead)); }
+  #platform-home .ld-chapters-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding-block: 16px 18px; }
+  #platform-home .ld-chapters-pin > h2 { grid-area: 1 / 1; position: absolute; inset: auto 0 calc(100% + 32px); max-width: none; }
+  #platform-home .ld-chapter-copy { grid-area: 1 / 1; margin: 0; }
+  #platform-home .ld-chapter-copy h3 { font-size: 1.35rem; }
+  #platform-home .ld-chapter-copy p { max-width: 62ch; margin-top: 4px; font-size: 1rem; line-height: 1.5; }
+  #platform-home .ld-chapters .ld-relay-steps { grid-area: 2 / 1; margin-block: 10px 16px; }
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-area: 3 / 1; place-self: center; width: min(100%, calc((100svh - var(--gd-header-height) - 210px) * 1.45)); }
+}
+/* On a phone the tablet stands upright in all the room there is, and its screens are laid out for a thumb. */
+@media (min-width: 350px) and (max-width: 640px) and (min-height: 600px) and (scripting: enabled) {
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { place-self: stretch; width: auto; perspective: 1400px; }
+  #platform-home .ld-turner { height: 100%; font-size: 13px; }
+  #platform-home .ld-chapter-body > .ld-turner > *, #platform-home .ld-chapter-screen > .ld-turner { border-radius: 26px; }
+  #platform-home .ld-chapter-screen > .ld-turner { padding: 9px; }
+  #platform-home .ld-turner .ld-pad, #platform-home .ld-turner .ld-pad > .mk-pane, #platform-home .ld-turner .mk-history-frame > .mk-app { border-radius: 18px; }
+  #platform-home .ld-turner .mk-history-frame { width: 100%; max-width: none; }
+  #platform-home .ld-turner .mk-history-frame > .mk-app { font-size: min(calc(100cqw / 27.5), 14px); }
+  #platform-home .ld-turner .mk-history-frame .mk-body { gap: .8em; }
+  #platform-home .ld-turner .mk-table--history .mk-tr { height: 2.95em; }
+  /* What the guest sees above, the switches that change it below. */
+  #platform-home .ld-turner .ld-menu-demo { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0; }
+  #platform-home .ld-turner .ld-guest-case, #platform-home .ld-chapters:not([data-step="1"]) .ld-guest-case { position: static; order: -1; width: auto; padding: 0; border-radius: 18px 18px 0 0; background: none; box-shadow: none; opacity: 1; translate: none; }
+  #platform-home .ld-turner .ld-guest { border-radius: 18px 18px 0 0; }
+  #platform-home .ld-turner .ld-guest-head { padding-block: .5em; }
+  #platform-home .ld-turner .ld-guest li .mk-art { height: 46px; }
+  #platform-home .ld-turner .ld-guest li > b { white-space: nowrap; font-size: 11.5px; }
+  #platform-home .ld-turner .ld-menu-demo .ld-pad, #platform-home .ld-turner .ld-menu-demo .ld-pad > .mk-pane { border-radius: 0 0 18px 18px; }
+  #platform-home .ld-turner .ld-switches.mk-pane { padding: .8em 1em .3em; }
+  #platform-home .ld-turner .ld-switches > header { padding-bottom: .5em; }
+  #platform-home .ld-turner .ld-switches button { min-height: 44px; padding-block: 0; }
+  #platform-home .ld-turner .ld-switches .mk-art { width: 36px; height: 36px; }
+  /* The shelf becomes a list. */
+  #platform-home .ld-turner .ld-shelf { gap: 9px; padding: 12px 12px 66px; }
+  #platform-home .ld-turner .ld-shelf > header { flex-flow: row nowrap; align-items: center; }
+  #platform-home .ld-turner .ld-shelf > header > b { font-size: 1.15em; white-space: nowrap; }
+  #platform-home .ld-turner .ld-shelf ul { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 7px; min-height: 0; }
+  #platform-home .ld-turner .ld-shelf li { display: grid; grid-template-columns: 62px minmax(0, 1fr); }
+  #platform-home .ld-turner .ld-shelf li > .mk-art { height: 100%; }
+  #platform-home .ld-turner .ld-shelf li > div { grid-template-columns: minmax(0, 1fr) 86px; align-content: center; align-items: center; column-gap: 12px; padding: 4px 8px 4px 11px; line-height: 1.3; }
+  #platform-home .ld-turner .ld-shelf li > div > :is(b, strong, .ld-level, small) { grid-column: 1; }
+  #platform-home .ld-turner .ld-shelf li > div > strong { grid-area: 1 / 1; justify-self: end; margin: 0; font-size: 1.1em; }
+  #platform-home .ld-turner .ld-shelf li > div > b { grid-area: 1 / 1; }
+  #platform-home .ld-turner .ld-level { margin-block: 7px 5px; }
+  #platform-home .ld-turner .ld-shelf li > div > :is(em, button) { grid-area: 1 / 2 / span 3; min-height: 40px; margin: 0; }
+  #platform-home .ld-turner .ld-stock-news { bottom: 9px; padding: 6px 12px 6px 6px; }
+  #platform-home .ld-turner .ld-stock-news :is(.mk-art, i) { width: 38px; height: 38px; }
+  /* Costs in two columns, the amount under its name. */
+  #platform-home .ld-turner .ld-profit { gap: 10px; padding: 13px 13px 5px; }
+  #platform-home .ld-turner .ld-profit > header { gap: 0; }
+  #platform-home .ld-turner .ld-profit > header strong { font-size: 2.3em; }
+  #platform-home .ld-turner .ld-lines { gap: 4px; }
+  #platform-home .ld-turner .ld-costs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  #platform-home .ld-turner .ld-costs button { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 9px; align-content: center; min-height: 45px; font-size: .93em; line-height: 1.3; }
+  #platform-home .ld-turner .ld-costs button > i { grid-row: span 2; }
+  #platform-home .ld-turner .ld-costs button > :is(span, b) { grid-column: 2; }
+  #platform-home .ld-turner .ld-costs p { font-size: .92em; line-height: 1.3; }
+}
+@media (min-width: 350px) and (max-width: 640px) and (min-height: 600px) and (max-height: 630px) and (scripting: enabled) {
+  #platform-home .ld-turner .ld-shelf { gap: 6px; padding-bottom: 60px; }
+  #platform-home .ld-turner .ld-shelf > header { font-size: .92em; }
+  #platform-home .ld-turner .ld-shelf ul { gap: 5px; }
+  #platform-home .ld-turner .ld-shelf li small { display: none; }
+  #platform-home .ld-turner .ld-shelf li > div { padding-block: 0; }
+  #platform-home .ld-turner .ld-shelf li > div > :is(em, button) { grid-row: 1 / span 2; min-height: 36px; }
+  #platform-home .ld-turner .ld-switches > header span { display: none; }
 }
