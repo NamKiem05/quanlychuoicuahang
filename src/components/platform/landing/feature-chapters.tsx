@@ -26,6 +26,5 @@ export default function FeatureChapters({ chapters }: { chapters: Chapter[] }) {
       </div>
       <div className="ld-chapter-screen" data-active={index === active}>{screen}</div>
     </article>)}
-    <div className="ld-thread" aria-hidden="true"><i /><span /></div>
   </div>;
 }
