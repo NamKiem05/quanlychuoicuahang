@@ -51,7 +51,9 @@ export function startLandingMotion(root: HTMLElement) {
     }
 
     for (const stage of all("[data-rise]")) {
-      gsap.fromTo(stage, { y: 80, scale: 0.95 }, { y: 0, scale: 1, ease: "none", scrollTrigger: { trigger: stage, start: "top bottom", end: "top 40%", scrub: 0.5 } });
+      // A monitor on a wide page also stands up as it comes in.
+      const lean = wide ? { rotationX: 12, transformPerspective: 1800, transformOrigin: "50% 0%" } : {};
+      gsap.fromTo(stage, { y: 80, scale: 0.95, ...lean }, { y: 0, scale: 1, ...(wide && { rotationX: 0 }), ease: "none", scrollTrigger: { trigger: stage, start: "top bottom", end: "top 40%", scrub: 0.5 } });
     }
     // Light runs along the four steps as they are read.
     gsap.fromTo(".ld-steps ol", { "--lit": 0 }, { "--lit": 1, ease: "none", scrollTrigger: { trigger: ".ld-steps ol", start: "top 82%", end: wide ? "top 50%" : "bottom 70%", scrub: 0.6 } });

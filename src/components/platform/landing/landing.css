@@ -471,9 +471,16 @@
 #platform-home .ld-product h2 { font-size: clamp(2.1rem, calc(5 * var(--u)), 4.8rem); }
 #platform-home .ld-product-lead { margin: 14px auto clamp(28px, calc(3 * var(--u)), 48px); color: #d3e1f8; font-size: 1.15rem; text-wrap: balance; }
 #platform-home .ld-desk { container: desk / inline-size; }
-#platform-home .ld-desk-screen { position: relative; z-index: 1; margin: .4cqw .4cqw 0; padding: .75cqw; border-radius: 1.1cqw; background: #050608; box-shadow: 0 0 0 .14cqw #d9d7d3, 0 .14cqw 0 .18cqw #77767a, 0 1.6cqw 4cqw #01040d99; }
+#platform-home .ld-desk-screen { position: relative; z-index: 1; margin: .4cqw .4cqw 0; padding: .95cqw; border-radius: 1.5cqw; background: #050608; box-shadow: 0 0 0 .1cqw #23252b, 0 0 0 .24cqw #d5d9e0, 0 .2cqw 0 .26cqw #7c828d, 0 0 9cqw #2f7bff4d, 0 2cqw 4cqw #01040d99; }
+/* The camera, and the light of the room on the glass. */
+#platform-home .ld-desk-screen::before { content: ""; position: absolute; left: 50%; top: .32cqw; width: .32cqw; height: .32cqw; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #6f8fd0 0 12%, #18233f 36%, #0c111d 72%); translate: -50% 0; }
+#platform-home .ld-desk-screen::after { content: ""; position: absolute; z-index: 2; inset: .95cqw; border-radius: .6cqw; background: linear-gradient(116deg, #ffffff24, #fff0 26%); pointer-events: none; }
+/* A sheet of aluminium: the neck in the shadow of the screen, the foot lying towards the reader, with its front edge below it, in the screen's light. */
+#platform-home .ld-desk .mk-stand { height: 9.6cqw; background: linear-gradient(#8d939d, #8d939d) 50% 7.98cqw / 23cqw .44cqw no-repeat, radial-gradient(50% 34% at 50% 84%, #01040dd9 30%, #01040d00 72%), radial-gradient(38% 52% at 50% 80%, #2f7bff40, #2f7bff00); }
+#platform-home .ld-desk .mk-stand::before { width: 15cqw; height: 6.4cqw; border-radius: 0; background: linear-gradient(180deg, #05070cf2, #05070c59 42%, #05070c00 78%), linear-gradient(90deg, #8b919b, #d9dce2 22%, #c3c7cf 74%, #878d97); }
+#platform-home .ld-desk .mk-stand::after { top: -3.3cqw; width: 23cqw; height: 11.3cqw; border-radius: 0; background: linear-gradient(180deg, #7d838e, #eef0f3); box-shadow: none; transform: perspective(20cqw) rotateX(71deg); transform-origin: 50% 100%; }
 #platform-home .ld-desk-screen > .mk-phone-status { display: none; }
-#platform-home .ld-desk-screen .mk-app { border-radius: .5cqw; }
+#platform-home .ld-desk-screen .mk-app { border-radius: .6cqw; }
 #platform-home .ld-demo .mk-app { min-height: 58.4em; }
 #platform-home .ld-tabs { display: grid; gap: .2em; }
 #platform-home .ld-tabs .mk-menu { min-height: 44px; cursor: pointer; transition: background-color .2s ease; }
@@ -481,6 +488,17 @@
 #platform-home .ld-tabs .mk-menu:focus-visible { outline-color: #93c7ff; outline-offset: -3px; }
 #platform-home .ld-demo-screen { animation: ld-settle .5s var(--gd-ease) both; }
 #platform-home .ld-demo-screen :focus-visible { outline-color: #1b66d3; }
+/* A small computer keeps the menu at the side; above 1010px mock.css does so itself. */
+@media (min-width: 961px) { @container mk (max-width: 1010px) { #platform-home .ld-demo .mk-app { grid-template-columns: 14em minmax(0, 1fr); font-size: calc(100cqw / 80); } } }
+/* The button to try first, and the order that it has just moved. */
+#platform-home .ld-demo [data-hint] { position: relative; }
+#platform-home .ld-demo [data-hint]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px var(--gd-action); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #platform-home .ld-demo [data-hint]::after { animation: ld-hint 1.8s ease-out infinite; }
+  #platform-home[data-still] .ld-demo [data-hint]::after { animation: none; }
+  #platform-home .ld-demo [data-moved] { animation: ld-moved 1.5s var(--gd-ease) both; }
+}
+@keyframes ld-moved { from { opacity: 0; transform: translateX(-26px) scale(.96); } 35% { opacity: 1; transform: none; box-shadow: 0 0 0 2px var(--gd-action), 0 10px 24px #1b66d340; } to { box-shadow: 0 0 0 2px #1b66d300, 0 10px 24px #1b66d300; } }
 
 /* Four steps on one line of light. */
 #platform-home .ld-steps { background: linear-gradient(180deg, #060d1c, #060d1c80 40%, #07112852); }
@@ -724,7 +742,7 @@
   #platform-home .ld-desk-screen { margin: 0; padding: 7px; border-radius: 34px; background: #050608; box-shadow: 0 0 0 1px #2b2b2d, 0 0 0 3.5px #a3a19d, 0 24px 50px #01040dcc; }
   #platform-home .ld-desk-screen > .mk-phone-status { display: grid; border-radius: 27px 27px 0 0; font-size: 9px; color: #10213a; }
   #platform-home .ld-desk-screen .mk-app { border-radius: 0 0 27px 27px; }
-  #platform-home .ld-desk .mk-stand { display: none; }
+  #platform-home .ld-desk .mk-stand, #platform-home .ld-desk-screen::before, #platform-home .ld-desk-screen::after { display: none; }
   #platform-home .ld-desk .ld-demo .mk-side { position: relative; padding-bottom: 20px; }
   #platform-home .ld-desk .ld-demo .mk-side::after { content: ""; position: absolute; left: 50%; bottom: 8px; width: 110px; height: 4px; border-radius: 2px; background: #0b0d12; translate: -50% 0; }
   /* The device in the hero is the one in the reader's hand. */
@@ -820,7 +838,7 @@
 }
 /* The demo on phones is an app in the hand: its menu is the tab bar at the bottom and the frame keeps one height. */
 @container mk (max-width: 560px) {
-  #platform-home .ld-demo .mk-app { display: flex; flex-direction: column; min-height: 55.2em; font-size: clamp(10.8px, calc(100cqw / 27), 15px); }
+  #platform-home .ld-demo .mk-app { display: flex; flex-direction: column; min-height: 57em; font-size: clamp(10.8px, calc(100cqw / 27), 15px); }
   #platform-home .ld-demo .mk-head > b { font-size: 1.3em; }
   #platform-home .ld-demo .mk-main { flex: 1; }
   #platform-home .ld-demo .mk-topbar { padding-block: .9em .6em; }

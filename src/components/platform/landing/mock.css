@@ -94,20 +94,26 @@
 #platform-home .mk-profit [data-tone="net"] { color: #0c6e3c; font-weight: 700; }
 
 #platform-home .mk-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1em; align-items: start; }
-#platform-home .mk-board > section { display: grid; align-content: start; gap: .8em; min-height: 40em; padding: 1em; border-radius: .7em; background: #e5ebf4; }
+#platform-home .mk-board > section { display: grid; align-content: start; gap: .8em; min-height: 43.4em; padding: 1em; border-radius: .7em; background: #e2ebf9; --mark: #1458bd; }
+#platform-home .mk-board > [data-stage="0"] { background: #fbf0d9; --mark: #8a5200; }
+#platform-home .mk-board > [data-stage="2"] { background: #dff1e6; --mark: #0c6236; }
 #platform-home .mk-board-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5em; }
 #platform-home .mk-board-head b { font-size: 1.1em; }
-#platform-home .mk-board-head i { color: #51627a; font-style: normal; font-weight: 600; }
-#platform-home .mk-board-head small { width: 100%; }
+#platform-home .mk-board-head i { display: grid; place-items: center; min-width: 1.7em; height: 1.7em; margin-left: auto; border-radius: .5em; background: var(--mark); color: #fff; font-style: normal; font-weight: 700; }
+#platform-home .mk-board-head small { width: 100%; color: #41526a; }
 #platform-home .mk-stages { display: none; }
 #platform-home .mk-empty { color: #51627a; }
-#platform-home .mk-order { display: grid; gap: .6em; padding: 1em; border: 1px solid #dfe7f1; border-radius: .6em; background: #fff; }
+#platform-home .mk-order { display: grid; gap: .55em; padding: .9em 1em; border-radius: .7em; background: #fff; box-shadow: 0 1px 2px #10213a1f, 0 5px 14px #10213a12; }
 #platform-home .mk-order :is(header, p) { display: flex; align-items: center; gap: .6em; }
 #platform-home .mk-order header > b { font-size: 1.08em; }
 #platform-home .mk-order time { margin-left: auto; color: #51627a; }
 #platform-home .mk-order p { flex-wrap: wrap; justify-content: space-between; gap: 0 .6em; }
 #platform-home .mk-order p span { color: #51627a; }
-#platform-home .mk-order ul { padding-block: .5em; border-block: 1px solid #edf1f7; }
+#platform-home .mk-order ul { display: grid; gap: .4em; padding-block: .55em; border-block: 1px solid #edf1f7; }
+#platform-home .mk-order li { display: flex; align-items: center; gap: .7em; }
+#platform-home .mk-order li b { margin-left: auto; }
+/* A full column shortens the orders under the first one, so the window keeps its height. */
+@container mk (min-width: 561px) { #platform-home .mk-board > section:has(> article:nth-of-type(3)) > article:not(:first-of-type) ul { display: none; } }
 #platform-home .mk-sum b { font-size: 1.15em; }
 #platform-home .mk-order > div { display: flex; gap: .5em; }
 #platform-home .mk-order > div > * { flex: 1; }
@@ -256,7 +262,8 @@
   #platform-home .mk-stages b { display: grid; place-items: center; min-width: 1.6em; height: 1.6em; border-radius: .8em; background: #cbd7e7; color: #10213a; font-size: .92em; }
   #platform-home .mk-stages [aria-pressed="true"] b { background: var(--gd-action); color: #fff; }
   #platform-home .mk-board { grid-template-columns: minmax(0, 1fr); }
-  #platform-home .mk-board > section { min-height: 0; padding: 0; background: none; }
+  #platform-home .mk-board > [data-stage] { min-height: 0; padding: 0; background: none; }
+  #platform-home .mk-order .mk-art { width: 2.1em; height: 2.1em; }
   #platform-home .mk-board > section[data-shown="false"], #platform-home .mk-board .mk-board-head { display: none; }
   #platform-home .mk-order { padding: .85em 1em; gap: .5em; }
   #platform-home .mk-empty { padding: 2.6em 1em; border: 1px dashed #b9c7d9; border-radius: .6em; text-align: center; }
