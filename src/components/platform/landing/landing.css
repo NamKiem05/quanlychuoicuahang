@@ -871,10 +871,11 @@
   #platform-home .ld-chapters .ld-relay-steps { grid-area: 2 / 1; margin-block: 10px 16px; }
   #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-area: 3 / 1; place-self: center; width: min(100%, calc((100svh - var(--gd-header-height) - 210px) * 1.41)); }
 }
-/* On a phone the tablet stands upright in all the room there is, and its screens are laid out for a thumb. */
+/* On a phone the tablet stands upright, as tall as the room allows but never longer than a real one (16:10), and its
+   screens are laid out for a thumb. --tall is the height that a longer phone has to spare. */
 @media (min-width: 350px) and (max-width: 640px) and (min-height: 600px) and (scripting: enabled) {
-  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { place-self: stretch; width: auto; perspective: 1400px; }
-  #platform-home .ld-chapters { --round: 26px; }
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { place-self: center stretch; width: auto; height: 100%; max-height: calc((100 * var(--u) - 2 * var(--gd-gutter)) * 1.6); perspective: 1400px; }
+  #platform-home .ld-chapters { --round: 26px; --tall: clamp(0px, calc(100svh - 664px), 130px); }
   #platform-home .ld-turner { height: 100%; font-size: 13px; }
   #platform-home .ld-chapter-screen > .ld-turner { padding: 9px; border-width: 2px; }
   #platform-home .ld-chapter-screen > .ld-turner::before { top: 2px; width: 5px; height: 5px; }
@@ -889,13 +890,13 @@
   #platform-home .ld-turner .ld-guest-case, #platform-home .ld-chapters:not([data-step="1"]) .ld-guest-case { position: static; order: -1; width: auto; padding: 0; border-radius: 18px 18px 0 0; background: none; box-shadow: none; opacity: 1; translate: none; }
   #platform-home .ld-turner .ld-guest { border-radius: 18px 18px 0 0; }
   #platform-home .ld-turner .ld-guest-head { padding-block: .5em; }
-  #platform-home .ld-turner .ld-guest li .mk-art { height: 46px; }
+  #platform-home .ld-turner .ld-guest li .mk-art { height: calc(46px + .36 * var(--tall)); }
   #platform-home .ld-turner .ld-guest li > b { white-space: nowrap; font-size: 11.5px; }
   #platform-home .ld-turner .ld-menu-demo .ld-pad, #platform-home .ld-turner .ld-menu-demo .ld-pad > .mk-pane { border-radius: 0 0 18px 18px; }
   #platform-home .ld-turner .ld-switches.mk-pane { padding: .8em 1em .3em; }
   #platform-home .ld-turner .ld-switches > header { padding-bottom: .5em; }
   #platform-home .ld-turner .ld-switches button { min-height: 44px; padding-block: 0; }
-  #platform-home .ld-turner .ld-switches .mk-art { width: 36px; height: 36px; }
+  #platform-home .ld-turner .ld-switches .mk-art { width: calc(36px + .14 * var(--tall)); height: calc(36px + .14 * var(--tall)); }
   /* The shelf becomes a list. */
   #platform-home .ld-turner .ld-shelf { gap: 9px; padding: 12px 12px 66px; }
   #platform-home .ld-turner .ld-shelf > header { flex-flow: row nowrap; align-items: center; }
