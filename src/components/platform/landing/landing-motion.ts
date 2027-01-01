@@ -53,7 +53,7 @@ export function startLandingMotion(root: HTMLElement) {
       gsap.fromTo(stage, { y: 80, scale: 0.95 }, { y: 0, scale: 1, ease: "none", scrollTrigger: { trigger: stage, start: "top bottom", end: "top 40%", scrub: 0.5 } });
     }
     // Light runs along the four steps as they are read.
-    gsap.fromTo(".ld-steps-light", { [wide ? "scaleX" : "scaleY"]: 0 }, { [wide ? "scaleX" : "scaleY"]: 1, ease: "none", scrollTrigger: { trigger: ".ld-steps ol", start: "top 82%", end: "top 38%", scrub: 0.6 } });
+    gsap.fromTo(".ld-steps ol", { "--lit": 0 }, { "--lit": 1, ease: "none", scrollTrigger: { trigger: ".ld-steps ol", start: "top 82%", end: wide ? "top 50%" : "bottom 70%", scrub: 0.6 } });
     const phone = root.querySelector(".ld-closing-phone");
     if (phone) gsap.fromTo(phone, { rotationY: -38, rotationX: 14 }, { rotationY: -14, rotationX: 4, ease: "none", scrollTrigger: { trigger: ".ld-closing", start: "top bottom", end: "bottom bottom", scrub: 0.8 } });
   });

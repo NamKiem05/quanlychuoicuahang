@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { signupHref } from "../landing-content";
 import { Icon } from "../landing-icons";
@@ -14,7 +15,7 @@ export function Steps() {
   return <section id="cach-hoat-dong" className="ld-steps" aria-labelledby="ld-steps-title">
     <div className="landing-container ld-steps-inner">
       <h2 id="ld-steps-title" data-lines>Bốn bước để có <span className="ld-accent">đơn đầu tiên.</span></h2>
-      <ol><li className="ld-steps-light" aria-hidden="true" />{steps.map(([title, text], index) => <li key={title}>
+      <ol><li className="ld-steps-light" aria-hidden="true" />{steps.map(([title, text], index) => <li key={title} style={{ "--step": index } as CSSProperties}>
         <span aria-hidden="true">{index + 1}</span><h3>{title}</h3><p>{text}</p>
       </li>)}</ol>
     </div>

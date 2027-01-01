@@ -442,9 +442,14 @@
 /* Four steps on one line of light. */
 #platform-home .ld-steps { background: linear-gradient(180deg, #060d1c, #060d1c80 40%, #060d1c80 70%, #071128); }
 #platform-home .ld-steps h2 { max-width: 14ch; }
-#platform-home .ld-steps ol { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, calc(3 * var(--u)), 52px); margin-top: clamp(40px, calc(5 * var(--u)), 80px); padding-top: 34px; }
-#platform-home .ld-steps ol::before, #platform-home .ld-steps-light { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: #263c68; }
-#platform-home .ld-steps .ld-steps-light { background: linear-gradient(90deg, #1b66d3, #a9cdff); transform-origin: 0 0; }
+#platform-home .ld-steps ol { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, calc(3 * var(--u)), 52px); margin-top: clamp(40px, calc(5 * var(--u)), 80px); padding-top: 46px; }
+/* A tube of light, filled as far as --lit (landing-motion.ts; full without motion), with a lamp at each step. */
+#platform-home .ld-steps ol { --lit: 1; }
+#platform-home .ld-steps ol::before, #platform-home .ld-steps-light { content: ""; position: absolute; inset: 0 0 auto; height: 6px; border-radius: 3px; background: #243b6b; }
+#platform-home .ld-steps .ld-steps-light { background: linear-gradient(90deg, #2f7bff, #6fb4ff 55%, #d9ecff); box-shadow: 0 0 12px #5aa2ff, 0 0 34px #2f7bffa6; transform: scaleX(var(--lit)); transform-origin: 0 0; }
+#platform-home .ld-steps li:not(.ld-steps-light) { position: relative; }
+#platform-home .ld-steps li:not(.ld-steps-light)::before, #platform-home .ld-steps li:not(.ld-steps-light)::after { content: ""; position: absolute; z-index: 1; left: 0; top: -54px; width: 22px; height: 22px; border: 5px solid #37548f; border-radius: 50%; background: #0a1631; }
+#platform-home .ld-steps li:not(.ld-steps-light)::after { border-color: #fff; background: #2f7bff; box-shadow: 0 0 0 5px #5aa2ff52, 0 0 26px #5aa2ff; opacity: clamp(0, (var(--lit) - var(--step) * .255) * 16, 1); }
 #platform-home .ld-steps li > span { display: block; font-size: clamp(3.4rem, calc(6.4 * var(--u)), 6.4rem); font-weight: 800; font-stretch: 112%; line-height: 1; letter-spacing: -.04em; color: #dfe9fb; }
 #platform-home .ld-steps h3 { margin-top: 20px; font-size: clamp(1.3rem, calc(1.7 * var(--u)), 1.6rem); }
 #platform-home .ld-steps p { max-width: 30ch; margin-top: 8px; color: var(--gd-text); font-size: 1.06rem; }
@@ -515,9 +520,10 @@
   #platform-home .ld-chapter-screen { position: static; display: block; height: auto; pointer-events: auto; }
   #platform-home .ld-chapter-screen > * { opacity: 1; visibility: visible; transform: none; }
   #platform-home .ld-day-phone { min-height: 60em; }
-  #platform-home .ld-steps ol { grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 0 0 0 30px; }
-  #platform-home .ld-steps ol::before, #platform-home .ld-steps-light { inset: 0 auto 0 0; width: 2px; height: auto; }
-  #platform-home .ld-steps .ld-steps-light { background: linear-gradient(180deg, #1b66d3, #a9cdff); }
+  #platform-home .ld-steps ol { grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 0 0 0 40px; margin-left: 9px; }
+  #platform-home .ld-steps ol::before, #platform-home .ld-steps-light { inset: 0 auto 0 0; width: 5px; height: auto; }
+  #platform-home .ld-steps .ld-steps-light { background: linear-gradient(180deg, #2f7bff, #6fb4ff 55%, #d9ecff); transform: scaleY(var(--lit)); }
+  #platform-home .ld-steps li:not(.ld-steps-light)::before, #platform-home .ld-steps li:not(.ld-steps-light)::after { left: -48.5px; top: 20px; }
   #platform-home .ld-steps h3 { margin-top: 10px; }
   #platform-home .ld-demo .mk-side { padding: .5em; }
   #platform-home .ld-demo .mk-side > :is(strong, .mk-menu--still) { display: none; }
@@ -639,6 +645,7 @@
   #platform-home .ld-costs p { min-height: 44px; }
   #platform-home .ld-steps ol { gap: 24px; margin-top: 30px; }
   #platform-home .ld-steps li > span { font-size: 2.6rem; }
+  #platform-home .ld-steps li:not(.ld-steps-light)::before, #platform-home .ld-steps li:not(.ld-steps-light)::after { top: 10px; }
   #platform-home .ld-steps h3 { margin-top: 4px; }
   #platform-home .ld-questions { gap: 18px; }
   #platform-home .ld-questions summary { min-height: 56px; font-size: 1.04rem; }
