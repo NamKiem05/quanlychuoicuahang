@@ -592,7 +592,7 @@
   #platform-home .ld-turner .mk-table--history .mk-tr { height: 3.55em; }
   /* The guest's phone stands in front of the tablet once it has turned. */
   #platform-home .ld-turner .ld-switches.mk-pane { grid-template-rows: auto repeat(4, minmax(0, 1fr)); padding: 3em 23.5em 1.5em 2em; }
-  #platform-home .ld-turner .ld-guest-case { position: absolute; right: -1.6em; bottom: -1.9em; width: 21em; margin: 0; }
+  #platform-home .ld-turner .ld-guest-case { position: absolute; z-index: 4; right: -1.6em; bottom: -1.9em; width: 21em; margin: 0; }
   #platform-home .ld-chapters:not([data-step="1"]) .ld-guest-case { opacity: 0; }
   #platform-home .ld-turner .ld-shelf { grid-template-rows: auto minmax(0, 1fr); padding: 3em 1.8em 7.4em; }
   #platform-home .ld-turner .ld-shelf li { display: flex; flex-direction: column; }
