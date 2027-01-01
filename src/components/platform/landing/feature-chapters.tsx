@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, type CSSProperties, type ReactNode } from "react";
-import { Icon } from "../landing-icons";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PhoneSignals } from "./mock-screens";
 import { useTurns } from "./use-turns";
 
@@ -12,18 +11,21 @@ export type Chapter = { id: string; title: string; text: string; note: string | 
 const slabs = [-2.5, -1.5, -.5, .5, 1.5, 2.5];
 
 /**
- * On computers one laptop (on narrow pages a tablet) stands beside the words and turns once around to the screen of the next feature, like the
- * phone in solution.tsx. All screens lie on the same spot and turn together with the body of the tablet, so each keeps
- * its state and can be used. Narrow or low pages show every screen under its text.
+ * One laptop (on narrow pages a tablet) shows every feature. On computers it changes places with the words at each step:
+ * right, left, right, left, always leaning towards them. All screens lie on the same spot and move together with the
+ * body, so each keeps its state and can be used. Very narrow or low pages show every screen under its text.
  */
 export default function FeatureChapters({ heading, chapters }: { heading: ReactNode; chapters: Chapter[] }) {
   const root = useRef<HTMLDivElement>(null);
   const { step, shown } = useTurns(root);
-  return <div className="ld-chapters" ref={root} data-step={step} style={{ "--turn": step } as CSSProperties}>
+  // The title stands still until the first change of sides.
+  const [moved, setMoved] = useState(false);
+  if (step > 0 && !moved) setMoved(true);
+  return <div className="ld-chapters" ref={root} data-step={step} data-moved={moved || undefined} data-side={step % 2 ? "left" : "right"} style={{ "--side": step % 2 ? -1 : 1 } as CSSProperties}>
     <div className="ld-turn-marks" aria-hidden="true">{chapters.map(({ id }) => <i key={id} />)}</div>
     <div className="ld-chapters-pin">
       {heading}
-      <div className="ld-chapter-body" aria-hidden="true"><div className="ld-turner">{slabs.map((z) => <i key={z} data-keys={Math.abs(z) < 1 || undefined} style={{ "--z": z } as CSSProperties} />)}<b /><b /><b /><b />{slabs.map((z) => <span key={z} style={{ "--z": z } as CSSProperties} />)}<div><Icon name="grow" /></div></div></div>
+      <div className="ld-chapter-body" aria-hidden="true"><div className="ld-turner">{slabs.map((z) => <i key={z} data-keys={Math.abs(z) < 1 || undefined} style={{ "--z": z } as CSSProperties} />)}<b /><b /><b /><b />{slabs.map((z) => <span key={z} style={{ "--z": z } as CSSProperties} />)}</div></div>
       {chapters.map(({ id, title, text, note, screen }, index) => <article key={id}>
         <div className="ld-chapter-copy" data-at={index === step}>
           <h3>{title}</h3><p>{text}</p>{note && <p className="ld-plan-note">Có trong {note}</p>}

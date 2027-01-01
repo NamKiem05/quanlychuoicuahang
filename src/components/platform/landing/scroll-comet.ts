@@ -38,7 +38,8 @@ export function startScrollComet(comet: HTMLElement, headings: HTMLElement[]) {
 
     const all = headings.flatMap((heading, index): Stop[] => {
       text.selectNodeContents(heading);
-      const left = (text.getClientRects()[0] ?? heading.getBoundingClientRect()).left;
+      // A title that has changed sides (feature-chapters.tsx) is counted where it stands at first.
+      const left = (text.getClientRects()[0] ?? heading.getBoundingClientRect()).left - (parseFloat(getComputedStyle(heading).translate) || 0);
       const place = { x: left - Math.min(30, left / 2), y: parseFloat(getComputedStyle(heading).lineHeight) / 2 };
       const pin = heading.closest<HTMLElement>(".ld-story-pin, .ld-relay-pin, .ld-chapters-pin"), section = pin?.parentElement;
       if (pin && section && getComputedStyle(pin).position === "sticky") {

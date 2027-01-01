@@ -540,13 +540,13 @@
 }
 
 #platform-home :is(.ld-pad-status, .ld-pad-status > span, .ld-chapter-body span) { display: none; }
-/* The tablet of the features. Its body and every screen are the same box (62em wide) with the same turn, one over the other.
+/* The tablet of the features. Its body and every screen are the same box (62em wide) with the same lean, one over the other.
    Beside the words on computers, under them on narrow pages, where the title scrolls past before the tablet is held. */
 @media (min-width: 350px) and (min-height: 600px) and (scripting: enabled) {
   #platform-home .ld-features { padding-block: 0; }
-  #platform-home .ld-chapters { --round: 2.7em; --lead: 0px; --lean: -9deg; height: calc(430svh + var(--lead)); padding-top: var(--lead); }
+  #platform-home .ld-chapters { --round: 2.7em; --lead: 0px; --lean: -9deg; --gap: clamp(40px, calc(4.6 * var(--u)), 84px); height: calc(430svh + var(--lead)); padding-top: var(--lead); }
   #platform-home .ld-chapters > .ld-turn-marks { top: var(--lead); grid-template-rows: 30.8% 19.2% 19.2% 1fr; }
-  #platform-home .ld-chapters-pin { position: sticky; top: var(--gd-header-height); display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.55fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(40px, calc(4.6 * var(--u)), 84px); height: calc(100svh - var(--gd-header-height)); }
+  #platform-home .ld-chapters-pin { position: sticky; top: var(--gd-header-height); display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, .7fr) minmax(0, .85fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: var(--gap); height: calc(100svh - var(--gd-header-height)); }
   #platform-home .ld-chapters article { display: contents; }
   #platform-home .ld-chapters-pin > h2 { grid-area: 2 / 1; font-size: clamp(2rem, calc(2.9 * var(--u)), 3.1rem); }
   #platform-home .ld-chapter-copy { grid-area: 3 / 1; margin: clamp(22px, 4.6svh, 46px) 0 0; }
@@ -554,10 +554,10 @@
   #platform-home .ld-chapter-copy p { margin-top: 10px; }
   #platform-home .ld-chapter-copy[data-at="false"] { opacity: 0; }
   #platform-home .ld-chapters .ld-relay-steps { grid-area: 4 / 1; display: flex; }
-  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-area: 1 / 2 / -1 / 2; display: block; place-self: center; width: min(100%, calc((100svh - var(--gd-header-height) - 64px) * 1.41)); container-type: inline-size; perspective: 1900px; }
-  #platform-home .ld-chapter-screen { visibility: hidden; }
-  #platform-home .ld-chapter-screen[data-active="true"] { visibility: visible; }
-  #platform-home .ld-turner { position: relative; height: calc(100cqw / 1.41); font-size: calc(100cqw / 62); transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg + var(--lean))); }
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { grid-area: 1 / 2 / -1 / -1; display: block; place-self: center; container-type: inline-size; perspective: 1900px; }
+  #platform-home .ld-chapter-screen { visibility: hidden; opacity: 0; }
+  #platform-home .ld-chapter-screen[data-active="true"] { z-index: 1; visibility: visible; opacity: 1; }
+  #platform-home .ld-turner { position: relative; height: calc(100cqw / 1.41); font-size: calc(100cqw / 62); transform: rotateX(3deg) rotateY(calc(var(--side) * var(--lean))); }
   #platform-home .ld-chapter-body > .ld-turner { transform-style: preserve-3d; }
   #platform-home .ld-chapter-body > .ld-turner > * { position: absolute; inset: 0; border-radius: var(--round); }
   #platform-home .ld-chapter-body i { background: #a5a29d; transform: translateZ(calc(var(--z) * .24em)); }
@@ -572,10 +572,7 @@
   #platform-home .ld-chapter-body b:nth-of-type(2) { inset: var(--round) -.65em var(--round) auto; width: 1.3em; height: auto; transform: rotateY(90deg) scaleX(-1); }
   #platform-home .ld-chapter-body b:nth-of-type(n+3) { inset: -.65em var(--round) auto; height: 1.3em; background: linear-gradient(#6b6967, #a5a29d 45%, #dedbd6); transform: rotateX(90deg); }
   #platform-home .ld-chapter-body b:nth-of-type(4) { inset: auto var(--round) -.65em; transform: rotateX(-90deg) scaleY(-1); }
-  #platform-home .ld-chapter-body .ld-turner > div { display: grid; place-items: center; background: linear-gradient(140deg, #3c4a66, #1b263c 55%, #141d30); box-shadow: 0 0 0 .2em #8f8d8a inset; color: #a9bbdb; transform: rotateY(180deg) translateZ(.66em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-  #platform-home .ld-chapter-body svg { width: 6em; height: 6em; }
-  #platform-home .ld-chapter-body .ld-turner > div::before { content: ""; position: absolute; left: 2em; top: 2em; width: 5em; height: 5em; border-radius: 1.5em; background: radial-gradient(circle at 50% 50%, #05070c 1.5em, #0000 1.55em), #33415e; }
-  #platform-home .ld-chapter-screen > .ld-turner { padding: 1.65em; border: .22em solid #0000; border-radius: var(--round); background: linear-gradient(#050608, #050608) padding-box, linear-gradient(115deg, #f3f1ed, #8d8a86 50%, #cfccc7) border-box; transform: rotateX(3deg) rotateY(calc(var(--turn) * 360deg + var(--lean))) translateZ(.66em); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  #platform-home .ld-chapter-screen > .ld-turner { padding: 1.65em; border: .22em solid #0000; border-radius: var(--round); background: linear-gradient(#050608, #050608) padding-box, linear-gradient(115deg, #f3f1ed, #8d8a86 50%, #cfccc7) border-box; transform: rotateX(3deg) rotateY(calc(var(--side) * var(--lean))) translateZ(.66em); }
   /* The camera in the middle of the upper border, and the line to swipe at the foot of the glass. */
   #platform-home .ld-chapter-screen > .ld-turner::before { content: ""; position: absolute; left: 50%; top: .55em; width: .62em; height: .62em; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #6f8fd0 0 10%, #18233f 32%, #0c111d 70%); translate: -50% 0; }
   #platform-home .ld-chapter-screen > .ld-turner::after { content: ""; position: absolute; z-index: 2; left: 50%; bottom: 2.15em; width: 15em; height: .3em; border-radius: 1em; background: #0b0d12; translate: -50% 0; pointer-events: none; }
@@ -584,7 +581,7 @@
   #platform-home .ld-turner > .ld-pad-status { position: absolute; z-index: 2; inset: 1.65em 1.65em auto; display: flex; align-items: center; justify-content: space-between; height: 2.1em; padding: .3em 1.5em 0; color: #10213a; font-size: 1em; line-height: 1; pointer-events: none; }
   #platform-home .ld-pad-status svg { width: 4.4em; height: auto; }
   #platform-home .ld-turner :is(.ld-stock, .ld-books, .ld-menu-demo) { display: block; padding: 0; font-size: 1em; perspective: none; }
-  #platform-home .ld-turner .ld-pad { height: 100%; margin: 0; padding: 0; border-radius: 1.1em; background: none; box-shadow: none; transform: none; }
+  #platform-home .ld-turner .ld-pad, #platform-home .ld-turner .ld-books .ld-pad { height: 100%; margin: 0; padding: 0; border-radius: 1.1em; background: none; box-shadow: none; transform: none; }
   #platform-home .ld-turner .ld-pad::before { content: none; }
   #platform-home .ld-turner .ld-pad > .mk-pane { height: 100%; border-radius: 1.1em; }
   #platform-home .ld-turner .mk-history { width: 100%; height: 100%; margin: 0; perspective: none; }
@@ -605,20 +602,22 @@
   #platform-home .ld-turner .ld-lines { grid-template-rows: auto minmax(0, 1fr); }
   #platform-home .ld-turner .ld-plot { height: auto; }
 }
-/* On computers the same screens stand in a laptop. It turns around the middle of its base; the lid stands at the far edge
-   and leans back a little, the base lies towards the reader. */
+/* On computers the same screens stand in a laptop. The lid stands at the far edge of the base and leans back a little,
+   the base lies towards the reader. At each step the laptop changes places with the words. */
 @media (min-width: 961px) and (min-height: 600px) and (scripting: enabled) {
-  #platform-home .ld-chapters { --deep: 40em; --spin: rotateX(-15deg) rotateY(calc(var(--turn) * 360deg - 19deg)) translateZ(calc(var(--deep) / -2)); }
+  #platform-home .ld-chapters { --deep: 40em; --spin: rotateX(-15deg) rotateY(calc(var(--side) * -19deg)) translateZ(calc(var(--deep) / -2)); }
   #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { padding-bottom: 6%; perspective: 3000px; }
-  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { width: min(100%, calc((100svh - var(--gd-header-height) - 36px) * 1.24)); }
-  #platform-home .ld-turner { width: 62em; height: 39.6em; margin-inline: auto; font-size: calc(100cqw / 73); transform: var(--spin); transform-origin: 50% 100%; }
+  #platform-home :is(.ld-chapter-body, .ld-chapter-screen) { place-self: center stretch; translate: calc((var(--side) - 1) * (27.42% + .2258 * var(--gap))); }
+  /* Every other feature has its words on the right; the title and the steps go with them. */
+  #platform-home .ld-chapters article:nth-of-type(even) .ld-chapter-copy { grid-column: 3; }
+  #platform-home .ld-chapters-pin > h2 { max-width: none; padding-right: max(0px, calc(100% - 17ch)); }
+  #platform-home [data-side="left"] .ld-chapters-pin > :is(h2, .ld-relay-steps) { translate: calc(182.35% + 2 * var(--gap)); }
+  #platform-home .ld-turner { width: 62em; height: 39.6em; margin-inline: auto; font-size: calc(min(100cqw, (100svh - var(--gd-header-height) - 36px) * 1.24) / 73); transform: var(--spin); transform-origin: 50% 100%; }
   #platform-home .ld-chapter-body .ld-turner > * { transform-origin: 50% 100%; border-radius: 1.6em 1.6em .5em .5em; }
   #platform-home .ld-chapter-body :is(b, i:nth-of-type(n+4)) { display: none; }
   #platform-home .ld-chapter-body i { transform: rotateX(9deg) translateZ(calc(var(--z) * .17em + .2em)); }
   #platform-home .ld-chapter-body i:nth-of-type(1) { box-shadow: none; }
   #platform-home .ld-chapter-body [data-keys]::before, #platform-home .ld-chapter-body [data-keys]::after { content: none; }
-  #platform-home .ld-chapter-body .ld-turner > div { background: linear-gradient(120deg, #c9ccd3, #8b9099); color: #5d636e; transform: rotateX(9deg) rotateY(180deg) translateZ(.3em); }
-  #platform-home .ld-chapter-body .ld-turner > div::before { content: none; }
   /* The metal is a cool silver, lit from the right; the lid is hinged in a dark gap of the base. */
   #platform-home .ld-chapter-body i:nth-of-type(-n+3) { background: linear-gradient(90deg, #7d828b, #c3c7ce); }
   /* The base: layers lying one on the other, the upper one with the keys (one dashed line for each row) and the trackpad. */
@@ -656,10 +655,22 @@
 }
 @media (min-width: 350px) and (min-height: 600px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   #platform-home .ld-turner { transition: transform var(--turning); }
-  #platform-home .ld-chapter-copy { transition: opacity .6s ease .45s, translate .9s var(--gd-ease) .45s; }
+  #platform-home .ld-chapter-body { transition: translate var(--turning); }
+  /* The new screen fades in over the old one. */
+  #platform-home .ld-chapter-screen { transition: translate var(--turning), opacity 0s .4s, visibility 0s .4s; }
+  #platform-home .ld-chapter-screen[data-active="true"] { transition: translate var(--turning), opacity .4s ease; }
+  #platform-home .ld-chapter-copy { transition: opacity .6s ease .6s, translate .9s var(--gd-ease) .6s; }
   #platform-home .ld-chapter-copy[data-at="false"] { translate: 0 22px; transition: opacity .3s ease, translate .3s ease; }
   #platform-home .ld-turner .ld-guest-case { transition: opacity .5s ease .95s, translate .9s var(--gd-ease) .95s; }
   #platform-home .ld-chapters:not([data-step="1"]) .ld-guest-case { translate: 0 3em; transition: opacity .15s ease, translate 0s .2s; }
+}
+/* The title does not cross the laptop: it fades out on one side and in on the other. Two names, so each change starts it again. */
+@media (min-width: 961px) and (min-height: 600px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  #platform-home .ld-chapters-pin > :is(h2, .ld-relay-steps) { --there: calc(182.35% + 2 * var(--gap)); }
+  #platform-home [data-side="left"] .ld-chapters-pin > :is(h2, .ld-relay-steps) { animation: ld-to-right 1.2s both; }
+  #platform-home [data-side="right"][data-moved] .ld-chapters-pin > :is(h2, .ld-relay-steps) { animation: ld-to-left 1.2s both; }
+  @keyframes ld-to-right { 0% { opacity: 1; translate: 0; } 25% { opacity: 0; translate: 0; } 25.1%, 50% { opacity: 0; translate: var(--there); } to { opacity: 1; translate: var(--there); } }
+  @keyframes ld-to-left { 0% { opacity: 1; translate: var(--there); } 25% { opacity: 0; translate: var(--there); } 25.1%, 50% { opacity: 0; translate: 0; } to { opacity: 1; translate: 0; } }
 }
 
 @media (max-width: 960px) {

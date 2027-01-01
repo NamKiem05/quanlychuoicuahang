@@ -2,13 +2,13 @@
 
 import { useEffect, useState, type RefObject } from "react";
 
-/** One turn of a device in milliseconds; the same time is in landing.css (--turning). */
+/** One move of a device in milliseconds; the same time is in landing.css (--turning). */
 const turning = 1200;
 
 /**
- * A section that holds still while the page scrolls, with a device that turns once around at each mark it passes.
+ * A section that holds still while the page scrolls, with a device that moves at each mark it passes.
  * `.ld-turn-marks > i` inside `area` divide the scroll; the one crossing the middle of the screen is the step.
- * `shown` follows half a turn later, while the back of the device is showing: swap its screen by that.
+ * `shown` follows half a move later (the phone of the roles then shows its back): swap the screen by that.
  */
 export function useTurns(area: RefObject<HTMLElement | null>) {
   const [step, setStep] = useState(0);
