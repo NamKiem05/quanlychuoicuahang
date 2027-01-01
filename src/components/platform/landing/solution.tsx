@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "../landing-icons";
 import DishArt from "./dish-art";
 import { useBeat } from "./live-shop";
@@ -80,16 +80,56 @@ const roles: { name: string; device: "tablet" | "display" | "phone"; text: strin
   { name: "Chủ quán", device: "phone", text: "Ở đâu cũng thấy đơn và doanh thu.", screen: (phase) => <Owner phase={phase} /> },
 ];
 
-/** One order walks through the three screens of the shop: taken at the counter, cooked, then counted for the owner. */
+/**
+ * One order walks through the three screens of the shop: taken at the counter, cooked, then counted for the owner.
+ * The screens come up one after another, each when the order gets there; on narrow pages each as it is scrolled to.
+ * Without motion, or when the section is already on screen, all three stand there from the start.
+ */
 export default function Solution() {
   const root = useRef<HTMLElement>(null);
   const [phase, setPhase] = useState<Phase>(2);
-  useBeat(root, 2600, () => setPhase((now) => ((now + 1) % 4) as Phase));
+  const [shown, setShown] = useState(roles.length);
+  /** The walk of the order waits for the screens: 2 while they come up, 1 for the beat that follows at any moment after. */
+  const hold = useRef(0);
+  useBeat(root, 2600, () => {
+    if (hold.current) { if (hold.current === 1) hold.current = 0; return; }
+    setPhase((now) => ((now + 1) % 4) as Phase);
+  });
+
+  useEffect(() => {
+    const list = root.current?.querySelector(".ld-roles");
+    if (!list || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timers: number[] = [];
+    const inTurn = window.matchMedia("(min-width: 961px)").matches;
+    const screens = [...list.children];
+    let first = true;
+    const observer = new IntersectionObserver((entries) => {
+      if (first) {
+        first = false;
+        if (list.getBoundingClientRect().top < window.innerHeight || list.closest("[data-still]")) { observer.disconnect(); return; }
+        setShown(0);
+        return;
+      }
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        if (!inTurn) { setShown((now) => Math.max(now, screens.indexOf(target) + 1)); continue; }
+        if (list.closest("[data-still]")) { setShown(roles.length); continue; }
+        hold.current = 2;
+        setPhase(0);
+        setShown(1);
+        timers.push(window.setTimeout(() => { setPhase(1); setShown(2); }, 1300));
+        timers.push(window.setTimeout(() => { setPhase(2); setShown(3); hold.current = 1; }, 2600));
+      }
+    }, { rootMargin: inTurn ? "0px 0px -45% 0px" : "0px 0px -18% 0px" });
+    for (const element of inTurn ? [list] : screens) observer.observe(element);
+    return () => { observer.disconnect(); timers.forEach((timer) => window.clearTimeout(timer)); };
+  }, []);
   const at = [0, 1, 1, 2][phase];
   return <section id="giai-phap" className="ld-solution" ref={root} aria-labelledby="ld-solution-title">
     <div className="landing-container">
       <h2 id="ld-solution-title" data-lines>Mỗi người một màn hình, <span className="ld-accent">chung một đơn.</span></h2>
-      <ol className="ld-roles">{roles.map(({ name, device, text, screen }, index) => <li key={name} data-reveal data-at={index === at} data-passed={index <= at}>
+      <ol className="ld-roles">{roles.map(({ name, device, text, screen }, index) => <li key={name} data-waiting={index >= shown || undefined} data-at={index === at} data-passed={index <= at && index < shown}>
         <div className="ld-role-screen" data-device={device} aria-hidden="true"><div><div className="mk-pane">{screen(phase)}</div></div></div>
         <div className="ld-role"><h3>{name}</h3><p>{text}</p></div>
       </li>)}</ol>

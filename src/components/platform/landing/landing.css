@@ -218,6 +218,10 @@
 #platform-home .ld-owner-orders li[data-shared] { border-color: var(--gd-action); background: #f1f7ff; box-shadow: 0 0 0 1px var(--gd-action); }
 @media (prefers-reduced-motion: no-preference) {
   #platform-home .ld-role::after { transition: transform .8s var(--gd-ease); }
+  #platform-home .ld-role-screen { transition: opacity .55s ease, transform 1s var(--gd-ease); }
+  #platform-home .ld-role { transition: opacity .5s ease .25s, translate .8s var(--gd-ease) .25s; }
+  #platform-home .ld-roles > li[data-waiting] .ld-role-screen { opacity: 0; transform: translateY(70px) scale(.92); }
+  #platform-home .ld-roles > li[data-waiting] .ld-role { opacity: 0; translate: 0 18px; }
   #platform-home .ld-roles [data-shared], #platform-home .ld-bill .mk-btn { animation: ld-shared-in .6s var(--gd-ease); }
   @keyframes ld-shared-in { from { opacity: 0; translate: 0 .9em; } }
 }
@@ -234,7 +238,7 @@
 #platform-home .ld-chapter-copy p { max-width: 38ch; margin-top: 14px; color: var(--gd-text); font-size: 1.14rem; }
 #platform-home .ld-chapter-copy .ld-plan-note { color: var(--gd-accent); }
 /* A thread of light from the first chapter to the last, with a lamp at each (landing-motion.ts; all lit without motion). */
-#platform-home .ld-thread { position: absolute; left: 8px; top: calc((100svh - var(--gd-header-height)) / 2); bottom: calc((100svh - var(--gd-header-height)) / 2); width: 6px; border-radius: 3px; background: #243b6b; clip-path: inset(0 -30px); pointer-events: none; }
+#platform-home .ld-thread { position: absolute; left: 8px; top: calc((100svh - var(--gd-header-height)) / 2); bottom: calc((100svh - var(--gd-header-height)) / 2); width: 6px; border-radius: 3px; background: #243b6b; pointer-events: none; }
 #platform-home .ld-thread i { position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(180deg, #2f7bff, #7dbcff); box-shadow: 0 0 14px #3d8bffb3; transform-origin: 50% 0; }
 #platform-home .ld-thread span { position: absolute; inset: 0; }
 #platform-home .ld-thread span::before { content: ""; position: absolute; left: -1px; top: -40px; width: 8px; height: 44px; border-radius: 4px; background: linear-gradient(180deg, #d9ecff00, #fff); box-shadow: 0 10px 22px #6fb4ff; }

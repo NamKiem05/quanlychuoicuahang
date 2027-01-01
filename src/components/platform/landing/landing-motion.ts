@@ -57,7 +57,8 @@ export function startLandingMotion(root: HTMLElement) {
     if (thread) {
       gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: thread, start: "top center", end: "bottom center", scrub: 0.3 } })
         .fromTo(".ld-thread i", { scaleY: 0 }, { scaleY: 1 }, 0)
-        .fromTo(".ld-thread span", { yPercent: 0 }, { yPercent: 100 }, 0);
+        .fromTo(".ld-thread span", { yPercent: 0 }, { yPercent: 100 }, 0)
+        .fromTo(".ld-thread span", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0);
       for (const copy of all(".ld-chapter-copy")) {
         copy.dataset.lit = "false";
         ScrollTrigger.create({ trigger: copy, start: wide ? "center center" : "top center", end: "max", onToggle: ({ isActive }) => { copy.dataset.lit = String(isActive); } });
