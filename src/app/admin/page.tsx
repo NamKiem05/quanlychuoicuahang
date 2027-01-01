@@ -85,6 +85,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
     servicePlans,
     expiringOwners,
     billingOwners,
+    storeHealth,
   ] = await Promise.all([
     supabase.from("stores").select("id, name, slug, status, logo_url, created_at").order("created_at", { ascending: false }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
@@ -102,6 +103,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
     expiringPlanOwners(supabase),
     // billing_owner_id is not readable with a user session (202611180035); this page is admin-only (checked above).
     createAdminClient().from("stores").select("id, billing_owner_id"),
+    supabase.rpc("platform_store_health", { p_view: "todo", p_limit: 1 }),
   ]);
   // Current accounts per catalog plan (any number of plans), computed from payments.
   const planMetrics = await loadCurrentPlanMetrics(supabase, servicePlans.plans);
@@ -120,6 +122,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
     { key: "money", label: "Tiền cần đối soát", count: reviewQueueCount, href: "/admin/plan-payments", tone: "danger", icon: "payment" },
     { key: "stores", label: "Cửa hàng chờ duyệt", count: storesError ? null : byStatus("draft"), href: "/admin/stores?status=draft", tone: "warning", icon: "store" },
     { key: "expiring", label: `Gói hết hạn trong ${expiringPlanDays} ngày`, count: expiringOwners === null || billingOwners.error ? null : (billingOwners.data ?? []).filter((store) => store.billing_owner_id && expiringOwners.has(store.billing_owner_id)).length, href: `/admin/subscriptions?expiring=${expiringPlanDays}`, tone: "warning", icon: "calendar" },
+    { key: "care", label: "Cửa hàng cần chăm sóc", count: storeHealth.error ? (missingObject.has(storeHealth.error.code) ? undefined : null) : Number(storeHealth.data?.counts?.todo ?? 0), href: "/admin/store-health", tone: "warning", icon: "headset" },
     { key: "tickets", label: "Ticket hỗ trợ đang mở", count: optionalCount(openTickets), href: "/admin/tickets", tone: "warning", icon: "support" },
     { key: "incidents", label: "Sự cố hệ thống chưa xử lý", count: optionalCount(openIncidents), href: "/admin/monitoring/alerts", tone: "danger", icon: "pulse" },
     { key: "qr", label: "Đơn chờ thanh toán QR", count: optionalCount(pendingQr), href: "/admin/orders?payment_status=awaiting_payment", tone: "warning", icon: "qr" },

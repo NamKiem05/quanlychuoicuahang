@@ -60,6 +60,7 @@ const specs: Record<string, RouteSkeletonSpec> = {
   "/admin": cards("Tổng quan quản trị", { stats: 4 }),
   "/admin/reports": cards("Báo cáo kinh doanh", { stats: 4 }),
   "/admin/stores": table("Cửa hàng"),
+  "/admin/store-health": table("Sức khỏe cửa hàng"),
   "/admin/accounts": table("Tài khoản", { stats: 4 }),
   "/admin/admins": table("Quản lý nhân viên", { stats: 4 }),
   "/admin/orders": table("Đơn hàng"),

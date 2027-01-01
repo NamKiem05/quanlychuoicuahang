@@ -35,6 +35,7 @@ export function hasPermission(granted: readonly string[], permission: PlatformPe
  */
 const pageRules: [prefix: string, permission: PlatformPermission | "admin"][] = [
   ["/admin/stores/", "stores.view"], ["/admin/stores", "stores.view"],
+  ["/admin/store-health", "stores.view"],
   ["/admin/accounts", "accounts.view"],
   ["/admin/plans", "billing.view"], ["/admin/subscriptions", "billing.view"], ["/admin/plan-payments", "billing.view"], ["/admin/invoices", "billing.view"],
   ["/admin/orders", "orders.view"],

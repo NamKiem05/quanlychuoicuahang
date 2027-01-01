@@ -29,6 +29,7 @@ const allGroups: { label: string; items: MenuItem[] }[] = [
   { label: "Kinh doanh", items: [
     { label: "Cửa hàng & đơn hàng", icon: "store", children: [
       { href: "/admin/stores", label: "Danh sách cửa hàng" },
+      { href: "/admin/store-health", label: "Sức khỏe cửa hàng" },
       { href: "/admin/orders", label: "Đơn hàng" },
       { href: "/admin/reviews", label: "Đánh giá của khách", feature: "reviews" },
       { href: "/admin/business-categories", label: "Danh mục ngành hàng" },

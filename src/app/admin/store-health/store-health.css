@@ -1,0 +1,7 @@
+/* Sức khỏe cửa hàng: one line per signal, and the latest note kept to two lines. */
+.sh-signals { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sh-signals > li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--ui-space-2); }
+.ui-page .ui-table td .sh-signals small { margin: 0; }
+.ui-page .ui-table td.sh-note { min-width: 200px; max-width: 320px; }
+.ui-page .ui-table td small.sh-text { display: -webkit-box; overflow: hidden; color: var(--ui-text-2); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ui-page .al-wrap td .al-who small a { color: inherit; font-size: inherit; font-weight: inherit; }

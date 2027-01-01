@@ -28,6 +28,7 @@ const actionLabels: Record<string, string> = {
   "store.app_hide": "Ẩn cửa hàng khỏi app",
   "store.app_release": "Bỏ ẩn cửa hàng trên app",
   "store.delete": "Xóa cửa hàng",
+  "store.care_note": "Ghi chú chăm sóc cửa hàng",
   "store.category": "Đổi ngành hàng của cửa hàng",
   "store.module": "Bật/tắt module cửa hàng",
   "store.module_reset": "Đưa module về theo ngành hàng",

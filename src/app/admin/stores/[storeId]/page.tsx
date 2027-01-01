@@ -11,6 +11,8 @@ import { setStoreModule, resetStoreModule } from "../module-actions";
 import { featureEnabled } from "@/lib/mvp-features";
 import PasswordHelp from "./password-help";
 import StoreStaff from "./store-staff";
+import StoreCare from "./store-care";
+import { careMessages } from "../../store-health/care-note";
 import StatCard from "@/components/ui/stat-card";
 import SidebarIcon from "@/components/ui/sidebar-icon";
 import StoreBadge from "../store-badge";
@@ -43,7 +45,8 @@ export default async function AdminStoreDetail({ params, searchParams }: { param
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(storeId)) notFound();
   const supabase = await createClient();
   await requirePlatformPermission(supabase, "stores.view");
-  const canManage = hasPermission(await myPlatformPermissions(supabase), "stores.manage");
+  const granted = await myPlatformPermissions(supabase);
+  const canManage = hasPermission(granted, "stores.manage");
   // Plan names and prices come from the catalog (service_plans); unknown codes show as-is.
   const { plans } = await loadServicePlans(supabase);
   const planLabel = (code: string) => planByCode(plans, code)?.name ?? code;
@@ -96,7 +99,7 @@ export default async function AdminStoreDetail({ params, searchParams }: { param
   const modulesFailed = Boolean(modules.error || moduleSettings.error || moduleStates.some((state) => state.result.error));
 
   return <main className="admin-content ui-page">
-    <Toast message={query.message ? messages[query.message] : undefined} variant={query.message ? toastVariantForMessage(query.message) : "success"} />
+    <Toast message={query.message ? careMessages[query.message]?.text ?? messages[query.message] : undefined} variant={query.message ? careMessages[query.message]?.variant ?? toastVariantForMessage(query.message) : "success"} />
     <Link className="ui-btn ui-btn-ghost ui-btn-sm ui-back" href="/admin/stores"><SidebarIcon name="arrowLeft" />Cửa hàng</Link>
     <header className="ui-page-head">
       <div className="al-record">
@@ -163,6 +166,7 @@ export default async function AdminStoreDetail({ params, searchParams }: { param
             </div>}
           </>}
         </section>
+        <StoreCare store={store} canNote={canManage || hasPermission(granted, "support.manage")} />
         <PasswordHelp email={emailUnavailable ? null : email} />
         {featureEnabled("customDomains") && <section className="ui-card"><div className="ui-card-head"><div><h2>Tên miền</h2><p>Tên miền đã đăng ký cho cửa hàng</p></div><Link href="/admin/domains">Quản lý tên miền</Link></div>
           {domains.error ? <p className="ui-note">Không tải được tên miền.</p> : domains.data?.length ? <ul className="al-rows">{domains.data.map((domain) => <li key={domain.id}><div>{domain.hostname}</div><div><span className="ui-badge">{domainStatuses[domain.verification_status] ?? domain.verification_status}</span></div></li>)}</ul> : <p className="ui-note">Chưa có tên miền được đăng ký.</p>}
