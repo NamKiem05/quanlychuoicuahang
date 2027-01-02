@@ -93,6 +93,10 @@
 #platform-home .ld-story-copy li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; text-wrap: balance; }
 #platform-home .ld-story-copy li svg { color: #f0a48f; }
 #platform-home .ld-story-after li svg { color: #7fb4ff; }
+@media (min-width: 901px) {
+  #platform-home .ld-story-copy li svg { box-sizing: content-box; padding: 10px; border-radius: 10px; background: #f0a48f1f; }
+  #platform-home .ld-story-after li svg { background: #5aa2ff26; }
+}
 #platform-home .ld-board { container-type: inline-size; position: relative; perspective: 1700px; }
 /* The tablet on the counter: it lies back and turns a little; landing-motion.ts starts it flat, under the messages. */
 #platform-home .ld-tablet { position: relative; margin-inline: .8em 3em; transform: rotateX(15deg) rotateY(-17deg) rotateZ(3.5deg); }
@@ -134,27 +138,39 @@
   #platform-home:not([data-motion="off"]) .ld-story-copy > * { grid-area: 1 / 1; align-self: center; }
   #platform-home:not([data-motion="off"]) .ld-story-after { visibility: hidden; }
   /* Before the board: a page of handwritten orders with the messages lying around it. */
-  #platform-home:not([data-motion="off"]) .ld-notebook {
-    position: absolute; inset: 1.5em auto auto 50%; display: block; width: 23em; height: 30em; margin-left: -11.5em; padding: 1.6em 1.6em 0 3.6em; border-radius: .3em .9em .9em .3em; rotate: -2deg;
-    background: linear-gradient(90deg, transparent 2.7em, #d9786f 2.7em, #d9786f calc(2.7em + 1px), transparent calc(2.7em + 1px)), repeating-linear-gradient(180deg, transparent 0 calc(3em - 1px), #b9c7d6 calc(3em - 1px) 3em) 0 1.6em, #f8ecc9;
-    color: #23345c; font-family: var(--font-note), cursive; box-shadow: 0 2.4em 4em #01040dcc;
+  #platform-home:not([data-motion="off"]) .ld-notebook { position: absolute; inset: .8em auto auto 50%; display: block; width: 24em; height: 31em; margin-left: -12em; perspective: 90em; }
+  /* It leans like the tablet that takes its place. The shadows are the sheets under the page, the cover and its shade. */
+  #platform-home .ld-page {
+    position: relative; height: 100%; padding: 1.6em 1.6em 0 4.4em; border-radius: .4em .8em .8em .4em; transform: rotateX(15deg) rotateY(-17deg) rotateZ(3.5deg);
+    background: linear-gradient(90deg, #6b56241f, #6b562400 5em), linear-gradient(90deg, #0000 3.6em, #d9786f 3.6em, #d9786f calc(3.6em + 1px), #0000 calc(3.6em + 1px)), repeating-linear-gradient(180deg, #0000 0 calc(3em - 1px), #b4c3d4 calc(3em - 1px) 3em) 0 1.6em, #fbf5e4;
+    color: #1f3263; font-family: var(--font-note), cursive;
+    box-shadow: .12em .16em 0 #cfc5aa, .24em .32em 0 #f4ecd6, .36em .48em 0 #c6bb9d, .48em .64em 0 #efe6cd, .6em .8em 0 #b9ad8c, .7em .95em 0 .25em #1d2f55, .85em 1.2em 0 .25em #0e1830, 2.4em 4em 5em 1em #01040dd9;
   }
-  #platform-home .ld-notebook > * { display: block; width: fit-content; font-size: 1.7em; line-height: calc(3em / 1.7); white-space: nowrap; }
-  #platform-home .ld-notebook > b { font-weight: 400; font-size: 2em; line-height: 1.5; }
+  /* The spiral, the ring that a cup of coffee left, and the pen. */
+  #platform-home .ld-page::before { content: ""; position: absolute; inset: 1em auto 1em -1.3em; width: 3em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Ccircle cx='22' cy='10' r='3.4' fill='%233b3322'/%3E%3Cpath d='M22 8.600C16 2 5 2 4 8s8 8 18 3.400' fill='none' stroke='%235d636e' stroke-width='3'/%3E%3Cpath d='M22 8C16 1.500 5 1.500 4 7.500' fill='none' stroke='%23e6e9ee' stroke-width='1.500'/%3E%3C/svg%3E") 0 0 / 3em 2em repeat-y; }
+  #platform-home .ld-page::after { content: ""; position: absolute; right: 1.2em; bottom: 1.4em; width: 8em; height: 8em; border: .32em solid #8a5a2b2e; border-radius: 48% 52% 50% 50% / 52% 49% 51% 48%; box-shadow: 0 0 0 .12em #8a5a2b1a, 0 0 .5em .1em #8a5a2b24 inset; }
+  #platform-home .ld-notebook::after { content: ""; position: absolute; z-index: 1; left: 1.6em; bottom: 3.6em; width: 18em; height: 1.44em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24'%3E%3Cpath d='M0 12 30 4v16z' fill='%23d8dbe1'/%3E%3Cpath d='M0 12 9 9.600v4.800z' fill='%2323345c'/%3E%3Cpath d='M30 3h232q8 0 8 9t-8 9H30z' fill='%231b4fa8'/%3E%3Cpath d='M30 6h234v3H30z' fill='%236ea3f5'/%3E%3Cpath d='M30 3h22v18H30z' fill='%2312336e'/%3E%3Cpath d='M196 3h8v18h-8zM270 7h14q4 0 4 5t-4 5h-14z' fill='%23d8dbe1'/%3E%3Cpath d='M200 0h64q4 0 4 2.500T264 5h-64z' fill='%23eef0f3'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; rotate: -24deg; }
+  #platform-home .ld-page > * { position: relative; z-index: 1; display: block; width: fit-content; font-size: 1.7em; line-height: calc(3em / 1.7); white-space: nowrap; }
+  #platform-home .ld-page > b { font-weight: 400; font-size: 2em; line-height: 1.5; }
   #platform-home .ld-notebook [data-mark="done"] { text-decoration: line-through 2px; opacity: .7; }
   #platform-home .ld-notebook [data-mark="doubt"] { color: #b3261e; }
+  /* Circled by hand, twice round; the second one is only underlined. */
+  #platform-home .ld-notebook [data-mark="doubt"]::after { content: ""; position: absolute; inset: .14em -.5em .1em; border: 2px solid #c8352ccc; border-radius: 46% 54% 52% 48% / 62% 48% 56% 44%; rotate: -2deg; }
+  #platform-home .ld-notebook [data-mark="doubt"] + [data-mark="doubt"]::after { inset: auto -.2em .26em; height: .2em; border-width: 2px 0 1px; border-radius: 50%; rotate: -1deg; }
   #platform-home:not([data-motion="off"]) .ld-message {
     position: absolute; inset: 0 auto auto 50%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .8em; width: var(--message, 17em); translate: -50% 0; padding: .9em 1em;
-    border-radius: 1em; background: #fff; color: #10213a; line-height: 1.4; box-shadow: 0 1.2em 2.4em #01040d80;
+    border: 1px solid #ffffff33; border-radius: 1.1em; background: linear-gradient(150deg, #20407af5, #0b1833f5); color: #fff; line-height: 1.4; box-shadow: 0 1.2em 2.4em #01040db3;
   }
+  #platform-home .ld-message p { color: #dbe7fb; }
+  #platform-home .ld-message[data-late] { border-color: #ff8d7f73; background: linear-gradient(150deg, #59202ef5, #1b0f22f5); }
   #platform-home .ld-message > i { display: grid; place-items: center; width: 2.5em; height: 2.5em; border-radius: 50%; background: #1f6ae0; color: #fff; font-style: normal; font-weight: 700; }
-  #platform-home .ld-message[data-via="Facebook"] > i { background: #5b4bb7; }
-  #platform-home .ld-message[data-via="Điện thoại"] > i { background: #b3261e; }
+  #platform-home .ld-message[data-via="Facebook"] > i { background: #6a58cf; }
+  #platform-home .ld-message[data-via="Điện thoại"] > i { background: #d3382c; }
   #platform-home .ld-message svg { width: 1.3em; height: 1.3em; }
-  #platform-home .ld-message div > b { margin-right: .5em; }
-  #platform-home .ld-message small { color: #51627a; font-size: .88em; white-space: nowrap; }
-  #platform-home .ld-message[data-via="Điện thoại"] p { color: #b3261e; font-weight: 650; }
-  #platform-home .ld-message > em { position: absolute; top: -.6em; right: -.5em; display: grid; place-items: center; min-width: 1.8em; height: 1.8em; border-radius: 1em; background: #d92d20; color: #fff; font-size: .88em; font-style: normal; font-weight: 700; }
+  #platform-home .ld-message div > b { margin-right: .5em; white-space: nowrap; }
+  #platform-home .ld-message small { color: #a9bddd; font-size: .88em; white-space: nowrap; }
+  #platform-home .ld-message[data-via="Điện thoại"] p { color: #ffb4a8; font-weight: 650; }
+  #platform-home .ld-message > em { position: absolute; top: -.6em; right: -.5em; display: grid; place-items: center; min-width: 1.8em; height: 1.8em; border-radius: 1em; background: #d92d20; color: #fff; font-size: .88em; font-style: normal; font-weight: 700; box-shadow: 0 0 0 .22em #0a142b; }
 }
 
 /* Three clips as one wide strip of film: the one under the pointer opens. */
@@ -775,8 +791,8 @@
   #platform-home .ld-ticket > div > span { gap: .35em; }
   #platform-home .ld-ticket .mk-art { width: 1.5em; height: 1.5em; }
   #platform-home .ld-message { gap: .6em; padding: .7em; }
-  #platform-home:not([data-motion="off"]) .ld-notebook { inset-block-start: 4.6em; width: 22em; height: 24em; margin-left: -11em; }
-  #platform-home .ld-message small span { display: none; }
+  #platform-home:not([data-motion="off"]) .ld-notebook { inset-block-start: 4.6em; width: 22em; height: 24em; margin-left: -10.6em; }
+  #platform-home .ld-message small span, #platform-home .ld-notebook::after, #platform-home .ld-page::after { display: none; }
   #platform-home .ld-ticket b { white-space: nowrap; }
   #platform-home:not([data-motion="off"]) .ld-story { height: 240svh; }
   /* The film strip is swiped. */
