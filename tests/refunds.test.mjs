@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readRefundFilters, refundsCsv, vietnamToday } from "../src/lib/refunds.ts";
+import { readRefundFilters, refundsSheet, vietnamToday } from "../src/lib/refunds.ts";
 import { orderPaymentState } from "../src/lib/order-refunds.ts";
 import { canOpenDashboardPath } from "../src/lib/store-permissions.ts";
 
@@ -30,20 +30,19 @@ test("the refund tabs and dates are read safely from the URL", () => {
   assert.ok(readRefundFilters({ tab: "done", from: "2025-01-01", to: "2026-01-02" }, now).error);
 });
 
-test("the CSV keeps formulas out and labels both kinds", () => {
-  const csv = refundsCsv([
+test("the sheet labels both kinds and adds up the refunds", () => {
+  const sheet = refundsSheet([
     { kind: "cancelled", row_id: "a", order_id: "a", public_code: "MO-1", customer_name: "=HYPERLINK(1)", customer_phone: "0900000000", order_status: "cancelled",
       total_vnd: 50000, amount_vnd: 50000, happened_at: "2026-12-26T03:00:00Z", recorded_by_name: "Chủ quán", reference: "FT123", note: "đã chuyển", total_count: 2, total_amount_vnd: 60000 },
     { kind: "partial", row_id: "b", order_id: "c", public_code: "MO-2", customer_name: null, customer_phone: null, order_status: "completed",
       total_vnd: 80000, amount_vnd: 10000, happened_at: "2026-12-26T04:00:00Z", recorded_by_name: null, reference: null, note: "giao thiếu", total_count: 2, total_amount_vnd: 60000 },
   ]);
-  assert.ok(csv.startsWith("\uFEFF"));
-  const lines = csv.trim().split("\r\n");
-  assert.equal(lines.length, 3);
-  assert.match(lines[1], /"Đơn hủy, hoàn toàn bộ"/);
-  assert.match(lines[1], /"'=HYPERLINK\(1\)"/);
-  assert.match(lines[2], /"Sau khi hoàn tất"/);
-  assert.match(lines[2], /"10000"/);
+  assert.equal(sheet.rows.length, 2);
+  assert.ok([...sheet.rows, sheet.total].every((row) => row.length === sheet.columns.length));
+  assert.equal(sheet.rows[0][2], "Đơn hủy, hoàn toàn bộ");
+  assert.equal(sheet.rows[1][2], "Sau khi hoàn tất");
+  assert.equal(sheet.rows[1][6], 10000);
+  assert.equal(sheet.total[6], 60000);
 });
 
 test("only the owner and managers open the refund page", () => {

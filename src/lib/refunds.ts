@@ -1,4 +1,4 @@
-import { csvCell } from "./customers.ts";
+import type { TableSheet } from "./xlsx.ts";
 import { bankShortName, maskedAccount } from "./refund-account.ts";
 
 /** One row of store_refunds (202612260006). */
@@ -80,15 +80,19 @@ export function refundAccountText(row: Pick<RefundRow, "account_holder" | "accou
   return `${row.account_holder} · ${bankShortName(row.account_bank_code)} · ${maskedAccount(row.account_last4)}`;
 }
 
-const csvTime = (iso: string) => new Date(iso).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
-
-/** Recorded refunds as CSV for Excel (UTF-8 with BOM, CRLF lines). */
-export function refundsCsv(rows: readonly RefundRow[]) {
-  const header = ["Thời gian ghi nhận", "Mã đơn", "Loại", "Khách", "Số điện thoại", "Tổng đơn (VND)", "Đã hoàn (VND)", "Tài khoản nhận", "Mã giao dịch", "Ghi chú / lý do", "Người ghi", "Ảnh biên lai"];
-  const lines = rows.map((row) => [
-    csvTime(row.happened_at), row.public_code, row.kind === "cancelled" ? "Đơn hủy, hoàn toàn bộ" : "Sau khi hoàn tất",
-    row.customer_name ?? "", row.customer_phone ?? "", row.total_vnd, row.amount_vnd, refundAccountText(row), row.reference ?? "", row.note ?? "", row.recorded_by_name ?? "",
-    row.receipt_path ? "Có" : "Không",
-  ].map(csvCell).join(","));
-  return `\uFEFF${[header.map(csvCell).join(","), ...lines].join("\r\n")}\r\n`;
+/** Recorded refunds as an Excel sheet. */
+export function refundsSheet(rows: readonly RefundRow[]): TableSheet {
+  return {
+    name: "Hoàn tiền", title: "Danh sách hoàn tiền",
+    columns: [
+      { label: "Thời gian ghi nhận", kind: "datetime" }, { label: "Mã đơn" }, { label: "Loại" }, { label: "Khách" }, { label: "Số điện thoại", kind: "center" },
+      { label: "Tổng đơn", kind: "money" }, { label: "Đã hoàn", kind: "money" }, { label: "Tài khoản nhận" }, { label: "Mã giao dịch" }, { label: "Ghi chú hoặc lý do" },
+      { label: "Người ghi" }, { label: "Ảnh biên lai", kind: "center" },
+    ],
+    rows: rows.map((row) => [
+      row.happened_at, row.public_code, row.kind === "cancelled" ? "Đơn hủy, hoàn toàn bộ" : "Sau khi hoàn tất", row.customer_name, row.customer_phone,
+      Number(row.total_vnd), Number(row.amount_vnd), refundAccountText(row), row.reference, row.note, row.recorded_by_name, row.receipt_path ? "Có" : "Không",
+    ]),
+    total: ["Tổng đã hoàn", "", "", "", "", "", rows.reduce((sum, row) => sum + Number(row.amount_vnd), 0), "", "", "", "", ""],
+  };
 }

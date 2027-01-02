@@ -16,5 +16,5 @@ export async function exportOrders(params: OrderParams) {
     if (next.error || !next.data) return { error: "Không tải được đầy đủ danh sách đơn hàng." } as const;
     orders.push(...next.data);
   }
-  return { store, orders, statusLabels: orderStatusLabels } as const;
+  return { store, filters, orders, statusLabels: orderStatusLabels } as const;
 }

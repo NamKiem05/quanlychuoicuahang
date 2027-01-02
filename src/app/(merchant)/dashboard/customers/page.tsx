@@ -86,7 +86,7 @@ function Header({ exportHref }: { exportHref: string | null }) {
       <h1>Khách hàng</h1>
       <p className="ui-page-meta">Mỗi số điện thoại đặt đơn online là một khách. Xem ai hay quay lại, ai lâu chưa ghé để chăm sóc kịp.</p>
     </div>
-    {exportHref && <div className="ui-page-actions"><a className="ui-btn" href={exportHref} download><SidebarIcon name="download" />Xuất CSV</a></div>}
+    {exportHref && <div className="ui-page-actions"><a className="ui-btn" href={exportHref} download><SidebarIcon name="download" />Xuất Excel</a></div>}
   </header>;
 }
 

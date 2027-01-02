@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { fulfillmentLabels, maxShifts, paymentGroupLabels, paymentKey, paymentMethods } from "@/lib/day-report";
+import { fulfillmentLabels, maxShifts, paymentGroupLabels, paymentKey, paymentMethods, tableLabel } from "@/lib/day-report";
 import { formatPrice } from "../data";
 import { saveReportShifts } from "./actions";
 import { loadDayReport } from "./report-data";
@@ -186,7 +186,7 @@ export default async function EndOfDayPage({ searchParams }: { searchParams: Pro
                     <tr key={order.id}>
                       <td>{clock.format(new Date(order.payment_confirmed_at))}</td>
                       <td><Link className="ui-link" href={`/dashboard/orders?q=${encodeURIComponent(order.public_code)}&detail=${order.id}`}>{order.public_code}</Link></td>
-                      <td>{order.table_name_snapshot ? `Bàn ${order.table_name_snapshot}` : order.customer_name}</td>
+                      <td>{order.table_name_snapshot ? tableLabel(order.table_name_snapshot) : order.customer_name}</td>
                       <td>{fulfillmentLabels[order.fulfillment] ?? order.fulfillment}</td>
                       <td>{methodLabels[paymentKey(order)] ?? order.payment_method}</td>
                       <td className="ui-num"><strong>{formatPrice(Number(order.total_vnd))}</strong></td>

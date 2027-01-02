@@ -29,7 +29,7 @@ function waited(iso: string, now: number) {
 /*
  * Refunds (202612260006), owner and managers. "Cần hoàn tiền": orders cancelled or rejected after the
  * customer paid by transfer, still to refund; only the owner records the refund. "Đã hoàn tiền": refunds
- * recorded, of cancelled orders and (Plus, Tài chính) after completion, with dates, totals and CSV.
+ * recorded, of cancelled orders and (Plus, Tài chính) after completion, with dates, totals and Excel.
  */
 export default async function RefundsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [{ supabase, store }, query] = await Promise.all([requireDashboardPage("/dashboard/refunds"), searchParams]);
@@ -71,7 +71,7 @@ export default async function RefundsPage({ searchParams }: { searchParams: Prom
         <label className="ui-field"><span>Từ ngày</span><input className="ui-input" type="date" name="from" defaultValue={filters.from} required /></label>
         <label className="ui-field"><span>Đến ngày</span><input className="ui-input" type="date" name="to" defaultValue={filters.to} required /></label>
         <button type="submit" className="ui-btn">Xem</button>
-        {ok && ok.total > 0 && <a className="ui-btn rf-export" href={exportHref}>Xuất CSV</a>}
+        {ok && ok.total > 0 && <a className="ui-btn rf-export" href={exportHref}>Xuất Excel</a>}
       </form>}
       {done && filters.error && <p className="ui-alert ui-alert-warning" role="alert">{filters.error}</p>}
 

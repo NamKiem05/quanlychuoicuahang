@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildDayReport, parseShifts, paymentKey, reportDay, shiftIndex, validateShifts, vietnamMinutes } from "../src/lib/day-report.ts";
+import { buildDayReport, parseShifts, paymentKey, reportDay, shiftIndex, tableLabel, validateShifts, vietnamMinutes } from "../src/lib/day-report.ts";
 
 const shifts = [
   { name: "Ca sáng", start: "06:00", end: "14:00" },
@@ -118,4 +118,8 @@ test("buildDayReport without shifts or orders", () => {
   assert.deepEqual(report.total, { orders: 0, amount: 0 });
   assert.equal(report.average, 0);
   assert.deepEqual(report.shifts, []);
+});
+
+test("a table already named Bàn is not called Bàn twice", () => {
+  assert.deepEqual(["Bàn 1", "bàn 2", "VIP 2", "Bànnana"].map(tableLabel), ["Bàn 1", "bàn 2", "Bàn VIP 2", "Bàn Bànnana"]);
 });

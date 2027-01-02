@@ -1,4 +1,5 @@
-// Customers of a food store (/dashboard/customers, migration 202612060010). No imports: unit tests load it.
+// Customers of a food store (/dashboard/customers, migration 202612060010). Only a type import: unit tests load it.
+import type { TableSheet } from "./xlsx.ts";
 
 export const customerSegments = { all: "Tất cả", new: "Khách mới", loyal: "Khách quen", lapsed: "Lâu không quay lại" } as const;
 export const customerSegmentHints: Record<CustomerSegment, string> = {
@@ -59,15 +60,18 @@ export function csvCell(value: unknown) {
   return `"${text.replace(/"/g, '""')}"`;
 }
 
-const csvDate = (iso: string) => new Date(iso).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
-
-/** The customer list as CSV for Excel (UTF-8 with BOM, CRLF lines). */
-export function customersCsv(rows: readonly CustomerRow[]) {
-  const header = ["Tên khách", "Số điện thoại", "Email", "Số đơn", "Tổng chi (VND)", "Đơn giao tận nơi", "Đơn đầu tiên", "Đơn gần nhất", "Nhóm", "Có tài khoản"];
-  const lines = rows.map((row) => [
-    row.name, row.phone, row.email ?? "", row.orders, row.spent, row.delivery_orders, csvDate(row.first_at), csvDate(row.last_at),
-    [row.is_new && "Khách mới", row.is_loyal && "Khách quen", row.is_lapsed && "Lâu không quay lại"].filter(Boolean).join(", "),
-    row.has_account ? "Có" : "Không",
-  ].map(csvCell).join(","));
-  return `﻿${[header.map(csvCell).join(","), ...lines].join("\r\n")}\r\n`;
+/** The customer list as an Excel sheet. */
+export function customersSheet(rows: readonly CustomerRow[]): TableSheet {
+  return {
+    name: "Khách hàng", title: "Danh sách khách hàng",
+    columns: [
+      { label: "Tên khách" }, { label: "Số điện thoại", kind: "center" }, { label: "Email" }, { label: "Số đơn", kind: "number" }, { label: "Tổng chi", kind: "money" },
+      { label: "Đơn giao tận nơi", kind: "number" }, { label: "Đơn đầu tiên", kind: "datetime" }, { label: "Đơn gần nhất", kind: "datetime" }, { label: "Nhóm" }, { label: "Có tài khoản", kind: "center" },
+    ],
+    rows: rows.map((row) => [
+      row.name, row.phone, row.email, Number(row.orders), Number(row.spent), Number(row.delivery_orders), row.first_at, row.last_at,
+      [row.is_new && "Khách mới", row.is_loyal && "Khách quen", row.is_lapsed && "Lâu không quay lại"].filter(Boolean).join(", "),
+      row.has_account ? "Có" : "Không",
+    ]),
+  };
 }

@@ -206,3 +206,7 @@ export function buildDayReport({ paid, placed, items, shifts }: { paid: ReportOr
   };
 }
 
+/** "VIP 2" → "Bàn VIP 2"; a table already named "Bàn 1" stays as it is. */
+export function tableLabel(name: string) {
+  return /^bàn(\s|$)/iu.test(name.normalize("NFC")) ? name : `Bàn ${name}`;
+}

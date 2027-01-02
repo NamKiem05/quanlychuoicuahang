@@ -2,7 +2,7 @@ import { monitorRoute } from "@/lib/monitoring/collector";
 import { directoryExportGuard } from "@/lib/admin/directory-export";
 import { readPeriod, toCsv } from "@/lib/finance";
 import { expenseCategoryLabel, monthName } from "@/lib/platform-finance";
-import { downloadHeaders } from "@/lib/spreadsheet-xml";
+import { downloadHeaders } from "@/lib/xlsx";
 import { createClient } from "@/lib/supabase/server";
 import { loadPlatformEntries, loadPlatformMonths } from "../../finance-data";
 

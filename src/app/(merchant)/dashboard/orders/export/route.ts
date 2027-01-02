@@ -1,14 +1,38 @@
-import { monitorRoute } from '@/lib/monitoring/collector';
+import { monitorRoute } from "@/lib/monitoring/collector";
+import { formatVnd } from "@/lib/finance";
+import { aboutLines, downloadHeaders, rangeText, workbook, xlsxType } from "@/lib/xlsx";
 import { exportOrders, methodLabels } from "../export-data";
+import { foodTabs } from "../order-filters";
 
-function escapeXml(value: unknown) { return String(value ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;"); }
+/** The orders matching the filters of the page, as Excel. */
 async function handle(request: Request) {
-  const params = Object.fromEntries(new URL(request.url).searchParams);
-  const result = await exportOrders(params);
+  const result = await exportOrders(Object.fromEntries(new URL(request.url).searchParams));
   if ("error" in result) return new Response(result.error, { status: 400 });
-  const rows = [["Mã đơn", "Khách hàng", "Số điện thoại", "Trạng thái", "Phương thức thanh toán", "Tổng tiền (VND)", "Ngày đặt (giờ Việt Nam)"], ...result.orders.map((o) => [o.public_code, o.customer_name, o.customer_phone, result.statusLabels[o.status] ?? o.status, methodLabels[o.payment_method] ?? o.payment_method, String(o.total_vnd), new Date(o.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })])];
-  const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Đơn hàng"><Table>${rows.map((row) => `<Row>${row.map((cell) => `<Cell><Data ss:Type="String">${escapeXml(cell)}</Data></Cell>`).join("")}</Row>`).join("")}</Table></Worksheet></Workbook>`;
-  return new Response(xml, { headers: { "Content-Type": "application/vnd.ms-excel; charset=utf-8", "Content-Disposition": "attachment; filename=don-hang.xls", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
+  const { store, filters, orders, statusLabels } = result;
+  const labels: Record<string, string> = statusLabels;
+  const status = foodTabs.find((tab) => tab.key === filters.filter_status)?.label ?? labels[filters.filter_status];
+  const scope = [
+    `Ngày đặt: ${rangeText(filters.from, filters.to)}`,
+    filters.filter_status && `trạng thái: ${status}`,
+    filters.payment && `thanh toán: ${methodLabels[filters.payment]}`,
+    filters.q && `tìm: ${filters.q}`,
+    filters.min && `từ ${formatVnd(Number(filters.min))}`,
+    filters.max && `đến ${formatVnd(Number(filters.max))}`,
+  ].filter(Boolean).join("; ");
+  const file = workbook({
+    about: aboutLines(store.name, `${scope}. ${orders.length.toLocaleString("vi-VN")} đơn`),
+    sheets: [{
+      name: "Đơn hàng", title: "Danh sách đơn hàng",
+      columns: [
+        { label: "Mã đơn" }, { label: "Ngày đặt", kind: "datetime" }, { label: "Khách hàng" }, { label: "Số điện thoại", kind: "center" },
+        { label: "Trạng thái", kind: "center" }, { label: "Phương thức thanh toán" }, { label: "Tổng tiền", kind: "money" },
+      ],
+      rows: orders.map((order) => [order.public_code, order.created_at, order.customer_name, order.customer_phone,
+        labels[order.status] ?? order.status, methodLabels[order.payment_method] ?? order.payment_method, Number(order.total_vnd)]),
+    }],
+  });
+  const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+  return new Response(file, { headers: downloadHeaders(xlsxType, `don-hang-${today}.xlsx`) });
 }
 
-export const GET = monitorRoute('/dashboard/orders/export', 'GET', handle);
+export const GET = monitorRoute("/dashboard/orders/export", "GET", handle);

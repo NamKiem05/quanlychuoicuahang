@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { csvCell, customerKey, customerQuery, customersCsv, isCustomerKey, readCustomerFilters } from "../src/lib/customers.ts";
+import { csvCell, customerKey, customerQuery, customersSheet, isCustomerKey, readCustomerFilters } from "../src/lib/customers.ts";
 
 test("a customer is a phone number: +84 and 0 forms are the same customer", () => {
   assert.equal(customerKey("+84 912 345 678"), "0912345678");
@@ -28,13 +28,12 @@ test("filters from the URL fall back to the defaults", () => {
   assert.equal(customerQuery({ q: "Lan", segment: "new", sort: "orders", page: 2 }), "?q=Lan&segment=new&sort=orders&page=2");
 });
 
-test("CSV cells cannot run as spreadsheet formulas", () => {
+test("CSV cells cannot run as formulas; the sheet keeps names and phones as typed", () => {
   assert.equal(csvCell("=HYPERLINK(\"x\")"), "\"'=HYPERLINK(\"\"x\"\")\"");
   assert.equal(csvCell("+84912"), "\"'+84912\"");
   assert.equal(csvCell("Lan"), "\"Lan\"");
-  const csv = customersCsv([{ key: "0912345678", name: "@Lan", phone: "0912345678", email: null, orders: 3, spent: 150000, delivery_orders: 1,
+  const sheet = customersSheet([{ key: "0912345678", name: "@Lan", phone: "0912345678", email: null, orders: 3, spent: 150000, delivery_orders: 1,
     first_at: "2026-11-01T03:00:00Z", last_at: "2026-12-05T03:00:00Z", has_account: false, is_new: false, is_loyal: true, is_lapsed: false }]);
-  assert.ok(csv.startsWith("﻿\"Tên khách\""));
-  assert.match(csv, /"'@Lan","0912345678","","3","150000","1",/);
-  assert.match(csv, /"Khách quen","Không"\r\n$/);
+  assert.equal(sheet.rows[0].length, sheet.columns.length);
+  assert.deepEqual(sheet.rows[0], ["@Lan", "0912345678", null, 3, 150000, 1, "2026-11-01T03:00:00Z", "2026-12-05T03:00:00Z", "Khách quen", "Không"]);
 });

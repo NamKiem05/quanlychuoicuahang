@@ -28,7 +28,7 @@ export default async function DishProfitPage({ searchParams }: { searchParams: P
     if ((changes.page ?? 1) > 1) params.set("page", String(changes.page));
     return `/dashboard/finance/dishes?${params.toString()}`;
   };
-  const exportLink = <a className="ui-btn" href={`/dashboard/finance/reports/export?report=dishes&format=xls&${periodQuery(period)}`} download>Xuất Excel</a>;
+  const exportLink = <a className="ui-btn" href={`/dashboard/finance/reports/export?report=dishes&format=xlsx&${periodQuery(period)}`} download>Xuất Excel</a>;
   const header = <FinanceHeader title="Lợi nhuận từng món" active="/dashboard/finance/dishes" period={period} actions={exportLink}
     description="Món nào mang lại nhiều lợi nhuận, món nào bán chạy nhưng lãi thấp." />;
 

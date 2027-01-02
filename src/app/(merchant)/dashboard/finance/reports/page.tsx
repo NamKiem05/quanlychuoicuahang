@@ -67,7 +67,7 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
   const query = await searchParams;
   const period = readPeriod(query, new Date());
   const notice = messageFor(query);
-  const exportAll = <a className="ui-btn ui-btn-primary" href={`${reportsPath}/export?report=all&format=xls&${periodQuery(period)}`} download>Xuất Excel đầy đủ</a>;
+  const exportAll = <a className="ui-btn ui-btn-primary" href={`${reportsPath}/export?report=all&format=xlsx&${periodQuery(period)}`} download>Xuất Excel đầy đủ</a>;
   const header = <FinanceHeader title="Báo cáo tài chính" active={reportsPath} period={period} actions={exportAll}
     description="Kết quả kinh doanh của kỳ, từ doanh thu đến lợi nhuận ròng, để lưu trữ hay gửi kế toán." />;
 
@@ -147,9 +147,9 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
               {exportsList.map(({ kind, title, text }) => (
                 <li key={kind}>
                   <span><b>{title}</b><small>{text}</small></span>
-                  {(["xls", "csv"] as const).map((format) => (
+                  {(["xlsx", "csv"] as const).map((format) => (
                     <a key={format} className="ui-btn ui-btn-sm" href={`${reportsPath}/export?report=${kind}&format=${format}&${periodQuery(period)}`} download
-                      aria-label={`Tải ${title} dạng ${format === "xls" ? "Excel" : "CSV"}`}>{format === "xls" ? "Excel" : "CSV"}</a>
+                      aria-label={`Tải ${title} dạng ${format === "xlsx" ? "Excel" : "CSV"}`}>{format === "xlsx" ? "Excel" : "CSV"}</a>
                   ))}
                 </li>
               ))}
