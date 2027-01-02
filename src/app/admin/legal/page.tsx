@@ -5,6 +5,7 @@ import { requirePlatformPermission } from "@/lib/platform-account";
 import { featureEnabled } from "@/lib/mvp-features";
 import { legalAdminBase, legalAdminPath, legalDate, legalDateTime } from "@/lib/legal/admin";
 import { getLegalAcceptanceSummary, legalDocumentTypeLabels, legalDocumentTypes, listAdminLegalDocuments, type AdminLegalDocument } from "@/lib/legal/documents";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import StatCard from "@/components/ui/stat-card";
 import LegalAdminHeader from "./legal-admin-header";
 import "../admin-list.css";
@@ -148,6 +149,7 @@ export default async function LegalOverviewPage({ searchParams }: { searchParams
                       </td>
                       <td className="al-nowrap">{legalDateTime(lastChange(document))}</td>
                       <td className="al-end">
+                        {(document.current || document.draft) && <a className="ui-btn ui-btn-sm" href={legalAdminPath(document.document_type, `/phien-ban/${document.current?.version_number ?? "nhap"}/pdf`)} aria-label={`Xuất PDF ${document.title}, ${document.current ? `phiên bản ${document.current.version_number}` : "bản nháp"}`}><SidebarIcon name="download" />Xuất PDF</a>}
                         {document.status === "active" && <Link className="ui-btn ui-btn-sm" href={legalAdminPath(document.document_type, "/soan-thao")} aria-label={`${document.draft ? "Soạn tiếp" : "Soạn thảo"} ${document.title}`}>{document.draft ? "Soạn tiếp" : "Soạn thảo"}</Link>}
                       </td>
                     </tr>

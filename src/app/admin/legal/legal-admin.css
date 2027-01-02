@@ -19,7 +19,8 @@
 .la-change p { display: -webkit-box; margin: 2px 0 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; color: var(--ui-text-2); font-size: var(--ui-font-sm); line-height: 1.5; }
 .la-actor { min-width: 130px; overflow-wrap: anywhere; }
 .al-end > .row-menu { margin-left: var(--ui-space-1); vertical-align: middle; }
-.al-end > .ui-btn:has(~ .row-menu) { vertical-align: middle; }
+.al-end > .ui-btn { vertical-align: middle; }
+.al-end > .ui-btn + .ui-btn { margin-left: var(--ui-space-1); }
 .la-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--ui-space-4); }
 .la-log { max-height: 420px; overflow-y: auto; }
 .la-log:focus-visible { outline: 2px solid var(--ui-focus-color); outline-offset: 2px; }

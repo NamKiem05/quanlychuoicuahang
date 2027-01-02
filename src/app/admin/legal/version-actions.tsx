@@ -9,12 +9,13 @@ import RowMenu from "../row-menu";
 import { notifyLegalVersion, restoreLegalVersion } from "./actions";
 import ConfirmDialog from "./confirm-dialog";
 
-/** Menu of a version: compare it, copy it into a new draft, or notify stores about it. */
-export default function VersionActions({ documentId, versionId, versionNumber, compareHref, editorPath, canRestore, canNotify }: {
+/** Menu of a version: download it as a PDF, compare it, copy it into a new draft, or notify stores about it. */
+export default function VersionActions({ documentId, versionId, versionNumber, pdfHref, compareHref, editorPath, canRestore, canNotify }: {
   documentId: string;
   versionId: string;
-  /** null for the draft, which can only be compared. */
+  /** null for the draft, which can only be downloaded and compared. */
   versionNumber: number | null;
+  pdfHref: string;
   compareHref: string | null;
   editorPath: string;
   canRestore: boolean;
@@ -38,11 +39,11 @@ export default function VersionActions({ documentId, versionId, versionNumber, c
     else { setToast({ key: Date.now(), message: "Đã gửi thông báo tới các cửa hàng.", variant: "success" }); router.refresh(); }
   }
 
-  if (!compareHref && !canRestore && !canNotify) return null;
   return (
     <>
       {toast && <Toast key={toast.key} message={toast.message} variant={toast.variant} />}
       <RowMenu label={versionNumber ? `Thao tác khác với phiên bản ${versionNumber}` : "Thao tác khác với bản nháp"}>
+        <a href={pdfHref}>Xuất PDF</a>
         {compareHref && <Link href={compareHref}>So sánh với bản hiện hành</Link>}
         {canRestore && <button type="button" onClick={() => setConfirm("restore")}>Khôi phục thành bản nháp</button>}
         {canNotify && <button type="button" onClick={() => setConfirm("notify")}>Gửi thông báo</button>}

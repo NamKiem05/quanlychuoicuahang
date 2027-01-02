@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import SidebarIcon from "@/components/ui/sidebar-icon";
 import { createClient } from "@/lib/supabase/server";
 import { requirePlatformPermission } from "@/lib/platform-account";
 import { legalActorNames, legalAdminPath, legalDateTime, legalTypeFromSlug, legalVersionStateLabels } from "@/lib/legal/admin";
@@ -70,7 +71,8 @@ export default async function LegalVersionPage({ params, searchParams }: {
 
   return (
     <main className="admin-content ui-page">
-      <LegalAdminHeader title={`${document.title}: ${selected.status === "draft" ? "bản nháp" : `phiên bản ${selected.version_number}`}`} back={{ label: legalDocumentTypeLabels[type], href: detailPath }} />
+      <LegalAdminHeader title={`${document.title}: ${selected.status === "draft" ? "bản nháp" : `phiên bản ${selected.version_number}`}`} back={{ label: legalDocumentTypeLabels[type], href: detailPath }}
+        actions={loaded.data?.content && <a className="ui-btn" href={`${detailPath}/phien-ban/${routeLabel(selected)}/pdf`}><SidebarIcon name="download" />Xuất PDF</a>} />
 
       <section className="ui-card" aria-label="Thông tin phiên bản">
         <dl className="la-version">

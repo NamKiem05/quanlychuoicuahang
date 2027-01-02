@@ -68,6 +68,7 @@ export default async function LegalDocumentPage({ params, searchParams }: {
         active={legalAdminPath(type)}
         description={document.description || "Chưa có mô tả."}
         actions={<>
+          {(current || draft) && <a className="ui-btn" href={versionPath(`${current?.version_number ?? "nhap"}/pdf`)}><SidebarIcon name="download" />{current ? "Xuất PDF" : "Xuất PDF bản nháp"}</a>}
           {current && active && !hiddenTheme && <Link className="ui-btn" href={`/phap-ly/${document.slug}`} target="_blank" rel="noopener"><SidebarIcon name="eye" />Xem trang công khai</Link>}
           {active && <Link className="ui-btn ui-btn-primary" href={legalAdminPath(type, "/soan-thao")}>{draft ? "Soạn tiếp bản nháp" : current ? "Soạn phiên bản mới" : "Soạn thảo"}</Link>}
         </>}
@@ -121,6 +122,7 @@ export default async function LegalDocumentPage({ params, searchParams }: {
                       <td className="al-end">
                         <Link className="ui-btn ui-btn-sm" href={versionPath(label)} aria-label={published ? `Xem phiên bản ${version.version_number}` : "Xem bản nháp"}>Xem</Link>
                         <VersionActions documentId={document.id} versionId={version.id} versionNumber={version.version_number}
+                          pdfHref={versionPath(`${label}/pdf`)}
                           compareHref={current && version.id !== current.id ? `${versionPath(label)}?so-sanh=${current.version_number}` : null}
                           editorPath={legalAdminPath(type, "/soan-thao")}
                           canRestore={published && active && !draft}
