@@ -40,66 +40,81 @@ export default async function LegalAcceptancePage() {
 
   return (
     <main className="ct-page">
-      <section className="ct-card" aria-labelledby="ct-title">
+      <header className="ct-top">
         {settings.logo_url
           ? <Image className="ct-logo" src={settings.logo_url} width={160} height={64} alt={settings.platform_name} unoptimized />
           : <b className="ct-brand">{settings.platform_name}</b>}
-        <small className="ct-kicker">ĐIỀU KHOẢN & CHÍNH SÁCH</small>
-        <h1 id="ct-title">{updated ? "Chúng tôi đã cập nhật văn bản pháp lý" : "Xem và đồng ý trước khi tiếp tục"}</h1>
-        <p className="ct-lead">
+        <form action={signOut}><button type="submit" className="ct-link">Đăng xuất</button></form>
+      </header>
+
+      <div className="ct-head">
+        <h1>{updated ? "Chúng tôi đã cập nhật văn bản pháp lý" : "Xem và đồng ý trước khi tiếp tục"}</h1>
+        <p>
           {updated
             ? "Một số văn bản có thay đổi quan trọng. Bạn hãy đọc phiên bản mới và xác nhận đồng ý để tiếp tục sử dụng trang quản lý."
             : `Để sử dụng trang quản lý của ${settings.platform_name}, bạn cần đọc và đồng ý với các văn bản dưới đây.`}
         </p>
+      </div>
 
-        {pending.error ? (
-          <div className="ct-error" role="alert">
-            <p>Chưa tải được danh sách văn bản. Hãy thử lại sau ít phút.</p>
-            <Link className="ct-button" href="/chap-thuan">Thử lại</Link>
-          </div>
-        ) : (
-          <>
-            <ol className="ct-documents">
-              {documents.map((item, index) => {
-                const content = contents[index].data?.content;
-                return (
-                  <li key={item.version_id} className="ct-document">
-                    <div className="ct-document-head">
-                      <div>
-                        <h2>{item.title}</h2>
-                        <p>Phiên bản {item.version_number} · hiệu lực từ {legalDate(item.effective_at)}</p>
-                      </div>
-                      <Link href={`/phap-ly/${item.slug}`} target="_blank" rel="noopener">Mở trong tab mới ↗</Link>
-                    </div>
-                    {item.change_summary && <p className="ct-change"><b>Nội dung thay đổi:</b> {item.change_summary}</p>}
-                    {content && (
-                      <details className="ct-reader">
-                        <summary>Đọc toàn văn tại đây</summary>
-                        <div className="ct-reader-body" tabIndex={0} aria-label={`Toàn văn ${item.title}`}>
-                          {content.intro && <LegalRichText doc={content.intro} />}
-                          {content.sections.map((section, sectionIndex) => (
-                            <section key={section.id}>
-                              <h3>{sectionIndex + 1}. {section.title}</h3>
-                              <LegalRichText doc={section.body} />
-                            </section>
-                          ))}
-                        </div>
-                      </details>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-            <AcceptanceForm versionIds={documents.map((item) => item.version_id)} statement={legalAcceptanceStatement} destination={destination} />
-          </>
-        )}
-
-        <div className="ct-footer">
-          <form action={signOut}><button type="submit" className="ct-link">Đăng xuất</button></form>
-          {settings.contact_email && <a className="ct-link" href={`mailto:${settings.contact_email}`}>Hỗ trợ: {settings.contact_email}</a>}
-          {settings.support_phone && <a className="ct-link" href={`tel:${settings.support_phone}`}>{settings.support_phone}</a>}
+      {pending.error ? (
+        <div className="ct-error" role="alert">
+          <p>Chưa tải được danh sách văn bản. Hãy thử lại sau ít phút.</p>
+          <Link className="ct-button" href="/chap-thuan">Thử lại</Link>
         </div>
-      </section>
+      ) : (
+        <div className="ct-layout">
+          <div className="ct-documents">
+            {documents.map((item, index) => {
+              const content = contents[index].data?.content;
+              return (
+                <article key={item.version_id} id={`van-ban-${item.slug}`} className="ct-document" aria-labelledby={`tieu-de-${item.slug}`}>
+                  <header>
+                    <div>
+                      <h2 id={`tieu-de-${item.slug}`}>{item.title}</h2>
+                      <p>Phiên bản {item.version_number}, hiệu lực từ {legalDate(item.effective_at)}</p>
+                    </div>
+                    <Link href={`/phap-ly/${item.slug}`} target="_blank" rel="noopener">Mở trong tab mới<NewTabIcon /></Link>
+                  </header>
+                  {item.change_summary && <p className="ct-change"><b>Nội dung thay đổi:</b> {item.change_summary}</p>}
+                  {content ? (
+                    <div className="ct-text">
+                      {content.intro && <LegalRichText doc={content.intro} />}
+                      {content.sections.map((section, sectionIndex) => (
+                        <section key={section.id}>
+                          <h3 className="ct-section-title">{sectionIndex + 1}. {section.title}</h3>
+                          <LegalRichText doc={section.body} />
+                        </section>
+                      ))}
+                    </div>
+                  ) : <p className="ct-missing">Chưa tải được nội dung tại đây. Bạn hãy mở văn bản trong tab mới để đọc trước khi đồng ý.</p>}
+                </article>
+              );
+            })}
+          </div>
+
+          <aside className="ct-decision" aria-labelledby="ct-decision-title">
+            <h2 id="ct-decision-title">Xác nhận của bạn</h2>
+            <ul className="ct-list">
+              {documents.map((item) => (
+                <li key={item.version_id}><a href={`#van-ban-${item.slug}`}>{item.title}</a></li>
+              ))}
+            </ul>
+            <AcceptanceForm versionIds={documents.map((item) => item.version_id)} statement={legalAcceptanceStatement} destination={destination} />
+          </aside>
+        </div>
+      )}
+
+      {(settings.contact_email || settings.support_phone) && (
+        <footer className="ct-footer">
+          <span>Cần hỗ trợ?</span>
+          {settings.contact_email && <a className="ct-link" href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a>}
+          {settings.support_phone && <a className="ct-link" href={`tel:${settings.support_phone}`}>{settings.support_phone}</a>}
+        </footer>
+      )}
     </main>
   );
+}
+
+function NewTabIcon() {
+  return <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4" /></svg>;
 }

@@ -22,7 +22,7 @@ export default function AcceptanceForm({ versionIds, statement, destination }: {
     }
     setBusy(decision);
     setError("");
-    const result = await recordLegalDecision({ versionIds, decision });
+    const result = await recordLegalDecision({ versionIds, decision }).catch(() => ({ ok: false as const, error: "Chưa ghi nhận được. Kiểm tra kết nối mạng rồi thử lại." }));
     setBusy(null);
     if (!result.ok) {
       setError(result.error);
@@ -47,12 +47,12 @@ export default function AcceptanceForm({ versionIds, statement, destination }: {
   return (
     <div className="ct-form">
       <label className="ct-consent">
-        <input type="checkbox" checked={checked} onChange={(event) => { setChecked(event.target.checked); setError(""); }} />
+        <input type="checkbox" checked={checked} aria-invalid={Boolean(error) && !checked} onChange={(event) => { setChecked(event.target.checked); setError(""); }} />
         <span>{statement}</span>
       </label>
       {error && <p className="ct-form-error" role="alert">{error}</p>}
       <div className="ct-actions">
-        <button type="button" className="ct-button is-primary" disabled={!checked || busy !== null} onClick={() => void decide("accepted")}>
+        <button type="button" className="ct-button is-primary" disabled={busy !== null} onClick={() => void decide("accepted")}>
           {busy === "accepted" ? "Đang ghi nhận…" : "Đồng ý và tiếp tục"}
         </button>
         <button type="button" className="ct-button" disabled={busy !== null} onClick={() => void decide("declined")}>
