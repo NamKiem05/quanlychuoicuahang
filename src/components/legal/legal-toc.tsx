@@ -44,7 +44,7 @@ export default function LegalToc({ items }: { items: TocItem[] }) {
   return (
     <>
       <details className="legal-toc-mobile">
-        <summary>Mục lục <small>{items.length} mục</small></summary>
+        <summary>Mục lục <small>{items.length} mục</small><svg className="legal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></summary>
         {list(true)}
       </details>
       <nav className="legal-toc" aria-label="Mục lục">

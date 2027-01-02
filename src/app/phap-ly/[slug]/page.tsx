@@ -67,7 +67,6 @@ export default async function LegalDocumentPage({ params, searchParams }: Props)
     return (
       <LegalLayout settings={settings} title={legalDocumentTypeLabels[type]} documents={navigation} currentSlug={slug}>
         <div className="legal-unavailable" role="status">
-          <LegalIcon name="layers" />
           <h2>Văn bản đang được cập nhật</h2>
           <p>{document.error ? "Chưa tải được văn bản. Bạn hãy thử lại sau ít phút." : "Văn bản này đang được hoàn thiện và sẽ được công bố tại đây. Nếu bạn cần thông tin ngay, hãy liên hệ với chúng tôi."}</p>
           <LegalContact settings={settings} />
@@ -97,7 +96,7 @@ export default async function LegalDocumentPage({ params, searchParams }: Props)
       notice={<>
         {!isCurrent && (
           <p className="legal-notice is-old" role="note">
-            Bạn đang xem <b>phiên bản {page.version_number}</b>, đã được thay thế. <Link href={`/phap-ly/${slug}`}>Xem phiên bản hiện hành (phiên bản {page.current_version_number}) →</Link>
+            Bạn đang xem <b>phiên bản {page.version_number}</b>, đã được thay thế. <Link href={`/phap-ly/${slug}`}>Xem phiên bản hiện hành (phiên bản {page.current_version_number})</Link>
           </p>
         )}
         {isCurrent && page.upcoming_effective_at && (
@@ -127,7 +126,8 @@ export default async function LegalDocumentPage({ params, searchParams }: Props)
                 <Link href={item.version_number === page.current_version_number ? `/phap-ly/${slug}` : `/phap-ly/${slug}?phien-ban=${item.version_number}`}>
                   Phiên bản {item.version_number}
                 </Link>
-                <span>Hiệu lực từ {legalDate(item.effective_at)}{item.version_number === page.current_version_number ? " · Hiện hành" : ""}</span>
+                <span>Hiệu lực từ {legalDate(item.effective_at)}</span>
+                {item.version_number === page.current_version_number && <em>Hiện hành</em>}
                 {item.change_summary && <p>{item.change_summary}</p>}
               </li>
             ))}

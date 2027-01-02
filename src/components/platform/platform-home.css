@@ -145,6 +145,12 @@ html:has(#platform-home) { scroll-behavior: smooth; scroll-padding-top: 76px; ba
 #platform-home .gd-footer-bottom div { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
 #platform-home .gd-footer-bottom :is(a, span) { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 
+/* The space behind a whole page (cosmic-sky.tsx): the homepage and the legal pages. The footer lets it through. */
+#platform-home .ld-sky { position: sticky; top: 0; height: 100svh; margin-block: calc(-1 * var(--gd-header-height)) calc(-100svh + var(--gd-header-height)); overflow: clip; background: radial-gradient(52% 58% at 76% 40%, #12408f, transparent 72%), radial-gradient(50% 50% at 8% 96%, #0b2358, transparent 72%), linear-gradient(180deg, #050a16, #071128); }
+#platform-home .ld-sky canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; }
+#platform-home .ld-sky canvas[data-ready] { opacity: 1; }
+#platform-home .ld-sky ~ .gd-footer { border-top: 1px solid #ffffff1f; background: #040812a6; }
+
 @media (max-width: 1200px) {
   #platform-home .gd-footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #platform-home .gd-footer-brand { grid-column: 1 / span 2; }

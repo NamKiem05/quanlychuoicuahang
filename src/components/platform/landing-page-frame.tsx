@@ -10,18 +10,22 @@ import LandingFooter, { Brand, platformSupportHref } from "./landing-footer";
 import { LandingNavigation, LandingTheme } from "./landing-interactions";
 import { Icon } from "./landing-icons";
 
-/** Header, closing invitation and footer of the public GrowDesk pages beside the homepage. */
-export default function LandingPageFrame({ page, settings, signupLabel, structuredData, closing, children }: {
-  page: string; settings: PlatformSettings; signupLabel: string; structuredData: object[]; closing: string; children: ReactNode;
+/**
+ * Header, closing invitation and footer of the public GrowDesk pages beside the homepage.
+ * `closing`: heading of the invitation, left out on pages that only inform. `backdrop`: drawn behind the whole page.
+ */
+export default function LandingPageFrame({ page, settings, signupLabel, structuredData = [], closing, backdrop, children }: {
+  page: string; settings: PlatformSettings; signupLabel: string; structuredData?: object[]; closing?: string; backdrop?: ReactNode; children: ReactNode;
 }) {
   return (
     <LandingTheme>
       {structuredData.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(structuredData) }} />}
       <a className="gd-skip" href="#noi-dung">Đến nội dung chính</a>
       <LandingNavigation page={page}><Brand name={settings.platform_name} logo={settings.logo_url} /></LandingNavigation>
+      {backdrop}
       <main id="noi-dung" className="gd-page">
         {children}
-        <section className="gd-page-closing">
+        {closing && <section className="gd-page-closing">
           <div className="landing-container">
             <h2>{closing}</h2>
             <div className="gd-actions">
@@ -29,7 +33,7 @@ export default function LandingPageFrame({ page, settings, signupLabel, structur
               <a className="gd-button gd-button--outline" href={platformSupportHref(settings)}><Icon name="headset" size={19} />Liên hệ tư vấn</a>
             </div>
           </div>
-        </section>
+        </section>}
       </main>
       <LandingFooter settings={settings} signupLabel={signupLabel} home="/" />
     </LandingTheme>

@@ -1,12 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import CosmicSky from "@/components/platform/landing/cosmic-sky";
+import { signupLabelFor } from "@/components/platform/landing-content";
+import { Icon } from "@/components/platform/landing-icons";
+import LandingPageFrame from "@/components/platform/landing-page-frame";
 import type { PlatformSettings } from "@/lib/platform-settings";
 import type { LegalDocumentType } from "@/lib/legal/documents";
 import LegalToc from "./legal-toc";
 import "./legal.css";
 
-/** A document shown in the header switcher and the footer (published documents only). */
+/** A document shown in the switcher under the title (published documents only). */
 export type LegalNavDocument = { slug: string; title: string; document_type: LegalDocumentType };
 
 const iconPaths = {
@@ -58,7 +61,13 @@ export function LegalContact({ settings }: { settings: PlatformSettings }) {
   );
 }
 
-/** Shared frame of the legal pages: platform header, document switcher, table of contents and the document. */
+/** "Chính sách bảo mật": the words after the kind of document carry the colour, like the headings of the homepage. */
+function LegalTitle({ title }: { title: string }) {
+  const [, kind, subject] = /^(Chính sách|Điều khoản|Quy chế|Giấy phép)\s+(.+)$/.exec(title) ?? [];
+  return <h1>{subject ? <>{kind} <span className="ld-accent">{subject}</span></> : title}</h1>;
+}
+
+/** Shared frame of the legal pages: the header, sky and footer of the homepage around the document and its contents. */
 export default function LegalLayout({ settings, title, documents, currentSlug, meta, notice, intro, toc, actions, children }: {
   settings: PlatformSettings;
   title: string;
@@ -71,33 +80,23 @@ export default function LegalLayout({ settings, title, documents, currentSlug, m
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  const switcher = currentSlug && documents.length > 1;
   return (
-    <div className="legal-page" id="dau-trang">
-      <header className="legal-header">
-        <div className="legal-container legal-header-inner">
-          <Link className="legal-brand" href="/" aria-label={`${settings.platform_name} – Trang chủ`}>
-            {settings.logo_url
-              ? <Image src={settings.logo_url} width={140} height={56} alt={settings.platform_name} loading="eager" unoptimized />
-              : <><span aria-hidden="true" />{settings.platform_name}</>}
-          </Link>
-          <Link className="legal-home-link" href="/">← Về trang chủ</Link>
-        </div>
-      </header>
-
-      <div className="legal-hero-band">
-        <div className="legal-container legal-hero">
+    <LandingPageFrame page="/phap-ly" settings={settings} signupLabel={signupLabelFor([])} backdrop={<CosmicSky />}>
+      <div className="landing-container">
+        <header className="legal-hero">
           <nav className="legal-breadcrumb" aria-label="Vị trí trang">
             <Link href="/">Trang chủ</Link>
             <span aria-hidden="true">/</span>
             {currentSlug ? <Link href="/phap-ly">Pháp lý</Link> : <span>Pháp lý</span>}
           </nav>
-          <h1>{title}</h1>
+          <LegalTitle title={title} />
           {meta && <div className="legal-meta">{meta}</div>}
           {notice}
           {intro && <div className="legal-intro">{intro}</div>}
-          {(currentSlug && documents.length > 1) || actions ? (
+          {(switcher || actions) && (
             <div className="legal-hero-actions">
-              {currentSlug && documents.length > 1 && (
+              {switcher && (
                 <nav className="legal-switch" aria-label="Văn bản pháp lý">
                   {documents.map((doc) => (
                     <Link key={doc.slug} href={`/phap-ly/${doc.slug}`} aria-current={doc.slug === currentSlug ? "page" : undefined}>
@@ -108,29 +107,17 @@ export default function LegalLayout({ settings, title, documents, currentSlug, m
               )}
               {actions}
             </div>
-          ) : null}
-        </div>
-      </div>
+          )}
+        </header>
 
-      <main className="legal-container legal-main">
         <div className={toc?.length ? "legal-body has-toc" : "legal-body"}>
           {toc?.length ? <LegalToc items={toc} /> : null}
           <article className="legal-article">
             {children}
-            {toc?.length ? <a className="legal-to-top" href="#dau-trang">Lên đầu trang ↑</a> : null}
+            {toc?.length ? <a className="legal-to-top" href="#platform-home"><Icon name="up" size={17} />Lên đầu trang</a> : null}
           </article>
         </div>
-      </main>
-
-      <footer className="legal-footer">
-        <div className="legal-container legal-footer-inner">
-          <span>© {new Date().getFullYear()} {settings.platform_name}</span>
-          <nav aria-label="Liên kết cuối trang">
-            {documents.map((doc) => <Link key={doc.slug} href={`/phap-ly/${doc.slug}`}>{doc.title}</Link>)}
-            <Link href="/track-order">Tra cứu đơn hàng</Link>
-          </nav>
-        </div>
-      </footer>
-    </div>
+      </div>
+    </LandingPageFrame>
   );
 }
