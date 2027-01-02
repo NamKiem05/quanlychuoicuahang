@@ -1,8 +1,11 @@
+/** The screen the WebGL scenes are laid out for. */
+export const sceneScreen = "(min-width: 1000px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)";
+
 /** Whether this visit gets the WebGL scenes: a wide screen, a mouse-class computer, and no wish for less motion or data. */
 export function canRender3d() {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   if (connection?.saveData || (navigator.hardwareConcurrency ?? 4) < 4) return false;
-  if (!window.matchMedia("(min-width: 1000px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)").matches) return false;
+  if (!window.matchMedia(sceneScreen).matches) return false;
   try {
     // Refused when the browser would draw in software: the CSS picture is faster there.
     const context = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });

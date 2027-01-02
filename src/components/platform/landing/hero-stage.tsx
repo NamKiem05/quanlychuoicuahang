@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { canRender3d } from "./device-support";
+import { canRender3d, sceneScreen } from "./device-support";
 import { ShopContext, useWorkingShop } from "./live-shop";
 
 /**
@@ -17,8 +17,11 @@ export default function HeroStage({ children }: { children: ReactNode }) {
     if (!hero || window.scrollY > window.innerHeight * 0.5 || !canRender3d()) return;
     let stop: (() => void) | undefined;
     let left = false;
-    const giveUp = () => { left = true; stop?.(); stop = undefined; hero.removeAttribute("data-webgl"); };
+    const screen = window.matchMedia(sceneScreen);
+    const giveUp = () => { left = true; screen.removeEventListener("change", giveUp); stop?.(); stop = undefined; hero.removeAttribute("data-webgl"); };
     hero.dataset.webgl = "wait";
+    // A window made narrow gets the phone layout, which has no room for the scene: back to the CSS devices.
+    screen.addEventListener("change", giveUp);
     const patience = window.setTimeout(giveUp, 5000);
     import("./monitor-scene").then(({ startMonitorScene }) => {
       if (left) return;
